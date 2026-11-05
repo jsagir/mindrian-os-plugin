@@ -67,6 +67,10 @@ const {
   readInstalledPluginsInstallPath,
   // Quick 261108-ekl: the one layout detector (repo checkout vs install).
   detectPluginLayout,
+  // Phase 382 plan 02: the engine run scope (one map of the active room per pass).
+  beginRunScope,
+  endRunScope,
+  invalidateRunScope,
 } = require(path.join(__dirname, '..', 'lib', 'core', 'doctor', 'shared.cjs'));
 
 // Quick 261108-ekl: an install holds no tests/, no git root and no scripts/release.sh. A point that needs
@@ -3109,6 +3113,9 @@ function runAccumulativeEngine(flags) {
   //    assertions on findings stay valid and Pitfall 3 is impossible.
   const alwaysChecks = {};
   const recovered = [];
+  // Phase 382 plan 02: open the run scope for this pass only (see shared.cjs beginRunScope).
+  beginRunScope();
+  try {
   for (const mod of alwaysModules) {
     // a. Flag gate. null/undefined flag => the class-A/N baseWanted gate (runs
     //    under bare / --all / --fix when no class flag is active). A named flag
@@ -3157,11 +3164,13 @@ function runAccumulativeEngine(flags) {
         && result && (result.status === 'warn' || result.status === 'error')
         && result.recoverable !== false) {
       let fixRes;
+      invalidateRunScope(); // a fix writes: nothing built before it may be reused
       try {
         fixRes = fixFn(Object.assign({}, ctx, { check_result: result }));
       } catch (err) {
         fixRes = { status: 'error', detail: (err && err.message) || 'fixer threw' };
       }
+      invalidateRunScope();
       // Re-run the check so the reported result reflects the post-fix state.
       try {
         result = checkFn(ctx);
@@ -3183,6 +3192,9 @@ function runAccumulativeEngine(flags) {
 
     // f. Always results go ONLY into alwaysChecks, NEVER the once-path findings[].
     alwaysChecks[mod.id] = result;
+  }
+  } finally {
+    endRunScope();
   }
 
   return {
