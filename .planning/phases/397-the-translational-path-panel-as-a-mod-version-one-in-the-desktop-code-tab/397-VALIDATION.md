@@ -54,9 +54,9 @@ ROADMAP success criteria: SC1 -> 397-07, 397-10. SC2 -> 397-03, 397-13, 397-14. 
 | 397-02-T1 | 02 | 1 | TP-03 | engine | `claude plugin test .planning/spikes/011-397-panel-engine-facts/probe` (hold.test.tsx) | pending |
 | 397-02-T2 | 02 | 1 | TP-02, TP-07, TP-11 | engine | `claude plugin test` on the probe; `claude plugin validate` on each variant | pending |
 | 397-02-T3 | 02 | 1 | TP-03 | guard | `node tests/test-397-engine-facts.cjs` | pending |
-| 397-03-T1 | 03 | 1 | TP-03 | node | `node tests/test-397-gate-wait.cjs` plus the gate regressions | pending |
-| 397-03-T2 | 03 | 1 | TP-03, TP-11 | node | `node tests/test-397-panel-ask.cjs && node scripts/check-tool-honesty.cjs` | pending |
-| 397-03-T3 | 03 | 1 | SC2 | gate | `node scripts/build-connector-registry.cjs --check && node tests/test-270-tool-schema-budget.cjs` | pending |
+| 397-03-T1 | 03 | 3 | TP-03 | node | `node tests/test-397-gate-wait.cjs` plus the gate regressions | pending |
+| 397-03-T2 | 03 | 3 | TP-03, TP-11 | node | `node tests/test-397-panel-ask.cjs && node scripts/check-tool-honesty.cjs` | pending |
+| 397-03-T3 | 03 | 3 | SC2 | gate | `node scripts/build-connector-registry.cjs --check && node tests/test-270-tool-schema-budget.cjs` | pending |
 | 397-04-T1 | 04 | 1 | TP-09 | human gate | `test ! -d tools/handover-export/node_modules` (before approval) | pending |
 | 397-04-T2 | 04 | 1 | TP-09 | node | `node tools/handover-export/build.cjs --check` plus the PK and %PDF- probe | pending |
 | 397-04-T3 | 04 | 1 | TP-09 | node | `node tests/test-397-handover-lib.cjs` | pending |
@@ -66,49 +66,49 @@ ROADMAP success criteria: SC1 -> 397-07, 397-10. SC2 -> 397-03, 397-13, 397-14. 
 | 397-06-T1 | 06 | 2 | TP-03 | node + engine | `node tests/test-397-wait-server.cjs`; validate and test the desktop probe | pending |
 | 397-06-T2 | 06 | 2 | TP-03, TP-15 | human | `node tests/test-397-wait-server.cjs` (precondition) | pending |
 | 397-06-T3 | 06 | 2 | TP-06, TP-15 | record | grep of the 7 decision keys in 397-ENGINE-FACTS.md | pending |
-| 397-07-T1 | 07 | 2 | TP-01 | human gate | `test ! -d ui/mos-path/node_modules` (before approval) | pending |
-| 397-07-T2 | 07 | 2 | TP-01, SC1 | engine | `node ui/mos-path/scripts/build-vendor.cjs --check && claude plugin validate ui/mos-path && claude plugin test ui/mos-path` | pending |
-| 397-07-T3 | 07 | 2 | TP-01 | guard | `node tests/test-397-wall.cjs && node tests/test-397-name.cjs && bash tests/run-all-397.sh` | pending |
-| 397-08-T1 | 08 | 2 | TP-09 | node | `node tests/test-397-handover-export.cjs --pure` | pending |
-| 397-08-T2 | 08 | 2 | TP-09, SC4 | node | `node tests/test-397-handover-export.cjs` | pending |
-| 397-08-T3 | 08 | 2 | SC4 | gate | registry `--check`, budget, `tests/test-369-hook-require-graph.cjs`, `tests/test-232-export.cjs` | pending |
-| 397-09-T1 | 09 | 3 | TP-06 | engine | `claude plugin test ui/mos-path` (deck.test.ts) | pending |
-| 397-09-T2 | 09 | 3 | TP-06 | engine | `claude plugin test ui/mos-path` (theme.test.ts) | pending |
-| 397-09-T3 | 09 | 3 | TP-06 | guard | `node tests/test-397-copy.cjs && node tests/test-397-source-guards.cjs` | pending |
-| 397-10-T1 | 10 | 4 | TP-02 | engine | `claude plugin test ui/mos-path` (catalog pure) | pending |
-| 397-10-T2 | 10 | 4 | TP-02, SC1 | engine | `claude plugin test ui/mos-path` (catalog.test.tsx, terminal and desktop) | pending |
-| 397-10-T3 | 10 | 4 | TP-02 | engine | `claude plugin test ui/mos-path` (show.test.tsx) | pending |
-| 397-11-T1 | 11 | 5 | TP-06, TP-14 | engine + guard | `claude plugin test ui/mos-path && node tests/test-397-provenance.cjs` | pending |
-| 397-11-T2 | 11 | 5 | TP-14 | engine | `claude plugin validate ui/mos-path && claude plugin test ui/mos-path` (pane.test.tsx) | pending |
-| 397-11-T3 | 11 | 5 | Part 8 | guard | `node tests/test-397-part8.cjs` | pending |
-| 397-12-T1 | 12 | 6 | TP-04, TP-05 | engine | `claude plugin test ui/mos-path` (status and questions pure) | pending |
-| 397-12-T2 | 12 | 6 | TP-04, TP-05 | engine | `claude plugin validate ui/mos-path && claude plugin test ui/mos-path` | pending |
-| 397-12-T3 | 12 | 6 | TP-05 | engine | `claude plugin test ui/mos-path` (QuestionList mounted) | pending |
-| 397-13-T1 | 13 | 7 | TP-03 | node + engine | `node tests/capture-397-gate-fixtures.cjs`; `claude plugin test ui/mos-path`; `node tests/test-397-provenance.cjs` | pending |
-| 397-13-T2 | 13 | 7 | TP-03, SC2 | engine | `claude plugin test ui/mos-path` (decisions.test.tsx, hold over 10 s, `timeoutMs: 60000`) | pending |
-| 397-13-T3 | 13 | 7 | TP-08 | engine | `claude plugin test ui/mos-path` (DecisionCard mounted) | pending |
-| 397-14-T1 | 14 | 8 | TP-03 | engine | `claude plugin test ui/mos-path` (shapes F0, F3, F4, F9) | pending |
-| 397-14-T2 | 14 | 8 | TP-03, TP-08 | engine | `claude plugin test ui/mos-path` (shapes F1, F2, F5, F6, F7) | pending |
-| 397-14-T3 | 14 | 8 | TP-03 | node + engine | `node tests/capture-397-suggest-fixture.cjs`; `claude plugin test ui/mos-path` | pending |
-| 397-15-T1 | 15 | 9 | TP-13 | engine + guard | `claude plugin test ui/mos-path && node tests/test-397-station-contract.cjs` | pending |
-| 397-15-T2 | 15 | 9 | TP-12 | engine | `claude plugin test ui/mos-path` (record.test.tsx) | pending |
-| 397-16-T1 | 16 | 10 | TP-10 | engine + guard | `claude plugin test ui/mos-path && node tests/test-397-part8.cjs` | pending |
-| 397-16-T2 | 16 | 10 | TP-11 | engine | `claude plugin test ui/mos-path` (websearch.test.tsx) | pending |
-| 397-17-T1 | 17 | 11 | TP-07 | engine | `claude plugin test ui/mos-path` (job and drift pure) | pending |
-| 397-17-T2 | 17 | 11 | TP-07, SC5 | engine | `claude plugin test ui/mos-path` (one model.complete per qualifying turn) | pending |
-| 397-17-T3 | 17 | 11 | TP-07 | engine | `claude plugin test ui/mos-path` (JobCard mounted) | pending |
-| 397-18-T1 | 18 | 12 | TP-09 | engine | `claude plugin test ui/mos-path` (ShelfItem) | pending |
-| 397-18-T2 | 18 | 12 | TP-09, SC4 | engine | `claude plugin test ui/mos-path` (one view_compile per press, no path) | pending |
-| 397-19-T1 | 19 | 13 | TP-15 | node + engine | `node tests/test-397-installed-layout.cjs`; compat.test.tsx | pending |
-| 397-19-T2 | 19 | 13 | TP-06, SC3 | guard + aggregator | `node tests/test-397-source-guards.cjs --strict-deck-use && bash tests/run-all-397.sh` | pending |
-| 397-20-T1 | 20 | 14 | TP-15 | record | `grep -c "^## Option" 397-DELIVERY.md` | pending |
-| 397-20-T2 | 20 | 14 | TP-15 | owner decision | precondition grep of 397-DELIVERY.md | pending |
-| 397-20-T3 | 20 | 14 | TP-15, SC3 | human (Windows) | `node tests/test-397-installed-layout.cjs` (precondition) | pending |
-| 397-20-T4 | 20 | 14 | TP-15 | record | `! grep -q "set by the release in plan 397-20" ui/mos-path/H1-SETUP.md` | pending |
-| 397-21-T1 | 21 | 15 | TP-16 | owner decision (D4) | `test -f 397-20-SUMMARY.md` (precondition) | pending |
-| 397-21-T2 | 21 | 15 | TP-16 | record | grep of T1, T2, T3 and the stop rule in 397-H1-PROTOCOL.md | pending |
-| 397-21-T3 | 21 | 15 | TP-16, SC6 | human study | precondition grep of the protocol | pending |
-| 397-21-T4 | 21 | 15 | TP-16, SC6 | record | `grep -n "H1 verdict" 397-H1-RESULT.md` | pending |
+| 397-07-T1 | 07 | 3 | TP-01 | human gate | `test ! -d ui/mos-path/node_modules` (before approval) | pending |
+| 397-07-T2 | 07 | 3 | TP-01, SC1 | engine | `node ui/mos-path/scripts/build-vendor.cjs --check && claude plugin validate ui/mos-path && claude plugin test ui/mos-path` | pending |
+| 397-07-T3 | 07 | 3 | TP-01 | guard | `node tests/test-397-wall.cjs && node tests/test-397-name.cjs && bash tests/run-all-397.sh` | pending |
+| 397-08-T1 | 08 | 4 | TP-09 | node | `node tests/test-397-handover-export.cjs --pure` | pending |
+| 397-08-T2 | 08 | 4 | TP-09, SC4 | node | `node tests/test-397-handover-export.cjs` | pending |
+| 397-08-T3 | 08 | 4 | SC4 | gate | registry `--check`, budget, `tests/test-369-hook-require-graph.cjs`, `tests/test-232-export.cjs` | pending |
+| 397-09-T1 | 09 | 4 | TP-06 | engine | `claude plugin test ui/mos-path` (deck.test.ts) | pending |
+| 397-09-T2 | 09 | 4 | TP-06 | engine | `claude plugin test ui/mos-path` (theme.test.ts) | pending |
+| 397-09-T3 | 09 | 4 | TP-06 | guard | `node tests/test-397-copy.cjs && node tests/test-397-source-guards.cjs` | pending |
+| 397-10-T1 | 10 | 5 | TP-02 | engine | `claude plugin test ui/mos-path` (catalog pure) | pending |
+| 397-10-T2 | 10 | 5 | TP-02, SC1 | engine | `claude plugin test ui/mos-path` (catalog.test.tsx, terminal and desktop) | pending |
+| 397-10-T3 | 10 | 5 | TP-02 | engine | `claude plugin test ui/mos-path` (show.test.tsx) | pending |
+| 397-11-T1 | 11 | 6 | TP-06, TP-14 | engine + guard | `claude plugin test ui/mos-path && node tests/test-397-provenance.cjs` | pending |
+| 397-11-T2 | 11 | 6 | TP-14 | engine | `claude plugin validate ui/mos-path && claude plugin test ui/mos-path` (pane.test.tsx) | pending |
+| 397-11-T3 | 11 | 6 | Part 8 | guard | `node tests/test-397-part8.cjs` | pending |
+| 397-12-T1 | 12 | 7 | TP-04, TP-05 | engine | `claude plugin test ui/mos-path` (status and questions pure) | pending |
+| 397-12-T2 | 12 | 7 | TP-04, TP-05 | engine | `claude plugin validate ui/mos-path && claude plugin test ui/mos-path` | pending |
+| 397-12-T3 | 12 | 7 | TP-05 | engine | `claude plugin test ui/mos-path` (QuestionList mounted) | pending |
+| 397-13-T1 | 13 | 8 | TP-03 | node + engine | `node tests/capture-397-gate-fixtures.cjs`; `claude plugin test ui/mos-path`; `node tests/test-397-provenance.cjs` | pending |
+| 397-13-T2 | 13 | 8 | TP-03, SC2 | engine | `claude plugin test ui/mos-path` (decisions.test.tsx, hold over 10 s, `timeoutMs: 60000`) | pending |
+| 397-13-T3 | 13 | 8 | TP-08 | engine | `claude plugin test ui/mos-path` (DecisionCard mounted) | pending |
+| 397-14-T1 | 14 | 9 | TP-03 | engine | `claude plugin test ui/mos-path` (shapes F0, F3, F4, F9) | pending |
+| 397-14-T2 | 14 | 9 | TP-03, TP-08 | engine | `claude plugin test ui/mos-path` (shapes F1, F2, F5, F6, F7) | pending |
+| 397-14-T3 | 14 | 9 | TP-03 | node + engine | `node tests/capture-397-suggest-fixture.cjs`; `claude plugin test ui/mos-path` | pending |
+| 397-15-T1 | 15 | 10 | TP-13 | engine + guard | `claude plugin test ui/mos-path && node tests/test-397-station-contract.cjs` | pending |
+| 397-15-T2 | 15 | 10 | TP-12 | engine | `claude plugin test ui/mos-path` (record.test.tsx) | pending |
+| 397-16-T1 | 16 | 11 | TP-10 | engine + guard | `claude plugin test ui/mos-path && node tests/test-397-part8.cjs` | pending |
+| 397-16-T2 | 16 | 11 | TP-11 | engine | `claude plugin test ui/mos-path` (websearch.test.tsx) | pending |
+| 397-17-T1 | 17 | 12 | TP-07 | engine | `claude plugin test ui/mos-path` (job and drift pure) | pending |
+| 397-17-T2 | 17 | 12 | TP-07, SC5 | engine | `claude plugin test ui/mos-path` (one model.complete per qualifying turn) | pending |
+| 397-17-T3 | 17 | 12 | TP-07 | engine | `claude plugin test ui/mos-path` (JobCard mounted) | pending |
+| 397-18-T1 | 18 | 13 | TP-09 | engine | `claude plugin test ui/mos-path` (ShelfItem) | pending |
+| 397-18-T2 | 18 | 13 | TP-09, SC4 | engine | `claude plugin test ui/mos-path` (one view_compile per press, no path) | pending |
+| 397-19-T1 | 19 | 14 | TP-15 | node + engine | `node tests/test-397-installed-layout.cjs`; compat.test.tsx | pending |
+| 397-19-T2 | 19 | 14 | TP-06, SC3 | guard + aggregator | `node tests/test-397-source-guards.cjs --strict-deck-use && bash tests/run-all-397.sh` | pending |
+| 397-20-T1 | 20 | 15 | TP-15 | record | `grep -c "^## Option" 397-DELIVERY.md` | pending |
+| 397-20-T2 | 20 | 15 | TP-15 | owner decision | precondition grep of 397-DELIVERY.md | pending |
+| 397-20-T3 | 20 | 15 | TP-15, SC3 | human (Windows) | `node tests/test-397-installed-layout.cjs` (precondition) | pending |
+| 397-20-T4 | 20 | 15 | TP-15 | record | `! grep -q "set by the release in plan 397-20" ui/mos-path/H1-SETUP.md` | pending |
+| 397-21-T1 | 21 | 16 | TP-16 | owner decision (D4) | `test -f 397-20-SUMMARY.md` (precondition) | pending |
+| 397-21-T2 | 21 | 16 | TP-16 | record | grep of T1, T2, T3 and the stop rule in 397-H1-PROTOCOL.md | pending |
+| 397-21-T3 | 21 | 16 | TP-16, SC6 | human study | precondition grep of the protocol | pending |
+| 397-21-T4 | 21 | 16 | TP-16, SC6 | record | `grep -n "H1 verdict" 397-H1-RESULT.md` | pending |
 
 ### Sampling Rate
 - **Per task commit:** `claude plugin test ui/mos-path` and `claude plugin validate ui/mos-path`

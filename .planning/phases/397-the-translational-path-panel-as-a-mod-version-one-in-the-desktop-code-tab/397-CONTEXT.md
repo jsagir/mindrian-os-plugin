@@ -75,3 +75,7 @@ P1 is the first investor tester (the 2026-11-16 hands-on session). Real tester n
 ## Owner decision D6 (2026-11-18, gate card, after the plan check)
 
 - D6 Phase 398 (the station mapping) lands BEFORE plan 397-15, so the H1 sessions show the eight-station path. Plan 397-15 must not start until Phase 398 is verified; its fixture is for tests only.
+
+## Workspace (resolves the audit question on the single-workspace rule)
+
+This phase runs in the sibling git worktree ~/dev/MindrianOS-Plugin-397 (branch work/397-translational-panel-mod). The CLAUDE.md workspace guard forbids the plugin install cache, not sibling worktrees of the dev repo; seven such worktrees already exist (git worktree list, 2026-11-18). Push and release still happen from the dev repo after the owner reviews every commit.
