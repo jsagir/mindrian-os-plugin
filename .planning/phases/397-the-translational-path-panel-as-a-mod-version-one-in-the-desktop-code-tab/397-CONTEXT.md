@@ -71,3 +71,7 @@ Open owner decisions D1-D4 (who tests first, where it runs, confidential data, w
 ## Naming
 
 P1 is the first investor tester (the 2026-11-16 hands-on session). Real tester names stay out of tracked files (owner rule); the identity is kept in the owner memory only. Other testers are T1, T2, T3.
+
+## Owner decision D6 (2026-11-18, gate card, after the plan check)
+
+- D6 Phase 398 (the station mapping) lands BEFORE plan 397-15, so the H1 sessions show the eight-station path. Plan 397-15 must not start until Phase 398 is verified; its fixture is for tests only.

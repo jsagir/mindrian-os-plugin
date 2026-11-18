@@ -471,17 +471,23 @@ for (const surface of ['terminal', 'desktop'] as const) {
 | A8 | Testers can install a second plugin (marketplace entry or `CLAUDE_CODE_PLUGIN_DIRS`) before the founder-silent session | Open Question 1 | fold into `mos` before H1 |
 | A9 | Haiku is reachable on the testers' accounts and its cost is small per check | Pattern 7 | drift off by default with a switch |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Delivery for H1: separate plugin or inside `mos`?**
    - Known: `mos` holds the module slot, the types file and the `mos` namespace (F4); a release per H1 fix is slow.
    - Unclear: whether testers can do a second install alone; whether two hooks modules per plugin are allowed (A3).
    - Recommendation: separate plugin for v1; measure A3 in Wave 0; owner names the plugin. `NEEDS_HUMAN: Ship the H1 panel as a second plugin (recommended) or inside the mos install?`
+   - RESOLVED: owner decision D5 (second walled plugin, ui/mos-path).
 2. **What mos-face draws on the Desktop Code tab.** 380 left it UNVERIFIED. Wave 0 live probe records it; the plan then decides suppression.
+   - RESOLVED: measured by the live Desktop probe in plan 397-06.
 3. **Free AskUserQuestion answers (no gate).** Needs a small server record (post + wait). Option on an existing tool or one new tool: planner decides with the tool-budget test.
+   - RESOLVED: plan 397-03 (panel_ask relay).
 4. **D4 demo case.** Owner open; the H1 plan needs a public question per D3 before the sessions.
+   - RESOLVED: owner checkpoint in plan 397-21.
 5. **Q&A digest source.** Mod-held (`$.store`) or server-read? Recommendation: the mod passes the digest rows as plain data to `view_compile`; nothing leaves the machine.
+   - RESOLVED: plan 397-08 (mod passes rows to view_compile).
 6. **Contribution record wording for inventorship.** Plain label only; no legal claim. Owner may want counsel wording later.
+   - RESOLVED: plan 397-15 (RC02, plain label, no legal claim).
 
 ## Environment Availability
 

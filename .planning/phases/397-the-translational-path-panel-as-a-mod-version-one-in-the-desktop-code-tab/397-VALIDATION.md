@@ -104,7 +104,7 @@ ROADMAP success criteria: SC1 -> 397-07, 397-10. SC2 -> 397-03, 397-13, 397-14. 
 | 397-20-T1 | 20 | 14 | TP-15 | record | `grep -c "^## Option" 397-DELIVERY.md` | pending |
 | 397-20-T2 | 20 | 14 | TP-15 | owner decision | precondition grep of 397-DELIVERY.md | pending |
 | 397-20-T3 | 20 | 14 | TP-15, SC3 | human (Windows) | `node tests/test-397-installed-layout.cjs` (precondition) | pending |
-| 397-20-T4 | 20 | 14 | TP-15 | record | `grep -c "set by the release in plan 397-20" ui/mos-path/H1-SETUP.md` is 0 | pending |
+| 397-20-T4 | 20 | 14 | TP-15 | record | `! grep -q "set by the release in plan 397-20" ui/mos-path/H1-SETUP.md` | pending |
 | 397-21-T1 | 21 | 15 | TP-16 | owner decision (D4) | `test -f 397-20-SUMMARY.md` (precondition) | pending |
 | 397-21-T2 | 21 | 15 | TP-16 | record | grep of T1, T2, T3 and the stop rule in 397-H1-PROTOCOL.md | pending |
 | 397-21-T3 | 21 | 15 | TP-16, SC6 | human study | precondition grep of the protocol | pending |
