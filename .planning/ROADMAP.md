@@ -4258,7 +4258,7 @@ Plans:
 **Requirements**: owner approval of the eight stations (2026-11-18, gate card); SEED-148; directive memory feedback_uiux_directive_translational_path.md.
 **canon_parts:** 7, 9
 **Depends on:** None
-**Plans:** 0 plans
+**Plans:** 5 plans in 5 waves (plan 01 has an owner mapping gate; plan 05 writes the verification file required by Phase 397 plan 15)
 
 **Success Criteria** (what must be true):
 
@@ -4269,4 +4269,8 @@ Plans:
 
 Plans:
 
-- [ ] TBD (run /gsd-plan-phase 398 to break down)
+- [ ] 398-01-PLAN.md -- owner-approved station map, strict reader, and phase test aggregator (wave 1, owner gate)
+- [ ] 398-02-PLAN.md -- navigation station progress and status_read consumer contract (wave 2)
+- [ ] 398-03-PLAN.md -- station metadata through legacy filing and room_changes rows (wave 3)
+- [ ] 398-04-PLAN.md -- legacy section and Phase 397 contract compatibility proof (wave 4)
+- [ ] 398-05-PLAN.md -- final checks and 398-VERIFICATION.md for the Phase 397 plan 15 precondition (wave 5)
