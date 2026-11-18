@@ -4210,3 +4210,24 @@ Plans:
 Plans:
 
 - [ ] TBD (run /gsd-plan-phase 395 to break down)
+
+### Phase 397: The translational-path panel as a mod: one json-render catalog, eight Data Room stations, version one in the Desktop Code tab
+
+**Goal:** Turn the panel into the product's experience while the terminal stays the runtime. One Vercel json-render catalog (pinned, pre-1.0) drives a mod renderer in the Claude Desktop Code tab pane; every F.0-F.9 decision shape renders as a panel component; the Data Room is restructured into eight stations (1 The question, 2 What is known, 3 The idea, 4 Does it hold, 5 Who owns it, 6 Who needs it, 7 The way out, 8 Handover). Version one carries the parts the Noga discovery audit ranked first: open-questions tracker, working / waiting / done status, large type, then the job card with intent-sync drift catch, plain options with where-they-lead, the Word and PDF handover shelf, the filing tray, ask-before-web-search, and the record of contribution.
+**Requirements**: from SEED-148 (`.planning/seeds/SEED-148-translational-path-panel-mod.md`): scope, gate H1, feasibility (spike ~/dev/mindrian-panel-spike, 3/3 tests pass), risks, owner decisions D1-D4.
+**canon_parts:** 3, 7, 8, 9, 11, 12
+**Depends on:** Phase 369.26 (live render check still human_needed), Phase 380 (mos-face shipped inside the plugin); related: Phase 395 (selection by job feeds the job card and intent sync)
+**Plans:** 0 plans
+
+**Success Criteria** (what must be true):
+
+  1. A json-render catalog of the panel components exists as data, and one mod renderer draws it on the desktop and terminal surfaces, proven by `claude plugin test` on both.
+  2. Every F.0-F.9 decision shape the plugin raises can render in the panel and return the person's pick to the session, with the gate ledger and gate_answer path unchanged.
+  3. New rooms are born with the eight stations, and today's sections map into them without data loss.
+  4. The version-one parts ship in the Desktop Code tab pane in the PwS book product system look, not Canon v5.
+  5. Word and PDF export runs through the plugin's MCP server, with no Python or pandoc on the user's machine.
+  6. The H1 test runs: other translational scientists first, then Noga (owner D1), each unassisted, in public-question mode (D3), and the result is recorded against H1.
+
+Plans:
+
+- [ ] TBD (run /gsd-plan-phase 397 to break down)

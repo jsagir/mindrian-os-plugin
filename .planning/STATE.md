@@ -7668,6 +7668,7 @@ Progress: [█████████░] 86%
 | Phase 145 P03 | 12min | 2 tasks | 3 files |
 
 ### Roadmap Evolution
+- Phase 397 added (2026-11-18): The translational-path panel as a mod (json-render catalog, eight Data Room stations, version one in the Desktop Code tab), promoted from SEED-148. Numbered 397 because 396 is taken on workspace/installer-four-host and 393 sits uncommitted in another tree.
 
 - Phase 384 added (2026-11-05): measured plugin speed pass on the ten ranked findings of the 2026-11-05 read-only runtime audit (five reviewers, all hypotheses until measured). Supersedes the paused Phase 382 plan; the 382 harness and the `doctor --all` timer fix stay on branch `workspace/perf-optimize` and are carried over by review, not by merge of that branch. Measure first, before and after numbers only.
 
