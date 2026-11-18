@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One catalog, many renderers</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F9F8F6}
+</style>
+</helmet>
+<div style="width: 1440px; height: 760px; box-sizing: border-box; padding: 16px; background: #F9F8F6; font-family: Figtree, Arial, sans-serif; color: #0B0B0B;">
+  <div style="height: 100%; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E4DFD6; border-radius: 12px; padding: 48px; display: flex; flex-direction: column; gap: 32px;">
+    <h1 style="margin: 0; font-weight: 700; font-size: 48px; letter-spacing: -0.02em; line-height: 1.05;">Describe a view once. Draw it everywhere.</h1>
+    <div style="flex-grow: 1; display: flex; align-items: stretch; gap: 0; min-height: 0;">
+      <div style="flex: 0 0 300px; display: flex; flex-direction: column; gap: 12px;">
+        <div style="font-size: 15px; font-weight: 600; color: #6B6760;">Who writes the view</div>
+        <div style="border: 1px solid #E4DFD6; border-radius: 12px; padding: 16px;"><div style="font-size: 20px; font-weight: 700;">The room engine</div><div style="font-size: 15px; color: #6B6760; line-height: 1.5;">Fixed views from the room's own record: decisions, evidence, state.</div></div>
+        <div style="border: 1px solid #E4DFD6; border-radius: 12px; padding: 16px;"><div style="font-size: 20px; font-weight: 700;">Theo and Larry</div><div style="font-size: 15px; color: #6B6760; line-height: 1.5;">New views on demand, built only from catalog parts.</div></div>
+        <div style="border-radius: 12px; padding: 16px; background: #0B0B0B; color: #FFFFFF;"><div style="font-size: 20px; font-weight: 700;">The terminal session</div><div style="font-size: 15px; line-height: 1.5; color: #C9C5BD;">Runs the work and computes. It never draws the experience.</div></div>
+      </div>
+      <div style="flex: 0 0 56px; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #6B6760;">→</div>
+      <div style="flex: 0 0 400px; background: #0053B5; border-radius: 12px; padding: 8px; display: flex; flex-direction: column;">
+        <div style="padding: 8px 10px 12px; color: #FFFFFF;"><div style="font-size: 13px; font-weight: 600;">json-render, pinned version</div><div style="font-size: 24px; font-weight: 700; letter-spacing: -0.01em;">One catalog</div></div>
+        <div style="flex-grow: 1; background: #FFFFFF; border-radius: 8px; padding: 4px 16px 16px; display: flex; flex-direction: column;">
+          <div style="display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid #E4DFD6; font-size: 15px;"><span><b>Decision card:</b> question, choices, the recommended one marked</span></div>
+          <div style="display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid #E4DFD6; font-size: 15px;"><span><b>Evidence list:</b> each item with its source</span></div>
+          <div style="display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid #E4DFD6; font-size: 15px;"><span><b>Claim check:</b> what it was checked against</span></div>
+          <div style="display: flex; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid #E4DFD6; font-size: 15px;"><span><b>Room card and room tree:</b> one room</span></div>
+          <div style="display: flex; justify-content: space-between; padding: 11px 0; font-size: 15px;"><span><b>Portfolio grid:</b> many rooms</span></div>
+          <div style="flex-grow: 1;"></div>
+          <div style="background: #F9F8F6; border: 1px solid #E4DFD6; border-radius: 8px; padding: 12px; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.5; white-space: pre-line;">{ "root": "d-1", "elements": {
+  "d-1": { "type": "DecisionCard",
+    "props": { "question": "[...]" } } } }</div>
+        </div>
+      </div>
+      <div style="flex: 0 0 56px; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #6B6760;">→</div>
+      <div style="flex: 1 1 0; display: flex; flex-direction: column; gap: 12px; min-width: 0;">
+        <div style="font-size: 15px; font-weight: 600; color: #6B6760;">Where it is drawn</div>
+        <div style="border: 1px solid #E4DFD6; border-radius: 12px; padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start;"><span style="width: 12px; height: 12px; border-radius: 3px; background: #0B0B0B; flex: none; margin-top: 6px;"></span><div><div style="font-size: 18px; font-weight: 700;">Terminal panel, for the scientist</div><div style="font-size: 14px; color: #6B6760;">Our own mod renderer: round-bordered boxes, text, buttons, colour grids.</div></div></div>
+        <div style="border: 1px solid #E4DFD6; border-radius: 12px; padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start;"><span style="width: 12px; height: 12px; border-radius: 3px; background: #0053B5; flex: none; margin-top: 6px;"></span><div><div style="font-size: 18px; font-weight: 700;">Browser and Desktop, for the portfolio manager</div><div style="font-size: 14px; color: #6B6760;">@json-render/react or /next; MCP Apps through @json-render/mcp.</div></div></div>
+        <div style="border: 1px solid #E4DFD6; border-radius: 12px; padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start;"><span style="width: 12px; height: 12px; border-radius: 3px; background: #005F73; flex: none; margin-top: 6px;"></span><div><div style="font-size: 18px; font-weight: 700;">Reports, for funders and tech transfer</div><div style="font-size: 14px; color: #6B6760;">@json-render/react-pdf and /react-email.</div></div></div>
+        <div style="border: 1px dashed #6B6760; border-radius: 12px; padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start;"><span style="width: 12px; height: 12px; border-radius: 3px; background: #C1007E; flex: none; margin-top: 6px;"></span><div><div style="font-size: 18px; font-weight: 700;">Later, for teams</div><div style="font-size: 14px; color: #6B6760;">@json-render/chat for Slack and Teams cards.</div></div></div>
+      </div>
+    </div>
+    <div style="font-size: 14px; color: #6B6760;">Decision 2026-11-18: one json-render catalog, terminal panel first, browser right after. Look: the PwS book product system, Clay University as reference.</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

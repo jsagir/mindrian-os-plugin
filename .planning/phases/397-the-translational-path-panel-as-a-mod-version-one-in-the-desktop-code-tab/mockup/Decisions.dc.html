@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Decision shapes as app parts</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F9F8F6}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1760px; box-sizing: border-box; padding: 16px; background: #F9F8F6; font-family: Figtree, Arial, sans-serif; color: #0B0B0B;">
+<div style="height: 100%; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E4DFD6; border-radius: 12px; padding: 48px; display: flex; flex-direction: column; gap: 48px;">
+
+  <div style="display: flex; flex-direction: column; gap: 12px;">
+    <h1 style="margin: 0; font-weight: 700; font-size: 48px; letter-spacing: -0.02em; line-height: 1.05;">Every decision becomes a part of the app.</h1>
+    <p style="margin: 0; font-size: 17px; line-height: 1.65; max-width: 720px; color: #0B0B0B;">The runtime emits a decision as data: its shape, its options, the job it serves. The panel draws it as a real component. The terminal keeps one line: a decision is waiting.</p>
+  </div>
+
+  <section style="display: flex; align-items: stretch; gap: 24px;">
+    <div style="flex: 0 0 440px; background: #0B0B0B; border-radius: 12px; padding: 20px; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.6; color: #F9F8F6; white-space: pre-line;">■ binding-assay - NEXT MOVE - decision gate
+▼ LOCAL / BRAIN / SIGNAL
+▶ Choose next move:
+  ▷ Run Methodology
+  ▷ Devil's Advocate
+  ▷ Bank Opportunity
+  ▷ Free-Text</div>
+    <div style="flex: 0 0 auto; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; color: #6B6760; font-size: 14px; font-weight: 600;"><span style="font-size: 28px;">→</span>Today vs the panel</div>
+    <div style="flex: 1 1 0; border: 1px solid #E4DFD6; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+      <div style="font-size: 14px; font-weight: 600; color: #6B6760;">Next step for this job</div>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+        <button style="flex: 1 1 200px; text-align: left; font-family: inherit; border: 2px solid #0B0B0B; border-radius: 12px; background: #FFFFFF; padding: 14px; cursor: pointer;"><div style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600;"><span style="background: #FFF3BF; padding: 2px 8px; border-radius: 6px;">Recommended</span></div><div style="font-size: 18px; font-weight: 700; margin-top: 6px;">Argue against [Claim B]</div><div style="font-size: 14px; color: #6B6760;">Find out if it survives before filing</div></button>
+        <button style="flex: 1 1 200px; text-align: left; font-family: inherit; border: 1px solid #E4DFD6; border-radius: 12px; background: #FFFFFF; padding: 14px; cursor: pointer;"><div style="font-size: 18px; font-weight: 700; margin-top: 26px;">Run a method</div><div style="font-size: 14px; color: #6B6760;">Theo picks the fitting one</div></button>
+        <button style="flex: 1 1 200px; text-align: left; font-family: inherit; border: 1px solid #E4DFD6; border-radius: 12px; background: #FFFFFF; padding: 14px; cursor: pointer;"><div style="font-size: 18px; font-weight: 700; margin-top: 26px;">Bank it as an opportunity</div><div style="font-size: 14px; color: #6B6760;">Keep it for later</div></button>
+      </div>
+      <label style="display: flex; align-items: center; height: 40px; border: 1px solid #E4DFD6; border-radius: 8px; padding: 0 12px; font-size: 15px; color: #6B6760;">Or say what you want to do instead</label>
+    </div>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 16px;">
+    <h2 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.02em;">Three parts that are always there</h2>
+    <div style="display: flex; gap: 20px; align-items: stretch;">
+      <div style="flex: 1 1 0; background: #0053B5; border-radius: 12px; padding: 8px;">
+        <div style="padding: 8px 10px 12px; color: #FFFFFF;"><div style="font-size: 13px; font-weight: 600;">The job · checked every turn</div><div style="font-size: 22px; font-weight: 700;">What is this room for right now?</div></div>
+        <div style="background: #FFFFFF; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px;">
+          <div style="font-size: 17px; line-height: 1.5;"><b>When</b> two papers disagree on [Claim B], <b>I want to</b> decide which claim leads the filing, <b>so that</b> the attorney drafts the strongest scope first.</div>
+          <div style="font-size: 14px; color: #6B6760;"><b style="color: #0B0B0B;">Done when:</b> a decision is recorded in the room.</div>
+          <div style="display: flex; flex-direction: column; gap: 0; border: 1px solid #E4DFD6; border-radius: 8px; overflow: hidden; font-size: 14px;">
+            <div style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: #F9F8F6;"><span style="width: 8px; height: 8px; border-radius: 4px; background: #00874A;"></span><b>Intent in sync</b><span style="color: #6B6760;">your room and Theo read the same job</span></div>
+            <div style="display: flex; justify-content: space-between; padding: 8px 10px; border-top: 1px solid #E4DFD6;"><span style="color: #6B6760;">Your room says</span><span style="font-weight: 600;">decide if it is worth pursuing</span></div>
+            <div style="display: flex; justify-content: space-between; padding: 8px 10px; border-top: 1px solid #E4DFD6;"><span style="color: #6B6760;">Theo matches</span><span style="font-weight: 600;">argue against it, then pull it together</span></div>
+          </div>
+          <div style="font-size: 13px; color: #6B6760;">When your last turns drift from the job, this card turns yellow and asks once.</div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button style="font-family: inherit; font-size: 14px; font-weight: 600; height: 38px; padding: 0 14px; border: none; border-radius: 8px; background: #000000; color: #FFFFFF; cursor: pointer;">Still the job</button>
+            <button style="font-family: inherit; font-size: 14px; font-weight: 600; height: 38px; padding: 0 14px; border: 1px solid #0B0B0B; border-radius: 8px; background: #FFFFFF; color: #0B0B0B; cursor: pointer;">The job changed</button>
+          </div>
+        </div>
+      </div>
+      <div style="flex: 1 1 0; background: #00874A; border-radius: 12px; padding: 8px;">
+        <div style="padding: 8px 10px 12px; color: #FFFFFF;"><div style="font-size: 13px; font-weight: 600;">The next step · from the job</div><div style="font-size: 22px; font-weight: 700;">One move, with its reason</div></div>
+        <div style="background: #FFFFFF; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px;">
+          <div style="font-size: 20px; font-weight: 700; line-height: 1.3;">Argue against [Claim B] before you choose.</div>
+          <div style="font-size: 15px; line-height: 1.5;"><span style="background: #FFF3BF; padding: 1px 4px;">Why: the job is a filing decision, and [Claim B] is the one with a dispute.</span></div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button style="font-family: inherit; font-size: 14px; font-weight: 600; height: 38px; padding: 0 14px; border: none; border-radius: 8px; background: #000000; color: #FFFFFF; cursor: pointer;">Do it  →</button>
+            <button style="font-family: inherit; font-size: 14px; font-weight: 600; height: 38px; padding: 0 14px; border: 1px solid #0B0B0B; border-radius: 8px; background: #FFFFFF; color: #0B0B0B; cursor: pointer;">Other moves</button>
+          </div>
+        </div>
+      </div>
+      <div style="flex: 1 1 0; background: #A3410F; border-radius: 12px; padding: 8px;">
+        <div style="padding: 8px 10px 12px; color: #FFFFFF;"><div style="font-size: 13px; font-weight: 600;">Filing tray · F.8 basket</div><div style="font-size: 22px; font-weight: 700;">Findings ready to file</div></div>
+        <div style="background: #FFFFFF; border-radius: 8px; padding: 8px 16px 16px; display: flex; flex-direction: column;">
+          <label style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid #E4DFD6; font-size: 15px;"><input type="checkbox" checked style="margin-top: 3px;"><span><b>Evidence:</b> [Claim A] has a primary source</span></label>
+          <label style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid #E4DFD6; font-size: 15px;"><input type="checkbox" checked style="margin-top: 3px;"><span><b>Contradiction:</b> [Paper 1] vs [Paper 2] on dose</span></label>
+          <label style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; font-size: 15px;"><input type="checkbox" style="margin-top: 3px;"><span><b>Assumption:</b> assay matches the use case</span></label>
+          <button style="margin-top: 8px; align-self: flex-start; font-family: inherit; font-size: 14px; font-weight: 600; height: 38px; padding: 0 14px; border: none; border-radius: 8px; background: #000000; color: #FFFFFF; cursor: pointer;">File 2 findings</button>
+          <div style="font-size: 13px; color: #6B6760; margin-top: 8px;">Filed as proposed, never as confirmed. Unticking one asks why, and keeps the reason.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 16px;">
+    <h2 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.02em;">The ten decision shapes, drawn</h2>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px;">
+
+      <div style="border: 1px solid #E4DFD6; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+        <div style="font-size: 13px; font-weight: 600; color: #6B6760;">F.0 · Confirm</div>
+        <div style="font-size: 18px; font-weight: 700;">Keep Theo's suggestion?</div>
+        <div style="display: flex; gap: 6px;">
+          <button style="font-family: inherit; font-size: 14px; font-weight: 600; height: 36px; padding: 0 12px; border: none; border-radius: 8px; background: #000000; color: #FFFFFF;">Approve</button>
+          <button style="font-family: inherit; font-size: 14px; font-weight: 600; height: 36px; padding: 0 12px; border: 1px solid #0B0B0B; border-radius: 8px; background: #FFFFFF;">Reject</button>
+          <button style="font-family: inherit; font-size: 14px; font-weight: 600; height: 36px; padding: 0 12px; border: 1px solid #E4DFD6; border-radius: 8px; background: #FFFFFF;">Later</button>
+        </div>
+        <div style="font-size: 13px; color: #6B6760;">Reject opens a one-line "why", kept as data.</div>
+      </div>
+
+      <div style="border: 1px solid #E4DFD6; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+        <div style="font-size: 13px; font-weight: 600; color: #6B6760;">F.1 · Next move</div>
+        <div style="font-size: 18px; font-weight: 700;">Three to five move cards</div>
+        <div style="display: flex; gap: 6px;"><div style="flex: 1; height: 48px; border: 2px solid #0B0B0B; border-radius: 8px;"></div><div style="flex: 1; height: 48px; border: 1px solid #E4DFD6; border-radius: 8px;"></div><div style="flex: 1; height: 48px; border: 1px solid #E4DFD6; border-radius: 8px;"></div></div>
+        <div style="font-size: 13px; color: #6B6760;">At most one marked recommended, only when Theo is confident. A free-text field is always last.</div>
+      </div>
+
+      <div style="border: 1px solid #E4DFD6; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+        <div style="font-size: 13px; font-weight: 600; color: #6B6760;">F.2 · Path</div>
+        <div style="font-size: 18px; font-weight: 700;">Choose the route, not the step</div>
+        <div style="display: flex; border: 1px solid #E4DFD6; border-radius: 8px; overflow: hidden; font-size: 14px; font-weight: 600;"><div style="flex: 1; padding: 9px; text-align: center; background: #0B0B0B; color: #FFFFFF;">Keep the plan</div><div style="flex: 1; padding: 9px; text-align: center;">Replan</div><div style="flex: 1; padding: 9px; text-align: center;">Scenarios</div></div>
+        <div style="font-size: 13px; color: #6B6760;">A segmented control over the plan, shown as a short route line.</div>
+      </div>
+
+      <div style="border: 1px solid #E4DFD6; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+        <div style="font-size: 13px; font-weight: 600; color: #6B6760;">F.3 · Depth</div>
+        <div style="font-size: 18px; font-weight: 700;">How deep before we come back?</div>
+        <div style="display: flex; align-items: center; gap: 0; padding: 8px 4px;">
+          <div style="width: 14px; height: 14px; border-radius: 7px; background: #0B0B0B;"></div><div style="flex: 1; height: 2px; background: #0B0B0B;"></div><div style="width: 18px; height: 18px; border-radius: 9px; background: #0053B5; border: 3px solid #FFFFFF; box-shadow: 0 0 0 2px #0053B5;"></div><div style="flex: 1; height: 2px; background: #E4DFD6;"></div><div style="width: 14px; height: 14px; border-radius: 7px; background: #E4DFD6;"></div><div style="flex: 1; height: 2px; background: #E4DFD6;"></div><div style="width: 14px; height: 14px; border-radius: 7px; background: #E4DFD6;"></div>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 12px; color: #6B6760;"><span>Shallow</span><span>Medium</span><span>Deep</span><span>Extreme</span></div>
+      </div>
+
+      <div style="border: 1px solid #E4DFD6; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+        <div style="font-size: 13px; font-weight: 600; color: #6B6760;">F.4 · Harvest</div>
+        <div style="font-size: 18px; font-weight: 700;">What should we take from this?</div>
+        <div style="display: flex; flex-direction: column; gap: 4px; font-size: 14px;">
+          <div style="padding: 7px 10px; border: 1px solid #E4DFD6; border-radius: 8px;">Key insights</div>
+          <div style="padding: 7px 10px; border: 1px solid #E4DFD6; border-radius: 8px; margin-left: 12px;">+ the contradictions</div>
+          <div style="padding: 7px 10px; border: 2px solid #0B0B0B; border-radius: 8px; margin-left: 24px; font-weight: 600;">+ the actions</div>
+          <div style="padding: 7px 10px; border: 1px solid #E4DFD6; border-radius: 8px; margin-left: 36px;">Draft the document</div>
+        </div>
+      </div>
+
+      <div style="border: 1px solid #E4DFD6; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+        <div style="font-size: 13px; font-weight: 600; color: #6B6760;">F.5 · Branches</div>
+        <div style="font-size: 18px; font-weight: 700;">Two lines of work, side by side</div>
+        <div style="display: flex; gap: 8px;"><div style="flex: 1; border-radius: 8px; background: #005F73; color: #FFFFFF; padding: 10px; font-size: 14px; font-weight: 600;">Branch A</div><div style="flex: 1; border-radius: 8px; background: #6B2FA0; color: #FFFFFF; padding: 10px; font-size: 14px; font-weight: 600;">Branch B</div></div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; font-weight: 600;"><span style="padding: 5px 10px; border: 1px solid #E4DFD6; border-radius: 8px;">Continue</span><span style="padding: 5px 10px; border: 1px solid #E4DFD6; border-radius: 8px;">Merge</span><span style="padding: 5px 10px; border: 1px solid #E4DFD6; border-radius: 8px;">Compare</span><span style="padding: 5px 10px; border: 1px solid #E4DFD6; border-radius: 8px;">Park</span><span style="padding: 5px 10px; border: 1px solid #E4DFD6; border-radius: 8px;">Drop</span></div>
+      </div>
+
+      <div style="border: 1px solid #E4DFD6; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+        <div style="font-size: 13px; font-weight: 600; color: #6B6760;">F.6 · Plan review, against the job</div>
+        <div style="font-size: 18px; font-weight: 700;">Does this plan do the job?</div>
+        <div style="font-size: 14px; line-height: 1.5; padding: 10px; background: #F9F8F6; border-radius: 8px;"><b>Job:</b> decide which claim leads the filing</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; font-weight: 600;"><span style="padding: 6px 10px; border-radius: 8px; background: #000000; color: #FFFFFF;">Approve plan</span><span style="padding: 6px 10px; border: 1px solid #0B0B0B; border-radius: 8px;">Revise</span><span style="padding: 6px 10px; border: 1px solid #E4DFD6; border-radius: 8px;">Replan</span><span style="padding: 6px 10px; border: 1px solid #E4DFD6; border-radius: 8px;">Later</span></div>
+      </div>
+
+      <div style="border: 1px solid #E4DFD6; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+        <div style="font-size: 13px; font-weight: 600; color: #6B6760;">F.7 · Reach</div>
+        <div style="font-size: 18px; font-weight: 700;">Where could we reach next?</div>
+        <div style="display: flex; flex-direction: column; font-size: 14px;">
+          <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #E4DFD6;"><span>Search the literature</span><span style="font-weight: 600;">strong fit</span></div>
+          <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #E4DFD6;"><span>Look for an analogy</span><span style="color: #6B6760;">fair fit</span></div>
+          <div style="display: flex; justify-content: space-between; padding: 8px 0;"><span>Hear six perspectives</span><span style="color: #6B6760;">fair fit</span></div>
+        </div>
+      </div>
+
+      <div style="border: 1px solid #E4DFD6; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+        <div style="font-size: 13px; font-weight: 600; color: #6B6760;">F.9 · Reconcile, in order</div>
+        <div style="font-size: 18px; font-weight: 700;">Go through these one by one</div>
+        <div style="display: flex; flex-direction: column; gap: 6px; font-size: 14px;">
+          <div style="display: flex; align-items: center; gap: 8px;"><span style="width: 22px; height: 22px; border-radius: 6px; background: #0B0B0B; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center;">1</span><span style="flex: 1;">[Session A] says X</span><span style="font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 6px; background: #000000; color: #FFFFFF;">Approve</span></div>
+          <div style="display: flex; align-items: center; gap: 8px;"><span style="width: 22px; height: 22px; border-radius: 6px; border: 1px solid #0B0B0B; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-sizing: border-box;">2</span><span style="flex: 1;">[Session B] says not X</span><span style="font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 6px; border: 1px solid #E4DFD6;">Reject · Defer</span></div>
+        </div>
+      </div>
+    </div>
+    <div style="font-size: 14px; color: #6B6760;">F.8, the filing tray, is the third always-present part above. Shape codes are for the build team only; people see the plain names.</div>
+  </section>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1760}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
