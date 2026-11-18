@@ -22,11 +22,11 @@ From "What to build (version one)":
 
 From "Gate":
 
-> Hypothesis H1: a translational scientist reaches a deliverable she would send, with no one at the keyboard, once the steering is on screen. Test: Noga plus two scientists, one 90-minute session each, founder silent. If no one finishes with a sendable document, the product becomes a guided service and this plan changes.
+> Hypothesis H1: a translational scientist reaches a deliverable she would send, with no one at the keyboard, once the steering is on screen. Test: P1 plus two scientists, one 90-minute session each, founder silent. If no one finishes with a sendable document, the product becomes a guided service and this plan changes.
 
 From "Owner decisions (2026-11-18, gate card)":
 
-> - D1 Who tests first: OTHER translational scientists first, then Noga (protect the Merck introduction from a weak first run). Overrides the recommendation.
+> - D1 Who tests first: OTHER translational scientists first, then P1 (protect the the pharma company introduction from a weak first run). Overrides the recommendation.
 > - D2 Where it runs: the Claude Desktop Code tab (mod pane).
 > - D3 Confidential data: public-question mode, stated on screen.
 > - D4 Demo case: TBD (owner left open).
@@ -583,7 +583,7 @@ Too big for one phase as written. Split these out or keep them as separate, inde
 | 3 | Decision relay for F.0-F.9 + ask-before-web-search (SC2) | 2, 0d | yes |
 | 4 | Job card + drift with cost ledger (SC5); plain options; filing tray; contribution record; station strip on 398 interface | 3 (398 for live stations) | yes |
 | 5 | Handover shelf in the pane over 1x; installed layout; Windows check; close-out guards and README | 4, 1x | partly (Windows human) |
-| 6 | H1 study: other scientists first, then Noga, public-question mode, result recorded (SC6) | 5, D4 answered | no (human) |
+| 6 | H1 study: other scientists first, then P1, public-question mode, result recorded (SC6) | 5, D4 answered | no (human) |
 
 ## Sources
 

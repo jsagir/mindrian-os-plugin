@@ -4213,11 +4213,11 @@ Plans:
 
 ### Phase 397: The translational-path panel as a mod, version one in the Desktop Code tab
 
-**Goal:** Turn the panel into the product's experience while the terminal stays the runtime. One Vercel json-render catalog (pinned, pre-1.0) drives a mod renderer in the Claude Desktop Code tab pane, built on the Phase 369.26 workspace mod; every F.0-F.9 decision shape renders as a panel component and returns the person's pick to the session. Version one carries the parts the Noga discovery audit ranked first: open-questions tracker, working / waiting / done status, large type, then the job card with intent-sync drift catch, plain options with where-they-lead, the Word and PDF handover shelf, the filing tray, ask-before-web-search, and the record of contribution. The panel shows the eight stations through the Phase 398 mapping.
-**Requirements**: from SEED-148 (`.planning/seeds/SEED-148-translational-path-panel-mod.md`): scope, gate H1, feasibility (spike ~/dev/mindrian-panel-spike, 3/3 tests pass), risks, owner decisions D1-D4.
+**Goal:** Turn the panel into the product's experience while the terminal stays the runtime. One Vercel json-render catalog (pinned, pre-1.0) drives a mod renderer in the Claude Desktop Code tab pane, built on the Phase 369.26 workspace mod; every F.0-F.9 decision shape renders as a panel component and returns the person's pick to the session. Version one carries the parts the P1 discovery audit ranked first: open-questions tracker, working / waiting / done status, large type, then the job card with intent-sync drift catch, plain options with where-they-lead, the Word and PDF handover shelf, the filing tray, ask-before-web-search, and the record of contribution. The panel shows the eight stations through the Phase 398 mapping.
+**Requirements**: from SEED-148 (`.planning/seeds/SEED-148-translational-path-panel-mod.md`): scope, gate H1, feasibility (spike ~/dev/mindrian-panel-spike, 3/3 tests pass), risks, owner decisions D1-D4. TP-00 to TP-16 minted at plan time 2026-11-18 from 397-RESEARCH.md (not registered in REQUIREMENTS.md, the 369.26 precedent): TP-00 369.26 test repair and WS-16 live check; TP-01 walled package; TP-02 catalog and renderer; TP-03 decision relay; TP-04 status; TP-05 open questions; TP-06 PwS look; TP-07 job card and drift; TP-08 plain options; TP-09 Word and PDF handover; TP-10 filing tray; TP-11 ask before web search; TP-12 record of contribution; TP-13 stations through 398; TP-14 public-question mode; TP-15 delivery and Windows check; TP-16 H1 study. Owner decision D5 (2026-11-18): a second walled plugin `mos-path` under ui/.
 **canon_parts:** 3, 7, 8, 9, 11, 12
 **Depends on:** Phase 369.26 (live render check still human_needed), Phase 380 (mos-face shipped inside the plugin), Phase 398 (station mapping); related: Phase 395 (selection by job feeds the job card and intent sync)
-**Plans:** 0 plans
+**Plans:** 21 plans in 15 waves (W1: 01-04; W2: 05-08; W3: 09; W4: 10; W5: 11; W6: 12; W7: 13; W8: 14; W9: 15; W10: 16; W11: 17; W12: 18; W13: 19; W14: 20; W15: 21); plans 04, 05, 06, 07, 20 and 21 are non-autonomous (package checks, live checks, owner decisions, the H1 study)
 
 **Success Criteria** (what must be true):
 
@@ -4226,11 +4226,31 @@ Plans:
   3. The version-one parts ship in the Desktop Code tab pane in the PwS book product system look, not Canon v5.
   4. Word and PDF export runs through the plugin's MCP server, with no Python or pandoc on the user's machine.
   5. Drift checks run at most once per turn on a small model, and their cost is measured.
-  6. The H1 test runs: other translational scientists first, then Noga (owner D1), each unassisted, in public-question mode (D3), and the result is recorded against H1.
+  6. The H1 test runs: other translational scientists first, then P1 (owner D1), each unassisted, in public-question mode (D3), and the result is recorded against H1.
 
 Plans:
 
-- [ ] TBD (run /gsd-plan-phase 397 to break down)
+- [ ] 397-01-PLAN.md -- Wave 0a: repair the 369.26 engine tests on Claude Code 2.1.327 (TP-00)
+- [ ] 397-02-PLAN.md -- Wave 0c: engine-fact spike in a scratch plugin, facts E1 to E16, kept proof (TP-02, TP-03, TP-07, TP-11)
+- [ ] 397-03-PLAN.md -- server: gate_list wait_ms long-poll and the panel_ask relay, registries and budget (TP-03, TP-11, SC2)
+- [ ] 397-04-PLAN.md -- walled Word and PDF writer (docx, pdfmake) bundled for Node, package checkpoint (TP-09, SC4) (non-autonomous)
+- [ ] 397-05-PLAN.md -- Wave 0b: 369.26 WS-16 live render check read by a person (TP-00) (non-autonomous)
+- [ ] 397-06-PLAN.md -- Wave 0d: live Desktop Code tab probe, facts L1 to L12 and the HOLD_LIVE branch (TP-03, TP-06, TP-15) (non-autonomous)
+- [ ] 397-07-PLAN.md -- the second walled plugin mos-path: scaffold, pinned json-render bundle, wall and name guards, aggregator, package checkpoint (TP-01, SC1) (non-autonomous)
+- [ ] 397-08-PLAN.md -- server: view_compile handover view (digest, room, record; docx or pdf), contained write (TP-09, SC4)
+- [ ] 397-09-PLAN.md -- copy deck, PwS book tokens, copy and source guards (TP-06, SC3)
+- [ ] 397-10-PLAN.md -- catalog as data, one renderer on desktop and terminal, the show mod tool (TP-02, SC1)
+- [ ] 397-11-PLAN.md -- pane and room view, public-question line, no-room state, Part 8 guard (TP-06, TP-14, SC3)
+- [ ] 397-12-PLAN.md -- working / waiting / done status and the open-questions tracker (TP-04, TP-05, SC3)
+- [ ] 397-13-PLAN.md -- decision hold through $.mcp.call waits, gate_answer from the pane, DecisionCard frame, plain options (TP-03, TP-08, SC2)
+- [ ] 397-14-PLAN.md -- the recorded decision shapes F.0 to F.7 and F.9 and the next-step card (TP-03, TP-08, SC2)
+- [ ] 397-15-PLAN.md -- station strip through the Phase 398 contract and the record of contribution (TP-13, TP-12, SC3)
+- [ ] 397-16-PLAN.md -- filing tray (F.8, proposed only) and ask before web search (TP-10, TP-11, SC3)
+- [ ] 397-17-PLAN.md -- job card and drift check on haiku, at most once per turn, cost ledger (TP-07, SC5)
+- [ ] 397-18-PLAN.md -- handover shelf in the pane: Word and PDF, file name and folder on screen (TP-09, SC4)
+- [ ] 397-19-PLAN.md -- installed layout, older-server fallbacks, strict guards, tester setup page, READMEs (TP-15, TP-06, SC3)
+- [ ] 397-20-PLAN.md -- delivery choice, release by a person, Windows Desktop smoke check (TP-15, SC3) (non-autonomous)
+- [ ] 397-21-PLAN.md -- H1 study: demo case (D4), other scientists first then P1 (D1), public-question mode (D3), verdict (TP-16, SC6) (non-autonomous)
 
 ### Phase 398: The eight Data Room stations as a mapping layer over today's sections
 
