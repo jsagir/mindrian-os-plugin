@@ -63,3 +63,7 @@ Open owner decisions D1-D4 (who tests first, where it runs, confidential data, w
 - D2 Where it runs: the Claude Desktop Code tab (mod pane).
 - D3 Confidential data: public-question mode, stated on screen.
 - D4 Demo case: TBD (owner left open).
+
+## Owner decision D5 (2026-11-18, gate card, after research)
+
+- D5 Delivery for the H1 sessions: a SECOND, walled plugin (working name `mos-path`), next to the mos install; 369.26 and mos-face stay unchanged; moving it into the mos install is a later phase after H1.
