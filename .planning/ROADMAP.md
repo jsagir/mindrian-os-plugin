@@ -4211,23 +4211,42 @@ Plans:
 
 - [ ] TBD (run /gsd-plan-phase 395 to break down)
 
-### Phase 397: The translational-path panel as a mod: one json-render catalog, eight Data Room stations, version one in the Desktop Code tab
+### Phase 397: The translational-path panel as a mod, version one in the Desktop Code tab
 
-**Goal:** Turn the panel into the product's experience while the terminal stays the runtime. One Vercel json-render catalog (pinned, pre-1.0) drives a mod renderer in the Claude Desktop Code tab pane; every F.0-F.9 decision shape renders as a panel component; the Data Room is restructured into eight stations (1 The question, 2 What is known, 3 The idea, 4 Does it hold, 5 Who owns it, 6 Who needs it, 7 The way out, 8 Handover). Version one carries the parts the Noga discovery audit ranked first: open-questions tracker, working / waiting / done status, large type, then the job card with intent-sync drift catch, plain options with where-they-lead, the Word and PDF handover shelf, the filing tray, ask-before-web-search, and the record of contribution.
+**Goal:** Turn the panel into the product's experience while the terminal stays the runtime. One Vercel json-render catalog (pinned, pre-1.0) drives a mod renderer in the Claude Desktop Code tab pane, built on the Phase 369.26 workspace mod; every F.0-F.9 decision shape renders as a panel component and returns the person's pick to the session. Version one carries the parts the Noga discovery audit ranked first: open-questions tracker, working / waiting / done status, large type, then the job card with intent-sync drift catch, plain options with where-they-lead, the Word and PDF handover shelf, the filing tray, ask-before-web-search, and the record of contribution. The panel shows the eight stations through the Phase 398 mapping.
 **Requirements**: from SEED-148 (`.planning/seeds/SEED-148-translational-path-panel-mod.md`): scope, gate H1, feasibility (spike ~/dev/mindrian-panel-spike, 3/3 tests pass), risks, owner decisions D1-D4.
 **canon_parts:** 3, 7, 8, 9, 11, 12
-**Depends on:** Phase 369.26 (live render check still human_needed), Phase 380 (mos-face shipped inside the plugin); related: Phase 395 (selection by job feeds the job card and intent sync)
+**Depends on:** Phase 369.26 (live render check still human_needed), Phase 380 (mos-face shipped inside the plugin), Phase 398 (station mapping); related: Phase 395 (selection by job feeds the job card and intent sync)
 **Plans:** 0 plans
 
 **Success Criteria** (what must be true):
 
   1. A json-render catalog of the panel components exists as data, and one mod renderer draws it on the desktop and terminal surfaces, proven by `claude plugin test` on both.
   2. Every F.0-F.9 decision shape the plugin raises can render in the panel and return the person's pick to the session, with the gate ledger and gate_answer path unchanged.
-  3. New rooms are born with the eight stations, and today's sections map into them without data loss.
-  4. The version-one parts ship in the Desktop Code tab pane in the PwS book product system look, not Canon v5.
-  5. Word and PDF export runs through the plugin's MCP server, with no Python or pandoc on the user's machine.
+  3. The version-one parts ship in the Desktop Code tab pane in the PwS book product system look, not Canon v5.
+  4. Word and PDF export runs through the plugin's MCP server, with no Python or pandoc on the user's machine.
+  5. Drift checks run at most once per turn on a small model, and their cost is measured.
   6. The H1 test runs: other translational scientists first, then Noga (owner D1), each unassisted, in public-question mode (D3), and the result is recorded against H1.
 
 Plans:
 
 - [ ] TBD (run /gsd-plan-phase 397 to break down)
+
+### Phase 398: The eight Data Room stations as a mapping layer over today's sections
+
+**Goal:** Give every room the eight translational stations (1 The question, 2 What is known, 3 The idea, 4 Does it hold, 5 Who owns it, 6 Who needs it, 7 The way out, 8 Handover; the opportunity bank as a side shelf) as a mapping onto today's sections, so the panel, new rooms and filing speak in stations while the files that name today's sections keep working (counted 2026-11-18: problem-definition 202, market-analysis 168, business-model 90, financial-model 73, legal-ip 44 files). The full on-disk rename is a later, deliberate phase, opened only if the H1 test shows the stations help.
+**Requirements**: owner approval of the eight stations (2026-11-18, gate card); SEED-148; directive memory feedback_uiux_directive_translational_path.md.
+**canon_parts:** 7, 9
+**Depends on:** None
+**Plans:** 0 plans
+
+**Success Criteria** (what must be true):
+
+  1. One station map (data, not prose) assigns every current section to one station, with "What is known" and "Does it hold" defined for the material that has no section today.
+  2. A room reports its current station, and filing a finding names the station it lands in, through the existing chokepoints.
+  3. No existing room, command or test breaks; today's section names stay valid on disk.
+  4. The panel (Phase 397) reads stations only through this map.
+
+Plans:
+
+- [ ] TBD (run /gsd-plan-phase 398 to break down)
