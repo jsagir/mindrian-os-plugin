@@ -284,3 +284,78 @@ UNVERIFIED, new in r5.3:
 29. Whether every material minter's card holds an option that is not approving (AC4b.9 lists them; tool-router.cjs:1882, sensors.cjs:737 and canon-release.cjs:286 were not read for this).
 30. No test was run for r5.3; it is a design change only.
 
+## 11. Facts added for design r5.4 (read on 2026-11-27 in the 405 worktree; PROVEN unless marked)
+
+Source of the questions: 405-CODEX-REVIEW.md (B1, M1 to M6, m1), 405-GOLDFISH-R7-implementation-readiness.md (m1 to m7), rulings OR-41 to OR-46 and OR-49.
+
+### 11.1 What the server can know about the caller of a click (B1)
+
+- A tool handler gets `(args, extra)`. gate_answer reads the session id with `resolveEffectiveSessionId(undefined, extra)` and the route with `answerRoute.routeOf(extra, gate_id)` (lib/mcp/tools/gate.cjs:1623-1630).
+- `routeOf` returns `browser_nonce` only for a request `_meta` proof: an HMAC over the gate id, keyed from a control token file that must be owned by the user and closed to others (lib/mcp/answer-route.cjs:52-71 `readControlToken`, :73-83 `proofFrom`, :88-105 `routeOf`). Every other caller is `mcp_relayed`. `confirmReason` has two branches (:110-113).
+- The client name and version come from `getClientVersion()` of the connection, else from the request envelope (lib/mcp/surface-detect.cjs:250-270). They belong to the connection, so they are equal for every call on it.
+- The decision view sends its answer with `view.callTool('gate_answer', ...)` (lib/mcp/app-html/decision.html:155). `callTool` is `app.callServerTool({name, arguments}, {timeout: 60000})` (lib/mcp/app-identity.js:52-55).
+- The host side of that call: the bridge handler `oncalltool` gets the view's `tools/call` and, in the package example, forwards it with `mcpClient.request({method: "tools/call", params})` (node_modules/@modelcontextprotocol/ext-apps/dist/src/app-bridge.d.ts:657-672). No field of the forwarded request names the view as the origin. So the server cannot tell a view call from a model call.
+- `visibility` is tool metadata for the host: "model: Tool visible to and callable by the agent; app: Tool callable by the app from this server only"; default `["model", "app"]` (ext-apps dist/src/spec.types.d.ts:619-640). The helper `isToolVisibilityAppOnly` is a host-side helper (app-bridge.d.ts:38-44). The server has no enforcement point.
+- The host context that a view receives holds `toolInfo` (the id and definition of the call that opened the view), theme, display mode, dimensions, locale, time zone, `userAgent`, platform, device capabilities and safe area (spec.types.d.ts:222-280). It holds no secret from the server and no proof of a user action.
+- The view resource is served by a callback that runs per read: `registerAppResource(server, 'mindrian-decision', URI, {...}, async () => ({contents: [{uri, mimeType, text: loadTemplate('decision.html'), _meta}]}))` (lib/mcp/gate-app.cjs:13-18). `loadTemplate` builds the HTML from the template, the face script and the identity script at each call (lib/mcp/app-views.cjs:39-52). So a per-read value can be written into the HTML.
+- A view can read a server resource through the host: `readServerResource(params, options)` (ext-apps dist/src/app.d.ts:714).
+- The gate tools register with plain `server.registerTool` and `_meta: gateApp.TOOL_META` (gate.cjs:1411-1416 gate_render, :1611-1616 gate_answer); `TOOL_META` is `{ui: {resourceUri, visibility: ['model', 'app']}}` (gate-app.cjs:7). The spike probe registers its app-only tools with `registerAppTool` (.planning/spikes/405-desktop/probe-server.cjs:178-183, :195-200). The two registration forms differ; leg SP6m uses the production form.
+- The ledger: `mintGate` stores the entry under a session key and replaces an entry of the same session (lib/mcp/gate-ledger.cjs:114-131); `consumeGate` checks the session before the one delete (:202-215).
+- S (not read from a primary document in this session): Claude Code gives the model tools that list and read MCP resources. UNVERIFIED: whether the merged chat gives the model any way to read a `ui://` resource (leg SP6l).
+- UNVERIFIED: whether a host forwards request `_meta` from a view call; whether a host caches the view HTML across server restarts.
+
+### 11.2 The meeting write and the other write paths (M1)
+
+- `resolveWriteTargetOrRefusal(sessionId, fallbackRoomDir, surface)` is defined at lib/mcp/tool-router.cjs:114-120; its body is one call of `sessionRoom.resolveMcpWriteRoom` at :115 with `walkUp: true`. It is exported at :2569.
+- It has 4 callers: :1205 (file-opportunity), :1229 (create-funding), :1248 (update-funding-stage), :1797 (the meeting claim). The meeting branch then opens room.db (:1799), writes with `meetingNavigation.writeClaimNode` (:1811), builds a card with the option ids `approve`, `reject`, `defer` (:1833-1835) and mints the gate (:1882).
+- So r5.3 site "tool-router.cjs:115" already was the body that the meeting branch calls. The Codex finding is right that the design did not name the branch and had no fixture for it; r5.4 adds both (OR-46: the finding is accepted).
+- `resolveMcpWriteRoom` is at lib/mcp/session-room.cjs:285; its first step is the read-only `resolveMcpSessionRoom` at :289. It holds no registry check today.
+- `resolveWriteTargetDir` (tool-router.cjs:94-100) returns a directory and never refuses; it is exported at :2568. Its callers were not all read (UNVERIFIED).
+- `resolveToolRoomDir` (tool-router.cjs:139-148) returns the bound room or the boot room and never refuses; 8 router handlers take their `roomDir` from it (:1122, :1331, :1583, :1637, :1698, :1770, :1972, :2034). The writes behind it are listed with lines in 405-MCP-PARITY-DESIGN.md section 3 (slice PG; PROVEN there, not re-read here).
+- Other calls of the read resolution in lib/mcp and scripts (grep of `resolveMcpSessionRoom` and `resolveSessionRoomDir`): gate.cjs:336, :485, :668, :1130, :1272, :1370, :1533, :1639; stop-gate-handler.cjs:84, :588; app-views.cjs:313; tools/room.cjs:147, :181; status.cjs:145; context.cjs:134; sensors.cjs:479, :561, :589, :634, :684; graph.cjs:198; graph-reason.cjs:81; question.cjs:75; claim-verify.cjs:155; chain.cjs:968; views.cjs:531; artifact-read.cjs:51; feed.cjs:67; rs-thesis-read.cjs:45; rs-experts-find.cjs:41; eureka-graph-projection.cjs:52; eureka-capability-jobs.cjs:87; resources.cjs:73; scripts/graph-catchup.cjs:181. UNVERIFIED per site: which of the gate.cjs sites write a card record to the room.
+
+### 11.3 Replay (M3) and the minters (Goldfish m1, m3)
+
+- `_answerWithoutLiveGate` (gate.cjs:695-737): a found answer record returns `ok: true, replayed: true, already_answered: true` with the recorded verdict, `chosen`, `decision_node_id` and the RECORDED `answered_via` (:699-711); a different requested verdict adds `requested_verdict` and a note (:713-716); with no record it returns `replay_lookup_failed` for an unbound session (:721), `gate_expired` (:722-729) or `unknown_gate` (:730-735).
+- Option ids and lists per minter: the sensors card has `approve`, `skip`, `stop` (lib/mcp/tools/sensors.cjs:711-713) and stores `approving: ['approve']` (:742); the recovery card stores `approving: ['recover']` (lib/mcp/room-readiness-gate.cjs:145); the chain halt stores `approving: ['approve']` (lib/mcp/tools/chain.cjs:593, :648); the room creation card stores `approving: ['approve']` (lib/mcp/startup-operations.cjs:61); the never-do card stores `approving: ['approve']` (lib/mcp/never-do-gate.cjs:283); the canon release mint is at lib/core/research-planner/canon-release.cjs:286 and its approve check names `release` (:281). The meeting mint (tool-router.cjs:1876-1882) stores no `approving`; its option ids are the verdict words.
+- CITED from Goldfish round 7, not re-read: canon-release.cjs:232-233 (`release`, `not_now`), room-readiness-gate.cjs:108-109 (`recover`, `defer`), gate.cjs:1454-1455 and :1472 (a mirror takes `approving` from the room record).
+
+### 11.4 The spike kit as built (M2, M4)
+
+- .planning/spikes/405-desktop/legs.json holds 33 legs; SP7j is one of them; SP6g has `kind: "record"`; SP6c has the lines `SP6c` and `SP6c-hot`.
+- The probe server has no tool that mints a gate, checks a card key, replays an answer or applies a registry rule (probe-server.cjs:106-220: `s1_where`, `s1_hold`, `s1_spawn`, `s1_status`, `s1_write`, `s1_card`, `s1_click`, `s1_click_hot`, the 40 dummies).
+- The probe plugin (.planning/spikes/405-desktop/plugin/) carries a local server and a remote `theo-context` entry (kit README, kit files table). Part I of the owner script (405-00b-PLAN.md steps 67 to 69) is leg SP8.
+- The owner script has 87 numbered steps in parts A to M and 3 stop points (405-00b-PLAN.md:162-206).
+- 405-00a-SUMMARY.md: the kit is built (4 commits), the local leg has 23 events, 405-SPIKES.md has 33 empty verdict rows; open owner item: the 0.1 payload has 7,136 files against a cap of 4,500.
+
+### 11.5 The Theo route in the chat (OR-46)
+
+- .mcp.json on this branch declares two servers: `mindrian-os` and `mindrian-brain` (the shim, .mcp.json:8-12). It holds no theo-context entry; slice 10 adds it (405-MCP-PARITY-RESEARCH.md section 1, lines 30 to 37).
+- The shim is one `McpServer` named `mindrian-brain` (scripts/mindrian-brain-mcp-client.cjs:187) with 6 tools (:235, :314, :334, :348, :365, :378).
+- 404-DESIGN.md r3 line 221 (CITED): a shim in a marked process makes 0 Theo calls, reason `local_session_required`.
+- theo-context input schemas, as served to this session's tool list on 2026-11-27 (16 tools; read with a schema lookup, no call was made):
+  - closed input: `framework_steps` (`framework`: pattern `^[A-Za-z0-9 '(),.\/-]+$`, 1 to 128 characters; no other key); `framework_walkthrough` (enums, a step number, a pattern-bound `framework_name` and `step_id`); `framework_route` (enum and an integer); `framework_concepts`, `framework_connection`, `normalize_framework_name` (the same name pattern); `concept_relations` (an id pattern); `glossary_taxonomy` (enum; `term` pattern, 64 characters); `problem_lenses` (no input); `larry_move`, `review_guide`, `show_theo_face` (enums).
+  - free text: `canon_search` (`query`, 1 to 256 characters, no pattern); `play_method` (`framework` 160 characters with no pattern; `items[].text` 160 characters, up to 12 items, "in their words"); `play_sort` (`cards[].text`, `title`, `lead`, bin titles); `prepare_feedback` (three fields of 700 characters, an excerpt of 1,200, a title).
+  - A name pattern is not a member check: a 128 character sentence of letters and spaces passes it.
+  - The tool text of `show_theo_face` says that "useful framework cards already include Theo beside their content". S for "a theo-context framework tool paints a card in the chat" (leg SP8).
+- data/theo-tool-classes.json holds the class table that the hook reads; its default class is `content`.
+
+### 11.6 Phase 404 and the persona design (CITED, not edited)
+
+- 404-DESIGN.md r3: the walk has the 4 method moment kinds only and ends with `ended: true` on both routes (rule E1, E5); the end stages run in the main thread (E2): with a room, gate_render F.0, gate_answer, artifact_file on approve, suggest_next only after an `ok` receipt (E3); with no room, none of these calls and one line (E4). AC6 compares `(kind, moment id, option ids)`, the refusals and the `ended` point only.
+- 405-PERSONA-DESIGN.md r2 (in revision): 5A.1 holds 12 voice against operation rows; 5A.2 defines `context_calls`; 5A.3 defines `theo_state` and the 3 start cases; in the first cut every recipe row plays its own text, so case (a) does not occur; 3.4 proposes legs SP6i, SP6j and SP6k. Its text still holds the role names and a skill name that OR-44 withdraws; the revision owns that.
+- The room picker view: room_list is registered at lib/mcp/tools/room.cjs:104; the view rooms.html is registered in lib/mcp/room-app.cjs:11.
+
+### 11.7 UNVERIFIED, new in r5.4
+
+31. Whether the merged chat lets the model read a `ui://` resource (SP6l).
+32. Whether a host lists or accepts an app-only tool that was registered in the production form (SP6m); r5.3 tested only the `registerAppTool` form.
+33. Whether `ratifyGate` can yield between the peek and the commit (case R8).
+34. Whether the room creation, recovery and Eureka opt-in cards leave a room record (item 26 of section 10; it decides which gates need the live answer record).
+35. The client version string of Claude Desktop, and so the form of the version rule of `clickProofHolds` (owner item O15).
+36. Whether the chat bridges the local shim of the Customize plugin copy (SP1a) and which Theo tools the chat lists (SP8b).
+37. Whether a theo-context card and a MindrianOS card both paint in one turn (SP8c).
+38. Which of the six gate.cjs sites of 11.2 write a room record; the callers of `resolveWriteTargetDir`.
+39. The rules "From controls to nodes" of design 3.12.3 against the as-served Theo flows (404 slice S0).
+40. No test was run for r5.4; it is a design change only.
+
