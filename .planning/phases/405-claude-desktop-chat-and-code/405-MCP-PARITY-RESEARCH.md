@@ -451,3 +451,113 @@ Key rule of the terminal path: every claim is written as proposed BEFORE the F.8
 - RISK-5 (Part 8 in the chat): theo-context is reached with no local guard (section 6); four tool names look able to take user text.
 - RISK-6 (egress with no card): `intelligence research` runs a web fetch (T:885-894) with no approval card in the router branch. `runSourceLens` loads the room egress policy (lib/lens-engine/source-lens-driver.cjs:544) and uses the shared pre-egress audit (:16-17); it shows no card. Whether that policy is enough for the chat is a design question.
 - RISK-7 (date gate): no tool calls `requireValidAt` (section 7).
+
+## 11. Corrected facts after Goldfish round 1 (added 2026-11-27 by the resolve step; base ddecf218a)
+
+Each fact was read in code on this branch. Sections 1 to 10 are not rewritten; where a line below differs from them, this section is right.
+
+### 11.1 Line drift and counts
+
+| Where | Was | Is (PROVEN) |
+|---|---|---|
+| A1, section 2.5 | the "No reference file found" note at T:835 | T:833 |
+| section 2.9 act-swarm, RISK-3 | the "will execute" line at T:2096 | T:2098; the header "Autonomous Swarm Execution" is at T:2090 |
+| section 2.4 | `recordStep` and `formatPipelineContext` at T:1594-1595 | T:1595-1596 (methodology); T:1642-1643 (analysis) |
+| section 2.5 | find-bottlenecks at T:1668-1670 | T:1671-1673 |
+| section 9.3 | the claim call at T:1809-1814 | T:1811-1816 |
+| A5 | file-opportunity at T:1203 | T:1205 |
+| A5 | file-meeting claim at T:1798 | T:1797 |
+| section 1 | `brain_ask` at shim :236 | :235 (codebase reviewer; not re-read) |
+| section 8 note | "37" D rows | the table of section 3 holds 32 D rows and 7 H rows |
+| section 2.9 | the orchestration description is not listed as a false statement | T:2021 says act, act-chain and act-swarm "execute multi-step work with little supervision"; no step runs |
+
+### 11.2 FULL rows that need bash on the host
+
+| Row | Call | Line |
+|---|---|---|
+| room_state analyze | `execFileAsync('bash', [scripts/analyze-room, dir])` | lib/core/room-ops-async.cjs:69 |
+| room_state compute-state | `execSync('bash "scripts/compute-state" ...')` | lib/core/state-ops.cjs:55 |
+| orchestration rooms-open | `platform.spawnRoomRegistry` (bash and Python) | lib/core/room-open.cjs:165-175 |
+| room_graph graph-rebuild | `rebuildGraph` (graph-ops.cjs:189) uses the SQLite path; the file-scan fallback `buildGraph` runs bash (graph-ops.cjs:113). Whether `rebuildGraph` reaches it is UNVERIFIED | lib/core/graph-ops.cjs |
+
+Correction to section 2.3: "all 13 commands call a lib function in process" is not exact. These rows stay FULL with the condition "needs bash on the host". On Windows Desktop that can fail (GUESS). The class does not move until a live leg shows it.
+
+### 11.3 The write-gate condition on the write rows of section 3
+
+- claim_write (claim.cjs:85-93, :123), graph_write and memory_event (graph.cjs:232, :274), artifact_file (views.cjs:559), claim_verify (claim-verify.cjs:94) and question_set (question.cjs:130) refuse `write_path_disabled` unless the host is recognised.
+- `isWritePathEnabled` (mcp-first-flag.cjs:131-140): true for the explicit flag `MINDRIAN_MCP_FIRST`, for Claude Code, and for a tier 0 host.
+- Only the exact client name `claude-ai` maps to `claude-desktop` (surface-detect.cjs:154). Cowork is not listed (comment :150-152).
+- The client name that the merged chat sends through the device bridge is UNVERIFIED. If it is not `claude-ai`, every one of these 6 rows refuses in the chat and its class is not FULL there.
+- The router has no host gate: the claim pair of file-meeting (T:1790-1799) and the 3 room_content writes write without it.
+- `resolveMcpWriteRoom` holds no `write_path_disabled` refusal (grep of lib/mcp/session-room.cjs: 0 matches of `write_path`).
+- identity_write (identity.cjs:110-158) writes ~/.mindrian-user.md with no host gate, no room and no card. RISK-2 of section 10 omitted it.
+
+### 11.4 RISK-1, complete list of router writes through a read resolution
+
+RISK-1 and A5 were incomplete. The full list (lines PROVEN):
+- room_state compute-state: T:1082. room_state resolves with `resolveMcpSessionRoom` (T:1066), so a session with no binding can write STATE.md into the active room of the registry.
+- room_graph: graph-index T:1338; graph-rebuild T:1344; reasoning-generate T:1389; reasoning-run T:1402; reasoning-frontmatter `set` T:1424 and `merge` T:1427.
+- room_content generate-personas with `{"mode":"preview"}`: T:1270; the write is persona-ops.cjs:494-501. The default route answer writes nothing.
+- methodology `recordStep` T:1595; analysis `recordStep` T:1642. The file is .mindrian/pipeline-state.json (PS:118-121).
+- orchestration `initChain`: T:2057, T:2075, T:2087 (each inside `try {} catch {}`).
+- intelligence eureka-portfolio: `snapshotStore.markSeen` at T:510.
+- `fireCascade` (T:937-945) runs `runCascade` after branches that are not writes: T:1156 (new-project, setup, update), T:1291 (invoke-persona), T:1912 (the file-meeting reference answer). `runCascade` can write a file (intelligence-cascade.cjs:162) and start a detached process (:489). What it does for an empty file path is UNVERIFIED.
+- 405 slice 2 lists tool-router.cjs:115 among its 12 call sites. That covers only the 4 branches that already call `resolveWriteTargetOrRefusal`.
+
+More honesty facts for RISK-3: PS:409 prints "Pipeline complete"; PS:416 prints `tool -> output_path` for files that no code writes; the methodology and orchestration descriptions are in tests/fixtures/267/wire-snapshot-zod3.json, wire-snapshot-zod4.json and tests/fixtures/384-s7-tools-list-golden.json; tests/test-270-tool-schema-budget.cjs:535-536 pins `toolCount: 76` and `totalDescBytes: 37764`. `recordStep` has 3 callers outside the router (chain-executor.cjs:1841, recovery/controller.cjs:952, bono/debate-composition.cjs:332); `formatPipelineContext` has none.
+
+Claim node facts for section 9: the node id is `claim:<sessionId>:<hash of the segment key>` (typed-claim.cjs:114-122, :217-219), so 2 claims with one segment key in one session share one node, and the same key under a new session id gives a new node. `fileArtifact` writes one node of type `claim` per artifact (views.cjs:335-360) and creates a missing section folder (views.cjs:278).
+
+### 11.5 Group G: commands with no MCP route (48 rows)
+
+Method: commands/ holds 113 files. `ALL_TOOL_COMMANDS` (T:596) holds 66 names; a node run on this branch found 64 command files in it and 49 not in it. Of the 49, `eureka-portfolio` is a member of the `intelligence` enum (T:1691). So 48 command files have no route by their name: the 47 names of the coordinator list and `organize` (removed from the room_content enum; comment at T:354-362). Evidence mark for every row: D (frontmatter, and a grep of the body for scripts, agents, Python and web tools). No command body was read in full. `runs_without_theo` is "pending examination" for every methodology row.
+
+| Command | Kind | Framework (frontmatter) | Machinery found by grep | Another MCP tool does the job |
+|---|---|---|---|---|
+| futures | methodology | Futures Wheel | lib/core/futures/orchestrator.cjs; shape F.2; Bash and an HSI bridge scan (coordinator) | none |
+| mullins | methodology | Mullins Model; Macro Trends | no script, no agent | none |
+| value-proposition | methodology | PWS Value Proposition | no script, no agent | none |
+| diffusion | methodology | Adoption-Capacity Theory | scripts/research-planner.cjs; lib/core/intel-pipeline.cjs | research_run (research part) |
+| discover | methodology | Jobs to Be Done (JTBD) | a web tool is named once | none |
+| trending-to-absurd | methodology | Trending to the Absurd; S-Curve Analysis | agents (4 hits); lib/core/bono/cell-fanout.cjs | none |
+| explore-opportunity | methodology | none | lib/core/chain-executor.cjs; lib/core/eureka/explore-chain.cjs; web | chain_resolve, chain_run |
+| bono | methodology | Six Thinking Hats | lib/core/bono/*; web; scripts | room_content analyze-perspectives (fast look) |
+| grade-grant | methodology | none | agents; reviewer governance | none |
+| eureka | room operation | none | Python (7 hits); engine enable | intelligence eureka-run; research_run perspective eureka |
+| funding | room operation | none | none | room_content list-funding, create-funding, update-funding-stage |
+| ignite | room operation | none | scripts; 1 agent | room_list, room_create, room_startup |
+| intel-pipeline | room operation | none | scripts (one bash) | research_run |
+| memory | room operation | none | scripts/memory-command.cjs | context_assemble, memory_event |
+| memory-cortex-reach | room operation | none | lib/core/sensors/sensor-memory-cortex.cjs | context_assemble |
+| mos | room operation | none | lib/core/state-aware-router.cjs | suggest_next |
+| mos-reason | room operation | The Pyramid Principle | agents (5 hits); scripts/compute-hsi.py | room_graph reasoning-generate, reasoning-get, reasoning-verify |
+| rs-experts | room operation | Reverse Salient Analysis | scripts/rs-experts-command.cjs | rs_experts_find |
+| rs-thesis | room operation | Reverse Salient Analysis | none | rs_thesis_read |
+| rs-explain | room operation | Reverse Salient Analysis | lib/core/rs-nl-to-query.cjs | room_graph graph-query, graph_query, graph_reason |
+| rs-fetch | room operation | Reverse Salient Analysis | scripts/rs-discovery-engine.cjs | research_run perspective rs (recall only) |
+| show | room operation | none | lib/core/chain-executor.cjs | room-dashboard, room-wiki |
+| qualify-opportunity | room operation | none | lib/core/eureka/qualify-opportunity.cjs (in process) | none |
+| session-report | room operation | none | none (`allowed-tools: []`) | none needed |
+| auto-explore | room operation | none | 3 scripts; 1 agent | none |
+| deck | room operation | none | scripts/generate-deck.cjs, generate-presentation.cjs | none |
+| diagnostics | room operation | none | being renamed to fingerprint | room_state analyze (part) |
+| explain-decision | room operation | none | Bash(node); the turn trace of the hooks | none |
+| jtbd | room operation | Jobs to Be Done (JTBD) | scripts/jtbd-command.cjs; lib/hmi/jtbd-state.cjs | none |
+| skill | room operation | none | scripts/build-new-surface.cjs | none |
+| vault | room operation | none | scripts; agents (3 hits) | none |
+| agentshield, brain-derive, correct-reference-now, dial-memory-refresh, doctor, dogfood-flush, feynman-timeline-refresh, ingest-methodology, new-surface, operator, splash, stance | developer or maintenance | none | local install, local memory files, or state that only hooks read | none needed |
+| heal, hmi-status, mva-brief, mva-report, organize | expired | none | each description starts with "[Deprecated]" | the redirect in the description |
+
+Counts: methodology 9, room operation 22, developer or maintenance 12, expired 5. Phase 401 removes 6 expired commands (401-CONTEXT.md O5: hmi-status, organize, heal, visualize, mva-report, mva-brief); 5 of them are in this group, and `visualize` has a route (room_graph).
+
+Example pair (owner question): `explore-futures` is a router command of `analysis` and is REFERENCE-ONLY in the chat; `futures` (commands/futures.md, framework "Futures Wheel") has no MCP route.
+
+Outcomes per row: 405-MCP-PARITY-DESIGN.md section 6.5.
+
+### 11.6 Facts for OR-30
+
+- `framework_play` accepts `source: 'plugin_reference'` in the 405 design (405-DESIGN.md 3.12.3); the card then shows a source line. The tool does not exist in code on this branch.
+- The reference answer of the methodology, analysis and intelligence routers is the text of the command or reference file (`buildContext`, T:825-836). It is the carrier of a method's own text in the chat.
+- Two label wordings exist in the designs: "Steps relayed by the assistant from the MindrianOS reference" (405-DESIGN.md 3.12.3) and "From the plugin reference, not Theo." (404-DESIGN.md:189).
+- The old refusal rule is pinned in .claude/includes/decisions.md rows 1, 5 and 8 and in CLAUDE.md :25 and :92. The list of candidate documents and tests is in 405-MCP-PARITY-DESIGN.md section 8.4.
+- The folder command-exam/ did not exist when this section was written.
