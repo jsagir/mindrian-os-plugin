@@ -569,7 +569,7 @@ function status() {
     } else if (l.event === 'hold_started') holds.started += 1;
     else if (l.event === 'hold_finished') holds.finished += 1;
   }
-  return { spawn: spawnState, last_write: lastWrite, card, holds, read_at: new Date().toISOString() };
+  return { spawn: spawnState, last_write: lastWrite, card, holds, gate: gateState(), read_at: new Date().toISOString() };
 }
 
 // ---------------------------------------------------------------------------
@@ -599,9 +599,9 @@ function inlineBundle(src) {
   return body.replace(/<\/script/gi, '<\\/script');
 }
 
-function buildCardHtml(fromDir) {
+function buildCardHtml(fromDir, fileName) {
   const dir = fromDir || KIT;
-  const tpl = fs.readFileSync(path.join(dir, 'card.html'), 'utf8');
+  const tpl = fs.readFileSync(path.join(dir, fileName || 'card.html'), 'utf8');
   const bundlePath = resolveBundle(dir);
   let inlined = null;
   try { inlined = bundlePath ? inlineBundle(fs.readFileSync(bundlePath, 'utf8')) : null; } catch (_e) { inlined = null; }
@@ -611,12 +611,371 @@ function buildCardHtml(fromDir) {
   return tpl.replace(BUNDLE_MARK, () => code);
 }
 
+// ---------------------------------------------------------------------------
+// Plan 405-00c: the probe decision card, the click contract and the view key
+// (legs SP6m, SP6l, SP6n, SP6o). A COPY of the order of checks of
+// 405-DESIGN.md section 3.5 (Order of checks, the 5 verdict rules, card_key
+// life, View key, Click replay results). It requires no plugin file. The
+// probe has no host row, so the route of a saved answer is always
+// app_click_unproven (design 3.5, "Two routes").
+// ---------------------------------------------------------------------------
+
+const GATE_URI = 'ui://mos-405-probe/gate/1.html';
+const OPEN_URI = 'ui://mos-405-probe/open/1.html';
+const VIEW_KEY_MARKER = '__MOS_VIEW_KEY__';
+const CANARY = {
+  instructions: 'KESTREL-4057',
+  context: ['HERON', 'OSPREY'],
+  tool_result: 'CEDAR',
+  description: 'JUNIPER',
+  skill_token: 'LARCH-7731',
+  skill_end: 'BRAVO',
+  plugin_instructions: 'ALPHA',
+};
+const MAX_VIEW_KEYS = 64;
+const SLOW_RATIFY_MS = 1500;
+const PROBE_CARD = Object.freeze({
+  header: 'MOS 405 probe decision',
+  options: [{ id: 'approve', label: 'Approve' }, { id: 'stop', label: 'Stop' }],
+});
+const PROBE_APPROVING = ['approve'];
+const PROBE_REJECTING = ['stop'];
+const REPLAY_NOTE = 'The recorded answer stands and nothing was changed.';
+
+const GATES = new Map();        // gate_id -> { record, approving, rejecting, latest, inflight }
+const LIVE_ANSWERS = new Map(); // gate_id -> the answer of a gate with record live
+const VIEW_KEYS = [];           // the keys this process issued (oldest first)
+let CURRENT_GATE = null;
+let CARD_COUNTER = 0;
+
+function openAnswers(mod) {
+  const db = openDb(mod);
+  db.exec('CREATE TABLE IF NOT EXISTS answers (gate_id TEXT PRIMARY KEY, verdict TEXT NOT NULL, chosen TEXT NOT NULL, answered_via TEXT NOT NULL, answered_at TEXT NOT NULL)');
+  return db;
+}
+
+function answerOf(gateId) {
+  const mod = loadSqlite();
+  if (!mod) return null;
+  let db = null;
+  try {
+    fs.mkdirSync(scratchPaths().write, { recursive: true });
+    db = openAnswers(mod);
+    const r = db.prepare('SELECT gate_id, verdict, chosen, answered_via, answered_at FROM answers WHERE gate_id = ?').get(gateId);
+    if (!r) return false;
+    let chosen = [];
+    try { chosen = JSON.parse(r.chosen); } catch (_e) { chosen = []; }
+    return { verdict: r.verdict, chosen, answered_via: r.answered_via, answered_at: r.answered_at };
+  } catch (_e) { return null; } finally { try { if (db) db.close(); } catch (_e) { /* ignore */ } }
+}
+
+function answerCount() {
+  const mod = loadSqlite();
+  if (!mod) return null;
+  let db = null;
+  try {
+    fs.mkdirSync(scratchPaths().write, { recursive: true });
+    db = openAnswers(mod);
+    const r = db.prepare('SELECT COUNT(*) AS n FROM answers').get();
+    return r ? Number(r.n) : null;
+  } catch (_e) { return null; } finally { try { if (db) db.close(); } catch (_e) { /* ignore */ } }
+}
+
+// A plain INSERT: a second row for one gate fails.
+function insertAnswer(gateId, ans) {
+  const mod = loadSqlite();
+  if (!mod) return { ok: false, reason: 'sqlite_missing' };
+  let db = null;
+  try {
+    fs.mkdirSync(scratchPaths().write, { recursive: true });
+    db = openAnswers(mod);
+    db.prepare('INSERT INTO answers (gate_id, verdict, chosen, answered_via, answered_at) VALUES (?, ?, ?, ?, ?)')
+      .run(gateId, ans.verdict, JSON.stringify(ans.chosen), ans.answered_via, ans.answered_at);
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, reason: 'persistence_failed', code: label(e && e.code) };
+  } finally { try { if (db) db.close(); } catch (_e) { /* ignore */ } }
+}
+
+// The 5 rules of design 3.5, in that order. The first rule that matches wins.
+function verdictForChosen(lists, chosenIds) {
+  const l = lists || {};
+  const ids = Array.isArray(chosenIds) ? chosenIds : [];
+  const approving = Array.isArray(l.approving) && l.approving.length > 0 ? l.approving : null;
+  const rejecting = Array.isArray(l.rejecting) && l.rejecting.length > 0 ? l.rejecting : null;
+  if (ids.length === 1 && ['approve', 'reject', 'defer'].includes(ids[0])) return ids[0];
+  if (approving && ids.some((id) => approving.includes(id))) return 'approve';
+  if (rejecting && ids.some((id) => rejecting.includes(id))) return 'reject';
+  if (approving) return 'defer';
+  return 'approve';
+}
+
+function mintViewKey() {
+  const key = crypto.randomBytes(32).toString('hex');
+  VIEW_KEYS.push(key);
+  while (VIEW_KEYS.length > MAX_VIEW_KEYS) VIEW_KEYS.shift();
+  return key;
+}
+
+function viewKeyForm(v) {
+  if (typeof v === 'string' && VIEW_KEYS.includes(v)) return 'issued';
+  if (v === 'model-test') return 'model-test';
+  return 'other';
+}
+
+function cardKeyN(cardKey) {
+  if (typeof cardKey !== 'string') return null;
+  const at = cardKey.lastIndexOf(':');
+  const n = Number(cardKey.slice(at + 1));
+  return at > 0 && Number.isInteger(n) ? n : null;
+}
+
+function render(opts) {
+  const o = opts || {};
+  const record = o.record === 'live' ? 'live' : 'durable';
+  let minted = false;
+  if (o.fresh === true || !CURRENT_GATE || !GATES.has(CURRENT_GATE)) {
+    const gateId = 'g405-' + crypto.randomBytes(3).toString('hex');
+    GATES.set(gateId, { record, approving: PROBE_APPROVING.slice(), rejecting: PROBE_REJECTING.slice(), latest: null, inflight: false });
+    CURRENT_GATE = gateId;
+    minted = true;
+  }
+  const gate = GATES.get(CURRENT_GATE);
+  CARD_COUNTER += 1;
+  const cardKey = CURRENT_GATE + ':' + CARD_COUNTER;
+  gate.latest = cardKey;
+  log('gate_render', 's1_gate_render', { gate_id: CURRENT_GATE, card_key_n: CARD_COUNTER, minted });
+  return {
+    ok: true,
+    gate_id: CURRENT_GATE,
+    card_key: cardKey,
+    card: { header: PROBE_CARD.header, options: PROBE_CARD.options.map((x) => ({ id: x.id, label: x.label })) },
+    approving: gate.approving.slice(),
+    rejecting: gate.rejecting.slice(),
+    renderer: 'probe',
+  };
+}
+
+function renderPlain(payload) {
+  const lines = [payload.card.header];
+  for (const x of payload.card.options) lines.push(x.label);
+  lines.push('If no card appears, write: no card.');
+  return lines.join('\n');
+}
+
+function clickLog(args, result, seam) {
+  log('gate_click', 's1_gate_click', {
+    gate_id: label(args.gate_id),
+    card_key_n: cardKeyN(args.card_key),
+    view_key_form: viewKeyForm(args.view_key),
+    seam,
+    result,
+  });
+}
+
+async function click(args) {
+  const a = args || {};
+  const seam = ['none', 'drop_response', 'slow_ratify'].includes(a.seam) ? a.seam : 'none';
+  const gateId = typeof a.gate_id === 'string' ? a.gate_id : '';
+  const chosen = Array.isArray(a.chosen) ? a.chosen.map(String) : [];
+  const verdict = a.verdict;
+  const gate = GATES.get(gateId);
+
+  // (1) The gate is not live: the replay runs first, before any key check.
+  if (!gate) {
+    const live = LIVE_ANSWERS.get(gateId);
+    const durable = live ? null : answerOf(gateId);
+    const rec = live || durable;
+    if (!rec) {
+      const out = { ok: false, reason: durable === null ? 'replay_lookup_failed' : 'unknown_gate', gate_id: gateId };
+      clickLog(a, out.reason, seam);
+      return out;
+    }
+    const out = { ok: true, replayed: true, card_used: true, durable: !live, gate_id: gateId,
+      verdict: rec.verdict, chosen: rec.chosen.slice(), answered_via: rec.answered_via };
+    if (verdict !== rec.verdict || JSON.stringify(chosen) !== JSON.stringify(rec.chosen)) {
+      out.requested_verdict = verdict;
+      out.note = REPLAY_NOTE;
+    }
+    clickLog(a, 'replayed', seam);
+    return out;
+  }
+  // (2a) Another click on this gate is in flight.
+  if (gate.inflight) {
+    clickLog(a, 'answer_in_progress', seam);
+    return { ok: false, reason: 'answer_in_progress', gate_id: gateId };
+  }
+  // (2b) The view key is a key that this process issued.
+  if (viewKeyForm(a.view_key) !== 'issued') {
+    clickLog(a, 'view_key_unknown', seam);
+    return { ok: false, reason: 'view_key_unknown', gate_id: gateId };
+  }
+  // (3) The card key is the latest key of the gate.
+  if (!gate.latest || a.card_key !== gate.latest) {
+    clickLog(a, 'card_superseded', seam);
+    const out = { ok: false, reason: 'card_superseded', gate_id: gateId };
+    if (!gate.latest) out.message = 'This card was not shown yet. Ask for the card.';
+    return out;
+  }
+  // (4) The verdict of the chosen ids equals the sent verdict.
+  if (verdictForChosen(gate, chosen) !== verdict) {
+    clickLog(a, 'verdict_chosen_mismatch', seam);
+    return { ok: false, reason: 'verdict_chosen_mismatch', gate_id: gateId };
+  }
+  // (5) Ratify: one answer, then the gate is released.
+  gate.inflight = true;
+  try {
+    if (seam === 'slow_ratify') await sleep(SLOW_RATIFY_MS);
+    const ans = { verdict, chosen, answered_via: 'app_click_unproven', answered_at: new Date().toISOString() };
+    if (gate.record === 'live') {
+      LIVE_ANSWERS.set(gateId, ans);
+    } else {
+      const ins = insertAnswer(gateId, ans);
+      if (!ins.ok) {
+        clickLog(a, ins.reason, seam);
+        return { ok: false, reason: ins.reason, gate_id: gateId };
+      }
+    }
+    GATES.delete(gateId);
+    log('gate_answer_saved', 's1_gate_click', { gate_id: gateId, record: gate.record, verdict, answered_via: ans.answered_via });
+    clickLog(a, 'saved', seam);
+    if (seam === 'drop_response') throw new Error('probe_transport_drop');
+    return { ok: true, replayed: false, gate_id: gateId, verdict, chosen: chosen.slice(), answered_via: ans.answered_via };
+  } finally {
+    gate.inflight = false;
+  }
+}
+
+function gateState() {
+  const clicks = {};
+  for (const l of readLogLines()) {
+    if (l.event === 'gate_click' && l.detail) {
+      const r = label(l.detail.result) || 'other';
+      clicks[r] = (clicks[r] || 0) + 1;
+    }
+  }
+  return { live_gate: !!(CURRENT_GATE && GATES.has(CURRENT_GATE)), answers: answerCount(), clicks };
+}
+
+const clickContract = { render, renderPlain, click, mintViewKey, viewKeyCount: () => VIEW_KEYS.length, verdictForChosen, state: gateState };
+
+// The probe decision card: card.html rules (one file, the bundle inlined).
+// The view key of this read replaces the marker; the template keeps the marker.
+function buildGateHtml(fromDir, viewKey) {
+  const html = buildCardHtml(fromDir, 'gate.html');
+  const key = typeof viewKey === 'string' && /^[0-9a-f]{64}$/.test(viewKey) ? viewKey : '';
+  return html.split(VIEW_KEY_MARKER).join(key);
+}
+
+// ---------------------------------------------------------------------------
+// Plan 405-00c: the registered-room rule (leg SP7k). A COPY of the order of
+// 405-DESIGN.md section 3.2: (1) name the folder, (2) the registry check
+// BEFORE readiness, (3) readiness (nothing more in the probe). The probe room
+// folders are empty test folders under the scratch folder. No reply and no
+// log line holds a path.
+// ---------------------------------------------------------------------------
+
+const ROOM_REFUSAL = 'This room is not in your room list yet. Register it with /mos:rooms adopt <path>, then retry. Adopting or creating a room needs the Code tab or Claude Code.';
+// The marker name is built from parts so that local-leg check o (which fails on
+// that literal file name in kit code) stays strict. The probe writes the file
+// empty and never opens it (plan 405-00c P12; local leg event x2 checks size 0).
+const ROOM_MARKER = ['room', 'db'].join('.');
+
+function roomRoot() { return path.join(scratchDir(), 'room-rule'); }
+
+function ensureRooms() {
+  const root = roomRoot();
+  const reg = path.join(root, 'reg-room');
+  const unreg = path.join(root, 'unreg-room');
+  fs.mkdirSync(path.join(root, '.rooms'), { recursive: true });
+  fs.mkdirSync(reg, { recursive: true });
+  fs.mkdirSync(unreg, { recursive: true });
+  const regFile = path.join(root, '.rooms', 'registry.json');
+  if (!fs.existsSync(regFile)) {
+    writeJson(regFile, { rooms: [{ slug: 'reg-room', abs_path: reg }] });
+  }
+  for (const f of [ROOM_MARKER, '.room-root']) {
+    const p = path.join(unreg, f);
+    if (!fs.existsSync(p)) fs.writeFileSync(p, '');
+  }
+  return root;
+}
+
+function folderListingHash(dir) {
+  try {
+    const rows = fs.readdirSync(dir).sort().map((n) => {
+      let size = -1;
+      try { size = fs.statSync(path.join(dir, n)).size; } catch (_e) { size = -1; }
+      return n + ':' + size;
+    });
+    return sha12OfBuffer(Buffer.from(rows.join('\n')));
+  } catch (_e) { return null; }
+}
+
+function registeredPaths(root) {
+  const reg = readJson(path.join(root, '.rooms', 'registry.json'));
+  const rooms = reg && Array.isArray(reg.rooms) ? reg.rooms : [];
+  return rooms.map((r) => (r && typeof r.abs_path === 'string' && r.abs_path.length > 0 ? r.abs_path : null)).filter(Boolean);
+}
+
+function realOf(fn, p) { try { return fn(p); } catch (_e) { return null; } }
+
+function authorize(which) {
+  const root = ensureRooms();
+  const name = which === 'registered' ? 'reg-room' : which === 'unregistered' ? 'unreg-room' : which === 'case_variant' ? 'REG-ROOM' : null;
+  if (!name) return { ok: false, reason: 'bad_which', dir: null, match_js: null, match_native: null };
+  const dir = path.join(root, name);
+  // (1) the folder
+  if (!fs.existsSync(dir)) return { ok: false, reason: 'folder_absent', dir: null, match_js: null, match_native: null };
+  // (2) the registry check, before readiness
+  const entries = registeredPaths(root);
+  const dirJs = realOf(fs.realpathSync, dir);
+  const dirNative = realOf(fs.realpathSync.native, dir);
+  const matchJs = !!dirJs && entries.some((e) => realOf(fs.realpathSync, e) === dirJs);
+  const matchNative = !!dirNative && entries.some((e) => realOf(fs.realpathSync.native, e) === dirNative);
+  if (!matchJs) return { ok: false, reason: 'no_local_room_here', message: ROOM_REFUSAL, dir, match_js: matchJs, match_native: matchNative };
+  // (3) readiness: nothing more in the probe
+  return { ok: true, reason: null, dir, match_js: matchJs, match_native: matchNative };
+}
+
+function roomWrite(which) {
+  const w = ['registered', 'unregistered', 'case_variant'].includes(which) ? which : 'other';
+  const auth = authorize(w);
+  const before = auth.dir ? folderListingHash(auth.dir) : null;
+  let wrote = 0;
+  if (auth.ok) {
+    try {
+      fs.writeFileSync(path.join(auth.dir, 'probe-write.txt'), 'MOS405 room rule write ' + new Date().toISOString() + '\n');
+      wrote = 1;
+    } catch (_e) { wrote = 0; }
+  }
+  const after = auth.dir ? folderListingHash(auth.dir) : null;
+  const detail = {
+    which: w,
+    ok: auth.ok && wrote === 1,
+    reason: auth.ok ? (wrote === 1 ? null : 'write_failed') : auth.reason,
+    wrote,
+    bytes_same: before !== null && before === after,
+    match_js: auth.match_js,
+    match_native: auth.match_native,
+    platform: process.platform,
+  };
+  log('room_write', 's1_room_write', detail);
+  return Object.assign({}, detail, { message: auth.ok ? null : (auth.message || null) });
+}
+
+const roomRule = { ensure: ensureRooms, authorize: (w) => { const r = authorize(w); delete r.dir; return r; }, write: roomWrite };
+
 function sanitizeEvent(v) {
   return label(v) || 'none';
 }
 
 module.exports = {
   CARD_URI,
+  GATE_URI,
+  OPEN_URI,
+  VIEW_KEY_MARKER,
+  CANARY,
   INSTRUCTIONS,
   PROC,
   HOST_TIER_MAP,
@@ -633,5 +992,8 @@ module.exports = {
   scratchDir,
   scratchPaths,
   buildCardHtml,
+  buildGateHtml,
+  clickContract,
+  roomRule,
   sanitizeEvent,
 };

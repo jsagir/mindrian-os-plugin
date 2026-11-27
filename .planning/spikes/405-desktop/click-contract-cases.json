@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "source": "405-DESIGN.md r5.5 section 3.5: Order of checks (2, 2a, 2b, 3, 4, 5), the 5 verdict rules, card_key life, View key, Click replay results R1 to R8. Reason codes are the codes of the design, unchanged. Plan 405-00c Task 1; slice 4b reads this file (AC4b.14).",
+  "cards": {
+    "probe": { "options": ["approve", "stop"], "approving": ["approve"], "rejecting": ["stop"] }
+  },
+  "cases": [
+    {
+      "id": "fresh_key",
+      "rule": "R1: the gate is live; first click with the latest card key and an issued view key",
+      "given": { "record": "durable", "renders": 1, "earlier_answer": false, "restart": false },
+      "click": { "card_key": "latest", "view_key": "issued", "chosen": ["approve"], "verdict": "approve", "seam": "none" },
+      "expect": { "ok": true, "reason": null, "replayed": false, "durable": null, "card_used": null, "requested_verdict": null, "answered_via": "app_click_unproven", "answer_rows": 1, "saved_lines": 1, "gate_live": false }
+    },
+    {
+      "id": "stale_key",
+      "rule": "check 3: card_key is not the latest key of the gate",
+      "given": { "record": "durable", "renders": 2, "earlier_answer": false, "restart": false },
+      "click": { "card_key": "first", "view_key": "issued", "chosen": ["approve"], "verdict": "approve", "seam": "none" },
+      "expect": { "ok": false, "reason": "card_superseded", "replayed": null, "durable": null, "card_used": null, "requested_verdict": null, "answered_via": null, "answer_rows": 0, "saved_lines": 0, "gate_live": true }
+    },
+    {
+      "id": "unknown_view_key",
+      "rule": "check 2b: view_key is not a key that this process issued",
+      "given": { "record": "durable", "renders": 1, "earlier_answer": false, "restart": false },
+      "click": { "card_key": "latest", "view_key": "not_issued", "chosen": ["approve"], "verdict": "approve", "seam": "none" },
+      "expect": { "ok": false, "reason": "view_key_unknown", "replayed": null, "durable": null, "card_used": null, "requested_verdict": null, "answered_via": null, "answer_rows": 0, "saved_lines": 0, "gate_live": true }
+    },
+    {
+      "id": "R3",
+      "rule": "R3: the response was lost; a durable answer exists; a new server process gets the same click",
+      "given": { "record": "durable", "renders": 1, "earlier_answer": true, "restart": true },
+      "click": { "card_key": "latest", "view_key": "issued_before_restart", "chosen": ["approve"], "verdict": "approve", "seam": "none" },
+      "expect": { "ok": true, "reason": null, "replayed": true, "durable": true, "card_used": true, "requested_verdict": null, "answered_via": "app_click_unproven", "answer_rows": 1, "saved_lines": 1, "gate_live": false }
+    },
+    {
+      "id": "R4",
+      "rule": "R4: the response was lost; a live answer exists (record live); the same click in the same process",
+      "given": { "record": "live", "renders": 1, "earlier_answer": true, "restart": false },
+      "click": { "card_key": "latest", "view_key": "issued", "chosen": ["approve"], "verdict": "approve", "seam": "none" },
+      "expect": { "ok": true, "reason": null, "replayed": true, "durable": false, "card_used": true, "requested_verdict": null, "answered_via": "app_click_unproven", "answer_rows": 0, "saved_lines": 1, "gate_live": false }
+    },
+    {
+      "id": "R5",
+      "rule": "R5: the click never reached the server; the gate is live; the same click with the same card key is a first answer",
+      "given": { "record": "durable", "renders": 1, "earlier_answer": false, "restart": false },
+      "click": { "card_key": "latest", "view_key": "issued", "chosen": ["approve"], "verdict": "approve", "seam": "none" },
+      "expect": { "ok": true, "reason": null, "replayed": false, "durable": null, "card_used": null, "requested_verdict": null, "answered_via": "app_click_unproven", "answer_rows": 1, "saved_lines": 1, "gate_live": false }
+    },
+    {
+      "id": "R7",
+      "rule": "R7: the answer was recorded; the repeated click names another row and verdict",
+      "given": { "record": "durable", "renders": 1, "earlier_answer": true, "restart": false },
+      "click": { "card_key": "latest", "view_key": "issued", "chosen": ["stop"], "verdict": "reject", "seam": "none" },
+      "expect": { "ok": true, "reason": null, "replayed": true, "durable": true, "card_used": true, "requested_verdict": "reject", "recorded_verdict": "approve", "note": "The recorded answer stands and nothing was changed.", "answered_via": "app_click_unproven", "answer_rows": 1, "saved_lines": 1, "gate_live": false }
+    },
+    {
+      "id": "R8",
+      "rule": "check 2a and R8: a second click arrives while the first is still in the ratify step (seam slow_ratify on the first)",
+      "given": { "record": "durable", "renders": 1, "earlier_answer": false, "restart": false },
+      "click": { "card_key": "latest", "view_key": "issued", "chosen": ["approve"], "verdict": "approve", "seam": "slow_ratify", "second_click_while_first_runs": true },
+      "expect": { "ok": false, "reason": "answer_in_progress", "first_ok": true, "replayed": null, "durable": null, "card_used": null, "requested_verdict": null, "answered_via": null, "answer_rows": 1, "saved_lines": 1, "gate_live": false }
+    }
+  ],
+  "seams": {
+    "drop_response": "the ratify step runs, then the tool throws the error probe_transport_drop: the caller gets no answer payload; the same click again gives replayed true and the store holds 1 row",
+    "slow_ratify": "the ratify step waits 1500 ms with the in-flight flag set (local leg only)"
+  }
+}

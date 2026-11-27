@@ -13,7 +13,12 @@
  * s1_click (app-only, visibility ["app"], no load mark, design G-6),
  * s1_click_hot (app-only, visibility ["app"], per-tool mark
  * anthropic/alwaysLoad; legs SP6c, SP6h), and zz_dummy_01 to zz_dummy_40
- * when MOS405_DUMMIES=1 (01 to 20 carry the per-tool mark). One prompt: s1_probe_prompt. Server
+ * when MOS405_DUMMIES=1 (01 to 20 carry the per-tool mark). Plan 405-00c adds
+ * s1_gate_render (model and app) and s1_gate_click (app only) in the
+ * production registration form (a copy of lib/mcp/tools/gate.cjs gate_render
+ * and gate_answer, and of lib/mcp/gate-app.cjs TOOL_META and the view resource:
+ * plain registerTool with _meta.ui), the gate resource (one view key per
+ * read), and s1_room_write (the registered-room rule). One prompt: s1_probe_prompt. Server
  * instructions hold the canary word (leg SP6d). The server declares the
  * io.modelcontextprotocol/ui extension capability (design G-2).
  *
@@ -26,7 +31,8 @@ const path = require('node:path');
 const lib = require('./probe-lib.cjs');
 
 const SERVER_FILE = __filename;
-const NAMED_TOOLS = ['s1_where', 's1_hold', 's1_spawn', 's1_status', 's1_write', 's1_card', 's1_click', 's1_click_hot'];
+const NAMED_TOOLS = ['s1_where', 's1_hold', 's1_spawn', 's1_status', 's1_write', 's1_card', 's1_click', 's1_click_hot',
+  's1_gate_render', 's1_gate_click', 's1_room_write'];
 const CLIENT_INFO_KEY = 'io.modelcontextprotocol/clientInfo';
 
 function result(obj) {
@@ -206,6 +212,75 @@ function buildServer(deps) {
       structuredContent: { click: 'received', event: ev, hot: true },
     };
   }));
+
+  // ---------------------------------------------------------------------------
+  // Plan 405-00c: the probe decision card in the PRODUCTION registration form
+  // (legs SP6m, SP6l, SP6n, SP6o). A COPY of the form of lib/mcp/tools/gate.cjs
+  // (gate_render and gate_answer: plain server.registerTool with
+  // _meta: gateApp.TOOL_META) and lib/mcp/gate-app.cjs (TOOL_META = { ui: {
+  // resourceUri, visibility } }; the view resource through registerAppResource
+  // with a read callback). Plain registerTool, not registerAppTool: the plain
+  // call adds no legacy key ui/resourceUri, and check production-form reads
+  // exactly that from tools/list. The probe requires no plugin file.
+  // ---------------------------------------------------------------------------
+  const GATE_META = { ui: { resourceUri: lib.GATE_URI, visibility: ['model', 'app'] } };
+  const GATE_CLICK_META = { ui: { resourceUri: lib.GATE_URI, visibility: ['app'] } };
+
+  s.registerTool('s1_gate_render', {
+    title: 'MOS 405 probe: gate render',
+    _meta: GATE_META,
+    description: 'Phase 405 spike probe. Shows the probe decision card (two rows: Approve and Stop). Each call gives a new card_key. fresh true opens a new probe gate. Test only.',
+    inputSchema: z.object({
+      fresh: z.boolean().optional(),
+      record: z.enum(['durable', 'live']).optional(),
+    }),
+    annotations: { readOnlyHint: false, openWorldHint: false },
+  }, wrap('s1_gate_render', async (args) => {
+    const payload = lib.clickContract.render(args);
+    return {
+      content: [
+        { type: 'text', text: JSON.stringify(payload) },
+        { type: 'text', text: lib.clickContract.renderPlain(payload) },
+      ],
+      structuredContent: payload,
+    };
+  }));
+
+  s.registerTool('s1_gate_click', {
+    title: 'MOS 405 probe: gate click',
+    _meta: GATE_CLICK_META,
+    description: 'Phase 405 spike probe. Called by the probe decision card only. Saves the answer of one probe gate.',
+    inputSchema: z.object({
+      gate_id: z.string().max(64),
+      card_key: z.string().max(96),
+      view_key: z.string().max(128),
+      chosen: z.array(z.string().max(32)).min(1).max(8),
+      verdict: z.enum(['approve', 'reject', 'defer']),
+      seam: z.enum(['none', 'drop_response', 'slow_ratify']).optional(),
+    }),
+    annotations: { readOnlyHint: false, openWorldHint: false },
+  }, wrap('s1_gate_click', async (args) => result(await lib.clickContract.click(args))));
+
+  registerAppResource(s, 'mos-405-probe-gate', lib.GATE_URI, { mimeType: RESOURCE_MIME_TYPE }, async () => {
+    const key = lib.clickContract.mintViewKey();
+    lib.log('resource_read', null, { uri: 'gate', view_key_hash: lib.hash12(key), keys: lib.clickContract.viewKeyCount() });
+    return {
+      contents: [{
+        uri: lib.GATE_URI,
+        mimeType: RESOURCE_MIME_TYPE,
+        text: lib.buildGateHtml(__dirname, key),
+        _meta: { ui: { prefersBorder: true, csp: { resourceDomains: [], connectDomains: [] } } },
+      }],
+    };
+  });
+
+  // Plan 405-00c: the registered-room rule on the process that the host starts (leg SP7k).
+  s.registerTool('s1_room_write', {
+    title: 'MOS 405 probe: room write',
+    description: 'Phase 405 spike probe. Checks the probe room list before readiness, then writes one test file in a registered probe folder. which: registered, unregistered, case_variant. Test folders only; no room data.',
+    inputSchema: z.object({ which: z.enum(['registered', 'unregistered', 'case_variant']) }),
+    annotations: { readOnlyHint: false, openWorldHint: false },
+  }, wrap('s1_room_write', async (args) => result(lib.roomRule.write(args.which))));
 
   if (process.env.MOS405_DUMMIES === '1') {
     for (let i = 1; i <= 40; i += 1) {

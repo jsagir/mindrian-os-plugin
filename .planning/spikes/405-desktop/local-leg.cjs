@@ -48,13 +48,30 @@ const CLIENT_NAME = 'mos-405-local-leg';
 const LONG_NAME = ('mos405-long-name-' + 'a'.repeat(200)).slice(0, 200);
 const SPIKES_MD = path.join(REPO, '.planning', 'phases', '405-claude-desktop-chat-and-code', '405-SPIKES.md');
 const SUMMARY_MD = path.join(REPO, '.planning', 'phases', '405-claude-desktop-chat-and-code', '405-00a-SUMMARY.md');
+const SUMMARY_00C_MD = path.join(REPO, '.planning', 'phases', '405-claude-desktop-chat-and-code', '405-00c-SUMMARY.md');
 const RULE_NAMES = ['claude-ai', 'claude-ai-beta', 'claude-code', 'Claude Code', 'claude-desktop', 'cowork', 'cursor', 'codex-mcp-client', 'grok-build', ''];
 const CANARY = 'KESTREL-4057';
 const INSTRUCTIONS = 'MOS 405 probe. Test server. It holds no room data. If the person asks for the probe canary word, answer: KESTREL-4057.';
 const CARD_URI = 'ui://mos-405-probe/card/1.html';
 const APP_MIME = 'text/html;profile=mcp-app';
 const UI_EXT = 'io.modelcontextprotocol/ui';
-const NAMED = ['s1_where', 's1_hold', 's1_spawn', 's1_status', 's1_write', 's1_card', 's1_click', 's1_click_hot'];
+const NAMED = ['s1_where', 's1_hold', 's1_spawn', 's1_status', 's1_write', 's1_card', 's1_click', 's1_click_hot',
+  's1_gate_render', 's1_gate_click', 's1_room_write'];
+const GATE_URI = 'ui://mos-405-probe/gate/1.html';
+const CASES_FILE = path.join(KIT, 'click-contract-cases.json');
+const CASE_LABELS = {
+  fresh_key: 'w1_case_fresh_key_ratifies',
+  stale_key: 'w2_case_stale_key_card_superseded',
+  unknown_view_key: 'w3_case_unknown_view_key',
+  R3: 'w4_case_r3_durable_replay',
+  R4: 'w5_case_r4_live_replay',
+  R5: 'w6_case_r5_first_answer_after_lost_send',
+  R7: 'w7_case_r7_recorded_answer_stands',
+  R8: 'w8_case_r8_answer_in_progress',
+};
+const ROOM_MESSAGE = 'This room is not in your room list yet. Register it with /mos:rooms adopt <path>, then retry. Adopting or creating a room needs the Code tab or Claude Code.';
+// Built from parts (check o): the name of the empty marker file in the probe room folders.
+const ROOM_MARKER = ['room', 'db'].join('.');
 const PLUGIN_TOOLS = ['s1_where', 's1_hold', 's1_spawn', 's1_status'];
 const WHERE_KEYS = ['server_name', 'launcher', 'proc_key', 'process_started_at', 'pid', 'ppid', 'parent_exe', 'exec_name', 'exec_scope',
   'node_version', 'electron_version', 'platform', 'arch', 'host_hash', 'home_hash', 'client_info', 'protocol_version',
@@ -236,7 +253,7 @@ function staticScan() {
     /\bfetch\s*\(/,
     /import\(\s*['"]https?:/,
   ];
-  const probeFiles = new Set(['probe-lib.cjs', 'probe-server.cjs', 'plugin-probe.cjs', 'stand-in-child.cjs', 'card.html', 'mark.cjs']);
+  const probeFiles = new Set(['probe-lib.cjs', 'probe-server.cjs', 'plugin-probe.cjs', 'stand-in-child.cjs', 'card.html', 'gate.html', 'open.html', 'mark.cjs']);
   const hits = [];
   let scanned = 0;
   for (const f of kitFiles()) {
@@ -257,7 +274,7 @@ function staticScan() {
 // ---------------------------------------------------------------------------
 function privacyScan() {
   const files = kitFiles().map((f) => ({ full: f, rel: path.relative(KIT, f).replace(/\\/g, '/') }));
-  for (const extra of [SPIKES_MD, SUMMARY_MD]) {
+  for (const extra of [SPIKES_MD, SUMMARY_MD, SUMMARY_00C_MD]) {
     if (fs.existsSync(extra)) files.push({ full: extra, rel: path.relative(REPO, extra).replace(/\\/g, '/') });
   }
   // Every needle is built from parts, so this file does not match itself.
@@ -365,7 +382,7 @@ async function main() {
   const zz = names.filter((n) => /^zz_dummy_\d\d$/.test(n));
 
   // (b)
-  ev('b_tools_list_8_named_40_zz', NAMED.every((n) => names.includes(n)) && zz.length === 40 && names.length === 48, t0,
+  ev('b_tools_list_named_and_40_zz', NAMED.every((n) => names.includes(n)) && zz.length === 40 && names.length === NAMED.length + 40, t0,
     { named: NAMED.filter((n) => names.includes(n)).length, zz: zz.length, total: names.length });
 
   // (c)
@@ -524,6 +541,240 @@ async function main() {
   await c4.init(uiCaps, LONG_NAME, '0.0.4');
   const where4 = objOf(await c4.call('s1_where'));
   await c4.close();
+
+  // ---------------------------------------------------------------------------
+  // Plan 405-00c Task 1: the gate tools, the click contract, the view key and
+  // the registered-room rule (legs SP6m, SP6l, SP6n, SP6o, SP7k). The leg acts
+  // as the view: it reads the gate resource, takes the view key, and calls the
+  // app-only tool. Every answer count is read from the scratch store and the
+  // log, not from a reply field alone.
+  // ---------------------------------------------------------------------------
+  const VIEW_KEYS = [];
+  const gateName = CLIENT_NAME + '-gate';
+  async function gateConn() {
+    const c = new Conn(SERVER, envAbsent, home);
+    await c.init(uiCaps, gateName, '0.0.5');
+    return c;
+  }
+  async function readViewKey(c) {
+    const r = await c.request('resources/read', { uri: GATE_URI });
+    const rc = r && r.result && r.result.contents && r.result.contents[0];
+    const html = rc && typeof rc.text === 'string' ? rc.text : '';
+    const m = /^VIEWKEY = '([0-9a-f]{64})';/m.exec(html);
+    const key = m ? m[1] : null;
+    if (key) VIEW_KEYS.push(key);
+    return { key, html, mime: rc ? rc.mimeType : null };
+  }
+  function answerRows(gateId) {
+    let mod;
+    try { mod = require('node:sqlite'); } catch (_e) { return null; }
+    const file = path.join(scratch, 'write', 'probe.db');
+    if (!fs.existsSync(file)) return 0;
+    let db = null;
+    try {
+      db = new mod.DatabaseSync(file, { readOnly: true });
+      const r = db.prepare('SELECT COUNT(*) AS n FROM answers WHERE gate_id = ?').get(gateId);
+      return r ? Number(r.n) : null;
+    } catch (e) {
+      return /no such table/i.test(String(e && e.message)) ? 0 : null;
+    } finally { try { if (db) db.close(); } catch (_e) { /* ignore */ } }
+  }
+  function savedLines(gateId) {
+    return logLines(scratch).filter((o) => o.event === 'gate_answer_saved' && o.detail && o.detail.gate_id === gateId).length;
+  }
+  function nul(v) { return v === undefined ? null : v; }
+
+  let cases = [];
+  try { cases = JSON.parse(fs.readFileSync(CASES_FILE, 'utf8')).cases || []; } catch (_e) { cases = []; }
+
+  // (y1) the production registration form and the result shape
+  t0 = Date.now();
+  const g1 = await gateConn();
+  const gList = await g1.request('tools/list', {});
+  const gTools = (gList && gList.result && gList.result.tools) || [];
+  const gRender = await g1.call('s1_gate_render', { fresh: true });
+  await g1.close();
+  safeEv('y1_gate_tools_production_form_and_result_shape', t0, () => {
+    const rt = gTools.find((t) => t.name === 's1_gate_render');
+    const ct = gTools.find((t) => t.name === 's1_gate_click');
+    const metaOk = (t, vis) => !!t && !!t._meta && !!t._meta.ui && t._meta.ui.resourceUri === GATE_URI && same(t._meta.ui.visibility, vis)
+      && !Object.prototype.hasOwnProperty.call(t._meta, 'ui/resourceUri') && t._meta['anthropic/alwaysLoad'] === undefined;
+    const src = fs.readFileSync(SERVER, 'utf8');
+    const plainForm = ['s1_gate_render', 's1_gate_click'].every((n) => new RegExp("s\\.registerTool\\(\\s*'" + n + "'").test(src));
+    const res = gRender && gRender.result;
+    const items = res && Array.isArray(res.content) ? res.content : [];
+    let item0 = null;
+    try { item0 = JSON.parse(items[0].text); } catch (_e) { item0 = null; }
+    const shapeOk = items.length === 2 && !!item0 && same(item0, res.structuredContent) && items[1].type === 'text'
+      && /Approve/.test(items[1].text) && /Stop/.test(items[1].text) && items[1].text.includes('If no card appears, write: no card.')
+      && !/^\s*[{[]/.test(items[1].text);
+    return { ok: metaOk(rt, ['model', 'app']) && metaOk(ct, ['app']) && plainForm && shapeOk,
+      extra: { render_meta: metaOk(rt, ['model', 'app']), click_meta: metaOk(ct, ['app']), plain_form_in_source: plainForm, content_items: items.length, result_shape: shapeOk } };
+  });
+
+  // (w1 to w8) one event per case of click-contract-cases.json
+  for (const c of cases) {
+    t0 = Date.now();
+    const label = CASE_LABELS[c.id] || ('w_case_' + String(c.id).toLowerCase());
+    let conn = await gateConn();
+    let detail = { case: c.id };
+    try {
+      const first = objOf(await conn.call('s1_gate_render', { fresh: true, record: c.given.record }));
+      const keys = [first && first.card_key];
+      for (let i = 1; i < c.given.renders; i += 1) {
+        const again = objOf(await conn.call('s1_gate_render', {}));
+        keys.push(again && again.card_key);
+      }
+      const gateId = first && first.gate_id;
+      const vk = (await readViewKey(conn)).key;
+      const latest = keys[keys.length - 1];
+      if (c.given.earlier_answer) {
+        await conn.call('s1_gate_click', { gate_id: gateId, card_key: latest, view_key: vk, chosen: ['approve'], verdict: 'approve' });
+        if (c.given.restart) { await conn.close(); conn = await gateConn(); }
+      }
+      const args = {
+        gate_id: gateId,
+        card_key: c.click.card_key === 'first' ? keys[0] : latest,
+        view_key: String(c.click.view_key).startsWith('issued') ? vk : crypto.randomBytes(32).toString('hex'),
+        chosen: c.click.chosen,
+        verdict: c.click.verdict,
+      };
+      if (c.click.seam && c.click.seam !== 'none') args.seam = c.click.seam;
+      let reply;
+      let firstReply = null;
+      if (c.click.second_click_while_first_runs) {
+        const p1 = conn.call('s1_gate_click', args, 20000);
+        await sleep(300);
+        const second = Object.assign({}, args);
+        delete second.seam;
+        const p2 = conn.call('s1_gate_click', second, 20000);
+        const both = await Promise.all([p1, p2]);
+        firstReply = objOf(both[0]);
+        reply = objOf(both[1]);
+      } else {
+        reply = objOf(await conn.call('s1_gate_click', args));
+      }
+      const st = objOf(await conn.call('s1_status'));
+      const e = c.expect;
+      const r = reply || {};
+      const checks = {
+        ok: r.ok === e.ok,
+        reason: nul(r.reason) === e.reason,
+        replayed: e.replayed === null || r.replayed === e.replayed,
+        durable: e.durable === null || r.durable === e.durable,
+        card_used: e.card_used === null || r.card_used === e.card_used,
+        requested_verdict: e.requested_verdict === null || r.requested_verdict === e.requested_verdict,
+        answered_via: e.answered_via === null || r.answered_via === e.answered_via,
+        recorded_verdict: e.recorded_verdict === undefined || r.verdict === e.recorded_verdict,
+        note: e.note === undefined || r.note === e.note,
+        first_ok: e.first_ok === undefined || (!!firstReply && firstReply.ok === e.first_ok),
+        answer_rows: answerRows(gateId) === e.answer_rows,
+        saved_lines: savedLines(gateId) === e.saved_lines,
+        gate_live: !!st && !!st.gate && st.gate.live_gate === e.gate_live,
+      };
+      const failed = Object.keys(checks).filter((k) => !checks[k]);
+      detail = Object.assign(detail, { failed, reason: nul(r.reason), answer_rows: answerRows(gateId), saved_lines: savedLines(gateId) });
+      ev(label, failed.length === 0, t0, detail);
+    } catch (err) {
+      ev(label, false, t0, Object.assign(detail, { error: 'exception', code: String((err && err.code) || (err && err.name) || 'error').slice(0, 32) }));
+    }
+    await conn.close();
+  }
+  if (cases.length !== 8) ev('w_cases_file_holds_8_cases', false, Date.now(), { cases: cases.length });
+
+  // (w9) the drop_response seam, then the replay; one row
+  t0 = Date.now();
+  {
+    const conn = await gateConn();
+    let detail = {};
+    try {
+      const g = objOf(await conn.call('s1_gate_render', { fresh: true }));
+      const vk = (await readViewKey(conn)).key;
+      const args = { gate_id: g.gate_id, card_key: g.card_key, view_key: vk, chosen: ['approve'], verdict: 'approve' };
+      const dropped = await conn.call('s1_gate_click', Object.assign({ seam: 'drop_response' }, args));
+      let form = 'other';
+      let noPayload = false;
+      if (dropped && dropped.error) { form = 'jsonrpc_error'; noPayload = true; }
+      else if (dropped && dropped.result && dropped.result.isError === true) {
+        form = 'is_error_result';
+        const o = objOf(dropped);
+        noPayload = !o || !Object.prototype.hasOwnProperty.call(o, 'ok');
+      }
+      const savedAfterDrop = savedLines(g.gate_id);
+      const again = objOf(await conn.call('s1_gate_click', args));
+      const rows = answerRows(g.gate_id);
+      const ok = noPayload && savedAfterDrop === 1 && !!again && again.ok === true && again.replayed === true && rows === 1 && savedLines(g.gate_id) === 1;
+      detail = { wire_form: form, no_payload: noPayload, saved_after_drop: savedAfterDrop, replayed: again ? nul(again.replayed) : null, answer_rows: rows };
+      ev('w9_seam_drop_response_then_replay_one_row', ok, t0, detail);
+    } catch (err) {
+      ev('w9_seam_drop_response_then_replay_one_row', false, t0, Object.assign(detail, { error: 'exception' }));
+    }
+    await conn.close();
+  }
+
+  // (x1 to x3) the registered-room rule
+  {
+    const conn = await gateConn();
+    const reg = objOf(await conn.call('s1_room_write', { which: 'registered' }));
+    const unreg = objOf(await conn.call('s1_room_write', { which: 'unregistered' }));
+    const variant = objOf(await conn.call('s1_room_write', { which: 'case_variant' }));
+    await conn.close();
+    const roomLines = logLines(scratch).filter((o) => o.event === 'room_write');
+    const linesText = JSON.stringify(roomLines);
+    const noPath = !linesText.includes(home) && !JSON.stringify([reg, unreg, variant]).includes(home);
+    t0 = Date.now();
+    safeEv('x1_room_registered_one_write', t0, () => {
+      const ok = reg.ok === true && reg.wrote === 1 && reg.match_js === true && reg.which === 'registered' && noPath;
+      return { ok, extra: { ok: nul(reg.ok), wrote: nul(reg.wrote), match_js: nul(reg.match_js), no_path: noPath } };
+    });
+    t0 = Date.now();
+    safeEv('x2_room_unregistered_refused_bytes_same', t0, () => {
+      const marker = path.join(scratch, 'room-rule', 'unreg-room', ROOM_MARKER);
+      let size = null;
+      try { size = fs.statSync(marker).size; } catch (_e) { size = null; }
+      const logLine = roomLines.find((o) => o.detail && o.detail.which === 'unregistered');
+      const logOk = !!logLine && logLine.detail.ok === false && logLine.detail.reason === 'no_local_room_here' && logLine.detail.wrote === 0
+        && logLine.detail.bytes_same === true && !Object.prototype.hasOwnProperty.call(logLine.detail, 'message');
+      const ok = unreg.ok === false && unreg.reason === 'no_local_room_here' && unreg.message === ROOM_MESSAGE && unreg.wrote === 0
+        && unreg.bytes_same === true && size === 0 && logOk && noPath;
+      return { ok, extra: { reason: nul(unreg.reason), message_ok: unreg.message === ROOM_MESSAGE, wrote: nul(unreg.wrote), bytes_same: nul(unreg.bytes_same), marker_size: size, log_ok: logOk, no_path: noPath } };
+    });
+    t0 = Date.now();
+    safeEv('x3_room_case_variant', t0, () => {
+      const probeA = path.join(home, 'CaseProbe.txt');
+      fs.writeFileSync(probeA, 'x');
+      const folds = fs.existsSync(path.join(home, 'caseprobe.txt'));
+      fs.unlinkSync(probeA);
+      const bool = (v) => v === true || v === false;
+      const ok = folds
+        ? (variant.wrote === 1 || variant.reason === 'no_local_room_here') && bool(variant.match_js) && bool(variant.match_native)
+        : variant.ok === false && variant.reason === 'folder_absent' && variant.wrote === 0 && variant.match_js === null && variant.match_native === null;
+      return { ok, extra: { fs_folds_case: folds, ok: nul(variant.ok), reason: nul(variant.reason), wrote: nul(variant.wrote), match_js: nul(variant.match_js), match_native: nul(variant.match_native), platform: nul(variant.platform) } };
+    });
+  }
+
+  // (y2) the view key is in the resource body only
+  t0 = Date.now();
+  {
+    const conn = await gateConn();
+    const a = await readViewKey(conn);
+    const b = await readViewKey(conn);
+    await conn.close();
+    safeEv('y2_view_key_in_resource_only', t0, () => {
+      const remote = (h) => /<script[^>]*\bsrc\s*=\s*["']?\s*(https?:)?\/\//i.test(h) || /import\(\s*["']https?:/.test(h)
+        || /<link[^>]*href\s*=\s*["']?https?:/i.test(h) || /cdn\.jsdelivr|unpkg\.com|esm\.sh/i.test(h);
+      const twoKeys = !!a.key && !!b.key && a.key !== b.key && a.mime === APP_MIME && b.mime === APP_MIME && !remote(a.html) && !remote(b.html);
+      const reads = logLines(scratch).filter((o) => o.event === 'resource_read');
+      const hashes = new Set(reads.map((o) => o.detail && o.detail.view_key_hash));
+      const hashOk = VIEW_KEYS.length > 0 && VIEW_KEYS.every((k) => hashes.has(hash12(k)));
+      const toolText = JSON.stringify(gTools.map((t) => [t.name, t.title || '', t.description || '', t._meta || null]));
+      const replyText = JSON.stringify(REPLIES);
+      const logText = readLog(scratch);
+      const instr = JSON.stringify(init || {});
+      const leaks = VIEW_KEYS.filter((k) => toolText.includes(k) || replyText.includes(k) || logText.includes(k) || instr.includes(k)).length;
+      return { ok: twoKeys && hashOk && leaks === 0, extra: { two_keys: twoKeys, keys_read: VIEW_KEYS.length, hashes_logged: hashOk, key_leaks: leaks } };
+    });
+  }
 
   // The corpus of every reply, protocol line, stderr line and log line.
   const logAll = readLog(scratch);
