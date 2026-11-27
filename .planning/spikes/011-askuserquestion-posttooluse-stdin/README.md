@@ -6,8 +6,8 @@ type: standard
 design: "367 S0 (367-DESIGN.md r7 section 6, Spike S0; section 12 risk 3)"
 plan: 367-02
 question: "On this host, does Claude Code fire PostToolUse for AskUserQuestion (answered, Other, cancelled, and a card the model rendered from a gate_render result), and what is the exact stdin: the tool_use_id key, cwd, session_id, the tool_response shape (answers, annotations), does the gate header reach the card verbatim, and does hook stdin session_id equal the CLAUDE_CODE_SESSION_ID that an MCP server of the same session received?"
-status: open
-verdict: PENDING
+status: closed
+verdict: "fires (answered + Other fire; Esc cancel does not; header verbatim, labels gain (Recommended); session ids equal)"
 related: [005]
 tags: [hooks, posttooluse, askuserquestion, gate, phase-367]
 ---
@@ -81,3 +81,7 @@ run, so the events are recorded here; Task 3 writes `results.json`.
 
 ## Results
 PENDING the owner run (Task 2) and the analysis (Task 3 of plan 367-02).
+
+## Results (2026-11-27)
+
+Verdict: fires. Full answers in `.planning/phases/367-newborn-room-graph-connected-no-repair/367-S0-RESULT.md`.

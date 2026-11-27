@@ -1,0 +1,62 @@
+{
+  "session_id": "s-367-fixture-1",
+  "transcript_path": "__HOME__/transcript.jsonl",
+  "cwd": "__HOME__/.mindrian/spike-367-s0/project",
+  "scratchpad_dir": "__HOME__/scratchpad",
+  "prompt_id": "prompt-367-fixture",
+  "permission_mode": "auto",
+  "agent_type": "mos:larry-extended",
+  "effort": {
+    "level": "medium"
+  },
+  "hook_event_name": "PostToolUse",
+  "tool_name": "AskUserQuestion",
+  "tool_input": {
+    "questions": [
+      {
+        "question": "Fixture gate question: pick an option.",
+        "header": "Fixture gate",
+        "options": [
+          {
+            "label": "Option E (Recommended)",
+            "description": "Pick option E."
+          },
+          {
+            "label": "Option F",
+            "description": "Pick option F."
+          }
+        ],
+        "multiSelect": false
+      }
+    ],
+    "answers": {
+      "Fixture gate question: pick an option.": "Option E (Recommended)"
+    },
+    "annotations": {}
+  },
+  "tool_response": {
+    "questions": [
+      {
+        "question": "Fixture gate question: pick an option.",
+        "header": "Fixture gate",
+        "options": [
+          {
+            "label": "Option E (Recommended)",
+            "description": "Pick option E."
+          },
+          {
+            "label": "Option F",
+            "description": "Pick option F."
+          }
+        ],
+        "multiSelect": false
+      }
+    ],
+    "answers": {
+      "Fixture gate question: pick an option.": "Option E (Recommended)"
+    },
+    "annotations": {}
+  },
+  "tool_use_id": "toolu_367_gate",
+  "duration_ms": 0
+}

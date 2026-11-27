@@ -1,0 +1,62 @@
+{
+  "session_id": "s-367-fixture-1",
+  "transcript_path": "__HOME__/transcript.jsonl",
+  "cwd": "__HOME__/.mindrian/spike-367-s0/project",
+  "scratchpad_dir": "__HOME__/scratchpad",
+  "prompt_id": "prompt-367-fixture",
+  "permission_mode": "auto",
+  "agent_type": "mos:larry-extended",
+  "effort": {
+    "level": "medium"
+  },
+  "hook_event_name": "PostToolUse",
+  "tool_name": "AskUserQuestion",
+  "tool_input": {
+    "questions": [
+      {
+        "question": "Fixture question one: pick an option.",
+        "header": "Fixture one",
+        "options": [
+          {
+            "label": "Option A",
+            "description": "Pick option A."
+          },
+          {
+            "label": "Option B",
+            "description": "Pick option B."
+          }
+        ],
+        "multiSelect": false
+      }
+    ],
+    "answers": {
+      "Fixture question one: pick an option.": "Option A"
+    },
+    "annotations": {}
+  },
+  "tool_response": {
+    "questions": [
+      {
+        "question": "Fixture question one: pick an option.",
+        "header": "Fixture one",
+        "options": [
+          {
+            "label": "Option A",
+            "description": "Pick option A."
+          },
+          {
+            "label": "Option B",
+            "description": "Pick option B."
+          }
+        ],
+        "multiSelect": false
+      }
+    ],
+    "answers": {
+      "Fixture question one: pick an option.": "Option A"
+    },
+    "annotations": {}
+  },
+  "tool_use_id": "toolu_367_answered",
+  "duration_ms": 0
+}

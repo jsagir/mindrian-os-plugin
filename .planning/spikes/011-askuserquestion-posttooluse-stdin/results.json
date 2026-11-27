@@ -1,0 +1,15 @@
+{
+  "spike": "011",
+  "run_at": "2026-11-27T08:41:45Z",
+  "host": {"platform": "linux", "release": "6.18.33.2-microsoft-standard-WSL2", "claude_code": "2.1.332"},
+  "events": [
+    {"label": "answered_fires", "status": "pass", "evidence": "PostToolUse capture with tool_response.answers[q] = picked label"},
+    {"label": "other_fires", "status": "pass", "evidence": "answers[q] = typed text, untrimmed"},
+    {"label": "cancelled_fires", "status": "observed_false", "evidence": "transcript tool_result is_error true; no capture file"},
+    {"label": "gate_render_capture", "status": "pass", "evidence": "matcher mcp__.*gate_render fired; tool_response is a JSON string"},
+    {"label": "gate_header_verbatim", "status": "pass"},
+    {"label": "gate_labels_verbatim", "status": "fail", "evidence": "card label adds ' (Recommended)' to the recommended option"},
+    {"label": "session_id_equal", "status": "pass", "evidence": "hook stdin session_id == MCP server CLAUDE_CODE_SESSION_ID"}
+  ],
+  "verdict": "fires"
+}

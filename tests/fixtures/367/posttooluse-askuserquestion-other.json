@@ -1,0 +1,62 @@
+{
+  "session_id": "s-367-fixture-1",
+  "transcript_path": "__HOME__/transcript.jsonl",
+  "cwd": "__HOME__/.mindrian/spike-367-s0/project",
+  "scratchpad_dir": "__HOME__/scratchpad",
+  "prompt_id": "prompt-367-fixture",
+  "permission_mode": "auto",
+  "agent_type": "mos:larry-extended",
+  "effort": {
+    "level": "medium"
+  },
+  "hook_event_name": "PostToolUse",
+  "tool_name": "AskUserQuestion",
+  "tool_input": {
+    "questions": [
+      {
+        "question": "Fixture question two: pick an option or type your own answer.",
+        "header": "Fixture two",
+        "options": [
+          {
+            "label": "Option C",
+            "description": "Pick option C."
+          },
+          {
+            "label": "Option D",
+            "description": "Pick option D."
+          }
+        ],
+        "multiSelect": false
+      }
+    ],
+    "answers": {
+      "Fixture question two: pick an option or type your own answer.": "typed answer "
+    },
+    "annotations": {}
+  },
+  "tool_response": {
+    "questions": [
+      {
+        "question": "Fixture question two: pick an option or type your own answer.",
+        "header": "Fixture two",
+        "options": [
+          {
+            "label": "Option C",
+            "description": "Pick option C."
+          },
+          {
+            "label": "Option D",
+            "description": "Pick option D."
+          }
+        ],
+        "multiSelect": false
+      }
+    ],
+    "answers": {
+      "Fixture question two: pick an option or type your own answer.": "typed answer "
+    },
+    "annotations": {}
+  },
+  "tool_use_id": "toolu_367_other",
+  "duration_ms": 1
+}
