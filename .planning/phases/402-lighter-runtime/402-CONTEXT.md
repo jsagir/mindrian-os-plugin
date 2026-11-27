@@ -89,3 +89,7 @@ Removed from scope by a proven fact: the "preloaded-skill trim". The main-thread
 - .planning/phases/405-claude-desktop-chat-and-code/405-DESIGN.md: 3.0 (places), 3.7 (the `.mcpb`), 3.8, 3.12, 3.13, section 6 (spikes, SP9).
 - docs/CLAUDE-SURFACE-MODEL.md.
 - .planning/research/2026-11-24-plugin-efficiency/03-mos-runtime-cost.md (the study; numbers are CITED, not re-run, unless 402-RESEARCH says so).
+
+## Owner ruling from the card of 2026-11-27 night (LOCKED)
+
+- O-5 (card "24 now, 26 only if needed"): `framework_play` joins the hot list (24 tools). The app-only tools `gate_click` and `player_step` join (26) only if the Desktop spike leg SP6h (405) shows that a card view cannot call an app-only tool that the host loads on demand; live leg L5-6 confirms.

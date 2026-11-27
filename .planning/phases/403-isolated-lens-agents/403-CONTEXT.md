@@ -74,3 +74,9 @@ Not a ruling (do not treat as locked): the E2E plan understanding U7 ("both edit
 | 402 | None. 403 touches no hook and no MCP tool. | n/a |
 | 367 | None. No MCP tool is added, so the census pins do not move. | jsagi-42 |
 | Rethinking room | The K5 probe result is filed in both places (project CLAUDE.md "Dev-Research Compositing"). | main session |
+
+## Owner rulings from the card of 2026-11-27 night (LOCKED)
+
+- O1 (card "Accept all three"): no merge of the existing helper agents into one lens worker; the siblings stay.
+- O2: the investor and grading agents are isolated (slice A3a) after the probe gives the real saving; persona-analyst (slice A3b) after Phase 400.2.1.
+- O3: the review loop (Plan B) is deferred out of Phase 403 until a command exists that starts helpers and edits its target between rounds. Phase 403 is Plan A.

@@ -1,16 +1,18 @@
 ---
 phase: 401
 kind: design (EGM Elephant, narrow)
-revision: r2
+revision: r3
 date: 2026-11-27
-status: for one narrow Goldfish re-review (sections 4 slice 2, slice 3, slice 5, slice 7; section 5; section 9)
-previous: 401-DESIGN-r1.md (unchanged copy of r1)
-inputs: 401-CONTEXT.md (owner rulings, LOCKED 2026-11-27), 401-RESEARCH.md (sections 0 to 9), 401-GOLDFISH-R1-implementation-readiness.md, 401-GOLDFISH-R1-codebase-details.md, 401-GOLDFISH-REPORT-R1.md
+status: resolved after Goldfish round 2 (3 Majors and 4 Minors, all FIXED as literal edits; 0 CONTESTED; 0 new owner items). Ready for `/gsd-plan-phase` when O2 and O8 are answered
+previous: 401-DESIGN-r2.md (unchanged copy of r2), 401-DESIGN-r1.md (unchanged copy of r1)
+inputs: 401-CONTEXT.md (owner rulings, LOCKED 2026-11-27), 401-RESEARCH.md (sections 0 to 10), 401-GOLDFISH-R1-implementation-readiness.md, 401-GOLDFISH-R1-codebase-details.md, 401-GOLDFISH-REPORT-R1.md, 401-GOLDFISH-R2-implementation-readiness.md
 ---
 
-# Phase 401 DESIGN r2: hygiene and cheap context cuts (the rest, after F1)
+# Phase 401 DESIGN r3: hygiene and cheap context cuts (the rest, after F1)
 
-## 0. Resolution of Goldfish round 1
+## 0. Resolution of the Goldfish rounds
+
+### 0.1 Round 1
 
 Reviewer R = implementation readiness (M1 to M9, N1 to N10). Reviewer C = codebase details (M1 to M5, m1 to m6). Each claim was checked in code before the edit (401-RESEARCH.md section 9).
 
@@ -27,7 +29,7 @@ Reviewer R = implementation readiness (M1 to M9, N1 to N10). Reviewer C = codeba
 | R-M9 test-270 re-base owner and accessor fallback | FIXED | slice 4 task 0 and gate; section 7 |
 | C-M1 tests that load heal-command.cjs and hmi-status-command.cjs | FIXED (scope: the 2 scripts stay in 401) | slice 5; section 5.4 |
 | C-M2 descriptionOf export | FIXED (same as R-M8) | slice 7 Z1 |
-| C-M3 test-270 has 2 export lines | FIXED | slice 7 Z3 |
+| C-M3 test-270 has 2 export lines | FIXED (replaced in r3 by R2-M3: Z3 takes nothing from test-270) | slice 7 Z3 |
 | C-M4 comment lines that the codemod rules do not reach | FIXED | slice 3 rule 4 |
 | C-M5 brain-admin.cjs in scripts/ ships | OWNER (same as R-M2) | slice 2 class O; section 9 O2 |
 | R-N1 F1 gate on slice 1 | FIXED | section 3 rule 6 |
@@ -48,6 +50,22 @@ Reviewer R = implementation readiness (M1 to M9, N1 to N10). Reviewer C = codeba
 | C-m6 N1 against the reference table | FIXED | slice 3 D3.1 table row 3 |
 
 Totals: Majors 12 FIXED, 0 CONTESTED, 2 OWNER (both are O2). Minors 14 FIXED, 1 CONTESTED, 1 OWNER (O8, a new owner item).
+
+### 0.2 Round 2 (r3)
+
+Reviewer: implementation readiness, narrow confirmation (401-GOLDFISH-R2-implementation-readiness.md). Each cited file and line was read in code before the edit (401-RESEARCH.md section 10). Every reviewer claim is true in code.
+
+| Finding | Outcome | Where fixed |
+|---|---|---|
+| R2-M1 leg R3 cannot be green: the dead execute path of admin-brain-write.cjs and 5 comment lines of curation-batch.cjs keep `neo4j-driver` | FIXED | slice 2 class O (delete list D-ABW, reword list W-CB), leg R3, AC2.8 |
+| R2-M2 the Pattern 3 sites have no edit rule | FIXED | slice 3 rule 5 (one outcome per site, exact text or "delete"), N3 scope, AC3.2; section 6 |
+| R2-M3 `listToolsOverStdio` of test-270 cannot list the shim | FIXED (other mechanism: the exported helper tests/helpers/mcp-wire-267.cjs; test-270 gets no edit) | slice 7 Z3 and Z3-ENV; slice 4 T1; section 6 |
+| R2-m1 P2 passes on a failed `measurePayload` | FIXED | slice 2 P2 |
+| R2-m2 `runLive` checks the credentials before the refusal | FIXED | slice 2 class O (curation-batch), leg R4 |
+| R2-m3 references/brain/causal-enrichment.cypher holds `mcp__neo4j-brain__` and ships | FIXED (added to Pattern 3; 3 comment lines reworded; N3 scans all of references/brain/) | slice 3 rule 5 row 9, N3 |
+| R2-m4 `query` is at :92, not :87 | FIXED | slice 3 "Pinned tests" |
+
+Totals round 2: Majors 3 FIXED. Minors 4 FIXED. 0 CONTESTED. 0 OWNER. One r2 statement is corrected by the code check: scripts/verify-phase-132.cjs does not call `execute()` (slice 2 class O).
 
 ## 1. Goals
 
@@ -115,10 +133,28 @@ Safe before the 405 foundation: YES, after F1 and after O2 is answered (O1 and O
   - Class O, the operator scripts (O3 LOCKED YES):
     - Delete scripts/export-pinecone-embeddings.cjs and scripts/load-embeddings-into-neo4j.cjs. No test or runner names them (RESEARCH 9.2).
     - tests/fixtures/127.1/ stays. 3 tests in tests/run-all-127.sh read it (RESEARCH 9.2). Its `produced_by` text names a deleted script; that text is history and does not change.
-    - scripts/admin-brain-write.cjs: in `--execute` mode, before the key check at :255, write the refusal (below), append one audit line `{ outcome: 'refused', reason: 'brain_backend_retired' }` with the existing appendAudit, and exit 1. Delete `loadNeo4jDriver` (:82-88) and its comments at :83-84. `--dry-run` keeps its current behaviour.
-    - lib/brain/curation-batch.cjs: `loadNeo4jDriver()` (:109-134) throws an Error with `code = 'brain_backend_retired'` and the refusal message; it builds no path. Reword the comments at :29, :110-124, :400, :455 so that they do not name the folder.
-    - Refusal shape, one line on stderr, no stdout: `<script>: brain_backend_retired: the Neo4j Brain back end is retired; Brain writes go through Theo. Nothing was written.` where `<script>` is `admin-brain-write` or `curation-batch`. Exit code 1 (the existing code for a refused write, :340, :348). Exit 1 keeps the reason of tests/test-252-guard-census.cjs:173 true.
-    - scripts/verify-phase-132.cjs: no edit. It names neither the folder nor the driver; its live path reaches curation-batch `execute()`, which now refuses (RESEARCH 9.2).
+    - scripts/admin-brain-write.cjs: in `--execute` mode, after the usage check (:249-252) and before the key check at :254, write the refusal (below), append one audit line `{ outcome: 'refused', reason: 'brain_backend_retired' }` with the existing appendAudit, and exit 1. `--dry-run` keeps its current behaviour: the key check (:254-258), the pre-checks and the dry-run block (:310-330) do not change, so the `isAvailable(` guard that tests/test-252-guard-census.cjs classifies stays.
+    - Delete list D-ABW (R2-M1). The refusal exits before :254, so the execute path is dead code. Delete it in the same commit (line numbers of 2026-11-27, RESEARCH 10.1):
+      - :332-435, the execute path: from the comment `// EXECUTE path:` to the last `process.exit(0);` of `main`. The `}` at :436 that closes `main` stays. This removes the call of `loadNeo4jDriver()` at :344 and the string `neo4j-driver` at :346.
+      - :82-88 `loadNeo4jDriver`, with its comments at :83-85.
+      - :73-80 `getNeo4jCreds`. Its only caller is :336.
+      - :58-71 `loadEnvFile`. Its only caller is :74.
+      - :210-242 `directDriverWrite`, with its comment at :210-212. Its only callers are :362 and :400.
+      - Keep: `toNumber`, `extractCount`, `normalizeRecords`, `appendAudit`, `buildSourceMergeCypher`, MERGE_CYPHER, POST_WRITE_CYPHER, ROLLBACK_EDGE_CYPHER and ROLLBACK_SOURCE_CYPHER. The dry-run path uses each one (:263-327).
+      - Gate: `node --check scripts/admin-brain-write.cjs` passes, and `grep -c "loadNeo4jDriver\|getNeo4jCreds\|directDriverWrite\|loadEnvFile\|neo4j-driver\|mcp-server-brain" scripts/admin-brain-write.cjs` prints 0. If a deleted helper has another caller on the day of the slice, stop and report; do not keep a call to a deleted function.
+      - Add one line to the header comment of the file: `--execute is retired (brain_backend_retired); --dry-run prints the plan.`
+    - lib/brain/curation-batch.cjs:
+      - `loadNeo4jDriver()` (:109-134) keeps its name and its export (:516). Its body becomes one statement: throw an Error with `code = 'brain_backend_retired'` and the refusal message. It builds no path. The comments inside the function (:110-124) are replaced by one line: `// Retired with the Neo4j Brain back end (Phase 401): the live path refuses.`
+      - `runLive(isRollback)` (:458-507, R2-m2): the first statement is `loadNeo4jDriver();`, before the credentials check. The call throws at once, so a live call with credentials and a live call with no credentials give the same refusal. Delete the rest of the body (:459-506: the credentials check, the driver, the session and the write loop); it is dead code after the throw. `getNeo4jCreds` keeps its export (:515). Delete `toNumber` or `appendAudit` of this file only if `grep` shows 0 remaining callers (`toNumber` has a caller at :190, so it stays).
+      - Reword list W-CB (R2-M1). After the slice the file holds neither `mcp-server-brain` nor `neo4j-driver`:
+        - :8 `neo4j-driver call` becomes `direct driver call`.
+        - :28-30 become: `Transport (retired in Phase 401): the live path refused to run without the direct driver of the old Neo4j Brain back end. That back end is retired; execute() and rollback() with no injected runner throw brain_backend_retired.` The next line (:31, getNeo4jCreds) stays.
+        - :399-401 become: `When no runner is injected, execute() throws brain_backend_retired (the Neo4j Brain back end is retired). Wave 1 never called this path live.`
+        - :454-457 become: `// Live path: retired. It throws brain_backend_retired before any credentials check.`
+        - :111, :113, :125, :128, :130 and :132 are inside the replaced function body and leave with it.
+    - Refusal shape, one line on stderr, no stdout: `<script>: brain_backend_retired: the Neo4j Brain back end is retired; Brain writes go through Theo. Nothing was written.` where `<script>` is `admin-brain-write` or `curation-batch`. For admin-brain-write the exit code is 1 (the existing code for a refused write, :340, :348). Exit 1 keeps the reason of tests/test-252-guard-census.cjs:173 true. curation-batch is a library: it throws, it writes nothing to stderr itself, and the Error message is the refusal line.
+    - Callers of curation-batch keep their own non-zero exit, with no edit: scripts/curation-132-03-dedup-held-rename.cjs exits 2 or 3 on `--execute` and `--rollback` (:371, :377) and scripts/curation-132-05-pseudonymize.cjs exits 3 (:175), both before any library call. No file under scripts/, lib/ or tests/ calls `execute()` or `rollback()` with no runner (RESEARCH 10.1).
+    - scripts/verify-phase-132.cjs: no edit. It names neither the folder nor the driver. Correction of r2: it does not call `execute()`; it uses `scanBatchForUserContent` only (:135) and exits `res.pass ? 0 : 1` (:324).
   - Class K and class H: no edit (O1 LOCKED YES).
 - Pinned tests and fixtures that move. Rule G1: a guard row that names a deleted file becomes an absence assertion for that path; a row that names a kept file stays as it is. Rows today:
   - tests/fixtures/3696-known-failures.json (1 entry out), lib/memory/run-feynman-tests.cjs (2 rows out), tests/run-all-127.sh (1 array row out), tests/run-all-3696.sh (1 row out).
@@ -126,13 +162,14 @@ Safe before the 405 foundation: YES, after F1 and after O2 is answered (O1 and O
   - No guard row names the 2 deleted scripts today (RESEARCH 9.2), so rule G1 adds 0 absence assertions there. AC2.4 covers them.
 - Create tests/test-401-admin-tool-not-shipped.cjs:
   - P1 package.json `files` holds no entry that is `tools` or starts with `tools/`.
-  - P2 `measurePayload(ROOT)` of scripts/check-release-payload-ceiling.cjs:277 returns no path that starts with `tools/` and no path that ends with `brain-admin.cjs`.
+  - P2 (R2-m1) `const m = measurePayload(ROOT)` of scripts/check-release-payload-ceiling.cjs (defined :69, exported :277). First assert `m.ok === true`, with `m.reason` in the failure message, then `Array.isArray(m.payload.files)` and `m.payload.files.length > 0`. A failed measure returns `{ ok: false, reason }` (:80-108) and must fail P2. Then: no `m.payload.files[i].path` starts with `tools/` and none ends with `brain-admin.cjs`. P2 also gets a mutation arm: the leg, given the object `{ ok: false, reason: 'x' }`, fails.
   - P3 mutation arm: the pure helper `shippedOperatorFiles(paths)` of the test returns `['tools/brain-admin/brain-admin.cjs']` for a planted list that holds that path, and `[]` for the real payload.
   - P4 tools/brain-admin/brain-admin.cjs exists in the tree (the move happened) when O2 = A.
 - Create tests/test-401-brain-backend-retired.cjs:
   - R1 spawn `node scripts/admin-brain-write.cjs --execute` with HOME set to a temp folder and no MINDRIAN_BRAIN_KEY: exit code 1, stdout empty, stderr starts with `admin-brain-write: brain_backend_retired:`, and the temp audit file holds one line with `reason: "brain_backend_retired"`. Red before: today the run stops at :255 with "MINDRIAN_BRAIN_KEY not set".
   - R2 `require('lib/brain/curation-batch.cjs').loadNeo4jDriver()` throws an Error with `code === 'brain_backend_retired'` and a message that starts with `curation-batch: brain_backend_retired:`. Red before: today the Error has no code.
-  - R3 neither file holds the string `mcp-server-brain` or `neo4j-driver`.
+  - R3 neither file holds the string `mcp-server-brain` or `neo4j-driver`, and scripts/admin-brain-write.cjs holds none of `loadNeo4jDriver`, `getNeo4jCreds`, `directDriverWrite`. Red before (both files hold both strings). Green only with delete list D-ABW and reword list W-CB.
+  - R4 (R2-m2) `makeBatch(<a valid batch, copied from lib/memory/curation-batch.test.cjs>).execute()` and `.rollback()` with no runner throw synchronously an Error with `code === 'brain_backend_retired'`, in 2 arms: (a) NEO4J_URI, NEO4J_USER and NEO4J_PASSWORD unset; (b) the 3 variables set to `bolt://127.0.0.1:9`, `x`, `x`. Record the red-before state with arm (a) only (today it throws the credentials Error with no `code`); do not run arm (b) before the edit, because the old code would open a driver.
 - AC2.1 `git ls-files mcp-server-brain` is empty.
 - AC2.2 `git grep -l mcp-server-brain -- . ':!docs' ':!CHANGELOG.md' ':!.planning'` returns exactly the set EXPECTED_K of tests/test-401-keep-list.cjs: the 10 class K files, data/capability-ledger.json, and the Phase 401 files that hold the literal by name: tests/test-401-keep-list.cjs, tools/401/measure.cjs and tests/test-401-brain-backend-retired.cjs (leg R3). Leg L3 becomes an exact-set compare against EXPECTED_K. A new file that holds the literal fails L3.
 - AC2.3 with O2 = A: `/mos:admin list` runs on a dev checkout with tools/brain-admin/.env present, and prints the one-line refusal on a checkout without the file. With O2 = B: the command states that key management is retired.
@@ -140,7 +177,7 @@ Safe before the 405 foundation: YES, after F1 and after O2 is answered (O1 and O
 - AC2.5 scripts/release.sh, scripts/check-release-payload-ceiling.cjs and both step-hash fixtures are byte-unchanged (`git diff --stat` shows none of them).
 - AC2.6 tests/run-all-341.sh and tests/run-all-310.sh pass.
 - AC2.7 tests/test-401-admin-tool-not-shipped.cjs passes (P1 to P4).
-- AC2.8 tests/test-401-brain-backend-retired.cjs is red before the edit (R1, R2) and green after (R1 to R3).
+- AC2.8 tests/test-401-brain-backend-retired.cjs is red before the edit (R1, R2, R3, R4 arm a) and green after (R1 to R4).
 - Extra gates: `bash tests/run-all-127.sh` (the 3 remaining 127.1 suites keep their state from before the slice), `bash tests/run-all-132.sh`, `bash tests/run-all-3696.sh`, `node lib/memory/run-feynman-tests.cjs`, `node tests/test-252-guard-census.cjs`, `node tests/test-l8g-theo-bare.cjs`, `node tests/test-quick-260910-h32-no-brain-write-from-scripts.cjs`, `node tests/test-341-payload-ceiling.cjs`.
 
 ### Slice 3: Brain tool names and stale server names
@@ -158,7 +195,7 @@ Decision D3.1, which name is right:
 
 - Pattern 1: `mcp__mindrian-brain__([a-z_0-9]+|\*)`. Count: 115 files, 262 occurrences; in scope 41 files (16 commands, 17 skills, 6 agents, 2 references).
 - Pattern 2 (dead tool names): `read_neo4j_cypher`, `get_neo4j_schema` in commands and skills (8 + 9 and 4 + 5 files).
-- Pattern 3 (stale servers in shipped text): `mcp__neo4j-brain__`, `mcp__pinecone-brain__`, the "(Desktop/Cowork MCP)" and "(legacy)" lines of skills/brain-connector/SKILL.md:32-33 and :198, references/brain/schema.md:10-13 and :68-77, references/brain/query-patterns.md:13 and :227, lib/core/rs-nl-to-query.cjs:13 (1 comment), and the HTML comments of agents/brain-query.md:34, grading.md:34, investor.md:34, research.md:39.
+- Pattern 3 (stale servers in shipped text): `mcp__neo4j-brain__`, `mcp__pinecone-brain__`, the "(Desktop/Cowork MCP)" and "(legacy)" lines of skills/brain-connector/SKILL.md:32-33 and :198, references/brain/schema.md:9-15 and :63-86, references/brain/query-patterns.md:12-13 and :224-232, references/brain/causal-enrichment.cypher:3, :13 and :148 (R2-m3), lib/core/rs-nl-to-query.cjs:13 (1 comment), and the HTML comments of agents/brain-query.md:34, grading.md:34, investor.md:34, research.md:39. Rule 5 gives one outcome per site; rule 4 covers the 4 agent comments.
 - Codemod: create tools/401/brain-name-codemod.cjs (dev only, not shipped, `--check` and write modes, idempotent). Rules:
   1. In an `allowed-tools` list, rewrite an entry whose tool is one of the 5 read tools to the plugin-scoped name; delete an entry whose tool is not one of the 5 (this deletes each `read_neo4j_cypher` entry). Do not add an entry.
   2. In prose of commands/, agents/, references/brain/ and skills/brain-connector/, rewrite `mcp__mindrian-brain__X` in backticks to the bare `` `X` `` and add "of the mindrian-brain server" once per paragraph. A paragraph is a run of non-blank lines between blank lines; each list item is its own paragraph; a fenced code block is one paragraph. The wildcard form `` `mcp__mindrian-brain__*` `` is not rewritten by rule 2; rule 4 handles its 1 site.
@@ -169,20 +206,71 @@ Decision D3.1, which name is right:
      - agents/brain-query.md:34, grading.md:34, investor.md:34, research.md:39: drop the server list in parentheses; the line reads "Phase 95.6 D-10: Brain access declared explicitly via the tools list; no implicit MCP inheritance." (research.md keeps "Brain + Tavily access").
      - commands/rs-thesis.md:98: "The frontmatter carries no mindrian-brain tool".
      - The mirrors (skills/rs-experts/SKILL.md:29, rs-thesis/SKILL.md:30 and :96) follow by `node scripts/build-skill-mirrors.cjs`.
+  5. By hand, the Pattern 3 sites (R2-M2, R2-m3). One outcome per site. Each new text names only tools that scripts/mindrian-brain-mcp-client.cjs registers today (brain_ask :236, brain_query :315, brain_schema :335, brain_search :349, brain_stats :366; RESEARCH 10.2). No new text names `brain_write`. Line numbers are of 2026-11-27. Rule 5 wins over rule 2 on these lines: the codemod skips them (a fixed skip list of file and line text), and the executor writes the text below.
+
+     | No | Site | Outcome | New text |
+     |---|---|---|---|
+     | 1 | skills/brain-connector/SKILL.md:30, from "the MCP path (steps 1-2 below)" to the end of that sentence | rewrite (slice 2 class E removes the folder name from the same line; this is the final clause) | `the MCP path (step 1 below) is the same Theo back end through the plugin's own mindrian-brain server.` |
+     | 2 | skills/brain-connector/SKILL.md:32 | rewrite | ``1. The `brain_schema` tool of the mindrian-brain server (the MCP path)`` |
+     | 3 | skills/brain-connector/SKILL.md:33 (`mcp__neo4j-brain__get_neo4j_schema`, legacy) | delete | none. Line :35 ("Any success = Brain active. All fail = visible refusal") stays as it is. |
+     | 4 | skills/brain-connector/SKILL.md:198 (table row "neo4j-brain (legacy MCP)") | delete | none |
+     | 5 | skills/brain-connector/SKILL.md:200, last sentence | rewrite | `The second row is the MCP path.` |
+     | 6 | references/brain/schema.md:9-15 (the "Desktop/Cowork" paragraph, its 4 list lines, the note on `.mcp.json`) | rewrite. The old note is false: `.mcp.json`:8-12 registers mindrian-brain. | The 8 lines below this table (text T6). |
+     | 7 | references/brain/schema.md:62-86 (the section `## .mcp.json Template` with its `mcpServers` snippet for neo4j-brain and pinecone-brain, to the end of the file) | delete | none. The file ends after :61. |
+     | 8 | references/brain/query-patterns.md:12-13 | rewrite (the fallback clause leaves) | ``3. For `brain_search_semantic`, call the `brain_search` tool of the mindrian-brain server.`` |
+     | 9 | references/brain/query-patterns.md:224-232 (the Purpose line and the fenced block of pattern 8) | rewrite | The 9 lines below this table (text T9). The parameter names are those of the shim schema (:351-353). |
+     | 10 | references/brain/causal-enrichment.cypher:3 | rewrite | `// History: this file ran once against the retired Neo4j Brain back end (Phase 52). Do not run it; Brain writes go through Theo.` |
+     | 11 | references/brain/causal-enrichment.cypher:13 | rewrite | `// SECTION 0: DISCOVERY (history; read queries of the retired back end)` |
+     | 12 | references/brain/causal-enrichment.cypher:148 | rewrite | `// VERIFICATION QUERIES (history; read queries of the retired back end)` |
+     | 13 | lib/core/rs-nl-to-query.cjs:13 (`mindrian-brain.onrender.com`, a retired host) | rewrite the host in the comment | ` *   The Brain (Theo, the remote teaching graph) is a generic methodology repository` |
+
+     Text T6 (references/brain/schema.md, replaces :9-15):
+
+     ```
+     **MCP path (CLI and a local Desktop Code-tab session):** the plugin registers the `mindrian-brain` server in its own `.mcp.json`. No user config is needed. Tools of the mindrian-brain server:
+     - `brain_ask` -- natural-language methodology question
+     - `brain_query` -- read Cypher query
+     - `brain_schema` -- introspect the schema
+     - `brain_search` -- semantic search
+     - `brain_stats` -- size and coverage counts
+
+     **Desktop chat:** the mindrian-brain server is absent there; say so.
+     ```
+
+     Text T9 (references/brain/query-patterns.md, replaces :224-232):
+
+     ````
+     **Purpose:** Semantic search -- not Cypher. Semantic similarity across Brain embeddings.
+
+     ```
+     Tool: brain_search (mindrian-brain server)
+     Parameters:
+       query: $search_text
+       topK: 10
+       namespace: $namespace  (optional)
+     ```
+     ````
+
+     Notes for rule 5:
+     - Row 9 drops `filter: { type: $node_type }`: the shim schema is a strict object with `query`, `namespace` and `topK` only (:350-354), so a call with `filter` is refused today.
+     - references/brain/causal-enrichment.cypher ships (package.json:35 lists `references`) and has no reader in lib/, scripts/, commands/, skills/, agents/, hooks/ or tests/ (RESEARCH 10.2). It stays as a record; only the 3 comment lines change. The Cypher statements do not change.
+     - schema.md:7 (the CLI line that names MINDRIAN_BRAIN_KEY) and SKILL.md:37 (the Pinecone 429 line) hold no pattern of this slice. They are not edited here. Backlog line in the SUMMARY: both are stale text about a retired back end.
+     - The mirrors and dist copies of skills/brain-connector/SKILL.md follow by the dist commit (the skill is hand-kept; it has no command source).
+     - Tests that read these files keep their state: tests/test-386-sprout-guidance.cjs SG2 reads the "How to Use" section of query-patterns.md for the sprout rule, `sprouts_required` and `claim_write` (:70-74), which rows 8 and 9 do not touch; SG4 reads the "Primary Tool" section of the skill (:84-88), which rule 5 does not touch.
   F1 rewrites frontmatter comment lines and deletes none (401-F1-PLAN-staged.md:66), so AC3.2 does not depend on F1 for these sites.
 - Then: `node scripts/build-skill-mirrors.cjs`, then the dist commit.
 - Pinecone entries in 3 agent `tools:` lists (O4 LOCKED YES): remove `mcp__pinecone-brain__search-records` from agents/brain-query.md:10, investor.md:10, research.md:17 and the fallback clauses at brain-query.md:62 and research.md:68; tests/test-391-agent-tools-naming.cjs APPLIED_TOOLS (:48, :54, :58) moves in the same commit with the O4 record (401-CONTEXT.md, 2026-11-27). ALLOWED_BEFORE (:66-80) does not change, so keep-list leg L2 holds.
 - Pinned tests that move:
-  - lib/memory/brain-server-resolution.test.cjs: :100 CANONICAL_PREFIX becomes the plugin-scoped prefix; remove `query` from AFFECTED_COMMANDS (:87), because /mos:query is retired (data/command-deprecations.json:4-11). T4 (docs/install/BRAIN-SETUP.md has no `mcpServers` snippet) is red before this slice for a reason outside the slice; it stays red with no edit, and the SUMMARY names it as a failure from before the slice with a backlog line. The test file is not weakened.
+  - lib/memory/brain-server-resolution.test.cjs: :100 CANONICAL_PREFIX becomes the plugin-scoped prefix; remove the entry `'query',` at :92 from AFFECTED_COMMANDS (the array is declared at :87; R2-m4), because /mos:query is retired (data/command-deprecations.json:4-11). T4 (docs/install/BRAIN-SETUP.md has no `mcpServers` snippet) is red before this slice for a reason outside the slice; it stays red with no edit, and the SUMMARY names it as a failure from before the slice with a backlog line. The test file is not weakened.
   - lib/core/mullins-scaffold.cjs:240 and lib/core/mullins-scaffold.test.cjs:82 move together to the plugin-scoped name (2 lines).
 - Keep-list: section 5.1.
 - Create tests/test-401-brain-tool-names.cjs:
   - N1 zero `mcp__mindrian-brain__` in commands/, skills/, agents/, references/.
   - N2 every `mcp__plugin_mos_mindrian-brain__X` in a machine-read field has X in SHIM_TOOLS minus `brain_write`. SHIM_TOOLS comes from a static read of scripts/mindrian-brain-mcp-client.cjs: the regex `/server\.registerTool\(\s*'([a-z_]+)'/g` over the file text (no server start; RESEARCH 9.4). N2 also asserts that the regex finds 6 names, so a change of the registration form fails the test.
-  - N3 zero `read_neo4j_cypher`, `get_neo4j_schema`, `mcp__neo4j-brain__`, `mcp__pinecone-brain__` in commands/, skills/, agents/, references/brain/query-patterns.md.
+  - N3 zero `read_neo4j_cypher`, `get_neo4j_schema`, `mcp__neo4j-brain__`, `mcp__pinecone-brain__`, `"neo4j-brain"`, `"pinecone-brain"` in commands/, skills/, agents/ and every file under references/brain/ (all extensions, so causal-enrichment.cypher and schema.md are scanned). N3 also asserts that rule 5 held: skills/brain-connector/SKILL.md has no line that holds `(legacy`, and references/brain/schema.md has no line `## .mcp.json Template`.
   - N4 mutation arms for N1 to N3.
 - AC3.1 the measuring script reports 0 in-scope files, and the keep-list files are unchanged (`git diff --stat` names none of them), with one named exception: tests/test-391-agent-tools-naming.cjs changes in APPLIED_TOOLS only (O4).
-- AC3.2 tests N1 to N4 pass.
+- AC3.2 tests N1 to N4 pass. N3 is red before the slice on each rule 5 site with a scanned literal (rows 3, 4, 7, 8, 9, 10, 11, 12) and green after.
 - AC3.3 the three matcher strings are byte-identical to the state after 405 slice 10 (tests/test-396-theo-route-matrix.cjs).
 - AC3.4 the registries and the harness manifest do not change (`--check` gates; `git diff --stat data/` is empty, except agent rows that O4 changes).
 - AC3.5 LIVE, one CLI session: a command of the sweep (for example /mos:rs-explain) calls `mcp__plugin_mos_mindrian-brain__brain_ask`, and the Part 8 PreToolUse hook still runs on that call. The permission behaviour follows O8.
@@ -201,7 +289,7 @@ WAITS for the 405 foundation (it touches scripts/mindrian-mcp-server.cjs and tes
 - Test switch: `install` does nothing when the env variable MOS_TEST_SCHEMA_STRIP_OFF is `1`. Only tests/test-401-schema-strip.cjs sets it, for the child server of T2. No user document names it.
 - Keep-list: nested `$schema` text inside lib/core/pitch-feedback-schemas.cjs, skillopt-schemas.cjs, lib/import/manifest.schema.json and the UI bundles (not tool-list data); tests/fixtures/267/wire-snapshot-*.json (the helper normalises the key).
 - Pinned tests and fixtures that move: tests/test-270-tool-schema-budget.cjs AFTER (totalSchemaBytes, totalBytes, approxTokens, with the dated comment block); tests/fixtures/384-s7-tools-list-golden.json (rewrite with `SPEED384_WRITE_GOLDEN=1`, test-384:32, after task 0; the diff of the golden must show only removed `$schema` keys; any other diff stops the slice).
-- Create tests/test-401-schema-strip.cjs: T1 no tool of either server has a top-level `$schema`; T2 the list of a server with MOS_TEST_SCHEMA_STRIP_OFF=1, minus the top-level key, deep-equals the list of a normal server; T3 a `tools/call` with a wrong argument type is still refused (validation unchanged); T4 the measured saving is at least the measured pre-slice inputSchema `$schema` bytes on the test-270 measure.
+- Create tests/test-401-schema-strip.cjs. It lists the tools of both servers with `hermeticEnv` and `rpcOverStdio` of tests/helpers/mcp-wire-267.cjs, as slice 7 Z3 does (not with `wireSnapshot`, which drops `outputSchema`, :231-236). T1 no tool of either server has a top-level `$schema`; T2 the list of a server with MOS_TEST_SCHEMA_STRIP_OFF=1, minus the top-level key, deep-equals the list of a normal server; T3 a `tools/call` with a wrong argument type is still refused (validation unchanged); T4 the measured saving is at least the measured pre-slice inputSchema `$schema` bytes on the test-270 measure.
 - AC4.1 T1 to T4 pass. AC4.2 test-270 passes with the new AFTER, and this slice does not change the tool count. AC4.3 the 267 wire tests pass with their fixtures unchanged. AC4.4 LIVE or transcript check: one CLI session shows the tools without `$schema` in the request shape and one tool call works. AC4.5 test-384 is in the same state as in task 0, except the `$schema` keys.
 - Saving: about 1.1k tokens per session while all tools load up front; less after 402 defers tools.
 
@@ -261,10 +349,14 @@ WAITS for the 405 foundation (405 adds description bytes and edits doctor.md; a 
 - Create tests/test-401-size-caps.cjs:
   - Z1 surface description cap: every `description` of a command, skill or agent is at most CAP_DESC = 300 B (O6). Uses `descriptionOf` of tests/helpers/surface-description.cjs.
   - Z2 file size: a command, skill or agent file is at most 24,000 B, except the files in tests/fixtures/401/size-exceptions.json, each with its byte ceiling taken at slice time; an exception may shrink, never grow; a new file gets no exception.
-  - Z3 MCP tool description: every tool description of the mindrian-os and mindrian-brain servers is at most 2,048 B (half of the 4,096-character host limit for a tool loaded up front). Uses `listToolsOverStdio` of tests/test-270-tool-schema-budget.cjs. Add it to both export lines (:574 and :676; the comment at :673-675 says the last one wins). test-270 has a `require.main` guard (:581), so a `require` does not run it.
+  - Z3 MCP tool description: every tool description of the mindrian-os and mindrian-brain servers is at most 2,048 B (half of the 4,096-character host limit for a tool loaded up front).
+    - Mechanism (R2-M3): Z3 does not use `listToolsOverStdio` of tests/test-270-tool-schema-budget.cjs. That function has no parameter (:59) and spawns the fixed `SERVER` (:69). Z3 uses the exported helper module tests/helpers/mcp-wire-267.cjs (exports at :373-382): `hermeticEnv({})` (:59) for the env and `rpcOverStdio(entryPath, [{ method: 'tools/list' }], { env, timeoutMs: 30000 })` (:108) for the list; the tools are `responses.get(2).result.tools`. The helper is a module with no top-level run, so a `require` is safe. test-270 gets no edit in this slice.
+    - Entry paths, the 2 files that `.mcp.json` names (:5, :10): scripts/mindrian-mcp-server.cjs and scripts/mindrian-brain-mcp-client.cjs. Z3 passes these paths itself; it does not use the constants LOCAL_SERVER and BRAIN_SHIM of the helper, which name the bin/ forwarders (:29-30).
+    - Z3-ENV, the env that the shim needs to start: none of its own. The shim registers its 6 tools with no key and no network. `hermeticEnv` gives each child a temp HOME, MINDRIAN_ROOMS_HOME and MINDRIAN_ROOM (a fixture room), MINDRIAN_TRANSPORT=stdio and MINDRIAN_BRAIN_URL=http://127.0.0.1:9 (an unreachable loopback, so the start pre-warm of the shim reaches no Brain; Canon Part 8), and it deletes MINDRIAN_BRAIN_KEY, MINDRIAN_MCP_FIRST, MINDRIAN_MCP_DAEMON and CLAUDE_CODE_SESSION_ID (:59-79). Z3 calls `cleanup()` in a `finally`. PROVEN on 2026-11-27 with this exact call: the shim lists 6 tools (largest description 775 B), mindrian-os lists 76 (largest 2,028 B) (RESEARCH 10.3).
+    - Guard against an empty or partial list: Z3 asserts that the shim list holds exactly the names that the static SHIM_TOOLS regex of slice 3 N2 finds in scripts/mindrian-brain-mcp-client.cjs, and that the mindrian-os list holds at least MIN_EXPECTED_TOOLS = 20 names (the floor of test-270:40). So the 1-tool install responder (`brain_install_status`, shim :73) or a timeout fails Z3; it does not pass with 0 descriptions.
   - Z4 mutation arms for Z1 to Z3.
 - Trims for Z1 at 300 B: 5 hand-kept skills (trending-to-absurd, mullins-scaffold, mos-deck-engine, client-discovery-interview, intelligence-orchestrator) and 2 agents (dominant-design-researcher, analogy-query-fetcher). Each trimmed text keeps the "when to use" words, because the Desktop chat finds a skill by its description (program C22). No command or mirror needs a trim at 300 B on 2026-11-27; the slice measures again after 405.
-- Relation to test-270: test-270 keeps the total (10 percent drift) and the exact count; Z3 adds the limit for one tool. test-270 is not re-based by this slice. Relation to test-400-description-budget: it keeps "no growth against the base"; Z1 adds the absolute limit. Trims lower the bytes, which leg B1 allows.
+- Relation to test-270: test-270 keeps the total (10 percent drift) and the exact count; Z3 adds the limit for one tool. test-270 is not re-based and not edited by this slice. Relation to test-400-description-budget: it keeps "no growth against the base"; Z1 adds the absolute limit. Trims lower the bytes, which leg B1 allows.
 - If the gate_answer description is above 2,048 B after 405 slice 3, this slice trims it in lib/mcp/tools/gate.cjs (:1616 on 2026-11-27; RESEARCH 9.5), and test-270 follows inside its tolerance. gate.cjs is a conditional file of this slice; the planner checks whether a 405 slice holds it at plan time.
 - AC7.1 Z1 to Z4 pass. AC7.2 test-400-description-budget passes with its fixture unchanged and the same output as before the helper move. AC7.3 the 7 trimmed descriptions still name their trigger words (a row per file in the SUMMARY: before, after). AC7.4 dist regenerated; the Zed catalog budget check of tests/test-234-dist-bundle.cjs passes.
 - Saving: up to 1,885 B in a host that lists descriptions; 0 in the owner's host today. The value is the limit, not the bytes.
@@ -309,11 +401,11 @@ scripts/heal-command.cjs, scripts/hmi-status-command.cjs, and their readers: tes
 |---|---|---|---|
 | 1 | tools/401/measure.cjs, tests/test-401-keep-list.cjs, tests/run-all-401.sh (or extend) | none | none |
 | 2 | tools/brain-admin/brain-admin.cjs (moved, if O2 = A), tools/brain-admin/.env.example (if O2 = A), tests/test-401-admin-tool-not-shipped.cjs, tests/test-401-brain-backend-retired.cjs | commands/admin.md and its mirror, lib/core/arbitration.cjs, lib/core/doctor/mcp-surface-module.cjs, lib/memory/test-rs-brain-substrate-shape.cjs, tests/test-brain-client-params.cjs, skills/brain-connector/SKILL.md, scripts/admin-brain-write.cjs, lib/brain/curation-batch.cjs, lib/memory/run-feynman-tests.cjs, tests/run-all-3696.sh, tests/run-all-127.sh, tests/fixtures/3696-known-failures.json, .gitignore, .env.brain.template, tests/test-401-keep-list.cjs, tests/run-all-401.sh, dist/ | mcp-server-brain/ (15), tests/127.1-query-embedder.test.cjs, tests/test-127.2-00-brain-edge-bundle.sh, lib/memory/mcp-server-brain-deps.test.cjs, scripts/export-pinecone-embeddings.cjs, scripts/load-embeddings-into-neo4j.cjs |
-| 3 | tools/401/brain-name-codemod.cjs, tests/test-401-brain-tool-names.cjs | 16 commands and their 16 mirrors, skills/brain-connector/SKILL.md, 6 agents (and the 4 agent HTML comments), references/brain/query-patterns.md, references/brain/schema.md, lib/core/rs-nl-to-query.cjs, lib/memory/brain-server-resolution.test.cjs, lib/core/mullins-scaffold.cjs and its test, tests/test-391-agent-tools-naming.cjs (APPLIED_TOOLS, O4), dist/ | none |
+| 3 | tools/401/brain-name-codemod.cjs, tests/test-401-brain-tool-names.cjs | 16 commands and their 16 mirrors, skills/brain-connector/SKILL.md, 6 agents (and the 4 agent HTML comments), references/brain/query-patterns.md, references/brain/schema.md, references/brain/causal-enrichment.cypher (3 comment lines), lib/core/rs-nl-to-query.cjs (1 comment line), lib/memory/brain-server-resolution.test.cjs, lib/core/mullins-scaffold.cjs and its test, tests/test-391-agent-tools-naming.cjs (APPLIED_TOOLS, O4), dist/ | none |
 | 4 | lib/mcp/strip-schema-uri.cjs, tests/test-401-schema-strip.cjs | scripts/mindrian-mcp-server.cjs (1 call), scripts/mindrian-brain-mcp-client.cjs (1 call), tests/test-270-tool-schema-budget.cjs (AFTER), tests/fixtures/384-s7-tools-list-golden.json | none |
 | 5 | none | data/command-deprecations.json, the generated registries and ledgers of the precedent, data/run-step-capabilities.json, scripts/refresh-run-step-capabilities.cjs (`--refilter`), scripts/help-renderer.cjs (1 comment), the tests and fixtures named in the slice, lib/mos-face/dist, ui/ command lists, dist/ | 6 commands, 6 skills |
 | 6 | none | scripts/stamp-firing-block.cjs, the V files that carry the block, 4 tests (one with a new byte leg), data/render-coverage-registry.json, dist/ | none |
-| 7 | tests/helpers/surface-description.cjs, tests/test-401-size-caps.cjs, tests/fixtures/401/size-exceptions.json | 5 skills, 2 agents, tests/test-400-description-budget.cjs (require the helper), tests/test-270-tool-schema-budget.cjs (2 export lines), lib/mcp/tools/gate.cjs (conditional), dist/ | none |
+| 7 | tests/helpers/surface-description.cjs, tests/test-401-size-caps.cjs, tests/fixtures/401/size-exceptions.json | 5 skills, 2 agents, tests/test-400-description-budget.cjs (require the helper), lib/mcp/tools/gate.cjs (conditional), dist/ (tests/test-270-tool-schema-budget.cjs is not modified, r3) | none |
 
 ## 7. Order against Phase 405
 
@@ -356,10 +448,11 @@ LOCKED on 2026-11-27 (401-CONTEXT.md): O1 YES, O3 YES, O4 YES, O5 YES, O6 300 B,
 - O8 (new, from R-N10). After F1, the `allowed-tools` lists become live. In 10 commands they then let the 5 Brain read tools run without a permission prompt. The Part 8 hook still checks every Brain call, and the write tool is never listed. Accept that, or remove the Brain tools from `allowed-tools` so that each Brain read asks first?
   - Recommendation: accept. The prompt adds a click but no check; the Part 8 hook is the real guard, and it runs on every call either way.
 
-## 10. What the re-review should attack
+## 10. Review state
 
-- Slice 2: is the refusal shape safe for every caller of the 2 scripts; is EXPECTED_K complete; does P2 prove the payload claim.
-- Slice 3: do rules 1 to 4 reach every site that N1 and N3 scan.
-- Slice 5: do S5-B1 and S5-RS keep each guard as strong as before; is the per-test list complete.
-- Slice 7: is the helper move behaviour-neutral for test-400.
+Round 2 said that a third round is not necessary if the 3 fixes are literal (401-GOLDFISH-R2-implementation-readiness.md, NEXT). r3 makes them literal: delete list D-ABW and reword list W-CB (slice 2), rule 5 with 13 rows (slice 3), the Z3 mechanism and Z3-ENV (slice 7). If a reviewer reads r3, the points to attack are:
+
+- Slice 2: does delete list D-ABW leave a caller of a deleted helper; does leg R4 cover every runner-less path.
+- Slice 3: do rules 1 to 5 reach every site that N1 and N3 scan; is each new text of rule 5 true on the surface where it is read.
+- Slice 7: does the guard of Z3 fail on the install responder.
 - Section 9: are O2 and O8 real owner decisions with a safe default.

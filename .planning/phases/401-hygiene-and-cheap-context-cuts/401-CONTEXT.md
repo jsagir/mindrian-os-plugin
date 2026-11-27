@@ -73,3 +73,8 @@ This file covers the REST of Phase 401. The frontmatter split fix F1 is a separa
 
 - 401-RESEARCH.md: facts with file:line and counts from disk.
 - 401-DESIGN.md: goals, non-goals, 7 slices with acceptance criteria and gates, keep-lists, file table, order against the 405 foundation, risks, owner items.
+
+## Owner rulings from the card of 2026-11-27 night (LOCKED)
+
+- O2 (card "Key tool yes, keep the pop-up"): the Brain admin key tool moves to `tools/brain-admin/` (not shipped in the npm package; the payload test proves it; keys in the ignored `tools/brain-admin/.env`). LOCKED.
+- O8 (same card): NOT accepted as recommended. The permission prompt on the Brain read tools STAYS until a live test has shown that the host runs the Part 8 PreToolUse guard on a pre-approved call. Consequence for the design: Phase 401 must not put the Brain read tools into a state where the 10 commands call them with no prompt; the removal of the prompt becomes a later step, gated on the live test (AC3.5) and a new owner answer.
