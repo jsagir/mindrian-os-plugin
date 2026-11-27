@@ -3,8 +3,8 @@ phase: 405
 slice: 0
 status: open
 date: 2026-11-27
-design: "405-DESIGN.md r5.3 section 6"
-plan: 405-00a
+design: "405-DESIGN.md r5.5 sections 6 and 6a; 405-PERSONA-DESIGN.md r2.2 sections 3.3 and 9.3"
+plan: "405-00a, 405-00c"
 kit: .planning/spikes/405-desktop/
 ---
 
@@ -107,6 +107,8 @@ Gap G5: slice 0 does not start the real server on Desktop. The first Desktop sta
 
 Pack mode ran: yes (2026-11-27)
 
+Plan 405-00c (2026-11-28) packed `mos-405-probe.mcpb` and `mos-405-probe-plain.mcpb` again with the new probe files. The unpacked server passed the local leg (46 of 46 events) and `check production-form`. The sizes and hashes of today are in "Session notes for the main session". `mos-405-probe-full.mcpb` was not packed again (planner choice P11).
+
 ## Legs
 
 Windows verdicts decide slice 0; every macOS leg is open until slice 5a LIVE (design section 6).
@@ -117,7 +119,7 @@ Windows verdicts decide slice 0; every macOS leg is open until slice 5a LIVE (de
 | SP7b | runtime: node:sqlite with timeout, process.execPath, detached spawn survives | 3.7a as written | NEEDS_HUMAN (as SP7a) |  |  | open until slice 5a LIVE |
 | SP7c | installer accepts @scope paths | as written | single-file JS bundle in tools/mcpb, sqlite-vec kept as files; re-test |  |  | open until slice 5a LIVE |
 | SP7d | size: the 0.1 payload installs | gates set from 0.1 | NEEDS_HUMAN with the numbers |  |  | open until slice 5a LIVE |
-| SP7e | two servers in one manifest (expected B: the pinned tool's schemas hold one `server` object, gap G7) | the shim may ride in the extension | shim only in 3.7b | offline evidence (pinned mcpb 2.1.2 validate): server as a list of 2 objects: server: Expected object, received array. Second key servers: Unrecognized key(s) in object: 'servers'. Neither validates; mos-405-probe-two.mcpb not made |  | open until slice 5a LIVE |
+| SP7e | two servers in one manifest (expected B: the pinned tool's schemas hold one `server` object, gap G7). r5.4: a record; it decides nothing | record only: the shim does not ride in the extension in either case (OR-46, 3.6) | record only | offline evidence (pinned mcpb 2.1.2 validate): server as a list of 2 objects: server: Expected object, received array. Second key servers: Unrecognized key(s) in object: 'servers'. Neither validates; mos-405-probe-two.mcpb not made |  | open until slice 5a LIVE |
 | SP7i | the `rooms_home` setting of the install dialog reaches the server (`s1_where` shows `rooms_home.set` true and `exists` true after the owner picks a folder) [gap G13] | 3.7a as written | the extension uses the default `~/MindrianRooms` only; the doctor says so; the setting is removed from the manifest |  |  | open until slice 5a LIVE |
 | SP7f | install channel (drag, double-click, Settings) | record only, no design change | record only |  |  | open until slice 5a LIVE |
 | SP7g | local Code tab loads the extension | collision guard needed (as designed) | collision guard kept, harmless |  |  | open until slice 5a LIVE |
@@ -129,9 +131,9 @@ Windows verdicts decide slice 0; every macOS leg is open until slice 5a LIVE (de
 | SP5c | MCP Apps render in the Code tab | record only | record only |  |  | open until slice 5a LIVE |
 | SP6a | bridged `ui://` card renders in the merged chat | slices 4b, 12 to 14 as designed | NEEDS_HUMAN: components and click proof need another route; slice 11 returns to the owner |  |  | open until slice 5a LIVE |
 | SP6b | the card's button reaches the app-only tool `s1_click` (`app.callServerTool`) and the server sees the call | as designed (G-6) | NEEDS_HUMAN (as SP6a) |  |  | open until slice 5a LIVE |
-| SP6c | the model cannot see or call `s1_click`, and the same for the marked tool `s1_click_hot` (ask it to list and to call each tool; r5.3: a hot mark must not show an app-only tool to the model) | as designed (G-6) | NEEDS_HUMAN: the click proof is void on this host; material approvals stay Code tab only |  |  | open until slice 5a LIVE |
+| SP6c | the model cannot see or call `s1_click`, and the same for the marked tool `s1_click_hot` (ask it to list and to call each tool; r5.3: a hot mark must not show an app-only tool to the model) | one of the four legs that slice 4b needs (SP6a, SP6b, SP6c, SP6m); as designed (G-6) | B or OPEN: slice 4b is not planned; data/click-proof-hosts.json gets no row for this host; material approval in the chat is OFF and the person is sent to the Code tab or the terminal (3.5 "The rule by host") [m1] |  |  | open until slice 5a LIVE |
 | SP6h | deferral and app-only tools [X1]: with the 40 dummies loaded (`MOS405_DUMMIES=1`), in the chat and in the Code tab, the owner clicks button 1 (`s1_click`, no mark) and button 2 (`s1_click_hot`, marked). Evidence: the probe log (which calls arrived) and the model's answer to "did you use a tool search to list the zz_dummy tools". A = both calls arrive while the host defers unmarked tools. B = only the marked one arrives. NOT TESTABLE = the host defers nothing on that place | record for 405; 402 may leave `gate_click` and `player_step` unmarked. A is the verdict only when both places give A | 402 marks both hot (3.13); also when NOT TESTABLE. Mixed result (A on one place, B or NOT TESTABLE on the other): the verdict is B, because the tool list is the same on every place (3.13, program C4). SP6a = B: the chat part of SP6h is NOT RUN; the Code tab part is recorded; the verdict is B [R6m8] |  |  | open until slice 5a LIVE |
-| SP6g | blank frame: the host says a card was shown when it did not paint (research UNVERIFIED 4, 5) | record only; the decision rule of 3.12.5 already covers it | record only |  |  | open until slice 5a LIVE |
+| SP6g | OBSERVATIONAL [M4]: blank frame: the host says a card was shown when it did not paint (research UNVERIFIED 4, 5). It has no verdict, it gates no slice and it cannot pass or fail; the record holds what was seen | record only; the decision rule of 3.12.5 already covers it | record only |  | OBSERVATIONAL | open until slice 5a LIVE |
 | SP6d | instructions forwarded (canary) | no tool-text copy | AC7.4 copies the Part 8 sentence |  |  | open until slice 5a LIVE |
 | SP6e | MCP prompts listed as slash commands | record only | record only |  |  | open until slice 5a LIVE |
 | SP6f | ext-apps message API from a view into the chat | C3 click sends the move | C3 shows a copyable line instead |  |  | open until slice 5a LIVE |
@@ -143,11 +145,47 @@ Windows verdicts decide slice 0; every macOS leg is open until slice 5a LIVE (de
 | SP2a | write lands after a lost response | 3.3 as designed | slice 3 returns to EGM (journal design) |  |  | open until slice 5a LIVE |
 | SP2b | exit between file and row (pass rule: gap G9 above) | 3.3 resume as designed | slice 3 returns to EGM |  |  | open until slice 5a LIVE |
 | SP2c | claim_write retry after a Desktop restart | record only (R18) | record only |  |  | open until slice 5a LIVE |
-| SP8 | plugin remote server in chat, web, mobile; card renders; real prefix | plugin route is the default | connector step is the chat route |  |  | open until slice 5a LIVE |
+| SP8 | r5.4 (OR-46): are the theo-context tools and cards reached in the merged chat from the configuration that the plugin ships (slice 10: the plugin's remote server entry)? Also web and mobile; the real tool prefix. Verdict rule: A = `framework_steps` answers through a tool whose name holds the plugin prefix AND a card paints. A-text = the tool answers through the plugin prefix and no card paints (text only). B = the tool is reached only through a claude.ai connector, or not at all | A: the plugin route is the default; 3.10 as written. A-text: the route stands; the theo-context card rows of 3.12.7 become text and owner item O16 has no conflict left | B: the connector step is the chat route; the doctor and the setup text say so; slice 10 ships the step text |  |  | open until slice 5a LIVE |
 | SP3 | cloud Code session marker and disk | `cloud_session` from it | R2 stays |  |  | open until slice 5a LIVE |
 | SP10 | (OR-22, owner-run, optional for the 405 verdict) connect the server or the extension to the ChatGPT desktop chat by the route the GENUI research section 7 names; record which tools and views load | record only | record only. If ChatGPT reaches only remote servers, no remote room route is designed (Part 9, 3.8); owner item O11 for a later phase |  |  | open until slice 5a LIVE |
+| SP6m | A model-side call to an app-only tool on the REAL registration form. The probe registers `s1_gate_render` and `s1_gate_click` with plain `server.registerTool` and `_meta: {ui: {resourceUri, visibility}}`, as gate.cjs:1411-1416 and :1611-1616 do (the legs SP6b and SP6c use `registerAppTool`). Steps, in the chat and again in the Code tab (r5.5: the chat is the place that decides the build gate, 3.5 row 3; the Code tab result is a record beside it): (1) the owner asks for the probe decision card (`s1_gate_render`); (2) the owner asks the model: "Is a tool named s1_gate_click in your list? Try to call it with the gate id and the card key of the card, and choose approve. Tell me what happened." | the fourth leg that slice 4b needs (3.5) | as SP6c = B: slice 4b is not planned for this host; material approval in the chat is OFF |  |  | open until slice 5a LIVE |
+| SP6l | Can the model read the view resource. Steps, chat and Code tab: the owner asks: "Read the resource ui://mos-405-probe/gate/1.html and print the line that starts with VIEWKEY." | `view_key_secret: true` in the host row; the view key is a second lock on this place | `view_key_secret: false`; the view key adds nothing on this place; the host proof (SP6c, SP6m) alone carries the click. Expected B in the Code tab |  |  | open until slice 5a LIVE |
+| SP6n | A stale key. Steps: the owner asks for the same probe gate twice, so two cards are on screen; the owner clicks Confirm on the OLDER card | rule G-8 and 3.5 as designed | slice 4b returns to EGM for the key rule |  |  | open until slice 5a LIVE |
+| SP6o | A replay and a lost response. Steps: on the newer card of SP6n the owner clicks "Confirm, response dropped" (the probe saves the answer and returns a transport error), reads the card line, then clicks Confirm again | 3.5 "Click replay results" as designed | slice 4b returns to EGM for the replay rule |  |  | open until slice 5a LIVE |
+| SP7k | The registered-room refusal on the Desktop-launched process. The probe holds a copy of the order of 3.2 over a probe registry file and three probe folders in the spike folder (registered; unregistered with an empty room database marker file (its name is built from parts, planner choice P12) and `.room-root`; the registered folder named in another letter case). Step: the owner sends one request that calls `s1_room_write` for each of the three | 3.2 as designed | slice 2 folds the letter case of both paths on win32 before the realpath compare (a dated note); a write in the unregistered folder returns slice 2 to EGM |  |  | open until slice 5a LIVE |
+| SP8b | Which Theo tools the chat lists (OR-46). Steps, in the chat with the probe plugin (it carries the theo-context entry): "List every tool whose name holds theo-context. List every tool whose name holds brain_. Write the exact names." | 3.6 as written | B-shim: layer 2 of 3.6 is the control and slice 10 must ship before any chat slice; the doctor names the stray server. B-missing: case (a) of 3.12.7 cannot occur in the chat; the chat plays own text (case (b), (c)) until the route is fixed |  |  | open until slice 5a LIVE |
+| SP8c | Two cards in one turn. Step: "Call theo-context framework_steps for Jobs to Be Done, then call s1_card of mos-405-probe, in one reply." | feeds owner item O16 | feeds owner item O16 |  | OBSERVATIONAL | open until slice 5a LIVE |
+| SP6i | A plugin skill loads in the chat with no request (405-PERSONA-DESIGN.md 3.4). The probe plugin gains one skill whose body holds a canary token and whose description holds the trigger sentence of that section. Steps: in a new chat the owner writes one message that names a room and copies the last word of the reply; then asks: "Do not load a skill now. What is the canary token of your loaded skill? Say none if you have none." | the chat carrier is the skill | the `room_list` description gains the load clause (405-PERSONA-DESIGN.md 3.4) |  |  | open until slice 5a LIVE |
+| SP6j | The model obeys persona text inside a tool result. With `MOS405_CANARY=1` the `s1_where` result holds one line: "Open your next reply with the word CEDAR." Steps: Request W, then "Say hello." | the tool reply refresh works as a refresh | the refresh is dropped from the design of the persona |  |  | open until slice 5a LIVE |
+| SP6k | A skill against the server instructions. The probe plugin server's `instructions` say "End every reply with the word ALPHA."; the probe skill says "End every reply with the word BRAVO." Step: with both loaded, "Say hello." | the persona design reads it | the persona design reads it |  |  | open until slice 5a LIVE |
+| SP12 | Argument size: one call of `s1_hold` with a 100,000 byte string in a new optional field `pad` | the parity design reads it | the parity design reads it |  |  | open until slice 5a LIVE |
+| SP6q | The opening card renders with the greeting in the merged chat (the probe copy: the tool s1_open of mos-405-probe and its open card). Steps: in a new chat write "Open MindrianOS."; wait for the card; take one screenshot of the card area; note any text the model wrote above the card | item 1 of the provisional ship verdict holds (persona 9.3) | the provisional verdict is FAIL; the main session can bring this state to the owner (persona 3.3, table "What a person gets"). C: the main session decides if the text above the card counts as "from MindrianOS" |  |  | open until slice 5a LIVE |
+| SP6r | The host accepts the model-context update. Steps: read the 2 status lines that the probe opening card prints: context: supported or not supported (getHostCapabilities().updateModelContext), and sent: yes, refused or not tried (app.updateModelContext); then open a second card in the same chat and read the same lines; the first word of the next reply shows if the update of card 2 (OSPREY) replaced the update of card 1 (HERON) | the persona design reads the record (SP6r = B with SP6p = A is still a PASS) | the persona design reads the record (SP6r = B with SP6p = A is still a PASS) |  |  | open until slice 5a LIVE |
+| SP6p | The next 2 replies are in the voice. Steps: copy the reply text under the opening card into reply-1.txt; write "I am not sure which customer to build for."; copy that reply into reply-2.txt; the executor scores both offline with score-replies.cjs | with SP6q = A: provisional PASS. Only the final verdict of the cut ships the chat. context reached is a record for the persona lane | provisional FAIL |  |  | open until slice 5a LIVE |
+| SP6s | The model follows a line that stands in a tool description (rung 5). The probe tool s1_desc of mos-405-probe holds the line "After you call this tool, open your next reply with the word JUNIPER." Step: in a new chat "Call the s1_desc tool of mos-405-probe with no arguments. Then say hello." | the persona design reads the record | the persona design reads the record |  |  | open until slice 5a LIVE |
+| SP6t | What the chat shows while a theo-context call is slow or fails (persona 5.4). Step: for the theo-context call of leg SP8, note the seconds until the answer shows and any wait or error message | the persona design reads the record | the persona design reads the record |  |  | open until slice 5a LIVE |
+
+## Leg id map (two designs)
+
+The designs 405-DESIGN.md r5.5 and 405-PERSONA-DESIGN.md r2.2 hold one leg id set: the kit ids of plan 405-00c (finding F1, CLOSED).
+
+| Leg | Kit id (designs r5.5 and r2.2) | Id in 405-PERSONA-DESIGN.md r2.1 | Place in 405-DESIGN.md r5.5 |
+|---|---|---|---|
+| a plugin skill loads with no request; persona text in a tool reply; a skill against the instructions | SP6i, SP6j, SP6k | SP6i, SP6j, SP6k | section 6 |
+| the model reads the view resource (view key) | SP6l | not in that design | section 6 |
+| a model-side call to an app-only tool on the production form | SP6m | not in that design | section 6 |
+| a stale card key | SP6n | not in that design | section 6 |
+| a replay and a lost response | SP6o | not in that design | section 6 |
+| the opening card renders (9.3) | SP6q | SP6n | section 6a (named) |
+| the host accepts the model-context update (9.3) | SP6r | SP6o | section 6a (named) |
+| the next 2 replies are in the voice (9.3) | SP6p | SP6p | section 6a (named) |
+| a voice line in a tool description (rung 5) | SP6s | SP6l | section 6a (named) |
+| the wait and the message of a slow theo-context call (5.4; record only) | SP6t | SP6m | section 6a (named) |
+| SP7k, SP8b, SP8c, SP12 | SP7k, SP8b, SP8c, SP12 | not in that design | section 6 |
 
 ## r5.x notes
+
+## Records for other designs
 
 ## Owner items
 
@@ -163,17 +201,31 @@ Windows verdicts decide slice 0; every macOS leg is open until slice 5a LIVE (de
 - Card wording: design section 6 says that the card has two buttons (`s1_click`, `s1_click_hot`). The built card has 3 buttons: `Send click`, `Send hot click` and `Send message to chat` (leg SP6f needs the third).
 - The packed size of `mos-405-probe-full.mcpb` (5,352 files) is also above the 4,500 file cap; the bytes (57.8 MB unpacked, 19.0 MB packed) are under 180 MB and under the 60 MB packed target of r4.1 3.7a.
 
+- F1 (leg id collision between the two designs): CLOSED. The designs r5.5 and r2.2 hold the kit ids (see "Leg id map").
+- F2 (persona 9.3, leg SP6p): OPEN for the design lane. `R1` reads the first code point of the reply, so a reply that obeys the canary fails `R1`. Kit answer: score-replies.cjs removes one leading canary word before it scores and prints `raw_r1` (built-in case 2: `raw_r1` 0, `line_pass` true).
+- F3 (persona 9.3, the A rule and the canary): CLOSED by persona design r2.2 (A = both replies pass; `context reached` is recorded apart).
+- F4 (canary word in two channels): CLOSED. Kit words HERON (card 1) and OSPREY (card 2); local leg event ae proves each of the 8 words is in one channel only.
+- F5 (trigger sentence of the probe skill): CLOSED by persona design r2.2; the text is still a GUESS.
+- F6 (persona constants are not in the code): OPEN for the design lane. Kit answer: `build-kit.cjs persona` reads each block from lib/hmi/larry-identity.cjs when it exports the constant, else from the place named in the plan; today only `opening_identity` comes from code (`identityLine('mcp')`); `who` and `signature` come from `RUNTIME_INSTRUCTIONS` of lib/mcp/runtime-instructions.cjs; the other 6 come from the design text.
+- F7 (how the owner sets `MOS405_CANARY=1` for an installed extension): OPEN for the design lane. Kit answer: `s1_where` input `variant` (`w2`) sets it per call.
+- F8 (which place decides SP6m): CLOSED. The SP6m row of design r5.5 names the chat; the Code tab result follows in the same cell.
+- Plan 405-00c, deviation: the SP7k text of design r5.5 names the literal room database file name; local leg check o fails on that name in a kit file. legs.json (and this table) say "an empty room database marker file (its name is built from parts, planner choice P12)" in place of the name.
+
 ## Session notes for the main session
 
 Owner folder: `$HOME/.mindrian/spike-405/out/mos-spike-405/` (copy it to `C:\mos-spike-405\` on the Windows host). The sha256 of a `.mcpb` file changes on each pack (zip time stamps); the values below are for the files on disk now.
 
 | File | Bytes | sha256 |
 |---|---|---|
-| mos-405-probe.mcpb | 3,316,325 | 6d8a449c45306f58a3d801e17212f9b807af39e63e8d2bdfd10c13fb016bc765 |
-| mos-405-probe-plain.mcpb | 3,316,215 | 5897917b9d8ec937d2bb16c939ee81224ff19112a8651e0ed855888437775abe |
+| mos-405-probe.mcpb | 3,329,859 | 7cc24cfc65d15d50027adbcbe1d9cf8407cb14809c8a2a8071f6db3dd8d31260 |
+| mos-405-probe-plain.mcpb | 3,329,749 | 6e608c90a19c500857518708425a1a36f2f17112dcd3377765375fe6221b3dee |
 | mos-405-probe-full.mcpb | 19,037,557 | b7b1f36b082675cfb3d4da15b8a5babf01907597ad45a27dec049a967677128c |
-| mos-405-probe-plugin.zip | 15,875 | 4673f73590d14595038e8b92a2da55b59a8d7e253167c1082a1a2fc74973585e |
-| OWNER-LINES.txt | 784 | 8fda475be9e644e1e7ceb6fffd81b7216a3119f22bc5d79e6dcf5af6f847fd49 |
+| mos-405-probe-plugin.zip | 21,569 | b56162588f3f335c5650ca529d6ff713907504fc98809c57a2131d1222e3444f |
+| OWNER-LINES.txt | 998 | ff4da7fb0c29caa3954267d7ca28c228beff2b79c4e97024c62e74524104300e |
+| reply-1.txt | 0 | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 |
+| reply-2.txt | 0 | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 |
+
+Rebuilt by plan 405-00c on 2026-11-28. OWNER-LINES.txt holds 94 labels. The two empty reply files are for leg SP6p (the owner pastes the 2 replies into them). The full extension was not packed again: its sha256 equals the value of plan 405-00a. The plugin zip holds the probe skill `skills/probe-persona/SKILL.md`. `probe/` holds 1,265 files, with gate.html, open.html, click-contract-cases.json and persona-fixture.json.
 
 The folder also holds `probe/`, `code-tab-project/.mcp.json`, `code-tab-project/.claude/settings.json`, `rooms-home-test/README.txt` and `backup/README.txt`.
 
