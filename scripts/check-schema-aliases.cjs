@@ -261,13 +261,34 @@ function formatViolation(v) {
 }
 
 // ----------------------------------------------------------------------------
+// Quick 261127-spx: scratch folders that the staged scan leaves out. Git
+// applies each entry as an exclude pathspec, so a file renamed out of the
+// folder is reported as an added file and is scanned.
+// Reason: the Phase 405 Desktop spike kit tests, in a scratch database in a
+// temp folder, that a write and the sqlite timeout option work inside Claude
+// Desktop; its scratch tables are never in a room.db, so Phase 108 D-05 (no
+// parallel schema) does not apply to them.
+// Owner ruling: 2026-11-27 narrow exception, this exact folder only, every
+// other path stays guarded.
+// Removal: remove this entry and tests/test-261127-spx-spike-scratch-exception.cjs
+// when the folder .planning/spikes/405-desktop/ is deleted.
+// Order: delete the folder first, in its own commit, while the entry is
+// present (the scan also reads removed lines, so the table-creation statements
+// of a deleted file would refuse the commit); remove the entry in a later commit.
+// The modes --file and --sql stay strict for every path.
+// ----------------------------------------------------------------------------
+const SCRATCH_DDL_PATH_PREFIXES = Object.freeze(['.planning/spikes/405-desktop/']);
+
+// ----------------------------------------------------------------------------
 // Read staged content via git diff --cached. Used by the default
 // schema-aliases scan. Renamed to *_default in Plan 109-06 because the new
 // --check-chokepoint subcommand introduces a per-file readStagedContent
 // helper with different semantics (path -> content vs full diff blob).
 // ----------------------------------------------------------------------------
 function readStagedContent_default() {
-  const result = spawnSync('git', ['diff', '--cached', '--unified=0'], {
+  const args = ['diff', '--cached', '--unified=0', '--', '.']
+    .concat(SCRATCH_DDL_PATH_PREFIXES.map((p) => ':(exclude)' + p));
+  const result = spawnSync('git', args, {
     cwd: REPO_ROOT,
     encoding: 'utf8'
   });
@@ -286,7 +307,7 @@ function checkSqlAgainstAliases(sqlText, filePath) {
   return scanSql(sqlText, filePath || '<inline>', allowed);
 }
 
-module.exports = { checkSqlAgainstAliases, parseAliasesYaml, buildAllowedTableSet, formatViolation, ALLOWED_EXISTING_TABLES };
+module.exports = { checkSqlAgainstAliases, parseAliasesYaml, buildAllowedTableSet, formatViolation, ALLOWED_EXISTING_TABLES, SCRATCH_DDL_PATH_PREFIXES };
 
 // ============================================================================
 // Phase 109-06 - --check-chokepoint subcommand. Scans staged JS/CJS/MJS files
