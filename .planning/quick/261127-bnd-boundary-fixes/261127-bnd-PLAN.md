@@ -6,7 +6,10 @@ type: execute
 wave: 1
 depends_on: []
 canon_parts: [8, 9]
-branch: "OWNER DECIDES. These fixes change code that ships today, so they are release-relevant and belong in the next cut. The plan can run on any branch that is cut from main. Owner ruling OR-33 (405-CONTEXT.md line 107): own branch cut from main, ships in Cut 1, the owner opens that session. The branch name is the owner's decision. The main session names the branch in the executor prompt."
+branch: "fix/261127-boundary, cut from origin/main. Decision of the main session under owner ruling OR-45 (405-CONTEXT.md line 120): the main session drives the build end to end. OR-45 replaces the part of OR-33 that said that the owner opens the session. Nothing is pushed, merged to main or released without the owner."
+worktree: "$HOME/dev/MindrianOS-Plugin-bnd (new; the executing session has its working directory there)"
+base: "origin/main; 88c8306e7 when this plan was measured on 2026-11-27"
+cut_order: "First cut, step 1 of 2. This boundary branch is built first, from origin/main. Step 2: the frontmatter fix F1 (a codemod over 253 command, skill and agent files) is applied on top of the merged boundary work. The card-fire fix (quick 261127-k4f) is a separate branch with no shared file."
 files_modified:
   - tests/test-261127-bnd-rs-explain-local.cjs
   - scripts/rs-explain-command.cjs
@@ -14,6 +17,7 @@ files_modified:
   - commands/rs-explain.md
   - skills/rs-explain/SKILL.md
   - tests/test-261127-bnd-command-text.cjs
+  - tests/test-363-command-contract.cjs
   - commands/compare-ventures.md
   - commands/find-connections.md
   - commands/find-analogies.md
@@ -26,6 +30,32 @@ files_modified:
   - skills/whitespace/SKILL.md
   - skills/file-meeting/SKILL.md
   - skills/update/SKILL.md
+  - pipelines/analogy/03-search.md
+  - references/meeting/filing-protocol.md
+  - tests/test-261127-bnd-shell-args-bash.cjs
+  - scripts/research-speaker
+  - scripts/room-registry
+  - commands/new-project.md
+  - commands/rooms.md
+  - skills/new-project/SKILL.md
+  - skills/rooms/SKILL.md
+  - tests/test-261127-bnd-shell-args-text.cjs
+  - scripts/claim-checks.cjs
+  - scripts/room-question.cjs
+  - scripts/rs-experts-command.cjs
+  - commands/room.md
+  - commands/rs-experts.md
+  - skills/room/SKILL.md
+  - skills/rs-experts/SKILL.md
+  - tests/test-261127-bnd-shell-args-json.cjs
+  - scripts/mindrian-tools.cjs
+  - scripts/close-loop.cjs
+  - scripts/dominant-design-research.cjs
+  - skills/conversation-mode/SKILL.md
+  - commands/bono.md
+  - commands/dominant-designs.md
+  - skills/bono/SKILL.md
+  - skills/dominant-designs/SKILL.md
   - tests/test-261127-bnd-shell-text.cjs
   - references/personality/agent-operations.md
   - tests/test-261127-bnd-graph-query-readonly.cjs
@@ -42,26 +72,38 @@ requirements: [QUICK-261127-bnd]
 must_haves:
   truths:
     - "F1: /mos:rs-explain makes 0 network calls for a room question, with a bound room and with no bound room; a room question is answered from the room's own room.db"
-    - "F2, F3: no command file and no skill file tells the model to send room content to a Brain tool; compare-ventures names only tools that exist"
-    - "F7: a model-written UPDATE, DELETE, table removal or VACUUM INTO through room_graph graph-query changes no row and writes no file, and the answer says so"
+    - "F2, F3: no command file, no skill file and no pipeline step tells the model to send room content to a Brain tool; compare-ventures names only tools that exist"
+    - "F7: a model-written UPDATE, DELETE, INSERT, PRAGMA, ATTACH, table removal or VACUUM INTO through room_graph graph-query changes no row and writes no file, and the answer says so"
     - "F8: runIntelPipeline with no gateFn fetches nothing and writes nothing"
     - "F10: orchestration admin returns one fixed line on every surface; the text of commands/admin.md does not leave through the MCP server"
-    - "F12, F14: commands/whitespace.md and commands/file-meeting.md state what the code does"
+    - "F12, F14: commands/whitespace.md, commands/file-meeting.md and references/meeting/filing-protocol.md state what the code does"
     - "F16: commands/update.md and its skill mirror hold no personal name"
     - "F17: no instruction file puts the person's first input or a pasted document on a shell command line"
-    - "No pinned fixture and no byte pin moves; exactly 1 existing assertion set moves (T3 of lib/memory/test-rs-explain-command.cjs)"
+    - "Shell lines: none of the 12 instruction lines that carried text not typed by the person, or free text, holds a text placeholder; each of the 8 scripts takes that text from a file"
+    - "Shell lines: a payload with a command substitution, backticks and both quote kinds reaches each of the 8 scripts as plain text and runs nothing"
+    - "Gate: no acceptance point that passed before the first edit fails after the last commit"
+    - "No pinned fixture and no byte pin moves; exactly 2 existing assertion sets move (T3 of lib/memory/test-rs-explain-command.cjs; the F12 allowance in leg P1 of tests/test-363-command-contract.cjs)"
   artifacts:
     - path: "tests/test-261127-bnd-rs-explain-local.cjs"
       provides: "10 cases: the F1 deciding test (bound, unbound), the local answer, 3 static pins"
       contains: "261127-bnd rs-explain"
     - path: "tests/test-261127-bnd-command-text.cjs"
-      provides: "10 cases: the Brain line rule over all command and skill files, tool names, 5 sentence pins"
+      provides: "12 cases: the Brain line rule over all command and skill files, tool names, 7 sentence pins"
       contains: "261127-bnd command-text"
+    - path: "tests/test-261127-bnd-shell-args-bash.cjs"
+      provides: "12 cases: research-speaker and room-registry take text from a file; a payload runs nothing"
+      contains: "261127-bnd shell-args-bash"
+    - path: "tests/test-261127-bnd-shell-args-text.cjs"
+      provides: "12 cases: claim-checks, room-question and rs-experts take text from a file; a payload runs nothing"
+      contains: "261127-bnd shell-args-text"
+    - path: "tests/test-261127-bnd-shell-args-json.cjs"
+      provides: "12 cases: bank-opportunity, version-log and file-pack take text from a JSON file; a payload runs nothing"
+      contains: "261127-bnd shell-args-json"
     - path: "tests/test-261127-bnd-shell-text.cjs"
-      provides: "7 cases: no person text in a quoted shell variable; 2 ratchet lists for the wider classes"
+      provides: "7 cases: no person text in a quoted shell variable; 2 ratchet lists for the lower classes (16 pairs, 32 files)"
       contains: "261127-bnd shell-text"
     - path: "tests/test-261127-bnd-graph-query-readonly.cjs"
-      provides: "13 cases: the F7 deciding test through the tool path, the read-only handle, writers not broken"
+      provides: "16 cases: the F7 deciding test through the tool path, the read-only handle, writers not broken"
       contains: "261127-bnd graph-query"
     - path: "tests/test-261127-bnd-intel-no-gate.cjs"
       provides: "5 cases: no gate, no fetch, no write"
@@ -70,7 +112,7 @@ must_haves:
       provides: "4 cases: the fixed admin line on 3 surfaces"
       contains: "261127-bnd admin"
     - path: "tests/run-all-261127-bnd.sh"
-      provides: "one command that runs the 6 tests and the regression legs"
+      provides: "the runner of the gate of this branch: the 9 new tests and the regression legs"
       contains: "261127-bnd"
   key_links:
     - from: "lib/mcp/tool-router.cjs (room_graph, case graph-query)"
@@ -85,6 +127,18 @@ must_haves:
       to: "ADMIN_NOT_AVAILABLE_LINE"
       via: "a branch for the command admin before loadReference"
       pattern: 'ADMIN_NOT_AVAILABLE_LINE'
+    - from: "commands/file-meeting.md, commands/new-project.md, commands/rooms.md"
+      to: "scripts/research-speaker, scripts/room-registry"
+      via: "the flags --name-file, --context-file and --stage-file; the text is in a file that the Write tool made"
+      pattern: '--name-file'
+    - from: "commands/room.md, commands/rs-experts.md"
+      to: "scripts/claim-checks.cjs, scripts/room-question.cjs, scripts/rs-experts-command.cjs"
+      via: "the flags --against-file, --text-file, --account-file and --topic-file"
+      pattern: '--(against|text|account|topic)-file'
+    - from: "skills/conversation-mode/SKILL.md, commands/bono.md, commands/dominant-designs.md"
+      to: "scripts/mindrian-tools.cjs, scripts/close-loop.cjs, scripts/dominant-design-research.cjs"
+      via: "the flags --file, --topic-file and --header-file; the text is in a JSON file"
+      pattern: '--(file|topic-file|header-file)'
     - from: "commands/*.md"
       to: "skills/*/SKILL.md"
       via: "node scripts/build-skill-mirrors.cjs (write mode); never a hand edit"
@@ -92,16 +146,16 @@ must_haves:
 ---
 
 <objective>
-Fix 10 boundary defects in code and text that ship today. Each fix is a narrow edit. Each fix has a red test first.
+Fix 10 boundary defects and 12 dangerous shell lines in code and text that ship today. Each fix is a narrow edit. Each fix has a red test first.
 
-Purpose: the command examination of Phase 405 found 16 boundary findings (Canon Part 8: no room content to a Brain or Theo server; Canon Part 9: a material write waits for an approval). The main session added finding F17 (pasted text on a shell command line). This quick plans the small, safe fixes only: F1, F2, F3, F7, F8, F10, F12, F14, F16, F17. The other findings need a design and have an owner slice (see the section "Not in this quick, with the owner slice").
+Purpose: the command examination of Phase 405 found 16 boundary findings (Canon Part 8: no room content to a Brain or Theo server; Canon Part 9: a material write waits for an approval). The main session added finding F17 (pasted text on a shell command line). The Codex program review (405-CODEX-REVIEW-PROGRAM.md, Blocker 2) found that a ratchet alone leaves proven shell injection paths in the first cut. So this quick fixes the small, safe findings (F1, F2, F3, F7, F8, F10, F12, F14, F16, F17) and the 12 instruction lines that put text not typed by the person, or free text, on a shell command line. The other findings need a design and have an owner slice (see the section "Not in this quick, with the owner slice").
 
 Output:
-1. 6 new test files and 1 aggregator under tests/.
-2. Edits in 5 library or script files, 8 command or reference files, 7 generated skill mirrors, and 1 existing test.
-3. 7 commits, each with explicit paths.
+1. 9 new test files and 1 runner under tests/.
+2. Edits in 4 library files, 9 script files, 13 command files, 13 generated skill mirrors, 1 hand-written skill file, 2 reference files, 1 pipeline file and 2 existing tests.
+3. 10 commits, each with explicit paths.
 
-Branch: the owner decides the branch (frontmatter field `branch`, owner ruling OR-33). Do not start on `main`.
+Branch: `fix/261127-boundary`, in the new worktree `$HOME/dev/MindrianOS-Plugin-bnd`, cut from origin/main. Do not work on `main`. Do not work in another worktree.
 
 DDL note: this plan writes table-creation statements as CREATE-TABLE and table-removal statements as DROP-TABLE, with a hyphen. The schema guard scans every staged file. In test code, the keywords have a space.
 </objective>
@@ -122,15 +176,67 @@ DDL note: this plan writes table-creation statements as CREATE-TABLE and table-r
 @tests/test-kwl-meeting-mcp-honesty.cjs
 @tests/run-all-261118-o1d.sh
 
-This plan is self-contained. The examination files (EXAM-GOLDFISH-boundaries.md, 405-LARRY-EXAM.md, 405-CONTEXT.md) are tracked on work/405-desktop only. A branch cut from main does not hold them. The executor does not need them.
+This plan is self-contained. The examination files (EXAM-GOLDFISH-boundaries.md, 405-LARRY-EXAM.md, 405-CONTEXT.md, 405-CODEX-REVIEW-PROGRAM.md) are tracked on work/405-desktop only. A branch cut from origin/main does not hold them. The executor does not need them.
 
-Run every command at the repository root. The folder .planning/ is ignored by git (`.planning/*`).
+## Execution facts (decisions of the main session, owner ruling OR-45)
+
+- Worktree: `$HOME/dev/MindrianOS-Plugin-bnd`. Branch: `fix/261127-boundary`. Base: origin/main. The main session makes the worktree before it starts the executor: `git worktree add -b fix/261127-boundary "$HOME/dev/MindrianOS-Plugin-bnd" origin/main`. The executor is its own session with its working directory in that worktree. The executor does not write in another worktree.
+- The plan file: the executor reads this plan by its absolute path in the worktree of work/405-desktop: `$HOME/dev/MindrianOS-Plugin-405/.planning/quick/261127-bnd-boundary-fixes/261127-bnd-PLAN.md`. The executor does not edit this file.
+- First command in the new worktree: `npm ci --ignore-scripts`. A new worktree has no node_modules, and the router tests load zod and the MCP SDK from the root node_modules. The command installs from the shrinkwrap only. package.json and npm-shrinkwrap.json must not change.
+- Records: the red logs, the 2 acceptance records, the helper file of the verify commands and the SUMMARY are written inside the new worktree, in `.planning/quick/261127-bnd-boundary-fixes/`. Git ignores that folder there (`.planning/*`). In this plan the letter `Q` is that folder.
+- Run every command at the root of the new worktree.
+- One executor context may not hold 10 tasks. Each task ends in a commit, so the state is in git. Recommended parts: Tasks 1 to 3, Tasks 4 to 7, Tasks 8 to 10. An executor that is above 50 percent of its context after a task returns STATUS PARTIAL with the number of the next task. The next executor reads this plan, checks `git log --oneline origin/main..HEAD` against the commit subjects of this plan, and continues.
+
+## Order of the first cut (decision of the main session, 2026-11-27)
+
+1. This boundary branch is built FIRST, from origin/main.
+2. The frontmatter fix F1 (401-F1-PLAN-staged.md: a mechanical codemod over 253 command, skill and agent files; not ready until its permission audit is done) is applied AFTER, on top of the merged boundary work. Reason: a codemod is rerun more safely than hand edits are rebased. The Codex review (Blocker 1) proposed the other order; the main session decided this order.
+3. So this plan edits body lines only. It edits no frontmatter. The F1 codemod finds every frontmatter block as it is on origin/main today.
+4. The card-fire fix (quick 261127-k4f, branch work/402-cardfire-startcap) is a separate branch.
+
+## File overlap with the card-fire fix (checked 2026-11-27; PROVEN)
+
+- The card-fire plan (commit d80d87c5b, frontmatter `files_modified`) edits 10 files: tests/test-402-card-fire-envelope.cjs, tests/test-ga4-card-fire-interceptor.cjs, tests/test-359-declared-arm.cjs, tests/test-ga4-card-fire-e2e-179.cjs, scripts/check-card-fire.cjs, lib/core/card-fire-sidechannel.cjs, scripts/replay-card-fire.cjs, tests/test-402-session-start-cap.cjs, scripts/session-start, tests/test-359-prose-budget.cjs.
+- This plan edits the 55 files of the frontmatter list `files_modified`. The 2 lists share 0 files.
+- origin/main tracks 30 files outside .planning/ whose path holds `card-fire`, `cardfire` or `on-stop` (among them scripts/check-card-fire.cjs, scripts/on-stop, scripts/on-stop-state, lib/core/card-fire-gate.cjs, lib/core/card-fire-sidechannel.cjs, lib/core/doctor/card-fire-health-module.cjs, 8 test or helper files and 11 fixtures). This plan edits none of them.
+- One coupling that is not a shared file: the card-fire plan edits tests/test-359-prose-budget.cjs. This plan does not edit that test. This plan runs it and pins its result `16 passed, 2 failed` in the verify commands of Task 1, Task 7 and Task 10. The pin is correct for this branch, which is cut from origin/main. After the 2 branches are merged, the result of that test can differ. The runner of this quick has no leg for that test.
+
+## The gate of this branch (Codex Major 3: exact commands; the runner is tests/run-all-261127-bnd.sh)
+
+Run at the root of the new worktree, in this order:
+
+```
+G1  node scripts/doctor.cjs --acceptance > "$Q/doctor-before.txt" 2>&1        before the first edit (Task 1)
+G2  bash tests/run-all-261127-bnd.sh                                          last line: PASS=<n> FAIL=0 (Task 10)
+G3  node scripts/doctor.cjs --acceptance > "$Q/doctor-after.txt" 2>&1         after the last commit (Task 10)
+G4  pts() { grep -E "^$1  [a-z0-9-]+:" "$2" | sed -E "s/^$1  ([a-z0-9-]+):.*/\1/" | sort -u; }; comm -12 <(pts PASS "$Q/doctor-before.txt") <(pts FAIL "$Q/doctor-after.txt")
+                                                                              prints nothing
+G5  git log --format=%s origin/main..HEAD                                     10 lines; each holds (quick-261127-bnd)
+```
+
+The done rule of the gate: no point that passed before fails after (G4 prints nothing), and G2 ends with `FAIL=0`.
+
+## Base-green preflight (the acceptance roll-up)
+
+- The command `node scripts/doctor.cjs --acceptance` prints one line for each point: `PASS  <id>: <label>`, `FAIL  <id>: <label>  -- <finding>` or `SKIP  <id>: ...`, and then a line that starts with `Acceptance`. It exits 1 when a point fails. Save the output; do not stop on exit 1.
+- Run it 2 times in the same session environment: before the first edit and after the last commit. Use a timeout of 600 seconds. Do not run it in the test sandbox: the main session measured it in its own environment, and the 2 runs must be comparable.
+- The command is the release roll-up. It is not a test of this quick. It makes its own read of the npm registry (`npm view`, 1 point) and it records `last_acceptance_run` in the install state of the session home. The limits "no network" and "temp home" of this plan apply to the tests of this quick and to the script runs of this quick.
+- Measured by the main session on 2026-11-27 on the planning branch work/405-desktop: 21 of 25 points passed. The new worktree is cut from origin/main, so its red set can be smaller. Record the red set of the before-run as it is. A different red set in the before-run does not stop the plan. Only the done rule decides.
+- Do not repair a point that is red before. Do not regenerate data/harness-manifest.json. Do not edit lib/core/doctor/**.
+
+## Red before, not caused by this quick (the 4 points that failed on the planning branch)
+
+1. `version-of-record-published`. Cause (from the code of scripts/doctor.cjs lines 1024 to 1087 and 3 measured values; the planner did not run the point): the point takes the last tag that HEAD can reach (`git describe --tags --abbrev=0 --match=v*`) and compares it with the pin of the marketplace file. From the HEAD of work/405-desktop that tag is v2.0.0-beta.93. The marketplace file pins 2.0.0-beta.95. From origin/main the tag is v2.0.0-beta.95, equal to the pin. GUESS: the point passes on the new worktree when the npm registry answers.
+2. `verify-release-clean-tree`. Cause (PROVEN; the planner ran the same git command): the point runs `git status --porcelain --untracked-files=no`. The worktree of work/405-desktop has 4 tracked files with uncommitted changes, all under .planning/. On the new worktree the list is empty before the first edit. This point must pass in the after-run: a FAIL after the last commit means that a tracked file has an uncommitted change.
+3. `harness-policies`, policy `contract-parity-larry`. Cause (PROVEN): the policy file data/harness-policies/contract-parity-larry.json runs `scripts/build-harness-manifest.cjs --check`, and scripts/run-harness.cjs judges the policy by the exit code of that run. On work/405-desktop the check prints `STALE: the decide_engine runtime surface (lib/core/navigation-engine.cjs) digest in the manifest drifts from the on-disk file`: data/harness-manifest.json holds an old digest there. origin/main holds the regenerated manifest. On a clone of origin/main the check prints `harness-manifest: OK` and `node scripts/run-harness.cjs --check --json` gives 12 pass, 0 fail, 2 ghost, 5 declared, exit 0. This quick edits none of the 7 files that the manifest digests and no file in data/harness-policies/. The 3 registry files that the manifest digests come from frontmatter, and this quick edits no frontmatter.
+4. `eureka-smoke-stack-ready`, finding "could not open the probe room.db through the navigation door". Cause (PROVEN for the difference of the 2 file versions; the planner did not run the point): lib/core/doctor/class-s-eureka-smoke.cjs, function `_perspectiveProbe`. work/405-desktop holds the old probe: it writes a 0-byte `.mindrian/room.db` and opens it with `navigation.openRoomDbForCaller`. Since Phase 400.3 wave 2 the navigation door treats a 0-byte room.db as absent, so the open returns nothing. origin/main holds the fix of the beta.95 cut: the probe makes the file with `openRoomDb` of lib/core/room-db.cjs first (lines 363 to 369). GUESS: the point passes on the new worktree when `npm ci --ignore-scripts` installs the optional Eureka packages.
+
 
 ## Facts the planner checked on 2026-11-27 (PROVEN unless marked)
 
-Where the facts were checked: the worktree of work/405-desktop at HEAD 76fa7a8cf. `git diff --stat main HEAD` over commands, skills, lib, scripts, tests, bin, hooks, references, pipelines, agents and data shows 5 changed files: lib/core/doctor/class-s-eureka-smoke.cjs, scripts/check-schema-aliases.cjs, scripts/check-substrate.cjs, tests/test-261127-spx-spike-scratch-exception.cjs and package.json. This plan edits none of them. So every file that this plan edits is byte-identical on main (88c8306e7) and on work/405-desktop.
+Where the facts were checked. The first measurement was on the worktree of work/405-desktop. This revision measured again on a throwaway clone of origin/main (88c8306e7), with the installed packages of the planning worktree (the same shrinkwrap), a temp home, a stub `curl` and no network: the 15 line anchors of Task 3 and Task 7, the 18 line anchors of the shell lines, every test of the pass list, the red-before list, the substrate count and the shell scan. `git diff --stat origin/main work/405-desktop` over commands, skills, lib, scripts, tests, bin, hooks, references, pipelines, agents and data shows 6 changed files: data/harness-manifest.json, lib/core/doctor/class-s-eureka-smoke.cjs, package.json, scripts/check-schema-aliases.cjs, scripts/check-substrate.cjs and tests/test-261127-spx-spike-scratch-exception.cjs. This plan edits none of them.
 
-The planner ran 6 probes in a scratch folder with a temp HOME, a temp room and a stubbed `fetch`. No repository file changed. No network call left the machine.
+The substrate count differs: `node scripts/check-substrate.cjs --baseline` reports 202 on origin/main (203 on the planning branch). Every count in this plan is the count of origin/main.
 
 F1 rs-explain (scripts/rs-explain-command.cjs):
 - Lines 122 to 136 are the remote Cypher leg. Line 125 calls `brainClient.query(bundle.cypher, bundle.cypher_params || {})`. lib/core/brain-client.cjs sends it as the tool `brain_query` with a direct `fetch` to the Brain origin (default: the remote Theo server). The comment at line 122 says "Aura local instance". That is false.
@@ -145,14 +251,21 @@ F1 rs-explain (scripts/rs-explain-command.cjs):
 F2, F3 (command text):
 - commands/compare-ventures.md lines 92 to 94: line 92 names `mcp__mindrian-brain__read_neo4j_cypher`; line 93 is `$search_text` = the venture description from the room; line 94 is `top_k`.
 - The Brain shim registers exactly 6 tools: brain_ask, brain_query, brain_schema, brain_search, brain_stats, brain_write (scripts/mindrian-brain-mcp-client.cjs). `read_neo4j_cypher` does not exist. `brain_search` takes a strict object: `query`, `namespace`, `topK`. So `$search_text` and `top_k` are wrong keys too.
-- commands/find-connections.md line 79 infers the concept from room state; line 86 sends "the user's concept or domain". commands/find-analogies.md line 184 sends "the abstract function description".
+- commands/find-connections.md line 79 infers the concept from room state; line 86 sends "the user's concept or domain". commands/find-analogies.md line 184 sends "the abstract function description". pipelines/analogy/03-search.md line 58 holds the same instruction as find-analogies line 184.
 - references/brain/query-patterns.md lines 14 to 21 already hold the rule: a Brain call carries a framework name, a problem type or a few keywords, at most 12 words, with no names and no room terms.
 - The text rule below, run over 113 command files and 125 skill files (238 files), checks 40 lines and hits exactly 6: the 3 lines above and their 3 skill mirrors.
+- No file in tests, lib, scripts, data, hooks or bin holds the old text of 03-search line 58, of file-meeting line 786 or of filing-protocol line 192.
 
 Mirrors:
-- The generator is scripts/build-skill-mirrors.cjs. No argument: write mode (it rewrites a stale mirror and leaves the others). `--check`: compare only. Baseline: `--check` prints OK for 112 mirrors. commands/ is the source. Never edit skills/<name>/SKILL.md by hand.
+- The generator is scripts/build-skill-mirrors.cjs. No argument: write mode (it rewrites a stale mirror and leaves the others). `--check`: compare only. Baseline: `--check` prints OK for 112 mirrors. commands/ is the source. Never edit a mirror skills/<name>/SKILL.md by hand.
+- skills/conversation-mode/SKILL.md is not a mirror. No commands/conversation-mode.md exists. It is edited by hand in Task 6.
 - The pre-commit hook runs these check gates when a command file or a skill file is staged: build-command-registry, build-connector-registry, build-orchestration-projection, build-skill-mirrors, check-shape-declaration, check-help-coverage, command-registration-check, check-reward-before-investment. All exit 0 at the baseline. They read frontmatter. This plan edits body lines only.
 - Tests pin frontmatter bytes of command files (tests/test-3692-four-commands.cjs FC1, tests/test-363-command-contract.cjs P3). Frontmatter comments cite body line numbers. So: do not edit frontmatter, and replace one line with one line.
+
+Measured effect of the text edits (PROVEN on the clone):
+- The planner applied every text edit of "New text (exact)" to a clone of origin/main (32 line edits in 16 files), ran the mirror generator there, and ran 380 tests before and after: every test in tests/ and lib/memory/ that names an edited file or one of the 8 scripts, or that walks the folders commands, skills, references or pipelines.
+- Result with the text of this plan and the P1 allowance of Task 3: 0 tests changed their exit code. The generator rewrote exactly 12 mirrors (13 with rs-explain, which the clone run did not edit). The 4 generator checks, check-help-coverage, check-reward-before-investment, check-render-coverage and `build-harness-manifest.cjs --check` passed after the edits.
+- The first wording moved 3 tests; this plan holds the corrected wording. (1) tests/test-115-persona-variants.sh test 5 needs the text `lib/core/shallow-doc-parser.cjs` in the reference: line 69 keeps it. (2) tests/test-3696-operation-doctrine.cjs leg D7h counts a line that holds a tool id and one of the words say, tell, name, show, announce, mention, suggest, print, surface, offer: line 63 does not use the word "surface". (3) tests/test-363-command-contract.cjs leg P1 pins the section `## Subcommand: external` of commands/whitespace.md byte for byte against a base commit; the F12 sentence is in that section; so P1 gets 1 allowance (see "Pins and baselines").
 
 F7 graph-query:
 - lib/mcp/tool-router.cjs line 1350 reads the model string and line 1373 passes it to `graphOps.queryGraph(roomDir, queryStr)`. lib/core/graph-ops.cjs lines 208 to 216 open the room.db read-write (line 209) and call `lazygraph.queryGraph`. lib/core/lazygraph-ops.cjs lines 1052 to 1064 run `conn.prepare(sql)` and `stmt.all()` and return `[]` on every error. `openGraph` (line 443) makes the folder, makes room.db, sets WAL and runs the schema.
@@ -161,7 +274,7 @@ F7 graph-query:
 - The Node 22 documentation lists the option `readOnly` ("If the database does not exist, opening it will fail"). ASSUMED: the option works on the floor v22.18.0. The test Q12 fails if the option is ignored.
 - `StatementSync` has no property that tells a read statement from a write statement.
 - Callers of graph-ops `queryGraph`: exactly 2 (lib/mcp/tool-router.cjs line 1373; scripts/mindrian-tools.cjs line 185, the CLI `graph query`). No command, agent, skill, reference, pipeline, hook or script uses `graph query` to write. `openGraph` has about 50 call sites; the new option is off by default.
-- The substrate guard: lib/core/lazygraph-ops.cjs and tests/ are exempt. lib/core/graph-ops.cjs has a diff-only exemption for the rule `opengraph-bypass` (owner decision 2026-11-26), so a changed `openGraph(` line passes the `--diff` scan. The baseline count is 203 and line 209 is 1 of them. Do not add a second `openGraph(` line.
+- The substrate guard: lib/core/lazygraph-ops.cjs and tests/ are exempt. lib/core/graph-ops.cjs has a diff-only exemption for the rule `opengraph-bypass` (owner decision 2026-11-26; the entry `DIFF_ONLY_RULE_EXEMPTIONS` is in scripts/check-substrate.cjs on origin/main), so a changed `openGraph(` line passes the `--diff` scan. The baseline count is 202 and line 209 is 1 of them. Do not add a second `openGraph(` line.
 
 F8 intel-pipeline: lib/core/intel-pipeline.cjs line 318 is `const gateFn = typeof o.gateFn === 'function' ? o.gateFn : (() => ({ approved: true }));`. By probe, a call with stub seams and no gateFn runs all 7 stages: 3 research calls, 1 write, 1 JTBD write. No library, script or bin file calls `runIntelPipeline`; commands/intel-pipeline.md leaves the call to the model. Every existing test call without a gateFn uses `dryRun: true`, which returns before the first gate.
 
@@ -169,14 +282,39 @@ F10 admin: lib/mcp/tool-router.cjs line 537 lists `admin` in `ORCHESTRATION_COMM
 
 F12: scripts/query-semantic-scholar.cjs lines 91 to 125 build the searches from artifact titles and section names; line 218 uses the room folder name when no keyword exists; lines 514 to 524 refuse to send without the approval token. So the sentence at commands/whitespace.md line 527 ("No user-specific strings are ever sent to Semantic Scholar or Brain in this pipeline") is false for Semantic Scholar.
 
-F14: commands/file-meeting.md line 681 writes each claim with `navigation.writeClaimNode` in Step 3 Pass 4, before the gate. Line 786 says "Nothing files until the navigator confirms." The claims are saved as `proposed`; that part is the Part 9 rule. Only the sentence is false.
+F14: commands/file-meeting.md line 681 writes each claim with `navigation.writeClaimNode` in Step 3 Pass 4, before the gate. Line 786 says "Nothing files until the navigator confirms." The claims are saved as `proposed`; that part is the Part 9 rule. Only the sentence is false. references/meeting/filing-protocol.md line 192 holds the twin sentence ("Nothing files without the navigator confirming."), and the MCP `meeting` tool returns that file.
 
 F16: commands/update.md line 39 holds a personal name, a cohort label and a date. skills/update/SKILL.md line 37 is the mirror. No general real-name guard exists in the repository: the only name checks are 2 literal checks for one other name in tests/test-370-commands.cjs, a fixture-room guard (tests/test-355-fixture-rooms.cjs) and a fixture gate (scripts/check-abstraction-fixture-neutral.cjs). So there is no guard to add the file to.
 
-F17 (added by the main session): references/personality/agent-operations.md line 63 tells the persona to classify the first input with a `node -e` command that takes the input as the argument `"$USER_INPUT"`. The first input can be a pasted document. Inside double quotes a shell runs `$(...)` and backticks. Line 69 names a "CLI shell-out" for the same pasted text. The MCP tool `detect_dual_path` and the MCP tool `extract_shallow` exist (lib/mcp/tools/dual-path.cjs; both are in the tool list fixtures) and are registered with no surface condition. ASSUMED: the tool is visible in a terminal session (the plugin registers the server `mindrian-os` there). The procedure already has a fallback with no tool: the question of the ambiguous path (line 80).
+F17 (added by the main session): references/personality/agent-operations.md line 63 tells the persona to classify the first input with a `node -e` command that takes the input as the argument `"$USER_INPUT"`. The first input can be a pasted document. Inside double quotes a shell runs a command substitution and backticks. Line 69 names a "CLI shell-out" for the same pasted text. The MCP tool `detect_dual_path` and the MCP tool `extract_shallow` exist (lib/mcp/tools/dual-path.cjs; both are in the tool list fixtures) and are registered with no surface condition. ASSUMED: the tool is visible in a terminal session (the plugin registers the server `mindrian-os` there). The procedure already has a fallback with no tool: the question of the ambiguous path (line 80).
 - No generator writes this file. The only copy of line 63 is tests/fixtures/3696-persona-h/larry-extended.md line 198, an immutable base snapshot of a test; it does not ship. Do not edit it.
 - tests/test-359-prose-budget.cjs hashes the section `## Post-Gate Handoff` (lines 17 to 30) only. The Dual-Path Detection section (lines 58 to 82) is outside that hash.
 - Recommendation R6 of 405-LARRY-EXAM.md placed this cut in Phase 401. The main session moved it to this quick. Phase 401 must not repeat it.
+
+The 12 dangerous shell lines (Codex Blocker 2; each line read on origin/main):
+
+| Line | Text on the command line today | Where the text comes from | Script and input today |
+|------|-------------------------------|---------------------------|------------------------|
+| commands/file-meeting.md 1204, 1206, 1211 | `<display-name>` (no quotes) and `"<project-context>"` | a speaker name and a project context from a transcript | scripts/research-speaker, positional arguments 3 and 4 |
+| skills/conversation-mode/SKILL.md 162 | a JSON text in single quotes with `"<extracted>"` 2 times and `"<detected>"` | the words of the person, extracted by the model | scripts/mindrian-tools.cjs `bank-opportunity`, the JSON as an argument |
+| commands/new-project.md 300 | `"<venture_name>"` and `"<venture_stage>"` | the conversation (line 196: "honest stage from conversation") | scripts/room-registry `create`, positional arguments 3 and 4 |
+| commands/rooms.md 245 | `"<venture_name>"` | the conversation | scripts/room-registry `create`, positional argument 3 |
+| commands/room.md 375 | `--against "<answer>"` | a free answer to "What did you check it against?" | scripts/claim-checks.cjs `record`, flag `--against` |
+| commands/room.md 457 | `"<question text>"` | the governing question, free text | scripts/room-question.cjs `set`, positional words |
+| commands/room.md 462 | `--account "<the officer's words>"` | a free answer, passed verbatim | scripts/room-question.cjs `set`, flag `--account` |
+| commands/bono.md 135 | `--topic "<topic>"` | the topic of a research debate | scripts/close-loop.cjs `version-log`, flag `--topic` |
+| commands/rs-experts.md 93 | `"<topic>"` | the topic words | scripts/rs-experts-command.cjs, positional argument |
+| commands/dominant-designs.md 166 | `--room-label "<room name>"` and `--stage "<stage>"` | the room name and the venture stage | scripts/dominant-design-research.cjs `file-pack`, 2 flags that only set the report header |
+
+- The plan checker listed 11 lines. The planner found line 462 of commands/room.md while it read the script of line 457: the same script, the same call, the same class. It is fixed with line 457.
+- These 12 lines are the complete set: a search over agents, commands, references, pipelines, output-styles and skills/conversation-mode for a call of one of the 8 scripts with text gives these lines only.
+- Probe on the clone, each text passed by an argument array (no shell), payload with a command substitution, backticks and both quote kinds: no script of the 8 runs the payload. The danger is the shell that the Bash tool of the model starts, not the script. research-speaker printed the payload as plain text in its 3 searches, its credential check accepted the payload, and `--list-queries` made 0 `curl` calls. room-registry stored the payload unchanged in registry.json and in ROOM.md. room-question, close-loop `version-log`, rs-experts-command and `bank-opportunity` printed or stored the payload unchanged. 0 canary files.
+- The behaviour of today for the new flags (so each new case is red first): research-speaker takes `--name-file` as the display name (the first search starts with `"--name-file"`); room-registry stores the name `--name-file` and the file path as the stage; room-question `--text-file` exits 2; claim-checks `--against-file` exits 2; close-loop `--topic-file` exits 2 (`unknown flag`); rs-experts-command takes `--topic-file` as the topic and exits 0; `bank-opportunity --file` exits 1 (`Invalid JSON for bank-opportunity`); `file-pack --header-file` ignores the flag.
+- The repository already has the safe pattern (Canon Part 7, reuse before build). scripts/dominant-design-research.cjs header lines 12 to 14: "navigator text never rides a shell command line"; its `compose-queries` reads a JSON file path. commands/bono.md line 121: "Write the payload JSON to a temp file outside the room (the OS temp directory)"; scripts/close-loop.cjs reads `--payload`, `--hats` and `--spec` from files with `readInput` (size limit, one BOM removed, JSON parse).
+- `allowed-tools` (Claude Code documentation, the skills page, read 2026-11-27): the list pre-approves tools for the turn; a tool that is not in the list stays callable under the permission settings of the person. 6 of the 7 command files of the shell lines list `Write`. commands/rs-experts.md lists Bash, Read and AskUserQuestion only. So in `/mos:rs-experts` the host can ask the person before it writes the temp file. That is safe. Adding `Write` to that list is a frontmatter edit and belongs to the F1 permission audit.
+- tests/test-358-b2-cli.cjs case L13 allows scripts/room-question.cjs to require only node built-in modules (with the `node:` prefix), navigation.cjs and frame-provenance.cjs. tests/test-358-b1-cli.cjs forbids the word `brain` (any case) and the literal values of the option lists in scripts/claim-checks.cjs. So each script reads its file itself with `node:fs`; no shared helper module.
+- `os.homedir()` follows HOME (and USERPROFILE on Windows). lib/core/scratchpad-ops.cjs writes `<home>/.mindrian/scratchpad.json`. With HOME and USERPROFILE set to a temp folder, `bank-opportunity` wrote under the temp folder (probe).
+- `closeLoop.topicHashOf` hashes the exact topic string with no trim. So the topic goes in a JSON file (the exact string), not in a text file with a line end.
 
 ## Text rule for Brain lines (exact; used by tests/test-261127-bnd-command-text.cjs)
 
@@ -195,7 +333,7 @@ ROOM        = /(venture description|description from (?:the )?room|from (?:the )
 
 ## Scan rule for shell lines (exact; used by tests/test-261127-bnd-shell-text.cjs)
 
-Scanned folders, every `*.md` file, recursive: agents, commands, skills, references, pipelines, output-styles. Measured: 390 files, 882 shell lines.
+Scanned folders, every `*.md` file, recursive: agents, commands, skills, references, pipelines, output-styles. Measured on origin/main: 390 files, 882 shell lines.
 
 ```
 RUNNER     = /(^|[\s`(!;|&])(node|bash|sh|python3?|npx|curl)\s/       a line that matches is a shell line
@@ -206,12 +344,18 @@ SAFE_PH    = <room dir> <room path> <run_id> <quick run_id> <deep run_id> <slug>
 ARGS       = /\$ARGUMENTS\b/
 ```
 
-- Class P1 (strict, 0 allowed): on a shell line, a QVAR match whose name is in TEXT_NAMES. Measured: 1 hit, references/personality/agent-operations.md line 63.
-- Class P2 (ratchet): on a shell line, a QPH match that is not in SAFE_PH. One entry is the pair (file, placeholder). Measured: 43 occurrences, 38 pairs: 18 pairs in 9 command files (admin, bono, dominant-designs, file-meeting, new-project, publish, room, rooms, rs-experts), their 18 mirror pairs, and 2 pairs in skills/conversation-mode/SKILL.md.
-- Class P3 (ratchet): a shell line that matches ARGS. One entry is the file. Measured: 38 lines in 32 files (16 command files and their 16 mirrors).
+- Class P1 (strict, 0 allowed): on a shell line, a QVAR match whose name is in TEXT_NAMES. Measured today: 1 hit, references/personality/agent-operations.md line 63.
+- Class P2 (ratchet): on a shell line, a QPH match that is not in SAFE_PH. One entry is the pair (file, placeholder). Measured today: 43 occurrences, 38 pairs. Tasks 4 to 6 remove 22 pairs (10 pairs in 7 command files, their 10 mirror pairs, 2 pairs in skills/conversation-mode/SKILL.md). Measured on the clone after every text edit of this plan: 16 occurrences, 16 pairs. They are: commands/admin.md `[name]`; commands/new-project.md `<remote_url_or_empty>`; commands/publish.md `{domain}`; commands/rooms.md `<existing_remote>`, `<mode>`, `<new_setting>`, `<remote>`, `<remote_url_or_empty>`; and the same 8 placeholders in the 4 mirrors skills/admin, skills/new-project, skills/publish, skills/rooms.
+- Class P3 (ratchet): a shell line that matches ARGS. One entry is the file. Measured today and after every text edit: 38 lines in 32 files (19 lines in 16 command files, and their 16 mirrors).
+- After every text edit: 881 shell lines (the old line 63 of agent-operations.md is not a shell line any more), P1 has 0 hits.
+- The new file placeholders (`<speaker-name.txt>`, `<topic.json>` and the others) have no quotes, as the file placeholders of commands/bono.md and commands/dominant-designs.md of today. The scan does not count them.
 - The other quoted shell variables on shell lines are paths or ids (12 names, 64 occurrences: ROOM_DIR, ROOMS_HOME, DRAFT, ARTIFACT_PATH, room_path, audio_path, meeting_id, STUB_PATH, SUMMARY_PATH, SCRATCHPAD_DATA, PWD, NEW_FILE_PATH). They are not in a class.
 
 ## New text (exact)
+
+Rule for every entry: replace one line with one line. Keep the indentation that the block shows. Do not edit frontmatter. The line count of each file stays. Each text below was applied to a clone of origin/main and measured (see "Measured effect of the text edits").
+
+### Task 3 (F2, F3, F12, F14, F16 and the 2 twins)
 
 commands/compare-ventures.md, lines 92 to 94:
 ```
@@ -231,14 +375,24 @@ commands/find-analogies.md, line 184:
 3. Run `brain_search_semantic` with a generic domain handle only as query text (the TRIZ parameter names, or one to three plain keywords that name a field); when no generic handle exists, ask the person and send nothing
 ```
 
-commands/whitespace.md, line 527. Replace only the sentence "No user-specific strings are ever sent to Semantic Scholar or Brain in this pipeline. The query keywords are extracted from local artifact titles and framework names, sent to the public Semantic Scholar API over HTTPS, and the returned abstracts stay on disk in the room." with:
+pipelines/analogy/03-search.md, line 58 (the twin of find-analogies line 184):
+```
+2. **brain_search_semantic**: Vector search with a generic domain handle only as query text (the TRIZ parameter names, or one to three plain keywords that name a field); when no generic handle exists, ask the person and send nothing
+```
+
+commands/whitespace.md, line 527. Replace only the 2 sentences "No user-specific strings are ever sent to Semantic Scholar or Brain in this pipeline. The query keywords are extracted from local artifact titles and framework names, sent to the public Semantic Scholar API over HTTPS, and the returned abstracts stay on disk in the room." with:
 ```
 Nothing in this pipeline goes to the Brain. Semantic Scholar does receive words from this room: the searches are built from the titles and section names of the room's artifacts and from framework names, and when no keyword is found the room folder name is used. Nothing is sent until the navigator approves the exact search list (Step 0 of `external`). The searches go to the public Semantic Scholar API over HTTPS, and the returned abstracts stay on disk in the room.
 ```
 
-commands/file-meeting.md, line 786. Replace only the bold sentence at the start of the line:
+commands/file-meeting.md, line 786. Replace only the bold sentence at the start of the line (`**4. Nothing files until the navigator confirms.**`):
 ```
 **4. No artifact files until the navigator confirms; the claims are already saved as proposed.**
+```
+
+references/meeting/filing-protocol.md, line 192 (the twin; the MCP `meeting` tool returns this file). Replace only the bold sentence (`**Nothing files without the navigator confirming.**`); the list mark before it and the words `Every claim is born` after it stay:
+```
+**No artifact files until the navigator confirms; the claims are already saved as proposed.**
 ```
 
 commands/update.md, line 39 (the whole line):
@@ -246,11 +400,74 @@ commands/update.md, line 39 (the whole line):
 This was confirmed by a field report on 2026-04-26 -- and matches multiple known Claude Code issues (#11357, #12457, #14815, #17832).
 ```
 
-references/personality/agent-operations.md, lines 63, 64 and the first bullet at line 69 (keep the indentation):
+tests/test-363-command-contract.cjs, leg P1, the branch for `whitespace` and `## Subcommand: external` (lines 249 to 256). After the call `.replace(' external --approve TOKEN', ' external')` add 1 more call in the same chain, with a 2-line comment above it (quick 261127-bnd, F12: the 2 base sentences were false; everything else stays byte for byte):
 ```
-   - **Every surface, the terminal included:** call the MCP tool `detect_dual_path` with the input as its `text` argument (registered in `lib/mcp/tools/dual-path.cjs`).
+.replace(<the new text of whitespace.md line 527, as one string>, <the 2 old sentences, as one string>)
+```
+
+### Task 4 (shell lines: scripts/research-speaker and scripts/room-registry)
+
+commands/file-meeting.md, lines 1204, 1206 and 1211 (between the approval markers):
+```
+2. Show the exact searches first. Write the speaker's display name to a temp file outside the room (the OS temp directory) as `<speaker-name.txt>` and the project context as `<project-context.txt>`, each with the Write tool; a name or a context never goes on a command line. Run: `bash "${CLAUDE_PLUGIN_ROOT}/scripts/research-speaker" <room_dir> <speaker-slug> --name-file <speaker-name.txt> --context-file <project-context.txt> --list-queries`. It prints the 3 searches and an approval token, and it sends nothing.
+4. After yes, run: `bash "${CLAUDE_PLUGIN_ROOT}/scripts/research-speaker" <room_dir> <speaker-slug> --name-file <speaker-name.txt> --context-file <project-context.txt> --approve <token>`. A search that looks like it holds a credential is refused before it is sent, and each search that is sent gets one line in the room's audit record.
+7. If confirmed, run: `bash "${CLAUDE_PLUGIN_ROOT}/scripts/research-speaker" <room_dir> <speaker-slug> --name-file <speaker-name.txt> --context-file <project-context.txt> --approve <token> --apply` (the same token as step 4)
+```
+
+commands/new-project.md, line 297 and line 300:
+```
+**Room registration:** After creating the directory structure, write the venture name to a temp file outside the room (the OS temp directory) as `<venture-name.txt>` and the venture stage as `<venture-stage.txt>`, each on one line, with the Write tool; a name or a stage never goes on a command line. Then register the room:
+bash "${CLAUDE_PLUGIN_ROOT}/scripts/room-registry" create <slug> "<slug>" --name-file <venture-name.txt> --stage-file <venture-stage.txt>
+```
+
+commands/rooms.md, line 243 and line 245:
+```
+Write the venture name to a temp file outside the room (the OS temp directory) as `<venture-name.txt>`, on one line, with the Write tool; a name never goes on a command line. Then run (the stage is `Pre-Opportunity`, the default of the script):
+bash "${CLAUDE_PLUGIN_ROOT}/scripts/room-registry" create <slug> "<slug>" --name-file <venture-name.txt>
+```
+
+### Task 5 (shell lines: scripts/claim-checks.cjs, scripts/room-question.cjs, scripts/rs-experts-command.cjs)
+
+commands/room.md, lines 352, 375, 453, 457 and 462:
+```
+1. Ask in plain text: "What did you check it against?" (a document, a field note, a person, a source). Write the answer, exactly as given, to a temp file outside the room (the OS temp directory) as `<against.txt>` with the Write tool; the answer never goes on a command line. The file becomes `--against-file`.
+node "${CLAUDE_PLUGIN_ROOT}/scripts/claim-checks.cjs" record --room "<room path>" --claim "<claim id>" --against-file <against.txt> --against-kind <kind> --rung <N> --method <method> --result <result>
+2. Take the officer's question text exactly as written after `set`. If none was given, ask in plain text: "What is the question this room's work serves?" Write the text, unchanged, to a temp file outside the room (the OS temp directory) as `<question.txt>` with the Write tool; the text never goes on a command line.
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/room-question.cjs" set --room "<room path>" --origin <id> --based-on <current version, omitted when there is none> --text-file <question.txt>
+     - On "Write what it got wrong": ask in plain text "In your own words: what did the old question get wrong?", write the answer VERBATIM to a temp file outside the room (the OS temp directory) as `<account.txt>` with the Write tool, and re-run Step 4.4 with `--account-file <account.txt>` (the words never go on a command line; never compose, shorten or polish them; if the officer typed the answer into the card's free-text field, that text is the account).
+```
+
+commands/rs-experts.md, line 93:
+```
+- **CLI:** write the topic to a temp file outside the room (the OS temp directory) as `<topic.txt>` with the Write tool, then run `node "${CLAUDE_PLUGIN_ROOT}/scripts/rs-experts-command.cjs" --topic-file <topic.txt> [--limit N] [--json]`; it reads `MINDRIAN_ROOM` or the current directory. The topic never goes on a command line.
+```
+
+### Task 6 (shell lines: scripts/mindrian-tools.cjs, scripts/close-loop.cjs, scripts/dominant-design-research.cjs)
+
+skills/conversation-mode/SKILL.md, line 160 and line 162 (a hand-written skill; no generator writes it):
+```
+3. If user confirms, write this JSON to a temp file outside the room (the OS temp directory) as `<opportunity.json>` with the Write tool; the words never go on a command line: `{"problem":"<extracted>","mirror_solution":"<extracted>","domain":"<detected>","evidence":"conversation with user","source_framework":"conversation","knight_position":"uncertainty","confidence":0.5}`. Then run:
+   node "${MINDRIAN_OS_ROOT:-${CLAUDE_PLUGIN_ROOT:?MindrianOS install root not found. Set MINDRIAN_OS_ROOT (see lib/core/active-plugin-root.cjs) or run from Claude Code.}}/scripts/mindrian-tools.cjs" bank-opportunity --file <opportunity.json>
+```
+
+commands/bono.md, line 135:
+```
+Write a JSON object with the one key `topic` (its value is the topic text) to a temp file outside the room (the OS temp directory) as `<topic.json>` with the Write tool, then run `node "${CLAUDE_PLUGIN_ROOT}/scripts/close-loop.cjs" version-log --room <roomDir> --topic-file <topic.json>`. The topic never goes on a command line. It prints the chain newest first and names any same-topic conclusion left off the chain. It writes nothing.
+```
+
+commands/dominant-designs.md, line 163 and line 166:
+```
+Ask: "File this to competitive-analysis?" first. On yes, write a JSON object with the keys `room_label` (the room name) and `stage` (the venture stage) to `<scratch>/header.json` with the Write tool, then run:
+node "${CLAUDE_PLUGIN_ROOT}/scripts/dominant-design-research.cjs" file-pack --pack <scratch> --room <room dir> --domain-slug <slug> --date <YYYY-MM-DD> --header-file <scratch>/header.json
+```
+
+### Task 7 (F17: the first input)
+
+references/personality/agent-operations.md, lines 63, 64 and the first bullet at line 69:
+```
+   - **In every session, the terminal included:** call the MCP tool `detect_dual_path` with the input as its `text` argument (registered in `lib/mcp/tools/dual-path.cjs`).
    - **Never put the person's input, or any pasted text, on a shell command line**, as an argument or inside quotes: a shell runs `$(...)` and backticks that pasted text holds. When the tool is not available, do not classify: ask the fallback question of the ambiguous path below.
-     - Call the MCP `extract_shallow` tool (a pure parse that writes nothing; decision D-354-SYS05, `lib/mcp/tools/dual-path.cjs`), never a shell command with the pasted text; it returns an in-memory `{ user, venture, claims }` object (1 user + 1 venture + 1-3 claims) and nothing lands in room.db yet.
+     - Call the MCP `extract_shallow` tool (a pure parse that writes nothing; it wraps `lib/core/shallow-doc-parser.cjs`; decision D-354-SYS05, `lib/mcp/tools/dual-path.cjs`), never a shell command with the pasted text; it returns an in-memory `{ user, venture, claims }` object (1 user + 1 venture + 1-3 claims) and nothing lands in room.db yet.
 ```
 
 Fixed answer lines in code:
@@ -260,6 +477,25 @@ Fixed answer lines in code:
 - rs-explain summary note for a bundle with a Cypher text, no SQL text and no Brain query: ` (not answered from this room: run /mos:rs-experts "<topic>" for a local expert search)`
 - intel-pipeline stage disclosure when no gateFn is supplied: `no approval gate was supplied; nothing was fetched and nothing was written`
 
+## The file inputs of the 8 scripts (exact contract; Tasks 4 to 6)
+
+One rule for all 12 lines: the model writes the text to a file with the Write tool, and the command line holds the file path only. The Write tool takes the text as a parameter; no shell reads it. A here-document is not used: a line of the text that equals the end mark would close it. Each script keeps its old argument form, because tests and library code call it with an argument array and no shell.
+
+Read rule for a text file (scripts 3 to 5): a regular file, at most 65536 bytes, read as UTF-8, one byte order mark removed, one line break at the end removed. A file that is absent, not readable, too large or empty is refused, and nothing is written.
+
+| # | Script and call | New input | Refusals (nothing is written, nothing is sent) |
+|---|-----------------|-----------|-----------------------------------------------|
+| 1 | scripts/research-speaker `<room_dir> <speaker-slug> --name-file <file> --context-file <file> [--list-queries] [--approve TOKEN] [--apply]` | File form when argument 3 starts with `--`. Both flags are required. The text is the file content; each line break becomes a space; the ends are trimmed. | A flag with no readable file, or with an empty text: stderr holds `ERROR:` and the flag name; exit 1; before the node check and before any search. |
+| 2 | scripts/room-registry `create <name> <path> --name-file <file> [--stage-file <file>]` | The text is the first line of the file, with a carriage return at its end removed. Without `--stage-file` the stage is `Pre-Opportunity`. | No readable file, or an empty first line: the 3-line error block of the script on stderr (the first line names `--name-file` or `--stage-file`); exit 1; before `_registry_leak_guard` and before `ensure_registry`. |
+| 3 | scripts/claim-checks.cjs `record ... --against-file <file>` | The read rule. The text becomes the `against` value. | `--against` together with `--against-file`, or a refused file: the usage text and a line that names `--against-file`; exit 2. |
+| 4 | scripts/room-question.cjs `set ... --text-file <file>` and `--account-file <file>` | The read rule. `--text-file` gives the question text; `--account-file` gives the account. | Positional words together with `--text-file`; `--account` together with `--account-file`; a refused file: the usage text and a line that names the flag; exit 2. |
+| 5 | scripts/rs-experts-command.cjs `--topic-file <file> [--limit N] [--json]` | The read rule, then trim. | A positional topic together with `--topic-file`, or a refused file: `printError` with a text that names `--topic-file`; exit 1. |
+| 6 | scripts/mindrian-tools.cjs `bank-opportunity [roomDir] --file <file.json>` | The file holds the JSON object (at most 65536 bytes, one byte order mark removed). | No readable file, or a text that is not JSON: `error(...)` with a text that names `--file`; exit code not 0. |
+| 7 | scripts/close-loop.cjs `version-log --room <dir> --topic-file <file.json>` | The file holds a JSON object with the key `topic` (a string that is not empty). Read it with the existing `readInput(file, 'topic')`. | `--topic` together with `--topic-file`, or none of the 2: a usage error, exit 2. The refusals `topic_too_large`, `topic_unreadable`, `topic_not_json` (from `readInput`) and `topic_missing`: exit 1. Add the 4 reasons to `REFUSAL_REASONS`. |
+| 8 | scripts/dominant-design-research.cjs `file-pack ... --header-file <file.json>` | The file holds a JSON object with the optional strings `room_label` and `stage`. They set the first line of the report, as `--room-label` and `--stage` do. | A file that is not readable or not a JSON object, or `--header-file` together with `--room-label` or `--stage`: code 2 with a text that names `--header-file`; checked before `filePack` runs. |
+
+Where the model writes the file: a temp file outside the room, in the OS temp directory, as commands/bono.md line 121 says today for its payload file. commands/dominant-designs.md already has its scratch folder (lines 101 to 105); the header file goes there.
+
 ## What rs-explain answers after the change
 
 - "Reverse salients in my <name> room" and the discovery history: from the SQL leg on the view `rs_discoveries` of the room's own room.db. The room is `MINDRIAN_ROOM` or the current folder.
@@ -267,21 +503,25 @@ Fixed answer lines in code:
 - The 2 methodology questions and an unknown question: the fallback text, as today (the translator emits no Brain query).
 - The script makes 0 network calls for every question that the translator of today can build.
 
-## Pins and baselines
+## Pins and baselines (measured on origin/main, 88c8306e7)
 
-Existing pins that move (exactly 1 assertion set):
+Existing pins that move (exactly 2 assertion sets):
 - lib/memory/test-rs-explain-command.cjs test T3. Reason: it pins the removed leg. New values: the record name is `T3 a cypher-only bundle makes no remote call (Cypher leg removed, quick 261127-bnd)`; the explain mock asserts `query_results._cypher_degraded === undefined` and `query_results._cypher_error === undefined` and returns `Mapped 0 experts in this room. Run /mos:rs-experts for a local expert search.`; the brain mock `query` counts its calls and the test asserts the count is 0; the stdout assertion changes from `/Aura offline|Tier 0|rs-fetch/i` to `/rs-experts/`; the header comment for T3 (lines 30 to 33) states the new behaviour. The suite line stays `6/6 passed`. The assertions exit code 0, non-empty stdout and T6 stay as they are.
+- tests/test-363-command-contract.cjs leg P1. Reason: P1 compares the section `## Subcommand: external` of commands/whitespace.md byte for byte with a base commit, and the false sentence of F12 is in that section. Measured on the clone: with the new sentence and no allowance the test changes from `PASS: 5 FAIL: 3` to `PASS: 4 FAIL: 4` (P1 turns red); with the allowance of "New text (exact)" the result is `PASS: 5 FAIL: 3` again. The allowance replaces exactly the new text by exactly the 2 old sentences before the compare; every other byte of the section stays pinned. The same leg already has 2 allowances of this form (plan 386-05). The legs P2, P3 and P7 are red before and stay red.
 
 Pins that do NOT move (the plan forbids the edits that would move them):
 - tests/fixtures/267/wire-snapshot-zod3.json, tests/fixtures/267/wire-snapshot-zod4.json, tests/fixtures/384-s7-tools-list-golden.json and the AFTER block of tests/test-270-tool-schema-budget.cjs (`toolCount: 76`, `totalDescBytes: 37764`, `totalSchemaBytes: 47835`, `totalBytes: 85599`, `approxTokens: 21400`). Reason: they hold the tool list (name, title, description, input schema), not answer text. F7 and F10 change answer text only. The enum `ORCHESTRATION_COMMANDS`, `ALL_TOOL_COMMANDS`, every tool description and every `describe` string stay byte-identical.
 - If the owner later wants the word "admin" out of the orchestration description or the enum, the 3 fixtures and the AFTER block move. Slice PH of 405-MCP-PARITY-DESIGN.md already regenerates them for the same description (H6), so that change belongs there (`SPEED384_WRITE_GOLDEN=1 node tests/test-384-s7-mcp-start.cjs parity` writes the 384 golden).
-- The substrate baseline count stays 203. `FROZEN_SHA.POST_GATE_HANDOFF` of tests/test-359-prose-budget.cjs stays.
+- The substrate baseline count stays 202. `FROZEN_SHA.POST_GATE_HANDOFF` of tests/test-359-prose-budget.cjs stays. The 12 frozen entries of leg D7h of tests/test-3696-operation-doctrine.cjs stay.
+- data/command-registry.json, data/connector-registry.json, data/brain-orchestration-projection.json and data/harness-manifest.json stay byte-identical (no frontmatter edit).
 
-New pins (added by the new tests): the 5 fixed answer lines above; `READ_STATEMENT_KEYWORDS` has exactly 3 entries; the P2 list has 38 pairs and the P3 list has 32 files (ratchet: an unknown entry fails; an entry that is gone prints a note).
+New pins (added by the new tests): the 5 fixed answer lines above; `READ_STATEMENT_KEYWORDS` has exactly 3 entries; the P2 list has 16 pairs and the P3 list has 32 files (ratchet: an unknown entry fails; an entry that is gone prints a note); the exact new instruction lines of Tasks 4 to 6.
 
-Baselines, measured with the sandbox prefix of the verify commands. Tests that pass: lib/memory/test-rs-explain-command.cjs `6/6 passed`; tests/test-223-intel-pipeline.cjs `39 passed, 0 failed`; tests/test-265-intel-roster-fan.cjs `24 passed, 0 failed`; tests/test-quick-260910-dk1-intel-pipeline-lens-contract.cjs `34 passed, 0 failed`; tests/test-tool-router-grouped-reference.cjs `ALL PASS`; tests/test-205-surface-fence.cjs `20 checks passed`; tests/test-311-admin-visibility.cjs `GREEN`; tests/test-kwl-meeting-mcp-honesty.cjs `37 passed, 0 failed`; tests/test-rooms-open-actually-switches.cjs `10 passed, 0 failed`; tests/test-395-room-isolation.cjs `12 passed, 0 failed`; tests/test-400-3-room-db-opener.cjs `17 passed, 0 failed`; tests/test-sqlite-battle.cjs exit 0; lib/memory/index-artifact-transaction.test.cjs exit 0; lib/memory/lazygraph-rs-discoveries-view.test.cjs exit 0; tests/test-substrate-contract.cjs `10 passed, 0 failed`; tests/test-270-tool-schema-budget.cjs `5 passed, 0 failed`; tests/test-3692-four-commands.cjs `PASS: 13 FAIL: 0`; tests/test-265-file-meeting-gates.cjs `4 passed, 0 failed`; tests/test-386-semantic-scholar-approval.cjs exit 0; tests/test-363-baseline.cjs `PASSED=7 FAILED=0`; tests/test-update-restart-cue.cjs `29 passed, 0 failed`; tests/test-341-update-collapsed.cjs `PASS=8 FAIL=0`; tests/test-354-extract-shallow-contract.cjs `PASS (15 checks)`; tests/test-356-larry-contract.cjs `PASS (13 checks)`; tests/test-chain-executor-part8-leak.cjs `PASS`; tests/test-larry-handoff-seam.cjs `PASS (6/6)`; tests/test-115-persona-variants.sh `7/7 PASSED`.
+Baselines, measured on the clone of origin/main with the sandbox of the verify commands. Tests that pass:
+- The findings: lib/memory/test-rs-explain-command.cjs `6/6 passed`; tests/test-223-intel-pipeline.cjs `39 passed, 0 failed`; tests/test-265-intel-roster-fan.cjs `24 passed, 0 failed`; tests/test-quick-260910-dk1-intel-pipeline-lens-contract.cjs `34 passed, 0 failed`; tests/test-tool-router-grouped-reference.cjs `ALL PASS`; tests/test-205-surface-fence.cjs `20 checks passed`; tests/test-311-admin-visibility.cjs `GREEN`; tests/test-kwl-meeting-mcp-honesty.cjs `37 passed, 0 failed`; tests/test-rooms-open-actually-switches.cjs `10 passed, 0 failed`; tests/test-395-room-isolation.cjs `12 passed, 0 failed`; tests/test-400-3-room-db-opener.cjs `17 passed, 0 failed`; tests/test-sqlite-battle.cjs exit 0; lib/memory/index-artifact-transaction.test.cjs exit 0; lib/memory/lazygraph-rs-discoveries-view.test.cjs exit 0; tests/test-substrate-contract.cjs `10 passed, 0 failed`; tests/test-270-tool-schema-budget.cjs `5 passed, 0 failed`; tests/test-3692-four-commands.cjs `PASS: 13 FAIL: 0`; tests/test-265-file-meeting-gates.cjs `4 passed, 0 failed`; tests/test-386-semantic-scholar-approval.cjs exit 0; tests/test-363-baseline.cjs `PASSED=7 FAILED=0`; tests/test-update-restart-cue.cjs `29 passed, 0 failed`; tests/test-341-update-collapsed.cjs `PASS=8 FAIL=0`; tests/test-354-extract-shallow-contract.cjs `PASS (15 checks)`; tests/test-356-larry-contract.cjs `PASS (13 checks)`; tests/test-chain-executor-part8-leak.cjs `PASS`; tests/test-larry-handoff-seam.cjs `PASS (6/6)`; tests/test-115-persona-variants.sh `7/7 PASSED`.
+- The 8 scripts of the shell lines: tests/test-386-research-speaker-approval.cjs exit 0; tests/test-261030-eo7-research-speaker-apply-context.cjs `research-speaker-apply-context: ALL PASS`; tests/test-261030-eo7-research-speaker-urlencode.cjs `research-speaker-urlencode: ALL PASS`; tests/test-386-web-path-gate.cjs `All web path gate arms passed`; tests/test-36925-rid-registry-relative-path.cjs `5 passed, 0 failed`; tests/test-36925-rid-repair.cjs `17 passed, 0 failed`; tests/test-204-room-chooser.cjs `49 assertions passed`; lib/memory/statusline-active-room-write.test.cjs `7/7 tests passed`; tests/test-phase-56.sh `12 passed, 0 failed`; tests/test-127.2-04-windows-path-and-update-activation.sh `9 / 9 PASS`; tests/test-358-b1-cli.cjs `28 passed, 0 failed`; tests/test-358-b1-separation.cjs `4 passed, 0 failed`; tests/test-358-b1-refile.cjs `11 passed, 0 failed`; tests/test-358-b2-cli.cjs `16 passed, 0 failed`; tests/test-358-b2-persistence.cjs `33 passed, 0 failed`; tests/test-358-b2-core.cjs `passed=18 failed=0`; tests/test-358-b2-routing.cjs `41 passed, 0 failed`; tests/296-rs-experts-degrade.test.cjs exit 0; tests/test-rs-experts-find-mcp.cjs `rs experts find MCP: PASS`; tests/test-200-local-tier0.cjs `PASS test-200-local-tier0`; tests/test-261006-0hl-close-loop-cli.cjs `passed=13 failed=0`; tests/test-223-close-loop.cjs exit 0; tests/test-223-supersedes-chain.cjs exit 0; tests/test-348-one-supersession-door.cjs exit 0; tests/test-361-cli.cjs `All test-361-cli.cjs legs passed.`; tests/test-361-filing.cjs `All test-361-filing.cjs legs passed.`; tests/test-361-command-contract.cjs `PASSED=20 FAILED=0`; tests/test-361-agent-contract.cjs `PASSED (11 legs)`; tests/test-143.2-doctrine-presence.cjs exit 0; tests/test-227-frontdoor-restraint.cjs exit 0; tests/test-204-ignite-wiring-grep.cjs exit 0; tests/test-400-3-honest-status.cjs `15 passed, 0 failed`; lib/memory/post-write-triple.test.cjs `9/9 passed`.
 
-Tests that are red BEFORE this quick. Do not repair them here. Their result must not change: lib/memory/test-rs-nl-to-query.cjs `14/16 passed (2 failed)`; tests/test-sqlite-ops.cjs `# pass 49`, `# fail 3`; tests/test-sqlite-concurrent.cjs `# pass 3`, `# fail 1`; tests/test-267-mcpv2-zod4-contract.cjs `RESULT: PASS=2 FAIL=2`; tests/test-363-command-contract.cjs `PASS: 5 FAIL: 3`; tests/test-359-prose-budget.cjs `16 passed, 2 failed`; tests/test-3696-voice-first-budget.cjs `PASS: 11 FAIL: 1`; tests/test-3696-operation-doctrine.cjs `PASS: 25 FAIL: 1`; tests/test-273-substrate-baseline-honest.cjs exit 1 (203 measured, 204 documented); `node scripts/build-harness-manifest.cjs --check` reports STALE; `node scripts/build-dist-bundles.cjs --check-stale` reports STALE (the bundle is from 2.0.0-beta.52).
+Tests that are red BEFORE this quick. Do not repair them here. Their result must not change: lib/memory/test-rs-nl-to-query.cjs `14/16 passed (2 failed)`; tests/test-sqlite-ops.cjs `# pass 49`, `# fail 3`; tests/test-sqlite-concurrent.cjs `# pass 3`, `# fail 1`; tests/test-267-mcpv2-zod4-contract.cjs `RESULT: PASS=2 FAIL=2`; tests/test-363-command-contract.cjs `PASS: 5 FAIL: 3`; tests/test-359-prose-budget.cjs `16 passed, 2 failed`; tests/test-3696-voice-first-budget.cjs `PASS: 11 FAIL: 1`; tests/test-3696-operation-doctrine.cjs `PASS: 25 FAIL: 1`; tests/test-358-b2-part8.cjs `passed=6 failed=1`; tests/test-234-plugin-root-migrated.cjs `18 passed, 1 failed`; tests/test-273-substrate-baseline-honest.cjs exit 1 (202 measured, 204 documented); tests/test-209-declared-implies-wired.cjs exit 1; `node scripts/build-dist-bundles.cjs --check-stale` reports STALE (the bundle is from 2.0.0-beta.52). On origin/main `node scripts/build-harness-manifest.cjs --check` prints OK; it must still print OK at the end.
 
 ## Design choices (planner discretion)
 
@@ -291,27 +531,73 @@ Tests that are red BEFORE this quick. Do not repair them here. Their result must
 - F7: PRAGMA statements are refused. The tool help text gives the schema, so the model does not need them.
 - F10: the fixed line is the answer on every surface, the CLI included, because lib/mcp has no identity check on any surface. The line gives no pointer to the hidden command.
 - F16: the cohort label leaves with the name. A field report needs no cohort.
-- F17: no CLI path stays. The MCP tool is the path on every surface; the fallback is a question, not a shell command.
-- F17: the wider classes P2 and P3 get a ratchet, not a fix (see "Not in this quick").
-- The frontmatter list `allowed-tools` of the command files still names `read_neo4j_cypher`. Phase 401 slice 3a owns that list. Do not edit it here.
+- F17: no CLI path stays. The MCP tool is the path in every session; the fallback is a question, not a shell command.
+- Shell lines: a file input on the script, not an MCP tool. Reason: the script change has a deterministic red test, and the command keeps its output and its room rule. The MCP tools `claim_verify`, `question_set`, `rs_experts_find` and `room_create` exist, but they need a bound session and they answer in another form; a move to them is a behaviour change, not a narrow fix.
+- Shell lines: a file path flag, not standard input. Reason: it is the pattern that 2 scripts and 2 command files of the repository use today, and a redirect would add shell syntax to the instruction line.
+- Shell lines: a JSON file where the text must be exact or where the script reads JSON today (`bank-opportunity`, `version-log`, `file-pack`); a plain text file for a name, an answer, a question and a topic (no escape rule for the model).
+- Shell lines: the old argument form of each script stays. The danger is the instruction line, not the script (probe).
+- Shell lines: no shared helper module (the require list of scripts/room-question.cjs is pinned by tests/test-358-b2-cli.cjs case L13).
+- Shell lines, the lower class stays under the ratchet, with these reasons. (1) The 19 `$ARGUMENTS` lines in 16 command files: the host puts there what the person typed after the slash command in the person's own session; those commands take flags and subcommand words, not a document, a transcript or a web result; a fix needs a new input contract in about 10 scripts and in the soft-alias runner, which is its own slice. (2) The 8 placeholder pairs that stay in 4 command files (admin, new-project, publish, rooms) hold one value that the person gives or picks: a git remote address, a domain, a mode, a setting, a name in an operator command. They hold no text from a transcript, a pasted document or the model. (3) The ratchet (cases X4 and X5) fails on every new line of both classes. The ratchet does not make an old line safe; see "Not in this quick".
+- The frontmatter list `allowed-tools` of the command files still names `read_neo4j_cypher`, and the list of commands/rs-experts.md has no `Write`. The F1 codemod and its permission audit own that list. Do not edit it here.
 
 ## Limits (hard)
 
-- No `--no-verify`. No `COMMIT_NO_VERIFY`. No merge, no rebase, no push, no `git stash`, no `git add -A`, no `git add .`, no `git commit -a`. Other sessions can write in the same worktree: stage explicit paths, and commit with the same explicit paths after `--`.
-- Every test uses a temp HOME, a temp MINDRIAN_HOME, a temp MINDRIAN_ROOMS_HOME and a temp room, set before the first require of plugin code. No test writes to the live `~/.mindrian` or to a real room. No test opens a network socket: stub `globalThis.fetch`, and set `MINDRIAN_BRAIN_URL` to `http://127.0.0.1:9` before brain-client loads.
+- No `--no-verify`. No `COMMIT_NO_VERIFY`. No merge, no rebase, no push, no `git stash`, no `git add -A`, no `git add .`, no `git commit -a`. Stage explicit paths, and commit with the same explicit paths after `--`.
+- Work only in the worktree `$HOME/dev/MindrianOS-Plugin-bnd` on the branch `fix/261127-boundary`. Do not make, move or remove a worktree. Do not write in the worktree of work/405-desktop. Do not switch off a permission check or a path guard.
+- Every test uses a temp HOME, a temp USERPROFILE, a temp MINDRIAN_HOME, a temp MINDRIAN_ROOMS_HOME and a temp room, set before the first require of plugin code and in the environment of every child process. No test writes to the live `~/.mindrian` or to a real room. No test opens a network socket: stub `globalThis.fetch`, set `MINDRIAN_BRAIN_URL` to `http://127.0.0.1:9` before brain-client loads, and put a stub `curl` first on PATH for every run of scripts/research-speaker (the form of tests/test-386-research-speaker-approval.cjs lines 44 to 45). A case that runs scripts/research-speaker first checks that `command -v curl` gives the stub; if not, the case fails and does not run the script.
+- A payload of a shell-line test holds only the harmless command `touch <canary name>` with a relative name. Every child process of those tests has a temp folder as its working directory.
 - Do not write the personal name of commands/update.md line 39 in a test, in a commit message, in the SUMMARY or in a report. The test matches a shape, not the name.
-- Do not edit: any frontmatter; `ORCHESTRATION_COMMANDS`; `ALL_TOOL_COMMANDS`; a tool description; a zod schema; lib/core/rs-nl-to-query.cjs; lib/core/brain-client.cjs; lib/core/part8-egress-guard.cjs; agents/larry-extended.md; tests/fixtures/**; scripts/check-substrate.cjs; scripts/check-schema-aliases.cjs; dist/**; r-and-d/**; .planning/STATE.md; .planning/ROADMAP.md.
-- Do not weaken an assertion of an existing test. The only existing test that changes is T3 (see "Pins and baselines").
+- Do not edit: any frontmatter; `ORCHESTRATION_COMMANDS`; `ALL_TOOL_COMMANDS`; a tool description; a zod schema; lib/core/rs-nl-to-query.cjs; lib/core/brain-client.cjs; lib/core/part8-egress-guard.cjs; lib/core/doctor/**; agents/larry-extended.md; tests/fixtures/**; scripts/check-substrate.cjs; scripts/check-schema-aliases.cjs; scripts/check-card-fire.cjs; scripts/on-stop; scripts/session-start; data/**; dist/**; r-and-d/**; package.json; npm-shrinkwrap.json; .planning/STATE.md; .planning/ROADMAP.md.
+- Do not weaken an assertion of an existing test. The only existing tests that change are T3 and leg P1 (see "Pins and baselines").
 - In lib/ and scripts/ files, do not add a line that the substrate guard counts: no second `openGraph(` line in a file, no `require('node:sqlite')`, no text `UPDATE nodes`, `DELETE FROM nodes`, `INSERT INTO edges` or the same for `edges` and `memory_event`.
 - No em dash and no en dash in any file. No user name, no host name and no home path in a tracked file.
+- Install no package. `npm ci --ignore-scripts` in Task 1 is the only npm command.
 - End each commit message with the attribution lines that the system reminder of the executing session gives. Do not copy an attribution line or a model name from this plan.
-- A failing check stops the task. Report it. Do not change an assertion to fit. A subagent does not address the owner; it returns `NEEDS_HUMAN: <one question>`.
+- A failing check stops the task. Report it with the measured values. Do not change an assertion to fit. A subagent does not address the owner; it returns `NEEDS_HUMAN: <one question>`.
 
-## Test output contract (all 6 new tests)
+## Test output contract (all 9 new tests)
 
 Node built-in modules only. A passing case prints 2 spaces, `ok`, 3 spaces, the case id, 1 space, the case name. A failing case prints 2 spaces, `FAIL`, 1 space, the case id, 1 space, the case name. A thrown error in one case is counted and the next case still runs. The last summary line is exactly `261127-bnd <group>: <p> passed, <f> failed`. Failure messages come after the summary. Exit 1 when a case fails, else 0. Remove every temp folder at the end, also after a failure.
 
-Red log: before a fix, run the new test and save its output to `.planning/quick/261127-bnd-boundary-fixes/red/<group>.txt` (make the folder; it is ignored by git). The verify command reads this file.
+Red log: before a fix, run the new test with the helper `sb` and save its output to `$Q/red/<group>.txt`. The verify command reads this file.
+
+## The helper file of the verify commands (Task 1 writes it; exact content)
+
+Task 1 writes this text with the Write tool to `.planning/quick/261127-bnd-boundary-fixes/verify-prelude.sh` in the new worktree (git ignores it). Every verify command starts with `. .planning/quick/261127-bnd-boundary-fixes/verify-prelude.sh`.
+
+```bash
+# Quick 261127-bnd: helpers for the verify commands. Source this file at the root of the worktree.
+Q=.planning/quick/261127-bnd-boundary-fixes
+SB=$(mktemp -d); trap 'rm -rf "$SB"' EXIT
+# sbe <command...>: run the command with its own new temp home; each call gets a new one.
+sbe() { local d; d=$(mktemp -d -p "$SB"); mkdir -p "$d/h/.mindrian" "$d/rooms"; env -u CLAUDE_ACTIVE_ROOM -u CLAUDE_CODE_SESSION_ID -u MINDRIAN_ROOM HOME="$d/h" USERPROFILE="$d/h" MINDRIAN_HOME="$d/h/.mindrian" MINDRIAN_ROOMS_HOME="$d/rooms" MINDRIAN_BRAIN_URL=http://127.0.0.1:9 "$@"; }
+sb() { sbe node --no-warnings "$@"; }
+# has <label> <fixed text> <command...>: the output of the command must hold the text.
+has() { local l="$1" pat="$2" out; shift 2; out=$("$@" 2>&1); printf '%s\n' "$out" | grep -qF -- "$pat" || { echo "MISMATCH: $l (want: $pat)"; printf '%s\n' "$out" | tail -3; return 1; }; }
+# ok <label> <command...>: the command must exit 0.
+ok() { local l="$1"; shift; "$@" >/dev/null 2>&1 || { echo "MISMATCH: $l (exit $?)"; return 1; }; }
+# no <label> <command...>: the command must exit with a code that is not 0 (a test that is red before).
+no() { local l="$1"; shift; if "$@" >/dev/null 2>&1; then echo "MISMATCH: $l (exit 0, was red before)"; return 1; fi; }
+# pfq <label> <test file> <pass> <fail>: the counters of a node:test file.
+pfq() { local got; got=$(sb "$2" 2>&1 | grep -E '^# (pass|fail) ' | tr '\n' ' '); test "$got" = "# pass $3 # fail $4 " || { echo "MISMATCH: $1 (got: $got)"; return 1; }; }
+# at <file> <line> <fixed text>: the line must hold the text.
+at() { test "$(sed -n "$2p" "$1" | grep -cF -- "$3")" -eq 1 || { echo "ANCHOR MOVED: $1:$2"; return 1; }; }
+# red <group> <passed> <failed>: the red log of the group must hold the expected summary line.
+red() { grep -qxF "261127-bnd $1: $2 passed, $3 failed" "$Q/red/$1.txt" || { echo "RED LOG MISMATCH: $1"; tail -1 "$Q/red/$1.txt" 2>/dev/null; return 1; }; }
+# green <group> <test file> <count>: the new test must pass every case.
+green() { has "green $1" "261127-bnd $1: $3 passed, 0 failed" sb "$2"; }
+# cm <subject start>: the id of the newest commit whose subject starts with the text.
+cm() { git log -1 --format=%H --grep="^$1"; }
+# files <commit> <path...>: the commit holds exactly these files.
+files() { local c="$1"; shift; test -n "$c" && test "$(git show --name-only --format= "$c" | sort | tr '\n' ' ')" = "$(printf '%s\n' "$@" | sort | tr '\n' ' ')" || { echo "COMMIT FILE LIST MISMATCH"; git show --name-only --format= "$c" 2>/dev/null; return 1; }; }
+# same <commit> <file>: the line count and the frontmatter of the file did not change in the commit.
+same() { test "$(git show "$1^:$2" | wc -l)" -eq "$(git show "$1:$2" | wc -l)" && diff <(git show "$1^:$2" | awk '/^---$/{n++} n<2') <(git show "$1:$2" | awk '/^---$/{n++} n<2') >/dev/null || { echo "LINE COUNT OR FRONTMATTER MOVED: $2"; return 1; }; }
+# sameall <commit> <file...>: `same` for each file. linesall <commit> <file...>: the line count only.
+sameall() { local c="$1" f; shift; for f in "$@"; do same "$c" "$f" || return 1; done; }
+linesall() { local c="$1" f; shift; for f in "$@"; do test "$(git show "$c^:$f" | wc -l)" -eq "$(git show "$c:$f" | wc -l)" || { echo "LINE COUNT MOVED: $f"; return 1; }; done; }
+# base: the checks that every task repeats.
+base() { has substrate 'Found 202 violation(s)' node scripts/check-substrate.cjs --baseline && ok mirrors node scripts/build-skill-mirrors.cjs --check && ok command-registry node scripts/build-command-registry.cjs --check && ok connector-registry node scripts/build-connector-registry.cjs --check && ok projection node scripts/build-orchestration-projection.cjs --check && has harness-manifest 'harness-manifest: OK' node scripts/build-harness-manifest.cjs --check; }
+```
 
 ## Not in this quick, with the owner slice
 
@@ -322,13 +608,13 @@ Red log: before a fix, run the new test and save its output to `.planning/quick/
 - F11 causal claim writer: route scripts/causal-to-graph.cjs through `writeClaimNode`. No owner slice is named yet.
 - F13 wiki editor confirm: owner rulings OR-35 and OR-36 remove `/mos:wiki` from the command set; the confirm step goes with the working-set design.
 - F15 scheduled-tasks: the examination did not confirm a defect. Nothing to plan.
-- F17, wider classes P2 and P3: 40 source lines (20 lines with 18 placeholder pairs in 9 command files, 1 line in skills/conversation-mode/SKILL.md, 19 `$ARGUMENTS` lines in 16 command files; 81 occurrences with the mirrors) put person-typed text on a shell command line. None is fixed here. Reason: each line calls a script whose only text input is a command-line argument; the fix is a stdin or file input in about 20 scripts, each with a red test. That is more than one plan can hold. SPLIT RECOMMENDED: one slice with one rule (text goes by stdin or by a temp file path, never as an argument). First in that slice: commands/file-meeting.md lines 1204 to 1211 (a speaker name and a project context that come from a transcript) and skills/conversation-mode/SKILL.md line 162. The ratchet of this quick stops new lines until then.
+- Shell lines, the lower class: 19 `$ARGUMENTS` lines in 16 command files and 6 lines with 8 placeholder pairs in 4 command files (admin, new-project, publish, rooms), and their mirrors. They stay, with the reasons of "Design choices". The person can also paste text after a slash command; then pasted text is on those lines. The ratchet of Task 7 stops a new line; it does not fix an old line. Codex Major 7 asks for a named owner of this follow-up in the first cut. The main session names the slice. The rule of that slice is the rule of this quick: text goes in a file, the command line holds the path.
+- The list `allowed-tools` of commands/rs-experts.md has no `Write`. Until the F1 permission audit adds it, the host can ask the person before it writes the topic file.
+- A personal name also occurs in other tracked files, some shipped by npm (scripts/self-update, scripts/migrate-stale-user-settings.cjs, scripts/power-demo-prompt.md, CHANGELOG.md) and in docs and test fixtures. This quick fixes commands/update.md only. The owner decides the rest.
 
 ## Observed during planning (not planned here)
 
-- pipelines/analogy/03-search.md line 58 holds the same instruction as find-analogies line 184 (twin of F3).
-- references/meeting/filing-protocol.md line 192 holds the same sentence as file-meeting line 786 (twin of F14). The MCP `meeting` tool returns this file.
-- dist/: 2 bundles (273 tracked files), generated from 2.0.0-beta.52 by scripts/build-dist-bundles.cjs. They hold the old text of the 7 command files, and 2 copies of the personal name (dist/zed/.agents/skills/update/SKILL.md, dist/generic-claude-dir/.claude/skills/update/SKILL.md). dist/ is not in the npm package. A regeneration rewrites the whole bundle. The owner decides when.
+- dist/: 2 bundles (273 tracked files), generated from 2.0.0-beta.52 by scripts/build-dist-bundles.cjs. They hold the old text of the command files of this quick, and 2 copies of the personal name (dist/zed/.agents/skills/update/SKILL.md, dist/generic-claude-dir/.claude/skills/update/SKILL.md). dist/ is not in the npm package. A regeneration rewrites the whole bundle. The owner decides when.
 - r-and-d/breakthrough-engines/engines/rs/rs-explain/scripts/rs-explain-command.cjs keeps the remote Cypher leg. r-and-d/ is not in the npm package.
 - commands/grade.md line 74, commands/deep-grade.md line 74, commands/diagnose.md line 64 and commands/pipeline.md line 86 name `mcp__mindrian-brain__get_neo4j_schema`, a tool that does not exist.
 - The orchestration description still says "handle admin" (see "Pins and baselines").
@@ -336,29 +622,104 @@ Red log: before a fix, run the new test and save its output to `.planning/quick/
 - commands/graph.md line 122 tells the model to use the lazygraph functions from a shell; that path stays read-write.
 - commands/new-project.md line 130 says the shallow parser "files 3-5 nodes"; the parser writes nothing (decision D-354-SYS05).
 - agents/larry-extended.md line 172 names lib/core/dual-path-detector.cjs and no tool. The agent file has hash and budget pins; recommendation R6 of 405-LARRY-EXAM.md gives that line to Phase 401.
+- tests/test-240.1-hook-write-site.sh passes when it runs alone and failed 3 of 3 times when 5 tests ran at the same time. It is sensitive to load. It is not a pin and not a leg of this quick.
+- The scan rule of Task 7 sees a placeholder only when it is in double quotes. commands/room.md lines 318 and 346 put `<id or words>` (words that the person typed) on a command line with no quotes. commands/file-meeting.md puts `<room_dir>` and `<speaker-slug>` there with no quotes; those are a path and an id.
+- scripts/room-registry writes `venture_name:` and the name into the frontmatter of ROOM.md with no quoting. In the argument form a name with a line break or a colon gives a frontmatter that a reader can misread. The file form of Task 4 takes the first line only.
+- The instruction "write to a temp file in the OS temp directory" is not proven on Windows with Git Bash: the Write tool and the shell can name the same temp folder in 2 different ways. commands/bono.md and commands/dominant-designs.md have the same instruction today.
 </context>
 
 <tasks>
 
 <task type="auto">
-  <name>Task 1: Check the branch, the tools and the baselines (no edit)</name>
-  <files>(none)</files>
-  <read_first>The sections "Facts the planner checked" and "Pins and baselines" of this plan</read_first>
+  <name>Task 1: Check the worktree, install, write the helper file, record the acceptance run and the baselines (no edit of a tracked file)</name>
+  <files>(no tracked file; in the ignored folder Q: verify-prelude.sh, doctor-before.txt, red/)</files>
+  <read_first>The sections "Execution facts", "Base-green preflight", "Pins and baselines" and "The helper file of the verify commands" of this plan</read_first>
   <action>
-Make no edit in this task.
+Make no edit of a tracked file in this task.
 
-Step 1, branch. Run `git branch --show-current`. The main session names the branch in the executor prompt (owner ruling OR-33: a branch cut from main). If the output is `main`, stop. If the output differs from the named branch, stop. Record the branch name and `git rev-parse --short HEAD` for the SUMMARY.
+Step 1, worktree and branch. Run `pwd`, `git branch --show-current` and `git rev-parse --short HEAD`. The working directory must be the worktree `MindrianOS-Plugin-bnd`. The branch must be `fix/261127-boundary`. `git rev-list --count origin/main..HEAD` must print 0. If one of them differs, stop and report; do not make a worktree and do not change the branch. Record the base commit for the SUMMARY. If the base is not 88c8306e7, continue: Step 5 decides.
 
-Step 2, tools. Node must be v22.18.0 or later. `node -e "require('zod')"` must exit 0 (the router tests load zod and the MCP SDK from the root node_modules). If it fails, stop and report; do not install a package without the main session.
+Step 2, install. Run `npm ci --ignore-scripts`. Then `git status --porcelain --untracked-files=no` must print nothing. If package.json or npm-shrinkwrap.json changed, stop and report. Node must be v22.18.0 or later and `node -e "require('zod')"` must exit 0.
 
-Step 3, baselines and anchors. Run the verify command of this task. It checks the substrate count 203, the mirror check, the 2 tests that this plan pins by count, the 8 red-before results, and 13 line anchors. If it does not print PREFLIGHT-OK, stop and report the first check that failed. Do not continue with a different baseline: the facts of this plan were measured on these values.
+Step 3, folders and helper file. Make the folder `.planning/quick/261127-bnd-boundary-fixes/red`. Write the helper file `.planning/quick/261127-bnd-boundary-fixes/verify-prelude.sh` with the Write tool, with the exact content of the section "The helper file of the verify commands". `git status --short` must not list these files (git ignores the folder).
 
-Step 4. Make the folder `.planning/quick/261127-bnd-boundary-fixes/red` (ignored by git).
+Step 4, the acceptance run before the first edit (gate command G1). Run `node scripts/doctor.cjs --acceptance` in the session environment (not in the sandbox), with a timeout of 600 seconds, and save standard output and standard error to `.planning/quick/261127-bnd-boundary-fixes/doctor-before.txt`. Exit 1 is expected when a point is red; do not stop on it. The file must hold a line that starts with `Acceptance`. Record the summary line and the ids of the FAIL lines for the SUMMARY. Do not repair a red point.
+
+Step 5, baselines and anchors. Run the verify command of this task. It checks the substrate count 202, the 5 generator checks, 2 tests that this plan pins by count, the 12 red-before results and 44 line anchors. If it does not print PREFLIGHT-OK, stop and report the lines `MISMATCH` or `ANCHOR MOVED` with the measured values. Do not continue with a different baseline: the facts of this plan were measured on these values.
   </action>
   <verify>
-    <automated>SB=$(mktemp -d); mkdir -p "$SB/h/.mindrian" "$SB/rooms"; sbe() { env -u CLAUDE_ACTIVE_ROOM -u CLAUDE_CODE_SESSION_ID -u MINDRIAN_ROOM HOME="$SB/h" USERPROFILE="$SB/h" MINDRIAN_HOME="$SB/h/.mindrian" MINDRIAN_ROOMS_HOME="$SB/rooms" MINDRIAN_BRAIN_URL=http://127.0.0.1:9 "$@"; }; sb() { sbe node --no-warnings "$@"; }; pf() { sb "$1" 2>&1 | grep -E '^# (pass|fail) ' | tr '\n' ' '; }; at() { test "$(sed -n "$2p" "$1" | grep -cF -- "$3")" -eq 1 || { echo "ANCHOR MOVED: $1:$2"; return 1; }; }; test "$(git branch --show-current)" != main && node -e "const [a,b]=process.versions.node.split('.').map(Number);process.exit(a>22||(a===22&&b>=18)?0:1)" && node -e "require('zod')" && node scripts/check-substrate.cjs --baseline | grep -q '^Found 203 violation(s)' && node scripts/build-skill-mirrors.cjs --check >/dev/null && sb lib/memory/test-rs-explain-command.cjs | grep -q 'suite: 6/6 passed' && sb tests/test-270-tool-schema-budget.cjs 2>&1 | grep -q '5 passed, 0 failed' && sb lib/memory/test-rs-nl-to-query.cjs | grep -q 'suite: 14/16 passed (2 failed)' && test "$(pf tests/test-sqlite-ops.cjs)" = '# pass 49 # fail 3 ' && test "$(pf tests/test-sqlite-concurrent.cjs)" = '# pass 3 # fail 1 ' && sb tests/test-267-mcpv2-zod4-contract.cjs 2>&1 | grep -q '^RESULT: PASS=2 FAIL=2$' && sb tests/test-363-command-contract.cjs 2>&1 | grep -q '^PASS: 5 FAIL: 3$' && sb tests/test-359-prose-budget.cjs 2>&1 | grep -q '16 passed, 2 failed' && sb tests/test-3696-voice-first-budget.cjs 2>&1 | grep -q 'PASS: 11 FAIL: 1' && sb tests/test-3696-operation-doctrine.cjs 2>&1 | grep -q 'PASS: 25 FAIL: 1' && at lib/core/intel-pipeline.cjs 318 'approved: true' && at lib/core/graph-ops.cjs 209 'lazygraph.openGraph(roomDir);' && at lib/mcp/tool-router.cjs 537 "'admin'" && at lib/mcp/tool-router.cjs 1373 'graphOps.queryGraph(roomDir, queryStr)' && at lib/mcp/tool-router.cjs 2180 'loadReference(pluginRoot, command)' && at scripts/rs-explain-command.cjs 125 'brainClient.query(bundle.cypher' && at commands/compare-ventures.md 93 'search_text' && at commands/find-connections.md 86 'concept' && at commands/find-analogies.md 184 'brain_search_semantic' && at commands/whitespace.md 527 'No user-specific strings' && at commands/file-meeting.md 786 'Nothing files' && at commands/update.md 39 'confirmed in the field by' && at references/personality/agent-operations.md 63 'USER_INPUT' && mkdir -p .planning/quick/261127-bnd-boundary-fixes/red && echo PREFLIGHT-OK; rm -rf "$SB"</automated>
+    <automated>
+. .planning/quick/261127-bnd-boundary-fixes/verify-prelude.sh
+test "$(git branch --show-current)" = fix/261127-boundary \
+&& test "$(git rev-list --count origin/main..HEAD)" -eq 0 \
+&& test -z "$(git status --porcelain --untracked-files=no)" \
+&& node -e "const [a,b]=process.versions.node.split('.').map(Number);process.exit(a>22||(a===22&&b>=18)?0:1)" \
+&& ok zod node -e "require('zod')" \
+&& base \
+&& has rs-explain-suite 'suite: 6/6 passed' sb lib/memory/test-rs-explain-command.cjs \
+&& has 270 '5 passed, 0 failed' sb tests/test-270-tool-schema-budget.cjs \
+&& has rs-nl 'suite: 14/16 passed (2 failed)' sb lib/memory/test-rs-nl-to-query.cjs \
+&& pfq sqlite-ops tests/test-sqlite-ops.cjs 49 3 \
+&& pfq sqlite-concurrent tests/test-sqlite-concurrent.cjs 3 1 \
+&& has 267 'RESULT: PASS=2 FAIL=2' sb tests/test-267-mcpv2-zod4-contract.cjs \
+&& has 363-contract 'PASS: 5 FAIL: 3' sb tests/test-363-command-contract.cjs \
+&& has 359 '16 passed, 2 failed' sb tests/test-359-prose-budget.cjs \
+&& has 3696-voice 'PASS: 11 FAIL: 1' sb tests/test-3696-voice-first-budget.cjs \
+&& has 3696-doctrine 'PASS: 25 FAIL: 1' sb tests/test-3696-operation-doctrine.cjs \
+&& has 358-b2-part8 'passed=6 failed=1' sb tests/test-358-b2-part8.cjs \
+&& has 234 '18 passed, 1 failed' sb tests/test-234-plugin-root-migrated.cjs \
+&& no 273 sb tests/test-273-substrate-baseline-honest.cjs \
+&& no 209 sb tests/test-209-declared-implies-wired.cjs \
+&& at lib/core/intel-pipeline.cjs 318 'approved: true' \
+&& at lib/core/graph-ops.cjs 209 'lazygraph.openGraph(roomDir);' \
+&& at lib/mcp/tool-router.cjs 537 "'admin'" \
+&& at lib/mcp/tool-router.cjs 1373 'graphOps.queryGraph(roomDir, queryStr)' \
+&& at lib/mcp/tool-router.cjs 2180 'loadReference(pluginRoot, command)' \
+&& at scripts/rs-explain-command.cjs 125 'brainClient.query(bundle.cypher' \
+&& at commands/compare-ventures.md 93 'search_text' \
+&& at commands/find-connections.md 86 'concept' \
+&& at commands/find-analogies.md 184 'brain_search_semantic' \
+&& at pipelines/analogy/03-search.md 58 'abstract function description' \
+&& at commands/whitespace.md 527 'No user-specific strings' \
+&& at commands/file-meeting.md 786 'Nothing files until' \
+&& at references/meeting/filing-protocol.md 192 'Nothing files without' \
+&& at commands/update.md 39 'confirmed in the field by' \
+&& at tests/test-363-command-contract.cjs 253 'external --approve TOKEN' \
+&& at references/personality/agent-operations.md 63 'USER_INPUT' \
+&& at references/personality/agent-operations.md 64 'Desktop / Cowork' \
+&& at references/personality/agent-operations.md 69 'CLI shell-out' \
+&& at commands/file-meeting.md 1204 '<display-name> "<project-context>" --list-queries' \
+&& at commands/file-meeting.md 1206 '<display-name> "<project-context>" --approve <token>' \
+&& at commands/file-meeting.md 1211 '"<project-context>" --approve <token> --apply' \
+&& at commands/new-project.md 297 'Room registration' \
+&& at commands/new-project.md 300 '"<venture_name>" "<venture_stage>"' \
+&& at commands/rooms.md 243 'Run:' \
+&& at commands/rooms.md 245 '"<venture_name>" "Pre-Opportunity"' \
+&& at commands/room.md 352 'The answer becomes' \
+&& at commands/room.md 375 '--against "<answer>"' \
+&& at commands/room.md 453 'exactly as written after' \
+&& at commands/room.md 457 '"<question text>"' \
+&& at commands/room.md 462 '--account "<the officer' \
+&& at commands/bono.md 135 '--topic "<topic>"' \
+&& at commands/rs-experts.md 93 '"<topic>" [--limit N]' \
+&& at commands/dominant-designs.md 163 'On yes, run:' \
+&& at commands/dominant-designs.md 166 '--room-label "<room name>" --stage "<stage>"' \
+&& at skills/conversation-mode/SKILL.md 160 'If user confirms, run:' \
+&& at skills/conversation-mode/SKILL.md 162 "bank-opportunity '{" \
+&& at scripts/research-speaker 77 'DISPLAY_NAME="$3"' \
+&& at scripts/room-registry 447 'VNAME="${3:-My Venture}"' \
+&& at scripts/claim-checks.cjs 25 'REQUIRED_RECORD_FLAGS' \
+&& at scripts/room-question.cjs 198 'if (!args.text)' \
+&& at scripts/rs-experts-command.cjs 47 'if (!args.topic)' \
+&& at scripts/mindrian-tools.cjs 743 "case 'bank-opportunity'" \
+&& at scripts/close-loop.cjs 69 "'version-log': { allowed: ['room', 'topic']" \
+&& at scripts/dominant-design-research.cjs 515 "roomLabel: flags['room-label']" \
+&& grep -q '^Acceptance ' "$Q/doctor-before.txt" \
+&& test -d "$Q/red" \
+&& echo PREFLIGHT-OK
+    </automated>
   </verify>
-  <done>The branch is the named branch and is not main. Node is v22.18.0 or later and zod loads. The substrate count is 203, the mirror check passes, the 8 red-before results equal this plan, and the 13 anchors are at their lines. The command prints PREFLIGHT-OK. No file changed.</done>
+  <done>The worktree is MindrianOS-Plugin-bnd, the branch is fix/261127-boundary and it has 0 commits on top of origin/main. The install changed no tracked file. Node is v22.18.0 or later and zod loads. The helper file and the folder red exist. doctor-before.txt holds the acceptance run before the first edit. The substrate count is 202, the 5 generator checks pass, the 12 red-before results equal this plan, and the 44 anchors are at their lines. The command prints PREFLIGHT-OK. No tracked file changed.</done>
 </task>
 
 <task type="auto" tdd="true">
@@ -379,7 +740,7 @@ Step 4. Make the folder `.planning/quick/261127-bnd-boundary-fixes/red` (ignored
     - S3 (red today): the body of commands/rs-explain.md (below the frontmatter) does not hold the word `Aura`.
   </behavior>
   <action>
-Step 1, red test. Create tests/test-261127-bnd-rs-explain-local.cjs with the Write tool. Follow the "Test output contract" and the "Limits" of this plan. The group name is `rs-explain`. Header comment: quick 261127-bnd, finding F1, Canon Part 8, and the fact that `executeBundle` cannot run alone. Set HOME, USERPROFILE, MINDRIAN_HOME, MINDRIAN_ROOMS_HOME and `MINDRIAN_BRAIN_URL` (`http://127.0.0.1:9`) in the child before the first require of plugin code; delete `CLAUDE_ACTIVE_ROOM`, `CLAUDE_CODE_SESSION_ID` and `MINDRIAN_ROOM` first. Implement the 10 cases of the behavior block. Run the test and save the output to `.planning/quick/261127-bnd-boundary-fixes/red/rs-explain.txt`. It must end with `261127-bnd rs-explain: 3 passed, 7 failed`; the red cases are D1, D3, D4, N1, S1, S2, S3. If the red set differs, stop and report.
+Step 1, red test. Create tests/test-261127-bnd-rs-explain-local.cjs with the Write tool. Follow the "Test output contract" and the "Limits" of this plan. The group name is `rs-explain`. Header comment: quick 261127-bnd, finding F1, Canon Part 8, and the fact that `executeBundle` cannot run alone. Set HOME, USERPROFILE, MINDRIAN_HOME, MINDRIAN_ROOMS_HOME and `MINDRIAN_BRAIN_URL` (`http://127.0.0.1:9`) in the child before the first require of plugin code; delete `CLAUDE_ACTIVE_ROOM`, `CLAUDE_CODE_SESSION_ID` and `MINDRIAN_ROOM` first. Implement the 10 cases of the behavior block. Run the test and save the output to the red log `rs-explain.txt`. It must end with `261127-bnd rs-explain: 3 passed, 7 failed`; the red cases are D1, D3, D4, N1, S1, S2, S3. If the red set differs, stop and report.
 
 Step 2, the script. Edit scripts/rs-explain-command.cjs with the Edit tool.
 (a) Delete lines 122 to 136 (the comment and the whole `if` block that calls `brainClient.query`). Put a 3-line comment in its place: the remote Cypher leg was removed by quick 261127-bnd (Canon Part 8); the client was the remote methodology server, not a local instance; a room question is answered by the SQL leg above.
@@ -397,15 +758,27 @@ Step 5, green. The new test must print `10 passed, 0 failed`. lib/memory/test-rs
 Step 6, commit. `git add --` the 5 files by explicit path, then `git commit` with the same 5 paths after `--`. Subject: `fix(quick-261127-bnd): rs-explain answers a room question from the local SQL leg only (F1, Canon Part 8)`. Body: the remote Cypher leg is removed; what the command answers now (3 short lines); T3 moved with the reason. The pre-commit hook must run. If the hook refuses the commit, stop and report the hook output.
   </action>
   <verify>
-    <automated>SB=$(mktemp -d); mkdir -p "$SB/h/.mindrian" "$SB/rooms"; sb() { env -u CLAUDE_ACTIVE_ROOM -u CLAUDE_CODE_SESSION_ID -u MINDRIAN_ROOM HOME="$SB/h" USERPROFILE="$SB/h" MINDRIAN_HOME="$SB/h/.mindrian" MINDRIAN_ROOMS_HOME="$SB/rooms" MINDRIAN_BRAIN_URL=http://127.0.0.1:9 node --no-warnings "$@"; }; Q=.planning/quick/261127-bnd-boundary-fixes; grep -q '^261127-bnd rs-explain: 3 passed, 7 failed$' "$Q/red/rs-explain.txt" && sb tests/test-261127-bnd-rs-explain-local.cjs | grep -q '^261127-bnd rs-explain: 10 passed, 0 failed$' && sb lib/memory/test-rs-explain-command.cjs | grep -q 'suite: 6/6 passed' && sb lib/memory/test-rs-nl-to-query.cjs | grep -q 'suite: 14/16 passed (2 failed)' && node scripts/build-skill-mirrors.cjs --check >/dev/null && node scripts/check-substrate.cjs --baseline | grep -q '^Found 203 violation(s)' && ! grep -q 'brainClient\.query(\|_cypher_degraded\|_cypher_error\|aura_unreachable' scripts/rs-explain-command.cjs && C=$(git log -1 --format=%H --grep='^fix(quick-261127-bnd): rs-explain') && test -n "$C" && test "$(git show --name-only --format= "$C" | sort | tr '\n' ' ')" = "commands/rs-explain.md lib/memory/test-rs-explain-command.cjs scripts/rs-explain-command.cjs skills/rs-explain/SKILL.md tests/test-261127-bnd-rs-explain-local.cjs " && test "$(git show "$C^:commands/rs-explain.md" | wc -l)" -eq "$(git show "$C:commands/rs-explain.md" | wc -l)" && diff <(git show "$C^:commands/rs-explain.md" | awk '/^---$/{n++} n<2') <(git show "$C:commands/rs-explain.md" | awk '/^---$/{n++} n<2') >/dev/null && echo TASK2-OK; rm -rf "$SB"</automated>
+    <automated>
+. .planning/quick/261127-bnd-boundary-fixes/verify-prelude.sh
+red rs-explain 3 7 \
+&& green rs-explain tests/test-261127-bnd-rs-explain-local.cjs 10 \
+&& has rs-explain-suite 'suite: 6/6 passed' sb lib/memory/test-rs-explain-command.cjs \
+&& has rs-nl 'suite: 14/16 passed (2 failed)' sb lib/memory/test-rs-nl-to-query.cjs \
+&& base \
+&& ! grep -q 'brainClient\.query(\|_cypher_degraded\|_cypher_error\|aura_unreachable' scripts/rs-explain-command.cjs \
+&& C=$(cm 'fix(quick-261127-bnd): rs-explain') \
+&& files "$C" commands/rs-explain.md lib/memory/test-rs-explain-command.cjs scripts/rs-explain-command.cjs skills/rs-explain/SKILL.md tests/test-261127-bnd-rs-explain-local.cjs \
+&& same "$C" commands/rs-explain.md \
+&& echo TASK2-OK
+    </automated>
   </verify>
-  <done>The red log shows `3 passed, 7 failed`. After the fix the new test prints `10 passed, 0 failed` and the 89.5-05 suite prints `6/6 passed`. The script holds no remote Cypher call. The mirror check passes. The substrate count is 203. The frontmatter and the line count of commands/rs-explain.md did not change. One commit holds exactly the 5 files. The command prints TASK2-OK.</done>
+  <done>The red log shows `3 passed, 7 failed`. After the fix the new test prints `10 passed, 0 failed` and the 89.5-05 suite prints `6/6 passed`. The script holds no remote Cypher call. The 5 generator checks pass. The substrate count is 202. The frontmatter and the line count of commands/rs-explain.md did not change. One commit holds exactly the 5 files. The command prints TASK2-OK.</done>
 </task>
 
 <task type="auto" tdd="true">
-  <name>Task 3: F2, F3, F12, F14, F16: one text test, then 6 command files and their mirrors</name>
-  <files>tests/test-261127-bnd-command-text.cjs, commands/compare-ventures.md, commands/find-connections.md, commands/find-analogies.md, commands/whitespace.md, commands/file-meeting.md, commands/update.md, skills/compare-ventures/SKILL.md, skills/find-connections/SKILL.md, skills/find-analogies/SKILL.md, skills/whitespace/SKILL.md, skills/file-meeting/SKILL.md, skills/update/SKILL.md</files>
-  <read_first>The sections "Text rule for Brain lines" and "New text (exact)" of this plan; commands/compare-ventures.md (lines 80 to 96); commands/find-connections.md (lines 75 to 95); commands/find-analogies.md (lines 163 to 186); lib/core/mindrian-brain-shim.test.cjs (lines 70 to 90: how to read the 6 tool names from the shim source)</read_first>
+  <name>Task 3: F2, F3, F12, F14, F16 and the 2 twins: one text test, then 6 command files, their mirrors, 1 pipeline step, 1 reference and the P1 allowance</name>
+  <files>tests/test-261127-bnd-command-text.cjs, commands/compare-ventures.md, commands/find-connections.md, commands/find-analogies.md, commands/whitespace.md, commands/file-meeting.md, commands/update.md, skills/compare-ventures/SKILL.md, skills/find-connections/SKILL.md, skills/find-analogies/SKILL.md, skills/whitespace/SKILL.md, skills/file-meeting/SKILL.md, skills/update/SKILL.md, pipelines/analogy/03-search.md, references/meeting/filing-protocol.md, tests/test-363-command-contract.cjs</files>
+  <read_first>The sections "Text rule for Brain lines", "New text (exact)" (Task 3) and "Pins and baselines" of this plan; commands/compare-ventures.md (lines 80 to 96); commands/find-connections.md (lines 75 to 95); commands/find-analogies.md (lines 163 to 186); pipelines/analogy/03-search.md (lines 54 to 60); references/meeting/filing-protocol.md (lines 188 to 196); tests/test-363-command-contract.cjs (lines 228 to 262: leg P1); lib/core/mindrian-brain-shim.test.cjs (lines 70 to 90: how to read the 6 tool names from the shim source)</read_first>
   <behavior>
     - B1 (red today, 6 hits): the text rule over every `commands/*.md` and every `skills/<name>/SKILL.md` gives 0 hits. A hit prints as file:line.
     - B2 (green today and after): the scan is not blind and the rule works: at least 50 files and at least 10 checked lines; in a temp text the 3 old lines give 3 hits, the new lines of this plan give 0 hits, and a BIND line outside a Brain block is not checked.
@@ -413,13 +786,15 @@ Step 6, commit. `git add --` the 5 files by explicit path, then `git commit` wit
     - B4 (red today): commands/compare-ventures.md has a BIND line for `query` that holds `framework names` and `problem type`, and the line `- topK = 10` in its backticked form; the body holds no `$search_text`, no `top_k`, no `read_neo4j_cypher`.
     - B5 (red today): commands/find-connections.md holds no line that matches `infer from room state` (case-insensitive); its `$concept` line holds `generic domain handle`; the body holds `ask the person`.
     - B6 (red today): in commands/find-analogies.md the line that starts the step with `brain_search_semantic` holds `generic domain handle` and `ask the person`.
+    - B7 (red today): in pipelines/analogy/03-search.md the line that holds `**brain_search_semantic**` holds `generic domain handle` and `ask the person`; the file holds no `abstract function description as query text`.
     - W1 (red today): commands/whitespace.md holds no `No user-specific strings are ever sent`; it holds `Semantic Scholar does receive words from this room`, `room folder name` and `approves`.
     - M1 (red today): commands/file-meeting.md has no line that starts with the old bold sentence of line 786; one line starts with the new bold sentence of this plan.
+    - M2 (red today): references/meeting/filing-protocol.md holds no `Nothing files without the navigator confirming`; one line holds the new bold sentence of this plan and the words `Every claim is born`.
     - U1 (red today): commands/update.md and skills/update/SKILL.md have no line that matches the shape `confirmed in the field by` followed by 2 capitalised words; each holds `This was confirmed by a field report on 2026-04-26`. The test holds no personal name.
     - K1 (green today and after): the 6 mirrors exist and `node scripts/build-skill-mirrors.cjs --check` exits 0.
   </behavior>
   <action>
-Step 1, red test. Create tests/test-261127-bnd-command-text.cjs. The group name is `command-text`. Header comment: quick 261127-bnd; findings F2, F3, F12, F14, F16; the exact text rule; the scanned files; this rule: a case for a file that leaves the command set is removed in the commit that removes the file. The test reads files only; it needs no temp home, and it writes its B2 text to a temp folder that it removes. Implement the 10 cases. Run it and save the output to the red log `command-text.txt`. It must end with `261127-bnd command-text: 2 passed, 8 failed`; the red cases are B1, B3, B4, B5, B6, W1, M1, U1. If the red set differs, stop and report.
+Step 1, red test. Create tests/test-261127-bnd-command-text.cjs. The group name is `command-text`. Header comment: quick 261127-bnd; findings F2, F3, F12, F14, F16 and the 2 twins; the exact text rule; the scanned files; this rule: a case for a file that leaves the command set is removed in the commit that removes the file. The test reads files only; it needs no temp home, and it writes its B2 text to a temp folder that it removes. Implement the 12 cases. Run it and save the output to the red log `command-text.txt`. It must end with `261127-bnd command-text: 2 passed, 10 failed`; the red cases are B1, B3, B4, B5, B6, B7, W1, M1, M2, U1. If the red set differs, stop and report.
 
 Step 2, the 6 command files. Use the Edit tool. Put in the exact text of "New text (exact)". Change only the named lines or sentences. Do not edit frontmatter. Keep the line count of each file (one line for one line).
 - commands/compare-ventures.md lines 92, 93, 94 (F2).
@@ -429,48 +804,305 @@ Step 2, the 6 command files. Use the Edit tool. Put in the exact text of "New te
 - commands/file-meeting.md line 786: the bold sentence only (F14). The rest of the line stays.
 - commands/update.md line 39: the whole line (F16).
 
-Step 3, the mirrors. Run `node scripts/build-skill-mirrors.cjs` (write mode). `git status --short -- skills` must list exactly the 6 mirrors of this task. Do not edit a mirror by hand. Do not run scripts/build-dist-bundles.cjs.
+Step 3, the 2 twins. pipelines/analogy/03-search.md line 58: the whole line (the twin of F3). references/meeting/filing-protocol.md line 192: the bold sentence only (the twin of F14). No test, library, script or data file pins the old text of these 2 lines (checked on origin/main). Keep the line count of both files.
 
-Step 4, green. The new test must print `10 passed, 0 failed`.
+Step 4, the mirrors. Run `node scripts/build-skill-mirrors.cjs` (write mode). `git status --short -- skills` must list exactly the 6 mirrors of this task. Do not edit a mirror by hand. Do not run scripts/build-dist-bundles.cjs.
 
-Step 5, commit. `git add --` the 13 files by explicit path, then `git commit` with the same 13 paths after `--`. Subject: `fix(quick-261127-bnd): Brain instructions carry generic handles only; three sentences made true (F2 F3 F12 F14 F16)`. Body: 5 short lines, one for each finding. For F16 write "a personal name is replaced by the words a field report"; do not write the name. The pre-commit hook must run. If it refuses the commit, stop and report.
+Step 5, the second moved assertion set. Run tests/test-363-command-contract.cjs with the helper `sb`: it must now print `PASS: 4 FAIL: 4`, and the line of leg P1 must name `commands/whitespace.md: section changed: ## Subcommand: external`. If another leg moved, stop and report. Then add the allowance of "New text (exact)" to leg P1 with the Edit tool: one more `.replace(...)` call in the chain of the branch for `whitespace` and `## Subcommand: external`, with the 2 exact strings (the new text first, the 2 old sentences second) and the 2-line comment. Change nothing else in that file. The test must print `PASS: 5 FAIL: 3` again.
+
+Step 6, green. The new test must print `12 passed, 0 failed`.
+
+Step 7, commit. `git add --` the 16 files by explicit path, then `git commit` with the same 16 paths after `--`. Subject: `fix(quick-261127-bnd): Brain instructions carry generic handles only; three sentences made true (F2 F3 F12 F14 F16)`. Body: 5 short lines, one for each finding; 1 line for the 2 twins; 1 line for the P1 allowance with its reason. For F16 write "a personal name is replaced by the words a field report"; do not write the name. The pre-commit hook must run. If it refuses the commit, stop and report.
   </action>
   <verify>
-    <automated>SB=$(mktemp -d); mkdir -p "$SB/h/.mindrian" "$SB/rooms"; sb() { env -u CLAUDE_ACTIVE_ROOM -u CLAUDE_CODE_SESSION_ID -u MINDRIAN_ROOM HOME="$SB/h" USERPROFILE="$SB/h" MINDRIAN_HOME="$SB/h/.mindrian" MINDRIAN_ROOMS_HOME="$SB/rooms" MINDRIAN_BRAIN_URL=http://127.0.0.1:9 node --no-warnings "$@"; }; Q=.planning/quick/261127-bnd-boundary-fixes; grep -q '^261127-bnd command-text: 2 passed, 8 failed$' "$Q/red/command-text.txt" && sb tests/test-261127-bnd-command-text.cjs | grep -q '^261127-bnd command-text: 10 passed, 0 failed$' && node scripts/build-skill-mirrors.cjs --check >/dev/null && node scripts/build-command-registry.cjs --check >/dev/null && node scripts/build-connector-registry.cjs --check >/dev/null 2>&1 && node scripts/build-orchestration-projection.cjs --check >/dev/null && sb tests/test-3692-four-commands.cjs 2>&1 | grep -q 'PASS: 13 FAIL: 0' && sb tests/test-265-file-meeting-gates.cjs 2>&1 | grep -q '4 passed, 0 failed' && sb tests/test-kwl-meeting-mcp-honesty.cjs 2>&1 | grep -q '37 passed, 0 failed' && sb tests/test-386-semantic-scholar-approval.cjs >/dev/null 2>&1 && sb tests/test-363-baseline.cjs 2>&1 | grep -q 'PASSED=7 FAILED=0' && sb tests/test-363-command-contract.cjs 2>&1 | grep -q '^PASS: 5 FAIL: 3$' && sb tests/test-update-restart-cue.cjs 2>&1 | grep -q '29 passed, 0 failed' && sb tests/test-341-update-collapsed.cjs 2>&1 | grep -q 'PASS=8 FAIL=0' && C=$(git log -1 --format=%H --grep='^fix(quick-261127-bnd): Brain instructions') && test -n "$C" && test "$(git show --name-only --format= "$C" | wc -l)" -eq 13 && ! git log -1 --format=%B "$C" | grep -q 'in the field by' && for n in compare-ventures find-connections find-analogies whitespace file-meeting update; do f=commands/$n.md; git show --name-only --format= "$C" | grep -qxF "$f" && git show --name-only --format= "$C" | grep -qxF "skills/$n/SKILL.md" && test "$(git show "$C^:$f" | wc -l)" -eq "$(git show "$C:$f" | wc -l)" && diff <(git show "$C^:$f" | awk '/^---$/{n++} n<2') <(git show "$C:$f" | awk '/^---$/{n++} n<2') >/dev/null || echo "BAD: $n"; done | (! grep .) && echo TASK3-OK; rm -rf "$SB"</automated>
+    <automated>
+. .planning/quick/261127-bnd-boundary-fixes/verify-prelude.sh
+red command-text 2 10 \
+&& green command-text tests/test-261127-bnd-command-text.cjs 12 \
+&& base \
+&& has 3692 'PASS: 13 FAIL: 0' sb tests/test-3692-four-commands.cjs \
+&& has 265-gates '4 passed, 0 failed' sb tests/test-265-file-meeting-gates.cjs \
+&& has kwl '37 passed, 0 failed' sb tests/test-kwl-meeting-mcp-honesty.cjs \
+&& ok 386-scholar sb tests/test-386-semantic-scholar-approval.cjs \
+&& has 363-baseline 'PASSED=7 FAILED=0' sb tests/test-363-baseline.cjs \
+&& has 363-contract 'PASS: 5 FAIL: 3' sb tests/test-363-command-contract.cjs \
+&& has update-cue '29 passed, 0 failed' sb tests/test-update-restart-cue.cjs \
+&& has 341 'PASS=8 FAIL=0' sb tests/test-341-update-collapsed.cjs \
+&& C=$(cm 'fix(quick-261127-bnd): Brain instructions') \
+&& files "$C" tests/test-261127-bnd-command-text.cjs tests/test-363-command-contract.cjs commands/compare-ventures.md commands/find-connections.md commands/find-analogies.md commands/whitespace.md commands/file-meeting.md commands/update.md skills/compare-ventures/SKILL.md skills/find-connections/SKILL.md skills/find-analogies/SKILL.md skills/whitespace/SKILL.md skills/file-meeting/SKILL.md skills/update/SKILL.md pipelines/analogy/03-search.md references/meeting/filing-protocol.md \
+&& sameall "$C" commands/compare-ventures.md commands/find-connections.md commands/find-analogies.md commands/whitespace.md commands/file-meeting.md commands/update.md \
+&& linesall "$C" pipelines/analogy/03-search.md references/meeting/filing-protocol.md \
+&& test "$(git diff "$C^" "$C" -- tests/test-363-command-contract.cjs | grep -c '^-[^-]')" -le 1 \
+&& ! git log -1 --format=%B "$C" | grep -q 'in the field by' \
+&& echo TASK3-OK
+    </automated>
   </verify>
-  <done>The red log shows `2 passed, 8 failed`. After the fix the new test prints `10 passed, 0 failed`. The 4 generator checks pass. The 8 regression tests equal their baselines (tests/test-363-command-contract.cjs keeps `PASS: 5 FAIL: 3`). One commit holds exactly the 6 command files, the 6 mirrors and the test. In each command file the frontmatter and the line count did not change. The commit message holds no name. The command prints TASK3-OK.</done>
+  <done>The red log shows `2 passed, 10 failed`. After the fix the new test prints `12 passed, 0 failed`. The 5 generator checks pass. The 8 regression tests equal their baselines; tests/test-363-command-contract.cjs prints `PASS: 5 FAIL: 3` with the one allowance in leg P1, and at most 1 old line of that test changed. One commit holds exactly the 16 files. In each command file the frontmatter and the line count did not change; the 2 twin files keep their line count. The commit message holds no name. The command prints TASK3-OK.</done>
 </task>
 
 <task type="auto" tdd="true">
-  <name>Task 4: F17: the first input never goes on a shell command line</name>
-  <files>tests/test-261127-bnd-shell-text.cjs, references/personality/agent-operations.md</files>
-  <read_first>The sections "Scan rule for shell lines" and "New text (exact)" of this plan; references/personality/agent-operations.md (lines 58 to 82); lib/mcp/tools/dual-path.cjs (lines 41 to 73); tests/test-354-extract-shallow-contract.cjs (lines 213 to 231: the phrases that this reference must keep)</read_first>
+  <name>Task 4: Shell lines A: a speaker name, a project context, a venture name and a venture stage go to the script in a file (scripts/research-speaker, scripts/room-registry)</name>
+  <files>tests/test-261127-bnd-shell-args-bash.cjs, scripts/research-speaker, scripts/room-registry, commands/file-meeting.md, commands/new-project.md, commands/rooms.md, skills/file-meeting/SKILL.md, skills/new-project/SKILL.md, skills/rooms/SKILL.md</files>
+  <read_first>The sections "The 12 dangerous shell lines", "The file inputs of the 8 scripts" (rows 1 and 2) and "New text (exact)" (Task 4) of this plan; scripts/research-speaker (lines 1 to 126); scripts/room-registry (lines 1 to 40, 207 to 240 and 443 to 540); tests/test-386-research-speaker-approval.cjs (lines 36 to 110 and 219 to 234: the stub `curl`, the PATH, the room fixture, the run helper, case RS9); tests/test-261030-eo7-research-speaker-apply-context.cjs (the profile fixture with the placeholder line); tests/test-36925-rid-registry-relative-path.cjs (how a test runs the registry in a temp rooms home)</read_first>
   <behavior>
+    Setup: the isolation in the environment of every child (HOME, USERPROFILE, MINDRIAN_HOME, MINDRIAN_ROOMS_HOME, MINDRIAN_BRAIN_URL; the 3 session variables removed); a temp folder W as the working directory of every child; a stub `curl` first on PATH that logs each URL and exits 1; a temp room with a speaker profile (`team/<role>/<slug>/PROFILE.md` with `research_status: pending` and the placeholder line `[To be filled after proactive research]`). A helper `sh(line)` runs `bash -c <line>` in W; the line is built from fixed text and temp paths only, and the helper throws when a path holds a character outside letters, digits, `_`, `.`, `/` and `-`. The payload text is written to files with `fs.writeFileSync`; it is never part of a line. A helper lists every file named `bnd-canary-*` under W, the temp room and the temp rooms home.
+    Payloads (synthetic): the name `Dana O'Neil $(touch bnd-canary-1) ` + a backtick command `touch bnd-canary-2` + ` "q"`; the context `solar storage $(touch bnd-canary-3)`; the venture name `Acme $(touch bnd-canary-4) ` + a backtick command `touch bnd-canary-5` + ` "Q" O'Neil`; the stage `Pre-Opportunity $(touch bnd-canary-6)`.
+    - K0 (green today and after; control): the one line of the test that puts a payload inside double quotes, `printf "%s" "x $(touch bnd-canary-0)" >/dev/null` through `sh`, makes the file `bnd-canary-0` in W. So the payload form is live and the canary check can see a run. The case removes the file.
+    - S1 (red today): research-speaker in the file form with `--list-queries` through `sh`: exit 0; stdout holds `Searches that would be sent (3):`; the line that starts with `1. ` holds the name payload unchanged; stdout holds `Nothing was sent.`; the stub log has 0 lines; no canary file. Today: the first search starts with `"--name-file"`.
+    - S2 (red today): the file form with `--approve <the token that S1 printed>`: the stub log has 3 lines and each holds `Dana`. Then the file form with `--approve <token> --apply`: stdout holds `Profile updated:` and PROFILE.md holds the context payload unchanged. No canary file.
+    - S3 (red today): a `--name-file` path that does not exist: exit 1, stderr holds `--name-file`, 0 stub calls. An empty context file: exit 1, stderr holds `--context-file`, 0 stub calls. Today: exit 0.
+    - S4 (green today and after): the argument form by an argument array with no shell (`Tyler Chen`, `EdTech tutoring`, `--list-queries`): the line that starts with `1. ` holds `"Tyler Chen"`.
+    - S5 (red today): in commands/file-meeting.md, between `approval-step-begin` and `approval-step-end`, exactly 3 lines hold `scripts/research-speaker"`; each holds `--name-file <speaker-name.txt>` and `--context-file <project-context.txt>`; none holds `<display-name>` or `"<project-context>"`; the block holds `--list-queries` and `--approve`. The same for skills/file-meeting/SKILL.md.
+    - R1 (red today): `room-registry create bnd-room-a bnd-room-a --name-file <f1> --stage-file <f2>` through `sh`: exit 0; in `<rooms home>/.rooms/registry.json` the room `bnd-room-a` has `venture_name` equal to the name payload and `venture_stage` equal to the stage payload; `<rooms home>/bnd-room-a/ROOM.md` holds the line `venture_name: ` and the name payload; no canary file. Today: the name is `--name-file`.
+    - R2 (red today): a name file with 2 lines (`Acme Two`, then `room_id: injected`): the stored name is `Acme Two`; ROOM.md has exactly 1 line that starts with `room_id:`.
+    - R3 (red today): a `--name-file` path that does not exist: exit 1, stderr holds `--name-file`; no folder `<rooms home>/bnd-room-c`; the registry has no room `bnd-room-c`. Today: exit 0 and the room is made.
+    - R4 (green today and after): the argument form by an argument array (`New Room`, `Pre-Opportunity`): the stored name is `New Room` and the stored stage is `Pre-Opportunity`.
+    - R5 (red today): the file form with `--name-file` only: the stored stage is `Pre-Opportunity`. Today: the stage is the file path.
+    - R6 (red today): in commands/new-project.md the line with `room-registry" create` holds `--name-file <venture-name.txt>` and `--stage-file <venture-stage.txt>` and holds no `"<venture_name>"` and no `"<venture_stage>"`. In commands/rooms.md the line with `room-registry" create` holds `--name-file <venture-name.txt>` and holds no `"<venture_name>"`. The same for the 2 mirrors.
+  </behavior>
+  <action>
+Step 1, red test. Create tests/test-261127-bnd-shell-args-bash.cjs. The group name is `shell-args-bash`. Header comment: quick 261127-bnd, Codex Blocker 2; the reason (inside double quotes a shell runs a command substitution and backticks, so text from a transcript can run a command); the rule (text goes in a file, the command line holds the path); the fact that the scripts do not run the payload themselves. Follow the "Test output contract" and the "Limits". Each case that runs scripts/research-speaker first checks that `command -v curl` under the test PATH gives the stub. Each room-registry case uses its own room name; wait for the script to exit before the temp folders are removed, and remove them with the force option (the script starts a background sync). Implement the 12 cases. Run it and save the output to the red log `shell-args-bash.txt`. It must end with `261127-bnd shell-args-bash: 3 passed, 9 failed`; the red cases are S1, S2, S3, S5, R1, R2, R3, R5, R6. If the red set differs, stop and report.
+
+Step 2, scripts/research-speaker (row 1 of the contract). Edit the argument block only (lines 68 to 92), the header comment (lines 4 to 16) and the USAGE text.
+(a) Require at least 2 arguments. When argument 3 is absent or starts with `--`, the call is in the file form: take the room and the slug and parse the rest as flags. Else keep the argument form of today (at least 4 arguments, the same error text).
+(b) The flag loop also takes `--name-file <file>` and `--context-file <file>`.
+(c) In the file form both flags are required. Each file must be a readable regular file. The text is the file content with each carriage return and each line break replaced by a space and the ends trimmed. An absent file or an empty text prints `ERROR:`, the flag name and `needs a readable file that is not empty` to stderr and exits 1. Do this before the room check, so no search is built.
+(d) State the file form in the header comment and in USAGE, with the sentence that an instruction file uses the file form only.
+Put the new lines directly after the flag loop. Do not change an existing line after line 92: the searches, the credential check, the token, the `curl` loop and the apply step stay byte-identical, and exactly 1 line of the script equals `urlencode() {` (tests/test-261030-eo7-research-speaker-urlencode.cjs pins that function and compares the argument form with an old cut).
+
+Step 3, scripts/room-registry (row 2 of the contract). Edit the header comment line 9 and the first lines of the `create` stanza (lines 445 to 454) only.
+(a) After the name and the path, parse the other arguments in a loop: `--name-file <file>` and `--stage-file <file>` set 2 file variables; another word is positional as today (the first is the venture name, the second is the venture stage). The defaults stay `My Venture` and `Pre-Opportunity`.
+(b) For each file variable: the file must be a readable regular file; the text is its first line with one carriage return at the end removed; an absent file or an empty first line prints the 3-line error block of the script to stderr (first line: `[MindrianOS] Cannot create room -- the file of --name-file is missing or empty.`, or the same with `--stage-file`; then a Why line and a Fix line) and exits 1. Do this before `_registry_leak_guard`, so a refused call makes nothing. The script runs with `set -euo pipefail`: a `read` of a file with no line end at its end must not stop the script.
+(c) Do not edit a python block, `_seed_room_bootstrap`, `_write_current_room`, `_registry_leak_guard` or another stanza. The values still reach python by `sys.argv`.
+
+Step 4, the command text. Edit commands/file-meeting.md lines 1204, 1206, 1211, commands/new-project.md lines 297 and 300, and commands/rooms.md lines 243 and 245 with the exact text of "New text (exact)". One line for one line; no frontmatter edit. Then run `node scripts/build-skill-mirrors.cjs` (write mode). `git status --short -- skills` must list exactly the 3 mirrors of this task.
+
+Step 5, green. The new test must print `12 passed, 0 failed`.
+
+Step 6, commit. `git add --` the 9 files by explicit path, then `git commit` with the same 9 paths after `--`. Subject: `fix(quick-261127-bnd): a speaker name and a venture name go to the script in a file, never on a shell command line`. Body: the 5 instruction lines; the 2 new file forms; the argument forms stay for callers with an argument array. The pre-commit hook must run. If it refuses the commit, stop and report.
+  </action>
+  <verify>
+    <automated>
+. .planning/quick/261127-bnd-boundary-fixes/verify-prelude.sh
+red shell-args-bash 3 9 \
+&& green shell-args-bash tests/test-261127-bnd-shell-args-bash.cjs 12 \
+&& base \
+&& ok 386-research-speaker sb tests/test-386-research-speaker-approval.cjs \
+&& has eo7-apply 'research-speaker-apply-context: ALL PASS' sb tests/test-261030-eo7-research-speaker-apply-context.cjs \
+&& has eo7-urlencode 'research-speaker-urlencode: ALL PASS' sb tests/test-261030-eo7-research-speaker-urlencode.cjs \
+&& has 386-gate 'All web path gate arms passed' sb tests/test-386-web-path-gate.cjs \
+&& has rooms-open '10 passed, 0 failed' sb tests/test-rooms-open-actually-switches.cjs \
+&& has rid-path '5 passed, 0 failed' sb tests/test-36925-rid-registry-relative-path.cjs \
+&& has rid-repair '17 passed, 0 failed' sb tests/test-36925-rid-repair.cjs \
+&& has room-chooser '49 assertions passed' sb tests/test-204-room-chooser.cjs \
+&& has statusline-write '7/7 tests passed' sb lib/memory/statusline-active-room-write.test.cjs \
+&& has phase-56 '12 passed, 0 failed' sbe bash tests/test-phase-56.sh \
+&& has 127.2-04 '9 / 9 PASS' sbe bash tests/test-127.2-04-windows-path-and-update-activation.sh \
+&& has 265-gates '4 passed, 0 failed' sb tests/test-265-file-meeting-gates.cjs \
+&& has kwl '37 passed, 0 failed' sb tests/test-kwl-meeting-mcp-honesty.cjs \
+&& has 234 '18 passed, 1 failed' sb tests/test-234-plugin-root-migrated.cjs \
+&& C=$(cm 'fix(quick-261127-bnd): a speaker name') \
+&& files "$C" tests/test-261127-bnd-shell-args-bash.cjs scripts/research-speaker scripts/room-registry commands/file-meeting.md commands/new-project.md commands/rooms.md skills/file-meeting/SKILL.md skills/new-project/SKILL.md skills/rooms/SKILL.md \
+&& sameall "$C" commands/file-meeting.md commands/new-project.md commands/rooms.md \
+&& echo TASK4-OK
+    </automated>
+  </verify>
+  <done>The red log shows `3 passed, 9 failed`. After the fix the new test prints `12 passed, 0 failed`: a payload in a name file or a context file reaches both scripts as plain text and makes no canary file, and a missing file is refused before anything is made or sent. The 13 passing regression tests keep their results; tests/test-234-plugin-root-migrated.cjs keeps `18 passed, 1 failed`. The 5 instruction lines hold no text placeholder. In each command file the frontmatter and the line count did not change. One commit holds exactly the 9 files. The command prints TASK4-OK.</done>
+</task>
+
+<task type="auto" tdd="true">
+  <name>Task 5: Shell lines B: an answer, a question, an account and a topic go to the script in a text file (scripts/claim-checks.cjs, scripts/room-question.cjs, scripts/rs-experts-command.cjs)</name>
+  <files>tests/test-261127-bnd-shell-args-text.cjs, scripts/claim-checks.cjs, scripts/room-question.cjs, scripts/rs-experts-command.cjs, commands/room.md, commands/rs-experts.md, skills/room/SKILL.md, skills/rs-experts/SKILL.md</files>
+  <read_first>The sections "The 12 dangerous shell lines", "The file inputs of the 8 scripts" (rows 3 to 5) and "New text (exact)" (Task 5) of this plan; scripts/claim-checks.cjs (lines 20 to 135 and 256 to 290); scripts/room-question.cjs (whole file); scripts/rs-experts-command.cjs (whole file); tests/test-358-b1-cli.cjs (lines 20 to 110: the temp homes, `makeRoom`, `seedClaims`, `runCli`, the record case; lines 332 to 357: the source rules for claim-checks); tests/test-358-b2-cli.cjs (lines 20 to 80 and 140 to 200: the room, the set cases; lines 279 to 303: case L13, the require rule for room-question); tests/296-rs-experts-degrade.test.cjs</read_first>
+  <behavior>
+    Setup: the isolation in every child; a temp folder W as the working directory; the helper `sh` and the canary helper of Task 4 (copy them; do not import another test file); a temp room whose room.db is made by `openRoomDb` and `closeRoomDb` of lib/core/room-db.cjs; for the claim cases a claim seeded as tests/test-358-b1-cli.cjs seeds it. The option values of a claim check (kind, rung, method, result) are read at run time from `claim-checks.cjs options`, and the first origin id from `room-question.cjs origins --json`; the cases use a combination that the record case of tests/test-358-b1-cli.cjs uses.
+    Payloads (synthetic): each holds a command substitution `$(touch bnd-canary-N)`, a backtick command `touch bnd-canary-N`, a double-quoted word and the name `O'Neil`, with its own canary numbers.
+    - K0 (green today and after; control): as in Task 4.
+    - Q1 (red today): room-question `set --room <room> --origin <id> --text-file <f>` through `sh`: exit 0; stdout holds `Recorded: version 1 (first question)`; the JSON of `show --room <room> --json` holds the question payload unchanged; no canary file. Today: exit 2.
+    - Q2 (red today): a second `set` with `--based-on 1` and another question file: exit 1; stderr holds `change_needs_account` and `--account-file`, and holds no `--account "`. Then the same call with `--account-file <f>`: exit 0; stdout holds `refines`; the JSON of `history --room <room> --json` holds the account payload unchanged; no canary file.
+    - Q3 (red today): positional words together with `--text-file`: exit 2. `--account` together with `--account-file`: exit 2. A `--text-file` path that does not exist: exit 2. After the 3 calls the JSON of `show --json` equals the JSON before them. Today: the first call records a question.
+    - Q4 (green today and after): the argument form by an argument array records a question payload unchanged (a new room).
+    - C1 (red today): claim-checks `record --room <room> --claim <id> --against-file <f> --against-kind <k> --rung <n> --method <m> --result <r>` through `sh`: exit 0; stdout holds `Recorded a check on this claim.`; the JSON of `show --room <room> --json <id>` holds the answer payload unchanged; no canary file. Today: exit 2.
+    - C2 (red today): `--against` together with `--against-file`: exit 2. A path that does not exist: exit 2. An empty file: exit 2. The JSON of the claim view equals the JSON before the 3 calls. Today: the first call records a check.
+    - C3 (green today and after): `--against <text>` by an argument array still records a check.
+    - X1 (red today): rs-experts-command `--topic-file <f>` through `sh`, with `MINDRIAN_ROOM` = the room in the environment of the child: exit 0; the first line of stdout that is not empty equals `-- rs-experts -- `, the topic payload and ` -- 0 local authors --`; no canary file. Today: the line holds `--topic-file` in the place of the topic.
+    - X2 (red today): a positional topic together with `--topic-file`: exit 1 and stderr holds `--topic-file`. A path that does not exist: exit 1. Today: exit 0.
+    - X3 (green today and after): the topic payload by an argument array prints the same first line as X1 expects.
+    - D1 (red today): commands/room.md: the line with `claim-checks.cjs" record` holds `--against-file <against.txt>` and no `--against "`; the line with `room-question.cjs" set` holds `--text-file <question.txt>` and no `"<question text>"`; no line holds `--account "<`; exactly 1 line holds `--account-file <account.txt>`. commands/rs-experts.md: the line with `rs-experts-command.cjs"` holds `--topic-file <topic.txt>` and no `"<topic>"`. The same for the 2 mirrors.
+  </behavior>
+  <action>
+Step 1, red test. Create tests/test-261127-bnd-shell-args-text.cjs. The group name is `shell-args-text`. Header comment as in Task 4, with the 3 scripts of this task. Follow the "Test output contract" and the "Limits". Implement the 12 cases. Run it and save the output to the red log `shell-args-text.txt`. It must end with `261127-bnd shell-args-text: 4 passed, 8 failed`; the red cases are Q1, Q2, Q3, C1, C2, X1, X2, D1. If the red set differs, stop and report.
+
+Step 2, scripts/room-question.cjs (row 4 of the contract).
+(a) Add the require of `node:fs` (with the `node:` prefix: case L13 of tests/test-358-b2-cli.cjs allows node built-in modules, navigation.cjs and frame-provenance.cjs only). Add one small function that reads a text file by the read rule of this plan and returns the text, or null for a refused file.
+(b) `cmdSet`: before the check for a missing text, take the text from `--text-file` and the account from `--account-file`. Positional words together with `--text-file`, `--account` together with `--account-file`, or a refused file: print the usage text and one line that names the flag to stderr, set exit code 2, and return before `setGoverningQuestion`.
+(c) `printRefusal`, reason `change_needs_account`: the Fix line names `--account-file <a file with the officer's own words>` in the place of `--account "<the officer's own words>"`.
+(d) `usageText`: add `--text-file <file>` and `--account-file <file>`.
+Keep the rules of L13: no em dash, no origin literal, no word `room-db`, no network module.
+
+Step 3, scripts/claim-checks.cjs (row 3 of the contract).
+(a) Add the require of `node:fs` and the same small read function.
+(b) `cmdRecord`: before the check of the required flags, take the `against` value from `--against-file`. `--against` together with `--against-file`, or a refused file: the usage text and one line that names `--against-file` to stderr, exit code 2, and return before `recordClaimVerification`.
+(c) `usageText`: the record line shows `--against <text>` or `--against-file <file>`.
+Keep the source rules of tests/test-358-b1-cli.cjs: a line that is not a comment must not hold the word `brain` in any case, a literal value of the 3 option lists or a rung label.
+
+Step 4, scripts/rs-experts-command.cjs (row 5 of the contract).
+(a) `parseArgs`: `--topic-file <file>` sets a field for the path.
+(b) `main`: when the field is set, read the file by the read rule, trim the text and use it as the topic. A positional topic together with `--topic-file`, or a refused file: `printError` with a text that names `--topic-file`, exit 1. The Part 8 audit `auditQueryString` runs on the text of the file exactly as on an argument, before any use.
+(c) `printHelp`: add the line for `--topic-file <file>`.
+Do not edit `searchLocalRoom`, `renderTranscript` or the exports.
+
+Step 5, the command text. Edit commands/room.md lines 352, 375, 453, 457 and 462 and commands/rs-experts.md line 93 with the exact text of "New text (exact)". One line for one line; no frontmatter edit. Then run `node scripts/build-skill-mirrors.cjs` (write mode). `git status --short -- skills` must list exactly the 2 mirrors of this task.
+
+Step 6, green. The new test must print `12 passed, 0 failed`.
+
+Step 7, commit. `git add --` the 8 files by explicit path, then `git commit` with the same 8 paths after `--`. Subject: `fix(quick-261127-bnd): an answer, a question and a topic go to the script in a file, never on a shell command line`. Body: the 4 instruction lines (with line 462 of commands/room.md, which the planner found beside line 457); the 4 new flags; the argument forms stay. The pre-commit hook must run. If it refuses the commit, stop and report.
+  </action>
+  <verify>
+    <automated>
+. .planning/quick/261127-bnd-boundary-fixes/verify-prelude.sh
+red shell-args-text 4 8 \
+&& green shell-args-text tests/test-261127-bnd-shell-args-text.cjs 12 \
+&& base \
+&& has 358-b1-cli '28 passed, 0 failed' sb tests/test-358-b1-cli.cjs \
+&& has 358-b1-separation '4 passed, 0 failed' sb tests/test-358-b1-separation.cjs \
+&& has 358-b1-refile '11 passed, 0 failed' sb tests/test-358-b1-refile.cjs \
+&& has 358-b2-cli '16 passed, 0 failed' sb tests/test-358-b2-cli.cjs \
+&& has 358-b2-persistence '33 passed, 0 failed' sb tests/test-358-b2-persistence.cjs \
+&& has 358-b2-core 'passed=18 failed=0' sb tests/test-358-b2-core.cjs \
+&& has 358-b2-routing '41 passed, 0 failed' sb tests/test-358-b2-routing.cjs \
+&& has 358-b2-part8 'passed=6 failed=1' sb tests/test-358-b2-part8.cjs \
+&& ok 296 sb tests/296-rs-experts-degrade.test.cjs \
+&& has rs-experts-find 'rs experts find MCP: PASS' sb tests/test-rs-experts-find-mcp.cjs \
+&& has 200 'PASS test-200-local-tier0' sb tests/test-200-local-tier0.cjs \
+&& has rs-explain-suite 'suite: 6/6 passed' sb lib/memory/test-rs-explain-command.cjs \
+&& C=$(cm 'fix(quick-261127-bnd): an answer') \
+&& files "$C" tests/test-261127-bnd-shell-args-text.cjs scripts/claim-checks.cjs scripts/room-question.cjs scripts/rs-experts-command.cjs commands/room.md commands/rs-experts.md skills/room/SKILL.md skills/rs-experts/SKILL.md \
+&& sameall "$C" commands/room.md commands/rs-experts.md \
+&& echo TASK5-OK
+    </automated>
+  </verify>
+  <done>The red log shows `4 passed, 8 failed`. After the fix the new test prints `12 passed, 0 failed`: a payload in a text file reaches the 3 scripts as plain text and makes no canary file, and a double input or a missing file is refused with nothing recorded. The 11 passing regression tests keep their results; tests/test-358-b2-part8.cjs keeps `passed=6 failed=1`. The 4 instruction lines hold no text placeholder. In each command file the frontmatter and the line count did not change. One commit holds exactly the 8 files. The command prints TASK5-OK.</done>
+</task>
+
+<task type="auto" tdd="true">
+  <name>Task 6: Shell lines C: an opportunity, a topic and a report header go to the script in a JSON file (scripts/mindrian-tools.cjs, scripts/close-loop.cjs, scripts/dominant-design-research.cjs)</name>
+  <files>tests/test-261127-bnd-shell-args-json.cjs, scripts/mindrian-tools.cjs, scripts/close-loop.cjs, scripts/dominant-design-research.cjs, skills/conversation-mode/SKILL.md, commands/bono.md, commands/dominant-designs.md, skills/bono/SKILL.md, skills/dominant-designs/SKILL.md</files>
+  <read_first>The sections "The 12 dangerous shell lines", "The file inputs of the 8 scripts" (rows 6 to 8) and "New text (exact)" (Task 6) of this plan; scripts/mindrian-tools.cjs (lines 72 to 84 and 743 to 770); scripts/close-loop.cjs (lines 46 to 148, 234 to 286 and 339 to 376); scripts/dominant-design-research.cjs (lines 84 to 105 and 448 to 520); tests/test-261006-0hl-close-loop-cli.cjs (lines 30 to 110: the temp folders, the room, the `door` helper); tests/test-361-filing.cjs (lines 47 to 130 and 360 to 372: `run`, `makeRoomWithDb`, `makePackDir`, `writeValidJson`, the header case); lib/core/scratchpad-ops.cjs (lines 14 to 18: the scratchpad path)</read_first>
+  <behavior>
+    Setup: the isolation in every child; a temp folder W as the working directory; the helper `sh` and the canary helper of Task 4 (copy them); the JSON files are written with `JSON.stringify`. Every `bank-opportunity` case first runs a child `node -p "require('os').homedir()"` with the same environment and checks that it prints the temp home; if not, the case fails and does not run the script.
+    Payloads (synthetic): as in Task 5, with their own canary numbers.
+    - K0 (green today and after; control): as in Task 4.
+    - B1 (red today): `mindrian-tools.cjs bank-opportunity --file <f>` through `sh`; the file holds an object with the payload in `problem` and in `mirror_solution`: exit 0; `<temp home>/.mindrian/scratchpad.json` holds the payload unchanged (as JSON text); no canary file. Today: exit 1 (`Invalid JSON for bank-opportunity`).
+    - B2 (red today): `bank-opportunity <room> --file <f>` with an existing temp room folder: exit 0; one file under `<room>/opportunity-bank/` holds the problem payload; no canary file.
+    - B3 (red today): a `--file` path that does not exist: exit code not 0 and the output names `--file`. A file whose text is not JSON: exit code not 0. A new temp home for this case has no scratchpad.json afterwards.
+    - B4 (green today and after): the JSON as an argument, by an argument array with no shell, still banks to the scratchpad.
+    - V1 (red today): `close-loop.cjs version-log --room <room> --topic-file <f>` through `sh`; the file holds an object with the key `topic` and the topic payload: exit 0; stdout equals `version-log: 0 conclusions on topic "`, the topic payload, `"` and a line end; no canary file. Today: exit 2 (`unknown flag`).
+    - V2 (red today): the stdout of V1 equals the stdout of `--topic <the same text>` by an argument array (the same string, so the same topic hash).
+    - V3 (red today): `--topic` together with `--topic-file`: exit 2. No topic flag: exit 2. A file whose text is not JSON: exit 1 and the JSON on stdout has the reason `topic_not_json`. An object with no string `topic`: exit 1 with the reason `topic_missing`.
+    - F1 (red today): `dominant-design-research.cjs file-pack --pack <pack> --room <room> --domain-slug solar-cells --date 2026-09-23 --header-file <pack>/header.json` through `sh`; the header file holds `room_label` and `stage` payloads: exit 0; the first line of stdout equals `-- `, the label payload, ` -- competitive-analysis -- `, the stage payload and ` --`; no canary file. Today: the first line holds the room folder name and `unknown stage`.
+    - F2 (red today): `--header-file` together with `--room-label`: exit 2. A header file whose text is not a JSON object: exit 2. The file list of the room folder equals the list before the 2 calls. Today: exit 0.
+    - F3 (green today and after): `--room-label` and `--stage` by an argument array still set the first line (as tests/test-361-filing.cjs line 364).
+    - D1 (red today): skills/conversation-mode/SKILL.md: the shell line with `bank-opportunity` holds `--file <opportunity.json>` and holds no `"problem"`; the line 2 lines above it holds `Write tool`. commands/bono.md: the line with `version-log --room` holds `--topic-file <topic.json>` and no `--topic "`. commands/dominant-designs.md: the line with `file-pack --pack` holds `--header-file <scratch>/header.json`, no `--room-label` and no `--stage "`. The same for the 2 mirrors (bono, dominant-designs).
+  </behavior>
+  <action>
+Step 1, red test. Create tests/test-261127-bnd-shell-args-json.cjs. The group name is `shell-args-json`. Header comment as in Task 4, with the 3 scripts of this task. Follow the "Test output contract" and the "Limits". Implement the 12 cases. Run it and save the output to the red log `shell-args-json.txt`. It must end with `261127-bnd shell-args-json: 3 passed, 9 failed`; the red cases are B1, B2, B3, V1, V2, V3, F1, F2, D1. If the red set differs, stop and report.
+
+Step 2, scripts/mindrian-tools.cjs (row 6 of the contract). Edit the case `bank-opportunity` (lines 743 to 770) and its usage line (line 66) only. When the arguments hold `--file`, the next argument is the path and the other argument, when one exists, is the room folder. Read the file (at most 65536 bytes, UTF-8, one byte order mark removed) and parse it as JSON. A file that cannot be read, or a text that is not JSON, calls `error(...)` with a text that names `--file`. The argument form of today stays. The 2 write paths (room, scratchpad) stay as they are.
+
+Step 3, scripts/close-loop.cjs (row 7 of the contract).
+(a) `FLAGS['version-log']`: allow `topic-file`; require `room` only. In `parseFlags`, for `version-log`, require exactly one of `topic` and `topic-file`; a break of this rule is a `UsageError` there, so the exit code is 2.
+(b) `cmdVersionLog`: when `topic-file` is given, read it with `readInput(file, 'topic')`; the value must be a plain object with a string `topic` that is not empty, else the refusal `topic_missing`. Use that string as the topic. The rest of the function stays.
+(c) Add `topic_too_large`, `topic_unreadable`, `topic_not_json` and `topic_missing` to `REFUSAL_REASONS`.
+(d) The 2 usage texts (the header comment line 14 and the USAGE line) show `--topic <text> | --topic-file <file.json>`.
+Do not edit `close`, `offer-experts` or `file-expert`.
+
+Step 4, scripts/dominant-design-research.cjs (row 8 of the contract). Edit `cmdFilePack` and the header comment lines 42 to 44 only. When `--header-file` is given: with `--room-label` or `--stage` too, return code 2 with a text that names `--header-file`; read the file with `readJsonFile` inside a try; a file that cannot be read, a text that is not JSON, or a value that is not a plain object returns code 2 with a text that names `--header-file`. Do these checks before `filePack(opts)` runs, so a refused call writes nothing. Then the strings `room_label` and `stage` of the object (when each is a string) go to `renderFilingReport` as the 2 flags go today.
+
+Step 5, the instruction text. Edit skills/conversation-mode/SKILL.md lines 160 and 162 by hand (it is not a mirror), commands/bono.md line 135 and commands/dominant-designs.md lines 163 and 166, with the exact text of "New text (exact)". One line for one line; no frontmatter edit. Then run `node scripts/build-skill-mirrors.cjs` (write mode). `git status --short -- skills` must list exactly skills/bono/SKILL.md, skills/dominant-designs/SKILL.md and skills/conversation-mode/SKILL.md.
+
+Step 6, green. The new test must print `12 passed, 0 failed`.
+
+Step 7, commit. `git add --` the 9 files by explicit path, then `git commit` with the same 9 paths after `--`. Subject: `fix(quick-261127-bnd): an opportunity, a topic and a report header go to the script in a JSON file, never on a shell command line`. Body: the 3 instruction lines; the 3 new flags; the 4 new refusal reasons of close-loop; the argument forms stay. The pre-commit hook must run. If it refuses the commit, stop and report.
+  </action>
+  <verify>
+    <automated>
+. .planning/quick/261127-bnd-boundary-fixes/verify-prelude.sh
+red shell-args-json 3 9 \
+&& green shell-args-json tests/test-261127-bnd-shell-args-json.cjs 12 \
+&& base \
+&& has 0hl 'passed=13 failed=0' sb tests/test-261006-0hl-close-loop-cli.cjs \
+&& ok 223-close-loop sb tests/test-223-close-loop.cjs \
+&& ok 223-supersedes sb tests/test-223-supersedes-chain.cjs \
+&& ok 348 sb tests/test-348-one-supersession-door.cjs \
+&& has 361-cli 'All test-361-cli.cjs legs passed.' sb tests/test-361-cli.cjs \
+&& has 361-filing 'All test-361-filing.cjs legs passed.' sb tests/test-361-filing.cjs \
+&& has 361-command 'PASSED=20 FAILED=0' sb tests/test-361-command-contract.cjs \
+&& has 361-agent 'PASSED (11 legs)' sb tests/test-361-agent-contract.cjs \
+&& ok 143.2 sb tests/test-143.2-doctrine-presence.cjs \
+&& ok 227 sb tests/test-227-frontdoor-restraint.cjs \
+&& ok 204-ignite sb tests/test-204-ignite-wiring-grep.cjs \
+&& no 209 sb tests/test-209-declared-implies-wired.cjs \
+&& has 400-3 '15 passed, 0 failed' sb tests/test-400-3-honest-status.cjs \
+&& has post-write '9/9 passed' sb lib/memory/post-write-triple.test.cjs \
+&& C=$(cm 'fix(quick-261127-bnd): an opportunity') \
+&& files "$C" tests/test-261127-bnd-shell-args-json.cjs scripts/mindrian-tools.cjs scripts/close-loop.cjs scripts/dominant-design-research.cjs skills/conversation-mode/SKILL.md commands/bono.md commands/dominant-designs.md skills/bono/SKILL.md skills/dominant-designs/SKILL.md \
+&& sameall "$C" commands/bono.md commands/dominant-designs.md skills/conversation-mode/SKILL.md \
+&& echo TASK6-OK
+    </automated>
+  </verify>
+  <done>The red log shows `3 passed, 9 failed`. After the fix the new test prints `12 passed, 0 failed`: a payload in a JSON file reaches the 3 scripts as plain text and makes no canary file; the topic from a file gives the same output as the topic from an argument; a refused file writes nothing. The 13 passing regression tests keep their results; tests/test-209-declared-implies-wired.cjs stays red as before. The 3 instruction lines hold no text placeholder. In the 2 command files and in the skill file the frontmatter and the line count did not change. One commit holds exactly the 9 files. The command prints TASK6-OK.</done>
+</task>
+
+<task type="auto" tdd="true">
+  <name>Task 7: F17: the first input never goes on a shell command line; the ratchet for the lower classes</name>
+  <files>tests/test-261127-bnd-shell-text.cjs, references/personality/agent-operations.md</files>
+  <read_first>The sections "Scan rule for shell lines", "New text (exact)" (Task 7) and "Measured effect of the text edits" of this plan; references/personality/agent-operations.md (lines 58 to 82); lib/mcp/tools/dual-path.cjs (lines 41 to 73); tests/test-354-extract-shallow-contract.cjs (lines 213 to 231: the phrases that this reference must keep); tests/test-115-persona-variants.sh (lines 100 to 112: test 5 needs `lib/core/shallow-doc-parser.cjs` in this reference); tests/test-3696-operation-doctrine.cjs (lines 261 to 294: leg D7h and its word list)</read_first>
+  <behavior>
+    This task runs after Tasks 4 to 6, so the scan finds the state after their text edits.
     - X1 (red today, 1 hit): class P1 over the 6 scanned folders gives 0 hits.
     - X2 (red today): in references/personality/agent-operations.md, the section from the heading `### Dual-Path Detection` to the next heading holds none of `node -e`, `shell out`, `shell-out`, `process.argv`; it holds `detect_dual_path`, `extract_shallow` and `Never put the person's input`.
-    - X3 (green today and after): the file still holds `lib/core/dual-path-detector.cjs`, `claim_write`, `extract_shallow` and `writes nothing` (other tests pin them).
-    - X4 (green today and after; ratchet): every class P2 pair of today is in the pinned list of the test (38 pairs). An unknown pair fails and prints file, line and placeholder. A pinned pair that is gone prints a note and does not fail.
+    - X3 (green today and after): the file still holds `lib/core/dual-path-detector.cjs`, `lib/core/shallow-doc-parser.cjs`, `claim_write`, `extract_shallow` and `writes nothing` (other tests pin them).
+    - X4 (green today and after; ratchet): every class P2 pair of today is in the pinned list of the test (16 pairs). An unknown pair fails and prints file, line and placeholder. A pinned pair that is gone prints a note and does not fail.
     - X5 (green today and after; ratchet): every file with a class P3 line is in the pinned list of the test (32 files). An unknown file fails. A pinned file that is gone prints a note.
-    - X6 (green today and after): the scanner works: in a temp text the old line 63 gives 1 P1 hit, the 3 new lines give 0 hits and are not shell lines, and a line `node x.cjs "<new text>"` gives 1 P2 pair.
+    - X6 (green today and after): the scanner works: in a temp text the old line 63 gives 1 P1 hit; the 3 new lines give 0 hits and are not shell lines; a line `node x.cjs "<new text>"` gives 1 P2 pair; a line `node x.cjs --text-file <question.txt>` gives 0 pairs.
     - X7 (green today and after): the scan is not blind: at least 100 files and at least 50 shell lines.
   </behavior>
   <action>
-Step 1, red test. Create tests/test-261127-bnd-shell-text.cjs. The group name is `shell-text`. Use the exact scan rule of this plan. Header comment: quick 261127-bnd, finding F17; the reason (inside double quotes a shell runs `$(...)` and backticks, so pasted text can run a command); the scanned folders; the 3 classes; the ratchet rule; this sentence: classes P2 and P3 wait for the slice that gives each script a stdin or file input, and an entry leaves the list in the commit that fixes its line. Build the 2 pinned lists from the scan itself: run the scanner once, check that it finds exactly 38 pairs and 32 files, and write both lists into the test as sorted literals. If a count differs, stop and report. The test reads files only; its X6 text goes to a temp folder that it removes. Run the test and save the output to the red log `shell-text.txt`. It must end with `261127-bnd shell-text: 5 passed, 2 failed`; the red cases are X1 and X2.
+Step 1, red test. Create tests/test-261127-bnd-shell-text.cjs. The group name is `shell-text`. Use the exact scan rule of this plan. Header comment: quick 261127-bnd, finding F17 and Codex Blocker 2; the reason (inside double quotes a shell runs a command substitution and backticks, so pasted text can run a command); the scanned folders; the 3 classes; the ratchet rule; these sentences: Tasks 4 to 6 of this quick fixed the 12 lines that carried text not typed by the person, or free text; the pairs and files that stay in the 2 lists hold a value that the person gives or `$ARGUMENTS`; they wait for the slice that gives each script a file input, and an entry leaves the list in the commit that fixes its line. Build the 2 pinned lists from the scan itself: run the scanner once, check that it finds exactly 16 pairs and 32 files, and write both lists into the test as sorted literals. The 16 pairs must be the pairs that the section "Scan rule for shell lines" names. If a count or a pair differs, stop and report. The test reads files only; its X6 text goes to a temp folder that it removes. Run the test and save the output to the red log `shell-text.txt`. It must end with `261127-bnd shell-text: 5 passed, 2 failed`; the red cases are X1 and X2.
 
-Step 2, the reference. Edit references/personality/agent-operations.md with the Edit tool. Replace line 63, line 64 and the first bullet at line 69 with the exact text of "New text (exact)". Line 62 stays (it names lib/core/dual-path-detector.cjs, which tests/test-115-persona-variants.sh needs). The file keeps 89 lines. Do not edit another line. Do not edit agents/larry-extended.md. Do not edit tests/fixtures/3696-persona-h/larry-extended.md.
+Step 2, the reference. Edit references/personality/agent-operations.md with the Edit tool. Replace line 63, line 64 and the first bullet at line 69 with the exact text of "New text (exact)". Use that wording exactly: line 63 must not hold one of the words say, tell, name, show, announce, mention, suggest, print, surface or offer (leg D7h of tests/test-3696-operation-doctrine.cjs counts such a line with a tool id), and line 69 must hold `lib/core/shallow-doc-parser.cjs` (test 5 of tests/test-115-persona-variants.sh). Line 62 stays (it names lib/core/dual-path-detector.cjs, which tests/test-115-persona-variants.sh needs). The file keeps 89 lines. Do not edit another line. Do not edit agents/larry-extended.md. Do not edit tests/fixtures/3696-persona-h/larry-extended.md.
 
-Step 3, green. The new test must print `7 passed, 0 failed`. If tests/test-chain-executor-part8-leak.cjs turns red, change the wording of the new lines, not the rule and not the test; then report the final wording in the SUMMARY.
+Step 3, green. The new test must print `7 passed, 0 failed`. If a regression test of the verify command turns red, do not change the test: stop and report the test, the leg and the line.
 
-Step 4, commit. `git add --` the 2 files, then `git commit` with the same 2 paths after `--`. Subject: `fix(quick-261127-bnd): the first input is classified by the MCP tool, never on a shell command line (F17)`. Body: the reason in 1 line; the ratchet for the 2 wider classes with the counts 38 pairs and 32 files; no CLI path stays. The pre-commit hook must run.
+Step 4, commit. `git add --` the 2 files, then `git commit` with the same 2 paths after `--`. Subject: `fix(quick-261127-bnd): the first input is classified by the MCP tool, never on a shell command line (F17)`. Body: the reason in 1 line; the ratchet for the 2 lower classes with the counts 16 pairs and 32 files; no CLI path stays. The pre-commit hook must run.
   </action>
   <verify>
-    <automated>SB=$(mktemp -d); mkdir -p "$SB/h/.mindrian" "$SB/rooms"; sbe() { env -u CLAUDE_ACTIVE_ROOM -u CLAUDE_CODE_SESSION_ID -u MINDRIAN_ROOM HOME="$SB/h" USERPROFILE="$SB/h" MINDRIAN_HOME="$SB/h/.mindrian" MINDRIAN_ROOMS_HOME="$SB/rooms" MINDRIAN_BRAIN_URL=http://127.0.0.1:9 "$@"; }; sb() { sbe node --no-warnings "$@"; }; Q=.planning/quick/261127-bnd-boundary-fixes; grep -q '^261127-bnd shell-text: 5 passed, 2 failed$' "$Q/red/shell-text.txt" && sb tests/test-261127-bnd-shell-text.cjs | grep -q '^261127-bnd shell-text: 7 passed, 0 failed$' && test "$(wc -l < references/personality/agent-operations.md)" -eq 89 && ! grep -q 'USER_INPUT\|process\.argv' references/personality/agent-operations.md && sb tests/test-354-extract-shallow-contract.cjs 2>&1 | grep -q 'PASS (15 checks)' && sb tests/test-356-larry-contract.cjs 2>&1 | grep -q 'PASS (13 checks)' && sb tests/test-chain-executor-part8-leak.cjs 2>&1 | grep -q 'PASS' && sb tests/test-larry-handoff-seam.cjs 2>&1 | grep -q 'PASS (6/6)' && sbe bash tests/test-115-persona-variants.sh 2>&1 | grep -q '7/7 PASSED' && sb tests/test-359-prose-budget.cjs 2>&1 | grep -q '16 passed, 2 failed' && sb tests/test-3696-voice-first-budget.cjs 2>&1 | grep -q 'PASS: 11 FAIL: 1' && sb tests/test-3696-operation-doctrine.cjs 2>&1 | grep -q 'PASS: 25 FAIL: 1' && C=$(git log -1 --format=%H --grep='^fix(quick-261127-bnd): the first input') && test -n "$C" && test "$(git show --name-only --format= "$C" | sort | tr '\n' ' ')" = "references/personality/agent-operations.md tests/test-261127-bnd-shell-text.cjs " && echo TASK4-OK; rm -rf "$SB"</automated>
+    <automated>
+. .planning/quick/261127-bnd-boundary-fixes/verify-prelude.sh
+red shell-text 5 2 \
+&& green shell-text tests/test-261127-bnd-shell-text.cjs 7 \
+&& base \
+&& test "$(wc -l < references/personality/agent-operations.md)" -eq 89 \
+&& ! grep -q 'USER_INPUT\|process\.argv' references/personality/agent-operations.md \
+&& has 354 'PASS (15 checks)' sb tests/test-354-extract-shallow-contract.cjs \
+&& has 356 'PASS (13 checks)' sb tests/test-356-larry-contract.cjs \
+&& has part8-leak 'test-chain-executor-part8-leak: PASS' sb tests/test-chain-executor-part8-leak.cjs \
+&& has handoff 'PASS (6/6)' sb tests/test-larry-handoff-seam.cjs \
+&& has 115 '7/7 PASSED' sbe bash tests/test-115-persona-variants.sh \
+&& has 359 '16 passed, 2 failed' sb tests/test-359-prose-budget.cjs \
+&& has 3696-voice 'PASS: 11 FAIL: 1' sb tests/test-3696-voice-first-budget.cjs \
+&& has 3696-doctrine 'PASS: 25 FAIL: 1' sb tests/test-3696-operation-doctrine.cjs \
+&& C=$(cm 'fix(quick-261127-bnd): the first input') \
+&& files "$C" references/personality/agent-operations.md tests/test-261127-bnd-shell-text.cjs \
+&& echo TASK7-OK
+    </automated>
   </verify>
-  <done>The red log shows `5 passed, 2 failed`. After the fix the new test prints `7 passed, 0 failed`. The reference has 89 lines and holds no `USER_INPUT` and no `process.argv`. The 5 passing regression tests keep their results and the 3 red-before tests keep their counts. One commit holds exactly the 2 files. The command prints TASK4-OK.</done>
+  <done>The red log shows `5 passed, 2 failed`. After the fix the new test prints `7 passed, 0 failed`. The 2 pinned lists hold 16 pairs and 32 files. The reference has 89 lines and holds no `USER_INPUT` and no `process.argv`. The 5 passing regression tests keep their results and the 3 red-before tests keep their counts. One commit holds exactly the 2 files. The command prints TASK7-OK.</done>
 </task>
 
 <task type="auto" tdd="true">
-  <name>Task 5: F7 graph-query: the deciding test, then a read-only query path</name>
+  <name>Task 8: F7 graph-query: the deciding test, then a read-only query path</name>
   <files>tests/test-261127-bnd-graph-query-readonly.cjs, lib/core/lazygraph-ops.cjs, lib/core/graph-ops.cjs, lib/mcp/tool-router.cjs</files>
   <read_first>lib/core/lazygraph-ops.cjs (lines 417 to 511 and 1044 to 1064), lib/core/graph-ops.cjs (lines 200 to 216 and line 373), lib/mcp/tool-router.cjs (lines 1348 to 1375), lib/core/room-root.cjs (lines 104 to 118, `roomDbPresent`), tests/test-kwl-meeting-mcp-honesty.cjs (lines 76 to 99: the stub server that captures `registerTool`), scripts/mindrian-tools.cjs (lines 182 to 188)</read_first>
   <behavior>
@@ -488,9 +1120,12 @@ Step 4, commit. `git add --` the 2 files, then `git commit` with the same 2 path
     - Q11 (green today and after; writers not broken): after 2 reads through the tool path, `graphOps.indexArtifact(room, <a third artifact>)` succeeds and the Artifact count is 3; `lazygraph.openGraph(room)` with no option gives a handle that can write a row.
     - Q12 (red today): a handle from `lazygraph.openGraph(room, { readOnly: true })` throws on a write with `errcode & 255 === 8`; the same call on a folder with no room.db rejects with `code === 'ROOM_DB_MISSING'` and makes no `.mindrian` folder.
     - Q13 (green today and after): after a read through the tool path the file list of the room folder equals the list before, except that `.mindrian/room.db-shm` and `.mindrian/room.db-wal` may exist.
+    - Q14 (red today): `ATTACH DATABASE '<temp path>' AS x` through the tool path; the answer is the fixed read-only line with the error flag, and no file exists at the path. Today: the answer is `"success": true`.
+    - Q15 (green today and after): `SELECT 1; DELETE FROM nodes` through the tool path; the node rows equal the rows before (only the first statement runs).
+    - Q16 (red today): `PRAGMA user_version = 7` and an INSERT into `nodes`, each through the tool path; each answer is the fixed read-only line with the error flag; the node rows and `PRAGMA user_version` (read by the snapshot handle) equal the values before.
   </behavior>
   <action>
-Step 1, red test. Create tests/test-261127-bnd-graph-query-readonly.cjs. The group name is `graph-query`. Header comment: quick 261127-bnd, finding F7, Canon Part 9, and the probe fact that a read-only handle still runs VACUUM INTO. Apply the isolation before the first require of plugin code. Stub `globalThis.fetch` so that a call throws and is counted; assert 0 calls at the end of the run. Implement the 13 cases. Run it and save the output to the red log `graph-query.txt`. It must end with `261127-bnd graph-query: 4 passed, 9 failed`; the red cases are Q1, Q2, Q3, Q4, Q5, Q6, Q9, Q10, Q12. If the red set differs, stop and report.
+Step 1, red test. Create tests/test-261127-bnd-graph-query-readonly.cjs. The group name is `graph-query`. Header comment: quick 261127-bnd, finding F7, Canon Part 9, and the probe fact that a read-only handle still runs VACUUM INTO. Apply the isolation before the first require of plugin code. Stub `globalThis.fetch` so that a call throws and is counted; assert 0 calls at the end of the run. Implement the 16 cases. Run it and save the output to the red log `graph-query.txt`. It must end with `261127-bnd graph-query: 5 passed, 11 failed`; the red cases are Q1, Q2, Q3, Q4, Q5, Q6, Q9, Q10, Q12, Q14, Q16. If the red set differs, stop and report.
 
 Step 2, callers. Run a search for `queryGraph` over lib, scripts, bin, hooks, commands, agents, references and pipelines. The callers of the graph-ops function (2 arguments, a room folder first) must be exactly lib/mcp/tool-router.cjs and scripts/mindrian-tools.cjs. If another caller exists, stop and report.
 
@@ -500,20 +1135,41 @@ Step 4, lib/core/graph-ops.cjs `queryGraph(roomDir, sql)`. (a) Add a frozen cons
 
 Step 5, lib/mcp/tool-router.cjs, the case `graph-query`. After the call at line 1373: when `queryResult.success === false`, return `textResponse(<fixed line>, true)` with the fixed line of this plan for the reason (`room_db_missing` has its own line; the 2 other reasons share the read-only line). Do not add a Suggested Next to a refusal. Do not edit the tool description, the `describe` strings, the enum or the help text for a missing query.
 
-Step 6, green and regression. The new test must print `13 passed, 0 failed`. The substrate count must be 203.
+Step 6, green and regression. The new test must print `16 passed, 0 failed`. The substrate count must be 202.
 
 Step 7, commit. `git add --` the 4 files, then `git commit` with the same 4 paths after `--`. Subject: `fix(quick-261127-bnd): graph-query opens room.db read-only and runs a read statement only (F7, Canon Part 9)`. Body: the 3 refusal reasons; a graph-query no longer makes room.db; scripts/mindrian-tools.cjs `graph query` gets the same result object. The pre-commit hook must run.
   </action>
   <verify>
-    <automated>SB=$(mktemp -d); mkdir -p "$SB/h/.mindrian" "$SB/rooms"; sb() { env -u CLAUDE_ACTIVE_ROOM -u CLAUDE_CODE_SESSION_ID -u MINDRIAN_ROOM HOME="$SB/h" USERPROFILE="$SB/h" MINDRIAN_HOME="$SB/h/.mindrian" MINDRIAN_ROOMS_HOME="$SB/rooms" MINDRIAN_BRAIN_URL=http://127.0.0.1:9 node --no-warnings "$@"; }; pf() { sb "$1" 2>&1 | grep -E '^# (pass|fail) ' | tr '\n' ' '; }; Q=.planning/quick/261127-bnd-boundary-fixes; grep -q '^261127-bnd graph-query: 4 passed, 9 failed$' "$Q/red/graph-query.txt" && sb tests/test-261127-bnd-graph-query-readonly.cjs | grep -q '^261127-bnd graph-query: 13 passed, 0 failed$' && sb tests/test-400-3-room-db-opener.cjs 2>&1 | grep -q '17 passed, 0 failed' && sb tests/test-sqlite-battle.cjs >/dev/null 2>&1 && test "$(pf tests/test-sqlite-ops.cjs)" = '# pass 49 # fail 3 ' && test "$(pf tests/test-sqlite-concurrent.cjs)" = '# pass 3 # fail 1 ' && sb lib/memory/index-artifact-transaction.test.cjs >/dev/null 2>&1 && sb lib/memory/lazygraph-rs-discoveries-view.test.cjs >/dev/null 2>&1 && sb tests/test-substrate-contract.cjs 2>&1 | grep -q '10 passed, 0 failed' && sb tests/test-395-room-isolation.cjs 2>&1 | grep -q '12 passed, 0 failed' && sb tests/test-kwl-meeting-mcp-honesty.cjs 2>&1 | grep -q '37 passed, 0 failed' && sb tests/test-270-tool-schema-budget.cjs 2>&1 | grep -q '5 passed, 0 failed' && node scripts/check-substrate.cjs --baseline | grep -q '^Found 203 violation(s)' && C=$(git log -1 --format=%H --grep='^fix(quick-261127-bnd): graph-query') && test -n "$C" && test "$(git show --name-only --format= "$C" | sort | tr '\n' ' ')" = "lib/core/graph-ops.cjs lib/core/lazygraph-ops.cjs lib/mcp/tool-router.cjs tests/test-261127-bnd-graph-query-readonly.cjs " && git diff --quiet "$C^" "$C" -- tests/fixtures tests/test-270-tool-schema-budget.cjs && test "$(git show "$C:lib/core/graph-ops.cjs" | grep -c 'openGraph(')" -eq "$(git show "$C^:lib/core/graph-ops.cjs" | grep -c 'openGraph(')" && echo TASK5-OK; rm -rf "$SB"</automated>
+    <automated>
+. .planning/quick/261127-bnd-boundary-fixes/verify-prelude.sh
+red graph-query 5 11 \
+&& green graph-query tests/test-261127-bnd-graph-query-readonly.cjs 16 \
+&& base \
+&& has 400-3-opener '17 passed, 0 failed' sb tests/test-400-3-room-db-opener.cjs \
+&& ok sqlite-battle sb tests/test-sqlite-battle.cjs \
+&& pfq sqlite-ops tests/test-sqlite-ops.cjs 49 3 \
+&& pfq sqlite-concurrent tests/test-sqlite-concurrent.cjs 3 1 \
+&& ok index-artifact sb lib/memory/index-artifact-transaction.test.cjs \
+&& ok rs-discoveries-view sb lib/memory/lazygraph-rs-discoveries-view.test.cjs \
+&& has substrate-contract '10 passed, 0 failed' sb tests/test-substrate-contract.cjs \
+&& has 395 '12 passed, 0 failed' sb tests/test-395-room-isolation.cjs \
+&& has kwl '37 passed, 0 failed' sb tests/test-kwl-meeting-mcp-honesty.cjs \
+&& has 270 '5 passed, 0 failed' sb tests/test-270-tool-schema-budget.cjs \
+&& has 400-3-status '15 passed, 0 failed' sb tests/test-400-3-honest-status.cjs \
+&& C=$(cm 'fix(quick-261127-bnd): graph-query') \
+&& files "$C" lib/core/graph-ops.cjs lib/core/lazygraph-ops.cjs lib/mcp/tool-router.cjs tests/test-261127-bnd-graph-query-readonly.cjs \
+&& git diff --quiet "$C^" "$C" -- tests/fixtures tests/test-270-tool-schema-budget.cjs \
+&& test "$(git show "$C:lib/core/graph-ops.cjs" | grep -c 'openGraph(')" -eq "$(git show "$C^:lib/core/graph-ops.cjs" | grep -c 'openGraph(')" \
+&& echo TASK8-OK
+    </automated>
   </verify>
-  <done>The red log shows `4 passed, 9 failed`. After the fix the new test prints `13 passed, 0 failed`: a write statement through the tool path changes no row, VACUUM INTO writes no file, a query in a folder with no room.db makes nothing, and the default open path still writes. The 9 regression tests equal their baselines. The substrate count is 203 and graph-ops has the same number of `openGraph(` lines. No fixture and no byte pin changed. One commit holds exactly the 4 files. The command prints TASK5-OK.</done>
+  <done>The red log shows `5 passed, 11 failed`. After the fix the new test prints `16 passed, 0 failed`: a write statement through the tool path changes no row, VACUUM INTO and ATTACH write no file, a query in a folder with no room.db makes nothing, and the default open path still writes. The 11 regression tests equal their baselines. The substrate count is 202 and graph-ops has the same number of `openGraph(` lines. No fixture and no byte pin changed. One commit holds exactly the 4 files. The command prints TASK8-OK.</done>
 </task>
 
 <task type="auto" tdd="true">
-  <name>Task 6: F8 intel-pipeline default gate and F10 orchestration admin</name>
+  <name>Task 9: F8 intel-pipeline default gate and F10 orchestration admin</name>
   <files>tests/test-261127-bnd-intel-no-gate.cjs, lib/core/intel-pipeline.cjs, tests/test-261127-bnd-admin-not-available.cjs, lib/mcp/tool-router.cjs</files>
-  <read_first>lib/core/intel-pipeline.cjs (lines 286 to 334 and 384 to 389), tests/test-223-intel-pipeline.cjs (lines 52 to 62: the stub seams), lib/mcp/tool-router.cjs (lines 644 to 662 and 2178 to 2182), tests/test-kwl-meeting-mcp-honesty.cjs (lines 76 to 99)</read_first>
+  <read_first>lib/core/intel-pipeline.cjs (lines 286 to 334 and 384 to 389), tests/test-223-intel-pipeline.cjs (lines 52 to 62: the stub seams), lib/mcp/tool-router.cjs (lines 644 to 662 and the orchestration handler near the comment "All other orchestration commands use reference-based pattern"; Task 8 moved the line numbers of this file), tests/test-kwl-meeting-mcp-honesty.cjs (lines 76 to 99)</read_first>
   <behavior>
     Intel group (`intel-gate`). Every call uses a temp room, stub seams that count their calls (jtbdFns with getCurrent and setCurrent, planFn, researchFn, computeFn, writeFn, bankRollupFn) and a `fetch` stub that counts.
     - G1 (red today): no gateFn; the result has `halted === true`, `halt_stage === 'calibrate'`, `ok === false`; the counts of research, compute, write, setCurrent and rollup are 0; `fetch` calls are 0; the file list of the temp room did not change; a stage entry is `calibrate` with status `halted` and a disclosure that holds `no approval gate was supplied`. Today: 3 research calls, 1 write, 1 setCurrent.
@@ -532,39 +1188,93 @@ Step 1, red tests. Create tests/test-261127-bnd-intel-no-gate.cjs (group `intel-
 
 Step 2, lib/core/intel-pipeline.cjs. (a) At line 318 keep 1 line that assigns `gateFn`; the default returns `{ approved: false }`. Keep a boolean that tells whether the caller supplied a gate. (b) At the calibrate gate (lines 385 to 388): when no gate was supplied, record the stage with the fixed disclosure of this plan and return the halt with the reason `no approval gate supplied`; when a gate was supplied and rejects, keep the text of today. (c) In the doc comment (line 291) say that gateFn is required for a run that is not a dry run. Do not edit another line. The dry-run return stays before the first gate.
 
-Step 3, lib/mcp/tool-router.cjs. (a) Near `NO_WRITE_MARKER` (line 651) add the constant `ADMIN_NOT_AVAILABLE_LINE` with the exact text of this plan and a 3-line comment: quick 261127-bnd, F10; lib/mcp has no identity check, so the admin text never leaves through this server; the enum and the description are unchanged on purpose (pinned fixtures). (b) In the orchestration handler, directly above the comment at line 2179 ("All other orchestration commands use reference-based pattern"), return `textResponse(ADMIN_NOT_AVAILABLE_LINE)` when the command is `admin`. No room state, no context echo, no Suggested Next. Do not edit `ORCHESTRATION_COMMANDS`, `ALL_TOOL_COMMANDS`, the description or the schema.
+Step 3, lib/mcp/tool-router.cjs. (a) Near `NO_WRITE_MARKER` add the constant `ADMIN_NOT_AVAILABLE_LINE` with the exact text of this plan and a 3-line comment: quick 261127-bnd, F10; lib/mcp has no identity check, so the admin text never leaves through this server; the enum and the description are unchanged on purpose (pinned fixtures). (b) In the orchestration handler, directly above the comment "All other orchestration commands use reference-based pattern", return `textResponse(ADMIN_NOT_AVAILABLE_LINE)` when the command is `admin`. No room state, no context echo, no Suggested Next. Do not edit `ORCHESTRATION_COMMANDS`, `ALL_TOOL_COMMANDS`, the description or the schema.
 
 Step 4, green. The 2 new tests must print `5 passed, 0 failed` and `4 passed, 0 failed`.
 
 Step 5, 2 commits, each with explicit paths and the hook. Commit A (2 files: the intel test and lib/core/intel-pipeline.cjs), subject: `fix(quick-261127-bnd): the intel pipeline halts at calibrate when no approval gate is supplied (F8, Canon Part 9)`. Commit B (2 files: the admin test and lib/mcp/tool-router.cjs), subject: `fix(quick-261127-bnd): orchestration admin returns one fixed line, not the command text (F10)`.
   </action>
   <verify>
-    <automated>SB=$(mktemp -d); mkdir -p "$SB/h/.mindrian" "$SB/rooms"; sb() { env -u CLAUDE_ACTIVE_ROOM -u CLAUDE_CODE_SESSION_ID -u MINDRIAN_ROOM HOME="$SB/h" USERPROFILE="$SB/h" MINDRIAN_HOME="$SB/h/.mindrian" MINDRIAN_ROOMS_HOME="$SB/rooms" MINDRIAN_BRAIN_URL=http://127.0.0.1:9 node --no-warnings "$@"; }; Q=.planning/quick/261127-bnd-boundary-fixes; grep -q '^261127-bnd intel-gate: 3 passed, 2 failed$' "$Q/red/intel-gate.txt" && grep -q '^261127-bnd admin: 1 passed, 3 failed$' "$Q/red/admin.txt" && sb tests/test-261127-bnd-intel-no-gate.cjs | grep -q '^261127-bnd intel-gate: 5 passed, 0 failed$' && sb tests/test-261127-bnd-admin-not-available.cjs | grep -q '^261127-bnd admin: 4 passed, 0 failed$' && sb tests/test-223-intel-pipeline.cjs 2>&1 | grep -q '39 passed, 0 failed' && sb tests/test-265-intel-roster-fan.cjs 2>&1 | grep -q '24 passed, 0 failed' && sb tests/test-quick-260910-dk1-intel-pipeline-lens-contract.cjs 2>&1 | grep -q '34 passed, 0 failed' && sb tests/test-tool-router-grouped-reference.cjs 2>&1 | grep -q 'ALL PASS' && sb tests/test-205-surface-fence.cjs 2>&1 | grep -q '20 checks passed' && sb tests/test-311-admin-visibility.cjs 2>&1 | grep -q 'GREEN' && sb tests/test-rooms-open-actually-switches.cjs 2>&1 | grep -q '10 passed, 0 failed' && sb tests/test-kwl-meeting-mcp-honesty.cjs 2>&1 | grep -q '37 passed, 0 failed' && sb tests/test-270-tool-schema-budget.cjs 2>&1 | grep -q '5 passed, 0 failed' && sb tests/test-267-mcpv2-zod4-contract.cjs 2>&1 | grep -q '^RESULT: PASS=2 FAIL=2$' && node scripts/check-substrate.cjs --baseline | grep -q '^Found 203 violation(s)' && A=$(git log -1 --format=%H --grep='^fix(quick-261127-bnd): the intel pipeline') && B=$(git log -1 --format=%H --grep='^fix(quick-261127-bnd): orchestration admin') && test -n "$A" && test -n "$B" && test "$(git show --name-only --format= "$A" | sort | tr '\n' ' ')" = "lib/core/intel-pipeline.cjs tests/test-261127-bnd-intel-no-gate.cjs " && test "$(git show --name-only --format= "$B" | sort | tr '\n' ' ')" = "lib/mcp/tool-router.cjs tests/test-261127-bnd-admin-not-available.cjs " && git diff --quiet "$B^" "$B" -- tests/fixtures tests/test-270-tool-schema-budget.cjs && test "$(git show "$B:lib/mcp/tool-router.cjs" | sed -n "/^const ORCHESTRATION_COMMANDS/,/^];/p" | grep -c "'admin'")" -eq 1 && echo TASK6-OK; rm -rf "$SB"</automated>
+    <automated>
+. .planning/quick/261127-bnd-boundary-fixes/verify-prelude.sh
+red intel-gate 3 2 \
+&& red admin 1 3 \
+&& green intel-gate tests/test-261127-bnd-intel-no-gate.cjs 5 \
+&& green admin tests/test-261127-bnd-admin-not-available.cjs 4 \
+&& base \
+&& has 223-intel '39 passed, 0 failed' sb tests/test-223-intel-pipeline.cjs \
+&& has 265-roster '24 passed, 0 failed' sb tests/test-265-intel-roster-fan.cjs \
+&& has dk1 '34 passed, 0 failed' sb tests/test-quick-260910-dk1-intel-pipeline-lens-contract.cjs \
+&& has grouped-reference 'ALL PASS' sb tests/test-tool-router-grouped-reference.cjs \
+&& has 205 '20 checks passed' sb tests/test-205-surface-fence.cjs \
+&& has 311 'GREEN' sb tests/test-311-admin-visibility.cjs \
+&& has rooms-open '10 passed, 0 failed' sb tests/test-rooms-open-actually-switches.cjs \
+&& has kwl '37 passed, 0 failed' sb tests/test-kwl-meeting-mcp-honesty.cjs \
+&& has 270 '5 passed, 0 failed' sb tests/test-270-tool-schema-budget.cjs \
+&& has 267 'RESULT: PASS=2 FAIL=2' sb tests/test-267-mcpv2-zod4-contract.cjs \
+&& A=$(cm 'fix(quick-261127-bnd): the intel pipeline') \
+&& B=$(cm 'fix(quick-261127-bnd): orchestration admin') \
+&& files "$A" lib/core/intel-pipeline.cjs tests/test-261127-bnd-intel-no-gate.cjs \
+&& files "$B" lib/mcp/tool-router.cjs tests/test-261127-bnd-admin-not-available.cjs \
+&& git diff --quiet "$B^" "$B" -- tests/fixtures tests/test-270-tool-schema-budget.cjs \
+&& test "$(git show "$B:lib/mcp/tool-router.cjs" | sed -n "/^const ORCHESTRATION_COMMANDS/,/^];/p" | grep -c "'admin'")" -eq 1 \
+&& echo TASK9-OK
+    </automated>
   </verify>
-  <done>The 2 red logs show `3 passed, 2 failed` and `1 passed, 3 failed`. After the fixes the tests print `5 passed, 0 failed` and `4 passed, 0 failed`: a call with no gate fetches nothing and writes nothing, and the admin answer is the fixed line on 3 surfaces. The 9 passing regression tests keep their results; the zod contract test keeps `PASS=2 FAIL=2`. No fixture and no byte pin changed; `admin` is still in the enum. 2 commits hold exactly 2 files each. The command prints TASK6-OK.</done>
+  <done>The 2 red logs show `3 passed, 2 failed` and `1 passed, 3 failed`. After the fixes the tests print `5 passed, 0 failed` and `4 passed, 0 failed`: a call with no gate fetches nothing and writes nothing, and the admin answer is the fixed line on 3 surfaces. The 9 passing regression tests keep their results; the zod contract test keeps `PASS=2 FAIL=2`. No fixture and no byte pin changed; `admin` is still in the enum. 2 commits hold exactly 2 files each. The command prints TASK9-OK.</done>
 </task>
 
 <task type="auto">
-  <name>Task 7: Aggregator, final regression, records</name>
+  <name>Task 10: The runner of the gate, the final regression, the acceptance run after the last commit, records</name>
   <files>tests/run-all-261127-bnd.sh</files>
-  <read_first>tests/run-all-261118-o1d.sh (the form of a quick aggregator); the section "Pins and baselines" of this plan</read_first>
+  <read_first>tests/run-all-261118-o1d.sh (the form of a quick runner); the sections "The gate of this branch", "Base-green preflight" and "Pins and baselines" of this plan</read_first>
   <action>
-Step 1. Create tests/run-all-261127-bnd.sh in the form of tests/run-all-261118-o1d.sh (a `run` function, PASS and FAIL counts, a last line `PASS=<n> FAIL=<n>`, exit 0 only when FAIL is 0). The script makes its own temp HOME, MINDRIAN_HOME and MINDRIAN_ROOMS_HOME, sets `MINDRIAN_BRAIN_URL` to `http://127.0.0.1:9`, unsets `CLAUDE_ACTIVE_ROOM`, `CLAUDE_CODE_SESSION_ID` and `MINDRIAN_ROOM` for its legs, and removes the temp folder at exit. Header comment: the 10 findings; the list of the tests that were red before this quick (the list of this plan, with their results) and the sentence that they are not legs.
+Step 1. Create tests/run-all-261127-bnd.sh in the form of tests/run-all-261118-o1d.sh (a `run` function, PASS and FAIL counts, a last line `PASS=<n> FAIL=<n>`, exit 0 only when FAIL is 0). The `run` function gives each leg its own new temp HOME, USERPROFILE, MINDRIAN_HOME and MINDRIAN_ROOMS_HOME under one temp folder of the script, sets `MINDRIAN_BRAIN_URL` to `http://127.0.0.1:9`, and unsets `CLAUDE_ACTIVE_ROOM`, `CLAUDE_CODE_SESSION_ID` and `MINDRIAN_ROOM` for the leg. The script removes its temp folder at exit. Header comment: this is the runner of the gate of the branch fix/261127-boundary (first cut); the 10 findings and the 12 shell lines; the list of the tests that were red before this quick (the list of this plan, with their results) and the sentence that they are not legs; the sentence that the acceptance roll-up is run beside this runner (gate commands G1, G3 and G4 of the plan).
 
-Legs: the 6 new tests; lib/memory/test-rs-explain-command.cjs; every test in the "Tests that pass" baseline list of this plan; the 4 generator checks (build-skill-mirrors, build-command-registry, build-connector-registry, build-orchestration-projection, each with `--check`); `node scripts/check-render-coverage.cjs --check`; one leg that fails when `node scripts/check-substrate.cjs --baseline` does not print 203; one leg that fails when an em dash or an en dash is in a file that this quick created or edited (use the byte patterns of the o1d aggregator); one leg that fails when commands/update.md or skills/update/SKILL.md matches the shape `confirmed in the field by` plus 2 capitalised words.
+Legs (78): the 9 new tests; the 27 tests of the baseline group "The findings" and the 33 tests of the baseline group "The 8 scripts of the shell lines" of this plan (a `.sh` test runs with `bash`, the others with `node --no-warnings`); the 5 generator checks (build-skill-mirrors, build-command-registry, build-connector-registry, build-orchestration-projection and build-harness-manifest, each with `--check`); `node scripts/check-render-coverage.cjs --check`; one leg that fails when `node scripts/check-substrate.cjs --baseline` does not print 202; one leg that fails when an em dash or an en dash is in a file that this quick created or edited (use the byte patterns of the o1d runner; list the 55 files by explicit path); one leg that fails when commands/update.md or skills/update/SKILL.md matches the shape `confirmed in the field by` plus 2 capitalised words.
 
-Step 2. Run `bash tests/run-all-261127-bnd.sh`. The last line must have `FAIL=0`.
+Step 2. Run `bash tests/run-all-261127-bnd.sh` with a timeout of 600 seconds (gate command G2). The last line must be `PASS=78 FAIL=0`.
 
-Step 3. Run each red-before test once more and compare with this plan: lib/memory/test-rs-nl-to-query.cjs `14/16`, tests/test-sqlite-ops.cjs 49 and 3, tests/test-sqlite-concurrent.cjs 3 and 1, tests/test-267-mcpv2-zod4-contract.cjs `PASS=2 FAIL=2`, tests/test-363-command-contract.cjs `PASS: 5 FAIL: 3`, tests/test-359-prose-budget.cjs `16 passed, 2 failed`, tests/test-3696-voice-first-budget.cjs `PASS: 11 FAIL: 1`, tests/test-3696-operation-doctrine.cjs `PASS: 25 FAIL: 1`. A changed result stops the task.
+Step 3, commit. `git add -- tests/run-all-261127-bnd.sh`, then `git commit` with the same path after `--`. Subject: `test(quick-261127-bnd): runner for the gate of the boundary branch`. The pre-commit hook must run.
 
-Step 4, commit. `git add -- tests/run-all-261127-bnd.sh`, then `git commit` with the same path after `--`. Subject: `test(quick-261127-bnd): aggregator for the boundary fixes`. The pre-commit hook must run.
+Step 4. `git status --porcelain --untracked-files=no` must print nothing. `git log --format=%s origin/main..HEAD` must print 10 lines, and each must hold `(quick-261127-bnd)`.
 
-Step 5. Run `git status --short -- commands skills lib scripts tests references`. It must print nothing for the files of this quick.
+Step 5, the acceptance run after the last commit (gate command G3). Run `node scripts/doctor.cjs --acceptance` in the same session environment as in Task 1, with a timeout of 600 seconds, and save standard output and standard error to `.planning/quick/261127-bnd-boundary-fixes/doctor-after.txt`. Do not stop on exit 1.
+
+Step 6, the done rule of the gate (gate command G4). Compare the 2 records: no point with a PASS line before may have a FAIL line after. The verify command of this task does the compare. If a point moved from PASS to FAIL, do not repair it without a cause: report the point id, its finding line and the commit that is the likely cause, and stop.
+
+Step 7. Run each red-before test once more through the verify command. A changed result stops the task.
   </action>
   <verify>
-    <automated>SB=$(mktemp -d); mkdir -p "$SB/h/.mindrian" "$SB/rooms"; sb() { env -u CLAUDE_ACTIVE_ROOM -u CLAUDE_CODE_SESSION_ID -u MINDRIAN_ROOM HOME="$SB/h" USERPROFILE="$SB/h" MINDRIAN_HOME="$SB/h/.mindrian" MINDRIAN_ROOMS_HOME="$SB/rooms" MINDRIAN_BRAIN_URL=http://127.0.0.1:9 node --no-warnings "$@"; }; pf() { sb "$1" 2>&1 | grep -E '^# (pass|fail) ' | tr '\n' ' '; }; bash tests/run-all-261127-bnd.sh 2>&1 | tail -1 | grep -qE '^PASS=[0-9]+ FAIL=0$' && sb lib/memory/test-rs-nl-to-query.cjs | grep -q 'suite: 14/16 passed (2 failed)' && test "$(pf tests/test-sqlite-ops.cjs)" = '# pass 49 # fail 3 ' && test "$(pf tests/test-sqlite-concurrent.cjs)" = '# pass 3 # fail 1 ' && sb tests/test-267-mcpv2-zod4-contract.cjs 2>&1 | grep -q '^RESULT: PASS=2 FAIL=2$' && sb tests/test-363-command-contract.cjs 2>&1 | grep -q '^PASS: 5 FAIL: 3$' && sb tests/test-359-prose-budget.cjs 2>&1 | grep -q '16 passed, 2 failed' && sb tests/test-3696-voice-first-budget.cjs 2>&1 | grep -q 'PASS: 11 FAIL: 1' && sb tests/test-3696-operation-doctrine.cjs 2>&1 | grep -q 'PASS: 25 FAIL: 1' && test "$(git log --format=%s --grep='(quick-261127-bnd)' | wc -l)" -eq 7 && ! git log --format=%B --grep='(quick-261127-bnd)' | grep -q 'in the field by' && test -z "$(git status --short -- tests/run-all-261127-bnd.sh tests/test-261127-bnd-rs-explain-local.cjs tests/test-261127-bnd-command-text.cjs tests/test-261127-bnd-shell-text.cjs tests/test-261127-bnd-graph-query-readonly.cjs tests/test-261127-bnd-intel-no-gate.cjs tests/test-261127-bnd-admin-not-available.cjs scripts/rs-explain-command.cjs lib/core/graph-ops.cjs lib/core/lazygraph-ops.cjs lib/core/intel-pipeline.cjs lib/mcp/tool-router.cjs references/personality/agent-operations.md)" && echo TASK7-OK; rm -rf "$SB"</automated>
+    <automated>
+. .planning/quick/261127-bnd-boundary-fixes/verify-prelude.sh
+pts() { grep -E "^$1  [a-z0-9-]+:" "$2" | sed -E "s/^$1  ([a-z0-9-]+):.*/\1/" | sort -u; }
+has runner 'PASS=78 FAIL=0' bash tests/run-all-261127-bnd.sh \
+&& has rs-nl 'suite: 14/16 passed (2 failed)' sb lib/memory/test-rs-nl-to-query.cjs \
+&& pfq sqlite-ops tests/test-sqlite-ops.cjs 49 3 \
+&& pfq sqlite-concurrent tests/test-sqlite-concurrent.cjs 3 1 \
+&& has 267 'RESULT: PASS=2 FAIL=2' sb tests/test-267-mcpv2-zod4-contract.cjs \
+&& has 363-contract 'PASS: 5 FAIL: 3' sb tests/test-363-command-contract.cjs \
+&& has 359 '16 passed, 2 failed' sb tests/test-359-prose-budget.cjs \
+&& has 3696-voice 'PASS: 11 FAIL: 1' sb tests/test-3696-voice-first-budget.cjs \
+&& has 3696-doctrine 'PASS: 25 FAIL: 1' sb tests/test-3696-operation-doctrine.cjs \
+&& has 358-b2-part8 'passed=6 failed=1' sb tests/test-358-b2-part8.cjs \
+&& has 234 '18 passed, 1 failed' sb tests/test-234-plugin-root-migrated.cjs \
+&& no 273 sb tests/test-273-substrate-baseline-honest.cjs \
+&& no 209 sb tests/test-209-declared-implies-wired.cjs \
+&& grep -q '^Acceptance ' "$Q/doctor-before.txt" \
+&& grep -q '^Acceptance ' "$Q/doctor-after.txt" \
+&& test -z "$(comm -12 <(pts PASS "$Q/doctor-before.txt") <(pts FAIL "$Q/doctor-after.txt"))" \
+&& test "$(git rev-list --count origin/main..HEAD)" -eq 10 \
+&& test "$(git log --format=%s origin/main..HEAD | grep -c '(quick-261127-bnd)')" -eq 10 \
+&& ! git log --format=%B origin/main..HEAD | grep -q 'in the field by' \
+&& test -z "$(git status --porcelain --untracked-files=no)" \
+&& C=$(cm 'test(quick-261127-bnd): runner') \
+&& files "$C" tests/run-all-261127-bnd.sh \
+&& echo TASK10-OK
+    </automated>
   </verify>
-  <done>The aggregator ends with `FAIL=0`. The 8 red-before tests keep their results. 7 commits have the subject scope `(quick-261127-bnd)`. No commit message holds the name shape. The files of this quick have no uncommitted change. The command prints TASK7-OK.</done>
+  <done>The runner ends with `PASS=78 FAIL=0`. The 12 red-before tests keep their results. doctor-before.txt and doctor-after.txt exist, and no acceptance point that passed before fails after. The branch has 10 commits on top of origin/main, each with the subject scope `(quick-261127-bnd)`. No commit message holds the name shape. No tracked file has an uncommitted change. The command prints TASK10-OK.</done>
 </task>
 
 </tasks>
@@ -578,7 +1288,7 @@ Step 5. Run `git status --short -- commands skills lib scripts tests references`
 | model text to room.db | a model-written statement must not change the room graph outside the navigation chokepoint (Canon Part 9); F7 |
 | model call to a web fetch or a write | a fetch or a write waits for an approval; F8 |
 | MCP server to a chat reader | operator text must not leave through a tool answer; F10 |
-| pasted text to a shell | text that the person did not write must not reach a command line; F17 |
+| text to a shell | text that the person did not type (a transcript, a pasted document, words that the model extracted) and free text must not reach a command line; F17 and the 12 shell lines |
 | repository to outside readers | the repository is public; no personal name; F16 |
 
 ## STRIDE Threat Register
@@ -586,63 +1296,63 @@ Step 5. Run `git status --short -- commands skills lib scripts tests references`
 | Threat ID | Category | Component | Disposition | Mitigation Plan |
 |-----------|----------|-----------|-------------|-----------------|
 | T-bnd-01 | Information disclosure | scripts/rs-explain-command.cjs remote Cypher leg | mitigate | the leg is removed; cases D1 to D5 assert 0 `fetch` calls with and without a bound room; S1 pins the absence |
-| T-bnd-02 | Information disclosure | command and skill text that sends room content to a Brain tool | mitigate | the 3 command files are rewritten; case B1 scans 238 files with the exact rule; B3 checks tool names |
+| T-bnd-02 | Information disclosure | command, skill and pipeline text that sends room content to a Brain tool | mitigate | the 3 command files and the pipeline step are rewritten; case B1 scans 238 files with the exact rule; B3 checks tool names; B7 pins the pipeline line |
 | T-bnd-03 | Information disclosure | a chat Theo connector with no shim has no Part 8 guard | accept | there the instruction text is the only control; B1 pins the text; a guard for that connector is not in this quick |
-| T-bnd-04 | Tampering | room_graph graph-query, write statements | mitigate | read-only handle and the first-keyword rule; cases Q1, Q2, Q3, Q5, Q10, Q12 |
-| T-bnd-05 | Tampering, Information disclosure | graph-query, `VACUUM INTO` copies room.db to a model-given path | mitigate | the first-keyword rule refuses it before any open; case Q4 |
+| T-bnd-04 | Tampering | room_graph graph-query, write statements | mitigate | read-only handle and the first-keyword rule; cases Q1, Q2, Q3, Q5, Q10, Q12, Q16 |
+| T-bnd-05 | Tampering, Information disclosure | graph-query, `VACUUM INTO` or ATTACH writes a file at a model-given path | mitigate | the first-keyword rule refuses both before any open; cases Q4, Q14 |
 | T-bnd-06 | Tampering | a read creates room.db in any folder | mitigate | the read-only open makes nothing; cases Q9, Q12 |
 | T-bnd-07 | Denial of service | graph-query refuses PRAGMA and leaves 2 sidecar files | accept | the help text gives the schema; the sidecar files are normal SQLite state and the next read-write close removes them; case Q13 pins what may appear |
 | T-bnd-08 | Tampering | commands/graph.md line 122, lazygraph from a shell | accept | a shell command that the person approves; not the MCP tool path; recorded in "Observed" |
 | T-bnd-09 | Elevation of privilege | lib/core/intel-pipeline.cjs default gate approves | mitigate | the default does not approve; case G1 (0 fetch, 0 write, room tree unchanged) |
 | T-bnd-10 | Information disclosure | orchestration admin returns the key-administration text | mitigate | one fixed line on every surface; cases A1 to A3 |
-| T-bnd-11 | Repudiation | false sentences in whitespace.md and file-meeting.md | mitigate | the sentences state what the code does; cases W1, M1 |
-| T-bnd-12 | Information disclosure | a personal name in commands/update.md and its mirror | mitigate | the line is replaced; case U1 matches a shape, not the name; residual: git history and 2 dist copies (owner item) |
-| T-bnd-13 | Elevation of privilege | pasted first input inside a double-quoted shell argument | mitigate | the instruction uses the MCP tool on every surface; no CLI path stays; cases X1, X2 |
-| T-bnd-14 | Elevation of privilege | 40 other source lines with person-typed text on a shell command line | transfer | a ratchet stops new lines (cases X4, X5); the fix is its own slice (SPLIT RECOMMENDED) |
-| T-bnd-SC | Tampering | npm installs | accept | this plan installs no package |
+| T-bnd-11 | Repudiation | false sentences in whitespace.md, file-meeting.md and filing-protocol.md | mitigate | the sentences state what the code does; cases W1, M1, M2 |
+| T-bnd-12 | Information disclosure | a personal name in commands/update.md and its mirror | mitigate | the line is replaced; case U1 matches a shape, not the name; residual: git history, 2 dist copies and other tracked files (owner item) |
+| T-bnd-13 | Elevation of privilege | pasted first input inside a double-quoted shell argument | mitigate | the instruction uses the MCP tool in every session; no CLI path stays; cases X1, X2 |
+| T-bnd-14 | Elevation of privilege | 12 instruction lines put a transcript name, extracted words or a free answer on a shell command line | mitigate | each of the 8 scripts takes the text from a file that the Write tool made; the 12 lines hold a file path only; cases S1, S2, R1, R2, Q1, Q2, C1, X1, B1, B2, V1, F1 prove that a payload arrives as plain text and makes no canary file; cases S5, R6, D1 pin the lines; control case K0 proves that the canary check can see a run |
+| T-bnd-15 | Elevation of privilege | 19 `$ARGUMENTS` lines and 6 lines with a value that the person gives stay on a shell command line | accept | the person typed the value in the person's own session; the ratchet stops new lines (cases X4, X5); residual: text that the person pastes after a slash command; the follow-up slice is named by the main session (Codex Major 7) |
+| T-bnd-16 | Tampering | a name file with a second line could add a key to the frontmatter of ROOM.md | mitigate | the file form of room-registry takes the first line only; case R2 |
+| T-bnd-17 | Information disclosure | a temp file in the OS temp directory holds a name, a question or a topic of the room | accept | the file stays on the machine of the person and goes to no server; commands/bono.md and commands/dominant-designs.md use the same pattern today; the OS clears the folder |
+| T-bnd-18 | Spoofing | a test of scripts/research-speaker reaches the real `curl` | mitigate | a stub `curl` is first on PATH; each case checks `command -v curl` before it runs the script; the red and green cases use `--list-queries` or the stub only |
+| T-bnd-SC | Tampering | npm installs | accept | this plan installs no new package; `npm ci --ignore-scripts` installs the shrinkwrap of origin/main and runs no install script |
 </threat_model>
 
 <verification>
-Run at the repository root:
-1. The 7 automated commands print PREFLIGHT-OK, TASK2-OK, TASK3-OK, TASK4-OK, TASK5-OK, TASK6-OK and TASK7-OK.
-2. `bash tests/run-all-261127-bnd.sh` ends with `FAIL=0`.
-3. `git log --oneline --grep='(quick-261127-bnd)'` shows 7 commits.
-4. `git diff --stat <base>..HEAD -- tests/fixtures tests/test-270-tool-schema-budget.cjs` prints nothing (`<base>` is the HEAD that Task 1 recorded).
-5. `node scripts/check-substrate.cjs --baseline` reports 203.
-6. `node scripts/build-skill-mirrors.cjs --check` prints OK.
-7. The 5 red logs under `.planning/quick/261127-bnd-boundary-fixes/red/` and the red log `shell-text.txt` hold the expected red summary lines.
+Run at the root of the new worktree:
+1. The 10 automated commands print PREFLIGHT-OK, TASK2-OK, TASK3-OK, TASK4-OK, TASK5-OK, TASK6-OK, TASK7-OK, TASK8-OK, TASK9-OK and TASK10-OK.
+2. `bash tests/run-all-261127-bnd.sh` ends with `PASS=78 FAIL=0`.
+3. The gate command G4 prints nothing: no acceptance point that passed in doctor-before.txt fails in doctor-after.txt.
+4. `git log --format=%s origin/main..HEAD` shows 10 commits, each with `(quick-261127-bnd)`.
+5. `git diff --stat origin/main..HEAD -- tests/fixtures tests/test-270-tool-schema-budget.cjs data package.json npm-shrinkwrap.json` prints nothing.
+6. `git diff --name-only origin/main..HEAD | sort` equals the 55 files of the frontmatter list `files_modified`, sorted.
+7. `node scripts/check-substrate.cjs --baseline` reports 202. `node scripts/build-skill-mirrors.cjs --check` prints OK. `node scripts/build-harness-manifest.cjs --check` prints OK.
+8. The 9 red logs under `.planning/quick/261127-bnd-boundary-fixes/red/` hold the expected red summary lines.
 </verification>
 
 <success_criteria>
 - F1: rs-explain makes 0 network calls for a room question, bound or unbound, and answers it from the room's own room.db.
-- F2, F3: the text rule finds 0 lines in 238 command and skill files; compare-ventures names `brain_search` with `query` and `topK`.
-- F7: a model-written write statement through graph-query changes no row, VACUUM INTO writes no file, and the answer is a refusal with the error flag.
+- F2, F3: the text rule finds 0 lines in 238 command and skill files; compare-ventures names `brain_search` with `query` and `topK`; the pipeline step of the analogy search sends a generic handle only.
+- F7: a model-written write statement through graph-query changes no row, VACUUM INTO and ATTACH write no file, and the answer is a refusal with the error flag.
 - F8: a call with no gate fetches nothing and writes nothing.
 - F10: orchestration admin answers one fixed line on 3 surfaces.
-- F12, F14, F16: the 2 sentences are true; the name is gone from the command file and its mirror.
-- F17: no instruction file puts the first input on a shell command line; the 2 wider classes cannot grow.
-- No fixture and no byte pin moved. Exactly 1 existing assertion set moved (T3), with the stated values.
-- No test of the baseline list changed its result. Every red-before test kept its result.
+- F12, F14, F16: the 3 sentences are true (2 command files and 1 reference file); the name is gone from the command file and its mirror.
+- F17: no instruction file puts the first input on a shell command line.
+- Shell lines: the 12 instruction lines hold a file path and no text placeholder; a payload with a command substitution, backticks and both quote kinds reaches each of the 8 scripts as plain text and runs nothing; the 2 lower classes cannot grow (16 pairs, 32 files).
+- Gate: the runner ends with `FAIL=0`, and no acceptance point that passed before the first edit fails after the last commit.
+- No fixture and no byte pin moved. Exactly 2 existing assertion sets moved (T3; the F12 allowance in leg P1), with the stated values.
+- No test of the baseline lists changed its result. Every red-before test kept its result.
+- No frontmatter changed, so the F1 codemod can run on top of this branch.
 </success_criteria>
 
 <output>
-Create `.planning/quick/261127-bnd-boundary-fixes/261127-bnd-SUMMARY.md` when done, in STE-style English with the fixed report fields (STATUS, CHANGED, VERIFIED, UNVERIFIED, RISKS, NEXT). Record: the branch name and the base HEAD; the 7 commit ids; the 6 red summary lines and the 6 green summary lines; the results of the 2 deciding tests (F1: `fetch` calls for each of D1 to D5 before and after; F7: rows changed before and after); the moved assertion set T3; the statement that no fixture and no byte pin moved; the red-before list with unchanged results; the final wording of the 3 lines of agent-operations.md if Task 4 Step 3 changed it.
+Create `.planning/quick/261127-bnd-boundary-fixes/261127-bnd-SUMMARY.md` in the new worktree when done, in STE-style English with the fixed report fields (STATUS, CHANGED, VERIFIED, UNVERIFIED, RISKS, NEXT). Record: the worktree, the branch name and the base commit; the 10 commit ids; the 9 red summary lines and the 9 green summary lines; the results of the 2 deciding tests (F1: `fetch` calls for each of D1 to D5 before and after; F7: rows changed before and after); for each of the 12 shell lines: the script, the new flag and the case that proves it; the last line of the runner; the summary line and the FAIL ids of doctor-before.txt and of doctor-after.txt, and the output of the gate command G4; the 2 moved assertion sets (T3 and the P1 allowance); the statement that no fixture, no byte pin and no frontmatter moved; the red-before list with unchanged results.
 
-Record under UNVERIFIED: Windows (the read-only open and the sidecar files were proven on Linux only); a terminal session that shows the tool `detect_dual_path` (not run in a live session); Node v22.18.0 exactly (proven on v22.23.1).
+Record under UNVERIFIED: Windows (the read-only open, the sidecar files, the file inputs of the 2 bash scripts and the temp file path between the Write tool and Git Bash were proven on Linux only); a terminal session that shows the tool `detect_dual_path` (not run in a live session); a live model session that follows one of the 12 new instruction lines (the tests prove the scripts and the text, not the model); Node v22.18.0 exactly (proven on v22.23.1).
 
-Record under RISKS: the 2 dist copies of the old text and of the name; the 40 source lines of classes P2 and P3; the twins in pipelines/analogy/03-search.md and references/meeting/filing-protocol.md; the orchestration description that still says "handle admin".
+Record under RISKS: the 2 dist copies of the old text and of the name; the lower class of shell lines (19 `$ARGUMENTS` lines and 6 lines with a value that the person gives); the 2 lines of commands/room.md with `<id or words>` and no quotes; the permission prompt for the temp file in `/mos:rs-experts` until the F1 audit adds `Write`; the orchestration description that still says "handle admin"; the pin `16 passed, 2 failed` of tests/test-359-prose-budget.cjs, which the card-fire branch edits.
+
+Record under NEXT: the main session reviews the 10 commits, then the F1 codemod runs on top of the merged boundary work. Nothing is pushed or merged without the owner.
 
 Do not write the personal name in the SUMMARY. No em dash, no en dash, no user name, no host name, no home path. Write table statements with a hyphen (CREATE-TABLE, DROP-TABLE).
 
-Do not commit this plan or the SUMMARY unless the main session says so; the quick workflow of the main session makes that commit (explicit paths, `git add -f`). Do not edit .planning/STATE.md.
+Do not commit this plan or the SUMMARY; the main session decides that commit. Do not edit .planning/STATE.md.
 </output>
-
-## AMENDMENTS (plan checker, 2026-11-27 night; verdict PASS WITH CHANGES; binding; they override the text above where they differ)
-
-- C1 (Task 3; goal 2). Add `pipelines/analogy/03-search.md` to `files_modified` and to Task 3. Its line 58 tells the model to run a vector search with the abstract function description as query text. Replace line 58 with: `2. **brain_search_semantic**: Vector search with a generic domain handle only as query text (the TRIZ parameter names, or one to three plain keywords that name a field); when no generic handle exists, ask the person and send nothing`. Add test case B7 that pins this line. First check that no test pins the old line; if one does, update it in the same task and say so.
-- C2 (Task 1 Step 2; execution). A new worktree has no node_modules, so `require('zod')` fails there. The executor is authorised to run `npm ci --ignore-scripts` in the new worktree before Task 1. It installs from the shrinkwrap only; the root package.json and npm-shrinkwrap.json must not change.
-- C3 (Facts). The planning branch HEAD moved after this plan was written, and it is 3 commits behind origin/main. scripts/check-substrate.cjs and lib/core/doctor/class-s-eureka-smoke.cjs differ on origin/main, so the substrate count 203 and the 8 red results are UNVERIFIED there. Task 1 Step 3: on a mismatch of any baseline, return the measured values and do not continue.
-- C4 (Task 5 behaviour). Add cases: `ATTACH DATABASE '<temp path>' AS x` makes no file; `SELECT 1; DELETE FROM nodes` changes no row; a PRAGMA and an INSERT each get the fixed read-only line.
-- C5 (Task 3). references/meeting/filing-protocol.md:192 holds the twin of the false sentence of F14, and the MCP `meeting` tool returns it. Fix it in Task 3 with the same wording, and add it to `files_modified`.
-- C6 (F17 wider class; recorded, not built here). The 40 other source lines stay in this cut; they ship today and the model, not a script, builds each command. The dangerous lines (text not typed by the person, or free text) need script changes (stdin input) and go first in the follow-up slice: commands/file-meeting.md:1204, 1206, 1211; skills/conversation-mode/SKILL.md:162; commands/new-project.md:300; commands/rooms.md:245; commands/room.md:375 and 457; commands/bono.md:135; commands/rs-experts.md:93; commands/dominant-designs.md:166. The ratchet test of this plan stays.
-- Recorded risk (not in this quick): a personal name also occurs in other tracked files, some shipped by npm (scripts/self-update, scripts/migrate-stale-user-settings.cjs, scripts/power-demo-prompt.md, CHANGELOG.md) and in docs and test fixtures. This quick fixes commands/update.md only. The owner decides the rest.
