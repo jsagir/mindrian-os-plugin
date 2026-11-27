@@ -1,0 +1,443 @@
+{
+  "legs": [
+    {
+      "id": "SP7a",
+      "leg": "extension reached through the bridge (tool prefix, parent exe)",
+      "if_a": "3.7a as written",
+      "if_b": "NEEDS_HUMAN: owner chooses extension with system Node, or config fallback (3.7b)",
+      "kind": "decision",
+      "lines": [
+        "SP7a"
+      ]
+    },
+    {
+      "id": "SP7b",
+      "leg": "runtime: node:sqlite with timeout, process.execPath, detached spawn survives",
+      "if_a": "3.7a as written",
+      "if_b": "NEEDS_HUMAN (as SP7a)",
+      "kind": "decision",
+      "lines": [
+        "SP7b"
+      ]
+    },
+    {
+      "id": "SP7c",
+      "leg": "installer accepts @scope paths",
+      "if_a": "as written",
+      "if_b": "single-file JS bundle in tools/mcpb, sqlite-vec kept as files; re-test",
+      "kind": "decision",
+      "lines": [
+        "SP7c"
+      ]
+    },
+    {
+      "id": "SP7d",
+      "leg": "size: the 0.1 payload installs",
+      "if_a": "gates set from 0.1",
+      "if_b": "NEEDS_HUMAN with the numbers",
+      "kind": "decision",
+      "lines": [
+        "SP7d-install",
+        "SP7d"
+      ]
+    },
+    {
+      "id": "SP7e",
+      "leg": "two servers in one manifest (expected B: the pinned tool's schemas hold one `server` object, gap G7)",
+      "if_a": "the shim may ride in the extension",
+      "if_b": "shim only in 3.7b",
+      "kind": "decision",
+      "lines": [
+        "SP7e"
+      ]
+    },
+    {
+      "id": "SP7i",
+      "leg": "the `rooms_home` setting of the install dialog reaches the server (`s1_where` shows `rooms_home.set` true and `exists` true after the owner picks a folder) [gap G13]",
+      "if_a": "3.7a as written",
+      "if_b": "the extension uses the default `~/MindrianRooms` only; the doctor says so; the setting is removed from the manifest",
+      "kind": "decision",
+      "lines": [
+        "SP7i-dialog",
+        "SP7i"
+      ]
+    },
+    {
+      "id": "SP7f",
+      "leg": "install channel (drag, double-click, Settings)",
+      "if_a": "record only, no design change",
+      "if_b": "record only",
+      "kind": "record",
+      "lines": [
+        "SP7f"
+      ]
+    },
+    {
+      "id": "SP7g",
+      "leg": "local Code tab loads the extension",
+      "if_a": "collision guard needed (as designed)",
+      "if_b": "collision guard kept, harmless",
+      "kind": "decision",
+      "lines": [
+        "SP7g"
+      ]
+    },
+    {
+      "id": "SP7h",
+      "leg": "extension child survives a Desktop quit",
+      "if_a": "record only (367 recovers on the next call)",
+      "if_b": "record only",
+      "kind": "record",
+      "lines": [
+        "SP7h"
+      ]
+    },
+    {
+      "id": "SP7j",
+      "leg": "client name [W1]: the `clientInfo.name` that the server gets in the merged chat (through the extension and the bridge) and in the local Code tab, from `s1_where`. A = both names pass `isWritePathEnabled` today (chat: `claude-ai` or a Claude Code name; Code tab: a Claude Code name). B = the chat sends one stable name that the rule does not know. C = no name, an empty name, or a name that changes",
+      "if_a": "the write gate stays as it is (3.3)",
+      "if_b": "B: slice 1 adds the exact name as one anchored row (3.3, AC1.6). C: NEEDS_HUMAN (3.3)",
+      "kind": "decision",
+      "lines": [
+        "SP7j-chat",
+        "SP7j-code"
+      ]
+    },
+    {
+      "id": "SP4",
+      "leg": "one process per conversation or per app",
+      "if_a": "per app: build 3.9",
+      "if_b": "per conversation: drop 3.9",
+      "kind": "decision",
+      "lines": [
+        "SP4"
+      ]
+    },
+    {
+      "id": "SP5a",
+      "leg": "Code tab CLAUDE_CODE_ENTRYPOINT and CLAUDE_CODE_SESSION_ID",
+      "if_a": "non-empty, not `cli`: 3.1 rule",
+      "if_b": "`cli` or empty: no 3.1 change",
+      "kind": "decision",
+      "lines": [
+        "SP5a"
+      ]
+    },
+    {
+      "id": "SP5b",
+      "leg": "hooks.json fires in the Code tab",
+      "if_a": "as designed (P2 has hooks)",
+      "if_b": "NEEDS_HUMAN: P2 row of 3.0 is wrong",
+      "kind": "decision",
+      "lines": [
+        "SP5b",
+        "SP5b-file"
+      ]
+    },
+    {
+      "id": "SP5c",
+      "leg": "MCP Apps render in the Code tab",
+      "if_a": "record only",
+      "if_b": "record only",
+      "kind": "record",
+      "lines": [
+        "SP5c"
+      ]
+    },
+    {
+      "id": "SP6a",
+      "leg": "bridged `ui://` card renders in the merged chat",
+      "if_a": "slices 4b, 12 to 14 as designed",
+      "if_b": "NEEDS_HUMAN: components and click proof need another route; slice 11 returns to the owner",
+      "kind": "decision",
+      "lines": [
+        "SP6a"
+      ]
+    },
+    {
+      "id": "SP6b",
+      "leg": "the card's button reaches the app-only tool `s1_click` (`app.callServerTool`) and the server sees the call",
+      "if_a": "as designed (G-6)",
+      "if_b": "NEEDS_HUMAN (as SP6a)",
+      "kind": "decision",
+      "lines": [
+        "SP6b"
+      ]
+    },
+    {
+      "id": "SP6c",
+      "leg": "the model cannot see or call `s1_click`, and the same for the marked tool `s1_click_hot` (ask it to list and to call each tool; r5.3: a hot mark must not show an app-only tool to the model)",
+      "if_a": "as designed (G-6)",
+      "if_b": "NEEDS_HUMAN: the click proof is void on this host; material approvals stay Code tab only",
+      "kind": "decision",
+      "lines": [
+        "SP6c",
+        "SP6c-hot"
+      ]
+    },
+    {
+      "id": "SP6h",
+      "leg": "deferral and app-only tools [X1]: with the 40 dummies loaded (`MOS405_DUMMIES=1`), in the chat and in the Code tab, the owner clicks button 1 (`s1_click`, no mark) and button 2 (`s1_click_hot`, marked). Evidence: the probe log (which calls arrived) and the model's answer to \"did you use a tool search to list the zz_dummy tools\". A = both calls arrive while the host defers unmarked tools. B = only the marked one arrives. NOT TESTABLE = the host defers nothing on that place",
+      "if_a": "record for 405; 402 may leave `gate_click` and `player_step` unmarked. A is the verdict only when both places give A",
+      "if_b": "402 marks both hot (3.13); also when NOT TESTABLE. Mixed result (A on one place, B or NOT TESTABLE on the other): the verdict is B, because the tool list is the same on every place (3.13, program C4). SP6a = B: the chat part of SP6h is NOT RUN; the Code tab part is recorded; the verdict is B [R6m8]",
+      "kind": "decision",
+      "lines": [
+        "SP6h-chat-hot",
+        "SP6h-code-click",
+        "SP6h-code-hot"
+      ]
+    },
+    {
+      "id": "SP6g",
+      "leg": "blank frame: the host says a card was shown when it did not paint (research UNVERIFIED 4, 5)",
+      "if_a": "record only; the decision rule of 3.12.5 already covers it",
+      "if_b": "record only",
+      "kind": "record",
+      "lines": [
+        "SP6g"
+      ]
+    },
+    {
+      "id": "SP6d",
+      "leg": "instructions forwarded (canary)",
+      "if_a": "no tool-text copy",
+      "if_b": "AC7.4 copies the Part 8 sentence",
+      "kind": "decision",
+      "lines": [
+        "SP6d-1",
+        "SP6d-2"
+      ]
+    },
+    {
+      "id": "SP6e",
+      "leg": "MCP prompts listed as slash commands",
+      "if_a": "record only",
+      "if_b": "record only",
+      "kind": "record",
+      "lines": [
+        "SP6e-slash",
+        "SP6e-menu"
+      ]
+    },
+    {
+      "id": "SP6f",
+      "leg": "ext-apps message API from a view into the chat",
+      "if_a": "C3 click sends the move",
+      "if_b": "C3 shows a copyable line instead",
+      "kind": "decision",
+      "lines": [
+        "SP6f"
+      ]
+    },
+    {
+      "id": "SP9",
+      "leg": "deferral (OR-16): which tools the chat and the Code tab call without a search; does the per-tool mark `_meta[\"anthropic/alwaysLoad\"]: true` change it (marked `zz_dummy_01` to `_20` against unmarked `_21` to `_40`; no server-level key)",
+      "if_a": "record only for 405; feeds Phase 402",
+      "if_b": "record only",
+      "kind": "record",
+      "lines": [
+        "SP9-chat-list",
+        "SP9-chat-call",
+        "SP9-code-list",
+        "SP9-code-call"
+      ]
+    },
+    {
+      "id": "SP1a",
+      "leg": "Customize plugin server bridged",
+      "if_a": "doctor note",
+      "if_b": "no change",
+      "kind": "decision",
+      "lines": [
+        "SP1",
+        "SP1a"
+      ]
+    },
+    {
+      "id": "SP1b",
+      "leg": "plugin hooks fire in the merged chat",
+      "if_a": "record only",
+      "if_b": "record only",
+      "kind": "record",
+      "lines": [
+        "SP1b-model",
+        "SP1b-file"
+      ]
+    },
+    {
+      "id": "SP1c",
+      "leg": "skill bash sees CLAUDE_PLUGIN_ROOT in the sandbox",
+      "if_a": "reopen the skills guard (stamp-firing-block mechanism)",
+      "if_b": "no change",
+      "kind": "decision",
+      "lines": [
+        "SP1c"
+      ]
+    },
+    {
+      "id": "SP1d",
+      "leg": "Desktop quit mid-call",
+      "if_a": "record only",
+      "if_b": "record only",
+      "kind": "record",
+      "lines": [
+        "SP1d"
+      ]
+    },
+    {
+      "id": "SP2a",
+      "leg": "write lands after a lost response",
+      "if_a": "3.3 as designed",
+      "if_b": "slice 3 returns to EGM (journal design)",
+      "kind": "decision",
+      "lines": [
+        "SP2-base",
+        "SP2-readonly",
+        "SP2a-chat",
+        "SP2a"
+      ]
+    },
+    {
+      "id": "SP2b",
+      "leg": "exit between file and row (pass rule: gap G9 above)",
+      "if_a": "3.3 resume as designed",
+      "if_b": "slice 3 returns to EGM",
+      "kind": "decision",
+      "lines": [
+        "SP2b-chat",
+        "SP2b",
+        "SP2b-resume"
+      ]
+    },
+    {
+      "id": "SP2c",
+      "leg": "claim_write retry after a Desktop restart",
+      "if_a": "record only (R18)",
+      "if_b": "record only",
+      "kind": "record",
+      "lines": [
+        "SP2c"
+      ]
+    },
+    {
+      "id": "SP8",
+      "leg": "plugin remote server in chat, web, mobile; card renders; real prefix",
+      "if_a": "plugin route is the default",
+      "if_b": "connector step is the chat route",
+      "kind": "decision",
+      "lines": [
+        "SP8-desktop",
+        "SP8-web",
+        "SP8-mobile"
+      ]
+    },
+    {
+      "id": "SP3",
+      "leg": "cloud Code session marker and disk",
+      "if_a": "`cloud_session` from it",
+      "if_b": "R2 stays",
+      "kind": "decision",
+      "lines": [
+        "SP3",
+        "SP3-local"
+      ]
+    },
+    {
+      "id": "SP10",
+      "leg": "(OR-22, owner-run, optional for the 405 verdict) connect the server or the extension to the ChatGPT desktop chat by the route the GENUI research section 7 names; record which tools and views load",
+      "if_a": "record only",
+      "if_b": "record only. If ChatGPT reaches only remote servers, no remote room route is designed (Part 9, 3.8); owner item O11 for a later phase",
+      "kind": "record, optional",
+      "lines": [
+        "SP10",
+        "SP10-tools",
+        "SP10-where",
+        "SP10-card"
+      ]
+    }
+  ],
+  "session_lines": [
+    "BACKUP",
+    "NODE-SWITCH",
+    "ROUTE",
+    "DESKTOP-VERSION",
+    "SYSTEM-NODE",
+    "SP1-code",
+    "CLEANUP-EXT",
+    "CLEANUP-PLUGIN",
+    "CLEANUP-CONFIG",
+    "CLEANUP-CHECK",
+    "DONE"
+  ],
+  "line_order": [
+    "BACKUP",
+    "NODE-SWITCH",
+    "SP7f",
+    "SP7i-dialog",
+    "ROUTE",
+    "SP7c",
+    "SP7a",
+    "SP7j-chat",
+    "SP7i",
+    "SP7b",
+    "SP6a",
+    "SP6b",
+    "SP6h-chat-hot",
+    "SP6f",
+    "SP6g",
+    "SP6c",
+    "SP6c-hot",
+    "DESKTOP-VERSION",
+    "SP9-chat-list",
+    "SP9-chat-call",
+    "SP4",
+    "SP6d-1",
+    "SP6d-2",
+    "SP6e-slash",
+    "SP6e-menu",
+    "SYSTEM-NODE",
+    "SP9-code-list",
+    "SP9-code-call",
+    "SP7g",
+    "SP7j-code",
+    "SP5a",
+    "SP5b",
+    "SP5b-file",
+    "SP5c",
+    "SP6h-code-click",
+    "SP6h-code-hot",
+    "SP7d-install",
+    "SP7d",
+    "SP7e",
+    "SP7h",
+    "SP2c",
+    "SP1",
+    "SP1a",
+    "SP1b-model",
+    "SP1b-file",
+    "SP1c",
+    "SP1d",
+    "SP3-local",
+    "SP1-code",
+    "SP2-base",
+    "SP2-readonly",
+    "SP2a-chat",
+    "SP2a",
+    "SP2b-chat",
+    "SP2b",
+    "SP2b-resume",
+    "SP8-desktop",
+    "SP8-web",
+    "SP8-mobile",
+    "SP3",
+    "CLEANUP-EXT",
+    "CLEANUP-PLUGIN",
+    "CLEANUP-CONFIG",
+    "CLEANUP-CHECK",
+    "SP10",
+    "SP10-tools",
+    "SP10-where",
+    "SP10-card",
+    "DONE"
+  ]
+}
