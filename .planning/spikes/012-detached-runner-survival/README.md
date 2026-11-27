@@ -6,8 +6,8 @@ type: standard
 design: "367 S1 (367-DESIGN.md r7 section 6, Spike S1; section 5.3 spawn rule; section 12 risk 4)"
 plan: 367-07
 question: "When an MCP server spawns the catch-up runner with the design 5.3 spawn rule (process.execPath, env process.env, detached true, stdio ignore, windowsHide true, child.on('error'), unref) and the request ends or the window closes, does the child reach its final status on a Windows Claude Desktop host and in Cowork? If not, slice c uses the worker_threads fallback."
-status: open
-verdict: PENDING
+status: closed
+verdict: detached
 related: [011]
 tags: [mcp, spawn, detached, windows, desktop, cowork, phase-367]
 ---
@@ -131,7 +131,7 @@ MINDRIAN_ROOMS_HOME under `/tmp`. Runner mode used the real `scripts/graph-catch
 checkout (plan 367-05) on a fixture room born through `lib/core/navigation/room-birth.cjs` by a temp
 script outside the kit folder. The server was killed with SIGKILL right after the `s1_spawn` reply.
 The caller of this run did not permit a `results.json` before the owner run, so the events are
-recorded here; Task 3 of plan 367-07 writes `results.json`.
+recorded here; Task 3 of plan 367-07 wrote `results.json` (with a third local run of 2026-11-27).
 
 | run | label | status | observation |
 |-----|-------|--------|-------------|
@@ -148,4 +148,14 @@ The Linux leg proves the spawn rule on Linux only. It says nothing about the Win
 Cowork; legs A and B decide the verdict.
 
 ## Results
-PENDING the owner legs (Task 2) and the verdict (Task 3 of plan 367-07).
+
+Verdict: `detached` (2026-11-27). Legs A1 and A2 passed on the owner Windows host (Claude Desktop,
+merged chat, mode stand_in). Legs B1 and B2 NOT RUN: Cowork is merged into chat on this account
+(Anthropic help article 16761823), so there is no separate Cowork mode. Leg C NOT RUN (optional,
+skipped by the owner). The probe entry was removed from the Desktop config (backup
+`claude_desktop_config.json.bak-367s1`). Events: `results.json`. Record and risks:
+`.planning/phases/367-newborn-room-graph-connected-no-repair/367-S1-RESULT.md`.
+
+The local probe server appears in the merged chat as `mcp__remote-devices__s1-probe__*`: the cloud
+conversation reaches the local MCP server through the Desktop device bridge, and local tools work only
+while Desktop is open.
