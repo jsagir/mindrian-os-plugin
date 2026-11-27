@@ -633,3 +633,14 @@ The SUMMARY names each of the 5 records as OPEN. The executor does not mark one 
 
 End the report with the fields STATUS, CHANGED, VERIFIED, UNVERIFIED, RISKS, NEXT.
 </output>
+
+## Checker edits (binding; they override the text above where they differ)
+
+Source: plan check of 2026-11-28 at boundary HEAD e0269b08d, verdict PASS WITH CHANGES. Proven by an independent scan of 255 files: host-read `allowed-tools` in 118 files, dead in 109 (55 commands, 54 skills); no odd file shape (no CRLF, BOM, tab, quoted or indented key, double key).
+
+- C1 (blocker class). Rule A1 text and leg Q1: "comment lines are skipped" is "a line that matches /^\s*#/ is skipped (column 0 or indented)". Task 1 step 10 adds: "A block-sequence parser skips a line that matches /^\s*#/; such a line is not an entry." Reason: commands/rs-experts.md:31 and commands/rs-thesis.md:32 (mirrors :29, :30) hold an INDENTED comment inside the dead list that names a Brain tool; with column 0 only, Q1 counts 24 and stays red after Task 2.
+- C2 (blocker class; "none weakens a test"). Task 4 step 11 cause (d) adds: "This cause also applies to a test that stays green: run `git grep -lE "allowed-tools" -- tests lib scripts`; for each test that reads the key from one of the 109 files, make it read both keys. Required: tests/test-200-local-tier0.cjs (assert that the block is not empty). More candidates: tests/296-rs-experts-degrade.test.cjs, tests/test-363-runner-contract.cjs, tests/test-289-menu-fence.cjs." tests/test-200-local-tier0.cjs joins `files_modified` and the Task 4 files.
+- C3 (warning). Task 4 step 17, known limits, adds: "scripts/verify-release section 6, scripts/check-shape-declaration.cjs, scripts/build-render-coverage.cjs and scripts/stamp-firing-block.cjs read the key allowed-tools only; they do not see the 109 pending lists. The slice that turns a class on must run them on that class."
+- C4 (warning). Task 4 automated verify, after `test -s "$Q/doctor-after.txt"`, adds: ` && test -n "$(pts PASS "$Q/doctor-before.txt")" && grep -q '^PASS  coverage-gate:' "$Q/doctor-after.txt"`.
+- Scope: the executor runs in 3 parts (a commit per task; stop after a complete task with STATUS PARTIAL when the context is long).
+- Open fact for the SUMMARY, not changed by this plan: 13 Brain entries sit in the host-read `tools:` key of 5 agent files (brain-query, grading, investor, persona-analyst, research). Rule A1 does not cover the key `tools:`. Whether the host treats an agent's `tools:` list as pre-approval is not known. Record it as an open item for Phase 401 slice 3a and owner ruling O8 (the permission prompt on Brain read tools stays).
