@@ -2,7 +2,7 @@
 phase: 404
 title: "Efficiency D: methodology commands as thin Theo recipes"
 canon_parts: [3, 7, 8, 9, 11, 12]
-status: CONTEXT; EGM design step (elephant done, goldfish next), then /gsd-plan-phase
+status: CONTEXT; EGM design step (design r3 after Goldfish round 2 and OR-30), then /gsd-plan-phase
 date: 2026-11-27
 branch: work/405-desktop (worktree /home/jsagi/dev/MindrianOS-Plugin-405)
 method: GSD frame with EGM design step (project CLAUDE.md "GSD with EGM", owner ruling 2026-11-25)
@@ -42,6 +42,15 @@ From 405-CONTEXT.md (LOCKED):
 - OR-23: Phase 405 writes the unified Shape F contract v2 and builds it (slice 12); Phase 404 adds recipe declarations and no new contract fields unless it returns to this contract.
 - OR-24: Phase 400.2.1 moves the four persona and hat cards onto shape objects, before 403 Plan B.
 - OR-25: the three provisional job sentences are the starting job statements of the decision card, the framework player and the next-move card.
+
+Added 2026-11-27 night (ids with one line each; short form of 405-CONTEXT.md:87-98, which holds the full text and stays the authority; no ruling is changed here):
+- OR-26: the MindrianOS MCP tools themselves are in scope of the 401 to 405 program (first named case: filing a meeting); it covers every MCP server that MindrianOS ships or plans to ship (the room server, the mindrian-brain shim, theo-context); a parity inventory lists all of them.
+- OR-27 (O13): inside a method in the chat, a pick (basket, choice, go back) happens in the method card (the framework player), not on a separate decision card.
+- OR-28 (O14): the method card does not fetch steps from Theo in Phase 405. The assistant copies the steps in; the card carries the label "relayed by the assistant". A server-side Theo fetch needs its own later ruling.
+- OR-29: the spike kit commit gets a narrow guard exception for `.planning/spikes/405-desktop/` only (quick 261127-spx). No `--no-verify`.
+- OR-30 (card answer "Run from own text, say so"): the goal is a working MindrianOS as one process of skills that Larry selects by context. Every skill carries its own method text in the plugin. When Theo answers, Larry uses the steps Theo gives. When Theo is not reachable, or has no steps for the method, the skill still runs from its own text and tells the person in one plain line that the steps are not from Theo this time. The rule is "run and label", not "refuse". What stays: no silent imitation (the label is mandatory, in the text and on the card); Part 8; where the PWS source and Theo differ, the PWS source wins. The label is one fixed sentence used by every renderer; the canon documents and the tests that pin the refusal behaviour are updated in a named slice (list them before any edit); no second selection path.
+
+Effect on the rulings above: OR-30 changes how R1 is carried out (the fallback is a run with a fixed label, never a refusal; 404-DESIGN.md r3 section 3.3a). R1 and R2 are not edited.
 
 Standing canon (project CLAUDE.md, Canon Compliance Core): Part 8 (no room content to the Brain or any Theo server), Part 3 (material choices through a Shape F gate), Part 7 (reuse before build), Part 9 (only a human confirms), Part 11 (born wired, declared HITL shape; R16 advisory lint), Part 12 (no grades or praise; invisibility). Connector Spine: one governed reach path `dispatchSensors` -> `decide()` -> resolver; no second selection brain.
 
