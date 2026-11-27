@@ -218,3 +218,18 @@ Outside the runner, run once before and once after, as the plan says: `node test
 - The host effect (a block is followed by an assistant turn and a card). It needs a host transcript after the fix is installed. Marked UNVERIFIED.
 - Whether the host sets `stop_hook_active: true` on the Stop after a card-fire block in the installed Claude Code version. Design 7.1 K4-R4 states it as the host rule. ASSUMED: no documentation line was read again in this step and no local record shows it yet (0 of the 12 log records has the field, R15 item 10). The new log field gives the record.
 - The lock measures on another machine than the build machine (Windows and macOS are not measured).
+
+## Checker edits (binding; they override the text above where they differ)
+
+Source: plan check of 2026-11-27, verdict PASS WITH CHANGES.
+
+1. Change 3, add: replace plan truth 6 by: "F2: on the node encoder route each shortened context names the full context file, and that file exists. The fallback route is not changed."
+2. Change 9: "19 legs" is "16 legs".
+3. Change 20 (the fixtures) is done at the START of Task 1, before the P legs. Preflight 5: the main session copied the live intercept log before the build; the executor uses the copy at the path the build brief gives (it holds more records than a later live read, because records older than 24 h drop at the next live write). The copy holds real session metadata: it stays outside the repository; fixtures keep metadata fields and synthetic text only.
+4. Change 19, add: write the lock-wait test BEFORE the edit of scripts/check-card-fire.cjs:976. Run it once at 300 attempts. Leg W0 must fail. Save the output as red evidence.
+5. Leg M1: replace "3 or more call sites" by "exactly 3 inside the text from `function main()` to `module.exports`". Reason: the whole file holds 4 matches today, so the old assert passes before the fix.
+6. Leg S4, add: "the full file is longer than `DEFAULT_BUDGET_CHARS`" (proof that the fixture is above the cap).
+7. Leg E1: "the context hash of the turn" is "`turnContextHash(deriveTurnSignals(<stdin of spawn 2>))`".
+8. Section 3, add step 7: read the Claude Code hooks reference for the Stop field `stop_hook_active` and the rule for `continue: false`; cite the lines in the SUMMARY. Answer the 4 points of owner ruling OR-47 in the SUMMARY before the first edit.
+9. The 3 verify commands of the plan that the addendum replaced by prose: the executor writes the exact commands in the SUMMARY before running them.
+10. Known risks to record in the SUMMARY, not to fix here: a 20 ms sleep can last longer on Windows (the 4,000 ms bound is then not proven there); a block by another Stop hook sets `stop_hook_active` and a real fork on that Stop is consumed with no block; on the declared-fork route one stale per-gate count can stay for 24 h.
