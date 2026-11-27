@@ -231,3 +231,56 @@ UNVERIFIED, new in r5.2:
 23. Whether `@modelcontextprotocol/server` 2.1.0 takes `capabilities.extensions` in the `McpServer` options (the slice 12 planner checks with Context7).
 24. The host limits of AskUserQuestion (options per question, questions per call) used by rule P of 3.12.2.
 25. The exact `controlJson` kind strings of Theo flow controls (the slice 13 planner reads them from 404-RESEARCH.md and a fixture).
+
+## 10. Facts added for design r5.3 (read on 2026-11-27 in the 405 worktree; PROVEN unless marked)
+
+Source: the round 6 report 405-GOLDFISH-R6-implementation-readiness.md. Every claim of that report was read in the code. No claim was wrong.
+
+Verdict and the approving list (R6M1):
+- `mintApprovalGate` builds `approving` and `rejecting` from its spec (lib/mcp/approval-gate.cjs:45-46) and a local `verdictFor(ids)`: an approving id gives `approve`, else a rejecting id gives `reject`, else `defer` (:51-56). `verdictFor` goes into the render context only (:90).
+- Its `mintGate` call stores `card`, `sessionId`, `kind`, `resumeFn`, `approving` and `renderer` (:99-110). It does not store `rejecting`.
+- Callers with a `rejecting` list: lib/mcp/tools/research.cjs:406 (`['stop']`, approving `['run']`), :441 (`[FILE_NOTHING]`, a multi card), lib/mcp/tools/eureka-capability-jobs.cjs:328 (`['stop']`, approving `['approve_run']`). research.cjs:233 passes `rejecting: []`.
+- Minters that use the verdict words as option ids: lib/mcp/tools/chain.cjs:227-229; lib/mcp/never-do-gate.cjs:96-101 and :241-243. The room creation gate stores `approving: ['approve']` (lib/mcp/startup-operations.cjs:61).
+- `checkVerdictAgainstApproving(entry, chosenIds, verdict)` (lib/mcp/gate-render.cjs:532-539): with an `approving` array, `approve` needs an approving id (`chosen_not_approving`), and `reject` or `defer` must name none (`verdict_chosen_mismatch`). An entry with no `approving` array is not checked.
+- The decision view has a verdict select (lib/mcp/app-html/decision.html:35; hidden when every option id is a verdict word, :132-134). Confirm reads it (:147), takes a single verdict-word id as the verdict (:148), and refuses in the view when "approve" and "holds an approving id" disagree (:149-152). It calls gate_answer (:155).
+- gate_render has an `approving` input with the refusal `bad_approving` (lib/mcp/tools/gate.cjs:1433). It has no `rejecting` input.
+
+Render of a stored card (R6M2):
+- A ledger entry holds `card` and `renderer`, not `rendered` (approval-gate.cjs:99-110; startup-operations.cjs:37-38).
+- `renderGate` calls `normalizeCard` and, for a binding card, the fire-once check `shouldFireBindingCard` (gate-render.cjs:673-679). `normalizeCard` keeps a given `gate_id` and mints one only when it is absent (:288-290). gate-render.cjs has no ledger call.
+- A mirror sets `elicitation: false` (gate.cjs:1510). The open-gate cap is checked at gate.cjs:1456. `pickRenderer` is at gate-render.cjs:123; `ledgerRenderer` at :717.
+
+View and the next card (R6M3):
+- `nextGate(data)` reads `chain_result.gate`, `gate`, or the result itself when it holds `card` and `gate_id` (decision.html:59-64). After an answer the view draws that gate (:162-163). No field named `card_key` exists in the code today.
+- The decision view is registered with `visibility: ['model', 'app']` (lib/mcp/gate-app.cjs:7).
+
+Ledger and replay (R6m1 to R6m3):
+- `mintGate` refuses only a live entry of another session; for the same session it replaces the entry with `_ledger.set` (lib/mcp/gate-ledger.cjs:114-131). A counter on the entry would restart.
+- The binding card with no bound room is consumed with no room write and returns `room_write: 'skipped_no_bound_room'` (gate.cjs:1747-1764). `_answerWithoutLiveGate` returns `replay_lookup_failed` for an unbound session, else `gate_expired` or `unknown_gate`, when no saved answer is found (:695-735).
+- The room creation card (:1724), the recovery card (:1730) and the Eureka opt-in card (:1736) are answered before the write room is resolved (:1747). UNVERIFIED: whether each leaves an answer record that `_lookupAnswerAnchor` finds.
+
+room_bind (R6m8):
+- The cwd leg takes the folder basename at lib/mcp/tool-router.cjs:2386 and binds it at :2387.
+
+Tool loader (round 6 UNVERIFIED item):
+- lib/mcp/register-core-tools.cjs discovers every lib/mcp/tools/*.cjs file, sorted (:77); each module exports a `connectors` array (:15). scripts/mindrian-mcp-server.cjs:11 names this loader.
+
+Phase 404 note X-404-1 (CITED from 404 files, not edited):
+- 404-DESIGN.md r2 lines 165 to 185: the node table (step, basket with `{rule: 'queue', then}`, choice, return, filing, next); `back` goes to the node the walk came from and keeps answers; the return count is `state.returns[<return node id>]`, cap `MAX_RETURNS` 2, per return node.
+- 404-RESEARCH.md fact 12.2 (PROVEN there, theo-context `framework_steps`, 2026-11-27): the Theo control kind strings are `any-order`, `ordered-dependency`, `choice`, `repeat-return`. This closes UNVERIFIED item 25 of section 9.
+- 404-DESIGN.md AC5 (line 371) needs the names of the AskUserQuestion adapter and of the view model function; r5.3 names them `toAskUserQuestion` and `toViewModel`.
+
+Write gate by client name (W1; source 405-MCP-PARITY-GOLDFISH-R1-codebase-details.md finding MA-1, read in code):
+- `isWritePathEnabled({surface, clientVersion})` (lib/mcp/mcp-first-flag.cjs:131-145): true for the hand-set flag (`isMcpFirst`, :41), for host `claude-code`, and for a tier 0 host; false for an unknown host.
+- `writePathRefusal` returns `write_path_disabled` with a hint (lib/mcp/tools/claim.cjs:85-93; graph.cjs:96-103). First-step callers: claim.cjs:123 (claim_write), graph.cjs:232 and :274 (graph_write, memory_event), views.cjs:559 (artifact_file; refusal text at :118), claim-verify.cjs:91, question.cjs:127.
+- `HOST_TIER_MAP` (lib/mcp/surface-detect.cjs:137-164): tier 1 `claude-code` by `/claude.?code/i`; tier 0 `claude-desktop` only by `/^claude-ai$/i` (:154); the comment at :144-153 says Cowork is not listed until a live probe confirms its client name. `detectHostTier` is at :186.
+- lib/mcp/tools/gate.cjs and chain.cjs hold no call of `isWritePathEnabled` (grep; chain.cjs:45-50 is a comment that says why).
+- UNVERIFIED: the `clientInfo.name` that the merged chat sends through the device bridge, and the one of the Desktop Code tab (leg SP7j). Before r5.3 the probe printed `clientInfo`, but no leg recorded the name with a verdict.
+
+UNVERIFIED, new in r5.3:
+26. Whether the room creation, recovery and Eureka opt-in gates leave an answer record for a replay (the slice 4b planner reads each).
+27. Whether a test compares a whole gate_render payload, so that the new fields `card_key` and `rejecting` break it (the slice 4b planner greps the wire snapshot files and the gate suites).
+28. Whether a host shows an app-only tool to the model when the tool carries the hot mark (leg SP6c, extended in r5.3 to `s1_click_hot`).
+29. Whether every material minter's card holds an option that is not approving (AC4b.9 lists them; tool-router.cjs:1882, sensors.cjs:737 and canon-release.cjs:286 were not read for this).
+30. No test was run for r5.3; it is a design change only.
+
