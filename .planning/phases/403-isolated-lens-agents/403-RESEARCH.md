@@ -2,7 +2,7 @@
 phase: 403
 kind: research (EGM elephant)
 date: 2026-11-27
-base: work/405-desktop at 63f3b303d (worktree /home/jsagi/dev/MindrianOS-Plugin-405)
+base: work/405-desktop at 63f3b303d (worktree ~/dev/MindrianOS-Plugin-405)
 marks: PROVEN = read in a file or run here. CITED = doc or planning file. GUESS = inference. UNVERIFIED = not run.
 rule: every code fact has a file and a line. No test suite was run. No probe was run.
 update: 2026-11-27 resolve step added R-17 to R-24 and corrected R-3, R-5, R-10, R-12 and summary item 7 (each correction is marked "r2").
@@ -17,7 +17,7 @@ update: 2026-11-27 resolve step added R-17 to R-24 and corrected R-3, R-5, R-10,
 3. Test S7 of tests/test-400-job-sentences.cjs freezes every agent byte for byte against commit c1e496ae8, except the 4 job lines (R-4). Any new frontmatter line fails it. Plan A must re-base it.
 4. `_dispatchFanOut` in lib/core/chain-executor.cjs dispatches no agent (R-6). The 400.1 K8 sentence "5 lens-worker calls ... through `_dispatchFanOut`" cannot work as written.
 5. The repo has a written doctrine against repurposing an agent (R-8). A merge into one lens-worker goes against it.
-6. Merging 8 narrow agents saves about 400 tokens per session (R-9). `omitClaudeMd` saves about 25 KB per spawn on the owner's machine (R-10). Isolation is the large lever; the merge is a small one.
+6. Merging 8 narrow agents saves about 400 tokens per session (R-9). `omitClaudeMd` saves [measured on the owner's machine; not recorded] per spawn (R-10). Isolation is the large lever; the merge is a small one.
 7. (r2) The planning rule "subagents cannot spawn subagents" is wrong for Claude Code today. Source of the correction: the official sub-agents doc, read through a summarizing fetch (CITED, exact quote UNVERIFIED), plus one host observation in this step (R-23, PROVEN for a general subagent that holds the Agent tool). Still UNVERIFIED: a spawn by a plugin agent with a `tools:` list, and the merged chat. No 403 design choice depends on nesting.
 8. 400.2.1 edits no agent file in its draft scope (R-14). The overlap with 403 is commands/persona.md, not agents/.
 
@@ -132,7 +132,7 @@ Agent descriptions load into the Agent tool listing of every session (GUESS: the
 
 ## R-10 Saving of omitClaudeMd (PROVEN size, GUESS on what loads)
 
-On the owner's machine (wc -c, this session): /home/jsagi/.claude/CLAUDE.md 3,410 B; /home/jsagi/.claude/projects/-home-jsagi/memory/MEMORY.md 22,325 B (r2: 22,434 B at the resolve step; the file grows); the project CLAUDE.md of this repo 25,173 B plus 4 includes 10,392 B. A subagent run in a room loads the user CLAUDE.md and the MEMORY.md of the cwd project (400.1-RESEARCH.md:144, PROVEN for one transcript). GUESS: the memory folder for a room cwd is a different slug, so its size depends on the room. One 400.2 deep run is 16 to 28 agent runs (400.2-OWNER-REVIEW.md:289). At about 25 KB a run, a deep run carries 400 to 700 KB of instruction text, about 100k to 175k tokens. This is an estimate until the K5 probe measures it.
+On the owner's machine (wc -c, this session): ~/.claude/CLAUDE.md [measured on the owner's machine; not recorded]; ~/.claude/projects/<home slug>/memory/MEMORY.md [measured on the owner's machine; not recorded] (r2: [measured on the owner's machine; not recorded] at the resolve step; the file grows); the project CLAUDE.md of this repo 25,173 B plus 4 includes 10,392 B. A subagent run in a room loads the user CLAUDE.md and the MEMORY.md of the cwd project (400.1-RESEARCH.md:144, PROVEN for one transcript). GUESS: the memory folder for a room cwd is a different slug, so its size depends on the room. One 400.2 deep run is 16 to 28 agent runs (400.2-OWNER-REVIEW.md:289). At [measured on the owner's machine; not recorded] a run, a deep run carries [measured on the owner's machine; not recorded] of instruction text (16 to 28 times the value of one run). This is an estimate until the K5 probe measures it.
 
 ## R-11 The review-contract denylist reads agent names (PROVEN)
 
@@ -170,7 +170,7 @@ Commands pass bare names (`subagent_type: grading`, commands/grade.md:138). data
 
 ## R-17 A subagent with no omitClaudeMd gets the user CLAUDE.md and MEMORY.md (PROVEN, second record)
 
-The resolve step ran as a subagent (general type, Claude Code 2.1.332, 2026-11-27). Its context held the user file /home/jsagi/.claude/CLAUDE.md, the index /home/jsagi/.claude/projects/-home-jsagi/memory/MEMORY.md and the project CLAUDE.md of the worktree with its 4 includes. This agrees with the plugin-agent record of 400.1-RESEARCH.md:143-144. It is not a plugin agent record and it says nothing about `omitClaudeMd`.
+The resolve step ran as a subagent (general type, Claude Code 2.1.332, 2026-11-27). Its context held the user file ~/.claude/CLAUDE.md, the index ~/.claude/projects/<home slug>/memory/MEMORY.md and the project CLAUDE.md of the worktree with its 4 includes. This agrees with the plugin-agent record of 400.1-RESEARCH.md:143-144. It is not a plugin agent record and it says nothing about `omitClaudeMd`.
 
 ## R-18 404 r1 needs nothing from 403 (CITED)
 
@@ -190,7 +190,7 @@ agents/grant-reviewer.md:10-11 `hitl_shape: "F.8"` (before the first comment lin
 
 ## R-22 Measured values at the resolve step (PROVEN)
 
-`claude --version`: 2.1.332 (2.1.271 or later is needed for `omitClaudeMd`). `wc -c`: user CLAUDE.md 3,410 B; MEMORY.md of project `-home-jsagi` 22,434 B; repo CLAUDE.md 25,173 B; the 4 includes 944 + 3,156 + 949 + 5,343 = 10,392 B. MEMORY.md is 87 percent of the 25,844 B that R-10 calls "about 25 KB". The doc does not say that `omitClaudeMd` removes MEMORY.md (R-2), so the saving has two cases (403-DESIGN.md 3.3). A scratch cwd has no memory folder of its own; the probe needs a canary MEMORY.md in `~/.claude/projects/<scratch slug>/memory/` to measure this (ASSUMED path form, from the path of the owner file).
+`claude --version`: 2.1.332 (2.1.271 or later is needed for `omitClaudeMd`). `wc -c`: user CLAUDE.md [measured on the owner's machine; not recorded]; MEMORY.md of project `<home slug>` [measured on the owner's machine; not recorded]; repo CLAUDE.md 25,173 B; the 4 includes 944 + 3,156 + 949 + 5,343 = 10,392 B. MEMORY.md is a share of the sum of the 2 owner files, the value that R-10 states per spawn (share and sum: [measured on the owner's machine; not recorded]). The doc does not say that `omitClaudeMd` removes MEMORY.md (R-2), so the saving has two cases (403-DESIGN.md 3.3). A scratch cwd has no memory folder of its own; the probe needs a canary MEMORY.md in `~/.claude/projects/<scratch slug>/memory/` to measure this (ASSUMED path form, from the path of the owner file).
 
 ## R-23 Nested subagents: host observation (PROVEN, narrow)
 

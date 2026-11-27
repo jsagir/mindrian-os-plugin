@@ -4,7 +4,7 @@ title: "Efficiency C: isolated lens agents (omitClaudeMd read-only reviewers, a 
 canon_parts: [7, 8, 9, 11, 12]
 status: CONTEXT; EGM design step (Elephant done, Goldfish next), then /gsd-plan-phase for Plan B; Plan A goes to a thin plan after F1 is on main
 date: 2026-11-27
-base: worktree /home/jsagi/dev/MindrianOS-Plugin-405, branch work/405-desktop at 63f3b303d
+base: worktree ~/dev/MindrianOS-Plugin-405, branch work/405-desktop at 63f3b303d
 method: GSD frame with EGM design step (project CLAUDE.md "GSD with EGM", owner ruling 2026-11-25)
 marks: PROVEN = read in a file or run here. CITED = official doc or planning file, not re-run. GUESS = inference. UNVERIFIED = not run.
 ---
@@ -37,8 +37,8 @@ A reviewer may say that the design fails a ruling. A reviewer may not say that a
 | resolution-6 | 400.2-OWNER-REVIEW.md:197, 400.2-OWNER-ANSWERS.md:28 | "agents/persona-analyst.md stays frozen. The dispatch contracts override its conflicting lines by line range." | Scope of 400.2. Any 403 edit of persona-analyst.md re-opens it (owner item O2). |
 | E2E hard gate 5 | 401-405-E2E-PLAN.md | "each phase design passes a clean Goldfish round first (401 narrow, 402 and 404 full, 403 Plan B full)" | Plan B needs a full Goldfish round. |
 | E2E hard gate 6 | 401-405-E2E-PLAN.md | "Part 8: no room content to any Theo server, in any agent prompt." | No lens mode holds a Brain or Theo tool. |
-| Developer rule | MEMORY.md "Evals use Jev" | "evals run through Jev" | Any behaviour eval of a lens mode runs through Jev. |
-| Developer rule | MEMORY.md "No em-dashes" | "NEVER use em-dashes; use hyphens" | Agent and skill text. |
+| Developer rule | owner standing rule (the source is a personal file of the owner; it is not quoted here) | evals run through Jev (restated, not copied) | Any behaviour eval of a lens mode runs through Jev. |
+| Developer rule | project CLAUDE.md, section "Writing and Structure" | "No em-dashes anywhere; use hyphens." | Agent and skill text. |
 
 Not a ruling (do not treat as locked): the E2E plan understanding U7 ("both edit the same agent files"). 403-RESEARCH.md R-14 shows that 400.2.1 edits no agent file in its draft scope.
 
@@ -72,7 +72,7 @@ Not a ruling (do not treat as locked): the E2E plan understanding U7 ("both edit
 | 405 | Contract v2 (`lib/hmi/shape-contract-v2.cjs`, slice 12) must exist before Plan B slice B4. The `.mcpb` payload holds agents/ (405-DESIGN 3.7a); a new agent file changes the payload by 1 file. | 405 elephant |
 | 404 | 403 gives the lens-worker `framework-step` mode contract before 404 plans pilot 1 (program 2d). The fan-out is dispatched by the main thread, not by `chain_run` (403-RESEARCH R-6). | 404 planner |
 | 402 | None. 403 touches no hook and no MCP tool. | n/a |
-| 367 | None. No MCP tool is added, so the census pins do not move. | jsagi-42 |
+| 367 | None. No MCP tool is added, so the census pins do not move. | the 367 session (another session) |
 | Rethinking room | The K5 probe result is filed in both places (project CLAUDE.md "Dev-Research Compositing"). | main session |
 
 ## Owner rulings from the card of 2026-11-27 night (LOCKED)

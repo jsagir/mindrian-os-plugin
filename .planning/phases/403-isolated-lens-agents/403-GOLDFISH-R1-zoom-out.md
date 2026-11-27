@@ -12,7 +12,7 @@ result: 0 Blockers, 5 Majors, 10 Minors
 
 ## Major
 
-**M1. Sections 3.1, 8 risk 1, O2.** The saving of 25 KB per spawn is not safe. R-10 gives 3,410 B for the user CLAUDE.md and 22,325 B for MEMORY.md; MEMORY.md is 87% of the figure. The doc does not say that `omitClaudeMd` removes MEMORY.md (R-2). On a P2 fail the design only records "a known limit"; the measured saving is then about 3.4 KB per spawn plus the room CLAUDE.md. Fix: make P2 record the bytes removed per spawn, and state the saving of A2 and A3 as two cases (MEMORY.md removed, MEMORY.md kept).
+**M1. Sections 3.1, 8 risk 1, O2.** The saving per spawn ([measured on the owner's machine; not recorded]) is not safe. R-10 gives [measured on the owner's machine; not recorded] for the user CLAUDE.md and [measured on the owner's machine; not recorded] for MEMORY.md; MEMORY.md is a share of the figure (share: [measured on the owner's machine; not recorded]). The doc does not say that `omitClaudeMd` removes MEMORY.md (R-2). On a P2 fail the design only records "a known limit"; the measured saving is then only the user CLAUDE.md ([measured on the owner's machine; not recorded]) per spawn plus the room CLAUDE.md. Fix: make P2 record the bytes removed per spawn, and state the saving of A2 and A3 as two cases (MEMORY.md removed, MEMORY.md kept).
 
 **M2. Sections 4, 5 (A3), O2.** The largest measured gain (16 to 28 spawns per persona deep run, plus investor and grading) is the last and optional slice of Plan A. A3 waits for 400.2.1, but only persona-analyst.md has that dependency (resolution-6, R-14). Fix: split A3 into A3a (investor, grading; gate O2 only) and A3b (persona-analyst; gate O2 and 400.2.1).
 

@@ -34,7 +34,7 @@ Plain picture. A reviewer is useful only when it did not read the notes of the a
 | F12 | IR-M8 | values left to the planner | FIXED | Plan A: 3.1 to 3.3 hold every value. Plan B: 5.1, 5.5; removed surfaces need no value |
 | F13 | IR-M10 | dispatch from a skill without a grant is a guess | FIXED | 5.2: dispatch only from a command that holds a grant row (R-15) |
 | F14 | CD-M5 | grant-reviewer is not a narrow data agent | FIXED | 3.2: removed from A2 (7 agents); R-21 |
-| F15 | ZO-M1 | the 25 KB saving rests on MEMORY.md, which the doc does not cover | FIXED | 3.3 two cases; probe leg P2 records bytes |
+| F15 | ZO-M1 | the saving per spawn ([measured on the owner's machine; not recorded]) rests on MEMORY.md, which the doc does not cover | FIXED | 3.3 two cases; probe leg P2 records bytes |
 | F16 | ZO-M2 | the largest gain is the last optional slice; A3 is not split | FIXED | 4, 8: A3a and A3b |
 | F17 | ZO-M5 | 3 goal clauses have no slice | FIXED | 1.1 goal coverage |
 
@@ -133,13 +133,13 @@ Count pins: A2 adds no agent and no skill, and changes no description. So :164, 
 
 ### 3.3 The saving, as two measured cases (F15)
 
-Sizes on the owner machine today (measured with `wc -c`, R-22): user CLAUDE.md 3,410 B; MEMORY.md of the cwd project `-home-jsagi` 22,434 B. The project CLAUDE.md of a room is a per-room value X (not measured; this repo's own file is 25,173 B plus 10,392 B of includes). The doc names only the user, project and local CLAUDE.md as removed; it does not name MEMORY.md (R-2). Leg P2 decides the case and records the measured bytes.
+Sizes on the owner machine today (measured with `wc -c`, R-22): user CLAUDE.md [measured on the owner's machine; not recorded]; MEMORY.md of the cwd project `<home slug>` [measured on the owner's machine; not recorded]. The project CLAUDE.md of a room is a per-room value X (not measured; this repo's own file is 25,173 B plus 10,392 B of includes). The doc names only the user, project and local CLAUDE.md as removed; it does not name MEMORY.md (R-2). Leg P2 decides the case and records the measured bytes.
 
 | | Case 1: memory file removed | Case 2: memory file kept |
 |---|---|---|
-| Removed per spawn | 3,410 + 22,434 + X = 25,844 B + X (about 6,500 tokens + X/4) | 3,410 B + X (about 850 tokens + X/4) |
-| file-meeting, 5 extractors (commands/file-meeting.md:407) | about 129 KB + 5X | about 17 KB + 5X |
-| persona deep run, 16 to 28 runs (CITED, 400.2-OWNER-REVIEW.md:289; needs A3b) | 413 to 724 KB | 55 to 95 KB |
+| Removed per spawn | U + M + X, where U is the user CLAUDE.md and M is the MEMORY.md (both [measured on the owner's machine; not recorded]); tokens: (U + M + X)/4 | U + X (U is [measured on the owner's machine; not recorded]); tokens: (U + X)/4 |
+| file-meeting, 5 extractors (commands/file-meeting.md:407) | 5 times (U + M) + 5X ([measured on the owner's machine; not recorded]) | 5 times U + 5X ([measured on the owner's machine; not recorded]) |
+| persona deep run, 16 to 28 runs (CITED, 400.2-OWNER-REVIEW.md:289; needs A3b) | 16 to 28 times (U + M) ([measured on the owner's machine; not recorded]) | 16 to 28 times U ([measured on the owner's machine; not recorded]) |
 
 Token figures use bytes / 4 (ASSUMED, 400.1-RESEARCH.md:7). The MEMORY.md size of a room cwd is another file with another size (ASSUMED equal here only to show the scale). In case 2 the main gain of Plan A is independence of the reviewer, not bytes. The O2 card shows the measured case, not this table.
 
