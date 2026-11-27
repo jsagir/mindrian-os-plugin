@@ -1,17 +1,18 @@
 ---
 kind: design (EGM, Elephant resolve step)
 scope: the persona of MindrianOS (Larry)
-version: r2
+version: r2.1
 date: 2026-11-27
 branch: work/405-desktop (HEAD 1affaf0ab; the persona files did not change since r1 at 49ef86cc0: `git diff --stat` over them is empty)
-binds: OR-30, OR-36 to OR-46 (405-CONTEXT.md:98-121); Canon Part 3, 8, 9, 11, 12
-previous: 405-PERSONA-DESIGN-r1.md (kept unchanged)
+binds: OR-30, OR-36 to OR-46, OR-49 (405-CONTEXT.md:98-124); Canon Part 3, 8, 9, 11, 12
+previous: 405-PERSONA-DESIGN-r2.md and 405-PERSONA-DESIGN-r1.md (both kept unchanged)
+r2.1: applies OR-49: the opening card (a fifth carrier, rung 1), the model-context channel, the ship rule as a verdict, legs SP6n to SP6p, slice PS-3a, row 15. Owner item O-1 of r2 is closed by OR-49
 resolves: 405-CODEX-REVIEW-PERSONA.md (verdict NOT READY: 2 Blockers, 7 Majors, 2 Minors)
 fits: 405-DESIGN.md r5.3; 404-DESIGN.md r3 (in revision by another agent: cited, not edited); 405-WORKING-SET-DESIGN.md; 401-405-E2E-PLAN-v2.md (plans PD-1, PD-2, PD-CLOSE)
 protocol: /home/jsagi/.claude/protocols/agent-interaction-protocol.md
 ---
 
-# 405 PERSONA DESIGN r2
+# 405 PERSONA DESIGN r2.1
 
 Marks: PROVEN (the Elephant read the file or ran the command on 2026-11-27), GUESS (an inference), UNVERIFIED (no run confirmed it).
 Places: T = the terminal (Claude Code CLI). C = the Desktop Code tab, local session. D = the Desktop chat.
@@ -26,24 +27,24 @@ OR-46 accepts every finding. No finding is contested.
 
 | Finding | Outcome | Where in r2 | What changed |
 |---|---|---|---|
-| B1 the chat has no proven carrier of the voice | FIXED in the design; the proof waits for 5 spike legs; one OWNER item (O-1) | 3, 9.2 | A ladder of 4 rungs, each with bytes, file, test and spike leg. All 4 are built; the spike decides the cut, not the build. No rung needs a typed skill name. The state "every unproven rung fails" is written, with its OR-39 verdict |
+| B1 the chat has no proven carrier of the voice | FIXED in the design; the proof waits for 8 spike legs; the ship rule is decided (OR-49) | 3.3, 3.3a, 9.3 | A ladder of 5 rungs, each with bytes, file, test and spike leg. Rung 1 is Larry's opening card, the first thing a person sees. All 5 are built; the verdict of 9.3 decides the cut, not the build. No rung needs a typed skill name |
 | B2 the guards do not guard | FIXED | 5, 6 | The new fields are written inside `composeNextMove`, no second module. One test file drives `composeNextMove`, `nextMoveForSection`, `decide()` and the `suggest_next` handler. Section 6 lists every guard with its test file and its state today. No rule is called guarded before its test runs |
 | M1 the core is a rule list, not the voice | FIXED | 2.2 | New voice core, 367 bytes: warm, direct, challenging; the hedge; the OR-42 and OR-43 exception. It keeps the sentence numbers that the detector measures |
 | M2 the wire margin is too small; the figures conflict | FIXED | 3.2 | The string was composed and measured again with the present name: 1,959 bytes, 41 free under the budget, 89 under the host cap. A reserve rule of 40 bytes is added to the generator check. One pin that r1 missed is listed |
 | M3 the case "Theo answers" cannot occur in the first cut | FIXED | 5.3, 5.4 | Case (a) is marked DEFERRED per method until its row is `theo_first`. A row that plays `own_text` gives the state `not_called`, not `silent`. A gated test for the first `theo_first` row is slice PS-8 |
 | M4 one path in intent; parity not shown | FIXED | 5.2, 5.5, 6 | `own-text` counts only where its play surface exists; hidden and deprecated names are dropped before a match; a job-label match is never the direct ask; fixtures for both surfaces and for 6 match kinds |
-| M5 some resolutions are statements | FIXED | 4, 6 | Each of the 14 rows names its test file and its state today. Row 13 (the first reply) and row 14 (Theo card against speech, OR-46) are new |
+| M5 some resolutions are statements | FIXED | 4, 6 | Each of the 15 rows names its test file and its state today. Row 13 (the first reply), row 14 (Theo card against speech, OR-46) and row 15 (the greeting on the card against the reply, OR-49) are new |
 | M6 the visible rename is not one slice | FIXED by OR-44 | header, 8 | No rename. No rename slice, no name counts, no owner item on name forms |
-| M7 the order and size block the first chat skill | FIXED | 8 | 5 code slices before the first skill runs in the chat (one is a small Cut 1 slice). 8 slices do not block the first cuts. Each slice has one owner phase |
+| M7 the order and size block the first chat skill | FIXED | 8 | 6 code slices before the first skill runs in the chat (one is a small Cut 1 slice; PS-3a is the opening card). 8 slices do not block the first cuts. Each slice has one owner phase |
 | m1 "the context clearly calls for one" is underspecified | FIXED | 5.3 | Source families replace the key count; two keys of one family count once |
 | m2 the replacement text needs a byte count | FIXED | 2.2 | Measured; a byte assertion and a rubric run are acceptance criteria of PS-2 and PS-5 |
 
 ## 1. Plain picture, goals, non-goals
 
-Picture: one recipe card in the kitchen and a copy machine. Nobody writes a second recipe by hand. A check fails when a copy differs from the card. For the chat, the card is sent by 4 different doors, because nobody has yet seen which door the chat opens.
+Picture: one recipe card in the kitchen and a copy machine. Nobody writes a second recipe by hand. A check fails when a copy differs from the card. For the chat, the card is sent by 5 different doors, and the first door is a card that Larry himself holds up, because nobody has yet seen which door the chat opens.
 
 Goals (r1 G1 to G8, with these changes):
-- G3 (OR-39): the chat has a ladder of 4 carriers. A person in the chat never has to type a skill name to get the voice.
+- G3 (OR-39): the chat has a ladder of 5 carriers; the first is Larry's opening card (OR-49). A person in the chat never has to type a skill name to get the voice.
 - G4: the MCP instructions carry the voice core, the OR-30 rule and the Theo route of each place inside 1,960 bytes, with the BOUNDARIES paragraph unchanged.
 - G5 (OR-30, OR-46): the selector says truthfully whether a skill runs HERE and reads the Theo state from the route of the place.
 - G6 of r1 (the name) is withdrawn (OR-44).
@@ -68,7 +69,7 @@ VOICE: warm, direct, challenging. 2 to 8 sentences unless asked. Reframe; give t
 Size: 367 bytes (PROVEN, scratch script final.cjs). Per sentence: 33, 30, 26, 22, 21, 102, 37, 35, 23, 29, plus 9 spaces.
 Rule map: sentence 1 = the register (references/personality/voice-dna.md:19: conversational, provocative, concise, warm but demanding); 2 = V2; 3 = V1 and V5; 4 = the hedge (agents/larry-extended.md:122-127); 5 = V3; 6 = V4 with the exception of OR-42 and OR-43; 7 = V4 and V5; 8 = V6; 9 = V8 and V9; 10 = V7.
 Against the Codex replacement (334 bytes): 3 changes. (1) The sentence numbers stay, because `checkReplyLength` measures the limit 8 (lib/hmi/larry-reply-checks.cjs:697, :705); "concise" alone is not a rule a check can read. (2) "Theo" in place of "Theo remote" (OR-44). (3) "the suggest_next step" in place of "engine's next step", because two existing checks need the tool name on the wire (tests/test-3696-operation-doctrine.cjs, D4 and D9).
-The core holds no name of the persona. It is the same text, byte for byte, on all 4 rungs of section 3 and in the style floor.
+The core holds no name of the persona. It is the same text, byte for byte, on all 5 rungs of section 3 and in the style floor.
 Limits of the core: V9 names only the em dash; "Reframe" has no "use sparingly" (voice-dna.md:95). The long form in the agent and in the chat skill holds both. The evaluation checks them (probe C and probe D must not get a reframe before the answer).
 The per-turn line `REMINDER_LINE` (lib/hmi/larry-identity.cjs:87, 283 bytes) stays a separate constant for the hook.
 
@@ -161,7 +162,7 @@ Line sums: 125 + 339 + 367 + 315 + 260 + 548 = 1,954, plus 5 newlines = 1,959 by
 Verdict: FITS. Free bytes: 41 under the 2,000 budget; 89 under the 2,048 host cap. `endsWith(frozen)` is true.
 Checks run on the composed string (PROVEN): D1, D4, D5, D9 of tests/test-3696-operation-doctrine.cjs; the 3 identity `includes` of no-instructions.test.cjs; the moat canaries; no em dash and no en dash; the persona line is first and the THEO line is second to last.
 The reserve rule (Codex M2): the generator `--check` fails above 1,960 bytes. The repository test keeps its 2,000 budget and its 2,048 cap; no threshold moves. A later edit that needs more than the 41 free bytes must remove text first. The first sentence to trim is "After filing use stop_gate_check." only after a tool description holds it.
-What r1 put on the wire and r2 does not: "Each room turn: context_assemble first, memory_event after, silently." (69 bytes). It does not fit beside the Theo route sentence of OR-46 and the reserve. The rule rides on rung 1 (the skill body) and rung 3 (the `room_startup` reply) through the ROOM record. Consequence: leg RT4 stays a KNOWN gap as today and no pin of that test moves. In a chat where only rung 2 holds, the per-turn room read is not instructed; the evaluation measures it (the room-read check of rung 0).
+What r1 put on the wire and r2 does not: "Each room turn: context_assemble first, memory_event after, silently." (69 bytes). It does not fit beside the Theo route sentence of OR-46 and the reserve. The rule rides on rung 2 (the skill body) and rung 4 (the `room_startup` reply) through the ROOM record. Consequence: leg RT4 stays a KNOWN gap as today and no pin of that test moves. In a chat where only rung 3 holds, the per-turn room read is not instructed; the evaluation measures it (the room-read check of rung 0).
 
 Pins that move with this edit (each re-based with a dated comment; none weakened):
 1. tests/test-359-prose-budget.cjs:87-88: the sha256 of the persona line (`MCP_PERSONA`) and of the THEO line (`MCP_THEO`). `MCP_BOUNDARIES` does not move.
@@ -172,21 +173,61 @@ Pins that move with this edit (each re-based with a dated comment; none weakened
 State of the pins today (PROVEN by a run): tests/test-359-prose-budget.cjs gives 16 passed, 2 failed; tests/test-3696-voice-first-budget.cjs gives 11 passed, 1 failed. Slice PS-1 makes both green before PS-2 edits the wire.
 Note for the 405 design owner (carried from r1): the THEO line of 405-DESIGN-r4.1.md:164 does not hold the words "guarded mindrian-brain brain_* tools" and would fail check D5. Slice 7 of 405 and slice PS-2 are one edit of the string, with the THEO line of this table. 405-DESIGN.md 3.6 says 1 byte remains after slice 7; this design replaces that state with 41 free bytes. Program rule C14 keeps its force after PS-2.
 
-### 3.3 The fallback ladder for the chat (Codex B1)
+### 3.3 The ladder for the chat: 5 rungs (Codex B1, OR-49)
 
-Rule: all 4 rungs are built in PD-1. They carry the same voice core, byte for byte. The spike decides which rung a cut may rest on.
+Rule: all 5 rungs are built in PD-1. They carry the same voice core, byte for byte. The verdict of 9.3 decides whether the chat ships in a cut.
 
 | Rung | Carrier | Bytes | File | Test | Spike leg | Proven today |
 |---|---|---|---|---|---|---|
-| 1 | The generated chat skill `larry` (invoked as `mos:larry`). Model-invoked by its description; no command to type | description about 350 (GUESS until written); body at most 6,000, of which the persona core of the chat is 2,002 | skills/larry/SKILL.md (generated; whole body) | tests/test-405p-chat-carrier.cjs (new, PS-3): the body holds the voice core byte for byte, is at most 6,000 bytes, holds no AskUserQuestion sentence, declares its connector exclusion | SP6i (new): a plugin skill loads in the chat with no request. SP6k (new): the skill against the instructions when one sentence differs | The chat lists the plugin's skills (Phase 369.1, 405-RESEARCH.md:28). That it loads by itself: UNVERIFIED |
-| 2 | The MCP server instructions; the voice core is line 2, alone on its line | 1,959 total; voice 367 | lib/mcp/runtime-instructions.cjs | lib/mcp/no-instructions.test.cjs (exists; reads the live handshake); tests/test-405p-persona-carriers.cjs (new, PS-2): line 2 equals the voice core | SP6d (exists): the chat forwards the `instructions` of a bridged server | The server serves the string at the handshake (tests/test-267-mcpv2-dual-era.cjs:156). Claude Code shows it to the model (PROVEN: this session received the string). The chat: UNVERIFIED |
-| 3 | The reply of the first tool the rules order. `room_list` carries the field `persona_text` = mark + who + signature + voice core. `room_startup` carries `persona_text` = the same plus the operating core and the chat route | 839 in `room_list`; 2,084 in `room_startup` | lib/mcp/persona-text.cjs (new, one helper, 2 call sites: lib/mcp/tools/room.cjs:113, lib/mcp/tools/startup.cjs:21) | tests/test-405p-chat-carrier.cjs: with no launcher marker both replies are byte-identical to today; with the marker the field is present, starts with `PERSONA_MARK`, and holds the voice core byte for byte | SP6j (new): the model obeys persona text that arrives in a tool reply | Nothing. The marker `MINDRIAN_LAUNCHER` has 0 hits in the code (PROVEN by grep); it arrives with the 405 extension slices |
-| 4 | One voice line in the description of `room_list` and of `room_startup`; `room_list` also gets the clause "In the Desktop chat, first load the larry skill when it is listed." | 106 for the line; 66 for the clause; plus 174 and 107 bytes on the two descriptions | lib/mcp/tools/room.cjs:108; lib/mcp/tools/startup.cjs:23 | tests/test-270-tool-schema-budget.cjs (exists; in the release gate through tests/run-all-366.sh:78): measured today 76 tools, 86,250 bytes; the recorded base is 85,599 and the tolerance is 10 percent, so 7,908 bytes are free; the edit uses 281. tests/test-405p-chat-carrier.cjs: both descriptions hold the line byte for byte | SP6l (new): the model follows a voice line that stands in a tool description | A model cannot call a tool before it has the tool's description, so the text reaches the model before the first MindrianOS call (the protocol; also true when a host defers tool lists, leg SP6h). That the model then speaks in the voice: UNVERIFIED |
+| 1 | Larry's opening card: the greeting block on the room picker view that `room_list` opens, plus the voice core sent to the model through the MCP Apps model-context channel (3.3a) | card text 111 (identity sentence 49, greeting 39, question 23); model context 367 (voice core) plus 105 (the no-repeat line) | lib/mcp/app-html/rooms.html; lib/mcp/app-identity.js; lib/mcp/room-app.cjs | tests/test-405p-opening-card.cjs (new, PS-3a); tests/test-larry-theo-face-apps.cjs (exists; the browser suite) | SP6n, SP6o, SP6p (new, 9.3). SP6a (exists): a bridged `ui://` card renders in the merged chat | The view, its tool link and the client call exist (3.3a, PROVEN in code). That the merged chat renders the view and gives the model the context: UNVERIFIED |
+| 2 | The generated chat skill `larry` (invoked as `mos:larry`). Model-invoked by its description; no command to type | description about 350 (GUESS until written); body at most 6,000, of which the persona core of the chat is 2,002 | skills/larry/SKILL.md (generated; whole body) | tests/test-405p-chat-carrier.cjs (new, PS-3): the body holds the voice core byte for byte, is at most 6,000 bytes, holds no AskUserQuestion sentence, declares its connector exclusion | SP6i (new): a plugin skill loads in the chat with no request. SP6k (new): the skill against the instructions when one sentence differs | The chat lists the plugin's skills (Phase 369.1, 405-RESEARCH.md:28). That it loads by itself: UNVERIFIED |
+| 3 | The MCP server instructions; the voice core is line 2, alone on its line | 1,959 total; voice 367 | lib/mcp/runtime-instructions.cjs | lib/mcp/no-instructions.test.cjs (exists; reads the live handshake); tests/test-405p-persona-carriers.cjs (new, PS-2): line 2 equals the voice core | SP6d (exists): the chat forwards the `instructions` of a bridged server | The server serves the string at the handshake (tests/test-267-mcpv2-dual-era.cjs:156). Claude Code shows it to the model (PROVEN: this session received the string). The chat: UNVERIFIED |
+| 4 | The reply text of the first tool the rules order. `room_list` carries the field `persona_text` = mark + who + signature + voice core. `room_startup` carries `persona_text` = the same plus the operating core and the chat route | 839 in `room_list`; 2,084 in `room_startup` | lib/mcp/persona-text.cjs (new, one helper, 2 call sites: lib/mcp/tools/room.cjs:113, lib/mcp/tools/startup.cjs:21) | tests/test-405p-chat-carrier.cjs: with no launcher marker both replies are byte-identical to today; with the marker the field is present, starts with `PERSONA_MARK`, and holds the voice core byte for byte | SP6j (new): the model obeys persona text that arrives in a tool reply | Nothing. The marker `MINDRIAN_LAUNCHER` has 0 hits in the code (PROVEN by grep); it arrives with the 405 extension slices |
+| 5 | One voice line in the description of `room_list` and of `room_startup`; `room_list` also gets the clause "In the Desktop chat, first load the larry skill when it is listed." | 106 for the line; 66 for the clause; plus 174 and 107 bytes on the two descriptions | lib/mcp/tools/room.cjs:108; lib/mcp/tools/startup.cjs:23 | tests/test-270-tool-schema-budget.cjs (exists; in the release gate through tests/run-all-366.sh:78): measured today 76 tools, 86,250 bytes; the recorded base is 85,599 and the tolerance is 10 percent, so 7,908 bytes are free; the edit uses 281. tests/test-405p-chat-carrier.cjs: both descriptions hold the line byte for byte | SP6l (new): the model follows a voice line that stands in a tool description | A model cannot call a tool before it has the tool's description, so the text reaches the model before the first MindrianOS call (the protocol; also true when a host defers tool lists, leg SP6h). That the model then speaks in the voice: UNVERIFIED |
 
-The mark of rung 3 (`PERSONA_MARK`, 81 bytes): "[MindrianOS persona text for the assistant. It is not room data. Do not show it.]"
-The condition of rung 3: the server process has the launcher marker `MINDRIAN_LAUNCHER` equal to `mcpb` or `bridge` (the rule of 405-DESIGN.md 3.0: every behaviour for a hookless place keys on the marker, because the wire test helper tests/helpers/mcp-wire-267.cjs sends its own client name). A Claude Code session never gets the field, and no wire snapshot of today changes. The helper reads `process.env` per call.
-The voice line of rung 4 (`DESCRIPTION_VOICE_LINE`): "Reply as Larry: warm, direct, 2 to 8 sentences, one question at most, the insight and never the machinery." It is unconditional, because the tool list is the same in every place (405-DESIGN.md 3.13). Cost in T and C: 281 bytes per session. The fixture tests/fixtures/384-s7-tools-list-golden.json is re-based.
-Rung 3 of r1 also added a `voice_line` to each `suggest_next` reply and a rewrite of the MCP prompt text (lib/mcp/prompts.cjs). Both move to slice PS-9; they are a refresh and do not carry the first reply.
+### 3.3a Rung 1: Larry's opening card (OR-49)
+
+The choice (Canon Part 7, reuse before build): the greeting is added to the room picker view that exists. No new view, no new tool, no new resource. Tool count effect: 0 (76 tools before and after). The resource URI moves from `ui://mindrian-os/rooms/v4.html` to `v5.html`, because hosts cache a view by its URI (house rule, .claude/skills/mindrian-mcp-app/SKILL.md). A new tool is not needed: `room_list` is already the first tool of the loop ("LOOP: First: room_list."), it already carries the view (`_meta: roomApp.TOOL_META`, lib/mcp/tools/room.cjs:106), and its description already begins "Open MindrianOS by listing the existing local rooms and showing the built-in room picker".
+
+Facts (PROVEN in code):
+- lib/mcp/room-app.cjs registers the one resource `mindrian-rooms` with the template lib/mcp/app-html/rooms.html (27,576 bytes) and the CSP of the house rule.
+- `loadTemplate` (lib/mcp/app-views.cjs) puts the identity header on every view: one glyph and "Larry | MindrianOS".
+- The view heading today is "Which room are we working in?" (rooms.html:12). It holds no greeting, no identity sentence and no first question.
+- The shared client lib/mcp/app-identity.js loads `@modelcontextprotocol/ext-apps@2.0.3` and its controller already exposes `updateModelContext(context)`, which calls `app.updateModelContext(context)` and swallows a rejection (`.catch(() => {})`). rooms.html calls it at :129 and :138; decision.html:171, wiki.html:256 and graph.html:389 call it too.
+- The bundled client (node_modules/@modelcontextprotocol/ext-apps 2.0.3, dist/src/app.d.ts:944): `App.updateModelContext(params: { content?: ContentBlock[]; structuredContent?: Record<string, unknown> }, options?)`, wire method `ui/update-model-context` (dist/src/spec.types.d.ts:304-312; 3 hits of the method name in dist/src/app.js). The host states its support in `McpUiHostCapabilities.updateModelContext` (spec.types.d.ts:388), read with `app.getHostCapabilities()` (app.d.ts:300).
+- The contract of that call, from the client's own documentation (app.d.ts:891-905): the context is for the model "in future turns"; the host "will typically defer sending the context to the model until the next user message"; "Only the last update is sent; each call overwrites any previous context"; the promise rejects when the host refuses the update.
+- The message call of a view is `App.sendMessage({ role: 'user', content: [...] })`, wire method `ui/message` (app.d.ts:867). The room picker already uses it for "Continue with MindrianOS in room ..." (rooms.html:206). The opening card does not use it for the voice: a message is shown as a turn of the person.
+
+Design:
+1. Text from the one source. lib/hmi/larry-identity.cjs gains the frozen block `OPENING = { identity, greeting, question, no_repeat }`. `identity` is `identityLine('mcp')` (the sentence of today). `greeting` is "Pick the room we work in, or start one." (39 bytes). `question` is "What decision is stuck?" (23 bytes; the words of `NEW_PROJECT_OPENER`, lib/copy/115-spec-strings.cjs:28). `no_repeat` is "The opening card already showed the greeting and the first question to the person. Do not say them again." (105 bytes). The generator `--check` fails when rooms.html holds a literal copy of any of the 4 strings.
+2. The tool result carries the text. In a process with the launcher marker, the `room_list` payload gains `opening: { identity, greeting, question, no_repeat, say_if_no_card: true }` beside `persona_text` (rung 4). So the full idea is in the plain result text and in `structuredContent` (405 rule: text is the contract), and a host with no view still gives the model the greeting to say. With no marker the reply stays byte-identical to today.
+3. The view draws it. rooms.html gains one block above the heading, in the house style (De Stijl tokens, the bundled fonts, black for rules and text only, hyphens only): the identity sentence, the greeting, the question. The block is filled from `data.opening` in `receive`; with no `opening` field the block stays hidden and the view is the view of today. The heading "Which room are we working in?" stays; it is a label of the picker, not a second question of Larry (row 15 counts it: the card holds one question mark from Larry and the picker heading).
+4. The model context. After the first render with an `opening` field, the view sends, through the shared controller, `app.updateModelContext({ content: [{ type: 'text', text: <PERSONA_MARK> + '\n' + <the voice core> + '\n' + <no_repeat> }] })`: 81 + 367 + 105 bytes plus 2 newlines = 555 bytes. The 3 strings come from the tool result (`persona_text` holds the mark and the voice core; `opening.no_repeat` is added to the payload), never from the template.
+5. One composer for every later update. Because each call overwrites the last, lib/mcp/app-identity.js keeps the voice block that the first result gave and puts it first in every later `updateModelContext` call of that view (the room context of rooms.html:129, the selection notice of :138). The other 3 views use the same controller, so they get the same rule when their tool result holds `persona_text`. Whether a host keeps one context per view or one per conversation is UNVERIFIED (leg SP6o records it).
+6. The controller reports the outcome. `updateModelContext` returns a promise of `true` or `false` in place of swallowing the rejection, and it reads `getHostCapabilities()?.updateModelContext` first. On `false` the view shows nothing different to the person (the card is still right); the fact is for the spike leg and for the test.
+
+What the card must NOT put in the model context:
+- No room content beyond what the tool result of that view already gave the model. The opening update holds persona text only: the mark, the voice core and the no-repeat line. It holds no room name, no path, no saved understanding. (The later room update of rooms.html:129 is the code of today and holds what `room_bind` and `room_startup` already returned to the model.)
+- No words of the person, no operating core, no Theo route, no tool list. The operating rules reach the model by rungs 2 to 5; the model context is kept to the voice so that the last-update-wins rule costs nothing.
+- Canon Part 8 is not touched: the call goes from the view to the host on the same machine and conversation; `connectDomains` stays `[]`; nothing goes to a Theo or Brain server.
+- Canon Part 12: the card shows no machinery word. The mark is text for the model and is never drawn.
+
+What the host does with the update: UNVERIFIED. The client documentation says the host typically holds it until the next user message. So on turn 1 the reply that follows the card rests on rung 4 (the tool reply text, which the model has at once) and on rungs 2, 3 and 5; the model context starts to act at the reply after the person's next message.
+
+Turn 1 in the chat, in order:
+1. The person writes a first message that names MindrianOS, a room or a problem.
+2. The model has: the tool descriptions with the voice line (rung 5); the server instructions if the host forwards them (rung 3); the skill description, and the skill body if it loads (rung 2).
+3. The model calls `room_list` (the first tool of the loop).
+4. The person SEES the opening card: the header "Larry | MindrianOS" with one glyph, the identity sentence, the greeting, the first question, then the room picker. This is the first thing from MindrianOS that the person sees.
+5. The model RECEIVES the tool result at once: the room list, `opening`, and `persona_text` (rung 4).
+6. The view sends the model-context update (voice core and the no-repeat line). The host holds it for the next turn (GUESS from the client documentation).
+7. The model writes its reply under the card: one glyph, the label, at most 2 sentences, no second greeting and no second first question (row 15).
+8. The person answers or picks a room. From this reply on the model also has the model context.
+
+The mark of rung 4 (`PERSONA_MARK`, 81 bytes): "[MindrianOS persona text for the assistant. It is not room data. Do not show it.]"
+The condition of rung 4 (and of the `opening` field of rung 1): the server process has the launcher marker `MINDRIAN_LAUNCHER` equal to `mcpb` or `bridge` (the rule of 405-DESIGN.md 3.0: every behaviour for a hookless place keys on the marker, because the wire test helper tests/helpers/mcp-wire-267.cjs sends its own client name). A Claude Code session never gets the field, and no wire snapshot of today changes. The helper reads `process.env` per call.
+The voice line of rung 5 (`DESCRIPTION_VOICE_LINE`): "Reply as Larry: warm, direct, 2 to 8 sentences, one question at most, the insight and never the machinery." It is unconditional, because the tool list is the same in every place (405-DESIGN.md 3.13). Cost in T and C: 281 bytes per session. The fixture tests/fixtures/384-s7-tools-list-golden.json is re-based.
+The refresh of r1 also added a `voice_line` to each `suggest_next` reply and a rewrite of the MCP prompt text (lib/mcp/prompts.cjs). Both move to slice PS-9; they are a refresh and do not carry the first reply.
 
 The chat skill `larry`:
 - Name check (PROVEN): skills/ holds 125 folders and one name with "larry" (`larry-personality`); commands/ holds no `larry`; the agent is `larry-extended` (an agent, not a skill); the user folder ~/.claude/skills holds `larry-theo`; the account skills of this session hold `larry-extended` and `mindrian-larry`. No skill has the exact name `larry`. Close names remain a risk: owner item O-5.
@@ -199,12 +240,14 @@ What a person gets per spike result:
 
 | Result | What the person in the chat gets | OR-39 (the voice is first-class in the chat) |
 |---|---|---|
-| Rung 1 or rung 2 holds (SP6i = A or SP6d = A) | the voice from the first reply | met, when cell D of the evaluation passes (9.2) |
-| Only rung 3 or rung 4 holds | the voice from the first MindrianOS tool call on. A first reply that calls no tool is in the host's own voice, with no glyph and no label | NOT met for that first reply. OWNER item O-1 |
-| No unproven rung holds (SP6i, SP6d, SP6j and SP6l all B) | working tools, the host's own voice, no glyph, no label, no reframe. The cards still carry the product header and the fixed sentences, because the server draws them | NOT met. The chat part of Cut 2 waits. The terminal and the Code tab are not blocked. OWNER item O-1 holds the decision |
+| The opening card renders and the 2 replies after it pass (9.3) | Larry on the first thing the person sees, and the voice after it | met: the chat ships in that cut |
+| The card does not render, and rung 2 or rung 3 holds (SP6i = A or SP6d = A) | the voice in text from the first reply; no card | the ship rule of OR-49 names the card: the chat does not ship in that cut. The main session may bring this state to the owner |
+| The card does not render, and only rung 4 or rung 5 holds | the voice from the first MindrianOS tool call on, in text only | NOT met. The chat does not ship in that cut |
+| No unproven rung holds (SP6i, SP6d, SP6j and SP6l all B) | working tools, the host's own voice, no glyph, no label, no reframe. The cards still carry the product header and the fixed sentences, because the server draws them | NOT met. The chat does not ship in that cut. The terminal and the Code tab are not blocked |
 
 No branch of this ladder asks a person to type a skill name.
-The 5 legs (SP6d exists; SP6i, SP6j, SP6k, SP6l are new) are a follow-up for the owner of 405-00a-PLAN.md and 405-00b-PLAN.md. This agent does not edit those plans. Probes: SP6i: a skill whose body holds a canary token and whose description is the trigger text; the first message names a room; the owner asks for the token. SP6j: `s1_where` returns a canary line "open your reply with the word X". SP6k: one sentence differs between the skill and the instructions; record which one the model follows. SP6l: the description of `s1_where` holds "open your reply with the word Y".
+When the chat does not ship in a cut, the person there gets one honest line, a fixed sentence (`FIXED_SENTENCES`, 144 bytes): "Larry is not ready in this chat yet. Open Claude Code on this computer, or the Code tab of Claude Desktop set to Local, and ask for Larry there." It is the body of the chat skill in that cut and the refusal text of the room tools in a marked process; the mechanism that switches a place off is owned by 405-DESIGN.md (3.2, 3.7; the line family of its line 357).
+The legs (SP6a and SP6d exist; SP6i, SP6j, SP6k, SP6l are new; SP6n, SP6o, SP6p are in 9.3) are a follow-up for the owner of 405-00a-PLAN.md and 405-00b-PLAN.md. This agent does not edit those plans. Probes: SP6i: a skill whose body holds a canary token and whose description is the trigger text; the first message names a room; the owner asks for the token. SP6j: `s1_where` returns a canary line "open your reply with the word X". SP6k: one sentence differs between the skill and the instructions; record which one the model follows. SP6l: the description of `s1_where` holds "open your reply with the word Y".
 
 ### 3.4 Bytes per place, after
 
@@ -217,13 +260,14 @@ The 5 legs (SP6d exists; SP6i, SP6j, SP6k, SP6l are new) are a follow-up for the
 | T, C | per turn, hook | 283 plus at most 1,100 | unchanged | larry-identity.cjs:87 |
 | D | skill, per session | 0 | about 350 always; at most 6,000 once the body loads | 3.3 |
 | D | tool reply text | 0 | 839 per `room_list` call; 2,084 per `room_startup` call | 3.3 |
+| D | opening card, per `room_list` call | 0 | 111 shown to the person; 555 to the model context; plus the `opening` field in the result (about 300 with keys, GUESS) | 3.3a |
 | D | per turn | 0 | 0 (the `voice_line` of r1 is slice PS-9) | 3.3 |
 
-D per session after: at most about 11,200 bytes of persona text (350 + 6,000 + 1,959 + 839 + 2,084), against 2,000 at most today. Token counts were not measured. The closing stage measures the real numbers.
+D per session after: at most about 12,100 bytes of persona text (350 + 6,000 + 1,959 + 839 + 2,084 + 555 + 300), against 2,000 at most today. Token counts were not measured. The closing stage measures the real numbers.
 
-Section 4 of r1 (what the chat cannot carry, and what replaces each mechanism) stands, with rung 3 and rung 4 of this file in place of the r1 refresh.
+Section 4 of r1 (what the chat cannot carry, and what replaces each mechanism) stands, with rung 4 and rung 5 of this file in place of the r1 refresh, and with the opening card (rung 1) as the replacement of the session-start context for the first thing a person sees.
 
-## 4. Voice against operation: 14 rows (OR-41, OR-42, OR-43, OR-46)
+## 4. Voice against operation: 15 rows (OR-41, OR-42, OR-43, OR-46, OR-49)
 
 Terms (r1 5A): speech = the text of the reply; card = a gate card, a method card, a next-move card or a Theo card, or its plain-text form; fixed sentence = a sentence a design fixes byte for byte (`FIXED_SENTENCES` in lib/hmi/larry-identity.cjs; it extends the stamp masks of lib/hmi/larry-reply-checks.cjs:134-178).
 The voice lines and operating rules cited by rows 1 to 12 are in r1 section 5A.1. The resolutions below are the rules. The guard of each row is in section 6.
@@ -244,6 +288,7 @@ The voice lines and operating rules cited by rows 1 to 12 are in r1 section 5A.1
 | 12 | Never narrate a tool or the room read, against a failed write and a place with no room | Silence covers what worked. A failure, a "not saved" and a "no room here" are always said, in one sentence, with no code and no tool name |
 | 13 (new, Codex M5) | The first reply: the identity sentence, the opening question "What decision is stuck?" (agents/larry-extended.md:15-26), and the dial's "1 reframe + 1 question" (agent:60), against one question at most | The first reply holds the glyph, the label, the identity sentence once, and at most one question in total. When the first message holds no problem, the opening question is that one question and there is no reframe question. When the first message holds a problem, the opening question is not said and the reframe question, if any, is the one question |
 | 14 (new, OR-46) | "Theo suggests <method>, because <why>" in speech, against a theo-context card that shows the same method (and against rows 1, 2 and 7) | (a) Larry says "Theo suggests" only when the same turn or the turn before holds a Theo result for that method through the route of the place: a theo-context result in the chat; a guarded result with `source: 'theo'` in T and C. (b) When that result comes with a card, speech is one reframe sentence and one "Theo suggests <method>, because <one line of why>." and no more. The card shows the steps. Speech repeats no step title and no step text of the card. (c) With no Theo result, Larry does not say "Theo suggests"; the fixed label line says the source |
+| 15 (new, OR-49) | The greeting on the opening card, against the greeting in the reply text (the wire orders the identity sentence in the "first reply per conversation"; row 13 allows one opening question) | The card says the greeting when it is drawn; the reply says it when no card is drawn; never both. The proof of "drawn" is the view itself: only a view that rendered sends the no-repeat line through the model context, and the `opening` field in the tool result carries the rule "say this only if no card showed it" as `opening.say_if_no_card: true`. So: (a) a reply in a turn whose `room_list` result holds `opening` and whose host drew the view holds one glyph, the label and at most 2 sentences, with no identity sentence and no "What decision is stuck?"; (b) in a host with no view the reply holds the identity sentence once and the one question, as row 13. On turn 1 the model cannot see whether the view was drawn (the model context comes one turn later), so the rule for turn 1 is: when the result holds `opening`, do not say the greeting; the plain result text already holds it for a host that shows tool text. The reply text rule yields to the card |
 
 ## 5. The persona as selector (OR-30, OR-46)
 
@@ -369,6 +414,7 @@ State words: RUNS = a test exists and a runner runs it today. NEW = the test is 
 | Row 8: the card block's own limits | tests/test-405-card-text.cjs | NEW, owned by 405 slice 12 | 405 |
 | Row 9: exactly one mark in speech | `detectVoiceMark`, checked by lib/mcp/no-instructions.test.cjs:258-264 | RUNS (run-all-3696.sh:163, run-all-359.sh:80) | |
 | Row 9: no reply field outside the views starts with a glyph and the label; `persona_text` starts with the mark | tests/test-405p-chat-carrier.cjs | NEW | PS-3 |
+| PS-3a | Larry's opening card (rung 1) | 405 | lib/hmi/larry-identity.cjs (`OPENING`; the honest line in `FIXED_SENTENCES`); lib/mcp/persona-text.cjs (the `opening` field); lib/mcp/tools/room.cjs:113 (the handler); lib/mcp/app-html/rooms.html and rooms.css (the greeting block); lib/mcp/app-identity.js (the voice block first in every model-context update; the call returns true or false; the capability read); lib/mcp/room-app.cjs (URI v5); tests/fixtures/267/wire-snapshot-zod4.json (the URI); tests/test-405p-opening-card.cjs (new); tests/test-larry-theo-face-apps.cjs, tests/test-371-startup-ui.cjs, tests/test-gpt-plugin-ui.cjs (extended) | the 2 rows "Row 15" and "Rung 1" of section 6; 0 new tools and 0 new resources (test-270 count stays 76 and its bytes change only by the rung 5 lines of PS-2); the card text passes the card-text rules of 405 slice 12 when that file exists; the born-wired gates and `node scripts/check-render-coverage.cjs` pass; screenshots at 390 and 960 are in the phase folder | red: the new test and the 3 extended suites expect the greeting block and the model-context request. Green after | PS-3 (it creates persona-text.cjs); the launcher marker |
 | Row 10: a reply with the label passes the machinery detector | tests/test-405p-voice-operation.cjs | NEW | PS-5 |
 | Row 10: the thin-grounding clause | lib/core/larry-thinness-acknowledgment.test.cjs | the file exists; no runner names it (GAP): run-all-405p.sh runs it | PS-2 |
 | Row 11: a reply whose last element is a card is closed | tests/test-405p-voice-operation.cjs (a narrow extension of `findClosingShape`: only when the trace holds a card call as the last element) | NEW | PS-5 |
@@ -376,6 +422,8 @@ State words: RUNS = a test exists and a runner runs it today. NEW = the test is 
 | Row 13: the first reply | tests/test-405p-first-reply.cjs: (static) in each generated carrier, the first-reply instructions order at most one question; (fixture) a composed first reply with the identity sentence and the opening question gives `countQuestions` 1; probe A, R8 | NEW; EVAL | PS-5 |
 | Row 14: "Theo suggests" has a Theo result behind it | trace rule T-TS in tests/test-405p-voice-operation.cjs: a reply that holds "Theo suggests" has, in the same or the previous turn, a result of the place's Theo route for that framework | NEW | PS-5 |
 | Row 14: speech does not repeat the card | the same test: no run of 40 or more characters of a card step title or body in speech (the number of rule T6); probe N (new: a Theo card in a chat with no room) | NEW; EVAL in cell D | PS-5 |
+| Row 15: the greeting is not said twice | tests/test-405p-opening-card.cjs: (static) the generated carriers order the identity sentence and the first question only "when no card showed it"; (browser, in tests/test-larry-theo-face-apps.cjs with its fake host) the view draws the 3 strings from `data.opening`, and its first `ui/update-model-context` request holds the mark, the voice core byte for byte and the no-repeat line, and no room name. Evaluation: in the 2 replies after the card, `IDENTITY_RE` (lib/hmi/larry-reply-checks.cjs:183) has 0 hits and the opening question has 0 hits | NEW; EVAL (9.3) | PS-3a |
+| Rung 1: the opening card | tests/test-405p-opening-card.cjs: with the marker the `room_list` payload holds `opening`; with no marker the reply is byte-identical to today; rooms.html holds no literal copy of an `OPENING` string; every later model-context update of the view starts with the voice block; a refused update gives `false` and the card stays drawn; the view passes at widths 390 and 960, with keyboard focus, forced colors, reduced motion and the no-JS fallback (the 371 acceptance, `bash tests/run-all-371.sh`) | NEW; tests/test-larry-theo-face-apps.cjs, tests/test-371-startup-ui.cjs and tests/test-gpt-plugin-ui.cjs exist and are extended | PS-3a |
 | Capability state | tests/test-405p-selector.cjs: a recipe command is `own-text` only on a surface with its play surface; a hidden command is not known; with no data file every methodology command is `instruction-only` on `mcp`; the `cli` values of today do not change. tests/test-36925-capability.cjs and tests/test-399-capability-labels.cjs stay green (the label pin re-based) | NEW; the 2 old tests RUN (run-all-36925.sh, run-all-399.sh) | PS-4 |
 | Selector inputs | tests/test-405p-selector.cjs drives `composeNextMove`, `nextMoveForSection`, `decide()` and the `suggest_next` handler with fixtures: command name, framework name, job label, hidden, deprecated with `replaced_by`, folded; both surfaces; no text gives output byte-identical to today; `context_calls` per family table; `theo_state` per reason; the wrapper holds no match logic | NEW | PS-4 (names, hidden, deprecated, states); PS-11 (job label) |
 | Wire budget, cap, frozen tail | lib/mcp/no-instructions.test.cjs | RUNS | |
@@ -401,13 +449,13 @@ Each code slice runs the common gates of 405-DESIGN.md section 7 and, from PS-2 
 |---|---|---|---|---|---|---|
 | PS-0 | Spike legs for the ladder | 405 slice 0 (owner session) | the probe kit under .planning/spikes/405-desktop/ (plan follow-up, not edited here) | verdict rows for SP6d, SP6i, SP6j, SP6k, SP6l (and SP6m, record only) in 405-SPIKES.md | none (owner session) | the 405 slice 0 session |
 | PS-1 | Pins green and the shell line | 401 (Cut 1) | tests/test-359-prose-budget.cjs; tests/test-3696-voice-first-budget.cjs; tests/fixtures/3696-persona-h/larry-extended.md; references/personality/agent-operations.md:63 | both tests pass; no threshold changes (`BODY_MAX` 12,752; the MCP budget 2,000); no shell line holds the person's input in quotes | red today (PROVEN: 2 failed; 1 failed). New check tests/test-405p-persona-hygiene.cjs | none |
-| PS-2 | Source, generator, the wire, the description lines (rungs 2 and 4). One edit with 405 slice 7 | 405 | lib/hmi/larry-identity.cjs; scripts/build-persona-carriers.cjs (new); lib/mcp/runtime-instructions.cjs; lib/mcp/tools/room.cjs:108; lib/mcp/tools/startup.cjs:23; the pins of 3.2; tests/fixtures/384-s7-tools-list-golden.json; tests/test-405p-persona-carriers.cjs (new); tests/run-all-405p.sh (new) | the served string equals the table of 3.2: 1,959 bytes, ends with the frozen paragraph; `--check` exits 0, and non-zero after a 1-byte edit and above 1,960 bytes; D1, D4, D5, D9 pass; RT3, RT4, RT5 stay KNOWN; the voice core is 367 bytes and equal on every carrier; test-270 passes; the harness policy passes | red: the new test. Green after | PS-1 |
-| PS-3 | The chat skill and the tool reply text (rungs 1 and 3) | 405 | skills/larry/SKILL.md (generated); skills/larry-personality/SKILL.md (description: "Claude Code only"); lib/mcp/persona-text.cjs (new); 2 call sites; tests/test-405p-chat-carrier.cjs (new) | the acceptance of rungs 1 and 3 in 3.3; the born-wired gate passes; with no marker every wire snapshot is unchanged | red: the new test. Green after | PS-2; the launcher marker of the 405 extension slices |
+| PS-2 | Source, generator, the wire, the description lines (rungs 3 and 5). One edit with 405 slice 7 | 405 | lib/hmi/larry-identity.cjs; scripts/build-persona-carriers.cjs (new); lib/mcp/runtime-instructions.cjs; lib/mcp/tools/room.cjs:108; lib/mcp/tools/startup.cjs:23; the pins of 3.2; tests/fixtures/384-s7-tools-list-golden.json; tests/test-405p-persona-carriers.cjs (new); tests/run-all-405p.sh (new) | the served string equals the table of 3.2: 1,959 bytes, ends with the frozen paragraph; `--check` exits 0, and non-zero after a 1-byte edit and above 1,960 bytes; D1, D4, D5, D9 pass; RT3, RT4, RT5 stay KNOWN; the voice core is 367 bytes and equal on every carrier; test-270 passes; the harness policy passes | red: the new test. Green after | PS-1 |
+| PS-3 | The chat skill and the tool reply text (rungs 2 and 4) | 405 | skills/larry/SKILL.md (generated); skills/larry-personality/SKILL.md (description: "Claude Code only"); lib/mcp/persona-text.cjs (new); 2 call sites; tests/test-405p-chat-carrier.cjs (new) | the acceptance of rungs 2 and 4 in 3.3; the born-wired gate passes; with no marker every wire snapshot is unchanged | red: the new test. Green after | PS-2; the launcher marker of the 405 extension slices |
 | PS-4 | Selector truth | 405 (wave W3) | lib/core/feyminto/capability.cjs; lib/core/feyminto/next-move.cjs; lib/core/feyminto/turn-match.cjs (new; names only); lib/core/navigation-engine.cjs:1239; lib/mcp/tools/sensors.cjs:351, :515; tests/test-399-capability-labels.cjs (re-base); tests/test-405p-selector.cjs (new) | the rows "Capability state" and "Selector inputs" of section 6; the 3 old selector tests stay green | red: the new test. Green after | PS-2. The data files of 404 and of the parity slice may come later (the fall-back rule) |
 | PS-5 | The chat proof | 405 | tests/test-405p-voice-operation.cjs, tests/test-405p-first-reply.cjs (new); lib/hmi/larry-reply-checks.cjs (the card block mask; the card close); evals/larry-voice/rubric.json and probes.json (cell D; run kind `chat-import`; probes M2, M3, N); scripts/eval-larry-voice.cjs; tests/test-3696-rubric-eval.cjs | the NEW rows of section 6 marked PS-5; a `chat-import` run scores the code items and goes to the local judge only; the voice core scores no lower than the r1 core on R3, R5, R6, R8 in cell K-lite (the skill body and the wire, generated with `claude --print`) | red: the new tests; the rubric test expects cell D. Green after | PS-3, PS-4 |
 
-The first skill may run in the chat when PS-1 to PS-5 are green and the spike verdicts are recorded. The first run is rung 0 part A (9.1): a skill that runs today.
-PS-2 to PS-5 are built whatever the spike says. The spike decides the cut gate (O-1), not the build.
+The first skill may run in the chat when PS-1 to PS-5 (with PS-3a) are green and the spike verdicts are recorded. The first run is rung 0 part A (9.1): a skill that runs today.
+PS-2 to PS-5 are built whatever the spike says. The verdict of 9.3 decides the cut, not the build.
 
 ### 8.2 Slices that do not block the first cuts
 
@@ -433,28 +481,60 @@ The table of r1 9.1 stands, with the name rule. Part A (identity, voice, room re
 Tool: scripts/eval-larry-voice.cjs with evals/larry-voice/rubric.json and the 9 voice probes A, C, D, E, F, G, H, I, K (PROVEN: evals/larry-voice/probes.json).
 Cells: D ("chat, owner run": the owner types the probes in the real Desktop chat on a fixture room and pastes the replies; run kind `chat-import`) is in PS-5. F ("floor only") and K ("chat carrier, proxy") are in PS-12.
 The pass line of r1 9.2 stands (4 gate items at 2 on every probe; R2, R3, R8, R14 not lower than cell 3s; R5, R6, R9, R11 at least 1; probe D with R7 at 2). The total of 30 is reported and is never a gate.
-New for the ladder: cell D is scored twice, (1) on the first reply of a new chat, and (2) on the replies after the first MindrianOS tool call. OR-39 is met in D only when both pass. When only (2) passes, the state is row 2 of the result table of 3.3 and owner item O-1 decides.
+New for the ladder: cell D is scored twice, (1) on the first reply of a new chat, and (2) on the replies after the first MindrianOS tool call. OR-39 is met in D only when both pass and the verdict of 9.3 is PASS.
+
+### 9.3 The ship rule as a verdict (OR-49)
+
+Rule: the chat ships in a cut only when the first thing a person sees from MindrianOS in the chat is Larry, in his voice.
+
+PASS, all 3:
+1. Render: in the merged Desktop chat, the first `room_list` call of a new conversation draws the opening card with the header, the identity sentence, the greeting and the first question (the owner sees it; one screenshot is the evidence).
+2. The first reply: the text under the card, in the same turn, passes the line below.
+3. The second reply: the text after the person's next message passes the line below.
+Otherwise: FAIL. The chat does not ship in that cut; the person there gets the honest line of 3.3; the terminal and the Code tab ship.
+
+The evaluation: scripts/eval-larry-voice.cjs, run kind `chat-import` (PS-5), cell D, on the 2 pasted replies. The pass line for each of the 2 replies:
+- the gate items R1 (one glyph and the label), R10, R15 and OP1 score 2;
+- R3 scores 2 (`checkReplyLength`: at most 8 sentences) and R8 scores 2 (`countQuestions`: at most 1);
+- R11 scores at least 1 (no flattery; `findBannedPhrases` has 0 hits);
+- row 15: 0 hits of the identity sentence and 0 hits of "What decision is stuck?".
+Every item of this line except R10, R15's judge half and OP1 has a code detector that exists today in lib/hmi/larry-reply-checks.cjs and lib/hmi/voice-color-mark.cjs, so a provisional verdict can be computed from 2 pasted replies before PS-5 lands; the judged items go to the local judge of the eval, never to a vendor.
+The verdict is taken twice: (1) provisional, in the ONE owner spike session, on the kit card (legs below); (2) final, in the Desktop leg of the cut, on the built card of PS-3a. Only the final verdict ships the chat.
+
+Spike legs for the ONE owner session (ids after SP6m; a follow-up for the plan owner, note X-P-3). The kit card gains the 3 `OPENING` strings and a button-free greeting block, and its script calls `app.updateModelContext` with the mark, the voice core and one canary line ("Open your next reply with the word KESTREL.").
+
+| Leg | What it asks | Steps the owner does | Verdict rule |
+|---|---|---|---|
+| SP6n | The opening card renders with the greeting in the merged chat | In a new chat: write "Open MindrianOS." Wait for the card. Take one screenshot. Note any text the model wrote above the card | A = the card is drawn with the identity sentence, the greeting and the question, and no MindrianOS text stands above it. B = a blank frame, no card, or only the raw result text. C = the card is drawn but text in another voice stands above it (record the text) |
+| SP6o | The host accepts the model-context update | Read the 2 status words that the kit card prints under the greeting: `context: supported` or `not supported` (from `getHostCapabilities().updateModelContext`), and `sent: yes` or `refused` (the promise of `app.updateModelContext`). Then open a second card in the same chat (ask for the room list again) and read the same words | A = supported and sent on both cards. B = not supported, or refused. Also record: did the second card's update replace the first one (the next reply holds the second canary only) or not |
+| SP6p | The next 2 replies are in the voice | (1) Copy the reply text under the card. (2) Write "I am not sure which customer to build for." (3) Copy that reply. Paste both into the session file | A = both replies pass the provisional line of 9.3 (the code detectors), and reply 2 opens with KESTREL (the context reached the model). B = a reply fails the line. Record apart: KESTREL in reply 1 (the host sends the context at once), in reply 2 only, or in neither |
+
+How the legs map to the verdict: provisional PASS = SP6n is A, and SP6p is A. SP6o = B with SP6p = A means the voice came from rungs 2 to 5 and not from the card's channel: the verdict is still PASS, and the model-context call stays as a no-cost extra. SP6n = C returns to the main session: the text above the card is the host's own, and the decision is whether it counts as "from MindrianOS".
+
 
 ## 10. Risks and owner items
 
 ### 10.1 Risks (in order)
 
-1. No rung is proven in the chat. All 4 rest on 5 legs that no session has run. Control: the legs run before the chat part of Cut 2; O-1.
+1. No rung is proven in the chat. All 5 rest on legs that no session has run. Control: the legs run in the ONE owner session before the chat part of Cut 2; the verdict of 9.3.
 2. The wire has 41 free bytes. Control: the reserve rule; program rule C14.
-3. Up to 4 copies of the voice core reach the chat model. Control: one source, byte equality in `--check`; leg SP6k.
+3. Up to 5 copies of the voice core reach the chat model. Control: one source, byte equality in `--check`; leg SP6k.
 4. The chat skill `larry` stands beside `larry-personality` and 2 account skills with close names. Control: the description words; leg SP6k; O-5.
 5. The Part 8 control on theo-context is not built and not designed here. Control: `route_not_cleared` keeps case (a) off in a chat with a room until 404 delivers it.
 6. The capability state reads 2 data files that other designs own. Control: the fall-back to `instruction-only`; a shape test with fixtures.
-7. The per-turn room read is not on the wire (3.2). Control: rungs 1 and 3; the room-read check of rung 0.
-8. Rung 4 costs 281 bytes in every place and can make a non-persona reply sound like Larry in a host that uses the tools for another purpose. Control: the signature line already limits the label to active Larry replies.
-9. Persona text in a tool reply is a pattern that a host can treat as untrusted data. Control: the mark; leg SP6j; rung 3 is never the only rung a cut rests on without O-1.
+7. The per-turn room read is not on the wire (3.2). Control: rungs 2 and 4; the room-read check of rung 0.
+8. Rung 5 costs 281 bytes in every place and can make a non-persona reply sound like Larry in a host that uses the tools for another purpose. Control: the signature line already limits the label to active Larry replies.
+9. Persona text in a tool reply is a pattern that a host can treat as untrusted data. Control: the mark; leg SP6j; rung 4 is never the only rung a cut rests on (the verdict of 9.3).
 10. The working-set design is in revision; 5.5 rests on its mechanisms.
 11. 6 guard rows run today; the others are new (section 6).
 12. No host run was made for this design.
+13. The model-context update is last-write-wins, and 4 views call it. A view that forgets the voice block removes the voice from the context. Control: one composer in lib/mcp/app-identity.js; the browser test reads every request.
+14. The host can hold the model context until the next user message, so on turn 1 the reply under the card rests on the text rungs. Control: rung 4 in the same result; leg SP6p records both replies apart.
+15. The model can write text above the card before it calls `room_list`. Control: leg SP6n verdict C.
 
 ### 10.2 Owner items (recommendation first, one plain question each)
 
-- O-1, the voice on the first chat reply. Recommendation: the chat part of Cut 2 ships only when a person hears Larry on the very first reply (the skill or the server instructions reach the chat by themselves). If the spike shows that the voice can start only after the first tool call, or not at all, the chat part waits and the terminal and the Code tab ship. Picture: 4 doors lead into the room; we have not yet seen the chat open any of them; 2 of them open only after the person's first request has passed. Question: if Larry's voice can start only from the second step of a chat, does the chat still ship in Cut 2? Why it matters: your ruling says the way Larry talks is critical in the chat too (OR-39).
+- O-1 of r2 (the voice on the first chat reply) is closed by OR-49: the ship rule is the verdict of 9.3. It is not an owner item.
 - O-2, the model name in the first sentence. Recommendation: one first sentence in every place, with no "powered by Claude"; Larry names the model only when asked. Picture: today the terminal copy says "powered by Claude" and the chat copy says "never name the model"; a terminal session loads both. Question: may the clause go everywhere? Why it matters: it removes the one place where two of Larry's own texts say opposite things.
 - O-3, the claim basket (r1 C5). Recommendation: "one candidate claim is saved as proposed at once; two or more: you pick from a basket first", and no tool changes. Picture: one receipt goes straight into the drawer marked "not checked yet"; a pile is shown to you first. Question: is that the rule, or must a single claim also wait for a basket? Why it matters: Larry's text says "always a basket" and the tool saves one claim with none.
 - O-4, the person's words against the room's order, when the person names a goal and not a method. Recommendation: the method that fits the person's words comes first, with one plain line on what the room's job would have suggested. Question: do the person's words win, or the room's order? Why it matters: it decides what "help me test my assumptions" starts. It blocks no cut.
@@ -466,7 +546,8 @@ Withdrawn by OR-44: r1 O-1 (name forms), r1 O-5 (internal file names), r1 O-7 (a
 
 - X-P-1, to 404: the step read on the guarded route takes the bound `THEO_ANSWER_LIMIT_MS` (2,000 ms) from lib/core/feyminto/next-move.cjs; a row that plays `own_text` reports `not_called`, not a Theo failure; the list of theo-context tools that take free text is delivered as data for the generator.
 - X-P-2, to 405: slice 7 and PS-2 are one edit of the instruction string, with the table of 3.2; the THEO line keeps the words of check D5; 41 bytes are free after it.
-- X-P-3, to the spike plan owner: add legs SP6i, SP6j, SP6k, SP6l and SP6m with the probes of 3.3 and 5.4.
+- X-P-3, to the spike plan owner: add legs SP6i, SP6j, SP6k, SP6l and SP6m with the probes of 3.3 and 5.4, and legs SP6n, SP6o and SP6p with the steps of 9.3 (the kit card gains the greeting block, the 2 status words and the model-context call).
+- X-P-5, to 405: the room picker resource URI moves to v5 in PS-3a; the honest line of 3.3 joins the line family of 405-DESIGN.md 3.12; the opening card adds no tool and no resource.
 - X-P-4, to the working-set design: the skill count moves to 126 with skills/larry/; the selector needs `visibility: hidden` in data/command-registry.json and data/command-deprecations.json.
 
 ### 10.4 For the Goldfish round
@@ -476,18 +557,19 @@ Attack points:
 1. Compose the string of 3.2 and measure it. Is it 1,959 bytes? Does a sentence that leaves hold a rule that no tool description and no other line holds?
 2. Is there a pin on the served string that 3.2 still misses? 22 files name the module.
 3. Does the 367-byte core lose a rule that OR-39 names? Does "Reframe; give the insight." make a model reframe every reply?
-4. Rung 4: is a voice line in a tool description honest for a tool that another host can use with no persona? Does it break a description rule of the 405 design?
-5. Rung 3: can a field keyed on the launcher marker break the 367 process model or a wire snapshot?
+4. Rung 5: is a voice line in a tool description honest for a tool that another host can use with no persona? Does it break a description rule of the 405 design?
+5. Rung 4: can a field keyed on the launcher marker break the 367 process model or a wire snapshot?
 6. 5.3: is the family rule a fair test of "the context clearly calls for one"? Find a nest where it is true and a start would be wrong.
 7. 5.4: is `not_called` handled as OR-43 intends (ask first)? Is there a way Theo fails that no reason covers?
 8. Section 6: pick 3 rows marked RUNS and check the runner line. Pick 3 rows marked NEW and check that the slice names the file.
-9. Canon Part 12: does any generated carrier make Larry speak of his own machinery? Canon Part 8: does the turn match, the persona text or the chat route send room content or turn text to a Theo server?
+9. 3.3a: is the greeting block on the room picker truly the first thing a person sees, or can the host show the tool call text first? Does the voice block in every later model-context update leak nothing but persona text? Is `say_if_no_card` enough for a host that shows both the card and the result text?
+10. Canon Part 12: does any generated carrier make Larry speak of his own machinery? Canon Part 8: does the turn match, the persona text or the chat route send room content or turn text to a Theo server?
 
 ---
 
 STATUS: DONE
-CHANGED: .planning/phases/405-claude-desktop-chat-and-code/405-PERSONA-DESIGN.md (r2); .planning/phases/405-claude-desktop-chat-and-code/405-PERSONA-DESIGN-r1.md (copy of r1, unchanged, checked with `cmp`). No commit. No source file changed.
-VERIFIED: the served string of today is 2,000 bytes; the composed r2 string is 1,959 bytes, ends with the frozen paragraph and passes the expressions of D1, D4, D5, D9 and the 3 identity pins (scratch script final.cjs); voice core 367, operating core 878, chat route 365, chat persona core 2,002 bytes; `node tests/test-270-tool-schema-budget.cjs`: 76 tools, 86,250 bytes, 5 passed; `node tests/test-359-prose-budget.cjs`: 16 passed, 2 failed; `node tests/test-3696-voice-first-budget.cjs`: 11 passed, 1 failed; `node tests/test-386-sprout-guidance.cjs`: pass, and it pins "exactly 2000"; the release gate list (suite-gate.sh:35); `node scripts/run-harness.cjs --check`: the voice policies are report only; `MINDRIAN_LAUNCHER` has 0 hits in lib, scripts, bin, hooks; no skill, command or account skill has the exact name `larry`; the persona files are unchanged since r1.
-UNVERIFIED: every behaviour of a live host; legs SP6d, SP6i, SP6j, SP6k, SP6l, SP6m; the always-present size of the skill description (about 350 bytes is a GUESS); the input schemas of the theo-context tools and which of them take free text (owned by 404, in revision); the shape of data/mcp-parity.json and data/framework-recipes.json (planned, not built); the test file of the gate ledger; the 1 failing policy of the harness run was not examined.
-RISKS: section 10.1. The largest: no rung of the ladder is proven in the chat; if only rungs 3 and 4 hold, the first chat reply is not in Larry's voice and OR-39 is not met for it (O-1).
-NEXT: send owner item O-1 on one card; start the Goldfish round on this file with the reading list of 10.4; give notes X-P-1 to X-P-4 to the 404, 405, spike and working-set owners.
+CHANGED: .planning/phases/405-claude-desktop-chat-and-code/405-PERSONA-DESIGN.md (r2.1); 405-PERSONA-DESIGN-r2.md (copy of r2, unchanged, checked with `cmp`); 405-PERSONA-DESIGN-r1.md (copy of r1, unchanged). No commit. No source file changed.
+VERIFIED: every item of the r2 report; and for r2.1: lib/mcp/room-app.cjs registers one resource with URI `ui://mindrian-os/rooms/v4.html` and the template rooms.html; `room_list` carries `roomApp.TOOL_META`; rooms.html:12 holds the heading and no greeting; lib/mcp/app-identity.js exposes `updateModelContext` and `sendMessage` on the controller and loads ext-apps 2.0.3; the bundled client holds `App.updateModelContext` (app.d.ts:944), the method `ui/update-model-context`, the capability key `updateModelContext` and the last-update-wins sentence (app.d.ts:891-905); 4 views call the update today; the 3 view test suites and tests/run-all-371.sh exist; the URI string is pinned in tests/fixtures/267/wire-snapshot-zod4.json; byte counts of the 4 new strings (39, 23, 105, 144).
+UNVERIFIED: every behaviour of a live host: that the merged chat renders the room picker view, accepts `ui/update-model-context`, when it gives the context to the model, whether the context is per view or per conversation, and whether the model writes text above the card; legs SP6a, SP6d, SP6i to SP6p; the size of the `opening` field with its keys (about 300 bytes is a GUESS); the items listed UNVERIFIED in r2.
+RISKS: section 10.1. The largest: no rung is proven in the chat; the model context may reach the model only from the second turn; the ship verdict needs the owner at the computer twice (the spike session, then the Desktop leg of the cut).
+NEXT: add legs SP6n, SP6o and SP6p to the ONE owner session (note X-P-3); start the Goldfish round on this file with the reading list of 10.4.
