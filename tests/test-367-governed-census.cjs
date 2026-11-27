@@ -157,6 +157,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function groupWrapper() {
   pointAtIso();
+  // The kill switch would hide every spawn of this group; the census and hook suites may run with it set.
+  delete process.env.MOS_NO_GRAPH_CATCHUP;
   process.chdir(iso.home);
   let mod = null;
   try { mod = require(path.join(ROOT, 'lib', 'mcp', 'graph-catchup-spawn.cjs')); } catch (e) { mod = null; }
