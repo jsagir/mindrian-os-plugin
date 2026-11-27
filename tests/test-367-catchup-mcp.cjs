@@ -24,7 +24,7 @@ const { spawn, spawnSync, fork } = require('node:child_process');
 const REPO = path.resolve(__dirname, '..');
 const RUNNER = path.join(REPO, 'scripts', 'graph-catchup.cjs');
 const LG_PATH = path.join(REPO, 'lib', 'core', 'lazygraph-ops.cjs');
-const CA_PATH = path.join(REPO, 'lib', 'core', 'content-artifacts.cjs');
+const ROOM_DB_PATH = path.join(REPO, 'lib', 'core', 'room-db.cjs');
 const RGI_PATH = path.join(REPO, 'lib', 'core', 'doctor', 'room-graph-integrity-module.cjs');
 const GCH_PATH = path.join(REPO, 'lib', 'core', 'doctor', 'graph-catchup-health-module.cjs');
 const ROOM_KEY = path.join(REPO, 'lib', 'core', 'room-key.cjs');
@@ -64,16 +64,22 @@ function put(room, rel, body) {
   return abs;
 }
 
-// A fixture room under the rooms home, registered, with a room.db made by lazygraph openGraph.
+// A fixture room under the rooms home, registered, with a migrated room.db (the schema a born room
+// has: room-db.cjs openRoomDb creates it and runs the migrations). The doctor reports
+// room_files_without_artifact_node as null on a legacy three-column schema (design 7), so a
+// lazygraph-only fixture would not measure it.
 async function mkRoom(name, files, opts) {
   const room = path.join(ROOMS_HOME, name);
   fs.mkdirSync(room, { recursive: true });
   fs.writeFileSync(path.join(room, '.room-root'), '');
   for (const rel of (files || [])) put(room, rel);
   if (!opts || opts.db !== false) {
+    // tests/ is on the check-substrate allowlist; room-db.cjs openRoomDb creates and migrates (setup only).
+    const roomDb = require(ROOM_DB_PATH);
+    roomDb.closeRoomDb(roomDb.openRoomDb(room));
     const lg = require(LG_PATH);
-    const { db } = await lg.openGraph(room);
-    await lg.closeGraph(db);
+    const g = await lg.openGraph(room);
+    await lg.closeGraph(g.db || g.conn);
   }
   const regFile = path.join(ROOMS_HOME, '.rooms', 'registry.json');
   let reg = { active: null, rooms: {} };
