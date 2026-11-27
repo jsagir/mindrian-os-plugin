@@ -83,15 +83,20 @@ check('no command in any hooks.json event runs mva-detect.cjs', () => {
   assert.strictEqual(hits.length, 0, 'still run mva-detect.cjs: ' + hits.join(', '));
 });
 
-check('the census dropped by exactly one command (UserPromptSubmit one less) and gained the plan 370-06 review hook (PreToolUse one more), every other count equal', () => {
+check('the census dropped by exactly one command (UserPromptSubmit one less), gained the plan 370-06 review hook (PreToolUse one more) and the plan 367-04 card-answer hook (PostToolUse and PostToolUse:AskUserQuestion one more), every other count equal', () => {
   const now = census();
   // Plan 370-06 (owner answers O6B and O8, 2026-11-08) then ADDED one PreToolUse command on purpose
   // (the review contract hook, matcher Write, timeout 3, log-only). It is a deliberate change: total
   // and PreToolUse are one higher, and the two onFailure block commands stay the same.
+  // Phase 367 plan 04 (owner ruling OR-1, design section 6) ADDED one PostToolUse command on purpose:
+  // the host-attested card-answer hook (scripts/card-answer-ledger.cjs, matcher AskUserQuestion,
+  // timeout 3). PostToolUse 9 to 10, PostToolUse:AskUserQuestion 0 to 1, total 41 to 42.
   const expected = Object.assign({}, BEFORE, {
-    total: BEFORE.total - 1 + 1,
+    total: BEFORE.total - 1 + 1 + 1,
     UserPromptSubmit: BEFORE.UserPromptSubmit - 1,
     PreToolUse: BEFORE.PreToolUse + 1,
+    PostToolUse: BEFORE.PostToolUse + 1,
+    'PostToolUse:AskUserQuestion': BEFORE['PostToolUse:AskUserQuestion'] + 1,
   });
   assert.deepStrictEqual(now, expected);
 });

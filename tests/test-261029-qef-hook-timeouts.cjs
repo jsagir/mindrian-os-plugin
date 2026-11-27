@@ -90,7 +90,15 @@ const P370 = {
   ],
 };
 const HOOK_BUDGET_REVIEW_MS = 150;
-const EXPECTED = 46 - P385.removed.length - P389.removed.length + P386.added.length + P370.added.length;
+// Phase 367 plan 04 (owner rulings OR-1 and OR-2, design section 6): one PostToolUse entry
+// was ADDED on purpose, the host-attested card-answer hook (scripts/card-answer-ledger.cjs),
+// matcher AskUserQuestion, timeout 3, no onFailure key. P367 records it.
+const P367 = {
+  added: [
+    { event: 'PostToolUse', sub: 'card-answer-ledger.cjs', timeout: 3 },
+  ],
+};
+const EXPECTED = 46 - P385.removed.length - P389.removed.length + P386.added.length + P370.added.length + P367.added.length;
 
 let failed = 0;
 function check(name, fn) {
@@ -140,6 +148,7 @@ const TABLE = [
   ['PostToolUse', 'memory-artifact-graph-hook.cjs', 5],
   ['PostToolUse', 'query-efficiency-telemetry.cjs', 3],
   ['PostToolUse', 'brain-response-sanitize-hook.cjs', 5],
+  ['PostToolUse', 'card-answer-ledger.cjs', 3],
   ['UserPromptSubmit', 'admin-command-gate.cjs', 3],
   // Phase 400.4 QA-F11: node direct, 400.3-15 pattern (no cmd or bash step before node).
   ['UserPromptSubmit', 'intent-classifier.cjs"', 5],
@@ -198,9 +207,9 @@ check('A1 shape: only timeout and onFailure differ from ' + BASE_SHA, () => {
       }
     }
   }
-  // Plan 386-36 and plan 370-06: take the deliberate additions (P386, P370) out of the
+  // Plan 386-36, plan 370-06 and plan 367-04: take the deliberate additions (P386, P370, P367) out of the
   // current document before the comparison, because the base commit does not hold them.
-  const addedAll = P386.added.concat(P370.added);
+  const addedAll = P386.added.concat(P370.added, P367.added);
   const current = JSON.parse(JSON.stringify(doc));
   for (const ev of Object.keys(current.hooks || {})) {
     current.hooks[ev] = (current.hooks[ev] || []).filter((group) => !(group.hooks || []).some((h) =>
