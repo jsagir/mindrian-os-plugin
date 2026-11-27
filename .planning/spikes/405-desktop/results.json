@@ -3484,23 +3484,23 @@
       },
       "exit": 0,
       "ok": true,
-      "printed_total_files": 979,
+      "printed_total_files": 983,
       "printed_ignored_files": 282,
       "printed_package_size": "3.2MB",
       "printed_unpacked_size": "12.9MB",
-      "printed_shasum": "78970fd6a8165c338b17e5c2e96fd4b853d2ca08",
-      "bytes": 3316325,
-      "sha256": "6d8a449c45306f58a3d801e17212f9b807af39e63e8d2bdfd10c13fb016bc765",
+      "printed_shasum": "d9772a713c7a680e0a020953bc913ba1f4b985d0",
+      "bytes": 3329859,
+      "sha256": "7cc24cfc65d15d50027adbcbe1d9cf8407cb14809c8a2a8071f6db3dd8d31260",
       "error_lines": [],
       "unpacked_local_leg": {
         "status": "pass",
         "exit": 0,
-        "events": 23,
-        "passed": 23,
+        "events": 46,
+        "passed": 46,
         "failed": [],
         "labels": [
           "a_lock_matches_root_shrinkwrap",
-          "b_tools_list_8_named_40_zz",
+          "b_tools_list_named_and_40_zz",
           "c_always_load_mark_on_zz_01_to_20_and_click_hot",
           "d_s1_click_app_only",
           "p_s1_click_hot_app_only_marked",
@@ -3515,16 +3515,69 @@
           "m_exit_between_then_resume",
           "v_row_count_and_no_second_row",
           "n_plugin_probe_4_tools_and_where_keys",
+          "y1_gate_tools_production_form_and_result_shape",
+          "w1_case_fresh_key_ratifies",
+          "w2_case_stale_key_card_superseded",
+          "w3_case_unknown_view_key",
+          "w4_case_r3_durable_replay",
+          "w5_case_r4_live_replay",
+          "w6_case_r5_first_answer_after_lost_send",
+          "w7_case_r7_recorded_answer_stands",
+          "w8_case_r8_answer_in_progress",
+          "w9_seam_drop_response_then_replay_one_row",
+          "x1_room_registered_one_write",
+          "x2_room_unregistered_refused_bytes_same",
+          "x3_room_case_variant",
+          "y2_view_key_in_resource_only",
+          "z1_persona_fixture_bytes_and_source",
+          "z2_s1_open_form_payload_and_persona_text",
+          "z3_open_card_self_contained_context_call",
+          "z4_score_replies_uses_code_detectors",
+          "aa_where_variant_w2_and_env_switch",
+          "ab_s1_desc_line_in_description_only",
+          "ac_s1_hold_pad_length",
+          "ad_plugin_probe_instructions_and_skill",
           "r_rooms_home_three_cases",
           "s_client_name_full_and_host_tier",
           "t_entrypoint_and_session_flag",
           "e_instructions_canary_and_ui_capability",
+          "ae_canary_words_one_channel_each",
           "f2_privacy_no_token_secret_host_user_or_path",
           "o_static_scan_no_config_or_room_db_or_network",
           "u_tracked_files_privacy"
         ],
-        "unpacked_files": 979,
-        "ran_at": "2026-11-27T20:22:26.043Z"
+        "unpacked_files": 983,
+        "ran_at": "2026-11-27T22:02:28.641Z"
+      },
+      "production_form": {
+        "status": "pass",
+        "exit": 0,
+        "problems": [],
+        "facts": {
+          "s1_gate_click": {
+            "visibility": [
+              "app"
+            ],
+            "resource_uri_ok": true,
+            "legacy_key": false
+          },
+          "s1_gate_render": {
+            "visibility": [
+              "model",
+              "app"
+            ],
+            "resource_uri_ok": true,
+            "legacy_key": false
+          },
+          "s1_open": {
+            "visibility": [
+              "model",
+              "app"
+            ],
+            "resource_uri_ok": true,
+            "legacy_key": false
+          }
+        }
       }
     },
     "plain": {
@@ -3540,13 +3593,13 @@
       },
       "exit": 0,
       "ok": true,
-      "printed_total_files": 979,
+      "printed_total_files": 983,
       "printed_ignored_files": 282,
       "printed_package_size": "3.2MB",
       "printed_unpacked_size": "12.9MB",
-      "printed_shasum": "e923011e427f9a69f4817a9464bc307f5e7c9c68",
-      "bytes": 3316215,
-      "sha256": "5897917b9d8ec937d2bb16c939ee81224ff19112a8651e0ed855888437775abe",
+      "printed_shasum": "c32987d2f45b4183266974fdf67f743605b11c0e",
+      "bytes": 3329749,
+      "sha256": "6e608c90a19c500857518708425a1a36f2f17112dcd3377765375fe6221b3dee",
       "error_lines": []
     },
     "design_check": {
@@ -3612,7 +3665,7 @@
       },
       "packed": null
     },
-    "packed_at": "2026-11-27T20:22:26.186Z",
+    "packed_at": "2026-11-27T22:02:28.779Z",
     "install": {
       "folder": ".planning/spikes/405-desktop/pack/",
       "command": "npm install --package-lock-only --ignore-scripts, then npm ci --ignore-scripts",

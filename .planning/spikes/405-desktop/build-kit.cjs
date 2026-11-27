@@ -11,6 +11,7 @@
  *   node .planning/spikes/405-desktop/build-kit.cjs check pin|stage|packed|rows|verdicts
  *   node .planning/spikes/405-desktop/build-kit.cjs persona        (plan 405-00c: writes persona-fixture.json)
  *   node .planning/spikes/405-desktop/build-kit.cjs check persona  (plan 405-00c)
+ *   node .planning/spikes/405-desktop/build-kit.cjs check production-form [--server <path>]  (plan 405-00c)
  *
  * Folders outside the repo: <homedir>/.mindrian/spike-405/stage/lite,
  * stage/full and out/mos-spike-405. Temp folders are under the OS temp folder
@@ -27,7 +28,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { spawnSync } = require('node:child_process');
+const { spawn, spawnSync } = require('node:child_process');
 
 const KIT = __dirname;
 const REPO = path.resolve(KIT, '..', '..', '..');
@@ -47,7 +48,10 @@ const RESULTS = path.join(KIT, 'results.json');
 const LEGS = path.join(KIT, 'legs.json');
 const SPIKES_MD = path.join(REPO, '.planning', 'phases', '405-claude-desktop-chat-and-code', '405-SPIKES.md');
 
-const LITE_FILES = ['probe-lib.cjs', 'probe-server.cjs', 'stand-in-child.cjs', 'card.html', 'package.json'];
+const LITE_FILES = ['probe-lib.cjs', 'probe-server.cjs', 'stand-in-child.cjs', 'card.html', 'package.json',
+  'gate.html', 'open.html', 'click-contract-cases.json', 'persona-fixture.json'];
+const REPLY_FILES = ['reply-1.txt', 'reply-2.txt'];
+const LEG_COUNT = 49;
 const PLUGIN_SERVER_FILES = ['plugin-probe.cjs', 'probe-lib.cjs', 'stand-in-child.cjs'];
 const ROOMS_TEST_WIN = 'C:\\mos-spike-405\\rooms-home-test';
 const README_LINE = 'Test folder of the Phase 405 session. It holds no room.\n';
@@ -358,7 +362,9 @@ function unpackedLocalLeg(mcpbFile, tag) {
     try { doc = JSON.parse(r.stdout); } catch (_e) { doc = null; }
     const evs = (doc && Array.isArray(doc.events)) ? doc.events : [];
     const failed = evs.filter((e) => e.status !== 'pass').map((e) => e.label);
+    const productionForm = productionFormSync(server);
     return {
+      production_form: productionForm,
       status: r.status === 0 && evs.length > 0 && failed.length === 0 ? 'pass' : 'fail',
       exit: r.status,
       events: evs.length,
@@ -442,6 +448,9 @@ function stage() {
   } finally {
     safeRm(zt);
   }
+
+  // Plan 405-00c: the two empty reply files of leg SP6p (the owner pastes into them).
+  for (const f of REPLY_FILES) fs.writeFileSync(path.join(OUT, f), '');
 
   // OWNER-LINES.txt from legs.json line_order.
   const legs = readJson(LEGS);
@@ -544,8 +553,9 @@ function packLite() {
   writeJson(manifestPath, first);
 
   // The unpacked local leg on the packed probe (the plain file when lite is refused).
-  if (lite.status === 'packed') lite.unpacked_local_leg = unpackedLocalLeg(liteFile, 'lite');
-  else if (plain.status === 'packed') plain.unpacked_local_leg = unpackedLocalLeg(plainFile, 'plain');
+  const moveForm = (x) => { if (x.unpacked_local_leg) { x.production_form = x.unpacked_local_leg.production_form; delete x.unpacked_local_leg.production_form; } };
+  if (lite.status === 'packed') { lite.unpacked_local_leg = unpackedLocalLeg(liteFile, 'lite'); moveForm(lite); }
+  else if (plain.status === 'packed') { plain.unpacked_local_leg = unpackedLocalLeg(plainFile, 'plain'); moveForm(plain); }
 
   // The design-check manifest (r4.1 3.7a Manifest plus r5.3 3.7 rooms_home).
   const dv = validateAlone(designCheckManifest(init.manifest_version));
@@ -677,6 +687,7 @@ function checkStage() {
   need.push(path.join(OUT, 'backup', 'README.txt'));
   need.push(path.join(OUT, 'mos-405-probe-plugin.zip'));
   need.push(path.join(OUT, 'OWNER-LINES.txt'));
+  for (const f of REPLY_FILES) need.push(path.join(OUT, f));
   for (const p of need) if (!fs.existsSync(p)) problems.push('missing: ' + scrub(p));
 
   const zip = path.join(OUT, 'mos-405-probe-plugin.zip');
@@ -685,7 +696,7 @@ function checkStage() {
     if (!names) problems.push('zip unreadable');
     else {
       if (!names.includes('.claude-plugin/plugin.json')) problems.push('zip: .claude-plugin/plugin.json is not at the top');
-      for (const n of ['.mcp.json', 'hooks/hooks.json', 'hooks/mark.cjs', 'skills/probe-where/SKILL.md', 'skills/probe-where/where.sh', 'server/plugin-probe.cjs', 'server/probe-lib.cjs', 'server/stand-in-child.cjs']) {
+      for (const n of ['.mcp.json', 'hooks/hooks.json', 'hooks/mark.cjs', 'skills/probe-where/SKILL.md', 'skills/probe-where/where.sh', 'skills/probe-persona/SKILL.md', 'server/plugin-probe.cjs', 'server/probe-lib.cjs', 'server/stand-in-child.cjs']) {
         if (!names.includes(n)) problems.push('zip: missing ' + n);
       }
       if (names.some((n) => n === 'bin/' || n.startsWith('bin/'))) problems.push('zip: top-level bin folder');
@@ -695,7 +706,7 @@ function checkStage() {
   let legs = null;
   try { legs = readJson(LEGS); } catch (_e) { problems.push('legs.json unreadable'); }
   if (legs) {
-    if (!Array.isArray(legs.legs) || legs.legs.length !== 33) problems.push('legs.json does not hold 33 legs');
+    if (!Array.isArray(legs.legs) || legs.legs.length !== LEG_COUNT) problems.push('legs.json does not hold ' + LEG_COUNT + ' legs');
     const labels = [].concat(...(legs.legs || []).map((l) => l.lines || []), legs.session_lines || []);
     const order = legs.line_order || [];
     const count = new Map();
@@ -771,12 +782,21 @@ function checkRows(withVerdicts) {
     const want = legs.legs.map((l) => l.id);
     if (JSON.stringify(ids) !== JSON.stringify(want)) problems.push('row ids differ from legs.json (count ' + ids.length + ', want ' + want.length + ')');
     if (vi >= 0) {
+      // Plan 405-00c: an observational leg holds the fixed word OBSERVATIONAL
+      // (P13); SP7j and SP6q may start with C; SP6i may hold A-late.
+      const obs = new Set(legs.legs.filter((l) => l.observational === true).map((l) => l.id));
       for (const r of t.rows) {
         const v = (r[vi] || '').trim();
+        if (obs.has(r[0])) {
+          if (withVerdicts ? !/\bOBSERVATIONAL\b/.test(v) : v !== 'OBSERVATIONAL') problems.push('observational cell not valid: ' + r[0]);
+          continue;
+        }
         if (!withVerdicts) {
           if (v !== '') problems.push('verdict cell not empty: ' + r[0]);
         } else {
-          const re = r[0] === 'SP7j' ? /^(A|B|C|RECORDED|NOT RUN|OPEN)\b/ : /^(A|B|RECORDED|NOT RUN|OPEN)\b/;
+          let re = /^(A|B|RECORDED|NOT RUN|OPEN)\b/;
+          if (r[0] === 'SP7j' || r[0] === 'SP6q') re = /^(A|B|C|RECORDED|NOT RUN|OPEN)\b/;
+          if (r[0] === 'SP6i') re = /^(A-late|A|B|RECORDED|NOT RUN|OPEN)\b/;
           if (!re.test(v)) problems.push('verdict cell not valid: ' + r[0]);
         }
       }
@@ -901,6 +921,94 @@ function checkPersona() {
   report('check persona', problems);
 }
 
+// ---------------------------------------------------------------------------
+// Plan 405-00c: check production-form [--server <path>] (leg SP6m). It starts
+// the probe over stdio with a temp HOME, reads tools/list from the wire, and
+// fails unless s1_gate_click is app only, s1_gate_render and s1_open are model
+// and app, each holds the gate or open URI and none holds the legacy key
+// ui/resourceUri (registerAppTool of ext-apps 2.0.3 adds that key; the plain
+// registerTool form of lib/mcp/tools/gate.cjs does not), and the source text
+// registers the three with s.registerTool(.
+// ---------------------------------------------------------------------------
+
+const GATE_URI_PF = 'ui://mos-405-probe/gate/1.html';
+const OPEN_URI_PF = 'ui://mos-405-probe/open/1.html';
+
+function productionFormFacts(serverFile) {
+  return new Promise((resolve) => {
+    const problems = [];
+    if (!fs.existsSync(serverFile)) { resolve({ problems: ['server file missing'] }); return; }
+    const home = mkTemp('pf-home');
+    const env = Object.assign({}, process.env, { HOME: home, USERPROFILE: home, MOS405_SCRATCH: path.join(home, 'scratch') });
+    for (const k of Object.keys(env)) if (k.startsWith('MOS405_') && k !== 'MOS405_SCRATCH') delete env[k];
+    const p = spawn(process.execPath, [serverFile], { env, cwd: home, stdio: ['pipe', 'pipe', 'pipe'] });
+    let buf = '';
+    const waiting = new Map();
+    const finish = (out) => { try { p.kill('SIGKILL'); } catch (_e) { /* ignore */ } safeRm(home); resolve(out); };
+    const timer = setTimeout(() => finish({ problems: ['timeout'] }), 30000);
+    p.stdout.setEncoding('utf8');
+    p.stdout.on('data', (d) => {
+      buf += d;
+      let nl;
+      while ((nl = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, nl);
+        buf = buf.slice(nl + 1);
+        let m;
+        try { m = JSON.parse(line); } catch (_e) { continue; }
+        if (m && waiting.has(m.id)) { const w = waiting.get(m.id); waiting.delete(m.id); w(m); }
+      }
+    });
+    p.on('error', () => { clearTimeout(timer); finish({ problems: ['spawn failed'] }); });
+    const req = (id, method, params) => new Promise((r) => {
+      waiting.set(id, r);
+      p.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n');
+    });
+    (async () => {
+      const init = await req(1, 'initialize', { protocolVersion: '2025-11-25', capabilities: { extensions: { 'io.modelcontextprotocol/ui': {} } }, clientInfo: { name: 'mos-405-production-form', version: '0.0.1' } });
+      p.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized', params: {} }) + '\n');
+      const list = await req(2, 'tools/list', {});
+      clearTimeout(timer);
+      const tools = (list && list.result && list.result.tools) || [];
+      const meta = (name) => { const t = tools.find((x) => x.name === name); return t ? (t._meta || {}) : null; };
+      const want = [['s1_gate_click', GATE_URI_PF, ['app']], ['s1_gate_render', GATE_URI_PF, ['model', 'app']], ['s1_open', OPEN_URI_PF, ['model', 'app']]];
+      const facts = {};
+      for (const [name, uri, vis] of want) {
+        const m = meta(name);
+        if (!m) { problems.push(name + ': not listed'); continue; }
+        const ui = m.ui || {};
+        facts[name] = { visibility: ui.visibility || null, resource_uri_ok: ui.resourceUri === uri, legacy_key: Object.prototype.hasOwnProperty.call(m, 'ui/resourceUri') };
+        if (JSON.stringify(ui.visibility) !== JSON.stringify(vis)) problems.push(name + ': visibility is not ' + JSON.stringify(vis));
+        if (ui.resourceUri !== uri) problems.push(name + ': resourceUri differs');
+        if (facts[name].legacy_key) problems.push(name + ': holds the legacy key ui/resourceUri');
+      }
+      const src = fs.readFileSync(serverFile, 'utf8');
+      for (const [name] of want) {
+        if (!new RegExp("s\\.registerTool\\(\\s*'" + name + "'").test(src)) problems.push(name + ': not registered with s.registerTool( in the source');
+      }
+      if (!init || !init.result) problems.push('initialize failed');
+      finish({ problems, facts, tools: tools.length });
+    })().catch(() => { clearTimeout(timer); finish({ problems: ['client error'] }); });
+  });
+}
+
+async function checkProductionForm(serverArg) {
+  const server = serverArg ? path.resolve(serverArg) : path.join(KIT, 'probe-server.cjs');
+  const r = await productionFormFacts(server);
+  const doc = { check: 'check production-form', server: serverArg ? 'other' : 'kit', status: r.problems.length ? 'fail' : 'pass', problems: r.problems, facts: r.facts || null, tools: r.tools || null };
+  process.stdout.write(JSON.stringify(doc, null, 2) + '\n');
+  process.exit(r.problems.length ? 1 : 0);
+}
+
+// The same check through a child process, for the sync pack modes.
+function productionFormSync(serverFile) {
+  const r = spawnSync(process.execPath, [path.join(KIT, 'build-kit.cjs'), 'check', 'production-form', '--server', serverFile], {
+    cwd: REPO, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 60000,
+  });
+  let doc = null;
+  try { doc = JSON.parse(r.stdout); } catch (_e) { doc = null; }
+  return { status: r.status === 0 && doc && doc.status === 'pass' ? 'pass' : 'fail', exit: r.status, problems: doc ? doc.problems : ['no output'], facts: doc ? doc.facts : null };
+}
+
 function report(name, problems) {
   const doc = { check: name, status: problems.length ? 'fail' : 'pass', problems };
   process.stdout.write(JSON.stringify(doc, null, 2) + '\n');
@@ -912,7 +1020,7 @@ function report(name, problems) {
 // ---------------------------------------------------------------------------
 
 function usage() {
-  process.stderr.write('usage: build-kit.cjs stage | persona | pack lite|full | check pin|stage|packed|rows|verdicts|persona\n');
+  process.stderr.write('usage: build-kit.cjs stage | persona | pack lite|full | check pin|stage|packed|rows|verdicts|persona|production-form [--server <path>]\n');
   process.exit(2);
 }
 
@@ -939,6 +1047,11 @@ switch (mode) {
       case 'rows': checkRows(false); break;
       case 'verdicts': checkRows(true); break;
       case 'persona': checkPersona(); break;
+      case 'production-form': {
+        const at = process.argv.indexOf('--server');
+        checkProductionForm(at > 0 ? process.argv[at + 1] : null);
+        break;
+      }
       default: usage();
     }
     break;
