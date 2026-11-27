@@ -2,7 +2,7 @@
 phase: 404
 title: "Efficiency D: methodology commands as thin Theo recipes"
 canon_parts: [3, 7, 8, 9, 11, 12]
-status: CONTEXT; EGM design step (design r3 after Goldfish round 2 and OR-30), then /gsd-plan-phase
+status: CONTEXT; EGM design step (design r4 after the Codex review and OR-41 to OR-46), then /gsd-plan-phase
 date: 2026-11-27
 branch: work/405-desktop (worktree /home/jsagi/dev/MindrianOS-Plugin-405)
 method: GSD frame with EGM design step (project CLAUDE.md "GSD with EGM", owner ruling 2026-11-25)
@@ -50,6 +50,18 @@ Added 2026-11-27 night (ids with one line each; short form of 405-CONTEXT.md:87-
 - OR-29: the spike kit commit gets a narrow guard exception for `.planning/spikes/405-desktop/` only (quick 261127-spx). No `--no-verify`.
 - OR-30 (card answer "Run from own text, say so"): the goal is a working MindrianOS as one process of skills that Larry selects by context. Every skill carries its own method text in the plugin. When Theo answers, Larry uses the steps Theo gives. When Theo is not reachable, or has no steps for the method, the skill still runs from its own text and tells the person in one plain line that the steps are not from Theo this time. The rule is "run and label", not "refuse". What stays: no silent imitation (the label is mandatory, in the text and on the card); Part 8; where the PWS source and Theo differ, the PWS source wins. The label is one fixed sentence used by every renderer; the canon documents and the tests that pin the refusal behaviour are updated in a named slice (list them before any edit); no second selection path.
 
+Added 2026-11-27 night, after the persona and working-set designs and the Codex reviews (ids with one line each; short form of 405-CONTEXT.md:105-121, which holds the full text and stays the authority; no ruling is changed here):
+- OR-31: the first chat cut aims for all 29 recipe-ready methods on one shared mechanism (one loader of the method text, one planner, one label); a method joins only after an end to end run in the terminal and then in the chat.
+- OR-32: the 2 pilot methods play from their own text, rewritten to the PWS source flow, with no Theo call until Theo serves that flow; the owner reads the 2 texts before the cut.
+- OR-41: the voice of the persona and the way it operates skills, tools and MCP servers must not contradict; each clash gets one resolution and a check.
+- OR-42: when the context clearly calls for a method and Theo answers, Larry starts it at once, framed as what Theo suggests; a material step still waits for its card.
+- OR-43: when Theo does not answer, Larry asks first; after a yes, or when the person asks for the method, it runs from own text with the fixed label; never a refusal.
+- OR-44: no rename. The persona keeps the name Larry in everything a person sees and in every file, test and detector. The role names of OR-40 are for planning text only; a person sees "Larry" and "Theo".
+- OR-45: the Codex findings are fixed in the designs and plans, then the main session drives the build end to end on branches; nothing reaches main or a release without the owner.
+- OR-46: every Codex finding is accepted. In the Desktop chat the only route to Theo is the theo-context server with its MCP Apps cards; the chat does not use the guarded Brain route; the terminal and the local Code tab keep it. Part 8 on the chat route cannot rest on prompt text: the check is in the input schemas of the theo-context tools, on that server.
+
+Effect on 404 (404-DESIGN.md r4): the chat route to Theo is off by data until the theo-context server check is live (owner item O6); the label sentence does not change (OR-44); the 3 start cases are tested, not defined, in 404; 404 owns the loader contract of the shared loader (OR-31).
+
 Effect on the rulings above: OR-30 changes how R1 is carried out (the fallback is a run with a fixed label, never a refusal; 404-DESIGN.md r3 section 3.3a). R1 and R2 are not edited.
 
 Standing canon (project CLAUDE.md, Canon Compliance Core): Part 8 (no room content to the Brain or any Theo server), Part 3 (material choices through a Shape F gate), Part 7 (reuse before build), Part 9 (only a human confirms), Part 11 (born wired, declared HITL shape; R16 advisory lint), Part 12 (no grades or praise; invisibility). Connector Spine: one governed reach path `dispatchSensors` -> `decide()` -> resolver; no second selection brain.
@@ -66,7 +78,7 @@ Standing canon (project CLAUDE.md, Canon Compliance Core): Part 8 (no room conte
 |---|---|
 | 3 | Every recipe decision moment is a Shape F shape; the filing gate is F.0. |
 | 7 | Reuse: the resolver, the shared Theo result classifier, the reference phase parser, the ten lib/hmi renderers, contract v2, the framework player. No second resolver, no second gated loop. |
-| 8 | Only `{framework: <canonical name>}` leaves the machine. Step text stays in memory; filed artifacts hold the person's answers, not Theo step bodies. |
+| 8 | Only `{framework: <canonical name>}` leaves the machine. Step text stays in memory; filed artifacts hold the person's answers, not Theo step bodies. Terminal and Code tab: enforced by code on the machine. Chat: no local hook runs, so the route to Theo is off until the theo-context server enforces the name check (OR-46). |
 | 9 | Recipe state is in memory; filing goes through artifact_file with a receipt. |
 | 11 | The pilots move from `hitl_shape` (Form A) to `hitl_stages` (Form B); a new shim tool must state its HITL shape. |
 | 12 | One-sentence draft notice; no scores on step cards. |
@@ -88,4 +100,7 @@ Standing canon (project CLAUDE.md, Canon Compliance Core): Part 8 (no room conte
 - 403: no edge after this design (no fan-out in the pilots; 404-DESIGN.md 3.6). ROADMAP.md:4482 needs no 403 edge.
 - 400.2.1: owns persona and hat cards (OR-24); 404 does not touch commands/persona.md or think-hats.
 - Theo repo: authored steps for the 8 empty frameworks, and an optional lean result for theo-context `framework_steps` (owner item O2).
+- theo-context repository (the owner's, outside this plugin): strict schemas, a canonical-name check and a length cap on the tools a recipe uses (owner item O6, 404-DESIGN.md section 9). The chat route to Theo stays off until that change is live.
+- 405 persona design: owns the start rule (5A.3), `theo_state` and its time limit; 404 tests the 3 cases and gives the reason list (note X-404-4).
+- 405 working-set design: owns the list of the 29 methods and the text edit per file; 404 owns the loader contract (404-DESIGN.md 3.3b); slice WS-L builds the server check `own_text_mismatch`.
 - Jev: scenario evals run through Jev (developer rule "Evals use Jev"); the judge leg is default off and exits 77 with no key.
