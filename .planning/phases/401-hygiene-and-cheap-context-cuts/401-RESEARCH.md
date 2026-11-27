@@ -316,3 +316,40 @@ Each line was read in the worktree /home/jsagi/dev/MindrianOS-Plugin-405 (branch
 - Run on 2026-11-27 (scratch script, `hermeticEnv({})` plus `rpcOverStdio(path, [{ method: 'tools/list' }], { env, timeoutMs: 30000 })`): scripts/mindrian-brain-mcp-client.cjs lists 6 tools (brain_ask, brain_query, brain_schema, brain_search, brain_stats, brain_write), largest description 775 B, 0 with outputSchema; scripts/mindrian-mcp-server.cjs lists 76 tools, largest description 2,028 B, 26 with outputSchema. The shim needs no env of its own to start and to answer `tools/list`. PROVEN.
 - The shim serves a 1-tool responder (`brain_install_status`) when its packages are absent (scripts/mindrian-brain-mcp-client.cjs:73, :81), and it fires a pre-warm at start (:407-408), never awaited. With MINDRIAN_BRAIN_URL at the loopback the pre-warm reaches no Brain. PROVEN by reading.
 - `git check-ignore -v tools/brain-admin/.env` prints `.gitignore:66:.env` (run again on 2026-11-27; the round 2 reviewer had no shell). PROVEN.
+
+## 11. Facts for design r4 (owner rulings O2 and O8 of the card of 2026-11-27 night)
+
+Each line was read in the worktree /home/jsagi/dev/MindrianOS-Plugin-405 (branch work/405-desktop, HEAD 61726c3a1) on 2026-11-27. No repo file was run or written for these facts.
+
+### 11.1 Brain entries in `allowed-tools` (O8)
+
+- Entries with the prefix `mcp__mindrian-brain__` in the frontmatter of commands/: 22 lines in 10 files. act.md:55-56, compare-ventures.md:29-31, find-analogies.md:44-46, find-connections.md:30-31, intel-pipeline.md:43-44, rs-explain.md:31-32, rs-fetch.md:38-39, scheduled-tasks.md:27, scout.md:37-38, suggest-next.md:29-31. By tool: brain_ask 3, brain_query 7, brain_search 6, read_neo4j_cypher 6. PROVEN by an awk count over the frontmatter. This corrects section 1.3 ("23 entries; 7 of the entries are `read_neo4j_cypher`").
+- The 10 mirrors hold the same names in one scalar line each: skills/act/SKILL.md:50, compare-ventures:28, find-analogies:40, find-connections:28, intel-pipeline:39, rs-explain:29, rs-fetch:35, scheduled-tasks:21, scout:31, suggest-next:28. The mirror generator writes the list as a string (scripts/build-skill-mirrors.cjs:369-375). PROVEN.
+- No other non-comment frontmatter line of a command or a skill matches `mcp__[A-Za-z0-9_-]*(brain|[Tt]heo)`: the scan gives exactly these 20 files. The other MCP names in host-read `allowed-tools` today are `mcp__tavily__tavily-search` (3) and `mcp__pinecone__search-docs` (1). PROVEN.
+- Position of the key against the first comment line that holds `---` (the line where the host ends the frontmatter today, 400.1-RESEARCH.md:47 and :242):
+  - Host-read TODAY (the key is above that line): commands/scheduled-tasks.md (key :20, comment line :29), commands/scout.md (key :30, comment line :41), skills/scheduled-tasks/SKILL.md (key :21, comment line :22), skills/scout/SKILL.md (key :31, comment line :32). PROVEN.
+  - Dead today, host-read after F1 (the key is below that line): act.md (key :49, line :36), compare-ventures.md (:27, :21), find-analogies.md (:39, :24), find-connections.md (:27, :21), intel-pipeline.md (:38, :31), rs-explain.md (:28, :21), rs-fetch.md (:34, :27), suggest-next.md (:27, :21), and their 8 mirrors. PROVEN.
+- Each of the 10 lists keeps `Read` when the Brain entries leave (read of the 10 lists). PROVEN.
+- Body text that names a Brain tool or the Brain MCP, by command (line numbers below the closing fence): act 166, 168, 524; compare-ventures 65, 69, 92; find-analogies 165, 167, 184; find-connections 66; rs-explain 75, 79; rs-fetch 98; scout 177; suggest-next 77. intel-pipeline and scheduled-tasks name no Brain tool in the body (intel-pipeline.md:106 and :133 state the Part 8 rule only). PROVEN by grep.
+- The generated copies under dist/ hold the old names in an `allowed-tools` line in 22 files (`git grep -n allowed-tools -- dist | grep -c mindrian-brain`). dist/ holds 267 `*.md` files. PROVEN.
+- No file under hooks/, scripts/ or lib/ sets `permissionDecision` to `allow` (0 hits; scripts/card-before-answer-hook.cjs:85 sets `deny`). The shipped root settings.json (package.json:17) holds `agent` and `statusLine` only, no `permissions` key. PROVEN.
+- The Part 8 inspection matcher is exported: `BRAIN_SHAPED_TOOL_MATCHER` at lib/core/brain-response-sanitize.cjs:151, export at :480. It matches the plugin-scoped name, the unscoped name, the Theo servers and any `__brain_<tool>` name. PROVEN by reading.
+- Meaning of the key in the host: a tool on the `allowed-tools` list of a command or a skill is pre-approved while the command is active. CITED (401-F1-PLAN-staged.README.md:66 "Tool totals that become pre-approved"; the host permissions doc). A permission rule for a plugin server must use the plugin-scoped form (400.1-RESEARCH.md:160, CITED). Whether a tool that is absent from the list stays callable (the list does not restrict) is CITED, UNVERIFIED in a run: design AC3a.4 checks it. scripts/check-shape-declaration.cjs:329-335 treats the list as restrictive for AskUserQuestion; that is a repo rule, not a host fact.
+- Pinned readers of these lists: lib/memory/brain-server-resolution.test.cjs T1 (function `t1_canonical_prefix_in_frontmatter`, :164) judges only entries that match `/^mcp__\S+brain\S*__/`; with 0 Brain entries it has no violation from the lists. tests/test-314-command.cjs:85-88 pins the list of one other command (3 tools, no Brain). No test pins the Brain entries of the 10 commands outside the keep-list files. PROVEN by reading; not run.
+
+### 11.2 The staged F1 plan and the Brain entries
+
+- 401-F1-PLAN-staged.md does not edit a key or a value: "Not in this plan: a change of a frontmatter key or value; the unscoped tool-name sweep (K6)" (:66). PROVEN.
+- F1 makes `allowed-tools` host-read in 109 files: host-read count 118 before, 227 after (:27, :107-108, :254, :266). The threat row T-401F1-01 has the disposition "accept" (:240). The SUMMARY note counts "MCP names 40" among the tools that become pre-approved (:216; README :66). PROVEN.
+- Consequence for the Brain entries: F1 alone makes 14 old-name read entries and 5 old-name `read_neo4j_cypher` entries host-read in 8 more commands and their 8 mirrors. The other 3 entries are host-read today: scheduled-tasks.md:27 and scout.md:37 (brain_query), scout.md:38 (read_neo4j_cypher). The old name does not match the plugin-scoped tools (400.1-RESEARCH.md:160), so on a normal plugin install the permission prompt stays. On an install with a user-level or project-level server whose key is `mindrian-brain`, the name `mcp__mindrian-brain__<tool>` exists (section 1.1) and those commands pre-approve it. The Part 8 guard inspects that route and does not trust it (scripts/part8-egress-guard-hook.cjs:261-267). PROVEN for the file facts; the host effect is CITED.
+- The F1 plan names no step that removes or checks a Brain entry. It gives that check to "the K6 plan of Phase 401" (:240). Design r4 slice 3a is that step.
+
+### 11.3 Agent `tools:` lists (state before Phase 401)
+
+- 10 plugin-scoped Brain read entries in 5 agents: agents/brain-query.md:8-9 (brain_ask, brain_search), grading.md:8-9 (brain_ask, brain_search), investor.md:8-9 (brain_ask, brain_search), persona-analyst.md:13-14 (brain_search, brain_query), research.md:15-16 (brain_ask, brain_search). No `brain_write`. tests/test-391-agent-tools-naming.cjs APPLIED_TOOLS pins them. PROVEN.
+- No agent holds a Brain name under an `allowed-tools` key (2 agents have the key: research-lane-analyst.md:13, dominant-design-researcher.md:17; they list Read and Tavily names). scripts/check-brain-tool-liveness.cjs:312 records that the host does not apply `allowed-tools` for plugin agents. PROVEN by reading.
+- Whether a Brain entry in an agent `tools:` list removes the permission prompt inside the subagent is UNVERIFIED. Phase 401 adds no such entry. Design AC3.5 part c records the behaviour.
+
+### 11.4 O2 (LOCKED: `tools/brain-admin/`)
+
+- No new code fact. Sections 9.1 and 10.3 hold the proof that `tools` is not in package.json `files` and that `tools/brain-admin/.env` is ignored (.gitignore:66).
