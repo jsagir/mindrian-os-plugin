@@ -1,132 +1,162 @@
 ---
 phase: 404
-kind: plan index (one row per slice of 404-DESIGN.md r4 section 5)
+kind: plan index (one row per slice of 404-DESIGN.md r4.1 section 5)
+revision: r2
 date: 2026-11-28
-design: 404-DESIGN.md r4; 405-DESIGN.md r5.5 (3.12.6, 3.12.7); 405-PERSONA-DESIGN.md r2.2 (sections 4 and 5); 405-WORKING-SET-DESIGN.md r2; 405-CONTEXT.md OR-30 to OR-32, OR-42, OR-43, OR-45 to OR-47, OR-50 to OR-53
-code facts: read on origin/main at 88c8306e7 with `git show origin/main:<path>` (the plan session did not fetch; the main session fetches before it passes a BASE)
+r2_change: "the 5 written plans are r2 (design r4.1 section 0c applied); 3 new plans: 404-04 (slice 404-L), 404-05 (slice S5), 404-06 (slice S6); the base of every build is the local branch stage/400.5-405, not main"
+design: 404-DESIGN.md r4.1 (sections 0c, 3.7 rule H, 3.11 rule A, 3.16 rule S, 3.17, 9 items O9 and O10, 12); 405-DESIGN.md r5.5; 405-PERSONA-DESIGN.md r2.2; 405-WORKING-SET-DESIGN.md r2; 405-CONTEXT.md OR-30 to OR-32, OR-45, OR-47, OR-51 to OR-55 and the section "THE STAGING BRANCH"
+code facts: read on origin/main at 88c8306e7 with `git show origin/main:<path>` and `git grep`; the boundary branch and the card-fire branch were read by their diff file lists (the plan session did not fetch and ran no git write command)
 marks: PROVEN = read in a file or run. UNVERIFIED = not run. GUESS = inference.
 ---
 
-# 404 PLAN INDEX
+# 404 PLAN INDEX r2
 
 ## 1. The slices
 
-| Slice | Plan file | Base (the main session passes the sha) | Depends on | State on 2026-11-28 |
+The base of every build is the local branch `stage/400.5-405`, not main (405-CONTEXT.md, the section "THE STAGING BRANCH"). On 2026-11-28 that branch does not exist yet (PROVEN: `git branch --list 'stage*'` prints nothing). The main session cuts it from origin/main and merges each built and verified stage into it: boundary fixes, card-fire fix, F1, Phase 400.5, then the rest. Task 0 of each plan checks STAGE, BASE and what the plan needs on its base.
+
+| Slice | Plan file | Base (the staging branch after which stages) | Depends on | State on 2026-11-28 |
 |---|---|---|---|---|
-| S0 pilot row read and check G-PWS | 404-00-PLAN.md | origin/main at 88c8306e7 or later | none; Task 2 needs the network for 4 calls with a generic name | READY |
-| S1 step reader, own text loader, label, recipe table, runner (Part A); planner extension and checkTrace (Part B) | 404-01-PLAN.md | Part A: the commit of S0. Part B: also 405 slice 13 | S0; Part B: 405 slice 13 | Part A READY after S0. Part B WAITS: lib/core/framework-recipe/plan.cjs and run-sequence.cjs are on no branch |
-| S2 moment cards, renderer parity, label matrix L2 to L4 | 404-02-PLAN.md | S1 Part B and 405 slices 12 and 13 | S1 Part B; 405 slices 12, 13 | PLAN WRITTEN; WAITS for 405 slices 12 and 13 |
-| S3 guard arm (Part A); shim tools and pins (Part B); shim label legs, walk parity, byte measure (Part C) | 404-03-PLAN.md | Part A: origin/main. Parts B and C: S1, S2 and the shim edit of 405 slice 10 | Part A: none. Parts B, C: S1, S2, 405 slice 10, one design rule for gap G11 | Part A READY. Parts B and C WAIT; Part B is BLOCKED until gap G11 has one rule |
-| S4 | none | | | no such slice in design r4 (405 slice 13 holds its content) |
-| 404-L run and label (the canon lines and tests that say "refuse") | none | | S1 | BLOCKED: no design section owns its content (section 3 below) |
-| S5 pilot rewrites | none | | S3; 401 slices 1, 3, 5; F1; WS-X9; SP1c; 404-L as a plan; the owner reads the 2 texts | BLOCKED (section 3 below) |
-| S6 scenario evals | none | | S5; persona slices PS-4 and PS-5 | BLOCKED (section 3 below) |
-| S7 proof run of the 2 pilots; probe of the theo-context check | 404-07-PLAN.md | Part A: origin/main. Part B: S6. Part C: S5, S6, 405 slice 2 | Part A: none. Part B: S6 and the scope word for gap G19. Part C: S5, S6 | Part A READY. Parts B and C WAIT |
+| S0 pilot row read and check G-PWS | 404-00-PLAN.md (r2) | boundary fixes, card-fire fix, F1 (it needs none of the 3) | none; Task 2 needs the network for at most 4 calls with a generic name | READY |
+| S1 step reader, own text loader, label, recipe table, runner (Part A); planner extension and checkTrace (Part B) | 404-01-PLAN.md (r2) | Part A: the same, plus the commit of S0. Part B: also 405 slice 13 | S0; Part B: 405 slice 13 | Part A READY after S0. Part B WAITS for 405 slice 13 (plan.cjs and run-sequence.cjs are on no branch) |
+| S2 moment cards, renderer parity, label matrix L2 to L4 | 404-02-PLAN.md (r2) | S1 Part B; 405 slices 12 and 13 | S1 Part B; 405 slices 12, 13; the route driver of note X-404-12 point 4 | WAITS for 405 slices 12 and 13 |
+| S3 guard arm (Part A); shim tools, pins, test K2 (Part B); shim label legs, walk parity, byte measure (Part C) | 404-03-PLAN.md (r2) | Part A: boundary fixes, card-fire fix, F1 (it needs none). Parts B and C: S1 Part B, S2, 405 slice 10 | Part A: none. Parts B, C: S1, S2, 405 slice 10 (the gate of rule H) | Part A READY. Parts B and C WAIT for S1 Part B, S2 and 405 slice 10. No design question is open (rule H closed gap G11) |
+| S4 | none | | | no such slice in the design (405 slice 13 holds its content) |
+| 404-L run and label (the canon sentences and the refusal pins) | 404-04-PLAN.md (r1; the number 04 is free) | S1 Part A; F1 is required (it rewrites the frontmatter of the Larry voice skill) | S1 Part A; F1; owner item O9 for Tasks 2 and 3 | Tasks 0 and 1 READY after S1 Part A. Tasks 2 and 3 are OWNER-GATED: they run only with `owner_o9: approved` in the plan header |
+| S5 pilot rewrites, with test K1 | 404-05-PLAN.md (r1) | Part A: boundary fixes, card-fire fix, F1 (it needs none). Part B: S0, S1 Part B, 405 slice 13, F1. Part C: also S2, S3 Parts B and C, 405 slices 3, 10 and 14 | as the base column; 404-L as a plan (it exists) and merged before S5 or with it | Part A READY (test K1 as a red test). Part B WAITS for S1 Part B. Part C WAITS for S3 and for 405 slices 3, 10, 14. Part D is OWNER-GATED (the owner reads the 2 own texts, OR-32). The merge is OWNER-GATED through 404-L (O9) |
+| S6 scenario evals, with test K3 | 404-06-PLAN.md (r1) | Part A: S1 Part B, S3 Part B, S5 Part B, 405 slice 13. Part B: also persona slice PS-4 | as the base column | Part A WAITS for S5 Part B and S3 Part B. Part B WAITS for persona slice PS-4 |
+| S7 probe (Part A); reducer and return scorer (Part B); live legs (Part C) | 404-07-PLAN.md (r2) | Part A: boundary fixes, card-fire fix, F1 (it needs none). Part B: S6 Part A. Part C: S5, S6, 405 slice 2 | Part A: none. Part B: S6. Part C: S5, S6, 405 slice 2 | Part A READY. Part B WAITS for S6. Part C WAITS for S5 and S6; its Task 4 needs the owner at the Desktop app |
 
-Ready to execute now, on a branch cut from origin/main, beside every other lane: 404-00; then 404-01 Part A; 404-03 Part A; 404-07 Part A.
+Build order of what is READY once the staging branch holds the boundary fixes, the card-fire fix and F1 (one lane worktree, branch `work/404-recipes` cut from `stage/400.5-405`):
 
-## 2. Order against the boundary fixes, the F1 codemod and Phase 405
+1. 404-00 (S0). Its Task 2 needs Theo reachable.
+2. 404-01 Part A (S1). It creates tests/run-all-404.sh.
+3. 404-03 Part A (the guard arm).
+4. 404-07 Part A (the probe; not run against the deployed server).
+5. 404-05 Part A (test K1, red on a base without 405 slice 3).
+6. 404-04 Tasks 0 and 1 (the pin file and the canon test). The run then stops with one NEEDS_HUMAN line for owner item O9.
 
-Program order (401-405-E2E-PLAN-v2.md "Strict order" and lane L10; 405-WORKING-SET-DESIGN.md P.4; owner ruling OR-51: one version cut, the stages keep their order):
+Items 3, 4 and 5 need nothing of items 1 and 2; they are after them only because item 2 creates the gate runner.
 
-1. quick 261127-bnd, branch fix/261127-boundary, cut from origin/main.
-2. The F1 codemod (401-F1-PLAN-r2.md) on top of the merged boundary work.
-3. The 405 branch rebases one time on F1. Then the 405 foundation: slices 1 to 10 and 12 to 14.
-4. Stage E: 401 slices 3, 5, 6; WS-0; WS-X9; the other registry editors.
-5. 404 S1 Part B, S2, S3 Parts B and C, 404-L, WS-L, S5, S6, S7. Then 405 slice 11.
-The 4 ready parts of section 1 need none of steps 1 to 4.
+What then waits, and for what: S1 Part B for 405 slice 13; S2 for 405 slices 12 and 13; S3 Parts B and C for S1 Part B, S2 and 405 slice 10; 404-04 Tasks 2 and 3 for the owner (O9); S5 Part B for S1 Part B; S5 Part C for S3 and 405 slices 3, 10, 14; S5 merge for 404-L and for the owner's read of the 2 texts (OR-32); S6 Part A for S5 Part B; S6 Part B for persona slice PS-4; S7 Part B for S6; S7 Part C for S5, S6 and 405 slice 2, then the owner for the 4 Code tab legs.
 
-Shared files (checked by path on 2026-11-28):
+## 2. Order against the boundary fixes, the card-fire fix, the F1 codemod and Phase 405
 
-| Other plan | Files in both | Order |
+Stage order (owner ruling OR-51: one version cut, the stages keep their order; the staging decision of the main session):
+
+1. Boundary fixes: BUILT, branch fix/261127-boundary, 57 files in `git diff --name-only origin/main HEAD` of its worktree.
+2. Card-fire fix: BUILT, branch work/402-cardfire-startcap, 24 files.
+3. The F1 codemod (401-F1-PLAN-r2.md; r3 is in work).
+4. Phase 400.5. Then the 405 foundation: slices 1 to 10 and 12 to 14. Stage E: 401 slices 3, 5, 6; WS-0; WS-X9.
+5. 404 S1 Part B, S2, S3 Parts B and C, 404-L (after O9), WS-L, S5, S6, S7. Then 405 slice 11.
+
+The 6 READY items of section 1 are built after step 3 and need none of steps 4 and 5.
+
+Shared files. The `files_modified` list of each of the 8 plans was compared by exact path with the 2 diff file lists on 2026-11-28 (PROVEN: 0 hits for each plan).
+
+| Other work | Files in both | Order |
 |---|---|---|
-| quick 261127-bnd (56 files) | 0 with 404-00, 404-01, 404-02, 404-03, 404-07. PROVEN | any |
-| F1 codemod (commands, skills and agents frontmatter; scripts/doctor.cjs; scripts/build-new-surface.cjs; data/harness-manifest.json; 3 tests) | 0 with the 5 written plans. PROVEN. Slice S5 edits 2 commands and 2 mirrors that F1 rewrites | F1 before S5 |
-| 405 slice 13 | lib/core/framework-recipe/plan.cjs (405 creates; 404-01 Part B adds exports); run-sequence.cjs (405 creates; 404 reads); tests/test-405-method-run-parity.cjs (405 creates; slice S5 adds route 1 and the pilot fixtures, note X-405-2) | 405 slice 13 first |
+| boundary fixes (57 files) | 0 with the 8 plans. Its diff holds none of: the 4 pilot files, the 2 reference files, the Larry voice skill, lib/core/part8-egress-guard.cjs, the shim, lib/mcp/tools/views.cjs, scripts/build-skill-mirrors.cjs | any |
+| card-fire fix (24 files) | 0 with the 8 plans | any |
+| F1 codemod (plan r2) | skills/larry-personality/SKILL.md (404-04 adds one body sentence; F1 rewrites frontmatter comment lines). commands/challenge-assumptions.md, commands/root-cause.md and their 2 mirrors (404-05; F1 renames `allowed-tools` to `pending_tool_grants` and rewrites the comment lines). F1 also edits tests/test-3696-voice-first-budget.cjs and tests/test-3696-skill-budget.cjs, which 404-04 runs and does not edit. 0 files with 404-00, 01, 02, 03, 06, 07 | F1 first: it is on the staging branch before a 404 build. Rule A (design 3.11) and AC25 keep 404-05 correct in both forms. Plan r3 of F1: UNVERIFIED, the main session compares its file list again |
+| 405 slice 13 | lib/core/framework-recipe/plan.cjs (405 creates; 404-01 Part B adds exports); run-sequence.cjs (405 creates; 404 reads); tests/test-405-method-run-parity.cjs (405 creates; 404-05 Task 5 adds route 1 and the 2 pilot fixtures) | 405 slice 13 first |
 | 405 slice 12 | none edited by 404; 404-02 requires its 3 files | 405 slice 12 first |
-| 405 slice 10 | scripts/mindrian-brain-mcp-client.cjs; data/theo-tool-classes.json | 405 slice 10, then 404-03 Part B |
-| 401 slice 4 | scripts/mindrian-brain-mcp-client.cjs (one call after the last registration) | 401 slice 4, then 404-03 Part B; the 2 tools are registered before that call |
-| 401 slices 3 and 4 | their new tests pin 6 shim tool names (N2, Z3) | 404-03 Task 2 Step 1 finds each pin by search and moves it with a dated note |
+| 405 slice 10 | scripts/mindrian-brain-mcp-client.cjs; data/theo-tool-classes.json | 405 slice 10, then 404-03 Part B (rule H2: the 2 tools stand behind its one gate) |
+| 405 slices 3, 14, 2 | none edited by 404. lib/mcp/tools/views.cjs (`client_write_id`, the receipt) is read by test K1; the next-move card is read by 404-05 Task 5; the register helper is used by 404-07 Part C | each before the part that reads it |
+| 401 slice 4 | scripts/mindrian-brain-mcp-client.cjs (one call after the last registration) | 401 slice 4, then 404-03 Part B |
+| 401 slices 3 and 4 | tests/test-401-brain-tool-names.cjs leg N2 pins 6 shim tool names (on no branch today) | 404-03 Task 2 moves it to 8 with a dated note when it is on its base |
+| 401 slice 6 | the 4 pilot files (its firing block) | either order: 404-05 Task 4 removes every block between `mos:firing-block` markers |
+| persona slices | PS-3 edits the description line of the Larry voice skill (no shared line with 404-04); PS-1 keeps the 2 budget tests green; PS-4 edits lib/core/feyminto/next-move.cjs (404-06 Part B reads it); PS-7 rides beside 404-L | PS-4 before 404-06 Part B |
 | slice WS-LED | tests/fixtures/working-set/prompts/ and answers/ (folders); data/working-set-ledger.json (404 does not edit it) | WS-LED first |
-| slices WS-L, WS-X9, persona PS-7, 405 check T-C1 | they read steps.cjs and data/framework-recipes.json of 404-01 Part A | 404-01 Part A first |
+| slices WS-L, WS-X9, 405 check T-C1 | they read steps.cjs and data/framework-recipes.json of 404-01 Part A | 404-01 Part A first |
+| scripts/build-skill-mirrors.cjs | 404-05 Task 3 edits it. No 401 plan lists it in `files_modified` (scan of 401-01 to 401-07 and F1 r2) | no other editor known |
+| scripts/jev-devtime-client.cjs | 404-06 Task 2 adds one profile. Other editors in 402 and 405: UNVERIFIED | 404-06 Task 0 searches |
+| CLAUDE.md, .claude/includes/decisions.md | 404-04 Task 2 adds text at 7 places. Other editors in Phase 405: UNVERIFIED (the 405 folder holds only the slice 0 plans) | a later editor rebases over small hunks |
 
-lib/core/part8-egress-guard.cjs: no other design lists an edit of it (grep of the 401 design and the 5 files of the 405 folder that name it). The boundary plan forbids an edit of it.
+lib/core/part8-egress-guard.cjs: no other design lists an edit of it; the boundary branch holds no edit of it.
 
-## 3. Why S5, S6 and 404-L have no plan
+## 3. The gate runner tests/run-all-404.sh
 
-404-L. 404-DESIGN.md lines 537-548 list the refusal pins and say that the canon lines are "outside the 404 folder". 405-WORKING-SET-DESIGN.md P.4 row 4.4 and 405-PERSONA-DESIGN.md slice PS-7 name Phase 404 as the owner. No file says which sentence of which file changes to which text. Needed first: one design note with that table. Slice S5 does not merge before 404-L exists as a plan (404-DESIGN.md line 697).
+Plan 404-01 Task 2 writes every line at birth; each 404 test line has an existence guard. A later plan adds a line only when the built runner lacks it (404-04 checks its 6 lines).
 
-S5. Inputs that do not exist:
-- the code of S1 to S3 (the shim result fields, `declaredStages`, scripts/dev/404-derive-stages.cjs) and the built `framework_play` schema of 405 slice 13;
-- the SP1c verdict: 405-SPIKES.md line 143 has an empty verdict cell, and 404-DESIGN.md line 462 needs it for the own text in the chat;
-- the numbers of AC15 (plan 404-03 Task 4);
-- the state of the 4 pilot files after F1, WS-X9 and 401 slices 3, 5 and 6: the anchors of 404-DESIGN.md 3.11 move (gap G14);
-- a design note for gaps G3, G14, G15, G16 and for points 3 and 5 of note X-405-2;
-- the 404-L plan; the read of the 2 texts by the owner (OR-32).
+| Plan | Its lines |
+|---|---|
+| 404-00 | `404 gpws check` |
+| 404-01 | `404 step reader`, `404 recipe table`, `404 moment graph`; the fixed lines (shape declaration, backfill, connector registry, the 361, 364, 267 and 257 suites, the 5 guard suites, the two 130 lens tests) |
+| 404-02 | `404 recipe parity`, `404 label matrix`, `405 shape parity` |
+| 404-03 | `404 part8 walk arm`, `404 shim steps` |
+| 404-04 | `404 run and label canon`; 5 guarded refusal tests of acceptance L7 (`250 amendment unit`, `269 doctrine reconcile`, `259 refusal rate limit`, `357 labeler refusal`, `363 corpus honesty`). The other 5 tests of L7 are in the 364, 257 and 267 suites |
+| 404-05 | `404 stop replay`, `404 pilot declarations`, `404 part8`, `404 no second path`, `405 method run parity` |
+| 404-06 | `404 evals`, `404 start cases` (inert until persona slice PS-4 is on the base) |
+| 404-07 | `404 probe`, `404 trace reducer`, `404 return score` |
 
-S6. Inputs that do not exist: slice S5 (the pilot rows, the 2 own fixtures); a design note for gap G15 (the table of rules T10 to T12 and tests/test-404-start-cases.cjs use the state values, the file name and the slice name of the persona design r1; r2.2 changed all 3); the wording of rule T1 (gap G18).
+Done rule of every plan: the runner ends with `FAIL=0`, and every line that passed on the base passes after.
 
-## 4. The 2 pilots and their proof run (plan 404-07)
+Every plan also holds: Task 0 with the 4 points of owner ruling OR-47 in the SUMMARY before the first edit; a section "Outside evidence" with what, other than the tests of the builder, shows the result (a test that was red before on real code, a real session, a second session, a mutation run, a measurement, or a person at the product); and the hard limits (a temp HOME and a temp MINDRIAN_HOME, a temp room, no Theo call and no Brain call with room content, explicit paths, no `git add -A`, no stash, no merge, no push, no `--no-verify`, no em dash, no en dash, no personal name).
 
-Pilots (404-DESIGN.md section 4; 405-WORKING-SET-DESIGN.md a.2 rows 4 and 5): `/mos:challenge-assumptions` (primary framework "Red Teaming") and `/mos:root-cause` (primary framework "Root Cause Analysis"). Both ship with `play: 'own_text'`, reason `pws_differs` (OR-32).
+## 4. Owner items in the plans
 
-PWS source for the 2 own texts (read only, `$HOME/PWS-Book`; no text copied): chapters/red-teaming.md, headings "Step 1: choose the dominant thing" to "Step 5: build a portfolio that pays even if nothing collapses"; chapters/root-cause-and-the-vital-few.md, headings "Move 1: Fix the effect as something an observer could see" to "Move 4: Write the statement and let people check it"; chapters/week-08-well-defined-problems.md, heading "Three root-cause tools do three different jobs". PROVEN that the headings exist.
+| Item | Safe default that is planned | Where | What waits for the owner |
+|---|---|---|---|
+| O9 (decision row 18 and 3 added sentences) | Tasks 0 and 1 of 404-04 build the pin file and the canon test with no owner answer | 404-04, header field `owner_o9` | Task 2 (the 3 canon files and their 2 built copies) and Task 3 (the amendment record, the Appendix D entry). The merge of 404-L and of S5 |
+| O10 (a method that stops half way) | it files nothing and says so: the 2 fixed lines `WALK_STOP_LINE` and `WALK_RESTART_LINE`, no stop move, no resume, no partial filing; tests K1 (404-05), K2 (404-03), K3 (404-06) | 404-01 Task 1 (the constants), 404-03, 404-05, 404-06 | nothing; a later stage (plan 404.1) only if the owner asks for it |
+| OR-32 (the owner reads the 2 own texts) | the slice is built and tested on its branch | 404-05 Task 6 | the merge of S5 |
+| AC15 line (a) | the byte budget is printed in S3; a miss is reported with its number | 404-03 Task 4, 404-05 Task 5 | only a miss |
+| the Code tab legs C1 and C3 | the terminal legs are scored by code | 404-07 Task 4 | the 4 legs in the Desktop app |
+
+Checked claim for O9: "everything else in slice 404-L does not depend on the 3 sentences". Result: false for 5 things. Legs C1, C3 and C4 of tests/test-404-run-and-label-canon.cjs assert the sentences; the amendment record states the added text; the Appendix D entry cites decision 18. Plan 404-04 holds the 3 legs in the ratchet list `PENDING_UNTIL_O9` until Task 2 (a listed leg that passes fails the test), and writes the record and the entry after the gate. The pin file, legs C2, C5 and C6, and the runner lines do not depend on the owner answer.
+
+## 5. The 2 pilots and their proof run (plan 404-07)
+
+Pilots (404-DESIGN.md section 4): `/mos:challenge-assumptions` (primary framework "Red Teaming") and `/mos:root-cause` (primary framework "Root Cause Analysis"). Both ship with `play: 'own_text'`, reason `pws_differs` (OR-32).
 
 | Leg | Recorded | Passes when |
 |---|---|---|
-| T1 terminal, as shipped | the session transcript that the host writes; the trace that code makes from it; the filed artifact and its receipt; the scorer output; the hashes | the scorer of S6 exits 0 (T1 to T6, T9, T12 as they apply); source `plugin_reference`; the label bytes one time in the first text and one time in the artifact; gate, approve, receipt `ok`, then next move; no marker token in a Theo-bound argument; 0 writes under the real home (rules E1 to E7) |
-| T2 terminal, the return (OR-52, OR-53) | a second transcript and trace; the artifact after; the memory file count | a new session id with no continue flag and 0 memory files; no marker token in a reply before the first room read; 0 method starts; the open item named; the new answer filed through the gate; every first-run line byte-equal after (rules RT1 to RT7) |
+| T1 terminal, as shipped | the session transcript that the host writes; the trace that code makes from it; the filed artifact and its receipt; the scorer output; the hashes | the scorer of S6 exits 0 (T1a, T1b, T2 to T6, T9, T12, T13, T14 and the check S2); source `plugin_reference`; the label bytes one time in the first text and one time in the artifact; the part "Open items"; gate, approve, receipt `ok`, then next move; no marker token in a Theo-bound argument; 0 writes under the real home (rules E1 to E7) |
+| T2 terminal, the return (OR-52, OR-53; design rule S4) | a second transcript and trace; the artifact after; the memory file count | a new session id with no continue flag and 0 memory files; no marker token in a reply before the first room read; 0 method starts; the open item named; the new answer filed through the gate as a new file; every first-run line byte-equal after (rules RT1 to RT7) |
 | T3 terminal, Theo first in the working tree only | as T1 | exactly 1 step call with the one key `framework`; source `theo`; the draft sentence one time; no label; a legal path of the as-served plan; the recipe table restored (rules F1 to F6) |
 | C1, C3 local Code tab | as T1 and T3 | the same rules; the owner runs them |
-| chat | handed to 405 slice 11 | the same files and rules; 0 theo-context calls |
+| chat | handed to 405 slice 11 | the same files and rules; 0 theo-context calls (scenario `route_not_cleared`) |
 
 Evidence stays outside the repository; 404-LIVE.md holds hashes, rule ids and results only.
 
-## 5. Gaps and plan devices (for the design lane; one outcome each is needed)
+## 6. Gaps
+
+Gaps G1 to G31 of index r1: each has its outcome in 404-DESIGN.md r4.1 section 0c (27 fixed, 2 moved to the 405 design, 1 owner item with a safe default, 1 not a gap). The 5 plans r2 carry the outcomes.
+
+New in this plan step (for the design lane; each plan names its device and reports it in its SUMMARY):
 
 | Id | Plan | Gap | What the plans do |
 |---|---|---|---|
-| G1 | 00 | design line 645 says record step titles; line 603 and the text rule say no title in a file | record the title length only |
-| G2 | 00, 01, 03, 07 | scripts/dev/ ships in the npm tarball (package.json `files` holds `scripts`); F1 uses tools/401/ | keep the design path; report |
-| G3 | 00, S5 | no path option for the coverage file; AC4b makes a test read 404-COVERAGE.md, a file under an ignored folder | option `--coverage`; AC4b is for the S5 planner |
-| G4 | 01 | the shipped table fails 2 checks until S5 (the declaration form; the lint on the root cause text) | ratchet list `PENDING_UNTIL_S5` in the test |
-| G5 | 01 | `theo_timeout` needs a matrix result but "does not occur"; the persona design moved the limit constant to next-move.cjs | optional `limitMs` on `readSteps` |
-| G6 | 00, 01 | the step id pattern is not exported by the guard | behaviour probe through `_proveKnownToolShape` |
-| G7 | 01, 02 | note X-405-2: the end event constant and functions are 405 names in run-sequence.cjs; AC6b is a leg of the 405 parity test; "replaced by, or extended to" is open for AC6 | no 404 end list; AC6 stays in the 404 test (plan 03); AC6b goes to S5 |
-| G8 | 01 | the to-do rule is tested in the reader test and returned by `planMoments` | a flag per reason in `OWN_TEXT_REASONS` |
-| G9 | 01 | AC3 tests a suffix for equal titles; no 404 function is named | test the result; report |
-| G10 | 01 | the answer scripts folder has no slice | 404-01 Task 4 creates it |
-| G11 | 03 | 405 3.6 layer 2: every `brain_*` call in a marked process returns a typed refusal. 404 3.7: the step tool plays own text there with 0 refusals | Part B stops with one question until one rule exists |
-| G12 | 03 | the option id pattern is needed by the guard and by the shim; the design says nothing else changes in the guard | one export name |
-| G13 | 03 | later pins of 401 slices 3 and 4 | found by search on BASE |
-| G14 | S5 | F1 moves the tool list of both pilots to `pending_tool_grants`, rewrites the comment line that 3.11 uses as an anchor, and data/tool-grants.json pins the sets; check (c) of 3.11 reads `allowed-tools` | not planned |
-| G15 | S5, S6 | persona r2.2: `theo_state` has 5 values (`answers`, `silent`, `not_called`, `pending`, `none`); `start` has 4; a row that plays own text is `not_called`, not `silent`; the limit is in next-move.cjs; the slices are PS-4, PS-5, PS-8; the 404 reason `chat_route_off` against the persona reason `route_not_cleared`; sections 5A.1 and 5A.3 are sections 4 and 5.4 now | not planned |
-| G16 | S5 | `artifact_file` takes `section` and `filename` only (no folder input); `room_state_bound` returns `room_binding.bound` (PROVEN; this closes the GUESS of rule E4); `client_write_id` is not an input on origin/main | not planned |
-| G17 | 404-L | the slice has no design section | not planned |
-| G18 | S6, 07 | no slice owns the step from a transcript to a trace; rule T1 says "0 calls to a Theo step tool" while the walk start is a step tool call | reducer in 404-07 Part B; T1 read as in 404-07 |
-| G19 | 07 | the return test of OR-52 and OR-53 is in no design section | added in 404-07; the main session confirms the scope |
-| G20 | none now | 405 r5.5 gives no outcome for notes X-404-5 (`theo_route_off`) and X-404-8 (`framework_walkthrough`); its one-card rule for start case (a) differs from rule C1 (owner items O8 and O16 are one question) | no effect while the chat route is off |
-| G21 | 00 | which Theo refusal codes mean "not authored" | stays a GUESS unless a read shows one |
-| G22 | 01 | `readSteps` has no `play_reason` input in the design signature | passed with `play` |
-| G23 | 02 | the shim label routes do not exist in S2 | a pending mark that expires when the shim registers the tool |
-| G24 | 02 | a way to call the 405 handlers in a test is a GUESS | read from the 405 parity test; stop when none |
-| G25 | 03 | no test seam for a table or a canon map other than the shipped one | decision functions with parameters |
-| G26 | 03 | until S5 every method kind is a declaration drift | reported; rule M4 says signal, not block |
-| G27 | 03 | pass line (a) of AC15 needs the S5 command file | byte budget printed; (a) open until S5 |
-| G28 | 07 | the walk tool cannot start at a later step; a return to a stopped walk starts again | not tested; needs a design note |
-| G29 | 07 | OR-53 names open assumptions; the artifact rule names no part for them | an answer that the person marks as not yet checked |
-| G30 | 07 | the probe length case is 129 characters; the built cap is 96 | the 3 inputs of the design; both caps refuse |
-| G31 | 07 | no rule compares the snapshot date of the server with that of the plugin | both dates recorded |
+| G32 | 01 | design 3.16 puts 3 fixed strings in steps.cjs and names no slice that creates them | 404-01 Task 1 creates them; case R20 pins their bytes |
+| G33 | 01, 05 | the form of tests/fixtures/404/INDEX.json is not given | one key per pilot framework with `theo_as_served`; S5 adds `own` |
+| G34 | 04 | 3 legs of the canon test, the amendment record and the Appendix D entry depend on the owner's sentences (O9) | the ratchet `PENDING_UNTIL_O9`; the record and the entry after the gate |
+| G35 | 04 | acceptance L7 and L8 as runner lines | 5 guarded lines for L7; L8 (doctor acceptance) is a before and after check of the doc parity points, not a runner line |
+| G36 | 04 | the class A has a designed sentence for 4 files only | another file is not edited; it is reported |
+| G37 | 04 | whether a new Appendix D entry needs a version history row of the canon (entry 41 had one) | the task follows the rule that the canon file states; it stops when a test pins a value that would move |
+| G38 | 02, 05 | section 5 row S2 lists AC6b and tests/fixtures/404/end/; section 3.4 (r4.1) gives route 1 to S5 and names no slice for the 404 field leg | the leg is in 404-05 Task 5; 404-02 creates no end folder |
+| G39 | 05 | the edit of scripts/build-skill-mirrors.cjs is in no file table; no marker is named; no boundary of "the recipe part" and "the chat section" | 5 devices (the edit, 3 marker pairs, the place of the Theo lines). The design lane confirms them before Part C of 404-05 starts |
+| G40 | 05 | test K1 must be red before 405 slice 3; a red test stops the runner | Part A writes it now with a waiting leg that fails as soon as the input exists |
+| G41 | 05 | AC25 names no path for the 2 fixture copies per pilot | tests/fixtures/404/pilot-forms/ |
+| G43 | 03, 05 | pass line (a) of AC15 compares with "before"; S5 rewrites the files that "before" measures | the measure script holds the 4 recorded sizes as constants (G42 is not used) |
+| G44 | 06, 07 | no command form for one live trace; no rule id for the part "Open items" of AC23 | `--trace <file> --pilot <command name>`; the check `S2` |
+| G45 | 06 | the scenario list gives a seeded fault for some rules only | one clean and one fault case for T1a, T1b, T2, T6, T7, T13 |
+| G46 | 06 | how a synthetic trace is made is not given | made by code from a real walk; each file is compared with a new generation |
 
-## 6. Facts since design r4 (PROVEN on 2026-11-28)
+## 7. Facts since index r1 (PROVEN on 2026-11-28)
 
-- 405-DESIGN.md r5.5 holds section 3.12.6 with the "Note for 404" (X-405-2, lines 701-703) and section 3.12.7. The S2 plan read the note first, as 404-DESIGN.md line 819 asks.
-- The theo-context name check is built on the branch `fix/framework-name-check` at ecf6cf1 of the theo-context repository (OR-50). It has no remote ref: not pushed, not live. Refusal code `FRAMEWORK_NOT_CANONICAL`; name cap 96. The chat route to Theo stays off by data: data/theo-context-contract.json does not exist and no plan writes it.
-- Every file that the 5 written plans edit is byte-equal on origin/main and on work/405-desktop (`git diff --stat origin/main HEAD` on the file list prints nothing).
-- origin/main holds none of: lib/core/framework-recipe/, lib/hmi/shape-contract-v2.cjs, lib/mcp/shape-app-adapter.cjs, lib/mcp/card-text-rules.cjs, tests/run-all-404.sh, tests/run-all-405.sh, scripts/dev/, evals/recipes/, data/working-set-ledger.json. The 405 folder holds only the slice 0 plans (405-00a, 00b, 00c).
+- The 2 tracked copies of the Larry voice skill under dist/ are build output of scripts/build-dist-bundles.cjs (`--check-stale` compares). This closes one open point of design section 12.
+- tests/fixtures/3696-persona-h/SKILL.md is a verbatim baseline with a pinned sha256 (tests/fixtures/3696-immutable-sources.json). Plan 404-04 does not edit it.
+- Appendix D of docs/MINDRIAN-CANON.md is a numbered list; the last entry is 41; entry 41 came with a canon version row and its own floor test.
+- Of the 10 refusal tests of acceptance L7, 5 are in the 364, 257 and 267 suites and 5 are in no suite of the runner.
+- No plan of Phase 401 lists scripts/build-skill-mirrors.cjs in `files_modified`.
+- The local branch `stage/400.5-405` does not exist. The branch work/401-f1-frontmatter holds no F1 commit yet.
+- The theo-context name check is built on the local branch `fix/framework-name-check` (cap 96, code `FRAMEWORK_NOT_CANONICAL`); it is not pushed and not live. data/theo-context-contract.json does not exist and no plan writes it.
 
-## 7. Not done by the plan step
+## 8. Not done by the plan step
 
 - No entry in .planning/ROADMAP.md or .planning/STATE.md, and no commit: the task allowed writes in this folder only and no git write command.
-- The 5 plan files and this index are not staged. `.planning/*` is ignored (.gitignore line 97); the main session stages them with explicit paths.
+- The 5 edited plans and this index are tracked files with unstaged changes. The 3 new plans (404-04, 404-05, 404-06) are ignored by `.planning/*`; the main session stages them with `git add -f` and explicit paths.
+- A hook of the worktree updated the tracked file .planning/.mindrian/last-cascade.json at each write of this step (1 line: a time stamp and a path). It is no part of this work; the main session leaves it out of the commit.
 - No test of the repository was run. Each plan measures its own baseline in Task 0.
+- The 8 plans passed the 2 read-only checks of the GSD tool (frontmatter and plan structure) with 0 errors and 0 warnings.
