@@ -1,0 +1,40 @@
+{
+  "session_id": "s-367-fixture-1",
+  "transcript_path": "__HOME__/transcript.jsonl",
+  "cwd": "__HOME__/.mindrian/spike-367-s0/project",
+  "scratchpad_dir": "__HOME__/scratchpad",
+  "prompt_id": "prompt-367-fixture",
+  "permission_mode": "auto",
+  "agent_type": "mos:larry-extended",
+  "effort": {
+    "level": "medium"
+  },
+  "hook_event_name": "PostToolUse",
+  "tool_name": "mcp__plugin_mos_mindrian-os__gate_render",
+  "tool_input": {
+    "header": "Fixture gate",
+    "options": [
+      {
+        "id": "epsilon",
+        "label": "Option E",
+        "description": "Pick option E.",
+        "rank": 1
+      },
+      {
+        "id": "zeta",
+        "label": "Option F",
+        "description": "Pick option F.",
+        "rank": 2
+      }
+    ],
+    "select_mode": "single",
+    "kind": "general"
+  },
+  "tool_response": "{\"ok\":true,\"gate_id\":\"gate-367-fixture\",\"renderer\":\"askuserquestion\",\"rendered\":{\"zones\":{\"header\":\"Fixture gate\",\"body\":\"▢ 1. Option E\\n▢ 2. Option F\",\"signals\":\"\",\"footer\":\"[AskUserQuestion contract: shape=F.8 verbs=2]\\n[FIRE-IF-FORK: if this fork is genuinely unanswered and relevant to the current conversation, call the AskUserQuestion tool in THIS response with the 2 options above; if the navigator already answered in plain text or the gate is unrelated to the current conversation, do NOT fire it - acknowledge and proceed instead; do not reproduce this block as text (SEED-021)]\"},\"contract\":{\"shape\":\"F.8\",\"keyboard\":\"askuserquestion\",\"multiSelect\":false,\"recommended\":\"epsilon\",\"freeTextOffered\":false,\"options\":[\"Option E\",\"Option F\"],\"paged\":false,\"pages\":1,\"maxToggleN\":4,\"preChecked\":[],\"personaContext\":null,\"superset_options\":[{\"id\":\"epsilon\",\"label\":\"Option E\",\"description\":\"Pick option E.\",\"rank\":1,\"preview\":null,\"recommended\":true},{\"id\":\"zeta\",\"label\":\"Option F\",\"description\":\"Pick option F.\",\"rank\":2,\"preview\":null,\"recommended\":false}],\"verbs\":[\"Option E\",\"Option F\"]},\"askuserquestion_marker\":\"[AskUserQuestion contract: shape=F.8 verbs=2]\",\"askuserquestion_binding\":\"[FIRE-IF-FORK: if this fork is genuinely unanswered and relevant to the current conversation, call the AskUserQuestion tool in THIS response with the 2 options above; if the navigator already answered in plain text or the gate is unrelated to the current conversation, do NOT fire it - acknowledge and proceed instead; do not reproduce this block as text (SEED-021)]\"},\"card\":{\"gate_id\":\"gate-367-fixture\",\"header\":\"Fixture gate\",\"kind\":\"general\",\"ambiguous\":false,\"selectMode\":\"single\",\"options\":[{\"id\":\"epsilon\",\"label\":\"Option E\",\"description\":\"Pick option E.\",\"rank\":1,\"preview\":null},{\"id\":\"zeta\",\"label\":\"Option F\",\"description\":\"Pick option F.\",\"rank\":2,\"preview\":null}],\"recommended\":\"epsilon\",\"subjectNodeId\":null,\"evidenceNodeIds\":[],\"notice\":null},\"approving\":null}",
+  "tool_use_id": "toolu_367_gate_render",
+  "duration_ms": 36,
+  "mcp_server": {
+    "name": "plugin:mos:mindrian-os",
+    "source": "plugin"
+  }
+}
