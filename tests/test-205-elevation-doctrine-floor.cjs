@@ -104,7 +104,18 @@ ok(bodyElev.length < skillElev.length,
   'BODY elevation pointer must be terser than the SKILL section (no full-doctrine duplication)');
 
 // ---------- 9. Canon ratified with the Appendix D ledger entry (version anchor tracks forward: 1.28 after Phase 348's entry 41 supersession narrowing, previously the Phase 340 Wave C corpus-figures amendment, entry 40; was 1.24 after the Phase 210 entry-37 R16 advisory amendment, 1.22 post-Phase-195 FCM-08, 1.23 post-Phase-190) ----------
-ok(/Version:\s*1\.28/.test(canon), 'CANON: header not at current v1.28');
+// Monotonic FLOOR (grep-discoverable per the Amendment cascade rule in
+// docs/CANON-PHASE-MAP.md): Version: 1.21 minimum, never a pin. Moved by 367-09 (canon v1.29, entry 42):
+// this test guards a PAST amendment, so it asserts the floor where that amendment landed, not the live
+// version. Header and footer must agree.
+function canonVersionAtLeast__(text, major, minor) {
+  const h = /^Version: (\d+)\.(\d+)$/m.exec(text);
+  const f = /_Mindrian Canon v(\d+)\.(\d+) - MindrianOS Plugin_/.exec(text);
+  if (!h || !f || h[1] !== f[1] || h[2] !== f[2]) return false;
+  const a = Number(h[1]); const b = Number(h[2]);
+  return a > major || (a === major && b >= minor);
+}
+ok(canonVersionAtLeast__(canon, 1, 21), 'CANON: header and footer below the v1.21 elevation floor, or they disagree (moved by 367-09 from a v1.28 pin)');
 ok(/34\.\s+\*\*The three directions of elevation ratified/.test(canon),
   'CANON: Appendix D entry 34 (ratification record) missing');
 

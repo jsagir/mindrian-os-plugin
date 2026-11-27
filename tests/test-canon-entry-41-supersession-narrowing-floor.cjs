@@ -214,10 +214,20 @@ ok('frozen scalar DIAL_REACH_K=6 is byte-present', /DIAL_REACH_K=6/.test(canon))
 ok('the frozen 0.70/0.15 gate is byte-present', /0\.70\/0\.15/.test(canon));
 
 // ---------------------------------------------------------------------------
-// Test 7: the header + footer version bump to 1.28.
+// Test 7: the version floor where entry 41 landed (v1.28); moved by 367-09 from a live-version pin.
 // ---------------------------------------------------------------------------
-ok('header carries Version: 1.28', /^Version: 1\.28$/m.test(canon));
-ok('footer carries Mindrian Canon v1.28', /_Mindrian Canon v1\.28 - MindrianOS Plugin_/.test(canon));
+// Monotonic FLOOR (grep-discoverable per the Amendment cascade rule in
+// docs/CANON-PHASE-MAP.md): Version: 1.28 minimum, never a pin. Moved by 367-09 (canon v1.29, entry 42):
+// this test guards a PAST amendment, so it asserts the floor where that amendment landed, not the live
+// version. Header and footer must agree.
+function canonVersionAtLeast__(text, major, minor) {
+  const h = /^Version: (\d+)\.(\d+)$/m.exec(text);
+  const f = /_Mindrian Canon v(\d+)\.(\d+) - MindrianOS Plugin_/.exec(text);
+  if (!h || !f || h[1] !== f[1] || h[2] !== f[2]) return false;
+  const a = Number(h[1]); const b = Number(h[2]);
+  return a > major || (a === major && b >= minor);
+}
+ok('header and footer carry the same canon version, at or above v1.28 (monotonic floor; moved by 367-09)', canonVersionAtLeast__(canon, 1, 28));
 
 // ---------------------------------------------------------------------------
 // Test 8: CLAUDE.md same-commit lockstep - the sibling edit 340-RESEARCH.md
@@ -230,8 +240,10 @@ ok('CLAUDE.md Part 9 bullet carries the identical narrowing clause',
 // Test 9: the CANON-PHASE-MAP carries a v1.28 token + a v1.28 version-history
 // row naming entry 41.
 // ---------------------------------------------------------------------------
-ok('CANON-PHASE-MAP reference line reads v1.28',
-  /^Canon reference: docs\/MINDRIAN-CANON\.md \(v1\.28\)\s*$/m.test(map));
+// Moved by 367-09 (canon v1.29, entry 42): the reference line tracks the live version, so a past
+// amendment asserts only that it names some canon version; the v1.28 row below is its own record.
+ok('CANON-PHASE-MAP reference line names a canon version',
+  /^Canon reference: docs\/MINDRIAN-CANON\.md \(v\d+\.\d+\)\s*$/m.test(map));
 ok('CANON-PHASE-MAP has a v1.28 version-history row referencing entry 41',
   /\|\s*v1\.28\s*\|[^\n]*entry 41/.test(map));
 

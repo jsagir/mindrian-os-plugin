@@ -92,6 +92,15 @@ run_if "SUPER-15 entry-41 supersession-narrowing FLOOR" \
   node tests/test-canon-entry-41-supersession-narrowing-floor.cjs
 
 # ---------------------------------------------------------------------------
+# GCU367-11: entry-42 card-answer widening FLOOR (Part 9 widened for one
+# input: an answered terminal card is the human approve, owner ruling OR-1;
+# Phase 367-09). Landed in this wave, so this leg runs real.
+# ---------------------------------------------------------------------------
+run_if "GCU367-11 entry-42 card-answer widening FLOOR" \
+  tests/test-canon-entry-42-card-answer-confirm-floor.cjs \
+  node tests/test-canon-entry-42-card-answer-confirm-floor.cjs
+
+# ---------------------------------------------------------------------------
 # Regression legs, required GREEN on every wave -- these must never go red as
 # the three amendment waves land.
 # ---------------------------------------------------------------------------

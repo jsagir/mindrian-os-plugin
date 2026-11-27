@@ -2,7 +2,7 @@
 phase: 367
 title: "The graph writes itself: one catch-up runner for files and answered cards, on every surface"
 canon_parts: [3, 8, 9, 11]
-status: design in EGM review (367-DESIGN.md r4); plan after convergence
+status: planned and executing (367-DESIGN.md r7 accepted at the review cap 2026-11-26; canon entry 42 landed in plan 367-09)
 date: 2026-11-26
 method: GSD frame with EGM design step (project CLAUDE.md, owner ruling 2026-11-25)
 ---

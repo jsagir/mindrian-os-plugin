@@ -81,8 +81,18 @@ const mustSatisfyBound = canonFlat.match(/MUST satisfy R1-R(\d+)/);
 ok('the closed-set bound is enumerated as "R1-R<N>" with N >= 15 (the frozen-set move R1-R14 -> R1-R15 landed and holds as a floor for later additive rules)',
   !!mustSatisfyBound && Number(mustSatisfyBound[1]) >= 15);
 ok('the stale "MUST satisfy R1-R14" bound is gone', !/MUST satisfy R1-R14\b/.test(canonFlat));
-ok('header carries Version: 1.28', /^Version: 1\.28$/m.test(canon));
-ok('footer carries Mindrian Canon v1.28', /_Mindrian Canon v1\.28 - MindrianOS Plugin_/.test(canon));
+// Monotonic FLOOR (grep-discoverable per the Amendment cascade rule in
+// docs/CANON-PHASE-MAP.md): Version: 1.16 minimum, never a pin. Moved by 367-09 (canon v1.29, entry 42):
+// this test guards a PAST amendment, so it asserts the floor where that amendment landed, not the live
+// version. Header and footer must agree.
+function canonVersionAtLeast__(text, major, minor) {
+  const h = /^Version: (\d+)\.(\d+)$/m.exec(text);
+  const f = /_Mindrian Canon v(\d+)\.(\d+) - MindrianOS Plugin_/.exec(text);
+  if (!h || !f || h[1] !== f[1] || h[2] !== f[2]) return false;
+  const a = Number(h[1]); const b = Number(h[2]);
+  return a > major || (a === major && b >= minor);
+}
+ok('header and footer carry the same canon version, at or above v1.16 (monotonic floor; moved by 367-09)', canonVersionAtLeast__(canon, 1, 16));
 ok('Appendix D entry 27 (Part 11 R15) is present',
   /^27\.\s+\*\*Part 11 R15 \(Render Coverage\) minted/m.test(canon));
 
