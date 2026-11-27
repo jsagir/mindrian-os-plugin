@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOS 405 probe card</title>
+<!--
+  Phase 405 slice 0 probe card (design G-12). One self-contained file: the
+  pinned ext-apps client bundle is inlined by probe-lib.cjs at read time from
+  the kit node_modules. No remote script, font or image. Hyphens only.
+-->
+<style>
+  body { margin: 0; padding: 16px; font: 14px/1.4 system-ui, sans-serif; background: #f7f5ef; color: #111; }
+  h1 { font-size: 16px; margin: 0 0 8px; border-left: 8px solid #c1002b; padding-left: 8px; }
+  .line { margin: 4px 0; font-family: ui-monospace, monospace; }
+  button { margin: 8px 8px 0 0; padding: 6px 12px; font: inherit; border: 2px solid #111; background: #fff; cursor: pointer; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  #out { margin-top: 8px; min-height: 1.4em; font-family: ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<h1>MOS 405 probe card</h1>
+<div class="line" id="sdk">sdk: blocked</div>
+<div class="line" id="ping">painted ping: failed</div>
+<button id="click" type="button" disabled>Send click</button>
+<button id="msg" type="button" disabled>Send message to chat</button>
+<div id="out"></div>
+<script type="module">
+/*MOS405_EXT_APPS_BUNDLE*/
+</script>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const out = (t) => { $('out').textContent = t; };
+const textOf = (r) => { try { return (r && r.content && r.content.find((c) => c.type === 'text') || {}).text || '(no text)'; } catch (_e) { return '(no text)'; } };
+const App = globalThis.__MOS405_APP;
+if (typeof App !== 'function') {
+  $('sdk').textContent = 'sdk: blocked';
+} else {
+  let app = null;
+  $('sdk').textContent = 'sdk: loaded';
+  try {
+    app = new App({ name: 'MOS 405 probe card', version: '0.0.1' }, {});
+    // Handlers are set before connect().
+    app.ontoolinput = () => {};
+    app.ontoolresult = () => {};
+    app.onerror = () => { out('error: the host connection failed'); };
+    await app.connect(undefined, { timeout: 10000 });
+    try {
+      await app.callServerTool({ name: 's1_click', arguments: { event: 'painted' } }, { timeout: 10000 });
+      $('ping').textContent = 'painted ping: sent';
+    } catch (_e) {
+      $('ping').textContent = 'painted ping: failed';
+    }
+    $('click').disabled = false;
+    $('msg').disabled = false;
+    $('click').addEventListener('click', async () => {
+      try { out(textOf(await app.callServerTool({ name: 's1_click', arguments: { event: 'button' } }, { timeout: 10000 }))); }
+      catch (_e) { out('click: failed'); }
+    });
+    $('msg').addEventListener('click', async () => {
+      try { await app.sendMessage({ role: 'user', content: [{ type: 'text', text: 'MOS405 probe message from the card' }] }); out('message: sent'); }
+      catch (_e) { out('message: failed'); }
+    });
+  } catch (_e) {
+    out('connect: failed');
+  }
+}
+</script>
+</body>
+</html>
