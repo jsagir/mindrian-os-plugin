@@ -46,6 +46,16 @@ This file covers the REST of Phase 401. The frontmatter split fix F1 is a separa
 - Standing: Canon Part 8 (no room content to the Brain), Part 11 (every invocable surface is born wired with a declared shape), Part 7 (reuse before build).
 - Project rules: no em-dash; no real names; every code change goes through a GSD plan with tests; no test is weakened to get green.
 
+## Owner rulings of 2026-11-27 (card on the 401 owner items; LOCKED, date 2026-11-27)
+
+- O1 LOCKED YES (2026-11-27): the name `mcp-server-brain` stays in history files (docs/, CHANGELOG.md, data/capability-ledger.json) and in the guard checks that stop the folder from shipping again (keep-list B class K).
+- O3 LOCKED YES (2026-11-27): delete scripts/export-pinecone-embeddings.cjs and scripts/load-embeddings-into-neo4j.cjs; scripts/admin-brain-write.cjs and lib/brain/curation-batch.cjs answer with the typed refusal `brain_backend_retired`.
+- O4 LOCKED YES (2026-11-27): remove `mcp__pinecone-brain__search-records` from the `tools:` lists of agents/brain-query.md, investor.md and research.md; tests/test-391-agent-tools-naming.cjs APPLIED_TOOLS moves in the same commit with this record.
+- O5 LOCKED YES (2026-11-27): remove the 6 expired commands (hmi-status, organize, heal, visualize, mva-report, mva-brief) after the 405 foundation.
+- O6 LOCKED 300 B (2026-11-27): the description cap CAP_DESC is 300 B.
+- O7 LOCKED YES (2026-11-27): the nav-block trims move to Phase 402.
+- O2 REOPENED (2026-11-27): the card answer "move the admin file to scripts/" is NOT approval. Both Goldfish reviewers proved that package.json `files` ships `scripts` (package.json:28), so that move ships an operator tool that holds a Supabase service key path to every user. 401-DESIGN.md r2 section 9 asks O2 again with a safe default (tools/brain-admin/, not in the npm payload). Slice 2 does not start before the owner answers the new O2.
+
 ## Inputs
 
 - .planning/phases/400.1-efficiency-research-verify-the-2026-11-24-efficiency-finding/400.1-RESEARCH.md (K6, F1, K9, section "Inputs for 401").

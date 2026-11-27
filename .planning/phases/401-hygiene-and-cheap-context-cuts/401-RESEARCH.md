@@ -215,3 +215,66 @@ dist/: 405 slice 9 writes its artifact outside the repo and does not change .git
 5. Whether a bare tool name in prose resolves as well as a full name (one live CLI check).
 6. The Desktop Code tab prefix (405 SP8).
 7. Whether Theo still uses the Supabase key table that brain-admin.cjs manages.
+
+## 9. Facts added in the resolve step (2026-11-27, design r2)
+
+Measured on branch work/405-desktop at commit c857ee3d0 (the tree moved from 08c1633aa by planning commits only). Marks as in the header.
+
+### 9.1 Payload and the admin tool (O2)
+
+- package.json `files` lists `scripts` (package.json:28) and excludes only `!scripts/release.sh`, `!scripts/build-ui-shell.cjs`, `!scripts/build-mos-face.cjs`, `!scripts/release-lib` (:29-32). It does not list `tools`. PROVEN.
+- tools/ holds tools/perf/ and tools/ts-check/ today; neither ships (not in `files`). PROVEN.
+- mcp-server-brain/brain-admin.cjs:22 reads `.env` from `path.join(__dirname, '.env')`. So a move to tools/brain-admin/brain-admin.cjs reads tools/brain-admin/.env with no code change. PROVEN.
+- `git check-ignore -v tools/brain-admin/.env` prints `.gitignore:66:.env`. The `.env` rule covers that path. PROVEN.
+- mcp-server-brain/.env.example:14-15 names SUPABASE_URL and SUPABASE_SERVICE_KEY. PROVEN.
+- brain-admin.cjs holds 4 em-dashes (:5, :8, :157, :254); :157 is console output. PROVEN.
+- scripts/check-release-payload-ceiling.cjs:277 exports `measurePayload(rootDir)`, which runs `npm pack --dry-run --json` and returns the file paths. FORBIDDEN_PREFIXES (:47-55) lists `mcp-server-brain/` and not `tools/`. tests/test-341-payload-ceiling.cjs reuses the runner. PROVEN.
+- skills/admin/SKILL.md holds 12 lines with brain-admin or mcp-server-brain; dist holds 4 copies (dist/generic-claude-dir and dist/zed, skills admin and brain-connector). PROVEN.
+
+### 9.2 The operator scripts (O3)
+
+- scripts/admin-brain-write.cjs has no `module.exports` and no `require.main` guard; it runs at top level. Exit codes today: 2 for usage and pre-checks (:251, :267, :296, :307), 1 for a missing key (:257), missing creds (:340), driver load failure (:348) and write failures, 0 for success. The driver is loaded at :344 inside `--execute`, after a Brain pre-check that needs the network (:255-267). PROVEN.
+- lib/brain/curation-batch.cjs exports `loadNeo4jDriver` (:516); it throws a plain Error with no `code` when the driver folder is absent (:125-133). Its comments name the folder at :29, :110, :113, :130, :132, :400, :455. PROVEN.
+- scripts/admin-brain-write.cjs names the folder in comments at :83-84 and in the path at :86. PROVEN.
+- tests/test-252-guard-census.cjs:173 keeps admin-brain-write.cjs with the reason "exits 1 loud plus audit trail". tests/test-l8g-theo-bare.cjs:168 excludes it by name. tests/test-quick-260910-h32-no-brain-write-from-scripts.cjs:60 names it only in a comment. A refusal with exit 1 and an audit line keeps all 3 rows true. PROVEN by reading; not run.
+- scripts/export-pinecone-embeddings.cjs and scripts/load-embeddings-into-neo4j.cjs are named outside docs only by the 3 files of tests/fixtures/127.1/ (`produced_by` text) and by files inside mcp-server-brain/. No test and no runner names them. PROVEN by `git grep -ln`.
+- tests/fixtures/127.1/ is read by tests/127.1-embedding-integrity.test.cjs:36, 127.1-index-config.test.cjs:33 and 127.1-graphrag-overlap.test.cjs:43, :50; none of them requires a script. PROVEN.
+- scripts/verify-phase-132.cjs does not name the folder or the driver (0 hits). It reaches the driver only through curation-batch `execute()`. lib/memory/curation-132-05-pseudonymize.test.cjs:161 requires it for its exports. PROVEN.
+
+### 9.3 Runner rows (slice 2)
+
+- tests/run-all-127.sh:22 is a comment. The active row is the array entry at :61. The runner counts a missing suite as FAILED (:98-106). PROVEN.
+- lib/memory/run-feynman-tests.cjs:1709 is a comment; the active row is :1714 (127.1-query-embedder). PROVEN.
+
+### 9.4 Names in comments (slice 3)
+
+- F1 rewrites frontmatter comment lines (`# --- x ---` to `# == x ==`); it deletes none (401-F1-PLAN-staged.md:66, :155). So the comment at commands/rs-experts.md:31 and rs-thesis.md:32 (`# mcp__mindrian-brain__read_neo4j_cypher intentionally removed (BUG 2 fix):`) and the mirrors skills/rs-experts/SKILL.md:29 and rs-thesis/SKILL.md:30 survive F1. PROVEN by reading the plan.
+- agents/analogy-query-fetcher.md:13 and competitor-watch-fetcher.md:14 hold the name in `#` comment lines without backticks. PROVEN.
+- agents/brain-query.md:34, grading.md:34, investor.md:34 and research.md:39 hold `mcp__neo4j-brain__*` (and `mcp__pinecone-brain__*`) in an HTML comment "Phase 95.6 D-10". The only other holder of that text is tests/fixtures/3696-persona-h/larry-extended.md (a copy of another agent). No test pins the agent lines. PROVEN.
+- commands/rs-thesis.md:98 and skills/rs-thesis/SKILL.md:96 hold the backticked `mcp__mindrian-brain__*`. PROVEN.
+- references/brain/query-patterns.md:9, :12, :31 hold the name, and :13, :227 hold `mcp__pinecone-brain__search-records`. PROVEN.
+- The shim registers its tools as `server.registerTool(` followed by the quoted name on the next line (scripts/mindrian-brain-mcp-client.cjs:235-236, :314-315, :334-335, :348-349, :365-366, :378-379). A static regex over the file text gives the 6 names with no server start. PROVEN.
+- The 12 r-and-d files with `mcp__mindrian-brain__` are under r-and-d/breakthrough-engines/engines/: analogies/agents/analogy-query-fetcher.md, analogies/commands/find-analogies.md, analogies/skills/find-analogies/SKILL.md, bono/agents/persona-analyst.md, and rs/{rs-experts,rs-explain,rs-fetch,rs-thesis}/ commands and skills (8 files). PROVEN.
+
+### 9.5 Tests and helpers (slices 4, 5, 7)
+
+- tests/test-400-description-budget.cjs defines `descriptionOf` at :19, calls `process.exit` at top level (:77, :127) and has no `module.exports` and no `require.main` guard. A `require` of it runs the test and ends the caller. PROVEN.
+- tests/test-270-tool-schema-budget.cjs has a `require.main` guard (:581) and 2 export lines (:574, :676); the comment at :673-675 says the last assignment wins. `listToolsOverStdio` is at :59. PROVEN.
+- tests/test-384-s7-mcp-start.cjs run on 2026-11-27 (NODE_PATH = main checkout): P1 tool count 73 ok; P1 "tools/list equals the golden" FAILS (differs: context_assemble, eureka_graph_project, whitespace_scan); the runner exits 0 with "1 FAILED". The test measures a 73-tool registration path, not the 76-tool live server. The golden is rewritten with SPEED384_WRITE_GOLDEN=1 (:32). PROVEN.
+- The SDK keeps handlers in `_requestHandlers` and exposes `_getRequestHandler(method)` at node_modules/@modelcontextprotocol/server/dist/src-CgFsfg3E.cjs:6324 (main checkout); `setRequestHandler` stores at :6853. Use from plugin code is UNVERIFIED.
+- All 6 expired command files carry `<!-- mos:firing-block v2 -->` (grep). The marker is in 84 command files and 86 skill files today. PROVEN.
+- data/run-step-capabilities.json is built by scripts/refresh-run-step-capabilities.cjs, which needs `--source` (a private inventory, exit 2 without it; :14-15, :80-81) and keeps only names that are in data/command-registry.json (:46-47, :60-61). It writes `in_registry` and `not_in_registry`. PROVEN.
+- tests/test-400-description-budget.cjs leg B1 (:111-118) requires the disk file set to deep-equal the fixture file set. `--write-baseline` reads base c1e496ae8 only (:14, :56-76). PROVEN.
+- The lib/mcp/tools/gate.cjs:1616 string holds the gate_answer description, not scripts/mindrian-mcp-server.cjs. PROVEN.
+
+### 9.6 Code and tests tied to the expired commands (slice 5)
+
+- scripts/doctor.cjs handles `--ui-compliance` (:303) and `--heal-room` (:313) itself; it requires neither scripts/heal-command.cjs nor scripts/hmi-status-command.cjs. PROVEN.
+- Readers of the two scripts: tests/test-139-acceptance.cjs:36 (requires heal-command.cjs), tests/test-386-registry-readers.cjs:57 (requires hmi-status-command.cjs), tests/test-385-hook-unwire.cjs:351 (exact list with hmi-status-command.cjs), tests/test-hmi-compliance-e2e.cjs:64, tests/test-hmi-status-command.cjs, tests/test-heal-command-room-validation.cjs, tests/test-heal-obs2-regression.cjs, lib/memory/heal-command.test.cjs, lib/memory/run-feynman-tests.cjs:1035 and :1240, tests/test-127.3-sibling-sweep.sh:77 and :104 (ALLOW list), and precedent comments in lib/core/graph-self-heal.cjs:11, :140, lib/core/lazygraph-ops.cjs:757, lib/core/room-root.cjs:40, tests/test-sentinel-self-heal.cjs:8. PROVEN.
+- Tests and scripts that read the expired command files by path: lib/memory/soft-alias.test.cjs:111-114 (heal, organize, hmi-status, visualize), tests/test-209-declared-implies-wired.cjs:161-177 (a list that holds the 4 old names and their skills), tests/test-36925-naming.cjs:57-58 (commands/heal.md and skills/heal/SKILL.md), tests/test-hmi-status-command.cjs:391-393, scripts/help-renderer.cjs:230 (a comment on commands/visualize.md:8), tests/test-389-stale-text.cjs:22-30 (mva-brief), tests/test-389-retire-brief.cjs, tests/test-389-session-report.cjs. PROVEN.
+
+### 9.7 Corrections to earlier sections
+
+- Section 1.6: `pws-brain-mcp` is in 75 files outside .planning/, 34 of them in docs/ (`git grep -l pws-brain-mcp -- . ':!.planning' | wc -l` gives 75; with `-- docs` it gives 34). The Goldfish count of 74 and 33 is not reproduced. PROVEN.
+- Section 2.2 class D: the active runner rows are tests/run-all-127.sh:61 and lib/memory/run-feynman-tests.cjs:1714 (9.3).
+- Open check 3: test-384 is red today on 1 leg (9.5).
