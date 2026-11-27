@@ -43,3 +43,18 @@
 - "J6 two sessions reading the same legacy room get byte-identical answers" fails about 2 of 4 runs
   at BASE dadc5fdfd (PROVEN on a `git archive` export, 3 of 3 failures are this arm) and after
   plan 367-06. PRE-EXISTING flake.
+
+## D-367-06 (found in plan 367-08): the files leg creates tables in a legacy room.db
+
+- Leg D18 of tests/test-367-card-ledger.cjs: a room.db with a 3-column nodes table. After one
+  runner run, the nodes table is unchanged (no review_status column; the card leg never opens the
+  write door), but the file now holds edges, stakeholders, their indexes and the rs_discoveries
+  view. The files leg of plan 367-05 (`lazygraph.openGraph(room, {mustExist: true})`) creates them.
+  PRE-EXISTING behaviour of the files leg, outside plan 367-08. D18 checks the nodes table only.
+
+## D-367-07 (process, found in plan 367-04): never run a test list with GIT_DIR set
+
+- A BASE run from a `git archive` export with GIT_DIR pointing at this worktree let a test run
+  `git init` and `git commit -m init` in the shared repository (stray commit 363898dd0, and
+  `core.worktree` written to the shared .git/config for about 5 minutes). Both were repaired (see
+  367-04-SUMMARY.md deviation 3). Run BASE lists in the worktree before the edit instead.
