@@ -2,7 +2,7 @@
 phase: 402
 title: "Efficiency B: lighter runtime"
 canon_parts: [3, 8, 9, 11, 12]
-status: CONTEXT (EGM elephant step; RESEARCH and DESIGN are beside this file; Goldfish round next, then /gsd-plan-phase)
+status: CONTEXT (EGM resolve step done; DESIGN r2 beside this file; narrow re-review next, then /gsd-plan-phase)
 date: 2026-11-27
 method: GSD frame with EGM design step (project CLAUDE.md, owner ruling 2026-11-25)
 base_read: worktree /home/jsagi/dev/MindrianOS-Plugin-405, branch work/405-desktop at 142dec60a
@@ -70,12 +70,16 @@ Removed from scope by a proven fact: the "preloaded-skill trim". The main-thread
 - Hooks and the MCP server stay `.cjs`. No em-dashes. Reuse before build (Part 7).
 - Evals run through Jev.
 
+### Owner rulings from the card of 2026-11-27 (LOCKED, 2026-11-27)
+
+- Item 1 (accepted): the hot list has 23 tools: the R3 18 plus chain_run, memory_event, graph_write, room_changes and room-dashboard (402-DESIGN.md 3.2). A different list size is an owner item, never a design choice.
+- Item 2 (accepted): the Eureka and RS tools stay listed on every machine and deferred (never hot). No conditional registration.
+- Item 3 (accepted): a host below the Claude Code floor gets a doctor warning only; no line at session start.
+- Item 4 (accepted): opt-in process skills, narrow form: only skills that no navigator asks for by name; no methodology skill and no command is flagged.
+
 ## What the owner has NOT ruled (see 402-DESIGN.md section 12)
 
-1. R3 says 18 hot tools. The 405 contract needs 5 more.
-2. The ROADMAP says "Eureka tools on enable". The count pins need a constant tool list.
-3. What a host below the Claude Code floor sees.
-4. How wide "opt-in process skills" is.
+- O-5 (raised by Goldfish round 1, X-B1): Phase 405 adds `framework_play` and the app-only tools `gate_click` and `player_step` after item 1 was ruled. Does the hot list grow to 24 (with `framework_play`), and to 26 only if a live leg shows that a card button cannot reach a deferred app-only tool?
 
 ## Evidence to read
 
