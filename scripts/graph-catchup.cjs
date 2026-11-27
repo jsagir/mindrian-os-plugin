@@ -3,7 +3,7 @@
 
 /*
  * scripts/graph-catchup.cjs -- Phase 367 design 5.2: the detached catch-up
- * runner (files leg; plan 367-08 adds the card leg).
+ * runner (the card leg of plan 367-08, then the files leg of plan 367-05).
  *
  * The graph is a generated index of the room files (design section 2, ICM
  * framing). One run, for every candidate room, diffs the room's content files
@@ -18,8 +18,11 @@
  *
  * Canon Part 8: local files only. No network, no Brain call.
  * Canon Part 9: an Artifact node is system bookkeeping (epistemic_type
- * observation, written by lazygraph _indexArtifactBody); the runner confirms
- * no truth-claim.
+ * observation, written by lazygraph _indexArtifactBody). The card leg (design
+ * section 6, owner ruling OR-1) confirms one decision per host-attested card
+ * answer through navigation.confirmNode, attributed to the room navigator
+ * (resolveByUser); it reads only spool files with a valid mac for this room,
+ * never a session log or a path from a tool argument.
  *
  * The runner is born on the Phase 400.3-01 primitives (openGraph mustExist
  * and busyMs, write-lock acquireLockWithBackoff, graph-ops
@@ -45,6 +48,8 @@ const contentArtifacts = require('../lib/core/content-artifacts.cjs');
 const bgWorker = require('../lib/core/bg-worker.cjs');
 const roomRoot = require('../lib/core/room-root.cjs');
 const activeRoom = require('../lib/core/resolve-active-room.cjs');
+const roomKeys = require('../lib/core/room-key.cjs');
+const privateKeyFile = require('../lib/core/private-key-file.cjs');
 
 const TRIGGERS = ['stop', 'session_start', 'mcp_call'];
 const BACKSTOP_MS = 30000;
@@ -58,6 +63,16 @@ const HOLD_CAP_MS = 25000;
 const OPEN_BUSY_MS = 5000;
 
 const STATE_RANK = { complete: 0, partial: 1, deferred: 2, failed: 3 };
+
+// The card leg (design section 6). A card that matches a gate with no answer
+// anchor waits this long after answered_at before it is recorded (the model
+// usually calls gate_answer inside that time).
+const CARD_GATE_WAIT_MS = 10 * 60 * 1000;
+const CARD_TEXT_CAP = 500;
+// Spike S0 (367-S0-RESULT.md): the model adds this suffix to the recommended
+// option label of a card it draws from a gate; one trailing copy is removed
+// before the gate comparison.
+const RECOMMENDED_SUFFIX = ' (Recommended)';
 
 // ---------------------------------------------------------------- arguments
 
@@ -414,6 +429,172 @@ async function _filesLeg(room, ctx, counters) {
   }
 }
 
+// ---------------------------------------------------------------- the card leg (design 5.2 step 6, section 6)
+
+class CardRefused extends Error {}
+
+function _stripRecommended(label) {
+  return typeof label === 'string' && label.endsWith(RECOMMENDED_SUFFIX)
+    ? label.slice(0, label.length - RECOMMENDED_SUFFIX.length)
+    : label;
+}
+
+function _spoolFiles(dir) {
+  try {
+    return fs.readdirSync(dir).filter((n) => n.endsWith('.json')).sort();
+  } catch (_e) {
+    return [];
+  }
+}
+
+function _macOk(keyHex, record) {
+  try {
+    if (typeof record.mac !== 'string' || !/^[0-9a-f]{64}$/.test(record.mac)) return false;
+    const want = Buffer.from(roomKeys.cardMac(keyHex, record), 'hex');
+    const got = Buffer.from(record.mac, 'hex');
+    return want.length === got.length && crypto.timingSafeEqual(want, got);
+  } catch (_e) {
+    return false;
+  }
+}
+
+function _recordShapeOk(r) {
+  return !!r && typeof r === 'object' && r.v === 1
+    && typeof r.room_key === 'string' && typeof r.tool_use_id === 'string' && r.tool_use_id.length > 0
+    && Number.isInteger(r.q_index) && r.q_index >= 0
+    && typeof r.header === 'string' && Array.isArray(r.labels) && r.labels.every((l) => typeof l === 'string')
+    && typeof r.question === 'string' && typeof r.chosen === 'string'
+    && typeof r.answered_at === 'string' && !Number.isNaN(Date.parse(r.answered_at));
+}
+
+function _hasReviewStatus(room) {
+  // A read-only probe first: the write door runs the migrations
+  // (room-db.cjs), so a legacy 3-column room must never reach it here.
+  let ro = null;
+  try {
+    ro = navigation.openRoomDbReadOnlyForCaller(room);
+    if (!ro) return null;
+    const cols = ro.prepare('PRAGMA table_info(nodes)').all();
+    return cols.some((c) => c && c.name === 'review_status');
+  } catch (_e) {
+    return null;
+  } finally {
+    if (ro) { try { navigation.closeRoomDbForCaller(ro); } catch (_e) { /* ignore */ } }
+  }
+}
+
+function _unlinkQuiet(file) {
+  try { fs.unlinkSync(file); } catch (_e) { /* a later run retries; the node id makes it a no-op */ }
+}
+
+/**
+ * The card leg of one room. Returns {state, reason}; counters are updated in
+ * place. Never throws. Every card file that is not recorded, skipped by a
+ * gate anchor, or a replay of an existing node stays in the spool.
+ */
+function _cardLeg(room, counters) {
+  const dir = roomKeys.cardSpoolDirFor(room);
+  if (!dir) return { state: 'complete', reason: null };
+  const names = _spoolFiles(dir);
+  if (names.length === 0) return { state: 'complete', reason: null };
+
+  // Drain step 1: legacy rooms keep every file and the write door stays shut.
+  const hasStatus = _hasReviewStatus(room);
+  if (hasStatus === null) return { state: 'deferred', reason: 'room_db_busy' };
+  if (hasStatus === false) return { state: 'deferred', reason: 'legacy_schema' };
+
+  let db = null;
+  try {
+    db = navigation.openRoomDbForCaller(room);
+  } catch (_e) {
+    db = null;
+  }
+  if (!db) return { state: 'deferred', reason: 'room_db_busy' };
+
+  try {
+    const keyText = privateKeyFile.readPrivateFileUtf8(roomKeys.cardKeyPath());
+    const keyHex = keyText && /^[0-9a-f]{64}$/.test(keyText) ? keyText : null;
+    const thisKey = roomKeys.roomKey(room);
+    const byUser = navigation.resolveByUser(room);
+    const existsStmt = db.prepare('SELECT 1 AS x FROM nodes WHERE id = ?');
+
+    for (const name of names) {
+      const file = path.join(dir, name);
+      let record = null;
+      try { record = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (_e) { record = null; }
+
+      // Drain step 2: shape, mac and room key. A failure stays in place.
+      if (!keyHex || !_recordShapeOk(record) || !_macOk(keyHex, record) || record.room_key !== thisKey) {
+        counters.cards_rejected += 1;
+        continue;
+      }
+
+      // Drain step 3: a card that may answer a recorded gate.
+      const labels = record.labels.map(_stripRecommended);
+      const matches = navigation.findRaisedGatesByCard(db, record.header, labels);
+      if (matches.length > 0) {
+        const allAnchored = matches.every((m) => {
+          try { return navigation.readGateAnswerAnchor(db, m.gate_id).found === true; } catch (_e) { return false; }
+        });
+        if (allAnchored) {
+          _unlinkQuiet(file);
+          counters.cards_skipped += 1;
+          continue;
+        }
+        if (Date.now() - Date.parse(record.answered_at) < CARD_GATE_WAIT_MS) continue;
+      }
+
+      // Drain step 4: one fixed id per tool use and question.
+      const nodeId = navigation.REASONING_NODE_ID('decision:card', record.tool_use_id + ':' + record.q_index);
+      if (!nodeId) { counters.cards_rejected += 1; continue; }
+      if (existsStmt.get(nodeId)) { _unlinkQuiet(file); continue; }
+
+      // Drain step 5: write and confirm in one transaction under write.lock.
+      const lock = takeWriteLock(room);
+      if (!lock.ok) {
+        return lock.reason === 'write_lock_held'
+          ? { state: 'deferred', reason: 'write_lock_held' }
+          : { state: 'failed', reason: 'lock_io_error' };
+      }
+      try {
+        navigation.withRoomTx(db, () => {
+          const w = navigation.writeReasoningNode(db, {
+            nodeId: nodeId,
+            nodeType: 'decision',
+            epistemicType: 'decision',
+            text: (record.question + ' -> ' + record.chosen).slice(0, CARD_TEXT_CAP),
+            sourcePath: 'card:' + record.tool_use_id,
+            origin: 'card_answered',
+          });
+          if (!w || w.ok !== true) throw new CardRefused('write:' + String((w && w.reason) || 'unknown'));
+          const c = navigation.confirmNode(db, nodeId, byUser, 'card_answered:' + record.tool_use_id);
+          if (!c || c.ok !== true) throw new CardRefused('confirm:' + String((c && c.reason) || 'unknown'));
+        });
+      } catch (err) {
+        const msg = err && typeof err.message === 'string' ? err.message : '';
+        if (err instanceof CardRefused || /^event_log_failed/.test(msg)) {
+          counters.cards_failed += 1;
+          continue;
+        }
+        const primary = err && typeof err.errcode === 'number' ? (err.errcode & 255) : -1;
+        if (primary === 5 || primary === 6) return { state: 'deferred', reason: 'room_db_busy' };
+        return { state: 'failed', reason: 'index_failed' };
+      } finally {
+        _releaseWriteLock(room, lock.handle);
+      }
+      // Drain step 6: after the commit. A crash before this line replays the
+      // file; step 4 makes the replay a no-op.
+      _unlinkQuiet(file);
+      counters.cards_recorded += 1;
+    }
+    return { state: 'complete', reason: null };
+  } catch (_e) {
+    return { state: 'failed', reason: 'index_failed' };
+  } finally {
+    try { navigation.closeRoomDbForCaller(db); } catch (_e) { /* ignore */ }
+  }
+}
+
 // ---------------------------------------------------------------- one room
 
 function _emptyCounters() {
@@ -467,8 +648,11 @@ async function _runRoom(room, ctx) {
     let state = 'complete';
     let reason = null;
 
-    // The card leg (design 5.2 step 6, section 6) is plan 367-08; its
-    // counters stay 0 in this plan.
+    // Step 6: the card leg (design section 6). Its db handle is closed
+    // before the files leg opens its own graph handle; the files leg runs
+    // after a deferred card leg, and the worse state wins.
+    const cards = _cardLeg(room, counters);
+    if (_worse(state, cards.state) !== state) { state = cards.state; reason = cards.reason; }
 
     const files = await _filesLeg(room, ctx, counters);
     if (_worse(state, files.state) !== state) { state = files.state; reason = files.reason; }

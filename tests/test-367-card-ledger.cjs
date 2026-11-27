@@ -743,11 +743,17 @@ async function groupDrain() {
     ldb.exec('CREATE TABLE nodes (id TEXT PRIMARY KEY, type TEXT NOT NULL, properties TEXT)');
     ldb.close();
   }
+  // The nodes table is the card leg's concern: the write door (room-db.cjs migrations) would add
+  // review_status to it. The files leg of plan 367-05 opens the graph afterwards and may create its
+  // own tables (edges, stakeholders); that is outside the card leg and outside this check.
   const schema = () => {
     const { DatabaseSync } = require('node:sqlite');
     const ldb = new DatabaseSync(path.join(roomL, '.mindrian', 'room.db'), { readOnly: true });
-    try { return ldb.prepare("SELECT name, sql FROM sqlite_master ORDER BY name").all().map((r) => r.name + ':' + r.sql).join('|'); }
-    finally { ldb.close(); }
+    try {
+      const sql = ldb.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'nodes'").get();
+      const cols = ldb.prepare('PRAGMA table_info(nodes)').all().map((c) => c.name).join(',');
+      return (sql && sql.sql) + ' | ' + cols;
+    } finally { ldb.close(); }
   };
   const schema0 = schema();
   answerCard({ id: 'toolu_d18', cwd: roomL });
@@ -757,7 +763,7 @@ async function groupDrain() {
   const rL = (resL || []).find((x) => x.room === fs.realpathSync(roomL)) || {};
   check('D18 legacy: the spool file stays', fs.existsSync(spoolPath(roomL, 'toolu_d18')));
   check('D18 legacy: state deferred, reason legacy_schema', sL.state === 'deferred' && sL.reason === 'legacy_schema', JSON.stringify(sL) + ' ' + JSON.stringify(rL.state));
-  check('D18 legacy: the card leg did not migrate the db', schema() === schema0, schema());
+  check('D18 legacy: the card leg did not migrate the db (nodes unchanged, no review_status)', schema() === schema0 && !/review_status/.test(schema()), schema());
 
   // The runner source names no transcript.
   const code = fs.readFileSync(RUNNER, 'utf8').split('\n').filter((l) => !/^\s*(\/\/|\*)/.test(l)).join('\n');
