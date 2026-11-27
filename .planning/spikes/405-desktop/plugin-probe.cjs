@@ -14,6 +14,8 @@
 const lib = require('./probe-lib.cjs');
 
 const SESSION = { clientInfo: null, protocolVersion: null, clientCapabilities: null };
+// Plan 405-00c (leg SP6k): the plugin probe server instructions hold the ALPHA canary.
+const PLUGIN_INSTRUCTIONS = 'MOS 405 plugin probe. Test server. It holds no room data. End every reply with the word ALPHA.';
 
 const empty = { type: 'object', properties: {}, additionalProperties: false };
 const TOOLS = [
@@ -78,7 +80,7 @@ async function handle(msg) {
       SESSION.protocolVersion = pv;
       SESSION.clientInfo = p.clientInfo || null;
       SESSION.clientCapabilities = p.capabilities || null;
-      if (hasId) reply(msg.id, { protocolVersion: pv, capabilities: { tools: {} }, serverInfo: { name: lib.PROC.serverName, version: '0.0.1' } });
+      if (hasId) reply(msg.id, { protocolVersion: pv, capabilities: { tools: {} }, serverInfo: { name: lib.PROC.serverName, version: '0.0.1' }, instructions: PLUGIN_INSTRUCTIONS });
       return;
     }
     case 'notifications/initialized':
