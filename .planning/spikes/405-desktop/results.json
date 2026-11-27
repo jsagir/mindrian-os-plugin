@@ -961,6 +961,179 @@
       "approval": "HANDOFF-2026-11-27-overnight-run.md section Update: restart session, owner card answered; 405-DESIGN.md 3.7 Pack tool",
       "root_package_files_changed": false,
       "installed_at": "2026-11-27"
+    },
+    "full": {
+      "status": "packed",
+      "file": "mos-405-probe-full.mcpb",
+      "validate": {
+        "passed": true,
+        "exit": 0,
+        "output": [
+          "Manifest schema validation passes!"
+        ],
+        "errors": []
+      },
+      "exit": 0,
+      "ok": true,
+      "printed_total_files": 5352,
+      "printed_ignored_files": 1790,
+      "printed_package_size": "18.2MB",
+      "printed_unpacked_size": "55.1MB",
+      "printed_shasum": "45a0d1132066f7dc4379f6ad752c4167a257a342",
+      "bytes": 19037557,
+      "sha256": "b7b1f36b082675cfb3d4da15b8a5babf01907597ad45a27dec049a967677128c",
+      "error_lines": [],
+      "unpack_ok": true,
+      "unpacked_files": 5352,
+      "unpacked_bytes": 57824379,
+      "unpacked_symlinks": 0,
+      "dropped_outside_node_modules": [
+        "lib/mos-face/dist/types/index.d.ts"
+      ],
+      "packed_at": "2026-11-27T20:30:14.807Z"
     }
+  },
+  "payload_measure": {
+    "head_sha": "49ef86cc0d8e749da6ba27543b39d0818f9d2ee3",
+    "cap_files": 4500,
+    "cap_mb": 180,
+    "p0": {
+      "files": 1964,
+      "bytes": 34698153,
+      "mb": 34.7,
+      "version": "2.0.0-beta.94"
+    },
+    "npm_ci": {
+      "exit": 0,
+      "error": null,
+      "tail": []
+    },
+    "m_installed": {
+      "files": 16716,
+      "bytes": 484992349,
+      "mb": 484.99,
+      "symlinks": 0,
+      "bin_folders": 0
+    },
+    "m1": {
+      "files": 8569,
+      "bytes": 322442437,
+      "mb": 322.44,
+      "symlinks": 0,
+      "bin_folders": 0
+    },
+    "removed_packages": [
+      "next",
+      "react",
+      "react-dom",
+      "@next/env",
+      "@next/swc-linux-arm64-gnu",
+      "@next/swc-linux-arm64-musl",
+      "@swc/helpers",
+      "baseline-browser-mapping",
+      "caniuse-lite",
+      "client-only",
+      "nanoid",
+      "picocolors",
+      "postcss",
+      "scheduler",
+      "source-map-js",
+      "styled-jsx",
+      "tslib",
+      "sqlite-vec-linux-arm64"
+    ],
+    "closure_missing_roots": [],
+    "closure_reaches_dropped": [],
+    "added_packages": [
+      {
+        "name": "sqlite-vec-darwin-arm64",
+        "version": "0.1.9",
+        "integrity": "sha512-jSsZpE42OfBkGL/ItyJTVCUwl6o6Ka3U5rc4j+UBDIQzC1ulSSKMEhQLthsOnF/MdAf1MuAkYhkdKmmcjaIZQg==",
+        "integrity_matches_shrinkwrap": true
+      },
+      {
+        "name": "sqlite-vec-darwin-x64",
+        "version": "0.1.9",
+        "integrity": "sha512-KDlVyqQT7pnOhU1ymB9gs7dMbSoVmKHitT+k1/xkjarcX8bBqPxWrGlK/R+C5WmWkfvWwyq5FfXfiBYCBs6PlA==",
+        "integrity_matches_shrinkwrap": true
+      },
+      {
+        "name": "sqlite-vec-windows-x64",
+        "version": "0.1.9",
+        "integrity": "sha512-y3gEIyy/17bq2QFPQOWLE68TYWcRZkBQVA2XLrTPHNTOp55xJi/BBBmOm40tVMDMjtP+Elpk6UBUXdaq+46b0Q==",
+        "integrity_matches_shrinkwrap": true
+      }
+    ],
+    "m2": {
+      "files": 7136,
+      "bytes": 69274100,
+      "mb": 69.27,
+      "symlinks": 0,
+      "bin_folders": 0
+    },
+    "symlinks": 0,
+    "bin_folders": 0,
+    "node_modules_packages_kept": 120,
+    "cap_exceeded": true,
+    "gate_files": 4500,
+    "gate_mb": 86.59,
+    "measured_at": "2026-11-27T20:29:50.131Z",
+    "run_ms": 16360,
+    "previous_run": {
+      "measured_at": "2026-11-27T20:27:22.145Z",
+      "p0": {
+        "files": 1964,
+        "bytes": 34698153
+      },
+      "m1": {
+        "files": 8569,
+        "bytes": 322442437
+      },
+      "m2": {
+        "files": 7136,
+        "bytes": 69274100
+      },
+      "moved": false
+    }
+  },
+  "start_check": {
+    "entry": "scripts/mindrian-mcp-server.cjs",
+    "host_sqlite_vec_pkg": "sqlite-vec-linux-arm64",
+    "host_sqlite_vec_pkg_present": false,
+    "run_folder": "a temp copy of stage/full (the child working folder)",
+    "tree_before": {
+      "files": 7141,
+      "bytes": 69314838,
+      "bin_folders": 0
+    },
+    "dropped_present_before": [],
+    "initialize_ok": true,
+    "protocol_version": "2025-11-25",
+    "tools_count": 76,
+    "ms": 13243,
+    "stderr_bytes": 761,
+    "end": "tools_list",
+    "heal_record": {
+      "state": "absent",
+      "finished": false
+    },
+    "tree_after": {
+      "files": 16721,
+      "bytes": 485033087,
+      "bin_folders": 1
+    },
+    "tree_changed_by_start": true,
+    "dropped_present_after": [
+      "next",
+      "react",
+      "react-dom"
+    ],
+    "host_sqlite_vec_pkg_present_after_start": true,
+    "added_vec_present_after_start": [],
+    "baseline_initialize_ok": true,
+    "baseline_tools_count": 76,
+    "baseline_ms": 521,
+    "same_count": true,
+    "checked_at": "2026-11-27T20:30:04.841Z"
   }
 }
