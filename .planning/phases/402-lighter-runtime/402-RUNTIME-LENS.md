@@ -1,0 +1,97 @@
+---
+phase: 402
+kind: runtime lens (a check, not a design and not new scope)
+date: 2026-11-28
+source_rulings: "OR-54 and OR-55 (405-CONTEXT.md lines 129-130), read with OR-53 (no reviewer: the person who uses the product decides at the gate card) and OR-47 (a task that grows returns to the owner)"
+read_tree: "origin/main at 88c8306e7, every line read with git show origin/main:<path> on 2026-11-28; the slice 1 branch work/402-cardfire-startcap is named where it differs"
+marks: "PRESENT = the runtime has it, with file and line. PARTIAL = part is there; the missing part is named. ABSENT = not there. PROVEN = read in a file or run here. UNVERIFIED = not run. A cell states what is there TODAY. No cell holds a design of a fix."
+out_of_scope: "By OR-55 the hosted-service parts are out of scope: tenant ids and tenant isolation, a per-tenant kill switch, a separate worker deployment and queues, compliance mappings, a hash-chained audit log, customer inboxes and plan gating. MindrianOS is a local tool for one person."
+text_rule: "No text of an outside file is copied here. The outside note of OR-54 and the outside file of OR-55 were not read for this lens. The rows are in the planner's own words, from the reading that the 2 rulings record."
+---
+
+# Phase 402 runtime lens
+
+## 1. What this file is
+
+Phase 402 makes the runtime lighter. The owner asked that the phase is also checked against 5 runtime jobs: execution, recovery, control, observability, release discipline. This file states what the runtime has today for each job, with the place in code. It adds no slice to Phase 402. A gap is listed with the phase that could own it.
+
+Plain picture: a runtime is like a clerk who files papers. Execution: the clerk does each step one time. Recovery: when the light goes out in the middle, the clerk knows on return what is done. Control: a person can say stop, and a rule limits how long the clerk works. Observability: a log shows what the clerk did. Release discipline: a new clerk is tested on old real cases before the first work day.
+
+## 2. The five jobs against the runtime of today (21 cells)
+
+| Id | Job | Runtime part | Today | Evidence on origin/main | Gap, and a phase that could own it |
+|---|---|---|---|---|---|
+| X1 | Execution | A gate answer is one transaction | PRESENT | lib/mcp/tools/gate.cjs:1828 (`navigation.withRoomTx(db, () => _answerInTx(...))`); lib/core/navigation/room-change-log.cjs:221-235 (`BEGIN IMMEDIATE`, `COMMIT`, `ROLLBACK`); the decision node is written inside it (gate.cjs:778, :816) | none |
+| X2 | Execution | A chain runs its steps in order under a hard step cap | PRESENT | lib/core/chain-executor.cjs:1028 (`runChain`), :543 (`DEFAULT_MAX_STEPS = 25`), :1117-1119 (halt reason `budget_brake`) | none |
+| X3 | Execution | An artifact file is written whole or not at all | PRESENT | lib/core/room-path-containment.cjs:164-185 (`writeFileContained`: a temp file, then `fs.renameSync`); called at lib/mcp/tools/views.cjs:284 | none |
+| X4 | Execution | The card-fire counters are written under a lock fence | PRESENT | scripts/check-card-fire.cjs:1120 (`withRetryStoreLock`), :1208-1217 (temp file and rename); after the last failed attempt the write runs with no fence and a stderr line (:1143) | none |
+| R1 | Recovery | An answered gate replays; it is not answered 2 times | PRESENT | gate.cjs:695-717 (`_answerWithoutLiveGate`: `replayed: true`, `already_answered: true`); lib/core/navigation/room-projection.cjs:256 (`readGateAnswerAnchor`); the gate is released only after the commit (gate.cjs:1847); test tests/test-369-gate-recovery.cjs arms 1, 3 and 7 | the exact stop point between gate.cjs:1828 and :1847 is not forced by a test (see KR-1) |
+| R2 | Recovery | A chain that stopped at a gate continues after a restart | PARTIAL | the resume entry lives in memory only: lib/mcp/gate-ledger.cjs:31 (`const _ledger = new Map()`), lib/mcp/tools/chain.cjs:631 (`resumeEntry.resumeFn`); each step leaves a record (chain-executor.cjs:1285); pipelines keep `chain_position` in a room file (lib/mcp/pipeline-state.cjs:161, :334) | after a restart the rest of a halted chain cannot be resumed from the gate. Owner: Phase 404 (recipes are played as chains), with 405 slice 13 (the framework player) |
+| R3 | Recovery | A filed artifact reaches the graph after a stop | PARTIAL | scripts/graph-catchup.cjs:1-12 (it indexes room files that are missing from the graph), :427 (status file `.mindrian/graph-catchup.json`); spawn lines scripts/session-start:135 and scripts/on-stop:56 | the catch-up writes the index; it does not write the filing event of views.cjs:319 (UNVERIFIED: header read only). Owner: Phase 367 (plans 367-11 and 367-12) |
+| R4 | Recovery | The card-fire state after a stopped run | PARTIAL | bounds: `MAX_FORCE_RETRIES = 3` (check-card-fire.cjs:206), `MAX_SESSION_INTERCEPTS = 12` (:226), records drop after 24 h (:249); stale lock removal (:983) | a run that stops after the 2 counter writes (:1840-1841) leaves no log record (:1843 comes after). Owner: Phase 402 Group C, plan 402-09 (gap 402-09-G1) |
+| C1 | Control | The gate card is the control point: every refusal runs before the gate is used | PRESENT | gate-ledger.cjs:233 (`peekGate`, no change of the ledger), :202-210 (session check in `consumeGate`); gate.cjs:1796-1828 (peek, refusals, one transaction, then release) | none |
+| C2 | Control | A chain stops before a step that cannot be undone and waits for the person | PRESENT | chain-executor.cjs:593 (`isIrreversibleStep`), :489 (`_ledgerForcesIrreversible`), :1180 (halt reason `forced_material`); lib/core/irreversibility-ledger.cjs | none |
+| C3 | Control | A card-fire block cannot repeat without end | PRESENT | check-card-fire.cjs:206 and :226 (the 2 ceilings); on branch work/402-cardfire-startcap also the `stop_hook_active` pass (not on origin/main today) | none on the default route |
+| C4 | Control | The flag-on Stop route has a loop guard | ABSENT | scripts/on-stop:84-87 sends only `session_id` and `transcript_path`; no code of that branch reads `stop_hook_active` (402-RESEARCH.md section 15 item 9) | Owner: the phase that turns `MINDRIAN_MCP_FIRST` on by default (the Phase 198 line). Guard today: leg R1 of tests/test-402-card-fire-envelope.cjs on the slice 1 branch |
+| O1 | Observability | Each room change has a log row; one ratification shares one transaction id; a tool reads the log | PRESENT | room-change-log.cjs:78 (`INSERT INTO room_change_log ... transaction_id`); lib/mcp/tools/feed.cjs:152 (`room_changes`); test-369-gate-recovery.cjs arm 8 | none |
+| O2 | Observability | A memory event goes through one write path | PRESENT | lib/core/navigation.cjs:143 (`logMemoryEvent: memoryEvents.logEvent`); lib/mcp/tools/graph.cjs:260 (the `memory_event` tool) | none |
+| O3 | Observability | The card-fire intercept log | PARTIAL | check-card-fire.cjs:1345 (`appendInterceptLog`); :1324 (`readInterceptLogLines` drops a record after 24 h) | a 24 h window, and no record for a stopped run (see R4). Owner: plan 402-09 for the stopped run; the window is by design |
+| O4 | Observability | A person and the model can read the state | PRESENT | lib/mcp/tools/status.cjs:126-127 (`status_read`); scripts/doctor.cjs:180 (`--acceptance`); lib/core/doctor/mcp-surface-module.cjs:354 (`check`) | none |
+| O5 | Observability | One trace per run: the trigger, the versions, what changed, where it stopped | PARTIAL | one run id links the step records of a chain (chain-executor.cjs:146, :263-274); the gate record holds the question and its expiry (lib/mcp/gate-raised.cjs:104-119) | no run record holds a version; the client name and version go to stderr only (lib/mcp/client-identity-log.cjs:59-68). Owner: Phase 404 (the record of a played method) |
+| O6 | Observability | The catch-up run says what it did | PRESENT | graph-catchup.cjs:427-447 (status file with `run_id`, `trigger`, `last_run_at`) | none |
+| D1 | Release discipline | A release passes gates that are code | PRESENT | scripts/release.sh:553 (`scripts/verify-release`), :166-173 (the real-room receipt gate), :82-88 (the comment that names the 2 steps that run `doctor --acceptance`) | none |
+| D2 | Release discipline | Real recorded cases are replayed before a runtime change ships | PARTIAL | scripts/replay-card-fire.cjs:406 (`runCliStop`), :452 (`runMcpStop`), :744 (`runReplay`); wired in tests/run-all-357.sh:84, tests/run-all-359.sh and tests/run-all-362.sh | not wired in scripts/release.sh, scripts/verify-release or scripts/doctor.cjs (grep: 0 hits). The card-fire fix replayed 12 real records by a phase test, not by a release gate. Owner: a quick on the release gates (scripts/verify-release is outside the 402 file table) |
+| D3 | Release discipline | Phase 402 has one gate runner on origin/main | ABSENT | tests/run-all-402.sh is not on origin/main; it is on branch work/402-cardfire-startcap (23 must-pass lines) | closes when Group A is merged. Owner: the main session (integration) |
+
+Count of section 2: PRESENT 13, PARTIAL 6, ABSENT 2.
+
+## 3. The 2 extra checks of OR-54 (2 cells; the other 2 are O5 and D2)
+
+| Id | Check | Today | Evidence on origin/main | Gap, and a phase that could own it |
+|---|---|---|---|---|
+| A1 | A write can be sent again safely | PARTIAL | a gate answer: yes (R1). A memory event: only with a `dedupe_key`, and only for 60 s (lib/core/navigation/memory-events.cjs:848, :891-904; with no key the dedup is off, :846). `artifact_file`: the file is replaced by a rename (views.cjs:284), and the filing event is written again (:319) | Owner: Phase 405 (the receipt writers and the read-back) |
+| A2 | The result of a write that may have succeeded is read before a repeat | PARTIAL | a gate answer: yes, the saved answer is read first, also inside the transaction (gate.cjs:657-681, :989-990). `artifact_file`: no read of an earlier filing before the write (views.cjs:253-284). A resumed chain step: no read; a repeat is stopped by the single use of the gate (gate.cjs:1817-1825) | Owner: Phase 405 for `artifact_file`; Phase 404 for the chain step |
+
+Count of section 3: PARTIAL 2.
+
+Total of sections 2 and 3 (23 cells): PRESENT 13, PARTIAL 8, ABSENT 2.
+
+## 4. The kill-and-replay test (OR-54)
+
+Rule of the test: stop the process after the result is saved and before the step is recorded as done. Start again. Send the same trigger again. Pass = one result, the correct state, and a record that explains the recovery.
+
+| Id | Material write | Code point "result saved" | Code point "step recorded done" | Can a test stop between the 2 points | State today | Where the test goes |
+|---|---|---|---|---|---|---|
+| KR-1 | A gate answer that writes a decision node | gate.cjs:1828 (the commit of the one transaction) | gate.cjs:1847 (`_releaseLiveGate`) | Yes, with no product change: a test preload replaces `releaseGate` on the module object of lib/mcp/gate-ledger.cjs (gate.cjs:595 calls it through the module object) by a function that ends the process. A restart after a full answer gives the same ledger state, because the ledger is in memory | PROVEN for the replay: tests/test-369-gate-recovery.cjs arm 1 (lost response: one node) and arm 3 (restart). UNVERIFIED at the exact stop point | No new test in 402. Plan 402-03 adds the existing test as a gate line (the load mark wrapper must leave this path unchanged). The click replay table R1 to R8 of 405 slice 4b owns the rest (405-DESIGN.md lines 372-379; row R3 is this case). Not copied here |
+| KR-2 | A resumed chain step | chain.cjs:774 (`entry.onStepFn(...)`, the step result) | chain.cjs:794 (`chainExecutor.writeApprovedStepRecord`) | Yes, in a child process with the test seam `opts.onStep` (chain.cjs:466): the step function saves its result and ends the process. No wire path sets that seam | Read from code, UNVERIFIED by run: one result (the step is not run again: gate.cjs:1817-1825); the state has no record of the step, and the rest of the chain is lost with the in-memory entry (gate-ledger.cjs:31); no record names the stopped chain | GAP. No 402 slice touches lib/mcp/tools/chain.cjs. Owner: Phase 404, with 405 slice 13 |
+| KR-3 | An artifact filed through `artifact_file` | views.cjs:284 (`writeFileContained`) | views.cjs:319 (the filing event), :350 (the node), :595 (`indexFiledArtifact`) | Yes, with no product change: a test preload replaces `logMemoryEvent` on the navigation module object (views.cjs:319 calls it through the module object) by a function that ends the process | Read from code, UNVERIFIED by run: the same call again gives one file (rename) and the same artifact id on the same day (lib/core/artifact-id.cjs:23-26: a hash of room name, section, title and date); with no repeat the catch-up runner indexes the file and its status file is the record | GAP. No 402 slice touches lib/mcp/tools/views.cjs. Owner: Phase 367 (plans 367-11 and 367-12), with the 405 read-back |
+| KR-CF | The card-fire Stop check (state of the hook, not a room write) | check-card-fire.cjs:1840-1841 (the 2 counter writes) | check-card-fire.cjs:1843 (the log record) and :1453 (the envelope) | Yes: a test preload ends the process at the second rename of the retry store file | Read from code: a stopped run uses 1 of the 3 retries and leaves no record | PLACED: plan 402-09 Task 1 (KR-CF-1, the solo hook) and Task 2 (KR-CF-2, the merged Stop row) |
+| KR-PW | The graph hooks after a Write (members of a merged PostToolUse row) | the write of the member (read on the gate day) | the graph record of the member (read on the gate day) | Yes: the fake member seam of the dispatcher holds the time past the deadline | UNVERIFIED | PLACED: plan 402-08 Task 2 (leg KR-PW). The 2 code points are read on the gate day |
+
+Tests placed in 402 plans: 3 (the existing gate recovery test as a gate line of plan 402-03; KR-CF in plan 402-09; KR-PW in plan 402-08). Gaps with an owner outside 402: 3 (the exact stop point of KR-1 to 405 slice 4b; KR-2 to Phase 404; KR-3 to Phase 367).
+
+One line on scope (OR-54 item 3): 2 lens gaps must be closed by a 402 slice to meet that slice's own acceptance. Slice 3 must prove that its `registerTool` wrapper leaves each handler and the gate recovery path unchanged (plan 402-03 legs HL9 and the gate line). Group C must prove that a member cut at a deadline is logged and that a card-fire block is not lost or doubled (plans 402-08 and 402-09). No other 402 slice must close a lens gap. KR-CF and KR-PW live in BLOCKED plans: when Group C does not pass its gain threshold, KR-CF-1 has no home and needs an owner answer.
+
+## 5. The carried-over rules of OR-55 (8 rows)
+
+| # | Rule | Today | Evidence on origin/main | For PARTIAL and ABSENT: a phase that could own a fix |
+|---|---|---|---|---|
+| 1 | Each step is saved before the next step runs | PARTIAL | one record for each chain step, written in the loop (chain-executor.cjs:1285, and :1819 in the second loop; the record fields at :263-274). The write is best effort: it returns null on a fault and the chain goes on (:243-281). The approved step of a resumed chain is recorded after it ran (chain.cjs:774 then :794) | Phase 404 (recipes are played through the chain executor) |
+| 2 | A restart does not repeat a step that cannot be undone | PRESENT | such a step halts before it runs and needs a new answer of the person (chain-executor.cjs:593, :1180); nothing resumes by itself after a restart, because the resume entry is in memory (gate-ledger.cjs:31); a repeated answer replays the record and does not run the step again (gate.cjs:1817-1825) | none. Note: the person who approves again has no record that the step ran (see KR-2) |
+| 3 | A write with an effect has a key built from stable facts, and a retry returns the recorded result | PARTIAL | a decision node id is built from the gate id (gate.cjs:778) and a retry returns the record (gate.cjs:695-717); the gate id itself is random (lib/mcp/gate-render.cjs:290). An artifact id is a hash of room name, section, title and date (artifact-id.cjs:23-26), but `artifact_file` returns no recorded result on a retry. A memory event has an optional `dedupe_key` for 60 s (memory-events.cjs:848, :891-904). An Eureka job start has a key built from the plan digest and the approval reference (lib/mcp/tools/eureka-capability-jobs.cjs:336) | Phase 405 (the receipt writers: `artifact_file`, `claim_write`, `memory_event`, `graph_write`) |
+| 4 | Caps on steps, time and cost are enforced in code | PARTIAL | steps: `DEFAULT_MAX_STEPS = 25` with a halt (chain-executor.cjs:543, :1117-1119). Time: a step child process ends at `DISPATCH_TIMEOUT_MS = 120000` (lib/core/chain-step-dispatcher.cjs:150, :300); a gate expires after 30 min (gate-ledger.cjs:32); each hook row has a host timeout (hooks/hooks.json). Cost: no cost cap in the files read (chain-executor.cjs, chain-step-dispatcher.cjs, gate.cjs). UNVERIFIED for the research tools | Phase 403 (agent runs) and Phase 404 (recipe runs) |
+| 5 | A stop request reaches a running step, and that is tested | PARTIAL | Eureka jobs: the request signal is read (lib/mcp/eureka-tool-contract.cjs:394; eureka-capability-jobs.cjs:187, :271, :649) and a cancel tool exists (:880; the answer says that the cancel is cooperative, :590-605). A chain step gets no signal (chain.cjs:774); only the 120 s limit ends its child process. UNVERIFIED: which test covers the Eureka cancel | Phase 404, with 405 slice 13 (the player) |
+| 6 | A run has named states, among them "waiting for the person" | PARTIAL | a gate has the states open, answered, closed, expired, unknown (room-projection.cjs:422-440); "open" is the wait for the person, and it is durable with its expiry (gate-raised.cjs:106, :119). An Eureka job record has `last_status` and `terminal` (lib/mcp/eureka-job-record.cjs:41). A chain run has no state record of its own: its result holds the flags `completed` and `halted` (chain.cjs:503, :510) | Phase 404, with 405 slice 13 |
+| 7 | The choice between an agent, a fixed chain and a timed job is made on purpose | PARTIAL | a fixed chain is a list of steps run by `runChain` (chain-executor.cjs:1028); a step is a script or is handed to the host agent, by 2 declared tiers (chain.cjs:153-172; chain-step-dispatcher.cjs:554); a timed job is a host scheduled task that calls the scanner (lib/core/scheduled-scanner.cjs:1-17; commands/scheduled-tasks.md). No single written rule says when each of the 3 is used (UNVERIFIED: the docs were not searched) | Phase 403 (when an agent) and Phase 404 (recipes as chains) |
+| 8 | The run records the versions it used | ABSENT | no version field in a chain step record (chain-executor.cjs:263-274), in a gate record (gate-raised.cjs:104-119) or in the files gate.cjs and chain.cjs (grep: 0 hits for a version key). An Eureka job record holds a hash of the request and of the result manifest (eureka-capability-jobs.cjs:127, :134), not a version. The client version goes to stderr only (client-identity-log.cjs:59-68) | Phase 404 (the played method records which text version it used) |
+
+Count of section 5 (8 rows): PRESENT 1, PARTIAL 6, ABSENT 1.
+
+## 6. What Phase 402 does with this lens
+
+- No new slice. No change of the scope of a slice without an owner answer.
+- 3 tests are placed in existing plans (section 4).
+- Each plan SUMMARY names its outside evidence (OR-47 point 4).
+- The gaps of sections 2, 3 and 5 with an owner outside 402 are a list for the main session. Phase 402 does not build them.
+</content>
+</invoke>
