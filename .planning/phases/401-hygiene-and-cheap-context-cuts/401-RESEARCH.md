@@ -353,3 +353,56 @@ Each line was read in the worktree /home/jsagi/dev/MindrianOS-Plugin-405 (branch
 ### 11.4 O2 (LOCKED: `tools/brain-admin/`)
 
 - No new code fact. Sections 9.1 and 10.3 hold the proof that `tools` is not in package.json `files` and that `tools/brain-admin/.env` is ignored (.gitignore:66).
+
+## 12. Facts for design r4.1 (Codex review; F1 and the tool lists, 2026-11-27)
+
+Method: one read-only node script on standard input over commands/*.md, skills/*/SKILL.md and agents/*.md. Trees: work/405-desktop at 1affaf0ab, main at 88c8306e7, work/401-f1-frontmatter at acb4de477. The 3 trees give the same result. Full tables: 401-F1-PERMISSION-AUDIT.md section 3. All facts PROVEN unless marked.
+
+### 12.1 The key `allowed-tools` by state
+
+- 255 surface files; 253 offend rule F1; 227 hold the key `allowed-tools`.
+- Host-read today: 118 files (commands 57, skills 59, agents 2), 455 entries. Value forms: block 50, flow 2, scalar 66.
+- Dead text today (below the first inner triple-dash line): 109 files (commands 55, skills 54), 554 entries. Value forms: block 55, scalar 54. No list straddles the split line.
+- The 109 by class (files, entries): read-only 109, 196; AskUserQuestion 96, 96; Write 91, 91; bare `Bash` 105, 105; Bash with a pattern 0; WebFetch and WebSearch 6, 10; Task and Agent 16, 16; MCP 16, 40 (server key `mindrian-brain` 38 entries, `tavily` 2).
+- The 118 by class (files): read-only 100; AskUserQuestion 110; Write 47; bare `Bash` 100; Bash with a pattern 14; network 14; dispatch 9; MCP 6; `Skill` 2.
+- Commands with a bare `Bash` pre-approval: 49 today; 102 of 113 after F1 as staged. Commands with `Write`: 23 today; 69 after.
+- The counts of 401-F1-PLAN-staged.README.md:66 are confirmed.
+
+### 12.2 `allowed-tools` is the only host-read key that changes state
+
+- Keys that gain host-read files with F1: connector 253, kind 109, frameworks 109, allowed-tools 109, produces 107, inputs 107, autonomous_safe 107, job_when, job_want, job_so and job_sentence_status 27 each, ui_reference 22, layer 21, layer_why 19, hitl_why 18, hitl_shape 13, requires_evidence 10, lens_type, lens_set and rotation_mode 8 each, synthesizer 6, hitl_stages 5, canon_parts 4, cirs_relationship, persistence and emits_evidence_claims 2 each.
+- Of these, only `allowed-tools` is a field of the host (CITED 2026-11-27: code.claude.com/docs/en/skills, frontmatter reference, 20 fields). So F1 has 2 effects on the host: the dead text leaves the body, and the 109 lists become live.
+- All 15 agent `tools:` lists are above the split line (host-read today). F1 changes no agent permission.
+
+### 12.3 The mechanism (CITED from the official docs on 2026-11-27; no live run)
+
+- Skills doc, "Pre-approve tools for a skill": the key "grants permission for the listed tools during the turn that invokes the skill, so Claude can use them without prompting you for approval. The grant clears when you send your next message". "It does not restrict which tools are available."
+- Same doc: "A command file in `.claude/commands/` accepts the same fields except `name` and `paths`."
+- Permissions doc, "Match all uses of a tool": "`Bash` Matches all Bash commands"; "`Bash(*)` is equivalent to `Bash`". A bare file-tool name also covers paths outside the working directories.
+- Permissions doc: an unanchored allow glob (`*`, `mcp__*`) is skipped; a rule for a plugin server needs the plugin-scoped name; "PreToolUse hooks run before the permission prompt".
+- UNVERIFIED: that the key of a PLUGIN command or skill is applied like the key of a project skill (the doc section names project and personal skills; commands/scout.md:23-30 was written on that assumption). UNVERIFIED: that a PreToolUse hook runs on a call that a skill pre-approved (owner ruling O8 asks for that live test).
+
+### 12.4 Repository readers of the key
+
+- Shipped scripts: scripts/build-skill-mirrors.cjs:369-377; scripts/check-shape-declaration.cjs:329-335 and :594; scripts/build-render-coverage.cjs:300 and :400; scripts/stamp-firing-block.cjs:145-197; scripts/check-skill-spec.cjs:148-151; scripts/verify-release:151-159; scripts/check-brain-tool-liveness.cjs:288-316 (agents).
+- Tests: tests/test-265-swarm-task-grant.cjs:61-80 (with data/subagent-dispatch-grants.json), lib/memory/brain-server-resolution.test.cjs:118-140, tests/test-200-local-tier0.cjs:41-45, tests/test-361-command-contract.cjs, tests/test-363-command-contract.cjs, tests/test-364-command-contract.cjs, tests/test-4002-command-contract.cjs, lib/memory/mcp-stack-fallback.test.cjs.
+- tests/test-200-local-tier0.cjs:42 splits the text at the first triple dash (`src.split('---')[1]`). Its "no Brain tool" check of rs-experts and rs-thesis reads only the top part of the frontmatter today and passes without a look at the list.
+- `node scripts/check-shape-declaration.cjs --check` on 1affaf0ab prints 0 violation lines with the word "restrictive". So an absent `allowed-tools` key in 55 commands is not expected to move that gate. The effect on scripts/check-render-coverage.cjs is UNVERIFIED; the F1 plan r2 measures it (gate G6, in the middle and after).
+
+### 12.5 Where a release runs a check without an edit of scripts/release.sh
+
+- scripts/doctor.cjs: acceptance point `coverage-gate` (the `gates` array near :1253; `severity: 'blocker'`; `applies_to: ['pre-tag', 'full']`). It runs each listed script with `--check` (60 s limit) and fails on a non-zero exit.
+- scripts/release.sh:724 runs `--acceptance --pre-flight`; :887 runs `--acceptance --pre-tag`; :1860 runs the full form.
+- scripts/release-lib/suite-gate.sh:35 holds RELEASE_GATE_SUITES (tests/run-all-366.sh, tests/run-all-395.sh); tests/test-366-suite-gate.cjs:118 pins that list. The F1 plan r2 does not use this route.
+- The pre-commit hook source is scripts/hooks/pre-commit with a byte-identical twin scripts/hooks/pre-commit-room-minto-guard.sh (tests/test-235-cirs-commit-gate-worktree.cjs). The F1 plan r2 does not edit it.
+- package.json `files` holds `scripts` and `data`; it does not hold `tools`, `tests` or `dist`. So a check script and its fixture must live under scripts/ and data/ to work on an installed plugin.
+
+### 12.6 Overlap with the boundary fixes (quick 261127-bnd)
+
+- Files in both plans: commands/rs-explain.md, compare-ventures.md, find-connections.md, find-analogies.md, whitespace.md, file-meeting.md, update.md and their 7 mirrors. The boundary plan edits body lines there and states "do not edit frontmatter" for rs-explain. The F1 plan r2 edits frontmatter lines only.
+- The branch fix/261127-boundary did not exist in the repository on 2026-11-27 (`git branch -a`). The base sha of the F1 plan is therefore a value that the main session gives.
+
+### 12.7 Corrections
+
+- 401-DESIGN.md r4 slice 3a fact 1 cited the staged README for the pre-approval mechanism. The source is now the official doc (12.3).
+- r4 section 7 said that the design cannot enforce the release order. 12.5 gives a route that needs no edit of scripts/release.sh.

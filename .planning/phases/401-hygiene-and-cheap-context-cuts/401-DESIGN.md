@@ -1,14 +1,14 @@
 ---
 phase: 401
 kind: design (EGM Elephant, narrow)
-revision: r4
+revision: r4.1
 date: 2026-11-27
-status: r4 applies the owner rulings of the card of 2026-11-27 night (O2 LOCKED as `tools/brain-admin/`; O8 not accepted, so the permission prompt on the Brain read tools stays). 0 open owner items. 1 deferred item (DF1). Ready for `/gsd-plan-phase`. State of r3: resolved after Goldfish round 2 (3 Majors and 4 Minors, all FIXED; 0 CONTESTED)
-previous: 401-DESIGN-r3.md (unchanged copy of r3), 401-DESIGN-r2.md (unchanged copy of r2), 401-DESIGN-r1.md (unchanged copy of r1)
-inputs: 401-CONTEXT.md (owner rulings, LOCKED 2026-11-27), 401-RESEARCH.md (sections 0 to 11), 401-GOLDFISH-R1-implementation-readiness.md, 401-GOLDFISH-R1-codebase-details.md, 401-GOLDFISH-REPORT-R1.md, 401-GOLDFISH-R2-implementation-readiness.md, 401-F1-PLAN-staged.md and 401-F1-PLAN-staged.README.md (read only; a different session executes F1)
+status: r4.1 changes only the text on F1 and slice 3a (section 0.4): rule A1, its codemod and its test move into the F1 plan r2, and the 109 dead tool lists stay inert (Option A of 401-F1-PERMISSION-AUDIT.md). 1 OPEN owner item (O9, section 9.1): the F1 plan r2 is written for Option A and waits for the owner answer. The rest is r4 unchanged. State of r4: r4 applies the owner rulings of the card of 2026-11-27 night (O2 LOCKED as `tools/brain-admin/`; O8 not accepted, so the permission prompt on the Brain read tools stays). 0 open owner items. 1 deferred item (DF1). Ready for `/gsd-plan-phase`. State of r3: resolved after Goldfish round 2 (3 Majors and 4 Minors, all FIXED; 0 CONTESTED)
+previous: 401-DESIGN-r4.md (unchanged copy of r4), 401-DESIGN-r3.md (unchanged copy of r3), 401-DESIGN-r2.md (unchanged copy of r2), 401-DESIGN-r1.md (unchanged copy of r1)
+inputs: 401-CONTEXT.md (owner rulings, LOCKED 2026-11-27), 401-RESEARCH.md (sections 0 to 11), 401-GOLDFISH-R1-implementation-readiness.md, 401-GOLDFISH-R1-codebase-details.md, 401-GOLDFISH-REPORT-R1.md, 401-GOLDFISH-R2-implementation-readiness.md, 401-F1-PLAN-staged.md and 401-F1-PLAN-staged.README.md (r1 of the F1 plan; unchanged), 401-CODEX-REVIEW.md (2 Blockers, 4 Majors), 401-F1-PERMISSION-AUDIT.md, 401-F1-PLAN-r2.md
 ---
 
-# Phase 401 DESIGN r4: hygiene and cheap context cuts (the rest, after F1)
+# Phase 401 DESIGN r4.1: hygiene and cheap context cuts (the rest, after F1)
 
 ## 0. Resolution of the Goldfish rounds
 
@@ -86,6 +86,22 @@ Source: 401-CONTEXT.md, last section (LOCKED). Each fact below was read in code 
 
 Totals r4: 2 owner rulings APPLIED, 1 r3 rule REMOVED, 2 r3 statements CORRECTED, 1 new slice (3a), 1 new test, 1 deferred item, 0 open owner items.
 
+### 0.4 Codex review of 2026-11-27 (r4.1: F1 and slice 3a only)
+
+Source: 401-CODEX-REVIEW.md. Facts: 401-F1-PERMISSION-AUDIT.md and 401-RESEARCH.md section 12. r4.1 changes no other slice.
+
+| Finding | Outcome | Where |
+|---|---|---|
+| Blocker 1: F1 makes `allowed-tools` host-read in 109 more files (Bash 105, Write 91, Read 109, AskUserQuestion 96, Glob 87, Task 12, WebFetch 6, WebSearch 4, Agent 4, MCP 40) | TRUE (PROVEN). FIXED for Option A: the F1 plan r2 gives the 109 lists the key `pending_tool_grants` before it rewrites a comment line, so no permission changes in this cut. The exact set per file is the generated fixture data/tool-grants.json. OWNER item O9 is open. | 401-F1-PLAN-r2.md tasks 1 and 2; section 9.1 O9 |
+| Blocker 2: the design cannot enforce "no release with F1 and without slice 3a" | FIXED, with no edit of scripts/release.sh. Rule A1, its codemod and tests/test-401-no-brain-preapproval.cjs are now part of the F1 plan r2 (one branch, one merge). scripts/doctor.cjs runs scripts/check-frontmatter-split.cjs and scripts/check-tool-grants.cjs in its acceptance point coverage-gate, which scripts/release.sh:887 runs before the tag. tests/test-401-release-order.cjs proves it. | slice 3a (r4.1 note); section 3 rule 6; section 7; section 8 risk 3 |
+| Major 1: no preflight for a fresh worktree | FIXED in the plan: task 0 (base sha, ancestry, required files, each pinned count). | 401-F1-PLAN-r2.md task 0 |
+| Major 2: the pre-approval test is not in the F1 gate | FIXED: the test is created in task 1 of the plan and is in each verifier from task 2 on. | 401-F1-PLAN-r2.md |
+| Major 3: the red-before verifier accepts a wrong failure | FIXED: each verifier compares the exact line of leg states. | 401-F1-PLAN-r2.md task 1 step 15 |
+| Major 4: the 401 test is not an automatic guard | FIXED: tests/run-all-401.sh, and the 2 check scripts in the acceptance point coverage-gate (pre-tag and full). | 401-F1-PLAN-r2.md task 4 |
+| Order against the boundary fixes (main session decision 2026-11-27) | APPLIED: quick 261127-bnd is built and merged first; F1 runs on top of it. 14 files are in both (7 commands and their mirrors; body there, frontmatter here). Each codemod is idempotent and a test proves it. | 401-F1-PLAN-r2.md context and legs T6, G5, G6 |
+
+Totals r4.1: 2 Blockers FIXED (1 waits for owner item O9), 4 Majors FIXED, 1 order decision APPLIED, 1 open owner item.
+
 ## 1. Goals
 
 - G1. No shipped command, skill, agent or reference names a Brain tool that does not exist on the surface where the text runs.
@@ -100,7 +116,7 @@ Totals r4: 2 owner rulings APPLIED, 1 r3 rule REMOVED, 2 r3 statements CORRECTED
 
 ## 2. Non-goals
 
-- F1 (separate plan, OR-14).
+- F1 (separate plan, OR-14: 401-F1-PLAN-r2.md). r4.1: that plan also carries rule A1 and the test of slice 3a.
 - Any edit of hooks/hooks.json, lib/core/brain-response-sanitize.cjs:151, data/theo-tool-classes.json, scripts/release.sh or scripts/check-release-payload-ceiling.cjs.
 - "State repeated parameter rules once in the server instructions" (study Phase A row 5). It is cut: only 268 B of parameter text repeats, and the instructions have 1 free byte after 405 (RESEARCH section 3).
 - A new include mechanism for skills. An include that the host expands saves no tokens (RESEARCH section 4).
@@ -116,7 +132,7 @@ Totals r4: 2 owner rulings APPLIED, 1 r3 rule REMOVED, 2 r3 statements CORRECTED
 3. A slice that edits commands/, skills/ or agents/ starts after F1 is on main.
 4. A pinned test or fixture moves only in the slice that names it, with the reason in the commit message. Do not weaken a check. A test may get a new leg; a leg may not lose an assertion except by rule G1 (slice 2) or S5-B1 (slice 5).
 5. The keep-list test of slice 1 must be green before and after every slice.
-6. Common gates for every slice: `node scripts/build-skill-mirrors.cjs --check`, `node scripts/build-connector-registry.cjs --check`, `node scripts/build-orchestration-projection.cjs --check`, `node scripts/check-render-coverage.cjs`, `node scripts/check-shape-declaration.cjs`, `node scripts/run-harness.cjs --check`, `node scripts/doctor.cjs --acceptance`, tests/test-401-keep-list.cjs, tests/test-396-theo-route-matrix.cjs, tests/test-391-agent-tools-naming.cjs, tests/test-400-description-budget.cjs. Slices 2 to 7 also run tests/test-401-frontmatter-split.cjs (from F1). Slice 1 is exempt from that gate, because it may run before F1 is on main. Every slice that runs after slice 3a also runs tests/test-401-no-brain-preapproval.cjs.
+6. Common gates for every slice: `node scripts/build-skill-mirrors.cjs --check`, `node scripts/build-connector-registry.cjs --check`, `node scripts/build-orchestration-projection.cjs --check`, `node scripts/check-render-coverage.cjs`, `node scripts/check-shape-declaration.cjs`, `node scripts/run-harness.cjs --check`, `node scripts/doctor.cjs --acceptance`, tests/test-401-keep-list.cjs, tests/test-396-theo-route-matrix.cjs, tests/test-391-agent-tools-naming.cjs, tests/test-400-description-budget.cjs. Slices 2 to 7 also run `bash tests/run-all-401.sh` (from the F1 plan r2: tests/test-401-frontmatter-split.cjs, tests/test-401-tool-grants.cjs, tests/test-401-no-brain-preapproval.cjs, tests/test-401-release-order.cjs), `node scripts/check-frontmatter-split.cjs --check` and `node scripts/check-tool-grants.cjs --check`. Slice 1 is exempt from that gate, because it may run before F1 is on main. r4.1: a slice that changes a tool list of a command regenerates no fixture by itself; a change of data/tool-grants.json needs an owner record in the same commit.
 7. A slice that changes skills/ ends with one separate commit "regenerate dist". The first such commit is large (dist is at beta.52).
 8. Counts that a later phase can move are written relative to the value on disk before the slice ("the pre-slice count minus 6"). The SUMMARY records the measured value before and after.
 9. Dev tools of this phase live under tools/401/. package.json `files` does not list `tools` (package.json:20-40), so they do not ship (RESEARCH 9.1).
@@ -201,7 +217,13 @@ Safe before the 405 foundation: YES, after F1 (O1, O2 and O3 are LOCKED). It tou
 
 ### Slice 3a: no Brain tool in `allowed-tools` (O8: the permission prompt stays)
 
-Safe before the 405 foundation: YES. Gate: F1 on main. The slice writes no tool name, so it does not wait for SP8 or for 405 slice 10. It touches no 405 file (RESEARCH 1.3). It must be on main before the first release that holds F1 (reason: fact 3 below).
+r4.1 (2026-11-27): the build of this slice moves into the F1 plan (401-F1-PLAN-r2.md, tasks 1 and 2). That plan creates tools/401/brain-name-codemod.cjs (rule A1) and tests/test-401-no-brain-preapproval.cjs (Q1 to Q6), deletes the 22 entries, and regenerates the mirrors. Reason: F1 and rule A1 on one branch cannot ship apart (Codex Blocker 2). What stays a separate step of Phase 401: the dist commit that makes leg Q3 green (it rides the first dist commit, slice 2, section 3 rule 7) and the live check AC3a.4. The facts, rules, pattern PB and legs below are the specification that the F1 plan builds, with 3 changes:
+
+- Change 1. The 109 lists that are dead text today get the key `pending_tool_grants` in the same plan (Option A; owner item O9). Rule A1 and legs Q1, Q2, Q3 and Q6 also read that key. After the plan, 8 of the 10 commands hold their list under `pending_tool_grants`; scout and scheduled-tasks keep `allowed-tools`.
+- Change 2. The rule of legs Q1, Q2 and Q4 (a) also lives in scripts/check-tool-grants.cjs (`brainFindings`), which the test requires and which the acceptance point coverage-gate of scripts/doctor.cjs runs. So the release train checks it.
+- Change 3. AC3a.1 and AC3a.2 are measured inside the F1 plan: Q1 and Q2 red before its task 2 and green after; Q3 red before and after (known, dist); 22 deleted lines in commands/, plus 55 changed key lines.
+
+Safe before the 405 foundation: YES. Gate (r4.1): none of its own; it runs inside the F1 plan, on the base that holds the boundary fixes (quick 261127-bnd). The slice writes no tool name, so it does not wait for SP8 or for 405 slice 10. It touches no 405 file (RESEARCH 1.3).
 
 Facts (RESEARCH section 11):
 
@@ -243,7 +265,7 @@ Acceptance:
 - AC3a.4 LIVE, one terminal session on a build that holds F1 and this slice. Use the default permission mode and no user allow rule for a Brain tool; record the output of `/permissions`. Run /mos:scout or /mos:rs-explain until it calls a Brain read tool. Pass: the permission prompt appears, the call runs after the approval, and the Part 8 PreToolUse hook runs on the call. If the host refuses the call because the tool is absent from the list, stop the slice and report `NEEDS_HUMAN`; do not add the entry.
 - AC3a.5 the common gates of section 3 rule 6 pass.
 
-Release order: do not cut a release that holds F1 before slice 3a is on main. This design cannot enforce that order (scripts/release.sh is a non-goal). Section 8 risk 3 holds the exposure.
+Release order (r4.1): enforced. Rule A1 and the comment fix are one plan and one merge. The acceptance point coverage-gate of scripts/doctor.cjs runs scripts/check-frontmatter-split.cjs and scripts/check-tool-grants.cjs with `--check`; scripts/release.sh:887 runs that point before the tag (`--acceptance --pre-tag`). A tree that holds the comment fix and a host-read tool entry outside data/tool-grants.json, or a Brain tool in a tool list, fails there. scripts/release.sh is not edited. tests/test-401-release-order.cjs (R1 to R4) proves the registration, the position of the call and the coupling.
 
 ### Slice 3: Brain tool names and stale server names
 
@@ -471,7 +493,8 @@ scripts/heal-command.cjs, scripts/hmi-status-command.cjs, and their readers: tes
 |---|---|---|---|
 | 1 | tools/401/measure.cjs, tests/test-401-keep-list.cjs, tests/run-all-401.sh (or extend) | none | none |
 | 2 | tools/brain-admin/brain-admin.cjs (moved), tools/brain-admin/.env.example, tests/test-401-admin-tool-not-shipped.cjs, tests/test-401-brain-backend-retired.cjs | commands/admin.md and its mirror, lib/core/arbitration.cjs, lib/core/doctor/mcp-surface-module.cjs, lib/memory/test-rs-brain-substrate-shape.cjs, tests/test-brain-client-params.cjs, skills/brain-connector/SKILL.md, scripts/admin-brain-write.cjs, lib/brain/curation-batch.cjs, lib/memory/run-feynman-tests.cjs, tests/run-all-3696.sh, tests/run-all-127.sh, tests/fixtures/3696-known-failures.json, .gitignore, .env.brain.template, tests/test-401-keep-list.cjs, tests/run-all-401.sh, dist/ | mcp-server-brain/ (15), tests/127.1-query-embedder.test.cjs, tests/test-127.2-00-brain-edge-bundle.sh, lib/memory/mcp-server-brain-deps.test.cjs, scripts/export-pinecone-embeddings.cjs, scripts/load-embeddings-into-neo4j.cjs |
-| 3a | tools/401/brain-name-codemod.cjs (rule A1), tests/test-401-no-brain-preapproval.cjs | 10 commands (22 `allowed-tools` lines out) and their 10 mirrors, tests/run-all-401.sh, dist/ | none |
+| F1 plan r2 (holds the build of 3a, r4.1) | scripts/check-frontmatter-split.cjs, scripts/check-tool-grants.cjs, tools/401/brain-name-codemod.cjs (rule A1), tools/401/tool-grants-codemod.cjs, data/tool-grants.json, tests/test-401-frontmatter-split.cjs, tests/test-401-tool-grants.cjs, tests/test-401-no-brain-preapproval.cjs, tests/test-401-release-order.cjs, tests/run-all-401.sh | 253 surface files (comment lines), 57 commands and 56 mirrors (22 Brain entries out; 55 lists get the key `pending_tool_grants`), scripts/build-new-surface.cjs, scripts/doctor.cjs (2 gate entries), data/harness-manifest.json, the re-pinned tests | none |
+| 3a (what stays, r4.1) | none | dist/ (with the first dist commit; leg Q3 goes green) | none |
 | 3 | tests/test-401-brain-tool-names.cjs | tools/401/brain-name-codemod.cjs (rules 2 to 5), 16 commands and their 16 mirrors, skills/brain-connector/SKILL.md, 6 agents (and the 4 agent HTML comments), references/brain/query-patterns.md, references/brain/schema.md, references/brain/causal-enrichment.cypher (3 comment lines), lib/core/rs-nl-to-query.cjs (1 comment line), lib/memory/brain-server-resolution.test.cjs, lib/core/mullins-scaffold.cjs and its test, tests/test-391-agent-tools-naming.cjs (APPLIED_TOOLS, O4), dist/ | none |
 | 4 | lib/mcp/strip-schema-uri.cjs, tests/test-401-schema-strip.cjs | scripts/mindrian-mcp-server.cjs (1 call), scripts/mindrian-brain-mcp-client.cjs (1 call), tests/test-270-tool-schema-budget.cjs (AFTER), tests/fixtures/384-s7-tools-list-golden.json | none |
 | 5 | none | data/command-deprecations.json, the generated registries and ledgers of the precedent, data/run-step-capabilities.json, scripts/refresh-run-step-capabilities.cjs (`--refilter`), scripts/help-renderer.cjs (1 comment), the tests and fixtures named in the slice, lib/mos-face/dist, ui/ command lists, dist/ | 6 commands, 6 skills |
@@ -484,14 +507,15 @@ scripts/heal-command.cjs, scripts/hmi-status-command.cjs, and their readers: tes
 |---|---|---|
 | 1 keep-list guard | YES, any time | none (F1 not required) |
 | 2 R4 removal | YES | F1 on main (O1, O2, O3 LOCKED); main not frozen |
-| 3a no Brain tool in `allowed-tools` | YES | F1 on main. It must be on main before the first release that holds F1 |
+| F1 plan r2 with rule A1 of slice 3a (r4.1) | YES | the boundary fixes (quick 261127-bnd) merged; owner item O9 answered |
+| 3a rest: dist commit for leg Q3, live check AC3a.4 | YES | F1 plan r2 on main |
 | 3 Brain names | WAITS | F1 on main; slice 3a done; 405 slice 10 merged; SP8 verdict (O8 answered: the prompt stays) |
 | 4 `$schema` strip | WAITS | 405 foundation merged; the 402 `_meta` plan merged (its merge commit is the gate commit); task 0 spike green |
 | 5 expired commands | WAITS | 405 foundation merged (O5 LOCKED) |
 | 6 firing block | WAITS | 405 slice 12 merged (Shape F contract v2); slice 5 done |
 | 7 caps and size test | WAITS | 405 foundation merged (O6 LOCKED); last slice of 401 |
 
-Order: 3a is the first slice after F1 that edits commands (it may run with or after slice 2, one at a time). Order inside the waiting group: 3, 5, 6, 7 (each edits commands and regenerates mirrors and dist; one at a time); 4 is independent of them. Before Phase 404 starts: slices 3 and 5 are done, so recipes are written on clean names and on the reduced command set.
+Order (r4.1): the boundary fixes first, then the F1 plan r2 on top of them (it holds rule A1 of slice 3a), then slice 2 (one at a time). Order inside the waiting group: 3, 5, 6, 7 (each edits commands and regenerates mirrors and dist; one at a time); 4 is independent of them. Before Phase 404 starts: slices 3 and 5 are done, so recipes are written on clean names and on the reduced command set.
 
 This differs from 401-405-PROGRAM.md note E6 in one point: R4 does not touch scripts/release.sh in this design, so it does not overlap 405 slice 9.
 
@@ -499,7 +523,7 @@ This differs from 401-405-PROGRAM.md note E6 in one point: R4 does not touch scr
 
 1. R4 breaks an operator tool that someone still uses (/mos:admin, the curation scripts). Control: O2 LOCKED (the tool moves and keeps working on a dev checkout); the typed refusal; AC2.3, AC2.8.
 2. A sweep rewrites a Part 8 fixture. Control: slice 1 runs first; the codemod has a fixed folder scope; AC3.1.
-3. A live `allowed-tools` list with a Brain name removes the permission prompt for a Brain read (Part 8 relevance; O8 forbids it). Three exposures. (a) Phase 401 itself: closed by rule A1, legs Q1 to Q6 and the gate of every later slice. (b) F1 alone: it makes 14 old-name read entries host-read in 8 more commands and 8 more mirrors (2 commands and 2 mirrors, with 2 read entries, are host-read today). The old name does not match the plugin's own tools, so the prompt stays on a normal install. On an install with a user-level or project-level server named `mindrian-brain`, those commands call that server with no prompt until slice 3a ships; the Part 8 guard inspects that route and treats it as untrusted (scripts/part8-egress-guard-hook.cjs:261-267). Control: slice 3a right after F1 and before the first release that holds F1; this design cannot enforce the release order. (c) A later phase (404 recipes, 405) writes a Brain name into `allowed-tools`: leg Q1 or Q2 fails. Residual: the claim that `allowed-tools` only pre-approves and does not restrict is CITED, not seen in a run; AC3a.4 proves it.
+3. A live `allowed-tools` list with a Brain name removes the permission prompt for a Brain read (Part 8 relevance; O8 forbids it). Three exposures. (a) Phase 401 itself: closed by rule A1, legs Q1 to Q6 and the gate of every later slice. (b) F1 alone: it makes 14 old-name read entries host-read in 8 more commands and 8 more mirrors (2 commands and 2 mirrors, with 2 read entries, are host-read today). The old name does not match the plugin's own tools, so the prompt stays on a normal install. On an install with a user-level or project-level server named `mindrian-brain`, those commands call that server with no prompt until slice 3a ships; the Part 8 guard inspects that route and treats it as untrusted (scripts/part8-egress-guard-hook.cjs:261-267). Control (r4.1): CLOSED. The F1 plan r2 deletes the 22 entries before it rewrites a comment line, keeps the 109 dead lists inert under `pending_tool_grants`, and adds the 2 checks to the acceptance point that the release runs before the tag (section 0.4). (c) A later phase (404 recipes, 405) writes a Brain name into `allowed-tools`: leg Q1 or Q2 fails. Residual: the claim that `allowed-tools` only pre-approves and does not restrict is CITED, not seen in a run; AC3a.4 proves it.
 4. The bare-name prose form is resolved less well than a full name. GUESS, low. Control: AC3.5 and one more command; fallback: write the full CLI name in prose.
 5. The `$schema` strip uses an SDK accessor that a later SDK version removes. Control: task 0 spike; the helper fails safe (no strip, a stderr line), and T1 fails the build.
 6. The first dist regeneration is a large diff and may differ by machine. Control: its own commit; open check 4 of the RESEARCH is run in slice 2.
@@ -513,7 +537,9 @@ This differs from 401-405-PROGRAM.md note E6 in one point: R4 does not touch scr
 
 ### 9.1 Owner items
 
-All LOCKED (401-CONTEXT.md). 0 open items.
+r4 items: all LOCKED (401-CONTEXT.md). r4.1 adds 1 OPEN item.
+
+- O9 (OPEN, 2026-11-27): the state of the 109 tool lists that the frontmatter fix would make live. Question for the owner: "The frontmatter fix will make the tool lists of 55 more commands live. Keep those lists switched off in this cut, so that no permission prompt changes (recommended), or switch them on now, so that those commands stop asking before shell commands and file writes, as 57 commands already do today?" Options A, B and C with risk and cost: 401-F1-PERMISSION-AUDIT.md section 2.4. Recommended: A. The F1 plan r2 is written for A and does not start before the answer. A later slice per tool class turns pending entries on, each with an owner record and a change of data/tool-grants.json in the same commit; it is not a slice of this design yet.
 
 - Card of 2026-11-27: O1 YES, O3 YES, O4 YES, O5 YES, O6 300 B, O7 YES.
 - Card of 2026-11-27 night:
@@ -538,6 +564,7 @@ DF1: pre-approval of the 5 Brain read tools in the commands that call them.
 Round 2 said that a third round is not necessary if the 3 fixes are literal (401-GOLDFISH-R2-implementation-readiness.md, NEXT). r3 makes them literal: delete list D-ABW and reword list W-CB (slice 2), rule 5 with 13 rows (slice 3), the Z3 mechanism and Z3-ENV (slice 7). If a reviewer reads r3, the points to attack are:
 
 - Slice 2: does delete list D-ABW leave a caller of a deleted helper; does leg R4 cover every runner-less path.
+- F1 plan r2 (r4.1): does a reader of the declared tool lists (401-F1-PERMISSION-AUDIT.md section 2.2) go vacuous after the key change; does the fixture generation fail safe when the split state is gone; is the acceptance point coverage-gate reached on every release path.
 - Slice 3a: does pattern PB catch every form that the host reads as a pre-approval; does Q1 scan every folder that ships a command or a skill; is the claim "`allowed-tools` pre-approves and does not restrict" proven by AC3a.4.
 - Slice 3: do rules 1 to 5 reach every site that N1 and N3 scan; is each new text of rule 5 true on the surface where it is read; is AC3.5 part b a valid proof for DF1.
 - Slice 7: does the guard of Z3 fail on the install responder.

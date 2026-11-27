@@ -78,3 +78,7 @@ This file covers the REST of Phase 401. The frontmatter split fix F1 is a separa
 
 - O2 (card "Key tool yes, keep the pop-up"): the Brain admin key tool moves to `tools/brain-admin/` (not shipped in the npm package; the payload test proves it; keys in the ignored `tools/brain-admin/.env`). LOCKED.
 - O8 (same card): NOT accepted as recommended. The permission prompt on the Brain read tools STAYS until a live test has shown that the host runs the Part 8 PreToolUse guard on a pre-approved call. Consequence for the design: Phase 401 must not put the Brain read tools into a state where the 10 commands call them with no prompt; the removal of the prompt becomes a later step, gated on the live test (AC3.5) and a new owner answer.
+
+## Decision of the main session, 2026-11-27 night (under OR-45, OR-46 and OR-47; the owner can overrule)
+
+- F1 permission state: OPTION A of 401-F1-PERMISSION-AUDIT.md. The frontmatter fix must not change what is pre-approved. The 109 tool lists that are dead today (55 commands and 54 mirrors; they would make bare `Bash` pre-approved in 53 more commands and `Write` in more) stay switched off in this cut: the plan renames them to `pending_tool_grants`, a key the host does not read, before the comment fix. No person gets fewer permission prompts because of F1. Turning a class of entries on later is a separate step with its own owner answer, one class at a time. Reason: it is the safe default, it is reversible, and Codex Blocker 1 (accepted by OR-46) said the change may not ship as "formatting".
