@@ -18,7 +18,9 @@
  * production registration form (a copy of lib/mcp/tools/gate.cjs gate_render
  * and gate_answer, and of lib/mcp/gate-app.cjs TOOL_META and the view resource:
  * plain registerTool with _meta.ui), the gate resource (one view key per
- * read), and s1_room_write (the registered-room rule). One prompt: s1_probe_prompt. Server
+ * read), s1_room_write (the registered-room rule) and s1_open with the open
+ * resource (the probe copy of the opening card; persona text from
+ * persona-fixture.json only). One prompt: s1_probe_prompt. Server
  * instructions hold the canary word (leg SP6d). The server declares the
  * io.modelcontextprotocol/ui extension capability (design G-2).
  *
@@ -32,7 +34,7 @@ const lib = require('./probe-lib.cjs');
 
 const SERVER_FILE = __filename;
 const NAMED_TOOLS = ['s1_where', 's1_hold', 's1_spawn', 's1_status', 's1_write', 's1_card', 's1_click', 's1_click_hot',
-  's1_gate_render', 's1_gate_click', 's1_room_write'];
+  's1_gate_render', 's1_gate_click', 's1_room_write', 's1_open'];
 const CLIENT_INFO_KEY = 'io.modelcontextprotocol/clientInfo';
 
 function result(obj) {
@@ -281,6 +283,25 @@ function buildServer(deps) {
     inputSchema: z.object({ which: z.enum(['registered', 'unregistered', 'case_variant']) }),
     annotations: { readOnlyHint: false, openWorldHint: false },
   }, wrap('s1_room_write', async (args) => result(lib.roomRule.write(args.which))));
+
+  // Plan 405-00c: the probe copy of the first tool of the open-a-room loop and
+  // its opening card (legs SP6q, SP6r, SP6p); the same plain form as above.
+  s.registerTool('s1_open', {
+    title: 'MOS 405 probe: open',
+    _meta: { ui: { resourceUri: lib.OPEN_URI, visibility: ['model', 'app'] } },
+    description: lib.openDescription(),
+    inputSchema: empty,
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  }, wrap('s1_open', async () => result(lib.opening())));
+
+  registerAppResource(s, 'mos-405-probe-open', lib.OPEN_URI, { mimeType: RESOURCE_MIME_TYPE }, async () => ({
+    contents: [{
+      uri: lib.OPEN_URI,
+      mimeType: RESOURCE_MIME_TYPE,
+      text: lib.buildCardHtml(__dirname, 'open.html'),
+      _meta: { ui: { prefersBorder: true, csp: { resourceDomains: [], connectDomains: [] } } },
+    }],
+  }));
 
   if (process.env.MOS405_DUMMIES === '1') {
     for (let i = 1; i <= 40; i += 1) {

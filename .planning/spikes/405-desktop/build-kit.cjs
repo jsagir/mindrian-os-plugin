@@ -9,6 +9,8 @@
  *   node .planning/spikes/405-desktop/build-kit.cjs pack lite
  *   node .planning/spikes/405-desktop/build-kit.cjs pack full
  *   node .planning/spikes/405-desktop/build-kit.cjs check pin|stage|packed|rows|verdicts
+ *   node .planning/spikes/405-desktop/build-kit.cjs persona        (plan 405-00c: writes persona-fixture.json)
+ *   node .planning/spikes/405-desktop/build-kit.cjs check persona  (plan 405-00c)
  *
  * Folders outside the repo: <homedir>/.mindrian/spike-405/stage/lite,
  * stage/full and out/mos-spike-405. Temp folders are under the OS temp folder
@@ -783,6 +785,122 @@ function checkRows(withVerdicts) {
   report(withVerdicts ? 'check verdicts' : 'check rows', problems);
 }
 
+// ---------------------------------------------------------------------------
+// Plan 405-00c: mode persona and check persona. The persona text of the probe
+// is this fixture only. Each block comes from the constant of
+// lib/hmi/larry-identity.cjs when the module exports it, else from the place
+// of the column "Source today" of the plan (finding F6). A byte count that
+// differs, or a block that is not found, stops the mode with exit 1. No text
+// is typed by hand here.
+// ---------------------------------------------------------------------------
+
+const PERSONA_FIXTURE = path.join(KIT, 'persona-fixture.json');
+const PERSONA_DESIGN = path.join(REPO, '.planning', 'phases', '405-claude-desktop-chat-and-code', '405-PERSONA-DESIGN.md');
+const PERSONA_BYTES = { voice_core: 367, who: 49, signature: 339, mark: 81, opening_identity: 49, greeting: 39, question: 23, no_repeat: 105, description_voice_line: 106 };
+const VOICE_CORE_DESIGN_SHA12 = 'aaa53d2cbc68';
+
+function exactSha12(t) {
+  return crypto.createHash('sha256').update(Buffer.from(String(t), 'utf8')).digest('hex').slice(0, 12);
+}
+
+function designSection(md, heading) {
+  const at = md.indexOf(heading);
+  if (at < 0) return null;
+  const rest = md.slice(at + heading.length);
+  const next = rest.search(/\n#{2,3} /);
+  return next < 0 ? rest : rest.slice(0, next);
+}
+
+function quotedAfter(md, lead) {
+  const at = md.indexOf(lead);
+  if (at < 0) return null;
+  const m = /^"([^"\n]+)"/.exec(md.slice(at + lead.length));
+  return m ? m[1] : null;
+}
+
+function renderPersona() {
+  const idPath = path.join(REPO, 'lib', 'hmi', 'larry-identity.cjs');
+  const riPath = path.join(REPO, 'lib', 'mcp', 'runtime-instructions.cjs');
+  const idm = require(idPath);
+  const ri = require(riPath).RUNTIME_INSTRUCTIONS;
+  const riLines = String(ri).split('\n');
+  const md = fs.readFileSync(PERSONA_DESIGN, 'utf8');
+  const designName = '405-PERSONA-DESIGN.md';
+  const sec33a = designSection(md, '### 3.3a') || '';
+  const blocks = {};
+  const put = (k, text, source) => { blocks[k] = { text, source }; };
+  const opening = idm.OPENING && typeof idm.OPENING === 'object' ? idm.OPENING : null;
+
+  if (idm.VOICE_CORE) {
+    const vc = idm.VOICE_CORE;
+    const joined = Array.isArray(vc) ? vc.map((x) => x.short).join(' ')
+      : (typeof vc === 'string' ? vc : Object.values(vc).map((x) => x && x.short).join(' '));
+    put('voice_core', joined, 'constant:lib/hmi/larry-identity.cjs VOICE_CORE');
+  } else {
+    const sec = designSection(md, '### 2.2 The voice core (r2)');
+    const m = sec ? /```[^\n]*\n([\s\S]*?)\n```/.exec(sec) : null;
+    put('voice_core', m ? m[1] : null, 'design_text:' + designName + ' section 2.2 (the first fenced block)');
+  }
+  if (typeof idm.WHO_LINE === 'string') put('who', idm.WHO_LINE, 'constant:lib/hmi/larry-identity.cjs WHO_LINE');
+  else {
+    const l0 = riLines[0] || '';
+    const dot = l0.indexOf('.');
+    put('who', dot >= 0 ? l0.slice(0, dot + 1) : null, 'design_text:lib/mcp/runtime-instructions.cjs RUNTIME_INSTRUCTIONS line 0, first sentence');
+  }
+  if (typeof idm.SIGNATURE_LINE === 'string') put('signature', idm.SIGNATURE_LINE, 'constant:lib/hmi/larry-identity.cjs SIGNATURE_LINE');
+  else put('signature', riLines[1] || null, 'design_text:lib/mcp/runtime-instructions.cjs RUNTIME_INSTRUCTIONS line 1');
+  if (typeof idm.PERSONA_MARK === 'string') put('mark', idm.PERSONA_MARK, 'constant:lib/hmi/larry-identity.cjs PERSONA_MARK');
+  else put('mark', quotedAfter(md, 'The mark of rung 4 (`PERSONA_MARK`, 81 bytes): '), 'design_text:' + designName + ' section 3.3a (PERSONA_MARK)');
+  if (opening && typeof opening.identity === 'string') put('opening_identity', opening.identity, 'constant:lib/hmi/larry-identity.cjs OPENING.identity');
+  else put('opening_identity', typeof idm.identityLine === 'function' ? idm.identityLine('mcp') : null, "constant:lib/hmi/larry-identity.cjs identityLine('mcp')");
+  for (const k of ['greeting', 'question', 'no_repeat']) {
+    if (opening && typeof opening[k] === 'string') put(k, opening[k], 'constant:lib/hmi/larry-identity.cjs OPENING.' + k);
+    else put(k, quotedAfter(sec33a, '`' + k + '` is '), 'design_text:' + designName + ' section 3.3a, Design item 1');
+  }
+  if (typeof idm.DESCRIPTION_VOICE_LINE === 'string') put('description_voice_line', idm.DESCRIPTION_VOICE_LINE, 'constant:lib/hmi/larry-identity.cjs DESCRIPTION_VOICE_LINE');
+  else put('description_voice_line', quotedAfter(md, 'The voice line of rung 5 (`DESCRIPTION_VOICE_LINE`): '), 'design_text:' + designName + ' section 3.3a (DESCRIPTION_VOICE_LINE)');
+
+  const problems = [];
+  const out = {};
+  for (const [k, want] of Object.entries(PERSONA_BYTES)) {
+    const b = blocks[k];
+    if (!b || typeof b.text !== 'string') { problems.push(k + ': not found'); continue; }
+    const n = Buffer.byteLength(b.text, 'utf8');
+    if (n !== want) { problems.push(k + ': ' + n + ' bytes, want ' + want); continue; }
+    out[k] = { text: b.text, bytes: n, sha12: exactSha12(b.text), source: b.source };
+  }
+  if (out.voice_core && /^design_text:/.test(out.voice_core.source) && out.voice_core.sha12 !== VOICE_CORE_DESIGN_SHA12) {
+    problems.push('voice_core: sha12 ' + out.voice_core.sha12 + ', want ' + VOICE_CORE_DESIGN_SHA12);
+  }
+  return { blocks: out, problems };
+}
+
+function personaMode() {
+  const r = renderPersona();
+  if (r.problems.length) report('persona', r.problems);
+  const doc = { version: 1, generated_at: new Date().toISOString(), blocks: r.blocks };
+  fs.writeFileSync(PERSONA_FIXTURE, JSON.stringify(doc, null, 2) + '\n');
+  const sources = Object.fromEntries(Object.entries(r.blocks).map(([k, b]) => [k, b.source]));
+  process.stdout.write(JSON.stringify({ mode: 'persona', status: 'pass', blocks: Object.keys(r.blocks).length, sources }, null, 2) + '\n');
+}
+
+function checkPersona() {
+  const problems = [];
+  let tracked = null;
+  try { tracked = readJson(PERSONA_FIXTURE); } catch (_e) { problems.push('persona-fixture.json unreadable'); }
+  const r = renderPersona();
+  for (const p of r.problems) problems.push(p);
+  if (tracked) {
+    const tb = tracked.blocks || {};
+    const keys = Object.keys(PERSONA_BYTES);
+    if (Object.keys(tb).length !== keys.length) problems.push('fixture holds ' + Object.keys(tb).length + ' blocks, want ' + keys.length);
+    for (const k of keys) {
+      if (JSON.stringify(tb[k]) !== JSON.stringify(r.blocks[k])) problems.push('block differs: ' + k);
+    }
+  }
+  report('check persona', problems);
+}
+
 function report(name, problems) {
   const doc = { check: name, status: problems.length ? 'fail' : 'pass', problems };
   process.stdout.write(JSON.stringify(doc, null, 2) + '\n');
@@ -794,7 +912,7 @@ function report(name, problems) {
 // ---------------------------------------------------------------------------
 
 function usage() {
-  process.stderr.write('usage: build-kit.cjs stage | pack lite|full | check pin|stage|packed|rows|verdicts\n');
+  process.stderr.write('usage: build-kit.cjs stage | persona | pack lite|full | check pin|stage|packed|rows|verdicts|persona\n');
   process.exit(2);
 }
 
@@ -802,6 +920,9 @@ const [mode, sub] = process.argv.slice(2);
 switch (mode) {
   case 'stage':
     stage();
+    break;
+  case 'persona':
+    personaMode();
     break;
   case 'pack':
     switch (sub) {
@@ -817,6 +938,7 @@ switch (mode) {
       case 'packed': checkPacked(); break;
       case 'rows': checkRows(false); break;
       case 'verdicts': checkRows(true); break;
+      case 'persona': checkPersona(); break;
       default: usage();
     }
     break;

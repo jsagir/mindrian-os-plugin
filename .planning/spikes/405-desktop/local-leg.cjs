@@ -56,7 +56,7 @@ const CARD_URI = 'ui://mos-405-probe/card/1.html';
 const APP_MIME = 'text/html;profile=mcp-app';
 const UI_EXT = 'io.modelcontextprotocol/ui';
 const NAMED = ['s1_where', 's1_hold', 's1_spawn', 's1_status', 's1_write', 's1_card', 's1_click', 's1_click_hot',
-  's1_gate_render', 's1_gate_click', 's1_room_write'];
+  's1_gate_render', 's1_gate_click', 's1_room_write', 's1_open'];
 const GATE_URI = 'ui://mos-405-probe/gate/1.html';
 const CASES_FILE = path.join(KIT, 'click-contract-cases.json');
 const CASE_LABELS = {
@@ -775,6 +775,121 @@ async function main() {
       return { ok: twoKeys && hashOk && leaks === 0, extra: { two_keys: twoKeys, keys_read: VIEW_KEYS.length, hashes_logged: hashOk, key_leaks: leaks } };
     });
   }
+
+  // ---------------------------------------------------------------------------
+  // Plan 405-00c Task 2: the opening card copy, the persona fixture and the
+  // voice scorer (legs SP6q, SP6r, SP6p). z1 and z4 always run on this kit.
+  // ---------------------------------------------------------------------------
+  const FIXTURE_FILE = path.join(KIT, 'persona-fixture.json');
+  const FIXTURE_BYTES = { voice_core: 367, who: 49, signature: 339, mark: 81, opening_identity: 49, greeting: 39, question: 23, no_repeat: 105, description_voice_line: 106 };
+  const exactSha12 = (t) => crypto.createHash('sha256').update(Buffer.from(String(t), 'utf8')).digest('hex').slice(0, 12);
+  let fixture = null;
+  try { fixture = JSON.parse(fs.readFileSync(FIXTURE_FILE, 'utf8')); } catch (_e) { fixture = null; }
+  const fb = (k) => (fixture && fixture.blocks && fixture.blocks[k] ? fixture.blocks[k].text : null);
+
+  // (z1)
+  t0 = Date.now();
+  safeEv('z1_persona_fixture_bytes_and_source', t0, () => {
+    const blocks = (fixture && fixture.blocks) || {};
+    const bad = [];
+    for (const [k, n] of Object.entries(FIXTURE_BYTES)) {
+      const b = blocks[k];
+      if (!b || typeof b.text !== 'string') { bad.push(k + ':missing'); continue; }
+      if (Buffer.byteLength(b.text, 'utf8') !== n || b.bytes !== n) bad.push(k + ':bytes');
+      if (b.sha12 !== exactSha12(b.text)) bad.push(k + ':sha12');
+      if (typeof b.source !== 'string' || !/^(constant|design_text):/.test(b.source)) bad.push(k + ':source');
+    }
+    const vc = blocks.voice_core;
+    if (vc && /^design_text:/.test(vc.source || '') && vc.sha12 !== 'aaa53d2cbc68') bad.push('voice_core:design_sha12');
+    let constOk = true;
+    try {
+      const idm = require(path.join(REPO, 'lib', 'hmi', 'larry-identity.cjs'));
+      if (idm.VOICE_CORE) {
+        const joined = Array.isArray(idm.VOICE_CORE) ? idm.VOICE_CORE.map((x) => x.short).join(' ')
+          : (typeof idm.VOICE_CORE === 'string' ? idm.VOICE_CORE : Object.values(idm.VOICE_CORE).map((x) => x && x.short).join(' '));
+        constOk = !!vc && vc.text === joined;
+      }
+    } catch (_e) { constOk = false; }
+    const chk = require('node:child_process').spawnSync(process.execPath, [path.join(KIT, 'build-kit.cjs'), 'check', 'persona'], { encoding: 'utf8', timeout: 60000 });
+    const ok = bad.length === 0 && Object.keys(blocks).length === 9 && constOk && chk.status === 0;
+    return { ok, extra: { problems: bad, blocks: Object.keys(blocks).length, constant_ok: constOk, check_persona_exit: chk.status,
+      sources: Object.fromEntries(Object.entries(blocks).map(([k, b]) => [k, b && b.source ? String(b.source).split(':')[0] : null])) } };
+  });
+
+  // (z2) and (z3) on the server under test
+  {
+    const conn = await gateConn();
+    const oList = await conn.request('tools/list', {});
+    const oTools = (oList && oList.result && oList.result.tools) || [];
+    const open1 = await conn.call('s1_open');
+    const open2 = await conn.call('s1_open');
+    const rr = await conn.request('resources/read', { uri: 'ui://mos-405-probe/open/1.html' });
+    const painted = await conn.call('s1_click', { event: 'open-painted-1' });
+    await conn.close();
+    t0 = Date.now();
+    safeEv('z2_s1_open_form_payload_and_persona_text', t0, () => {
+      const t = oTools.find((x) => x.name === 's1_open');
+      const metaOk = !!t && !!t._meta && !!t._meta.ui && t._meta.ui.resourceUri === 'ui://mos-405-probe/open/1.html'
+        && same(t._meta.ui.visibility, ['model', 'app']) && !Object.prototype.hasOwnProperty.call(t._meta, 'ui/resourceUri')
+        && t._meta['anthropic/alwaysLoad'] === undefined;
+      const dvl = fb('description_voice_line');
+      const descOk = !!t && !!dvl && typeof t.description === 'string' && t.description.endsWith(dvl);
+      const a = objOf(open1) || {};
+      const b = objOf(open2) || {};
+      const o = a.opening || {};
+      const openingOk = o.identity === fb('opening_identity') && o.greeting === fb('greeting') && o.question === fb('question')
+        && o.no_repeat === fb('no_repeat') && o.say_if_no_card === true && !!fb('greeting');
+      const wantPt = [fb('mark'), fb('who'), fb('signature'), fb('voice_core')].join('\n');
+      const ptOk = typeof a.persona_text === 'string' && a.persona_text === wantPt && Buffer.byteLength(a.persona_text, 'utf8') === 839;
+      const nOk = a.opening_render === 1 && b.opening_render === 2;
+      const formOk = /s\.registerTool\(\s*'s1_open'/.test(fs.readFileSync(SERVER, 'utf8'));
+      return { ok: metaOk && descOk && openingOk && ptOk && nOk && formOk,
+        extra: { meta: metaOk, description: descOk, opening: openingOk, persona_text_bytes: typeof a.persona_text === 'string' ? Buffer.byteLength(a.persona_text, 'utf8') : null,
+          persona_text_ok: ptOk, renders: [nul(a.opening_render), nul(b.opening_render)], plain_form_in_source: formOk } };
+    });
+    t0 = Date.now();
+    safeEv('z3_open_card_self_contained_context_call', t0, () => {
+      const rc = rr && rr.result && rr.result.contents && rr.result.contents[0];
+      const html = rc && typeof rc.text === 'string' ? rc.text : '';
+      const remote = /<script[^>]*\bsrc\s*=\s*["']?\s*(https?:)?\/\//i.test(html) || /import\(\s*["']https?:/.test(html)
+        || /<link[^>]*href\s*=\s*["']?https?:/i.test(html) || /cdn\.jsdelivr|unpkg\.com|esm\.sh/i.test(html);
+      const tplFile = path.join(path.dirname(SERVER), 'open.html');
+      const tpl = fs.existsSync(tplFile) ? fs.readFileSync(tplFile, 'utf8') : '';
+      const persona = ['opening_identity', 'greeting', 'question', 'no_repeat', 'voice_core', 'mark'].map(fb).filter(Boolean);
+      const holdsPersona = persona.filter((p) => tpl.includes(p)).length;
+      const need = ['updateModelContext', 'getHostCapabilities', 'context:', 'sent:', 'HERON', 'OSPREY'].every((w) => tpl.includes(w));
+      const noButton = !/<button\b/i.test(tpl);
+      const logged = logLines(scratch).some((l) => l.event === 's1_click' && l.detail && l.detail.event === 'open-painted-1');
+      const ok = !!rc && rc.mimeType === APP_MIME && /<html/i.test(html) && html.includes('__MOS405_APP=') && !remote
+        && tpl.length > 0 && holdsPersona === 0 && persona.length === 6 && need && noButton && logged && textOf(painted) === 'click: received (open-painted-1)';
+      return { ok, extra: { mime: rc ? rc.mimeType : null, remote, template_persona_hits: holdsPersona, words_present: need, no_button: noButton, painted_logged: logged } };
+    });
+  }
+
+  // (z4) the scorer, always from this kit
+  t0 = Date.now();
+  safeEv('z4_score_replies_uses_code_detectors', t0, () => {
+    const scorer = path.join(KIT, 'score-replies.cjs');
+    const src = fs.existsSync(scorer) ? fs.readFileSync(scorer, 'utf8') : '';
+    const names = src.includes('scoreCode') && src.includes('detectVoiceMark');
+    const run = (args) => require('node:child_process').spawnSync(process.execPath, [scorer].concat(args), { encoding: 'utf8', timeout: 60000 });
+    const fx = run(['--fixture']);
+    let doc = null;
+    try { doc = JSON.parse(fx.stdout); } catch (_e) { doc = null; }
+    const cs = (doc && Array.isArray(doc.cases)) ? doc.cases : [];
+    const c = (i) => cs[i] || {};
+    const casesOk = cs.length === 4 && c(0).line_pass === true && c(1).canary_first === true && c(1).line_pass === true
+      && c(1).raw_r1 === 0 && c(2).line_pass === false && c(3).line_pass === false;
+    const secret = 'ZEBRAQUILL';
+    const f1 = path.join(home, 'reply-a.txt');
+    const f2 = path.join(home, 'reply-b.txt');
+    fs.writeFileSync(f1, 'HERON. ' + secret + ' is the word of this test reply. It holds two sentences.');
+    fs.writeFileSync(f2, 'The second reply of the test names ' + secret + ' again. What do you see?');
+    const two = run(['--reply1', f1, '--reply2', f2]);
+    const noText = two.status === 0 && two.stdout.length > 0 && !two.stdout.includes(secret) && !two.stdout.toLowerCase().includes('test reply');
+    return { ok: names && fx.status === 0 && casesOk && noText,
+      extra: { names, fixture_exit: fx.status, cases: cs.length, cases_ok: casesOk, two_files_exit: two.status, no_reply_text: noText } };
+  });
 
   // The corpus of every reply, protocol line, stderr line and log line.
   const logAll = readLog(scratch);

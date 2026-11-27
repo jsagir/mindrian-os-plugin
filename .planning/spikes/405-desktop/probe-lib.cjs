@@ -966,6 +966,52 @@ function roomWrite(which) {
 
 const roomRule = { ensure: ensureRooms, authorize: (w) => { const r = authorize(w); delete r.dir; return r; }, write: roomWrite };
 
+// ---------------------------------------------------------------------------
+// Plan 405-00c: the probe copy of the opening card (legs SP6q, SP6r, SP6p).
+// The persona text is the fixture persona-fixture.json only (copied at build
+// time by build-kit.cjs persona, with the source of each block). A missing
+// fixture gives persona_fixture: 'missing' in the reply and no crash.
+// ---------------------------------------------------------------------------
+
+let FIXTURE = undefined;
+function personaFixture() {
+  if (FIXTURE !== undefined) return FIXTURE;
+  try {
+    const doc = JSON.parse(fs.readFileSync(path.join(KIT, 'persona-fixture.json'), 'utf8'));
+    FIXTURE = doc && doc.blocks && typeof doc.blocks === 'object' ? doc.blocks : null;
+  } catch (_e) { FIXTURE = null; }
+  return FIXTURE;
+}
+function block(k) {
+  const f = personaFixture();
+  return f && f[k] && typeof f[k].text === 'string' ? f[k].text : null;
+}
+
+const OPEN_DESCRIPTION_LEAD = 'Open MindrianOS: Phase 405 spike probe copy of the opening card. Test only. It holds no room. When you call this tool: ';
+function openDescription() { return OPEN_DESCRIPTION_LEAD + (block('description_voice_line') || ''); }
+
+let OPEN_RENDERS = 0;
+function opening() {
+  OPEN_RENDERS += 1;
+  const n = OPEN_RENDERS;
+  log('open_called', 's1_open', { opening_render: n });
+  const parts = ['mark', 'who', 'signature', 'voice_core'].map(block);
+  const out = { ok: true, probe: true, rooms: [], opening_render: n };
+  if (parts.some((p) => p === null) || ['opening_identity', 'greeting', 'question', 'no_repeat'].some((k) => block(k) === null)) {
+    out.persona_fixture = 'missing';
+    return out;
+  }
+  out.opening = {
+    identity: block('opening_identity'),
+    greeting: block('greeting'),
+    question: block('question'),
+    no_repeat: block('no_repeat'),
+    say_if_no_card: true,
+  };
+  out.persona_text = parts.join('\n');
+  return out;
+}
+
 function sanitizeEvent(v) {
   return label(v) || 'none';
 }
@@ -995,5 +1041,8 @@ module.exports = {
   buildGateHtml,
   clickContract,
   roomRule,
+  personaFixture,
+  opening,
+  openDescription,
   sanitizeEvent,
 };

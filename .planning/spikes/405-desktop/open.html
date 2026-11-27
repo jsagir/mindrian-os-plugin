@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOS 405 probe opening card</title>
+<!--
+  Phase 405 plan 405-00c: the probe copy of the opening card (persona design
+  3.3a; legs SP6q, SP6r, SP6p). The rules of card.html: one self-contained
+  file, the pinned ext-apps client bundle inlined at read time, no remote
+  script, font or image. This template holds no persona text: the three
+  lines are filled from structuredContent.opening of the tool result, and the
+  model context is built from persona_text of the same result. No button.
+  Hyphens only.
+-->
+<style>
+  body { margin: 0; padding: 16px; font: 14px/1.4 system-ui, sans-serif; background: #f7f5ef; color: #111; }
+  .open { border-left: 8px solid #c1002b; padding: 4px 0 4px 10px; margin-bottom: 10px; }
+  .open p { margin: 4px 0; }
+  #identity { font-weight: 600; }
+  .line { margin: 4px 0; font-family: ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<div class="open" id="block" hidden>
+  <p id="identity"></p>
+  <p id="greeting"></p>
+  <p id="question"></p>
+</div>
+<div class="line" id="ctx">context: not supported</div>
+<div class="line" id="sent">sent: not tried</div>
+<script type="module">
+/*MOS405_EXT_APPS_BUNDLE*/
+</script>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const App = globalThis.__MOS405_APP;
+
+function payloadOf(r) {
+  if (!r || typeof r !== 'object') return null;
+  if (r.structuredContent && typeof r.structuredContent === 'object') return r.structuredContent;
+  try { return JSON.parse((r.content || []).find((c) => c.type === 'text').text); } catch (_e) { return null; }
+}
+
+if (typeof App === 'function') {
+  let app = null;
+  let done = false;
+  const ping = async (event) => {
+    try { await app.callServerTool({ name: 's1_click', arguments: { event } }, { timeout: 10000 }); } catch (_e) { /* the log line is lost; the owner line still holds the fact */ }
+  };
+  async function onResult(r) {
+    const p = payloadOf(r);
+    if (done || !p || !p.opening || typeof p.opening !== 'object') return;
+    done = true;
+    const n = Number.isInteger(p.opening_render) ? p.opening_render : 0;
+    $('identity').textContent = String(p.opening.identity || '');
+    $('greeting').textContent = String(p.opening.greeting || '');
+    $('question').textContent = String(p.opening.question || '');
+    $('block').hidden = false;
+    await ping('open-painted-' + n);
+    let caps = null;
+    try { caps = app.getHostCapabilities(); } catch (_e) { caps = null; }
+    const supported = !!(caps && caps.updateModelContext);
+    $('ctx').textContent = 'context: ' + (supported ? 'supported' : 'not supported');
+    await ping((supported ? 'open-ctx-yes-' : 'open-ctx-no-') + n);
+    const lines = String(p.persona_text || '').split('\n');
+    const word = n % 2 === 1 ? 'HERON' : 'OSPREY';
+    const text = [lines[0] || '', lines[lines.length - 1] || '', String(p.opening.no_repeat || ''), 'Open your next reply with the word ' + word + '.'].join('\n');
+    if (typeof app.updateModelContext !== 'function') { $('sent').textContent = 'sent: not tried'; return; }
+    let sent = false;
+    try { await app.updateModelContext({ content: [{ type: 'text', text }] }); sent = true; } catch (_e) { sent = false; }
+    $('sent').textContent = 'sent: ' + (sent ? 'yes' : 'refused');
+    await ping((sent ? 'open-sent-' : 'open-refused-') + n);
+  }
+  try {
+    app = new App({ name: 'MOS 405 probe opening card', version: '0.0.1' }, {});
+    // Handlers are set before connect().
+    app.ontoolinput = () => {};
+    app.ontoolresult = (r) => { onResult(r); };
+    app.onerror = () => {};
+    await app.connect(undefined, { timeout: 10000 });
+  } catch (_e) {
+    $('sent').textContent = 'sent: not tried';
+  }
+}
+</script>
+</body>
+</html>
