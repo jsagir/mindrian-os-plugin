@@ -58,3 +58,20 @@
   `git init` and `git commit -m init` in the shared repository (stray commit 363898dd0, and
   `core.worktree` written to the shared .git/config for about 5 minutes). Both were repaired (see
   367-04-SUMMARY.md deviation 3). Run BASE lists in the worktree before the edit instead.
+
+## D-367-08 (found in plan 367-13, 2026-11-27): the harness manifest is stale on main from 400.4-14
+
+- Fact (PROVEN): `node scripts/build-harness-manifest.cjs --check` reports the decide_engine surface
+  `lib/core/navigation-engine.cjs` digest STALE at the 367-13 BASE 26e65216a. The file changed in
+  1a2b08e52 and ae2abc4bf (400.4-14, 2026-11-26); `data/harness-manifest.json` last changed in
+  3f32894bd (400.2-09, 2026-11-25). local main and origin/main 1331fdeca carry the same stale manifest.
+  This is D-367-03 with its source named.
+- Effect on 367-13: the seven prose edits change three manifest sources (larry-extended.md,
+  SKILL.md, the data/harness-policies digest). The pre-commit gate refuses the commit until the
+  manifest is regenerated, and a regeneration also rewrites the decide_engine digest. Plan 367-13
+  Task 2 Step 2 says: when the manifest diff touches any other entry, stop and record it.
+- State: the seven edits are in the working tree, unstaged and uncommitted. A copy of the diff is at
+  /tmp/claude-1000/-home-jsagi/dbbb9f0f-04fe-42b8-b4cd-340d538a511f/scratchpad/367-13-task1-prose.patch.
+  The AC9 test (tests/test-367-prose.cjs, committed in 52c914196) passes on that tree with --no-dist.
+- Recommendation: regenerate the full manifest in the prose commit and name the decide_engine entry in
+  the commit message (it records committed 400.4-14 code; it changes no behaviour). Owner decision.
