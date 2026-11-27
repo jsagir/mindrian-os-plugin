@@ -43,7 +43,7 @@ Evidence: [404-CONTEXT.md:98](/home/jsagi/dev/MindrianOS-Plugin-405/.planning/ph
 
 The design defines `OWN_TEXT_LABEL` and tests it as `notices[0]`. That proves the tool payload. It does not prove that the terminal renderer, AskUserQuestion renderer, and MCP App card show the same fixed sentence. OR-30 requires one fixed sentence in every renderer. AC5 checks the notice bytes for own text, while AC9 checks the shim result. The final visible text needs a direct assertion on each route.
 
-Evidence: [404-DESIGN.md:3.3a](/home/jsagi/dev/MindrianOS-Plugin-405/.planning/phases/404-theo-recipes/404-DESIGN.md:165), [404-DESIGN.md:492](/home/jsagi/dev/MindrianOS-Plugin-405/.planning/phases/404-theo-recipes/404-DESIGN.md:492), [404-DESIGN.md:496](/home/jsagi/dev/MindrianOS-Plugin-405/.planning/phases/404-theo-recipes/404-DESIGN.md:496), [404-CONTEXT.md:98](/home/jsagi/dev/MindrianOS-Plugin-405/.planning/phases/404-theo-recipes/404-CONTEXT.md:98).
+Evidence: [404-DESIGN.md:193](/home/jsagi/dev/MindrianOS-Plugin-405/.planning/phases/404-theo-recipes/404-DESIGN.md:193), [404-DESIGN.md:203](/home/jsagi/dev/MindrianOS-Plugin-405/.planning/phases/404-theo-recipes/404-DESIGN.md:203), [404-DESIGN.md:492](/home/jsagi/dev/MindrianOS-Plugin-405/.planning/phases/404-theo-recipes/404-DESIGN.md:492), [404-DESIGN.md:496](/home/jsagi/dev/MindrianOS-Plugin-405/.planning/phases/404-theo-recipes/404-DESIGN.md:496), [404-CONTEXT.md:98](/home/jsagi/dev/MindrianOS-Plugin-405/.planning/phases/404-theo-recipes/404-CONTEXT.md:98).
 
 **Fix:** Assert the exact label bytes in the terminal output, AskUserQuestion payload, MCP App view model, plain result, and filed artifact.
 
