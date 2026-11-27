@@ -81,3 +81,8 @@ First steps for the next session, in parallel lanes: (1) narrow Goldfish round 5
 - Round results saved in the phase folders: 405 round 5 (2 reports), 401 round 1 (2 reports), 402 round 1 (4 reports). 405-00a plan checked (PASS WITH CHANGES, changes applied, commit 63f3b303d); 00a execution running (opus).
 - Running when written: 405 r5.2 resolve (fable), 401 r2 resolve and 402 r2 resolve (started on opus before the rule; their re-reviews run on fable), 403 and 404 Elephants (started on opus before the rule; their Goldfish rounds run on fable).
 - Owner item reopened: 401 O2 (the move of brain-admin.cjs into scripts/ would ship a Supabase service-key tool in the npm package; the r2 design gives a non-shipping path and the item returns to the owner).
+
+## Update: owner rules for the loop (2026-11-27 night)
+- OWNER RULE: a methodology question from a framework, skill or recipe design step (what a framework's steps are, their order, what a step ends with, which shape a moment is) is answered from the PWS source at /home/jsagi/PWS-Book (read only). Cite the file and the heading. PWS text is private IP: do not copy its text into this repository (public); write the finding in own words with the citation. Theo lookups (generic framework name only) stay the second source; where they differ, the PWS source wins and the difference is recorded.
+- OWNER RULE: every subagent and every message between agents uses ASD-STE100 (the agent protocol); only the main session speaks plain Feynman-style words to the owner.
+- OWNER RULING (card): the spike-kit commit gets a NARROW guard exception for .planning/spikes/405-desktop/ (planned fix, quick 261127-spx); no --no-verify.
