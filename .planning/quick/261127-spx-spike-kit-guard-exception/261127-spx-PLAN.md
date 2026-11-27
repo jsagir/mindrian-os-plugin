@@ -279,3 +279,11 @@ Create .planning/quick/261127-spx-spike-kit-guard-exception/261127-spx-SUMMARY.m
 
 Do not commit this plan or the SUMMARY unless the main session says so; the quick workflow of the main session makes that commit (explicit paths, `git add -f`). Do not edit .planning/STATE.md.
 </output>
+
+## AMENDMENTS (plan checker, 2026-11-27; verdict PASS WITH CHANGES; these are binding and override the text above where they differ)
+
+- C1 (Task 1 behaviour and counts). Add 4 control cases that are green today and stay green after the fix: H1, H2: the same 2 guard checks for the path `.planning/spikes/probe-lib.cjs` (the parent folder). J1, J2: the same 2 guard checks for the path `lib/.planning/spikes/405-desktop/probe-lib.cjs` (the prefix as a substring). Counts change: Task 1 expects `12 passed, 7 failed` (not 8 and 7); Tasks 2 and 3 expect `19 passed, 0 failed` (not 15 and 0); the suite has 19 cases; the must-stay-refused controls are 12. Add H1 H2 J1 J2 to the green loop of the Task 1 verify.
+- C2 (Task 1 case F1). F1 covers all 5 other substrate rules, not 3: add a `readFileSync` call on a `room.db` path and a template literal that holds `MATCH (a)` with a `${x}` part; the expected labels also include `m2-raw-room-db-read` and `m4-cypher-interpolation`.
+- C3 (threat T-spx-04, mitigation). Replace the "second net" sentence with: no second net exists today: tests/test-273-substrate-baseline-honest.cjs is red at 203 measured against 204 documented, and 1 moved m3 line gives 204 and turns it green; record this in the SUMMARY RISKS field. Add row T-spx-08 (accept): a symlink from another folder to a kit file passes both guards; this gap exists today for `tests/` sources and is not new.
+- C4 (Task 3 verify). Before the final `echo TASK3-OK`, add a privacy check that must find nothing: `! grep -IlF -e "$(id -un)" -e "$(hostname)" -e "/home/" scripts/check-schema-aliases.cjs scripts/check-substrate.cjs tests/test-261127-spx-spike-scratch-exception.cjs`.
+- Out of scope, recorded: the 203 against 204 substrate baseline gets its own quick; this plan does not touch tests/test-273-substrate-baseline-honest.cjs or its document.
