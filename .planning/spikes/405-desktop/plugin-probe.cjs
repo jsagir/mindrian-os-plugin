@@ -50,6 +50,7 @@ async function call(name, args) {
     case 's1_where':
       return out(lib.where({
         clientInfo: SESSION.clientInfo,
+        clientInfoSource: SESSION.clientInfo && typeof SESSION.clientInfo === 'object' ? 'client_version' : 'none',
         protocolVersion: SESSION.protocolVersion,
         clientCapabilities: SESSION.clientCapabilities,
         scopedRequireOk: null,

@@ -23,6 +23,7 @@
 <div class="line" id="sdk">sdk: blocked</div>
 <div class="line" id="ping">painted ping: failed</div>
 <button id="click" type="button" disabled>Send click</button>
+<button id="hot" type="button" disabled>Send hot click</button>
 <button id="msg" type="button" disabled>Send message to chat</button>
 <div id="out"></div>
 <script type="module">
@@ -31,6 +32,7 @@
 <script type="module">
 const $ = (id) => document.getElementById(id);
 const out = (t) => { $('out').textContent = t; };
+const why = (e) => String((e && e.message) || e || 'error').slice(0, 80);
 const textOf = (r) => { try { return (r && r.content && r.content.find((c) => c.type === 'text') || {}).text || '(no text)'; } catch (_e) { return '(no text)'; } };
 const App = globalThis.__MOS405_APP;
 if (typeof App !== 'function') {
@@ -52,10 +54,15 @@ if (typeof App !== 'function') {
       $('ping').textContent = 'painted ping: failed';
     }
     $('click').disabled = false;
+    $('hot').disabled = false;
     $('msg').disabled = false;
     $('click').addEventListener('click', async () => {
       try { out(textOf(await app.callServerTool({ name: 's1_click', arguments: { event: 'button' } }, { timeout: 10000 }))); }
-      catch (_e) { out('click: failed'); }
+      catch (e) { out('click: failed (' + why(e) + ')'); }
+    });
+    $('hot').addEventListener('click', async () => {
+      try { out(textOf(await app.callServerTool({ name: 's1_click_hot', arguments: { event: 'button' } }, { timeout: 10000 }))); }
+      catch (e) { out('hot click: failed (' + why(e) + ')'); }
     });
     $('msg').addEventListener('click', async () => {
       try { await app.sendMessage({ role: 'user', content: [{ type: 'text', text: 'MOS405 probe message from the card' }] }); out('message: sent'); }

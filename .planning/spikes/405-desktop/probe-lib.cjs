@@ -216,15 +216,68 @@ function payloadBlock(serverFile) {
   };
 }
 
+// The client name and version are product words (design W1): kept in full,
+// cut only at 256 characters (the repo rule MAX_IDENTITY_CHARS).
 function safeClientInfo(ci) {
   if (!ci || typeof ci !== 'object') return null;
-  const s = (v) => (typeof v === 'string' ? v.slice(0, 64) : null);
+  const s = (v) => (typeof v === 'string' ? v.slice(0, 256) : null);
   return { name: s(ci.name), version: s(ci.version) };
 }
 
+// ---------------------------------------------------------------------------
+// The probe copy of the repo rule for a client name (leg SP7j). Local-leg
+// check s compares it with the repo rule on every run.
+// Copied from lib/mcp/surface-detect.cjs HOST_TIER_MAP and detectHostTier on 2026-11-27.
+// ---------------------------------------------------------------------------
+const HOST_TIER_MAP = {
+  tier1: [
+    { host: 'claude-code', re: /claude.?code/i },
+    { host: 'grok-build',  re: /grok/i },
+    { host: 'opencode',    re: /opencode/i },
+  ],
+  tier0: [
+    { host: 'chatgpt', re: /^(chatgpt|openai-mcp)$/i },
+    { host: 'codex', re: /^(codex|codex-cli|codex-mcp-client|openai-codex)$/i },
+    { host: 'claude-desktop', re: /^claude-ai$/i },
+    { host: 'cursor',   re: /cursor/i },
+    { host: 'vscode',   re: /visual[ _-]?studio[ _-]?code|vs[ _-]?code|vscode|copilot/i },
+    { host: 'goose',    re: /goose/i },
+    { host: 'zed',      re: /(^|[^a-z])zed([^a-z]|$)/i },
+    { host: 'cline',    re: /cline/i },
+    { host: 'continue', re: /continue/i },
+    { host: 'windsurf', re: /windsurf/i },
+    { host: 'devin',    re: /devin/i },
+  ],
+};
+
+// Same match order as detectHostTier: tier1 first, then tier0. No name or an
+// empty name gives the floor. Never throws.
+function hostTier(name) {
+  const floor = { host: 'unknown', hostTier: 'tier0' };
+  try {
+    if (typeof name !== 'string' || name.trim().length === 0) return floor;
+    for (const e of HOST_TIER_MAP.tier1) if (e.re.test(name)) return { host: e.host, hostTier: 'tier1' };
+    for (const e of HOST_TIER_MAP.tier0) if (e.re.test(name)) return { host: e.host, hostTier: 'tier0' };
+    return floor;
+  } catch (_e) { return floor; }
+}
+
+const CLIENT_INFO_SOURCES = ['client_version', 'envelope', 'meta', 'none'];
+
+// rooms_home (leg SP7i): set, hash and exists only; the value is never printed.
+function roomsHome() {
+  const v = process.env.MINDRIAN_ROOMS_HOME;
+  const set = typeof v === 'string' && v.length > 0;
+  let exists = false;
+  if (set) {
+    try { exists = fs.statSync(v).isDirectory(); } catch (_e) { exists = false; }
+  }
+  return { set, hash: set ? hash12(v) : null, exists };
+}
+
 /*
- * where(opts): opts = { clientInfo, protocolVersion, clientCapabilities,
- * scopedRequireOk, serverFile, extra }.
+ * where(opts): opts = { clientInfo, clientInfoSource, protocolVersion,
+ * clientCapabilities, scopedRequireOk, serverFile, extra }.
  */
 function where(opts) {
   const o = opts || {};
@@ -247,16 +300,29 @@ function where(opts) {
     host_hash: hash12(os.hostname()),
     home_hash: hash12(os.homedir()),
     client_info: safeClientInfo(o.clientInfo),
+    client_info_source: CLIENT_INFO_SOURCES.includes(o.clientInfoSource) ? o.clientInfoSource : 'none',
+    host_tier: null,
     protocol_version: typeof o.protocolVersion === 'string' ? o.protocolVersion.slice(0, 32) : null,
     client_capabilities: caps,
     ui_extension_declared: !!(caps && caps.extensions && caps.extensions['io.modelcontextprotocol/ui']),
     env_keys: Object.keys(process.env).sort(),
     sqlite: sqliteProbe(),
     scoped_require_ok: typeof o.scopedRequireOk === 'boolean' ? o.scopedRequireOk : null,
+    rooms_home: roomsHome(),
+    entrypoint: label(process.env.CLAUDE_CODE_ENTRYPOINT),
+    session_id_present: typeof process.env.CLAUDE_CODE_SESSION_ID === 'string' && process.env.CLAUDE_CODE_SESSION_ID.length > 0,
   };
+  out.host_tier = hostTier(out.client_info && out.client_info.name);
   if (o.extra && typeof o.extra === 'object') Object.assign(out, o.extra);
   const payload = payloadBlock(o.serverFile);
   if (payload) out.payload = payload;
+  log('where', 's1_where', {
+    client_name: out.client_info ? out.client_info.name : null,
+    client_version: out.client_info ? out.client_info.version : null,
+    client_info_source: out.client_info_source,
+    host: out.host_tier.host,
+    host_tier: out.host_tier.hostTier,
+  });
   return out;
 }
 
@@ -332,6 +398,18 @@ function rowOf(writeId) {
     db = openDb(mod);
     const r = db.prepare('SELECT write_id, file_sha256 FROM writes WHERE write_id = ?').get(writeId);
     return r || false;
+  } catch (_e) { return null; } finally { try { if (db) db.close(); } catch (_e) { /* ignore */ } }
+}
+
+// Rows for one write id (expected 1). null when node:sqlite is absent or the read fails.
+function rowCount(writeId) {
+  const mod = loadSqlite();
+  if (!mod) return null;
+  let db = null;
+  try {
+    db = openDb(mod);
+    const r = db.prepare('SELECT COUNT(*) AS n FROM writes WHERE write_id = ?').get(writeId);
+    return r ? Number(r.n) : null;
   } catch (_e) { return null; } finally { try { if (db) db.close(); } catch (_e) { /* ignore */ } }
 }
 
@@ -421,7 +499,7 @@ async function write(args) {
     if (ins.ok) { try { fs.unlinkSync(p.pending); } catch (_e) { /* ignore */ } }
     const rb = ins.ok ? readBack(pend.write_id, pend.file_sha256) : false;
     log('resume', 's1_write', { pending: true, row_written: ins.ok, read_back: rb });
-    return { ok: ins.ok && rb, write_id: pend.write_id, file_sha256: pend.file_sha256, row_written: ins.ok, read_back: rb, seam: 'resume', resumed: true };
+    return { ok: ins.ok && rb, write_id: pend.write_id, file_sha256: pend.file_sha256, row_written: ins.ok, read_back: rb, row_count: rowCount(pend.write_id), seam: 'resume', resumed: true };
   }
 
   const writeId = crypto.randomBytes(6).toString('hex');
@@ -446,7 +524,7 @@ async function write(args) {
 
   const ins = insertRow(writeId, sha, writtenAt);
   const rb = ins.ok ? readBack(writeId, sha) : false;
-  const reply = { ok: ins.ok && rb, write_id: writeId, file_sha256: sha, row_written: ins.ok, read_back: rb, seam };
+  const reply = { ok: ins.ok && rb, write_id: writeId, file_sha256: sha, row_written: ins.ok, read_back: rb, row_count: rowCount(writeId), seam };
   if (!ins.ok) reply.reason = ins.reason;
   if (seam === 'sleep_after_write') {
     log('write_done', 's1_write', { write_id: writeId, row_written: ins.ok });
@@ -473,10 +551,10 @@ function status() {
     let sha = null;
     try { sha = sha12OfBuffer(fs.readFileSync(fileOf(lw.write_id))); present = true; } catch (_e) { present = false; }
     const row = rowOf(lw.write_id);
-    lastWrite = { write_id: lw.write_id, seam: label(lw.seam), file_present: present, file_sha256: sha, row_present: row === null ? null : !!row };
+    lastWrite = { write_id: lw.write_id, seam: label(lw.seam), file_present: present, file_sha256: sha, row_present: row === null ? null : !!row, row_count: rowCount(lw.write_id) };
   }
   const lines = readLogLines();
-  const card = { painted_count: 0, button_count: 0, other_count: 0 };
+  const card = { painted_count: 0, button_count: 0, other_count: 0, hot_button_count: 0, hot_other_count: 0 };
   const holds = { started: 0, finished: 0 };
   for (const l of lines) {
     if (l.event === 's1_click') {
@@ -484,6 +562,10 @@ function status() {
       if (e === 'painted') card.painted_count += 1;
       else if (e === 'button') card.button_count += 1;
       else card.other_count += 1;
+    } else if (l.event === 's1_click_hot') {
+      const e = l.detail && l.detail.event;
+      if (e === 'button') card.hot_button_count += 1;
+      else card.hot_other_count += 1;
     } else if (l.event === 'hold_started') holds.started += 1;
     else if (l.event === 'hold_finished') holds.finished += 1;
   }
@@ -537,7 +619,9 @@ module.exports = {
   CARD_URI,
   INSTRUCTIONS,
   PROC,
+  HOST_TIER_MAP,
   hash12,
+  hostTier,
   label,
   log,
   where,

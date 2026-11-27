@@ -6,13 +6,14 @@
  *
  * Built on the repo's pinned packages (@modelcontextprotocol/server 2.1.0,
  * @modelcontextprotocol/ext-apps 2.0.3, zod 4.6.5), installed in the kit
- * folder by npm ci from the kit lockfile. The design names
- * @modelcontextprotocol/sdk; the repo pins the v2 split packages instead
- * (reported as a design gap in 405-SPIKES.md).
+ * folder by npm ci from the kit lockfile. Design r5.2 names the same
+ * packages (gap G1 closed).
  *
  * Tools: s1_where, s1_hold, s1_spawn, s1_status, s1_write, s1_card,
- * s1_click (app-only, visibility ["app"], design G-6), and zz_dummy_01 to
- * zz_dummy_40 when MOS405_DUMMIES=1. One prompt: s1_probe_prompt. Server
+ * s1_click (app-only, visibility ["app"], no load mark, design G-6),
+ * s1_click_hot (app-only, visibility ["app"], per-tool mark
+ * anthropic/alwaysLoad; legs SP6c, SP6h), and zz_dummy_01 to zz_dummy_40
+ * when MOS405_DUMMIES=1 (01 to 20 carry the per-tool mark). One prompt: s1_probe_prompt. Server
  * instructions hold the canary word (leg SP6d). The server declares the
  * io.modelcontextprotocol/ui extension capability (design G-2).
  *
@@ -25,7 +26,8 @@ const path = require('node:path');
 const lib = require('./probe-lib.cjs');
 
 const SERVER_FILE = __filename;
-const NAMED_TOOLS = ['s1_where', 's1_hold', 's1_spawn', 's1_status', 's1_write', 's1_card', 's1_click'];
+const NAMED_TOOLS = ['s1_where', 's1_hold', 's1_spawn', 's1_status', 's1_write', 's1_card', 's1_click', 's1_click_hot'];
+const CLIENT_INFO_KEY = 'io.modelcontextprotocol/clientInfo';
 
 function result(obj) {
   return { content: [{ type: 'text', text: JSON.stringify(obj) }], structuredContent: obj };
@@ -60,23 +62,38 @@ function buildServer(deps) {
   const inner = s.server;
   const empty = z.object({});
 
+  // The client identity with the source order of readClientIdentity
+  // (lib/mcp/surface-detect.cjs): getClientVersion() first, then the request
+  // envelope, then the request _meta scan; else none.
   function clientFacts(ctx) {
+    const named = (v) => !!(v && typeof v === 'object' && !Array.isArray(v) && typeof v.name === 'string' && v.name.length > 0);
     let caps = null;
     let info = null;
+    let source = 'none';
     let pv = null;
     try { caps = inner.getClientCapabilities() || null; } catch (_e) { caps = null; }
-    try { info = inner.getClientVersion() || null; } catch (_e) { info = null; }
+    try {
+      const cv = inner.getClientVersion();
+      if (named(cv)) { info = cv; source = 'client_version'; }
+    } catch (_e) { /* fall through to the envelope */ }
     try { pv = inner.getNegotiatedProtocolVersion() || null; } catch (_e) { pv = null; }
-    // A modern-era request carries the client facts in the request _meta.
+    if (!info) {
+      try {
+        const envl = ctx && ctx.mcpReq && ctx.mcpReq.envelope;
+        const ev = envl && envl[CLIENT_INFO_KEY];
+        if (named(ev)) { info = ev; source = 'envelope'; }
+      } catch (_e) { /* fall through to the _meta scan */ }
+    }
+    // A modern-era request can also carry the client facts in the request _meta.
     const meta = ctx && ctx.mcpReq && ctx.mcpReq._meta;
     if (meta && typeof meta === 'object') {
       for (const [k, v] of Object.entries(meta)) {
         if (!caps && /clientCapabilities$/.test(k) && v && typeof v === 'object') caps = v;
-        if (!info && /clientInfo$/.test(k) && v && typeof v === 'object') info = v;
+        if (!info && /clientInfo$/.test(k) && named(v)) { info = v; source = 'meta'; }
         if (!pv && /protocolVersion$/.test(k) && typeof v === 'string') pv = v;
       }
     }
-    return { caps, info, pv };
+    return { caps, info, source, pv };
   }
 
   function wrap(tool, fn) {
@@ -95,6 +112,7 @@ function buildServer(deps) {
     const f = clientFacts(ctx);
     return result(lib.where({
       clientInfo: f.info,
+      clientInfoSource: f.source,
       protocolVersion: f.pv,
       clientCapabilities: f.caps,
       scopedRequireOk: scopedRequireOk(),
@@ -136,7 +154,7 @@ function buildServer(deps) {
 
   registerAppTool(s, 's1_card', {
     title: 'MOS 405 probe: card',
-    description: 'Phase 405 spike probe. Shows the probe card (a ui resource with two buttons).',
+    description: 'Phase 405 spike probe. Shows the probe card (a ui resource with three buttons).',
     inputSchema: empty,
     annotations: { readOnlyHint: true, openWorldHint: false },
     _meta: { ui: { resourceUri: lib.CARD_URI } },
@@ -169,6 +187,23 @@ function buildServer(deps) {
     return {
       content: [{ type: 'text', text: 'click: received (' + ev + ')' }],
       structuredContent: { click: 'received', event: ev },
+    };
+  }));
+
+  // The marked app-only tool (legs SP6c, SP6h): the per-tool load mark must
+  // not show an app-only tool to the model.
+  registerAppTool(s, 's1_click_hot', {
+    title: 'MOS 405 probe: hot click',
+    description: 'Phase 405 spike probe. Called by the probe card only. Records one hot card event.',
+    inputSchema: z.object({ event: z.string().max(64) }),
+    annotations: { readOnlyHint: false, openWorldHint: false },
+    _meta: { ui: { visibility: ['app'] }, 'anthropic/alwaysLoad': true },
+  }, wrap('s1_click_hot', async (args) => {
+    const ev = lib.sanitizeEvent(args.event);
+    lib.log('s1_click_hot', 's1_click_hot', { event: ev });
+    return {
+      content: [{ type: 'text', text: 'hot click: received (' + ev + ')' }],
+      structuredContent: { click: 'received', event: ev, hot: true },
     };
   }));
 
