@@ -203,9 +203,234 @@ function raceK3(pk) {
   });
 }
 
+// ---------------------------------------------------------------- group hook
+
+function fixture(name) {
+  return JSON.parse(fs.readFileSync(path.join(FIX, name), 'utf8'));
+}
+
+// A minimal room for the hook legs: a folder with a .room-root sentinel (the hook opens no room.db).
+function mkRoom(slug, parentDir) {
+  const dir = path.join(parentDir || ROOMS_HOME, slug);
+  fs.mkdirSync(path.join(dir, '.mindrian'), { recursive: true });
+  fs.writeFileSync(path.join(dir, '.room-root'), slug + '\n');
+  fs.writeFileSync(path.join(dir, 'ROOM.md'), '# ' + slug + '\n');
+  return dir;
+}
+
+function writeRegistry(rooms, active) {
+  const reg = { version: 1, rooms: {} };
+  for (const r of rooms) reg.rooms[r.slug] = { path: path.relative(ROOMS_HOME, r.dir), parent: r.parent || null };
+  if (active) reg.active = active;
+  fs.mkdirSync(path.join(ROOMS_HOME, '.rooms'), { recursive: true });
+  fs.writeFileSync(path.join(ROOMS_HOME, '.rooms', 'registry.json'), JSON.stringify(reg, null, 2));
+}
+
+function bindSession(sessionId, slug) {
+  const sb = require(path.join(REPO, 'lib', 'core', 'session-binding.cjs'));
+  return sb.writeSessionBinding(sessionId, { bound: [slug], primary: slug }, { home: ROOMS_HOME });
+}
+
+function unbindAll() {
+  try { fs.rmSync(path.join(ROOMS_HOME, '.rooms', 'sessions'), { recursive: true, force: true }); } catch (_e) { /* ignore */ }
+}
+
+function clearSpool() {
+  try { fs.rmSync(path.join(HOME, '.mindrian', 'card-answers'), { recursive: true, force: true }); } catch (_e) { /* ignore */ }
+}
+
+function runHook(stdinObj, extraEnv) {
+  const input = typeof stdinObj === 'string' ? stdinObj : JSON.stringify(stdinObj);
+  const t0 = Date.now();
+  const r = spawnSync(process.execPath, [HOOK], { input, encoding: 'utf8', env: childEnv(extraEnv), timeout: 10000 });
+  r.ms = Date.now() - t0;
+  return r;
+}
+
+function spoolFiles(dir) {
+  try { return fs.readdirSync(dir).filter((n) => n.endsWith('.json')).sort(); } catch (_e) { return []; }
+}
+
+function counter(name) {
+  try { return parseInt(fs.readFileSync(path.join(HOME, '.mindrian', 'card-answers', name + '.count'), 'utf8'), 10); }
+  catch (_e) { return 0; }
+}
+
+function listing(dir) {
+  try {
+    return fs.readdirSync(dir).sort().map((n) => n + ':' + fs.statSync(path.join(dir, n)).mtimeMs).join('|');
+  } catch (_e) { return ''; }
+}
+
+function withCwd(fx, cwd, sessionId) {
+  const o = JSON.parse(JSON.stringify(fx));
+  o.cwd = cwd;
+  if (sessionId !== undefined) o.session_id = sessionId;
+  return o;
+}
+
+function groupHook() {
+  console.log('\n# hook (H1-H12)');
+  if (!fs.existsSync(HOOK)) { check('H0 scripts/card-answer-ledger.cjs exists', false); return; }
+  const rk = require(ROOM_KEY);
+  const pk = require(PKF);
+  const outside = mkTmp('outside');
+  const roomA = mkRoom('room-a');
+  const roomB = mkRoom('room-b');
+  const roomP = mkRoom('room-p');
+  const roomS = mkRoom('room-s', path.join(roomP, 'sub-rooms'));
+  writeRegistry([{ slug: 'room-a', dir: roomA }, { slug: 'room-b', dir: roomB }, { slug: 'room-p', dir: roomP },
+    { slug: 'room-s', dir: roomS, parent: 'room-p' }], null);
+  const answered = fixture('posttooluse-askuserquestion-answered.json');
+
+  // H1
+  clearSpool(); unbindAll();
+  const beforeMos = listing(path.join(roomA, '.mindrian'));
+  const r1 = runHook(withCwd(answered, path.join(roomA)));
+  const dirA = rk.cardSpoolDirFor(roomA);
+  const files1 = spoolFiles(dirA);
+  check('H1 exit 0, stdout and stderr empty', r1.status === 0 && r1.stdout === '' && r1.stderr === '', JSON.stringify([r1.status, r1.stdout, r1.stderr]));
+  check('H1 one spool file per answered question', files1.length === 1 && files1[0] === 'toolu_367_answered.0.json', files1.join(','));
+  if (files1.length === 1) {
+    const f = path.join(dirA, files1[0]);
+    if (process.platform !== 'win32') {
+      check('H1 file mode 0600', mode(f) === 0o600, mode(f).toString(8));
+      check('H1 folder mode 0700', mode(dirA) === 0o700, mode(dirA).toString(8));
+    }
+    const rec = JSON.parse(fs.readFileSync(f, 'utf8'));
+    const want = ['v', 'room_key', 'tool_use_id', 'q_index', 'session_id', 'header', 'labels', 'question', 'chosen', 'answered_at', 'mac'];
+    check('H1 the record has every design-6 field', want.every((k) => Object.prototype.hasOwnProperty.call(rec, k)), Object.keys(rec).join(','));
+    check('H1 field values', rec.v === 1 && rec.room_key === rk.roomKey(roomA) && rec.tool_use_id === 'toolu_367_answered'
+      && rec.q_index === 0 && rec.session_id === 's-367-fixture-1' && rec.header === 'Fixture one'
+      && JSON.stringify(rec.labels) === '["Option A","Option B"]' && rec.question === 'Fixture question one: pick an option.'
+      && rec.chosen === 'Option A' && rec.answer_kind === 'label' && !Number.isNaN(Date.parse(rec.answered_at)), JSON.stringify(rec));
+    const key = pk.readPrivateFileUtf8(rk.cardKeyPath());
+    check('H1 the card key exists, 64 hex, 0600', !!key && /^[0-9a-f]{64}$/.test(key));
+    check('H1 cardMac verifies with the key file', !!key && rk.cardMac(key, rec) === rec.mac);
+  }
+
+  // H1b: the Other fixture keeps the typed text untrimmed and is classified other (S0 finding 2).
+  clearSpool();
+  const other = fixture('posttooluse-askuserquestion-other.json');
+  runHook(withCwd(other, roomA));
+  const fo = spoolFiles(dirA);
+  if (fo.length === 1) {
+    const rec = JSON.parse(fs.readFileSync(path.join(dirA, fo[0]), 'utf8'));
+    const typed = other.tool_response.answers[other.tool_input.questions[0].question];
+    check('H1b Other: chosen is the typed text, untrimmed; answer_kind other', rec.chosen === typed && rec.answer_kind === 'other',
+      JSON.stringify([rec.chosen, rec.answer_kind]));
+  } else check('H1b Other: one spool file', false, fo.join(','));
+
+  // H2 caps
+  clearSpool();
+  const longQ = 'Q'.repeat(700);
+  const big = JSON.parse(JSON.stringify(answered));
+  big.tool_use_id = 'toolu_367_caps';
+  const qs = [{ question: longQ, header: 'H'.repeat(300), options: [{ label: 'L'.repeat(300) }, { label: 'short' }], multiSelect: false }];
+  big.tool_input.questions = qs; big.tool_response.questions = qs;
+  big.tool_input.answers = {}; big.tool_input.answers[longQ] = 'C'.repeat(700);
+  big.tool_response.answers = big.tool_input.answers;
+  runHook(withCwd(big, roomA));
+  const f2 = spoolFiles(dirA);
+  if (f2.length === 1) {
+    const rec = JSON.parse(fs.readFileSync(path.join(dirA, f2[0]), 'utf8'));
+    check('H2 question and chosen cut to 500', rec.question.length === 500 && rec.chosen.length === 500);
+    check('H2 header and each label cut to 200', rec.header.length === 200 && rec.labels[0].length === 200 && rec.labels[1] === 'short');
+  } else check('H2 one spool file', false, f2.join(','));
+
+  // H3 two questions with the same text
+  clearSpool();
+  const dup = JSON.parse(JSON.stringify(answered));
+  dup.tool_use_id = 'toolu_367_dup';
+  const q0 = dup.tool_input.questions[0];
+  dup.tool_input.questions = [q0, Object.assign({}, q0, { header: 'Second' })];
+  dup.tool_response.questions = dup.tool_input.questions;
+  runHook(withCwd(dup, roomA));
+  const f3 = spoolFiles(dirA);
+  check('H3 two questions with the same text give q_index 0 and 1', f3.join(',') === 'toolu_367_dup.0.json,toolu_367_dup.1.json', f3.join(','));
+
+  // H4 skipped
+  clearSpool();
+  const noAns = JSON.parse(JSON.stringify(answered)); delete noAns.tool_response.answers;
+  runHook(withCwd(noAns, roomA));
+  const c1 = counter('skipped');
+  const emptyAns = JSON.parse(JSON.stringify(answered)); emptyAns.tool_response.answers = {};
+  runHook(withCwd(emptyAns, roomA));
+  const c2 = counter('skipped');
+  const noId = JSON.parse(JSON.stringify(answered)); delete noId.tool_use_id;
+  runHook(withCwd(noId, roomA));
+  const c3 = counter('skipped');
+  check('H4 no answers, empty answers, no tool_use_id: no spool file', spoolFiles(dirA).length === 0, spoolFiles(dirA).join(','));
+  check('H4 skipped.count is 1, 2, 3', c1 === 1 && c2 === 2 && c3 === 3, [c1, c2, c3].join(','));
+
+  // H5 the same stdin twice
+  clearSpool();
+  runHook(withCwd(answered, roomA));
+  const firstBytes = fs.readFileSync(path.join(dirA, 'toolu_367_answered.0.json'));
+  runHook(withCwd(answered, roomA));
+  const f5 = spoolFiles(dirA);
+  check('H5 the same stdin twice gives one file, byte-identical',
+    f5.length === 1 && Buffer.compare(firstBytes, fs.readFileSync(path.join(dirA, f5[0]))) === 0, f5.join(','));
+
+  // H6 cancelled
+  clearSpool();
+  const cancelled = fixture('posttooluse-askuserquestion-cancelled.json');
+  const r6 = runHook(Object.assign({}, cancelled, { cwd: roomA }));
+  check('H6 the cancelled fixture writes no spool file, exit 0', r6.status === 0 && !fs.existsSync(dirA)
+    && spoolFiles(rk.cardSpoolRoot()).length === 0);
+
+  // H7 bound to A, cwd outside any room
+  clearSpool(); unbindAll();
+  bindSession('s-367-fixture-1', 'room-a');
+  runHook(withCwd(answered, outside));
+  check('H7 bound to A, cwd outside: the file lands under A', spoolFiles(dirA).length === 1);
+
+  // H8 bound to P, cwd in its sub-room S
+  clearSpool(); unbindAll();
+  bindSession('s-367-fixture-1', 'room-p');
+  runHook(withCwd(answered, roomS));
+  check('H8 bound to P, cwd in sub-room S: the file lands under P',
+    spoolFiles(rk.cardSpoolDirFor(roomP)).length === 1 && spoolFiles(rk.cardSpoolDirFor(roomS)).length === 0);
+
+  // H9 bound to A, cwd in room B
+  clearSpool(); unbindAll();
+  bindSession('s-367-fixture-1', 'room-a');
+  runHook(withCwd(answered, roomB));
+  check('H9 bound to A, cwd in B: no file', spoolFiles(dirA).length === 0 && spoolFiles(rk.cardSpoolDirFor(roomB)).length === 0);
+  check('H9 room_conflict.count is 1', counter('room_conflict') === 1, counter('room_conflict'));
+
+  // H10 no binding, cwd outside
+  clearSpool(); unbindAll();
+  runHook(withCwd(answered, outside));
+  const anyJson = fs.existsSync(rk.cardSpoolRoot()) ? fs.readdirSync(rk.cardSpoolRoot()).filter((n) => !n.endsWith('.count')) : [];
+  check('H10 no binding, cwd outside: no file', anyJson.length === 0, anyJson.join(','));
+  check('H10 no_room.count is 1', counter('no_room') === 1, counter('no_room'));
+
+  // H11 registry active room B, no binding, cwd in A
+  clearSpool(); unbindAll();
+  writeRegistry([{ slug: 'room-a', dir: roomA }, { slug: 'room-b', dir: roomB }, { slug: 'room-p', dir: roomP },
+    { slug: 'room-s', dir: roomS, parent: 'room-p' }], 'room-b');
+  runHook(withCwd(answered, roomA));
+  check('H11 registry active B, cwd in A: the file lands under A only',
+    spoolFiles(dirA).length === 1 && spoolFiles(rk.cardSpoolDirFor(roomB)).length === 0);
+  writeRegistry([{ slug: 'room-a', dir: roomA }, { slug: 'room-b', dir: roomB }, { slug: 'room-p', dir: roomP },
+    { slug: 'room-s', dir: roomS, parent: 'room-p' }], null);
+
+  // H12 no room.db, time budget
+  clearSpool(); unbindAll();
+  const r12 = runHook(withCwd(answered, roomA));
+  const afterMos = listing(path.join(roomA, '.mindrian'));
+  check('H12 the room .mindrian listing is unchanged (no room.db opened)', beforeMos === afterMos && !fs.existsSync(path.join(roomA, '.mindrian', 'room.db')),
+    beforeMos + ' -> ' + afterMos);
+  check('H12 the hook ends in under 1500 ms', r12.ms < 1500, r12.ms + ' ms');
+  const src = fs.readFileSync(HOOK, 'utf8');
+  check('H12 the hook requires no graph module and no network module',
+    !/lazygraph-ops|navigation\.cjs|room-db\.cjs|https?:|fetch\(/.test(src));
+}
+
 // ---------------------------------------------------------------- dispatch
 
-const GROUPS = { keys: groupKeys };
+const GROUPS = { keys: groupKeys, hook: groupHook };
 
 async function main() {
   const which = process.argv[2] || 'all';
