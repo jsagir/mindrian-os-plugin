@@ -171,3 +171,63 @@ New in 405:
 18. Whether a `.mcpb` desktop extension appears through the bridge with the same prefix and survives a Desktop quit. SP7.
 19. 367 plan 11 census and wrapper behaviour on the bridge: proven by unit tests on the branch (commits cb0dacf40, f2a867be4); not observed end to end in a merged chat. jsagi-42 owns it.
 20. The count of brain-response-sanitize equivalents in the shim path (searched only for `sanitize` in scripts/mindrian-brain-mcp-client.cjs; no hit found).
+
+## 9. Facts added for design r5.2 (read on 2026-11-27 in the 405 worktree; PROVEN unless marked)
+
+Tool result shape:
+- `textResponse` in lib/mcp/tools/gate.cjs:79-83 returns `content: [{type: 'text', text: JSON.stringify(payload, null, 2)}]` and `structuredContent: payload`. In lib/mcp/tools/sensors.cjs:219-223 it returns the same `content` and no `structuredContent`.
+- 43 files under tests/ run `JSON.parse` on `content[0].text` (grep `JSON\.parse\([^)]*content\[0\]\.text`).
+- The views read `structuredContent` first, else the first text item parsed as JSON: lib/mcp/app-html/decision.html:54-58, lib/mcp/app-identity.js:32-33. No repo code reads `content[0]` as prose.
+- The gate_render ok payload is `{ok, gate_id, renderer, rendered, card, approving}` plus `mirror_of` and `answer` when present (gate.cjs:1590-1607).
+- The decision view calls gate_answer itself today and derives the verdict in the view (decision.html:142-155); gate-app.cjs:5-7 registers `ui://mindrian-os/decision/v1.html` with `visibility: ['model', 'app']`.
+
+Gate path:
+- gate_render: `options` is `z.array(...).min(1)`, required (gate.cjs:1427); a live caller-given `gate_id` returns `gate_id_in_use` (:1463-1465).
+- gate_answer: the handler is an inline closure (gate.cjs:1623); `verdict` is required (:1620); `answeredVia = answerRoute.routeOf(extra, gate_id)` (:1630); the `card_pending` test is at :1661.
+- `_answerWithoutLiveGate` (gate.cjs:700) returns `ok: true, replayed: true, already_answered: true` with the recorded verdict, chosen ids and the recorded `answered_via` for an answered gate. A second answer is a replay, not a refusal.
+- `routeOf` returns `browser_nonce` or `mcp_relayed` only (lib/mcp/answer-route.cjs:88-105); `confirmReason` has two branches (:110-113).
+- lib/mcp/gate-ledger.cjs exports `mintGate` (:114), `liveCountFor`, `isGateLive`, `consumeGate`, `peekGate`, `releaseGate`, `ledgerSessionKey` (:91). It holds no card key.
+- `detectGateCapabilities` computes `appDeclared` (gate-render.cjs:179) and returns `{elicitation, elicitation_declared, claudeCode}` only (:199-202). gate-render.cjs requires the F.8 and F.9 renderers and the selector dispatcher (:48-50). Its AskUserQuestion rung sets `contract.verbs` and `contract.superset_options` with ids on top of the F.8 renderer output (:552-588).
+- Minters, re-read: approval-gate.cjs:44 (ledger mint :99; callers research.cjs:229, :402, :436 and tools/eureka-capability-jobs.cjs:321); never-do-gate.cjs:183; room-readiness-gate.cjs:85 `mintRecoveryGate` (mint :140); chain.cjs:635 through `_mintResumeLedger` (:189-191); startup-operations.cjs:29 `mintCard` (mint :40; callers :54, :97); tool-router.cjs:1882; sensors.cjs:737; lib/core/research-planner/canon-release.cjs:286.
+- `select_mode` is emitted at chain.cjs:225, sensors.cjs:709, never-do-gate.cjs:93 and :239, approval-gate.cjs:86, gate-raised.cjs:109 and :160.
+
+Room resolution:
+- `resolveMcpWriteRoom` (lib/mcp/session-room.cjs:285) calls `resolveMcpSessionRoom({sessionId, ctx, forWrite: walkUp, quiet: true})` first (:289), then the readiness check (:323-328), and mints a recovery gate for a not-ready room with an identity (:333-338) before it returns the refusal (:340-363).
+- room_bind (lib/mcp/tool-router.cjs:2271-2391) calls `addSessionRoom` for the explicit `room` (:2372) or for the basename of the cwd room (:2384-2386) and reads back through `resolveMcpSessionRoom` (:2315). It never calls `resolveMcpWriteRoom`.
+- `registryRoomPath` falls back to `<home>/<slug>` for a slug with no registry entry (lib/core/resolve-active-room.cjs:144-149).
+- A session binding file holds `{bound, primary, sticky, updated}`, slugs only (lib/core/session-binding.cjs:11).
+- `listRoomRoots(home)` is at lib/core/icm-forest.cjs:231; tests/test-270-no-second-walker.cjs guards against a second walker. `.room-root` is written by the room birth (lib/core/navigation/room-birth.cjs:1129).
+
+room.db open:
+- The migration chain, `installChangeLog` and the stamp are at lib/core/room-db.cjs:374-414 (chain :376-401, `installChangeLog` :404, stamp :405-414). `installChangeLog` is defined in lib/core/navigation/room-change-log.cjs:136.
+- scripts/on-stop and scripts/post-write are bash files; their room.db writers are node children: scripts/graph-catchup.cjs (on-stop:56), scripts/memory-lifecycle.cjs (on-stop:343), scripts/stamp-artifact-write.cjs (post-write:331).
+- lib/core/repo-version.cjs exports `resolveRepoRoot` and `readRepoVersion` (:118).
+
+Pins:
+- tests/test-270-tool-schema-budget.cjs:535 pins `toolCount: 76` exactly (AFTER block :532-541).
+- tests/test-400-job-sentences.cjs:197 builds the surface list from data/mcp-tool-connectors.json; :223 pins 63 surfaces; :224 requires the keys of data/mcp-tool-job-sentences.json to equal the surfaces.
+- suggest_next declares `hitl_shape: 'none'` (sensors.cjs:778).
+- UNVERIFIED in this worktree: GOVERNED 69, PURE_READ 7 and tests/test-367-governed-census.cjs (the file is on the 367 branch).
+
+Shapes and views:
+- `renderShapeF7Breakthrough` returns `{zones: {header, body, footer}, contract}` with no `signals`, or `{error}` (lib/hmi/shape-f7-breakthrough-renderer.cjs:143-166).
+- `renderShapeF8` prints `normalized.slice(0, MAX_TOGGLE_N)` (4 rows) and writes "page 1 of N" in `signals`; the contract holds all labels under `options` with no ids (lib/hmi/shape-f8-renderer.cjs:93, :107-110, :121, :124-142). No pager exists in lib/hmi.
+- `appendAskUserQuestionTrailer` counts `contract.verbs` (lib/hmi/selector-dispatcher.cjs:553-557).
+- `loadTemplate` puts lib/mcp/app-identity.js into every view (lib/mcp/app-views.cjs:39-48); app-identity.js:4 holds the jsdelivr URL of `@modelcontextprotocol/ext-apps@2.0.3`. The same bundle is on disk at node_modules/@modelcontextprotocol/ext-apps/dist/src/app-with-deps.js.
+- The server is built at scripts/mindrian-mcp-server.cjs:232 (`new McpServer`). No server-side declaration of the UI extension capability exists.
+
+Packages and pack tool:
+- package.json:68-72 lists `@modelcontextprotocol/client`, `core`, `node`, `server` at ^2.1.0 and `ext-apps` at ^2.0.3; npm-shrinkwrap.json:63-149 pins 2.1.0 and 2.0.3. There is no `@modelcontextprotocol/sdk` entry. `next`, `react`, `react-dom` are root dependencies (package.json:80-82); `semver` :83; `sqlite-vec` :84.
+- CITED from 405-00a-PLAN.md (the planner read the 2.1.2 tarball source; not run): `@anthropic-ai/mcpb` 2.1.2; `init -y` writes `manifest_version` "0.2"; the manifest key `server` is one object in schemas 0.1 to 0.4; each `user_config` entry needs `type`, `title` and `description`; `pack` drops `package-lock.json`, `*.map`, `*.d.ts`, `.npmrc` and similar files by default.
+- CITED from 402-RESEARCH.md fact 5 (host document re-read 2026-11-27): with tool search on, every MCP tool is deferred by default; `_meta["anthropic/alwaysLoad"]: true` loads one tool up front; a server-level `alwaysLoad: true` loads all tools and overrides the marks.
+
+Other phases (CITED from their files):
+- 404-RESEARCH.md section R-5: Red Teaming has 5 steps in one any-order group; Root Cause Analysis has 6 steps with ordered lists, a choice with a condition line and a repeat-return with a condition line. Theo step fields include `stepId`, `label`, `runIt`, and `expectedOutput` and `transitionCriteria` inside `authoredContent`.
+- data/framework-names.json is the local canon name snapshot (snapshot_date 2026-11-27).
+
+UNVERIFIED, new in r5.2:
+21. Whether a card view can call an app-only tool that the host defers (leg SP6h).
+22. Whether the install dialog value of `user_config.rooms_home` reaches the server process (leg SP7i).
+23. Whether `@modelcontextprotocol/server` 2.1.0 takes `capabilities.extensions` in the `McpServer` options (the slice 12 planner checks with Context7).
+24. The host limits of AskUserQuestion (options per question, questions per call) used by rule P of 3.12.2.
+25. The exact `controlJson` kind strings of Theo flow controls (the slice 13 planner reads them from 404-RESEARCH.md and a fixture).
