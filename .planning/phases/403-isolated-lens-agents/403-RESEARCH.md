@@ -5,6 +5,7 @@ date: 2026-11-27
 base: work/405-desktop at 63f3b303d (worktree /home/jsagi/dev/MindrianOS-Plugin-405)
 marks: PROVEN = read in a file or run here. CITED = doc or planning file. GUESS = inference. UNVERIFIED = not run.
 rule: every code fact has a file and a line. No test suite was run. No probe was run.
+update: 2026-11-27 resolve step added R-17 to R-24 and corrected R-3, R-5, R-10, R-12 and summary item 7 (each correction is marked "r2").
 ---
 
 # Phase 403 RESEARCH
@@ -17,7 +18,7 @@ rule: every code fact has a file and a line. No test suite was run. No probe was
 4. `_dispatchFanOut` in lib/core/chain-executor.cjs dispatches no agent (R-6). The 400.1 K8 sentence "5 lens-worker calls ... through `_dispatchFanOut`" cannot work as written.
 5. The repo has a written doctrine against repurposing an agent (R-8). A merge into one lens-worker goes against it.
 6. Merging 8 narrow agents saves about 400 tokens per session (R-9). `omitClaudeMd` saves about 25 KB per spawn on the owner's machine (R-10). Isolation is the large lever; the merge is a small one.
-7. The doc now allows nested subagents (depth 3) (R-12). The study's rule "subagents cannot spawn subagents" is out of date for Claude Code; plugin behaviour is not in the docs.
+7. (r2) The planning rule "subagents cannot spawn subagents" is wrong for Claude Code today. Source of the correction: the official sub-agents doc, read through a summarizing fetch (CITED, exact quote UNVERIFIED), plus one host observation in this step (R-23, PROVEN for a general subagent that holds the Agent tool). Still UNVERIFIED: a spawn by a plugin agent with a `tools:` list, and the merged chat. No 403 design choice depends on nesting.
 8. 400.2.1 edits no agent file in its draft scope (R-14). The overlap with 403 is commands/persona.md, not agents/.
 
 ## R-1 Agent inventory (PROVEN)
@@ -68,7 +69,7 @@ The host closes frontmatter at the first `---` it finds (400.1-RESEARCH.md findi
 | grant-reviewer | 7 | 12 | connector (:21), job keys; hitl_shape at :10 is before it |
 | dominant-design-researcher | 12 | 22 | connector (:31), job keys |
 | larry-extended | none | 27 | connector (:28), hitl_shape (:31), job keys |
-| all other 10 | 7 or 12 | 9 to 31 | connector and job keys; hitl_shape in 6 of them |
+| all other 10 | 7 or 12 (r2: reverse-salient-agent has no `tools:`; its line 12 is `skills:`) | 9 to 31 | connector and job keys; hitl_shape in 6 of them |
 
 Consequence (PROVEN by position): a line `omitClaudeMd: true` written directly under the `tools:` list is read by the host today, before F1. Consequence (CITED, 401-F1-PLAN-staged.md:165 and README "Measured baseline"): F1 rewrites each `# --- x ---` line to `# == x ==`; after F1 the host also reads `connector:`, `layer:`, `hitl_shape:` and the job keys. Whether unknown keys cause a host warning is UNVERIFIED; tests/test-391-agent-tools-naming.cjs:279-280 holds the supported-key set and prints unknown keys as a Tier B report only.
 
@@ -89,11 +90,12 @@ Consequences:
 | tests/test-361-agent-contract.cjs (header :6) | frontmatter and body contract sentences of dominant-design-researcher | a merge of that agent |
 | tests/test-363-runner-contract.cjs:365-411 (leg K7) | research-lane-analyst is Read-only, excluded, no shape, input and output contract | a merge of that agent |
 | tests/test-347-layer-graph-declaration.cjs:94 | chain-step-reviewer declares `layer: graph` | a merge of that agent |
-| tests/test-347-reviewer-honesty.cjs (behaviour 1) and lib/core/chain-step-dispatcher.cjs:447 | the dispatch block names agent `chain-step-reviewer` | a rename |
+| tests/test-347-reviewer-honesty.cjs (behaviour 1, :85) and lib/core/chain-step-dispatcher.cjs:447 | the dispatch directive: agent name `chain-step-reviewer` and a null verdict. (r2) It does not pin the return shape; no test holds `criteria_checked` (grep). | a rename |
 | tests/test-363.1-agent-isolation.cjs:36-60 | no agent declares `isolation: worktree` | none in this design |
 | data/harness-manifest.json `runtime_surfaces` | digest of agents/larry-extended.md (and chain-executor.cjs) | an edit of larry-extended |
 | data/subagent-dispatch-grants.json (rows for file-meeting :111, vault :124, find-analogies :137, dominant-designs :150, scout :98) | the Agent or Task pre-approval per command and its `dispatch_shape` text | a rename of a dispatched agent |
 | commands/file-meeting.md:407, commands/vault.md:222, commands/find-analogies.md:226, commands/scout.md:174 and :203, commands/dominant-designs.md:137, commands/grade.md:138 | `subagent_type:` literals with the bare agent name | a rename |
+| (r2) more `subagent_type` literals: commands/persona.md:172, :232, :352 (persona-analyst); commands/trending-to-absurd.md:95-108 (persona-analyst); commands/act.md:455, :467 and commands/mos-reason.md:178 (framework-runner); commands/deep-grade.md:137. commands/research.md:502 names no literal (prose only). | dispatch prose | a rename |
 | tests that grep `subagent_type` (9 files, among them test-265-dispatch-shape-explicit.cjs, test-265-scout-competitor-fanout.cjs, test-361-command-contract.cjs, test-363-command-contract.cjs) | dispatch prose of commands | a rename |
 
 Reference counts (grep -l per folder, this session): chain-step-reviewer tests 6, meeting-perspective-extractor tests 2, research-lane-analyst tests 4, vault-section-reviewer tests 2, grant-reviewer tests 2, dominant-design-researcher tests 6, analogy-query-fetcher tests 2, competitor-watch-fetcher tests 2. Total for the 8 narrow agents: 26 test files, plus 7 command files, 5 data files.
@@ -130,7 +132,7 @@ Agent descriptions load into the Agent tool listing of every session (GUESS: the
 
 ## R-10 Saving of omitClaudeMd (PROVEN size, GUESS on what loads)
 
-On the owner's machine (wc -c, this session): /home/jsagi/.claude/CLAUDE.md 3,410 B; /home/jsagi/.claude/projects/-home-jsagi/memory/MEMORY.md 22,325 B; the project CLAUDE.md of this repo 25,173 B plus 4 includes 10,392 B. A subagent run in a room loads the user CLAUDE.md and the MEMORY.md of the cwd project (400.1-RESEARCH.md:144, PROVEN for one transcript). GUESS: the memory folder for a room cwd is a different slug, so its size depends on the room. One 400.2 deep run is 16 to 28 agent runs (400.2-OWNER-REVIEW.md:289). At about 25 KB a run, a deep run carries 400 to 700 KB of instruction text, about 100k to 175k tokens. This is an estimate until the K5 probe measures it.
+On the owner's machine (wc -c, this session): /home/jsagi/.claude/CLAUDE.md 3,410 B; /home/jsagi/.claude/projects/-home-jsagi/memory/MEMORY.md 22,325 B (r2: 22,434 B at the resolve step; the file grows); the project CLAUDE.md of this repo 25,173 B plus 4 includes 10,392 B. A subagent run in a room loads the user CLAUDE.md and the MEMORY.md of the cwd project (400.1-RESEARCH.md:144, PROVEN for one transcript). GUESS: the memory folder for a room cwd is a different slug, so its size depends on the room. One 400.2 deep run is 16 to 28 agent runs (400.2-OWNER-REVIEW.md:289). At about 25 KB a run, a deep run carries 400 to 700 KB of instruction text, about 100k to 175k tokens. This is an estimate until the K5 probe measures it.
 
 ## R-11 The review-contract denylist reads agent names (PROVEN)
 
@@ -138,7 +140,7 @@ lib/core/review-contract.cjs:173-192 `readAgentNames` reads the `name:` line of 
 
 ## R-12 Nested subagents (CITED)
 
-claude-code-guide read of code.claude.com/docs/en/sub-agents (2026-11-27, summarizing fetch): nesting is allowed; the default depth is three layers below the main conversation; `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1` turns nesting off; forks cannot spawn forks. The doc does not say whether a plugin subagent can spawn. 01-egm-mechanisms.md:124 says "Cowork subagents cannot spawn subagents"; the program review copies that rule. For Claude Code it is out of date; for plugin agents it is UNVERIFIED.
+claude-code-guide read of code.claude.com/docs/en/sub-agents (2026-11-27, summarizing fetch): nesting is allowed; the default depth is three layers below the main conversation; `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1` turns nesting off; forks cannot spawn forks. The doc does not say whether a plugin subagent can spawn. 01-egm-mechanisms.md:124 says "Cowork subagents cannot spawn subagents"; the program review copies that rule. For Claude Code it is out of date; for plugin agents it is UNVERIFIED. (r2) Verification state: doc CITED through a summarizing fetch, exact quote UNVERIFIED; one host observation in R-23.
 
 Also CITED from the same read: subagents do not see the conversation history (only forks do); the Agent tool takes `model` as an alias only; `disallowedTools` works for plugin agents; an omitted `tools` inherits every tool.
 
@@ -165,3 +167,45 @@ Commands pass bare names (`subagent_type: grading`, commands/grade.md:138). data
 - Whether a plugin subagent can spawn a subagent.
 - Whether a subagent sees the plugin skills listing or the SessionStart hook output (NOT IN DOCS).
 - Every number of 400.1 on today's tree.
+
+## R-17 A subagent with no omitClaudeMd gets the user CLAUDE.md and MEMORY.md (PROVEN, second record)
+
+The resolve step ran as a subagent (general type, Claude Code 2.1.332, 2026-11-27). Its context held the user file /home/jsagi/.claude/CLAUDE.md, the index /home/jsagi/.claude/projects/-home-jsagi/memory/MEMORY.md and the project CLAUDE.md of the worktree with its 4 includes. This agrees with the plugin-agent record of 400.1-RESEARCH.md:143-144. It is not a plugin agent record and it says nothing about `omitClaudeMd`.
+
+## R-18 404 r1 needs nothing from 403 (CITED)
+
+.planning/phases/404-theo-recipes/404-DESIGN.md:29 "Fan-out to subagents (section 3.6). No dependency on the Phase 403 lens-worker." :146-148: the pilot plays each chosen attack as one F.2 step card in the main thread; "the edge 403 -> 404 is gone". :235 order table: "403 | none (3.6)". :18 (G3): the Desktop chat plays steps "with no helper agents". Consequence: a `framework-step` mode has no caller. 403 r2 removes it and writes no contract file for 404.
+
+## R-19 No dispatching command has a fix step between review rounds (PROVEN)
+
+data/subagent-dispatch-grants.json holds 12 command rows (:7 act, :20 persona, :33 grade, :46 deep-grade, :59 opportunities, :72 research, :85 mos-reason, :98 scout, :111 file-meeting, :124 vault, :137 find-analogies, :150 dominant-designs). A case-insensitive grep of these 12 command files for "second round", "next round", "re-review", "revise the", "fix and re", "rounds" gives 0 hits in each. Their `dispatch_shape` texts (:10 to :153) each describe one fan-out, no loop. Consequence: no command that dispatches agents today edits its target between rounds. The review loop has no fitting first adopter.
+
+## R-20 grade-grant dispatches no agent (PROVEN)
+
+commands/grade-grant.md:34-39 `allowed-tools`: Read, Write, Bash, Glob, AskUserQuestion. No Agent or Task token; `grep subagent_type commands/grade-grant.md` gives 0 hits; no grant row (R-19). lib/core/eureka/grade-grant-examine.cjs:46-54: the default reviewer cell dispatch "stays MECHANICAL by default" and gives a neutral stub unless findings are injected or "a live agents/grant-reviewer.md dispatch [is] wired in by the host command". No command wires it. So R-7 row "grade-grant reviewer panel" describes a routing shape, like R-6, not agent runs. Plan B also has no measured saving: it adds context (ASSUMED 2 to 4 KB per lens per round).
+
+## R-21 grant-reviewer is not a narrow data agent (PROVEN)
+
+agents/grant-reviewer.md:10-11 `hitl_shape: "F.8"` (before the first comment line at :12, so host-read today); :21-31 connector `connects_to_spine: true`; :33 `layer_why` "closing with an F.8 fork"; body roles: per-category reviewer and ruling consolidator over local room content (:40-52). It belongs to the class of investor, grading and persona-analyst. No command dispatches it today (R-20), so `omitClaudeMd` on it changes nothing now.
+
+## R-22 Measured values at the resolve step (PROVEN)
+
+`claude --version`: 2.1.332 (2.1.271 or later is needed for `omitClaudeMd`). `wc -c`: user CLAUDE.md 3,410 B; MEMORY.md of project `-home-jsagi` 22,434 B; repo CLAUDE.md 25,173 B; the 4 includes 944 + 3,156 + 949 + 5,343 = 10,392 B. MEMORY.md is 87 percent of the 25,844 B that R-10 calls "about 25 KB". The doc does not say that `omitClaudeMd` removes MEMORY.md (R-2), so the saving has two cases (403-DESIGN.md 3.3). A scratch cwd has no memory folder of its own; the probe needs a canary MEMORY.md in `~/.claude/projects/<scratch slug>/memory/` to measure this (ASSUMED path form, from the path of the owner file).
+
+## R-23 Nested subagents: host observation (PROVEN, narrow)
+
+The subagent of R-17 held the Agent tool in its tool list, with the host text "If you are the fork, execute directly" and a list of agent types it can start. So the host gives a general subagent the means to spawn. It did not spawn one in this step (no need), so a completed nested run is UNVERIFIED here. A plugin agent with `tools: [Read]` holds no Agent tool by its own list (400.1-RESEARCH.md:143: tools were Read, SubagentHandback, advisor). Correct rule for planning: "a subagent can spawn a subagent in Claude Code when its tool list holds the Agent tool (doc CITED: default depth 3; `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1` turns it off); a plugin agent with a narrow `tools:` list cannot; the merged chat has no agents at all". Files that still hold the old rule and are outside the 403 write area: .planning/research/2026-11-24-plugin-efficiency/01-egm-mechanisms.md:124.
+
+## R-24 Insert positions and pins checked at the resolve step (PROVEN by read; no test run)
+
+- First comment line after the last host-read list key (awk, this tree, before F1): chain-step-reviewer :9; meeting-perspective-extractor :9; vault-section-reviewer :9; research-lane-analyst :15 (`allowed-tools` at :13-14); analogy-query-fetcher :11; competitor-watch-fetcher :11; dominant-design-researcher :22 (`allowed-tools` at :17-21); investor :12; grading :11; persona-analyst :15; grant-reviewer :12 (after `hitl_shape` :10).
+- F1 is not on this tree: the `# ---` lines are present; no tests/test-401-* file exists; the 401 documents name no test "test-401-frontmatter-split" (grep).
+- .gitignore:97 `.planning/*` (:98 keeps .planning/debug/). A test in tests/ that reads another .planning/ file fails on a clean clone.
+- tests/test-400-job-sentences.cjs: :164 S6 `STANDALONE.length, 12`; :176 S7 `agents.length, 17`; :178 one regex for the job keys; :185 count `!== 4`; :186 `git show BASE:<rel>` (throws for a file absent at c1e496ae8); :187 byte compare; :306 totals `skills: 12, agents: 17`; :367 `skills 12/12, agents 17/17`. tests/test-400-job-sentence-lib.cjs:279 the same string. tests/test-400-review-lists.cjs:265-266 `sentences-standalone-skills: 12`, `sentences-agents: 17`.
+- tests/test-400-description-budget.cjs:14 `BASE = 'c1e496ae8'`; :56-72 the fixture is written from the base only; :111 the disk file set must equal the fixture set; :115 total not above the base total. 401-DESIGN.md:216 defines a set-minus rule (S5-B1) for retired files; a new file needs the mirror rule.
+- tests/test-391-agent-tools-naming.cjs:46-60 `APPLIED_TOOLS` 13 rows; :348 `ruleA13(tl, ALLOWED_BEFORE[name] || [])`; :355 `n !== 13`; :279-280 `SUPPORTED` holds `omitClaudeMd`.
+- tests/test-265-capability-ledger-schema.cjs:41 status enum: dormant, adopting, shipped, superseded, no-op.
+- lib/hmi/shape-f8-renderer.cjs:40 `MAX_TOGGLE_N = 4` (overflow pages); :129-131 `recommended: null`, `freeTextOffered: false`. 405-DESIGN.md 3.12.2: `recommended` null for multi; `closed_vocab` true for F.0; F.0 `shape_fields` `{reject_requires_reason, parent_decision_id}`; F.8 `shape_fields` `{confidence_by_option}`.
+- lib/core/chain-executor.cjs:392-394 is the stub `dispatchCell` (R-6 said :391-393).
+- tests/test-363-runner-contract.cjs:372-373 and tests/test-361-agent-contract.cjs pin the tools of research-lane-analyst and dominant-design-researcher; neither pins the full key set, so one added top-level key does not fail them (read only; UNVERIFIED by a run).
+- dist/ holds BUNDLE-VERSION.json, README.md, generic-claude-dir, zed; dist/generic-claude-dir has no agents folder.
