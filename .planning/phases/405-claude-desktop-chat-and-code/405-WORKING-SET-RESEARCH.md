@@ -269,3 +269,75 @@ Sources: `help_jtbd`, `serves_jtbd` and `connector.framework` of every command f
 
 - STATUS: DONE for the table and the facts; PARTIAL for the PWS comparison (10 of 29 methods) and for the per-command batch sections (read for deck only).
 - UNVERIFIED: every run-time behaviour; the defect counts; rows X-2; L-5; the headings of diffusion, discover, find-analogies, mullins and mos-reason bodies; the content of quick 261127-bnd; the file 405-LARRY-EXAM.md (it did not exist when this file was written).
+
+## 7. Corrected and added facts (resolve step after Goldfish round 1, 2026-11-27, HEAD cc695c951)
+
+Every row was read or run in the resolve session. A row that corrects an earlier row names it. No Theo or Brain tool was called. No product command was run; the commands were `ls`, `grep`, `git grep`, `sed`, `awk`, `node -e` reads and `git tag`.
+
+### 7.1 Corrections to sections 2 to 5
+
+| Id | Corrects | Fact | Source |
+|---|---|---|---|
+| C-1 | section 5 "Start a room: ignite and new-project: yes" | NOT a duplicate. ignite calls new-project as its scaffold backend | commands/ignite.md:57, :64, :188-190 |
+| C-2 | the same | new-project holds steps that ignite does not hold: room structure (:243), user file (:345), first entries (:383), opportunity seed (:405), context folder (:459), STATE.md (:481), file browser (:493), Cowork context (:536), git and GitHub remote (:547-637) | commands/new-project.md headings (653 lines); commands/ignite.md headings (241 lines) |
+| C-3 | section 5 "Grade: grade already holds the full mode" | NOT the same. deep-grade: calibrate once (:88-102), 1 agent per rubric component, 5 components (:104), consolidate (:163), Theo required (:72), output `room/**/deep-grades/*` (:27). grade `--full`: 1 agent per room section, 8 agents (:100-104); the calibrated path is 1 agent (:90-93); output `room/**/grades/*` (:24) | commands/deep-grade.md; commands/grade.md |
+| C-4 | the same | the pipeline PWS_grading depends on deep-grade | pipelines/PWS_grading/CHAIN.md:10, :43; 01-deep-grade.md:25; 02-mullins.md:14 |
+| C-5 | section 5 "explore-trends and trending-to-absurd: yes" | trending-to-absurd is an engine with 3 gates and a roadmap stage: persona and path gate (:86), graph seed (:123), trend-selection gate (:127), rings (:131), filing with cascade edges (:135), opportunity-pick gate (:139), roadmap (:143). Lib: lib/core/trending-to-absurd/ holds orchestrator.cjs, stage7-roadmap.cjs, variance.cjs | commands/trending-to-absurd.md (160 lines); `ls` |
+| C-6 | section 5 "memory-cortex-reach: not a job a person calls" | true, and it is also the connector surface of sensor SENS-08 (`connects_to_spine: true`, `sensor_triggers: [SENS-08]`); a test requires the connector | commands/memory-cortex-reach.md frontmatter; tests/test-150-spine-connector.cjs:69-83 |
+| C-7 | W-7 | more pins of 113: tests/test-400-job-sentence-lib.cjs:279, :287; tests/test-400-review-lists.cjs:264; data/orchestration-command-ledger.json:7; data/command-irreversibility-ledger.json:26 | codebase report M2 (lines not read again; the file names were confirmed by the pin grep) |
+| C-8 | S-4 "alphabetical" | the order is the file-name sort of the commands folder | scripts/build-command-registry.cjs:343 |
+| C-9 | S-4, S-5 | `framework_index` is built from the `frameworks:` list of each command (`for (const fw of frameworks)`), not from `connector.framework` | scripts/build-command-registry.cjs:427-431 |
+| C-10 | S-8 | readers of `visibility` that test the literal `admin`: lib/workflow/f-selector-ranker.cjs:996; lib/core/feyminto/next-move.cjs:467; scripts/check-help-coverage.cjs:139-150; tests/test-help-cards-render.cjs:80-81; lib/memory/help-renderer.test.cjs:90-95; lib/memory/run-feynman-tests.cjs:1937-1953 (comments and a derived set); commands/help.md:139, :157. scripts/help-renderer.cjs holds no `visibility` test | grep of `visibility` over lib, scripts, hooks, bin, commands/help.md and the help tests |
+| C-11 | section 1 "the content of quick 261127-bnd: UNVERIFIED" | the quick plan exists (91,966 bytes, 7 tasks). In scope: rs-explain Cypher leg, command text of compare-ventures, find-connections, find-analogies, whitespace, file-meeting, update, the shell-line rule for the first input, read-only graph-query, the intel-pipeline default gate, orchestration admin. NOT in scope (its own list at :316-325): F4 futures, F5 rs-fetch, F6 chat research fetch, F9 `recordStep`, F11 causal claim writer, F13 wiki editor, F17 wider classes | .planning/quick/261127-bnd-boundary-fixes/261127-bnd-PLAN.md |
+| C-12 | V-7 "dark theme" | scripts/generate-deck.cjs sets `data-theme="light"` with dark CSS variables; the file is one top-level script (322 lines) with no page function | codebase report m5, M5 (a); `wc -l` confirmed |
+| C-13 | none | commands/trending-to-absurd.md:143 says explore-trends has 6 stages; R/explore-trends.md has 5 phases | read |
+| C-14 | section 1 "405-LARRY-EXAM.md did not exist" | it exists (56,503 bytes); section 10 is the harness inventory | `ls`; read of section 10 |
+
+### 7.2 New facts
+
+| Id | Fact | Source |
+|---|---|---|
+| C-15 | `INTERNAL_SURFACE_COMMANDS` holds 11 names, among them `hmi-status` and `memory-cortex-reach`; the build throws when a name of the set has no command file | scripts/build-command-registry.cjs:101-113, :460-466 |
+| C-16 | the registry builder copies any non-empty string of `visibility` | scripts/build-command-registry.cjs:363-365, :437 |
+| C-17 | the resolver takes `ranked[0]` when an advisor context exists, else `cmds[0]` | lib/workflow/command-resolver.cjs:429-433; `_rankCommands` :334 |
+| C-18 | tests/test-400-description-budget.cjs asserts that the file set equals the fixture set; no read of deprecation entries exists on HEAD | :109-111 |
+| C-19 | `qualifyCandidate` has no caller in lib or scripts; the 4 other files that name the module hold comments or a dispatch slug | grep; lib/core/eureka/qualify-opportunity.cjs:625-634 |
+| C-20 | `runSignalResearch` (:1223) calls `fetchCorpus` (:1244) with no approval check in the function | lib/core/futures/orchestrator.cjs |
+| C-21 | mos routes: no room to /mos:onboard (:56), mostly empty to /mos:status (:68), else /mos:suggest-next | lib/core/state-aware-router.cjs |
+| C-22 | hat-briefing reads hat states that `/mos:persona invoke` writes (:96); its Step 4 calls `hatAwareRecommend(roomDir, 'general')` | commands/hat-briefing.md:77-96, :138-155; lib/core/brain-client.cjs:2299 |
+| C-23 | tool text that names a removed command: ROUTER:1961, :1983, :1999, :2001, :2003; lib/mcp/tools/room.cjs:109; lib/mcp/session-room.cjs:355 | grep of `/mos:` in lib/mcp |
+| C-24 | canon names: "Continuous Discovery" (:92), "Nested Hierarchies" (:259), "The Mom Test" (:380), "Trending to the Absurd" (:402). No name holds "Thesis"; "Causal Loop Diagramming" (:63) is another method | data/framework-names.json |
+| C-25 | the tag v2.0.0-beta.95 exists; tests/run-all-405.sh does not exist yet; the folders of Phases 400.2.1 and 400.5 hold no plan (400.5 holds 1 input file); branches work/401-f1-frontmatter, work/400.5-icm-routed-hooks, work/400.2.1-persona-defects, work/367-graph-writes-itself exist | `git tag`; `ls`; `git branch -a` |
+| C-26 | data/help-groups.json has 11 families with 9, 10, 10, 8, 10, 19, 9, 5, 5, 13 and 7 commands (105 rows) | `node -e` read |
+| C-27 | 405-PERSONA-DESIGN.md was absent from the phase folder at 22:35 | `ls` |
+
+### 7.3 The loader contract: the recount of the 29 methods
+
+Method: the `## Phases` section of the 23 phase files was listed (level 2 and 3 headings with lines). 13 sections were read line by line: think-hats, map-unknowns, analyze-timing, systems-thinking, dominant-designs, leadership, root-cause (phase 2), value-proposition, grade, diagnose (phases 2 to 5), explore-domains (phase 3), find-bottlenecks (phases 2 to 5), build-knowledge (headings). The other 10 were checked by the heading list and a pattern scan for back-reference words.
+
+| Result | Count | Methods |
+|---|---|---|
+| FITS as it is | 15 | beautiful-question, analyze-needs, challenge-assumptions, structure-argument, think-hats (as a list of 4), lean-canvas, scenario-plan, explore-domains, map-unknowns, explore-trends, macro-trends, analyze-systems, find-bottlenecks, leadership, dominant-designs |
+| EDIT first | 9 | diagnose, root-cause, value-proposition, mullins, analyze-timing, systems-thinking, build-knowledge, build-thesis, diffusion |
+| OWN part | 5 | find-analogies, grade, causal, discover, pipeline |
+
+Evidence per EDIT row: R/root-cause.md:83-89 against :34-62; R/value-proposition.md:144, :150, :156 against :34-133, and :168; R/grade.md:113, :124-126, :135-137 against :33, :43-93; R/diagnose.md:65-78, :92; R/analyze-timing.md:53 against :32-39; R/systems-thinking.md:144 against :44, and T-8; R/build-knowledge.md:52, :83 (T-6); R/build-thesis.md:67 (T-7); R/mullins-7-domains.md headings :12, :14, :33, :52 (T-9); no reference for diffusion (T-10).
+
+This replaces the count "AS-IS 20, EDIT 4, OWN 5" of the design r1.
+
+### 7.4 Pin counts per command name
+
+The table of 405-WORKING-SET-DESIGN.md e.8 is the output of one grep per name on HEAD cc695c951: `git grep -lE "(/mos:NAME([^a-z0-9-]|$)|commands/NAME\.md|skills/NAME/)"` over 5 path classes. The numbers are file counts. They are a lower bound for data files, because a data file can hold the bare name as a JSON string; the second pattern of e.8 covers that and was not run here.
+
+### 7.5 PWS source, for the fold questions (headings only; no text copied)
+
+| Question | PWS file and heading | Reading |
+|---|---|---|
+| is user-needs a method of its own? | understanding-user-needs.md, "How do you run this? Six moves, assembled from the PWS sources" and "Move one" to "Move five" (and a sixth) | yes: its own chapter and procedure |
+| is the trend method one procedure? | trending-to-the-absurd.md, "Five steps: one trend, pushed alone, then walked back" | one procedure of 5 steps; neither shipped text follows it yet |
+| does explore-futures have a chapter apart from the 2x2? | introduction-presentism-and-alternative-futures.md and week-02b-scenario-analysis.md both exist | 2 chapters exist; the headings of the first were not read (UNVERIFIED) |
+
+### 7.6 Report fields of the resolve step
+
+- STATUS: DONE for the corrections; PARTIAL for the recount (10 sections by scan).
+- UNVERIFIED: every run-time behaviour; the 7 mullins domain names; what `hatAwareRecommend` sends; C-7 line numbers; the second pin pattern.
