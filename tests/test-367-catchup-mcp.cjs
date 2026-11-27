@@ -214,6 +214,7 @@ async function groupWarn() {
   if (!fs.existsSync(GCH_PATH)) { check('W0 graph-catchup-health module exists', false); return; }
   const load = () => { delete require.cache[GCH_PATH]; delete require.cache[RGI_PATH]; return require(GCH_PATH); };
   const regFile = path.join(ROOMS_HOME, '.rooms', 'registry.json');
+  if (!fs.existsSync(regFile)) fs.writeFileSync(regFile, JSON.stringify({ active: null, rooms: {} }));
   const saved = fs.readFileSync(regFile, 'utf8');
   const only = (name) => {
     const reg = JSON.parse(saved);
