@@ -3593,6 +3593,15 @@ function _walResetAdvisory(opts) {
   }
 }
 
+// Write-then-exit helper for the final report. On a pipe, process.exit() drops
+// queued stdout bytes past the 64 KB pipe buffer, so `doctor --all --json` lost
+// its tail when piped (lib/memory/doctor-deprecation-surface.test.cjs T4 read an
+// unparseable envelope). The write callback runs once the queued output has
+// reached the OS, so the exit waits for it. Exit codes are unchanged.
+function exitAfterFlush(code) {
+  process.stdout.write('', function () { process.exit(code); });
+}
+
 function main() {
   const flags = parseArgs(process.argv.slice(2));
 
@@ -4788,14 +4797,16 @@ function _finalizeAndExit(flags, report, classFlagsActive) {
   // (fully reachable today) keeps doctor --drift at exit 0 -- no regression.
   const reach = report.checks && report.checks['runtime-reachability'];
   if (reach && reach.status === 'warn') {
-    process.exit(1);
+    exitAfterFlush(1);
+    return;
   }
   // When class flags are active we honor the graceful-degradation invariant
   // (Canon Part 8): the doctor run NEVER aborts with non-zero unless an
   // explicit --fix attempt failed. Tests rely on this for hermetic scratch-
   // registry runs that have no real install directory.
   if (classFlagsActive) {
-    process.exit(0);
+    exitAfterFlush(0);
+    return;
   }
   // Exit-code chain. Class A exits 2, 3 and 4 were retired with
   // it in Phase 341 plan 09.
@@ -4808,8 +4819,11 @@ function _finalizeAndExit(flags, report, classFlagsActive) {
   // returned 0 above (graceful-degradation invariant) -- the finding is still
   // visible in report.checks for --all consumers.
   const pen = report.checks && report.checks['plugin-enabled-state'];
-  if (pen && pen.status === 'warn') process.exit(1);
-  process.exit(0);
+  if (pen && pen.status === 'warn') {
+    exitAfterFlush(1);
+    return;
+  }
+  exitAfterFlush(0);
 }
 
 // Phase 139 Plan-02: export the accumulative-engine selector for hermetic unit
