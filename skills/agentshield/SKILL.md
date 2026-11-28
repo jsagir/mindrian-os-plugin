@@ -2,7 +2,7 @@
 name: agentshield
 description: "Scan the plugin's own agent-config surfaces (MCP, hooks, skills, CLAUDE.md, supply chain) for known attack patterns"
 license: BSL-1.1. See LICENSE for complete terms (Business Source License 1.1, Change Date 2030-04-16 to Apache License 2.0).
-help_jtbd: "Scan the plugin's own agent-config surfaces for known attack patterns before you trust a fresh MCP server, hook, or skill."
+help_jtbd: "Scan the plugin's agent-config surfaces for known attack patterns before you trust a new MCP server, hook or skill."
 body_shape: E (Action Report)
 layer: "harness"
 layer_why: "Scans the plugin's own MCP tools, hooks, skills, CLAUDE.md and dependencies for known attack patterns, a measurement pass over the harness itself."

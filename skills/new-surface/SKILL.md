@@ -2,7 +2,7 @@
 name: new-surface
 description: Generate a new command, agent, or skill surface with its connector wiring
 license: BSL-1.1. See LICENSE for complete terms (Business Source License 1.1, Change Date 2030-04-16 to Apache License 2.0).
-help_jtbd: "Scaffold a new /mos surface (command/agent/skill) with its 11-key connector frontmatter, then regenerate the registry and manifest."
+help_jtbd: "Scaffold a new /mos surface (command, agent or skill) with its connector frontmatter, then regenerate the registry."
 body_shape: E
 layer: "harness"
 layer_why: "Emits a new command/agent/skill .md file with the correct connector descriptor; adding a tool to the harness, the rubric's own step 3 signal verbatim."
