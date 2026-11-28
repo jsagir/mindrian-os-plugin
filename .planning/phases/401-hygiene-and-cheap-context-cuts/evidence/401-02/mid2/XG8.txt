@@ -1,0 +1,7 @@
+PASSED: test-quick-260910-h32-no-brain-write-from-scripts.cjs
+  Arm 1: scripts/sync-rooms-brain absent on disk
+  Arm 2: zero of 428 tracked scripts/ files mention "sync-rooms-brain"
+  Arm 3: default-deny census clean (allowlisted hit file(s): scripts/whitespace-to-brain.cjs)
+  Arm 4: ALLOWLIST reconciled both directions (1 entry)
+  Arm 5: mutation leg confirms the matcher detects real calls and clears prose-only mentions
+EXIT=0

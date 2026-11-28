@@ -1,0 +1,6 @@
+Wrote dist/generic-claude-dir/ (125 skills, nested .claude/skills/**)
+  .mcp.json install root: <repo> (source: repo-root-fallback)
+Wrote dist/zed/ (125 skills, flat .agents/skills/**, 13201/51200 catalog bytes = 26%)
+  2 subdirectory omission(s) across 1 skill(s), recorded in dist/zed/OMITTED-ASSETS.md
+Wrote dist/BUNDLE-VERSION.json (source_version 2.0.0-beta.96, 125 skills, 13201 catalog bytes)
+Wrote dist/README.md (no-auto-update statement + staleness check)

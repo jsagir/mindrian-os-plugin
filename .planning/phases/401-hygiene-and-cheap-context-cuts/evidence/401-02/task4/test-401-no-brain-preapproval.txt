@@ -1,0 +1,7 @@
+ok: Q1 no frontmatter line of a command or a skill names a Brain tool (comment lines skipped)
+ok: Q2 no tool list entry of a command, a skill or an agent matches PB1, PB2 or PB3
+ok: Q3 no tool list line under dist/ names a Brain tool
+ok: Q4 settings files hold no Brain tool; no hook or script sets the permission decision to allow
+ok: Q5 the approved pre-approval list is empty
+ok: Q6 mutation arms: each Brain shape fails; ordinary MCP tools pass
+test-401-no-brain-preapproval: 6 passed, 0 failed

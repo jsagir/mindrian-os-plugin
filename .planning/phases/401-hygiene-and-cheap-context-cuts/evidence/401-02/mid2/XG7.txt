@@ -1,0 +1,33 @@
+Quick 261005-l8g: the bare Theo path (no key, no bearer, no register, no Tier 0)
+  ok   A1 isAvailable() is true with nothing configured
+  ok   A2 one stats() call: no Authorization header, no /register, no install json, fixture node count
+  ok   A3 the shim answers brain_stats over stdio with the fixture payload, not a tier0 or no_key refusal
+  FAIL A4 no key / Tier 0 / no_key / register lines on the shipped surface
+       18 offending line(s):
+       lib/core/doctor/mcp-write-path-module.cjs:112: delete env.MINDRIAN_BRAIN_KEY;
+       lib/core/eureka/eureka-engine-enable.cjs:95: // They carry no room data and no Brain key.
+       lib/core/research-planner/perspectives/eureka-judge.cjs:138: //   no_key    no Jev key on this machine (env TYPESAFE_API_KEY non-empty, or ~/.secrets/typesafe.env carrying a
+       lib/core/research-planner/perspectives/eureka-judge.cjs:157: && ['no_key', 'line_off', 'available'].every(function (k) { return typeof doc.lines[k] === 'string'; })) return doc;
+       lib/core/research-planner/perspectives/eureka-judge.cjs:164: ? { no_key: LINES_DOC.lines.no_key, line_off: LINES_DOC.lines.line_off, available: LINES_DOC.lines.available }
+       lib/core/research-planner/perspectives/eureka-judge.cjs:165: : { no_key: FALLBACK_LINE, line_off: FALLBACK_LINE, available: FALLBACK_LINE });
+       lib/core/research-planner/perspectives/eureka-judge.cjs:183: if (!jevKeyPresent(o)) return { state: 'no_key', line: JUDGE_LINES.no_key };
+       lib/hmi/larry-identity.cjs:81: Object.freeze({ path: 'ui/mos-face/hooks/register.tsx', surface: 'cli', mode: 'pinned', kind: 'lead-regex' }),
+       lib/lens-engine/source-lens-driver.cjs:496: // data/research-sources.json (a key that is not set is reason 'no_key'), and for the Brain lane the egress
+       lib/lens-engine/source-lens-driver.cjs:533: reason: gate.known === false ? 'unknown_source' : 'no_key',
+       scripts/bench-decision-routing.cjs:28: *             5 no_key or endpoint_unconfirmed, 6 http_error or bad_response.
+       scripts/bench-decision-routing.cjs:50: const EXIT = { labels_only_refused: 2, egress_line_off: 4, no_key: 5, endpoint_unconfirmed: 5, http_error: 6, bad_response: 6 };
+       scripts/decision-advisor-transport.cjs:68: //             5 no_key, endpoint_unconfirmed, no_install_id, operator_token_missing or audit_unwritable,
+       scripts/decision-advisor-transport.cjs:86: const REFUSALS = Object.freeze(['labels_only_refused', 'egress_line_off', 'no_key', 'endpoint_unconfirmed', 'http_error', 'bad_response',
+       scripts/decision-advisor-transport.cjs:558: if (!key && !keyless) return refuse('no_key');
+       scripts/decision-advisor-transport.cjs:620: labels_only_refused: 2, egress_line_off: 4, no_key: 5, endpoint_unconfirmed: 5, http_error: 6, bad_response: 6,
+       scripts/persona-hats.cjs:1553: if (u && HOST_ROUTED_LENSES.includes(lens) && u.provider === 'tavily' && u.reason === 'no_key') {
+       hooks/mos-face.json:1: { "modules": ["../lib/mos-face/dist/register.js"] }
+       
+       18 !== 0
+       
+  ok   A5 scripts/session-start offline under the isolated HOME names no key, Tier 0 or "not configured"
+  ok   A6 no em or en dash in the files this quick touches
+  ok   A7 Part 8 stays: test-239 canary and test-257 egress invariant both exit 0
+
+l8g bare Theo path: 6 passed, 1 failed (A4 no key / Tier 0 / no_key / register lines on the shipped surface)
+EXIT=1

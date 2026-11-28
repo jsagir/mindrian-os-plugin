@@ -1,0 +1,65 @@
+test-391-agent-tools-naming
+       surfaces: 17 agents, 125 skills, 113 commands; MCP servers: mindrian-os, mindrian-brain
+  ok   A1 parser handles list, flow list, string, comma and parenthesis forms
+       mcp__ tokens read from tools and allowed-tools lines: 30
+  ok   A1 the scan read a plausible number of mcp__ tokens
+  ok   A2 A3 A4 no unowned tools-form problem in agents, skills, commands
+  ok   A5 every PENDING_OWNER entry matches a real line (0 entries)
+  REPORT (Tier B, print only)
+       plugin agents with mcpServers or initialPrompt (host ignores both): 2 -> larry-extended[mcpServers+initialPrompt], reverse-salient-agent[mcpServers]
+       ignored unknown key instances across agents: 149; by key: activation_gate 1, allowed-tools 2, connector 17, extends 1, hitl_shape 9, hitl_stages 1, hitl_why 10, initialPrompt 1, job_sentence_status 17, job_so 17, job_want 17, job_when 17, layer 17, layer_why 16, mcpServers 2, persona_variants 2, serves_jtbd 2
+  ok   A6 Tier B report printed
+  ok   A14 no plugin agent carries allowed-tools next to a tools list (except dominant-design-researcher, research-lane-analyst)
+  ok   A12 every agent with allowed-tools has a tools list or the note marker
+  ok   A10 analogy-query-fetcher tools match the card row; no allowed-tools key
+  ok   A13 analogy-query-fetcher no widening against the removed allowed-tools list
+  ok   A10 brain-query tools match the card row; no allowed-tools key
+  ok   A13 brain-query no widening against the removed allowed-tools list
+  ok   A10 chain-step-reviewer tools match the card row; no allowed-tools key
+  ok   A13 chain-step-reviewer no widening against the removed allowed-tools list
+  ok   A10 competitor-watch-fetcher tools match the card row; no allowed-tools key
+  ok   A13 competitor-watch-fetcher no widening against the removed allowed-tools list
+  ok   A10 framework-runner tools match the card row; no allowed-tools key
+  ok   A13 framework-runner no widening against the removed allowed-tools list
+  ok   A10 grading tools match the card row; no allowed-tools key
+  ok   A13 grading no widening against the removed allowed-tools list
+  ok   A10 grant-reviewer tools match the card row; no allowed-tools key
+  ok   A13 grant-reviewer no widening against the removed allowed-tools list
+  ok   A10 investor tools match the card row; no allowed-tools key
+  ok   A13 investor no widening against the removed allowed-tools list
+  ok   A10 meeting-perspective-extractor tools match the card row; no allowed-tools key
+  ok   A13 meeting-perspective-extractor no widening against the removed allowed-tools list
+  ok   A10 opportunity-scanner tools match the card row; no allowed-tools key
+  ok   A13 opportunity-scanner no widening against the removed allowed-tools list
+  ok   A10 persona-analyst tools match the card row; no allowed-tools key
+  ok   A13 persona-analyst no widening against the removed allowed-tools list
+  ok   A10 research tools match the card row; no allowed-tools key
+  ok   A13 research no widening against the removed allowed-tools list
+  ok   A10 vault-section-reviewer tools match the card row; no allowed-tools key
+  ok   A13 vault-section-reviewer no widening against the removed allowed-tools list
+  ok   A10 applied set holds 13 agents
+  ok   A12 mutation: agent with allowed-tools and no tools or marker flagged [flagged: x has allowed-tools but neither tools nor 391-NOTE-allowed-tools-not-enforced]
+  ok   A14 mutation: agent with both allowed-tools and tools flagged [flagged: x carries allowed-tools next to a tools list (the host does not apply allowed-tools)]
+  ok   A14 the KEEP list agent with both keys is accepted
+  ok   A13 mutation: widened tools list flagged [flagged: tools entry not in allowed-tools: Write]
+  ok   A13 plugin-scoped rewrite of an allowed entry accepted
+  ok   A7 no hidden character, no name over 256, no skills list over 32 (255 files, 125 folders)
+  ok   A8 mutation A2: bare server entry flagged [flagged: bare server entry mcp__github]
+  ok   A8 mutation A3: server with double underscore, bare name flagged [flagged: server reports__v2 needs __* or an exact tool name: mcp__reports__v2]
+  ok   A8 mutation A3: whole name plus __* and exact tool name accepted
+  ok   A8 mutation A4: mcp__brain_* flagged [flagged: glob is not mcp__SERVER__*: mcp__brain_*]
+  ok   A8 mutation A4: bare star flagged [flagged: glob is not mcp__SERVER__*: *]
+  ok   A8 mutation A4: mcp__SERVER__* and Bash(...) patterns accepted
+  ok   A8 mutation A7: zero-width character flagged [flagged: n holds a hidden, separator or angle-bracket character]
+  ok   A8 mutation A7: direction mark flagged [flagged: n holds a hidden, separator or angle-bracket character]
+  ok   A8 mutation A7: angle bracket flagged [flagged: n holds a hidden, separator or angle-bracket character]
+  ok   A8 mutation A7: no-break space flagged [flagged: n holds a hidden, separator or angle-bracket character]
+  ok   A8 mutation A7: name of 257 characters flagged [flagged: n is longer than 256 characters (257)]
+  ok   A8 mutation A7: plain name with a space accepted
+  ok   A8 mutation A7: 33-entry skills list flagged [flagged: skills list has 33 entries (max 32)]
+  ok   A8 mutation A5: unmatched pending entry flagged STALE [flagged: STALE pending entry mcp__gone_* in agents/none.md]
+  ok   A8 mutation A5: matched pending entry does not fail
+  ok   A9 the test can fail: a wrong expectation is reported as a failure
+
+PASSED: 56 passed, 0 failed
+EXIT=0

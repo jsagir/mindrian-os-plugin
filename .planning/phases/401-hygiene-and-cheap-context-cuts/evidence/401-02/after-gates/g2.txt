@@ -1,0 +1,1815 @@
+--- tests/test-261127-bnd-rs-explain-local.cjs ---
+  ok   D1 no bound room, slug question, 0 fetch calls
+  ok   D2 bound room, slug question, 0 fetch calls
+  ok   D3 bound room, topic question, 0 fetch calls
+  ok   D4 no bound room, topic question, 0 fetch calls
+  ok   D5 no bound room, methodology question, 0 fetch calls
+  ok   L1 bound room with a seeded discovery answers from the local SQL leg
+  ok   N1 topic question without --json names /mos:rs-experts
+  ok   S1 the script holds no remote Cypher leg
+  ok   S2 a Cypher-only bundle is kind fallback
+  ok   S3 the body of commands/rs-explain.md does not name Aura
+261127-bnd rs-explain: 10 passed, 0 failed
+>>> tests/test-261127-bnd-rs-explain-local.cjs: PASSED
+
+--- tests/test-261127-bnd-command-text.cjs ---
+  ok   B1 the Brain line rule gives 0 hits over every command and skill file
+  ok   B2 the scan is not blind and the rule works
+  ok   B3 every Brain tool name in the rewritten lines is a registered tool
+  ok   B4 compare-ventures sends framework names and the problem type with query and topK
+  ok   B5 find-connections takes no concept from the room
+  ok   B6 find-analogies search line names the registered tool and a generic handle
+  ok   B7 the analogy pipeline search line names the registered tool and a generic handle
+  ok   W1 whitespace states what Semantic Scholar receives
+  ok   M1 file-meeting step 4 says the claims are already saved as proposed
+  ok   M2 filing-protocol says the claims are already saved as proposed
+  ok   U1 update holds no personal name
+  ok   K1 the 6 mirrors exist and the mirror check passes
+261127-bnd command-text: 12 passed, 0 failed
+>>> tests/test-261127-bnd-command-text.cjs: PASSED
+
+--- tests/test-261127-bnd-shell-args-bash.cjs ---
+  ok   K0 control: a payload inside double quotes on a line runs
+  ok   S1 research-speaker file form lists the searches with the name unchanged and sends nothing
+  ok   S2 research-speaker file form sends after approval and applies the context unchanged
+  ok   S3 research-speaker refuses a missing name file and an empty context file before any search
+  ok   S4 research-speaker argument form by an argument array is unchanged
+  ok   S5 the file-meeting instruction lines name files, not text placeholders
+  ok   R1 room-registry file form stores the name and the stage unchanged
+  ok   R2 room-registry file form takes the first line of the name file only
+  ok   R3 room-registry refuses a missing name file and makes nothing
+  ok   R4 room-registry argument form by an argument array is unchanged
+  ok   R5 room-registry file form with the name file only uses the default stage
+  ok   R6 the new-project and rooms instruction lines name files, not text placeholders
+  ok   P1 create-speaker-profile file form stores the name unchanged
+  ok   P2 create-speaker-profile refuses a missing name file and a bad role before any folder
+  ok   P3 create-speaker-profile argument form by an argument array is unchanged
+261127-bnd shell-args-bash: 15 passed, 0 failed
+>>> tests/test-261127-bnd-shell-args-bash.cjs: PASSED
+
+--- tests/test-261127-bnd-shell-args-text.cjs ---
+  ok   K0 control: a payload inside double quotes on a line runs
+  ok   Q1 room-question set --text-file records the question unchanged
+  ok   Q2 room-question change needs --account-file and records the account unchanged
+  ok   Q3 room-question refuses a double input and a missing file and records nothing
+  ok   Q4 room-question argument form by an argument array is unchanged
+  ok   C1 claim-checks record --against-file records the answer unchanged
+  ok   C2 claim-checks record refuses a double input, a missing file and an empty file
+  ok   C3 claim-checks record --against by an argument array is unchanged
+  ok   C4 claim-checks show --words-file finds a claim and refuses a double input
+  ok   X1 rs-experts --topic-file uses the topic unchanged
+  ok   X2 rs-experts refuses a double input and a missing file
+  ok   X3 rs-experts topic by an argument array is unchanged
+  ok   D1 the room and rs-experts instruction lines name files, not text placeholders
+261127-bnd shell-args-text: 13 passed, 0 failed
+>>> tests/test-261127-bnd-shell-args-text.cjs: PASSED
+
+--- tests/test-261127-bnd-shell-args-json.cjs ---
+  ok   K0 control: a payload inside double quotes on a line runs
+  ok   B1 bank-opportunity --file banks to the scratchpad with the text unchanged
+  ok   B2 bank-opportunity <room> --file banks to the room
+  ok   B3 bank-opportunity refuses a missing file and a text that is not JSON
+  ok   B4 bank-opportunity JSON argument by an argument array is unchanged
+  ok   V1 version-log --topic-file uses the topic unchanged
+  ok   V2 version-log from a file equals version-log from an argument
+  ok   V3 version-log refuses a double input, no topic, a text that is not JSON and no string topic
+  ok   F1 file-pack --header-file sets the first line with the text unchanged
+  ok   F2 file-pack refuses a double input and a header that is not a JSON object, and writes nothing
+  ok   F3 file-pack --room-label and --stage by an argument array are unchanged
+  ok   D1 the conversation-mode, bono and dominant-designs instruction lines name JSON files
+261127-bnd shell-args-json: 12 passed, 0 failed
+>>> tests/test-261127-bnd-shell-args-json.cjs: PASSED
+
+--- tests/test-261127-bnd-shell-text.cjs ---
+  ok   X1 class P1 (strict) has 0 hits in the scanned folders
+  ok   X2 the Dual-Path Detection section puts no input on a shell line
+  ok   X3 the reference keeps the phrases that other tests pin
+  ok   X4 class P2 (ratchet with counts) stays inside the pinned list
+  ok   X5 class P3 (ratchet with counts) stays inside the pinned list
+  ok   X6 the scanner sees each class in a temp text
+  ok   X7 the scan is not blind
+  ok   X8 class P4 (strict) has 0 hits in the scanned folders
+  ok   X9 class P4 sees the old lines and not the new lines
+  ok   X10 class P5 (ratchet with counts) stays inside the pinned list
+  ok   X11 the pins outside the scanned folders hold their count (class P2, d6)
+261127-bnd shell-text: 11 passed, 0 failed
+>>> tests/test-261127-bnd-shell-text.cjs: PASSED
+
+--- tests/test-261127-bnd-graph-query-readonly.cjs ---
+  ok   Q1 an UPDATE through the tool path changes no node row
+  ok   Q2 a DELETE through the tool path changes no node row
+  ok   Q3 a DROP TABLE through the tool path keeps the edges
+  ok   Q4 VACUUM INTO through the tool path writes no file
+  ok   Q5 WITH ... DELETE through the tool path is refused
+  ok   Q6 the answer to an UPDATE is the fixed read-only line with the error flag
+  ok   Q7 a SELECT through the tool path returns 2 rows
+  ok   Q8 WITH SELECT and a SELECT after comments return the count 2
+  ok   Q9 a folder with no room.db: the fixed missing line, and no room.db is made
+  ok   Q10 graphOps.queryGraph refuses an UPDATE and exports the keyword list
+  ok   Q11 the writers still work after reads
+  ok   Q12 a readOnly handle refuses a write; a missing room.db rejects and makes nothing
+  ok   Q13 a read through the tool path adds no file except the 2 sidecar files
+  ok   Q14 ATTACH through the tool path is refused and writes no file
+  ok   Q15 SELECT 1; DELETE runs only the first statement
+  ok   Q16 PRAGMA user_version = 7 and an INSERT are refused
+261127-bnd graph-query: 16 passed, 0 failed
+>>> tests/test-261127-bnd-graph-query-readonly.cjs: PASSED
+
+--- tests/test-261127-bnd-intel-no-gate.cjs ---
+  ok   G1 no gateFn: the run halts at calibrate and does nothing
+  ok   G2 dryRun with no gateFn returns the plan and does nothing
+  ok   G3 a gateFn that approves all: the run ends ok
+  ok   G4 a gateFn that rejects at calibrate keeps the text of today
+  ok   G5 the source line that assigns gateFn does not approve by default
+261127-bnd intel-gate: 5 passed, 0 failed
+>>> tests/test-261127-bnd-intel-no-gate.cjs: PASSED
+
+--- tests/test-261127-bnd-admin-not-available.cjs ---
+  ok   A1 admin returns the fixed line on the 3 surfaces
+  ok   A2 the admin answer holds no text of commands/admin.md
+  ok   A3 admin with a context and a room gives the same line, no echo
+  ok   A4 onboard still returns its reference
+261127-bnd admin: 4 passed, 0 failed
+>>> tests/test-261127-bnd-admin-not-available.cjs: PASSED
+
+--- tests/test-261127-bnd-flag-file-read.cjs ---
+PASS claim-checks --words-file / fifo (66 ms)
+PASS claim-checks --words-file / dir (61 ms)
+PASS claim-checks --words-file / missing (63 ms)
+PASS claim-checks --words-file / capplus1 (64 ms)
+PASS claim-checks --words-file / proc (68 ms)
+PASS claim-checks --words-file / nul (63 ms)
+PASS claim-checks --words-file / big (63 ms)
+PASS claim-checks --words-file / symlink (65 ms)
+PASS claim-checks --words-file / valid (66 ms)
+PASS claim-checks --against-file / fifo (64 ms)
+PASS claim-checks --against-file / dir (64 ms)
+PASS claim-checks --against-file / missing (62 ms)
+PASS claim-checks --against-file / capplus1 (75 ms)
+PASS claim-checks --against-file / proc (72 ms)
+PASS claim-checks --against-file / nul (73 ms)
+PASS claim-checks --against-file / big (67 ms)
+PASS claim-checks --against-file / symlink (84 ms)
+PASS claim-checks --against-file / valid (66 ms)
+PASS room-question --text-file / fifo (63 ms)
+PASS room-question --text-file / dir (76 ms)
+PASS room-question --text-file / missing (60 ms)
+PASS room-question --text-file / capplus1 (73 ms)
+PASS room-question --text-file / proc (69 ms)
+PASS room-question --text-file / nul (66 ms)
+PASS room-question --text-file / big (62 ms)
+PASS room-question --text-file / symlink (97 ms)
+PASS room-question --text-file / valid (94 ms)
+PASS room-question --account-file / fifo (68 ms)
+PASS room-question --account-file / dir (59 ms)
+PASS room-question --account-file / missing (64 ms)
+PASS room-question --account-file / capplus1 (65 ms)
+PASS room-question --account-file / proc (70 ms)
+PASS room-question --account-file / nul (79 ms)
+PASS room-question --account-file / big (62 ms)
+PASS room-question --account-file / symlink (66 ms)
+PASS room-question --account-file / valid (64 ms)
+PASS rs-experts --topic-file / fifo (62 ms)
+PASS rs-experts --topic-file / dir (75 ms)
+PASS rs-experts --topic-file / missing (55 ms)
+PASS rs-experts --topic-file / capplus1 (95 ms)
+PASS rs-experts --topic-file / proc (57 ms)
+PASS rs-experts --topic-file / nul (62 ms)
+PASS rs-experts --topic-file / big (63 ms)
+PASS rs-experts --topic-file / symlink (68 ms)
+PASS rs-experts --topic-file / valid (64 ms)
+PASS close-loop version-log --topic-file / fifo (66 ms)
+PASS close-loop version-log --topic-file / dir (80 ms)
+PASS close-loop version-log --topic-file / missing (59 ms)
+PASS close-loop version-log --topic-file / capplus1 (92 ms)
+PASS close-loop version-log --topic-file / proc (72 ms)
+PASS close-loop version-log --topic-file / nul (58 ms)
+PASS close-loop version-log --topic-file / big (61 ms)
+PASS close-loop version-log --topic-file / symlink (63 ms)
+PASS close-loop version-log --topic-file / valid (71 ms)
+PASS dominant-design-research file-pack --header-file / fifo (71 ms)
+PASS dominant-design-research file-pack --header-file / dir (62 ms)
+PASS dominant-design-research file-pack --header-file / missing (64 ms)
+PASS dominant-design-research file-pack --header-file / capplus1 (61 ms)
+PASS dominant-design-research file-pack --header-file / proc (76 ms)
+PASS dominant-design-research file-pack --header-file / nul (65 ms)
+PASS dominant-design-research file-pack --header-file / big (67 ms)
+PASS dominant-design-research file-pack --header-file / symlink (59 ms)
+PASS dominant-design-research file-pack --header-file / valid (63 ms)
+PASS mindrian-tools bank-opportunity --file / fifo (64 ms)
+PASS mindrian-tools bank-opportunity --file / dir (62 ms)
+PASS mindrian-tools bank-opportunity --file / missing (59 ms)
+PASS mindrian-tools bank-opportunity --file / capplus1 (67 ms)
+PASS mindrian-tools bank-opportunity --file / proc (69 ms)
+PASS mindrian-tools bank-opportunity --file / nul (67 ms)
+PASS mindrian-tools bank-opportunity --file / big (93 ms)
+PASS mindrian-tools bank-opportunity --file / symlink (101 ms)
+PASS mindrian-tools bank-opportunity --file / valid (99 ms)
+PASS create-speaker-profile --role-file / fifo (5 ms)
+PASS create-speaker-profile --role-file / dir (4 ms)
+PASS create-speaker-profile --role-file / missing (5 ms)
+PASS create-speaker-profile --role-file / capplus1 (6 ms)
+PASS create-speaker-profile --role-file / proc (7 ms)
+PASS create-speaker-profile --role-file / nul (8 ms)
+PASS create-speaker-profile --role-file / big (6 ms)
+PASS create-speaker-profile --role-file / symlink (66 ms)
+PASS create-speaker-profile --role-file / valid (44 ms)
+PASS create-speaker-profile --name-file / fifo (11 ms)
+PASS create-speaker-profile --name-file / dir (12 ms)
+PASS create-speaker-profile --name-file / missing (19 ms)
+PASS create-speaker-profile --name-file / capplus1 (13 ms)
+PASS create-speaker-profile --name-file / proc (18 ms)
+PASS create-speaker-profile --name-file / nul (14 ms)
+PASS create-speaker-profile --name-file / big (15 ms)
+PASS create-speaker-profile --name-file / symlink (48 ms)
+PASS create-speaker-profile --name-file / valid (47 ms)
+PASS research-speaker --name-file / fifo (5 ms)
+PASS research-speaker --name-file / dir (5 ms)
+PASS research-speaker --name-file / missing (5 ms)
+PASS research-speaker --name-file / capplus1 (6 ms)
+PASS research-speaker --name-file / proc (7 ms)
+PASS research-speaker --name-file / nul (20 ms)
+PASS research-speaker --name-file / big (10 ms)
+PASS research-speaker --name-file / symlink (18 ms)
+PASS research-speaker --name-file / valid (18 ms)
+PASS research-speaker --context-file / fifo (10 ms)
+PASS research-speaker --context-file / dir (11 ms)
+PASS research-speaker --context-file / missing (10 ms)
+PASS research-speaker --context-file / capplus1 (14 ms)
+PASS research-speaker --context-file / proc (14 ms)
+PASS research-speaker --context-file / nul (21 ms)
+PASS research-speaker --context-file / big (12 ms)
+PASS research-speaker --context-file / symlink (20 ms)
+PASS research-speaker --context-file / valid (20 ms)
+PASS room-registry create --name-file / fifo (12 ms)
+PASS room-registry create --name-file / dir (13 ms)
+PASS room-registry create --name-file / missing (11 ms)
+PASS room-registry create --name-file / capplus1 (15 ms)
+PASS room-registry create --name-file / proc (15 ms)
+PASS room-registry create --name-file / nul (18 ms)
+PASS room-registry create --name-file / big (16 ms)
+PASS room-registry create --name-file / symlink (79 ms)
+PASS room-registry create --name-file / valid (110 ms)
+PASS room-registry create --stage-file / fifo (20 ms)
+PASS room-registry create --stage-file / dir (25 ms)
+PASS room-registry create --stage-file / missing (20 ms)
+PASS room-registry create --stage-file / capplus1 (20 ms)
+PASS room-registry create --stage-file / proc (20 ms)
+PASS room-registry create --stage-file / nul (23 ms)
+PASS room-registry create --stage-file / big (19 ms)
+PASS room-registry create --stage-file / symlink (85 ms)
+PASS room-registry create --stage-file / valid (90 ms)
+
+flag-file-read: 126 passed, 0 failed, 0 skipped
+>>> tests/test-261127-bnd-flag-file-read.cjs: PASSED
+
+--- lib/memory/test-rs-explain-command.cjs ---
+PASS T1 happy path NL -> NL via 3-graph triangulation
+PASS T2 Mode B Brain offline graceful (no throw, non-empty NL)
+PASS T3 a cypher-only bundle makes no remote call (Cypher leg removed, quick 261127-bnd)
+PASS T4 Canon Part 8 adversarial (ExternalEgressViolation -> exit 1)
+PASS T5 BSL 1.1 headers on all 4 command CJS scripts
+PASS T6 A1 sweep on rendered NL outputs (zero FORBIDDEN_PATTERNS)
+
+=== 89.5-05 rs-explain-command suite: 6/6 passed ===
+>>> lib/memory/test-rs-explain-command.cjs: PASSED
+
+--- tests/test-223-intel-pipeline.cjs ---
+--- Behavior 1: dry-run plan, zero dispatch ---
+  ok - 1a dry_run true, ok true
+  ok - 1b plan.stages equals PIPELINE_STAGES
+  ok - 1c plan carries the calibrated jtbd
+  ok - 1d plan.dimensions non-empty
+  ok - 1e fan.requested from planFn
+  ok - 1f fan.planned clamped low
+  ok - 1g fan.budget present
+  ok - 1h ZERO research/compute/write invocations
+  ok - 1i ZERO setCurrent in dry-run
+--- Behavior 2: three ordered gates ---
+  ok - 2a three gates recorded
+  ok - 2b gate stage order
+  ok - 2c gate shape order
+  ok - 2d approved run completes ok
+  ok - 2e reject at fan-approve -> no research pass
+  ok - 2f reject halts with halt_stage fan-approve
+  ok - 2g rejected run ok false
+--- Behavior 3: quality-low mid-fan HALT ---
+  ok - 3a run halted at fan
+  ok - 3b exactly 2 passes dispatched (pass 3 skipped)
+  ok - 3c fan stage discloses SEED-059 + the failing pass
+  ok - 3d run ok false
+--- Behavior 4: full loop, both stores ---
+  ok - 4a run ok (not halted)
+  ok - 4b writer summary present
+  ok - 4c >= 1 claim node with pipeline intel-pipeline
+  ok - 4d opportunity node born proposed
+  ok - 4e opportunity .md landed in the bank (store 2)
+  ok - 4f writer reports the md_path for the opportunity
+--- Behavior 5: G-2 single setCurrent + divergence disclosure ---
+  ok - 5a setCurrent called EXACTLY once
+  ok - 5b synthesize gate carries jtbd_divergence
+  ok - 5c divergence names the diverging dimension
+  ok - 5d still exactly one setCurrent after synthesize
+  ok - 5e run completed ok (divergence disclosed, not fatal)
+--- Behavior 6: D-03 structural source assertions ---
+  ok - 6a no compute-hsi / python / .py / spawn-python surface (comment-stripped)
+  ok - 6b compute default names scoreMeasured
+  ok - 6c compute default names eureka-room-report
+  ok - 6d exactly one setCurrent call site (G-2)
+  ok - 6e terminates through writeCloseLoop / close-loop-writer
+  ok - 6f no raw INSERT INTO (comment-stripped)
+  ok - 6g no mindrian-designs reference
+  ok - 6h no em-dash
+
+PASS - test-223-intel-pipeline: 39 passed, 0 failed
+>>> tests/test-223-intel-pipeline.cjs: PASSED
+
+--- tests/test-265-intel-roster-fan.cjs ---
+--- Arm 1: rosterToCells pure helper ---
+  ok - 1a returns ok:true
+  ok - 1b returns 4 cells (2 entities x 2 axes)
+  ok - 1c every cell carries entity, axis, handle, cell_id
+  ok - 1d cell_id deterministic across two calls
+  ok - 1e cell_ids all unique
+--- Arm 2: rosterToCells rejection arm ---
+  ok - 2a non-array roster -> ok:false with typed reason
+  ok - 2b empty roster -> ok:false with typed reason
+  ok - 2c entry with no usable handle -> ok:false with typed reason
+  ok - 2d none of the rejection paths throw
+--- Arm 3: JTBD-mode regression (no roster) ---
+  (no-roster plan.dimensions: ["demand-evidence","competitive-landscape","feasibility"])
+  ok - 3a plan.dimensions is the JTBD-derived list
+  ok - 3b plan.roster_mode is falsy
+  ok - 3c plan.roster is absent
+--- Arm 4: roster substitution (dry-run) ---
+  ok - 4a plan.roster_mode is true
+  ok - 4b plan.roster reports {entities:3, axes:3, cells:9}
+  ok - 4c plan.dimensions carries the 9 cell ids
+--- Arm 5: fan-approve gate still fires in roster mode ---
+  ok - 5a run halts
+  ok - 5b halt message contains "no research dispatched"
+  ok - 5c fetch stub called ZERO times
+--- Arm 6: cap clamp arm ---
+  ok - 6a plan.fan.requested records the larger number
+  ok - 6b plan.fan.planned clamped to the fanCap
+  ok - 6c plan.roster.cells is the full 15 (5 entities x 3 axes)
+--- Arm 7: attribution survives to close ---
+  ok - 7a run completed ok
+  ok - 7b writeFn was called with a payload
+  ok - 7c every claim carried into close names its entity and axis (an unattributed result is what a plain research pass already produces)
+
+PASS - test-265-intel-roster-fan: 24 passed, 0 failed (7 arms)
+>>> tests/test-265-intel-roster-fan.cjs: PASSED
+
+--- tests/test-quick-260910-dk1-intel-pipeline-lens-contract.cjs ---
+--- Behavior 1: direct seam (extractContext one-object, camelCase lensSet) ---
+  ok - exposes _internal.defaultResearchFn
+  ok - extractContext called exactly once
+  ok - extractContext called with exactly ONE argument
+  ok - extractContext argument is a plain object
+  ok - extractContext arg.roomDir === ctx.roomDir
+  ok - extractContext arg.topic is a non-empty string
+  ok - extractContext arg.db === DB_STUB (strict)
+  ok - runSourceLens called exactly once
+  ok - runSourceLens called with exactly ONE argument
+  ok - runSourceLens argument is a plain object
+  ok - driver arg.lensSet deep-equals FIXED_LENS_SET
+  ok - driver arg.lensSet has length >= 1
+  ok - driver arg.roomDir === ctx.roomDir
+  ok - driver arg.topic is a non-empty string
+  ok - driver arg.preflight === FIXED_PREFLIGHT (strict)
+  ok - driver arg.stage is a string
+  ok - driver arg.db === DB_STUB (strict)
+  ok - driver arg.dimension === 'market-sizing'
+  ok - driver arg has NO own property lens_set (snake_case must not leak)
+  ok - returned pass quality === 'ok'
+  ok - returned pass has exactly 1 finding
+  ok - finding text === 'finding one'
+  ok - finding dimension === 'market-sizing'
+--- Behavior 2: topic derivation (handle wins, else dimension label) ---
+  ok - driver topic === 'Acme Robotics' when ctx.handle present
+  ok - extractor topic matches driver topic (handle case)
+  ok - driver topic === dimension label when no handle
+  ok - extractor topic matches driver topic (no-handle case)
+--- Behavior 3: public path threading (runIntelPipeline seams, no researchFn) ---
+  ok - driverSpy was called at least once
+  ok - every recorded driver argument carries a non-empty lensSet
+  ok - run is not halted at the fan stage
+--- Behavior 4: structural source assertions ---
+  ok - source contains lensSet:
+  ok - source contains extractContext({
+  ok - source does NOT match extractContext(context.roomDir positional form
+  ok - source has no em-dash
+
+PASS - test-quick-260910-dk1-intel-pipeline-lens-contract: 34 passed, 0 failed
+>>> tests/test-quick-260910-dk1-intel-pipeline-lens-contract.cjs: PASSED
+
+--- tests/test-tool-router-grouped-reference.cjs ---
+  ok exact command "rooms" resolves
+  ok grouped sub-command "rooms-new" falls back to family reference
+  ok grouped sub-command "rooms-list" falls back to family reference
+  ok grouped sub-command "rooms-open" falls back to family reference
+  ok grouped sub-command "rooms-close" falls back to family reference
+  ok grouped sub-command "rooms-archive" falls back to family reference
+  ok grouped sub-command "rooms-where" falls back to family reference
+  ok grouped sub-command "scout-health" falls back to family reference
+  ok grouped sub-command "scout-deadlines" falls back to family reference
+  ok grouped sub-command "scout-competitors" falls back to family reference
+  ok grouped sub-command "scout-hsi" falls back to family reference
+  ok grouped sub-command "scout-snapshot" falls back to family reference
+  ok grouped sub-command "act-chain" falls back to family reference
+  ok grouped sub-command "act-swarm" falls back to family reference
+  ok grouped sub-command "act-dry-run" falls back to family reference
+  ok unknown command stays null
+
+tool-router-grouped-reference: ALL PASS
+>>> tests/test-tool-router-grouped-reference.cjs: PASSED
+
+--- tests/test-205-surface-fence.cjs ---
+  ok - every registry entry carries surface = navigator|internal
+  ok - the 11 D-Q6 internal commands are all present and surface:internal
+  ok - exactly 11 entries are surface:internal (no over-tagging)
+  ok - the generator fails closed on a renamed/removed internal command
+  ok - filterToNavigator over ALL registry commands drops every internal entry
+  ok - filterToNavigator excludes every known internal command by name
+  ok - methodologyExitsOnly returns only kind:methodology entries
+  ok - isInternalSurface(dogfood-flush) === true
+  ok - isInternalSurface(/mos:dogfood-flush) === true
+  ok - isNavigatorSurface(funding) === true
+  ok - isNavigatorSurface(dogfood-flush) === false
+  ok - isMethodology(beautiful-question) === true
+  ok - isMethodology(admin) === false
+  ok - unknown command soft-fails to navigator (not internal)
+  ok - surface-fence.cjs performs no fs write and no network call
+  ok - tool-router.cjs requires lib/core/surface-fence.cjs
+  ok - tool-router.cjs calls filterToNavigator on its suggest path
+  ok - no gear-shift / FUSION exit is CLI-only (MCP-invisible)
+  ok - every gear-shift exit resolves to kind:methodology
+  ok - ALL_TOOL_COMMANDS mints no new tool (unique membership pinned at 66)
+
+20 checks passed
+>>> tests/test-205-surface-fence.cjs: PASSED
+
+--- tests/test-311-admin-visibility.cjs ---
+  ok - case 1: isAdmin omitted -- admin-visibility candidate ABSENT (fail-closed default)
+  ok - case 2: isAdmin: false -- admin-visibility candidate ABSENT
+  ok - case 3: isAdmin: true -- admin-visibility candidate IS present
+  ok - case 4: isAdmin: "true" (string) -- admin-visibility candidate ABSENT (strict === true read)
+  ok - case 5: non-admin visibility values unaffected under isAdmin: false
+  ok - case 6: live-registry regression anchor -- non-admin top-3 excludes /mos:admin and /mos:dogfood-flush
+  ok - case 7: navigation-engine-offer.cjs computes and passes a boolean isAdmin into rankForSelector
+  ok - case 8: unknowns/orchestrator.cjs computes and passes a boolean isAdmin into rankForSelector
+  ok - case 9: scripts/suggest-next-command.cjs requires check-admin-identity.cjs and wires isAdmin into the rankForSelector call
+  ok - case 10: no second admin-identity heuristic across all five touched source files
+  ok - case 11: scope boundary held -- dial-reach-orchestrator.cjs and admin-command-gate.cjs are byte-identical to their pinned pre-phase hashes
+test-311-admin-visibility: GREEN (fail-closed isAdmin filter proven on fixture + real registry; 3 call sites wired; scope boundary held)
+>>> tests/test-311-admin-visibility.cjs: PASSED
+
+--- tests/test-kwl-meeting-mcp-honesty.cjs ---
+Quick 260903-kwl: meeting MCP tool honesty pin
+  ok - capture map is non-empty (harness reached real registrations)
+  ok - the `meeting` tool registration was actually found
+
+-- DESCRIPTION_HONEST --
+  ok - description does not contain overclaim: "parses a transcript and files it"
+  ok - description does not contain overclaim: "runs the full meeting-intelligence pass"
+  ok - description does not contain overclaim: "resolves who said what"
+  ok - description mentions artifact_file
+  ok - description length >= 120 chars (fast local fail)
+  ok - description carries no em-dash (fast local fail)
+  ok - description starts with a capital letter (fast local fail)
+  ok - description ends with a sentence terminator (fast local fail)
+
+-- NO_WRITE_MARKER_ALL_BRANCHES --
+  ok - MEETING_COMMANDS is exported and non-empty
+  ok - `file-meeting` response carries **filed: false** within its first three lines
+  ok - `pipeline` response carries **filed: false** within its first three lines
+  ok - `speakers` response carries **filed: false** within its first three lines
+
+-- PROTOCOL_PRESENT --
+  ok - file-meeting response contains Claimify pass name "Selection"
+  ok - file-meeting response contains Claimify pass name "Disambiguation"
+  ok - file-meeting response contains Claimify pass name "Decomposition"
+  ok - file-meeting response contains Claimify pass name "Typing"
+  ok - file-meeting response contains at least 3 of the 6 knowledge_type members
+
+-- NO_WRITE_PROPERTY --
+  ok - no file anywhere under the room dir contains the sentinel after file-meeting
+  ok - room.db does not spring into existence from a reference-only call
+
+-- DRIFT_GUARD --
+  ok - shared taxonomy token "Selection" appears in both filing-protocol.md and file-meeting.md
+  ok - shared taxonomy token "Disambiguation" appears in both filing-protocol.md and file-meeting.md
+  ok - shared taxonomy token "Decomposition" appears in both filing-protocol.md and file-meeting.md
+  ok - shared taxonomy token "Typing" appears in both filing-protocol.md and file-meeting.md
+  ok - shared taxonomy token "fact" appears in both filing-protocol.md and file-meeting.md
+  ok - shared taxonomy token "causal" appears in both filing-protocol.md and file-meeting.md
+  ok - shared taxonomy token "heuristic" appears in both filing-protocol.md and file-meeting.md
+  ok - shared taxonomy token "anomaly_cue" appears in both filing-protocol.md and file-meeting.md
+  ok - shared taxonomy token "mental_model" appears in both filing-protocol.md and file-meeting.md
+  ok - shared taxonomy token "assumption" appears in both filing-protocol.md and file-meeting.md
+  ok - shared taxonomy token "decision" appears in both filing-protocol.md and file-meeting.md
+  ok - shared taxonomy token "action-item" appears in both filing-protocol.md and file-meeting.md
+  ok - shared taxonomy token "insight" appears in both filing-protocol.md and file-meeting.md
+  ok - shared taxonomy token "advice" appears in both filing-protocol.md and file-meeting.md
+  ok - shared taxonomy token "question" appears in both filing-protocol.md and file-meeting.md
+  ok - shared taxonomy token "noise" appears in both filing-protocol.md and file-meeting.md
+
+  37 passed, 0 failed (5 scenarios: DESCRIPTION_HONEST, NO_WRITE_MARKER_ALL_BRANCHES, PROTOCOL_PRESENT, NO_WRITE_PROPERTY, DRIFT_GUARD; branches driven: file-meeting, pipeline, speakers)
+>>> tests/test-kwl-meeting-mcp-honesty.cjs: PASSED
+
+--- tests/test-rooms-open-actually-switches.cjs ---
+
+RCA rooms-open-false-success -- rooms-open must actually switch the active room
+
+  PASS  T1 openRoom actually changes get-active ground truth (the regression)
+  PASS  T2 a failed write never yields ok:true
+  PASS  T3 unknown room returns room_not_found and leaves active untouched
+  PASS  T4 archived room refuses without confirmation, proceeds with it
+  PASS  T5 missing and traversal-shaped room args are refused
+  PASS  T6 a switch also binds the session (write-scope-check Leg A)
+  PASS  T7 structural: rooms-open executes and mutating siblings cannot claim completion
+  PASS  T8 orchestration rooms-open moves ground truth end to end
+  PASS  T9 orchestration rooms-open on an unknown room returns an ERROR, not a plausible payload
+  PASS  T10 unimplemented mutating siblings say NOT EXECUTED instead of claiming completion
+
+ALL PASS: 10 passed, 0 failed
+
+>>> tests/test-rooms-open-actually-switches.cjs: PASSED
+
+--- tests/test-395-room-isolation.cjs ---
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+PASS: I1 control: room_state status reads the bound room
+PASS: I2 intelligence find-connections reads only the bound room
+PASS: I3 methodology lean-canvas reads only the bound room
+PASS: I4 analysis analyze-systems reads only the bound room
+PASS: I5 export dashboard reads only the bound room
+PASS: I6 orchestration scout reads only the bound room
+PASS: I7 room_content help reads only the bound room
+PASS: I8 meeting pipeline reads only the bound room
+PASS: I9 intelligence grade reads only the bound room
+PASS: I10 room_graph visualize-room reads the bound room, not the empty boot directory
+PASS: I11 methodology records its pipeline step in the bound room only
+PASS: I12 an unbound session keeps the boot-time room (unchanged behavior)
+
+12 passed, 0 failed
+>>> tests/test-395-room-isolation.cjs: PASSED
+
+--- tests/test-400-3-room-db-opener.cjs ---
+
+-- group door --
+PASS: O1 a ready room under a held foreign write opens in less than 300 ms and reads nodes (measured 1 ms)
+PASS: O2 the first open stamps user_version with _schemaStamp(); a second open leaves it unchanged
+PASS: O3 a stamped room skips the chain (a deleted sentinel stays deleted); user_version 0 re-runs it and restamps
+PASS: O4 Pitfall 6: a dropped trigger is re-created and change_log_epoch is re-minted
+PASS: O5 a dropped room_tx_context is re-created with its id 1 row
+PASS: O6 a graph-only room.db (user_version 0) gets the identity table and the stamp
+PASS: O7 an unstamped migrated room under a held foreign write opens in less than 300 ms and stays unstamped (measured 1 ms)
+PASS: O8 _schemaStamp() is the 7-hex sha256 prefix of the chain source text (first-process stamp cost 2.06 ms)
+PASS: O9 writeProbe under a held foreign write throws RoomDbBusyError after 600 ms or more and closes its handle (measured 755 ms)
+PASS: O9 writeProbe with no holder returns a handle with no open transaction, and a write through it succeeds
+
+-- group consumers --
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+PASS: T1 runDerivation on a ready room under a held foreign write throws RoomDbBusyError and writes no node
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+PASS: T2 runGraphRefine on a ready room under a held foreign write throws RoomDbBusyError and writes no node or edge
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+PASS: T3 readinessFor governed_write under a held foreign write is ready or room_db_unreadable with cause busy, never a broken cause
+
+-- group hookcap --
+PASS: K1 4 busy writes in one hook process wait once (about 750 ms), then fail at once (measured [753,0,0,0] ms, total 753 ms)
+
+-- group probe --
+PASS: P1 probeWrite under a held write: null, reason room_db_busy, and openRoomDb got {writeProbe: true, busyMs: 200} (measured 203 ms)
+PASS: P2 probeWrite on a free room: a handle, no reason, and openRoomDb got {writeProbe: true}
+PASS: P3 openRoomDbForCaller has no BEGIN IMMEDIATE of its own and passes writeProbe: true
+
+17 passed, 0 failed
+>>> tests/test-400-3-room-db-opener.cjs: PASSED
+
+--- tests/test-sqlite-battle.cjs ---
+TAP version 13
+# Subtest: SQLITE-BATTLE: Edge case stress tests
+    # Subtest: BATTLE-01: SQL injection resistance
+        # Subtest: indexes artifact with SQL injection in title
+        ok 1 - indexes artifact with SQL injection in title
+          ---
+          duration_ms: 55.325174
+          type: 'test'
+          ...
+        # Subtest: nodes table survives injection attempt
+        ok 2 - nodes table survives injection attempt
+          ---
+          duration_ms: 0.130914
+          type: 'test'
+          ...
+        # Subtest: preserves SQL payload verbatim in title
+        ok 3 - preserves SQL payload verbatim in title
+          ---
+          duration_ms: 0.101302
+          type: 'test'
+          ...
+        1..3
+    ok 1 - BATTLE-01: SQL injection resistance
+      ---
+      duration_ms: 55.94365
+      type: 'suite'
+      ...
+    # Subtest: BATTLE-02: Unicode stress
+        # Subtest: indexes artifact with multi-script Unicode content
+        ok 1 - indexes artifact with multi-script Unicode content
+          ---
+          duration_ms: 10.974043
+          type: 'test'
+          ...
+        # Subtest: preserves Unicode title through JSON roundtrip
+        ok 2 - preserves Unicode title through JSON roundtrip
+          ---
+          duration_ms: 0.303904
+          type: 'test'
+          ...
+        1..2
+    ok 2 - BATTLE-02: Unicode stress
+      ---
+      duration_ms: 11.400287
+      type: 'suite'
+      ...
+    # Subtest: BATTLE-03: structural index writes membership, NOT the cascade (post-MEDIUM-4)
+        # Subtest: creates the structural BELONGS_TO edge for the artifact and does NOT create an INFORMS edge from the [[wikilink]]
+        ok 1 - creates the structural BELONGS_TO edge for the artifact and does NOT create an INFORMS edge from the [[wikilink]]
+          ---
+          duration_ms: 15.156511
+          type: 'test'
+          ...
+        1..1
+    ok 3 - BATTLE-03: structural index writes membership, NOT the cascade (post-MEDIUM-4)
+      ---
+      duration_ms: 15.428111
+      type: 'suite'
+      ...
+    # Subtest: BATTLE-04: structural index does NOT write CONTRADICTS (post-MEDIUM-4)
+        # Subtest: does NOT create a CONTRADICTS edge from a contradiction-near-wikilink artifact (derivation is the sole cascade source)
+        ok 1 - does NOT create a CONTRADICTS edge from a contradiction-near-wikilink artifact (derivation is the sole cascade source)
+          ---
+          duration_ms: 11.248434
+          type: 'test'
+          ...
+        1..1
+    ok 4 - BATTLE-04: structural index does NOT write CONTRADICTS (post-MEDIUM-4)
+      ---
+      duration_ms: 11.411653
+      type: 'suite'
+      ...
+    # Subtest: BATTLE-05: Large content (1MB)
+        # Subtest: indexes 1MB artifact in under 500ms
+        ok 1 - indexes 1MB artifact in under 500ms
+          ---
+          duration_ms: 16.375018
+          type: 'test'
+          ...
+        1..1
+    ok 5 - BATTLE-05: Large content (1MB)
+      ---
+      duration_ms: 16.610524
+      type: 'suite'
+      ...
+    # Subtest: BATTLE-06: Rapid sequential writes (50x)
+        # Subtest: writes 50 artifacts without error
+        ok 1 - writes 50 artifacts without error
+          ---
+          duration_ms: 525.706056
+          type: 'test'
+          ...
+        1..1
+    ok 6 - BATTLE-06: Rapid sequential writes (50x)
+      ---
+      duration_ms: 525.787317
+      type: 'suite'
+      ...
+    # Subtest: BATTLE-07: rebuildGraph consistency
+        # Subtest: re-indexes all artifacts from filesystem
+        ok 1 - re-indexes all artifacts from filesystem
+          ---
+          duration_ms: 21.865729
+          type: 'test'
+          ...
+        1..1
+    ok 7 - BATTLE-07: rebuildGraph consistency
+      ---
+      duration_ms: 21.937717
+      type: 'suite'
+      ...
+    # Subtest: BATTLE-08: queryGraph SQL injection safety
+        # Subtest: survives injection in query string
+        ok 1 - survives injection in query string
+          ---
+          duration_ms: 0.195823
+          type: 'test'
+          ...
+        # Subtest: returns results for valid query
+        ok 2 - returns results for valid query
+          ---
+          duration_ms: 0.100104
+          type: 'test'
+          ...
+        1..2
+    ok 8 - BATTLE-08: queryGraph SQL injection safety
+      ---
+      duration_ms: 0.360238
+      type: 'suite'
+      ...
+    # Subtest: BATTLE-09: graphStats shape
+        # Subtest: returns node counts by type and edge counts by type
+        ok 1 - returns node counts by type and edge counts by type
+          ---
+          duration_ms: 0.206691
+          type: 'test'
+          ...
+        1..1
+    ok 9 - BATTLE-09: graphStats shape
+      ---
+      duration_ms: 0.246972
+      type: 'suite'
+      ...
+    # Subtest: BATTLE-10: Empty .md file
+        # Subtest: handles empty file without crash
+        ok 1 - handles empty file without crash
+          ---
+          duration_ms: 9.12649
+          type: 'test'
+          ...
+        1..1
+    ok 10 - BATTLE-10: Empty .md file
+      ---
+      duration_ms: 9.209745
+      type: 'suite'
+      ...
+    # Subtest: BATTLE-11: Frontmatter-only file
+        # Subtest: indexes file with frontmatter but no body
+        ok 1 - indexes file with frontmatter but no body
+          ---
+          duration_ms: 9.428301
+          type: 'test'
+          ...
+        1..1
+    ok 11 - BATTLE-11: Frontmatter-only file
+      ---
+      duration_ms: 9.521027
+      type: 'suite'
+      ...
+    # Subtest: BATTLE-12: Corrupt database detection
+        # Subtest: rejects corrupt database file
+        ok 1 - rejects corrupt database file
+          ---
+          duration_ms: 1.221299
+          type: 'test'
+          ...
+        1..1
+    ok 12 - BATTLE-12: Corrupt database detection
+      ---
+      duration_ms: 1.332272
+      type: 'suite'
+      ...
+    1..12
+ok 1 - SQLITE-BATTLE: Edge case stress tests
+  ---
+  duration_ms: 817.648665
+  type: 'suite'
+  ...
+1..1
+# tests 16
+# suites 13
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 837.391553
+>>> tests/test-sqlite-battle.cjs: PASSED
+
+--- lib/memory/index-artifact-transaction.test.cjs ---
+index-artifact-transaction: all tests passed (happy-path nodes=1, rollback-countBefore=1, rollback-countAfter=1, t4-lock-released-after-rollback=1==1)
+>>> lib/memory/index-artifact-transaction.test.cjs: PASSED
+
+--- lib/memory/lazygraph-rs-discoveries-view.test.cjs ---
+lazygraph-rs-discoveries-view: all assertions passed (bound-param room_slug read + id-shaped read over the view)
+>>> lib/memory/lazygraph-rs-discoveries-view.test.cjs: PASSED
+
+--- tests/test-substrate-contract.cjs ---
+  ok   Case 1 known-good: navigation.cjs use produces zero violations
+  ok   Case 2 known-bad: direct sqlite require flagged (M3)
+  ok   Case 3 known-bad: raw fs read of room.db flagged (M2)
+  ok   Case 4 known-bad: Cypher MATCH with interpolation flagged (M4)
+  ok   Case 5 known-good: parameterized Cypher produces zero violations
+  ok   Case 5b m4 precision: non-Cypher "match"+${...} strings are NOT flagged
+  ok   Bonus A superset: raw INSERT INTO nodes flagged (un-provenanced write class)
+  ok   Bonus B superset: require of lazygraph-ops from non-allowlisted path flagged (chokepoint carry-forward)
+  ok   Net-new C: an unrelated edit to a file with a pre-existing bypass is NOT flagged
+  ok   Net-new D: a diff that ADDS an openGraph bypass IS flagged at the added line
+
+Substrate Contract suite: 10 passed, 0 failed
+>>> tests/test-substrate-contract.cjs: PASSED
+
+--- tests/test-270-tool-schema-budget.cjs ---
+Phase 270-06 (MEMOP-10): tool-schema token baseline, measured not assumed
+  ok - harness reached real data
+  ok - the measured surface matches the recorded AFTER toolCount
+  ok - the measured totalBytes is within 10 percent of the recorded AFTER
+  ok - router tools and atomic tools are accounted separately
+  ok - the phase's token effect is stated as a measured delta
+
+budget: 76 tools, 38236 desc bytes, 48014 schema bytes, 86250 total, ~21563 approx tokens (router 9 / atomic 67)
+delta 270-06 -> 374-13: toolCount +40 (111.11%), totalBytes +56930 (198.58%), approxTokens +14233 (198.59%)
+
+5 passed, 0 failed
+>>> tests/test-270-tool-schema-budget.cjs: PASSED
+
+--- tests/test-3692-four-commands.cjs ---
+FC1 measured: 4 of 4 command files have the heading
+PASS: FC1 each command body carries the Plan-run route with its perspective, the card steps and the file step
+PASS: FC1b the frontmatter of the four commands is byte-identical to HEAD
+FC2 measured: rs leaves=9 researchable openalex=8
+PASS: FC2 perspective-recall rs answers ok with a researchable openalex leaf
+FC2 measured: analogies leaves=2 researchable openalex=1
+PASS: FC2 perspective-recall analogies answers ok with a researchable openalex leaf
+FC2 measured: connections leaves=7 researchable openalex=3
+PASS: FC2 perspective-recall connections answers ok with a researchable openalex leaf
+FC2 measured: hsi leaves=8 researchable openalex=7
+PASS: FC2 perspective-recall hsi answers ok with a researchable openalex leaf
+FC3 measured: review approve code=0 ok=true
+FC3 measured: run-quick code=0 status=done logged=3 planned strings=3 outside plan=0
+PASS: FC3 one full route (rs): review approve, then run-quick answers done; the replay log holds the plan strings
+FC4 measured: build-skill-mirrors exit=0
+PASS: FC4 build-skill-mirrors exits 0
+FC4 measured: build-connector-registry exit=0
+PASS: FC4 build-connector-registry exits 0
+FC4 measured: build-orchestration-projection exit=0
+PASS: FC4 build-orchestration-projection exits 0
+FC4 measured: check-render-coverage exit=0
+PASS: FC4 check-render-coverage exits 0
+FC4 measured: check-shape-declaration exit=0
+PASS: FC4 check-shape-declaration exits 0
+PASS: FC5 no em or en dash in the new sections, the four mirrors, or this test; zero network attempts
+--- test-3692-four-commands ---
+PASS: 13 FAIL: 0
+>>> tests/test-3692-four-commands.cjs: PASSED
+
+--- tests/test-265-file-meeting-gates.cjs ---
+PASS arm 1-declared-vs-rendered
+PASS arm 2-date-before-extraction
+PASS arm 3-length-probe
+PASS arm 4-approval-gate-not-bypassed
+
+Phase 265 Plan 10 file-meeting gate tripwire: 4 passed, 0 failed
+>>> tests/test-265-file-meeting-gates.cjs: PASSED
+
+--- tests/test-386-semantic-scholar-approval.cjs ---
+ok - S1
+ok - S2
+ok - S3 (5 calls)
+ok - S8 (5 records)
+ok - S4
+ok - S5
+ok - S6
+ok - S7
+ok - S7b (5 calls)
+ok - S9
+ok - S10
+>>> tests/test-386-semantic-scholar-approval.cjs: PASSED
+
+--- tests/test-363-baseline.cjs ---
+PASS: 1 base_sha is 40-hex and an ancestor of HEAD
+PASS: 2 every registry digest recomputes from git show <base_sha>
+PASS: 3 every command digest, body digest and frontmatter key list recomputes
+PASS: 4 every anchor string occurs exactly once at base_sha
+PASS: 5 quick_pass_line_count recomputes at base_sha
+PASS: 6 dependency sets recompute at base_sha
+PASS: 7 the fixture file holds no em-dash or en-dash
+PASSED=7 FAILED=0
+>>> tests/test-363-baseline.cjs: PASSED
+
+--- tests/test-update-restart-cue.cjs ---
+PASS (a) mismatch: exit 0
+PASS (a) mismatch: parseable envelope
+PASS (a) mismatch: continue:true (non-blocking)
+PASS (a) mismatch: additionalContext present
+PASS (a) mismatch: cue names both versions
+PASS (a) mismatch: cue says restart
+PASS (a) mismatch: systemMessage banner present
+PASS (b) match: exit 0
+PASS (b) match: continue:true
+PASS (b) match: NO restart additionalContext
+PASS (b) match: NO systemMessage
+PASS (c1) malformed: exit 0 (no throw)
+PASS (c1) malformed: continue:true
+PASS (c1) malformed: no stale cue
+PASS (c2) missing: exit 0 (no throw)
+PASS (c2) missing: continue:true
+PASS (d) update.md: RESTART banner present
+PASS (d) update.md: banner explains expected/not broken
+PASS (d) update.md: banner in final quarter (ends-with)
+PASS (d) update.md: references mindrian-ascii-logo
+PASS (e) never blocks: fresh install, doctor absent (inconclusive): exit 0
+PASS (e) never blocks: fresh install, doctor absent (inconclusive): continue:true
+PASS (e) never blocks: fresh install, doctor absent (inconclusive): no stopReason
+PASS (e) never blocks: malformed marker: exit 0
+PASS (e) never blocks: malformed marker: continue:true
+PASS (e) never blocks: malformed marker: no stopReason
+PASS (e) never blocks: marker for an older version: exit 0
+PASS (e) never blocks: marker for an older version: continue:true
+PASS (e) never blocks: marker for an older version: no stopReason
+
+29 passed, 0 failed
+>>> tests/test-update-restart-cue.cjs: PASSED
+
+--- tests/test-341-update-collapsed.cjs ---
+PASS: commands/update.md has exactly four "### Step " headings
+PASS: the retired touch-file literal appears nowhere in the live tree
+PASS: scripts/post-update-activation.cjs does not exist
+PASS: scripts/doctor.cjs has no post-update flag
+PASS: scripts/doctor.cjs STILL has the activation-reached-the-wire point
+PASS: hooks/hooks.json parses and STILL registers the preflight host and the npm-reconcile backstop
+  measured SessionStart entries: 9
+PASS: SessionStart hook count is unchanged at 9
+PASS: scripts/check-version-and-sha.cjs has no GitHub tag-ref call and no hotfix STATUS
+
+update-collapsed: PASS=8 FAIL=0
+>>> tests/test-341-update-collapsed.cjs: PASSED
+
+--- tests/test-354-extract-shallow-contract.cjs ---
+test-354-extract-shallow-contract
+  ok - extract_shallow call succeeds through the MCP handler
+  ok - response parses as JSON
+  ok - response.persisted === false
+  ok - response.persist_via === 'claim_write'
+  ok - room.db node count unchanged after reopening through a new handle
+  ok - room.db edge count unchanged after reopening through a new handle
+  ok - room.db memory_event count unchanged after reopening through a new handle
+  ok - room directory listing unchanged
+  ok - client.listTools() returns extract_shallow
+  ok - extract_shallow description does not claim it routes graph writes
+  ok - extract_shallow description states it writes nothing
+  ok - agents/larry-extended.md no longer claims the parser writes 3-5 nodes
+  ok - references/personality/agent-operations.md no longer claims the parser writes 3-5 nodes
+  ok - agents/larry-extended.md names claim_write as the persistence step
+  ok - references/personality/agent-operations.md names claim_write as the persistence step and extract_shallow as a pure parse
+
+PASS (15 checks)
+>>> tests/test-354-extract-shallow-contract.cjs: PASSED
+
+--- tests/test-356-larry-contract.cjs ---
+--- leg 1: Post-Gate Handoff section extraction ---
+PASS: references/personality/agent-operations.md has a "## Post-Gate Handoff" heading
+PASS: the Post-Gate Handoff section matches /halts at the first material/i
+PASS: the Post-Gate Handoff section contains "runChain"
+PASS: the agent compact rule names runChain, no approve no handoff, and agent-operations.md
+PASS: the agent no longer holds a "## Post-Gate Handoff" heading (it moved, D-03)
+
+--- leg 2: no redefinition of material as irreversible (D-12) ---
+PASS: no line in larry-extended.md, agent-operations.md or larry-personality SKILL.md redefines material as irreversible
+
+--- leg 3: forced_material reason-code consistency ---
+PASS: lib/core/chain-executor.cjs carries the literal 'forced_material' at least 2 times (non-comment lines)
+  informational (not asserted): larry-extended.md mentions forced_material = false
+
+--- leg 4: D-03 policy independence from larry-extended ---
+PASS: the policy instructions state irreversible is narrower than material
+PASS: the policy file text contains no "larry-extended" substring
+
+--- leg 5: handoff seam runs with and without a ledger ---
+PASS: handoff seam (default env) exits 0 with no NETWORK_ATTEMPT_356 in stderr
+PASS: handoff seam (ledger absent) exits 0 with no NETWORK_ATTEMPT_356 in stderr
+handoff seam with shipped ledger: PASS
+
+--- leg 6: agents/larry-extended.md carries no 356 commit ---
+PASS: no agents/larry-extended.md commit subject names phase 356
+
+PASS: NET_ATTEMPTS === 0 (no network egress attempted by this test)
+
+test-356-larry-contract: PASS (13 checks)
+>>> tests/test-356-larry-contract.cjs: PASSED
+
+--- tests/test-chain-executor-part8-leak.cjs ---
+test-chain-executor-part8-leak
+  ok - Part 8 leak scan clean across 15 Phase-166 surfaces (zero Brain-write / raw-fetch / external-http / brain-client token)
+
+test-chain-executor-part8-leak: PASS
+>>> tests/test-chain-executor-part8-leak.cjs: PASSED
+
+--- tests/test-larry-handoff-seam.cjs ---
+test-larry-handoff-seam
+  ok - Test 1: after approve, the seam hands the chain to runChain -- autonomous_safe prefix auto-runs, halts at the first material step
+  ok - Test 2: a material step mid-chain halts the auto-run -- no material step is ever auto-run (safe-halt preserved)
+  ok - Test 3: GUIDED default (no approve) -- one suggest line, end at the gate, NO auto-sequence
+  ok - Test 4: resolver discipline + Part 8 -- chain from composeWorkflow, posture from local registry, Brain push is an OFFER
+  ok - Test 5: runChain is the shared loop runner the larry seam hands the gate-approved chain to
+  ok - Test 6: both larry docs name chain-executor/runChain AND the safe-halt rule is preserved verbatim
+
+PASS (6/6)
+>>> tests/test-larry-handoff-seam.cjs: PASSED
+
+--- tests/test-115-persona-variants.sh ---
+PASS: Test 1: persona_variants has 10 keys (1 default + 9 Canon Appendix C hirer types)
+PASS: Test 2: persona_variants.default == initialPrompt == lib/copy/115-spec-strings.cjs INITIAL_PROMPT_DEFAULT (byte-exact)
+PASS: Test 3: founder + researcher + investor are 3 unique non-default strings (AC-115-04 minimum 3 satisfied)
+PASS: Test 4: 6 keys (researcher_ind, founder_grant, operator, mentor, domain_expert, student) aliased to default
+PASS: Test 5: agent body holds the compact turn-1 rule; the operations reference holds role_blend lookup + cold-start fallback + 115-02 artifact references
+PASS: Test 6: Phase 114 baseline preserved (name, model, color, skills array)
+PASS: Test 7: no em-dashes in agents/larry-extended.md
+
+==== test-115-persona-variants.sh: 7/7 PASSED ====
+>>> tests/test-115-persona-variants.sh: PASSED
+
+--- tests/test-386-research-speaker-approval.cjs ---
+ok - RS1
+ok - RS2
+ok - RS3
+ok - RS7
+ok - RS4
+ok - RS5
+ok - RS6
+ok - RS8
+ok - RS9
+>>> tests/test-386-research-speaker-approval.cjs: PASSED
+
+--- tests/test-261030-eo7-research-speaker-apply-context.cjs ---
+ok - A1. sed e-flag context: no marker, context written exactly
+ok - A2. sed w-flag context: no file written, context written exactly
+ok - B1. context with slashes: rc 0, context written exactly
+ok - B2. context with ampersands: rc 0, context written exactly
+ok - B3. context with backslashes: rc 0, context written exactly
+ok - B4. context with a line break: rc 0, context written exactly
+ok - C. normal contexts on 3 profile shapes: bytes equal the bc75d431e cut
+ok - D. source pins: no sed line holds PROJECT_CONTEXT, 1 ENVIRON[ line
+research-speaker-apply-context: ALL PASS
+>>> tests/test-261030-eo7-research-speaker-apply-context.cjs: PASSED
+
+--- tests/test-261030-eo7-research-speaker-urlencode.cjs ---
+ok - A1. OLD urlencode equals the pinned bc75d431e literal
+ok - A2. repo urlencode equals the pinned argv literal
+ok - A3. the urlencode function differs from the OLD function in exactly one line (the python3 line)
+ok - B. plain inputs: NEW bytes equal OLD bytes, pinned literals hold
+ok - C. sed fallback (python3 fails): OLD equals NEW
+ok - D1. break-out speaker name at function level: no marker, pinned encoding
+ok - D2. $( ) speaker name at function level: no marker, pinned encoding
+ok - E. pinned divergence: apostrophe, backslash, line break
+ok - F. whole script, plain name: 3 pinned URLs, OLD equals NEW, profile unchanged
+ok - G1. whole script, break-out speaker name: no marker, pinned first URL
+ok - G2. whole script, $( ) speaker name: no marker
+ok - H. source pins: 1 curl line, 0 lines that hold quote('
+research-speaker-urlencode: ALL PASS
+>>> tests/test-261030-eo7-research-speaker-urlencode.cjs: PASSED
+
+--- tests/test-386-web-path-gate.cjs ---
+ok - GW1 order independent, list dependent
+ok - GW2 true only for the exact token
+ok - GW3 credentials refused, no content scan, no echo
+ok - GW4 one record per string for 3 providers
+ok - GW5 unknown provider and key-shaped string write nothing
+ok - GW6 no network call, fetch counter 0
+ok - GW7 CLI token, credential and record
+
+All web path gate arms passed
+>>> tests/test-386-web-path-gate.cjs: PASSED
+
+--- tests/test-36925-rid-registry-relative-path.cjs ---
+PASS: R1 relative registry path matches with cwd outside the rooms home
+PASS: R2 nested relative registry path matches
+PASS: R3 a "~/" registry path is expanded against HOME
+PASS: R4 copy guard holds: a relative path naming another folder does not match
+PASS: R5 the match does not depend on cwd (cwd inside the rooms home gives the same answer)
+
+5 passed, 0 failed
+>>> tests/test-36925-rid-registry-relative-path.cjs: PASSED
+
+--- tests/test-36925-rid-repair.cjs ---
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+PASS: A1 born room reads not_ready identity_missing and the tree hash is unchanged
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+PASS: A2 room.db removed reads room_db_missing
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+PASS: A3 room.db overwritten with 64 zero bytes reads room_db_unreadable
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+PASS: A4 three of seven keys present reads identity_incomplete naming the three
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+PASS: A5 a copied ready room reads identity_path_mismatch naming both paths
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+PASS: A6 a ready room whose registry entry is removed reads registry_missing_room
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+PASS: A7 repair on a legacy room writes every key with its source and the room reads ready
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+PASS: A8 repair without approvedBy is refused and writes nothing
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+PASS: A9 repair never overwrites a different existing room_id (identity_conflict)
+PASS: A10 repair with createDb on a scaffold-only room creates room.db and reads ready
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+PASS: A11 repair with moveAsideUnreadable renames the bad file, keeps its bytes, and reads ready
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+PASS: A12 projectRoomIdentity writes room_id into .room-root (fields kept) and the registry entry
+PASS: A13 normalizeRoomPath: Windows shapes of one folder compare equal, a different folder differs
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+PASS: A14 writeRoomIdentity with an unsafe slug throws inside BEGIN and the rollback leaves 0 room.* keys
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+PASS: A15 door in_place returns the same seven values as the default copy door
+PASS: M1 readRoomIdentity never calls the write door (openRoomDb) in its body
+PASS: M2 dash guard: no em dash or en dash in the test or the module
+
+17 passed, 0 failed
+>>> tests/test-36925-rid-repair.cjs: PASSED
+
+--- tests/test-204-room-chooser.cjs ---
+  ok - exports listRegisteredRooms
+  ok - exports hasResumableRooms
+  ok - exports formatRoomLabel
+  ok - exports buildRoomChooserVerbs
+  ok - exports renderRoomChooserCard
+  ok - exports resolvePick
+  ok - exports JUST_TALK_LABEL
+  ok - JUST_TALK_LABEL is the exact string
+  ok - zero rooms -> empty array
+  ok - one room -> single-entry array
+  ok - malformed registry does not throw
+  ok - malformed registry -> empty array
+  ok - missing registry -> empty array
+  ok - hasResumableRooms([]) -> false
+  ok - hasResumableRooms(non-array) -> false
+  ok - hasResumableRooms one active -> true
+  ok - hasResumableRooms one parked -> true
+  ok - hasResumableRooms all archived -> false
+  ok - hasResumableRooms mixed -> true
+  ok - formatRoomLabel uses venture_name + stage
+  ok - formatRoomLabel carries a recency anchor
+  ok - formatRoomLabel falls back to name when no venture_name
+  ok - formatRoomLabel falls back to no-stage string
+  ok - formatRoomLabel never throws on empty object
+  ok - 4 rooms -> 5 verbs (4 rooms + Just Talk)
+  ok - 4 rooms -> Just Talk is last verb
+  ok - 4 rooms -> header is the literal chooser header
+  ok - 4 rooms -> recommendedVerb is the most-recent room (R1)
+  ok - 4 rooms -> roomByVerb is a Map
+  ok - 4 rooms -> roomByVerb maps the R1 label back to its entry
+  ok - 6 rooms -> capped to 5 verbs (4 rooms + Just Talk)
+  ok - 6 rooms -> Just Talk last
+  ok - 6 rooms -> row 1 is B (1 day ago)
+  ok - 6 rooms -> row 2 is D (2 days ago)
+  ok - 6 rooms -> row 3 is F (3 days ago)
+  ok - 6 rooms -> row 4 is E (4 days ago)
+  ok - 6 rooms -> the two oldest (A, C) are dropped
+  ok - 6 rooms -> recommendedVerb is B
+  ok - archived room is filtered out of the verbs even though newest
+  ok - zero rooms -> only the Just Talk verb
+  ok - zero rooms -> recommendedVerb is null
+  ok - renderRoomChooserCard -> shape F.1
+  ok - renderRoomChooserCard -> carries roomByVerb Map
+  ok - renderRoomChooserCard -> rendered contract exists
+  ok - renderRoomChooserCard -> contract.verbs includes every built verb
+  ok - resolvePick(room label) -> resume action
+  ok - resolvePick(Just Talk) -> just_talk action
+  ok - resolvePick(Free-Text) -> free_text action
+  ok - resolvePick(unexpected) -> free_text action
+
+204-01 room-chooser: 49 assertions passed
+>>> tests/test-204-room-chooser.cjs: PASSED
+
+--- lib/memory/statusline-active-room-write.test.cjs ---
+statusline-active-room-write: 7/7 tests passed
+>>> lib/memory/statusline-active-room-write.test.cjs: PASSED
+
+--- tests/test-phase-56.sh ---
+=== test-phase-56: Path Resolution ===
+Test 1: resolve-room with no room anywhere
+  PASS: resolve-room returns exit 1 when no room exists (baseline)
+Test 2: resolve-room finds room via central registry (PATH-01)
+  PASS: resolve-room finds active room from central registry
+Test 3: resolve-room directory scan fallback (PATH-02)
+  PASS: resolve-room finds room via directory scan when no registry exists
+Test 4: resolve-room falls back to workspace .rooms/registry.json
+  PASS: resolve-room falls back to workspace registry
+Test 5: resolve-room legacy fallback with deprecation warning (PATH-03)
+  PASS: resolve-room returns legacy room/ path
+  PASS: deprecation warning emitted to stderr
+Test 6: Deprecation dedup -- second call has no warning
+  PASS: deprecation warning suppressed on second call (dedup works)
+Test 7: MINDRIAN_ROOMS_HOME overrides ~/MindrianRooms
+  PASS: MINDRIAN_ROOMS_HOME overrides default ~/MindrianRooms
+Test 8: room-registry create writes to central registry
+  PASS: room-registry create writes to MINDRIAN_ROOMS_HOME/.rooms/registry.json
+  PASS: room-registry create returns room entry
+  PASS: room-registry create creates room dir under ROOMS_HOME
+Test 9: room-registry list reads from central registry
+  PASS: room-registry list reads from central registry
+
+Results: 12 passed, 0 failed
+>>> tests/test-phase-56.sh: PASSED
+
+--- tests/test-127.2-04-windows-path-and-update-activation.sh ---
+PASS instance-4: normwin shim present in room-registry
+PASS instance-4: sys.platform gate present in room-registry
+PASS instance-4: shim also injected into reapply-modifications
+PASS instance-7: scripts/sessionstart-post-update-preflight.cjs exists
+PASS instance-7: doctor.cjs registers activation-reached-the-wire acceptance point
+PASS instance-7: hooks/hooks.json registers post-update-preflight
+PASS functional: doctor.cjs --help renders without crashing
+PASS functional: hooks/hooks.json parses as valid JSON
+PASS hygiene: NEW source files free of em-dashes
+
+====================================================
+test-127.2-04: 9 / 9 PASS
+====================================================
+>>> tests/test-127.2-04-windows-path-and-update-activation.sh: PASSED
+
+--- tests/test-358-b1-cli.cjs ---
+ok - rungs prints one "N. label" line per VERIFICATION_RUNGS entry, in order
+ok - rungs --json prints an array of { rung, id, label }
+ok - options prints JSON { rungs, against_kinds, methods, results } equal to the navigation constants
+ok - portrait --room <empty room> exits 0, shows all 4 states at 0, never a score
+ok - record on the bridge claim: exits 0, confirmation unchanged, checking record disputed, rung 3
+ok - after the record, nodes.review_status stays proposed; checked_by user, checked_by_id from resolveByUser
+ok - record --claim bridge (words) resolves the unique claim
+ok - record --claim grid (matches both) exits 1 with ambiguous_claim and both claim ids
+ok - record --claim tank exits 1 with claim_not_found
+ok - --rung 9 exits 1 and prints invalid_rung
+ok - omitting --rung exits 2 and the usage names --rung
+ok - --method guess exits 1 and prints invalid_method followed by the allowed methods
+ok - show <bridge id> in a NEW process prints the record and Confirmation status: proposed
+ok - show bridge (words) works
+ok - show --json prints { ok: true, room_dir, claim } with checking_record.status disputed
+ok - list --room R prints both claims with their checking status
+ok - list --room R --query ford prints only the ford claim
+ok - portrait --room R --json deep-equals navigation.readVerificationPortrait computed in-process
+ok - a later record --result supports keeps the bridge claim disputed (sticky)
+ok - record --result supports --resolves-dispute makes it checked and marks the contradiction answered
+ok - portrait with no --room, empty MINDRIAN_ROOMS_HOME/HOME, exits 1 and prints No Data Room found
+ok - claim-checks.cjs never requires node:sqlite/DatabaseSync/better-sqlite3/brain, uses the two navigation door functions, no hardcoded enum or rung-label literals
+ok - node scripts/check-substrate.cjs reports no line naming scripts/claim-checks.cjs
+ok - commands/room.md contains the checks, claim and check subcommand headers
+ok - commands/room.md names scripts/claim-checks.cjs at least 4 times
+ok - commands/room.md mentions AskUserQuestion inside the check section
+ok - commands/room.md contains "before the [section] fallback" (case-insensitive)
+ok - commands/room.md argument-hint line mentions checks, claim and check
+
+28 passed, 0 failed
+>>> tests/test-358-b1-cli.cjs: PASSED
+
+--- tests/test-358-b1-separation.cjs ---
+ok - recording every result, including a refused resolution and a sticky dispute, never changes review_status or confidence for a proposed claim
+ok - recording every result, including a refused resolution and a sticky dispute, never changes review_status or confidence for a confirmed claim
+ok - confirmNode called after two records leaves props.verification.records length 2
+ok - verification.cjs, claim-verify.cjs and claim-checks.cjs never call confirmNode or promoteNodeStatus and never touch the Brain client; claim-verify.cjs and claim-checks.cjs never require node:sqlite or DatabaseSync directly
+
+4 passed, 0 failed
+>>> tests/test-358-b1-separation.cjs: PASSED
+
+--- tests/test-358-b1-refile.cjs ---
+Phase 358-02, Task 1: RED-first re-file regression (B1-03)
+
+ok - refile 1: an identical writeClaimNode re-file keeps the checking record byte-for-byte
+ok - refile 2: a graph-derivation style re-save (4 keys only) keeps the record
+ok - refile 3: an extraProps re-projection keeps the record and stores pipeline/run_id
+ok - refile 4a: extraProps cannot forge a verification record over a real one
+ok - refile 4b: extraProps.verification on a claim with no prior record leaves no verification key
+ok - refile 4c: PROTECTED_CLAIM_KEYS includes verification, valid_from and valid_until
+ok - refile 5: re-filing a claim with no prior record never adds a verification key
+ok - refile 6: claim_write re-file through the MCP tool keeps the record
+ok - refile 7: re-file never changes review_status, before or after confirmNode
+ok - refile 8: a malformed prior properties blob never blocks a re-file
+ok - refile 9: writeClaimNode owns its own transaction unless the caller already began one
+
+11 passed, 0 failed
+>>> tests/test-358-b1-refile.cjs: PASSED
+
+--- tests/test-358-b2-cli.cjs ---
+ok - L1: origins --json prints ids/labels/positions equal to navigation.FRAME_ORIGINS_ORDERED, exit 0
+ok - L2: show --room R on an empty room exits 0, prints "No governing question recorded yet."
+ok - L3: set --origin tasking Q1 exits 0, "Recorded: version 1 (first question)"; show reflects it
+ok - L4: set with a changed question, no --account/--relocate, refuses change_needs_account with the ask and card
+ok - L5: set with --account files as refines, version 2; history shows 2 versions and no waiting block
+ok - L6: set with --relocate files as relocates, version 3
+ok - L7: missing --origin and a bogus --origin both exit 1 with invalid_origin and the allowed list
+ok - L8: --account and --relocate together exit 1 with ambiguous_change
+ok - L9: cancel after a refused change succeeds once, then refuses nothing_pending
+ok - L10: show/history/refused-set --json each print exactly one parseable JSON line with a boolean ok
+ok - L11: show with no --room and no active room exits 1 with "x No Data Room found"
+ok - L12: help exits 0 and names show, history, set, cancel, origins; no subcommand and an unknown one exit 2
+ok - L13: room-question.cjs requires only node builtins + navigation.cjs + frame-provenance.cjs; no sqlite/room-db/brain/network; no tasking/inherited/pickShape/em-dash literals
+ok - node scripts/check-substrate.cjs reports no line naming scripts/room-question.cjs
+ok - L14: commands/room.md carries the question subcommand, its AskUserQuestion step, argument-hint, and a single hitl_shape line
+ok - L15: node scripts/build-skill-mirrors.cjs --check exits 0
+
+16 passed, 0 failed
+>>> tests/test-358-b2-cli.cjs: PASSED
+
+--- tests/test-358-b2-persistence.cjs ---
+Phase 358-09 Task 2: B2-08 close-everything persistence, cross-process cross-session
+
+  ok - P1: question_set (S1) exits 0
+  ok - P1: payload result is first
+  ok - P2: question_set (S2) exits 0 (a parseable refusal payload, not a crash)
+  ok - P2: payload reason is change_needs_account
+  ok - P3: question_read (S3) exits 0
+  ok - P3: rendered.question first line is "A question change is waiting."
+  ok - P3: pending.text is Q2
+  ok - P3: current.version is 1
+  ok - P3: current.origin is tasking
+  ok - P4: question_set (S3, new process) exits 0
+  ok - P4: payload result is refines
+  ok - P4: payload version is 2
+  ok - P5: question_set (S4) exits 0
+  ok - P5: payload result is relocates
+  ok - P5: payload version is 3
+  ok - P6: question_read (S5) exits 0
+  ok - P6: versions has length 3
+  ok - P6: origins are [tasking, chosen, prompt]
+  ok - P6: change kinds are [null/first, refines, relocates]
+  ok - P6: set_at ISO strings are in non-decreasing order
+  ok - P6: version 2 account_text equals A2
+  ok - P6: pending is null
+  ok - P6: unresolved is empty
+  ok - P7: room.db opens in this process after every child has exited
+  ok - P7: readGoverningQuestionVersions returns 3 rows
+  ok - P7: every row review_status is proposed
+  ok - P7: v1 question artifact exists on disk under .mindrian/frames and holds Q1
+  ok - P7: v2 question artifact exists on disk and holds Q2
+  ok - P7: v2 refinement_handle (the account artifact) exists on disk and holds A2
+  ok - P7: v3 question artifact exists on disk and holds Q3
+  ok - P7: the frames directory exists under <room>/.mindrian/frames
+  ok - P8: room-question.cjs history --json exits 0
+  ok - P8: CLI history reports the same three versions (version, origin, change_kind, set_at) as P6
+
+  33 passed, 0 failed
+>>> tests/test-358-b2-persistence.cjs: PASSED
+
+--- tests/test-358-b2-core.cjs ---
+ok - S1: FRAME_ORIGINS_ORDERED ids in order with labels; FRAME_ORIGINS matches; frameOriginInfo position and null
+ok - S2: role write refuses missing/invalid origin, taxonomy, version, and change-kind shapes, writing no row
+ok - S3: a valid v1 role write lands the correct node; re-writing v1 is refused version_exists, row byte-identical
+ok - S4: readGoverningQuestionVersions is ordered oldest-first with set_at/created_at; readFrameProvenance carries the new fields
+ok - S5: readOpenFrames excludes governing_question role rows but returns a plain FUSION frame
+ok - D1: the first question lands version 1 and writes the question artifact
+ok - D2: a normalized re-submission of the same question is unchanged; questionHash matches for both spellings
+ok - D3: an invalid origin refuses with the allowed ids, writing no new row or file
+ok - D4: a changed question with no account and no relocate is refused change_needs_account with the ask and pending files
+ok - D5: a whitespace-only account is absent; account plus relocate is ambiguous; oversize account/text is refused
+ok - D6: an account files the change as refines with the account artifact and one REFINES edge
+ok - D7: relocate:true files the change as relocates with a FOLLOWS_FROM edge and no account
+ok - D8: returning to an earlier question text after later versions is still a change
+ok - D9: the v1 row stays byte-identical through D1-D8; every role row proposed; no SUPERSEDES anywhere
+ok - D10: a stale based_on_version against the real latest is refused question_changed_meanwhile
+ok - D11: cancel clears a pending change; a second cancel returns nothing_pending
+ok - D12: account or relocate on the very first set is refused no_previous_question; a null roomDir is refused no_room_dir
+ok - D13: every artifact file name is generated; no file name contains a question or account word
+passed=18 failed=0
+>>> tests/test-358-b2-core.cjs: PASSED
+
+--- tests/test-358-b2-routing.cjs ---
+ok - T1: change corpus [0] -> question_set/change :: Our question is now: which camera works with sunglasses?
+ok - T1: change corpus [1] -> question_set/change :: Change our governing question to which camera works with sunglasses
+ok - T1: change corpus [2] -> question_set/change :: Let's reframe the question: should the checkpoint move north?
+ok - T1: change corpus [3] -> question_set/change :: Record the room's governing question: which camera solves the delay?
+ok - T1: change corpus [4] -> question_set/change :: The tasking changed, so we need to look again at the checkpoint
+ok - T1: change corpus [5] -> question_set/change :: Set our question to which camera works with sunglasses
+ok - T2: ask corpus [0] -> question_read/ask :: What is our governing question?
+ok - T2: ask corpus [1] -> question_read/history :: Where did our question come from?
+ok - T2: ask corpus [2] -> question_read/history :: Show me the question history
+ok - T2: ask corpus [3] -> question_read/history :: How has our question changed?
+ok - T2: ask corpus [4] -> question_read/ask :: What's the room's question?
+ok - T3: unrelated corpus [0] -> door null :: What is a camera?
+ok - T3: unrelated corpus [1] -> door null :: I have a question about the bridge
+ok - T3: unrelated corpus [2] -> door null :: Question: how long is the bridge?
+ok - T3: unrelated corpus [3] -> door null :: Any questions before we file?
+ok - T3: unrelated corpus [4] -> door null :: Check the bridge claim against the field note, exercise 02
+ok - T3: unrelated corpus [5] -> door null :: Summarize the room
+ok - T3: unrelated corpus [6] -> door null :: Can you answer this question for me: which camera is cheapest?
+ok - T3: unrelated corpus [7] -> door null :: That's a good question
+ok - T3: unrelated corpus [8] -> door null :: Record that I checked the bridge claim
+ok - T3: unrelated corpus [9] -> door null :: Let's change the plan
+ok - T3: unrelated corpus [10] -> door null :: The question of cost is still open
+ok - T3: unrelated corpus [11] -> door null :: Show me the room
+ok - T3: unrelated corpus [12] -> door null :: What is the question behind the cost estimate about?
+ok - T3: unrelated corpus [13] -> door null :: Please update the claim about the bridge
+ok - T4: QUESTION_TURN_EXAMPLES.change and .ask exist as frozen arrays
+ok - T4: change example [0] resolves to question_set :: our question is now which camera works with sunglasses?
+ok - T4: change example [1] resolves to question_set :: change our governing question to which camera works with sunglasses?
+ok - T4: ask example [0] resolves to question_read :: what is our governing question?
+ok - T4: ask example [1] resolves to question_read :: where did our question come from?
+ok - T4: ask example [2] resolves to question_read :: how has our question changed?
+ok - T5: resolveQuestionTurn(null) returns door null without throwing
+ok - T5: resolveQuestionTurn(42) returns door null without throwing
+ok - T5: resolveQuestionTurn('') returns door null without throwing
+ok - T5: resolveQuestionTurn(10000-char string) returns door null without throwing
+ok - T5: curly apostrophes in "What’s the room’s question?" still resolve to question_read
+ok - T5: QUESTION_TURN_PATTERNS is frozen (top-level and each named array)
+ok - T5: QUESTION_TURN_EXAMPLES is frozen (top-level and each named array)
+ok - W1: commands/room.md description line names "governing question", not the bare word "questions"
+ok - W2: commands/room.md has the routing header, every QUESTION_TURN_EXAMPLES phrase verbatim, and the do-not-route sentence
+ok - W3: skills/room/SKILL.md mirrors the same routing header and do-not-route sentence
+routing text: 3 of 3 checked
+
+41 passed, 0 failed
+>>> tests/test-358-b2-routing.cjs: PASSED
+
+--- tests/296-rs-experts-degrade.test.cjs ---
+TAP version 13
+# Subtest: missing local database is explicitly distinguished from a complete empty result
+ok 1 - missing local database is explicitly distinguished from a complete empty result
+  ---
+  duration_ms: 72.342913
+  type: 'test'
+  ...
+# Subtest: help names the room-local search and its directory limitation
+ok 2 - help names the room-local search and its directory limitation
+  ---
+  duration_ms: 67.599177
+  type: 'test'
+  ...
+# Subtest: Part 8 fence: no Brain client or external directory call in executable source
+ok 3 - Part 8 fence: no Brain client or external directory call in executable source
+  ---
+  duration_ms: 1.300165
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 147.021643
+>>> tests/296-rs-experts-degrade.test.cjs: PASSED
+
+--- tests/test-rs-experts-find-mcp.cjs ---
+rs experts find MCP: PASS (bound local lookup, partial disclosure, no fallback, no mutation)
+>>> tests/test-rs-experts-find-mcp.cjs: PASSED
+
+--- tests/test-200-local-tier0.cjs ---
+  1a) rs-experts + rs-thesis are structurally Brain-free, LOCAL-only documented -- PASS
+  1b) Tier-0 resolves Author+Institution from LOCAL room.db, Brain key absent, no throw -- PASS
+
+PASS test-200-local-tier0
+>>> tests/test-200-local-tier0.cjs: PASSED
+
+--- tests/test-261006-0hl-close-loop-cli.cjs ---
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+PASS: A first close writes 4+1+1+1 nodes and 3 semantic edges, proposed, SUPERSEDES 0, contained
+PASS: B re-run over a confirmed prior: one NULL SUPERSEDES edge, human attribution, version-log newest first
+PASS: B2 re-run over an unconfirmed prior: written, prior_unconfirmed disclosed, no chain, off-chain named
+PASS: B3 a close reusing the newest run id refuses run_id_reused and writes nothing
+PASS: C invalid conclusion: close_failed, rolled_back, every row delta 0
+PASS: C2 a payload carrying priorConclusionId refuses prior_conclusion_id_not_allowed
+PASS: C3 non-JSON, non-object and topic-less payloads refuse typed, no stack frames
+PASS: D a relations entry with edge_type SUPERSEDES rolls the close back, edge_type_not_allowed
+PASS: E offer-experts ranks by tier/4 + survival (Black, White, Green, Red), writes nothing
+PASS: F file-expert writes one proposed SyntheticExpert, UPSERTs, refuses ventureNotes by name
+PASS: G source: no dashes, no room-db or sqlite or network, one writeCloseLoop call, no confirm or promote
+PASS: R room resolution: missing path, no room.db (nothing created), symlink resolves to realpath
+PASS: U usage: no subcommand 2, unknown subcommand 2, missing --payload 2 naming it, --help 0
+test-261006-0hl-close-loop-cli: passed=13 failed=0
+>>> tests/test-261006-0hl-close-loop-cli.cjs: PASSED
+
+--- tests/test-223-close-loop.cjs ---
+--- Section A: navigation additions (open_question writer + claim extraProps + byUser gate) ---
+  ok - 1a writeOpenQuestionNode ok
+  ok - 1b node type open_question
+  ok - 1c review_status proposed
+  ok - 1d properties carry the question
+  ok - 1e human confirm promotes
+  ok - 1f re-write ok (same id)
+  ok - 1g no downgrade on conflict (stays confirmed)
+  ok - 1h properties updated on conflict (extraProps merged)
+  ok - 1i exactly one open_question row (UPSERT)
+  ok - 2a findOpenQuestions returns the written node
+  ok - 3a claim with extraProps ok
+  ok - 3b extraProps kind persisted
+  ok - 3c extraProps topic_hash persisted
+  ok - 3d extraProps pipeline persisted
+  ok - 3e protected knowledge_type not overridden
+  ok - 3f protected text not overridden
+  ok - 3g non-protected extraProps still merges
+  ok - 3h props byte-identical when extraProps absent
+  ok - 4a agent/system-attributed confirm rejected
+  ok - 4b human byUser confirm promotes
+  ok - 4c node now confirmed
+--- Section B: close-loop-writer spine (D-01 / D-02 / D-04 / G-1 / G-3) ---
+  ok - B1a writeCloseLoop ok
+  ok - B1b conclusion node minted
+  ok - B1c every claim/opportunity/open_question node is proposed
+  ok - B1d conclusion carries kind marker
+  ok - B1e one open_question per unknown
+  ok - B1f one opportunity node
+  ok - B1g at least one semantic edge written
+  ok - B1h every semantic edge is proposed (D-02)
+  ok - B1i one REJECTED_BECAUSE per killed claim
+  ok - B6 every claim carries G-1 provenance pipeline marker
+  ok - B2a summary lists opportunity md_path + artifact_id + node_id
+  ok - B2b bank .md carries the shared artifact_id
+  ok - B2c bank .md carries the six reader fields
+  ok - B2d room.db opportunity node carries the SAME artifact_id
+  ok - B3a NO dangling opportunity node after crash
+  ok - B3b bank .md is on disk (bank-visible artifact)
+  ok - B3c partial-write disclosed, never swallowed
+  ok - B4a writeCloseLoop ok
+  ok - B4b bank rollup surfaces the written-through opportunity
+  ok - B4c reader lists the banked opportunity
+  ok - B5a zero conclusion rows land on invalid payload
+  ok - B5b conclusion rejection disclosed
+  ok - B7a out-of-allow-list relation not written
+  ok - B7b bad edge type disclosed
+
+test-223-close-loop: passed=45 failed=0
+PASS
+>>> tests/test-223-close-loop.cjs: PASSED
+
+--- tests/test-223-supersedes-chain.cjs ---
+--- Test 1: 2-run one NULL SUPERSEDES edge + [B,A] chain ---
+  ok - 1a run A conclusion minted
+  ok - 1b A confirmed by a human
+  ok - 1c findPriorConclusion locates A
+  ok - 1d run B conclusion minted (distinct node)
+  ok - 1e supersede reported ok
+  ok - 1f exactly one SUPERSEDES edge
+  ok - 1g edge is B->A
+  ok - 1h SUPERSEDES review_status IS NULL (D-04)
+  ok - 1i walk ok
+  ok - 1j chain is [B, A] newest-first
+--- Test 2: 1-run zero SUPERSEDES + single-element chain ---
+  ok - 2a zero SUPERSEDES edges on a first run
+  ok - 2b single-element chain
+--- Test 3: 3-link chain [C,B,A] from any node ---
+  ok - 3a B supersedes A
+  ok - 3b C supersedes B
+  ok - 3c exactly two SUPERSEDES edges
+  ok - 3d walk from newest C is [C,B,A]
+  ok - 3e walk from MIDDLE B is [C,B,A]
+  ok - 3f walk from oldest A is [C,B,A]
+--- Test 4: cycle guard terminates ---
+  ok - 4a cycle detected, not an infinite loop
+--- Test 5: walk independent of review_status ---
+  ok - 5a the two nodes carry different review_status
+  ok - 5b chain order is [B,A] regardless of status
+
+test-223-supersedes-chain: passed=21 failed=0
+PASS
+>>> tests/test-223-supersedes-chain.cjs: PASSED
+
+--- tests/test-348-one-supersession-door.cjs ---
+test-348-one-supersession-door (SUPER-01)
+  ok 1 - exactly one file exports a function named supersede, and it is lib/core/temporal/supersession.cjs
+  ok 2 - the set of files carrying the 'superseded' review_status literal is a subset of the named allow-list
+  ok 3 - zero hardcoded "UPDATE nodes SET review_status = 'superseded'" writes outside transitions.cjs
+  ok 4 - zero DELETE FROM nodes / DELETE FROM edges on any file named in run-all-348.sh PHASE_348_SURFACES
+  ok 5 - lib/core/close-loop-writer.cjs requires supersession.cjs directly and reaches supersede via supersedeFn
+
+5 assertions passed
+>>> test-348-one-supersession-door.cjs: PASSED
+>>> tests/test-348-one-supersession-door.cjs: PASSED
+
+--- tests/test-361-cli.cjs ---
+PASS: compose-queries happy path exits 0
+PASS: compose-queries happy path: ok true
+PASS: compose-queries happy path: 4 lanes
+PASS: compose-queries happy path: domain_slug
+PASS: compose-queries degrade exits 0
+PASS: compose-queries degrade: local-only
+PASS: compose-queries degrade: stdout does not echo Acme
+PASS: compose-queries missing file exits 2
+PASS: compose-queries missing file: stderr usage message
+PASS: compose-queries invalid JSON exits 2
+PASS: audit-query ok leg exits 0
+PASS: audit-query ok leg: ok true
+PASS: audit-query egress-violation leg exits 0
+PASS: audit-query egress-violation leg: reason egress_violation
+PASS: audit-query egress-violation leg: stdout does not echo jane
+PASS: audit-query unknown-lane leg exits 0
+PASS: audit-query unknown-lane leg: reason unknown_lane
+PASS: validate-lane ok leg exits 0
+PASS: validate-lane ok leg: ok true
+PASS: validate-lane ok leg: --out file exists
+PASS: validate-lane mismatch leg exits 0
+PASS: validate-lane mismatch leg: reason query_mismatch
+PASS: validate-lane lane-not-approved leg exits 0
+PASS: validate-lane lane-not-approved leg: reason lane_not_approved
+PASS: validate-lane bad --out suffix exits 2
+PASS: theo-structure offline leg exits 0
+PASS: theo-structure offline leg: source reference
+PASS: theo-structure offline leg: six reference steps
+PASS: theo-structure offline leg: three calls recorded
+PASS: theo-structure offline leg: every call carries only the generic handle under its tool key (case_story: framework_name), never case_name
+PASS: no args exits 2
+PASS: no args: stderr lists all five subcommands
+PASS: unknown subcommand exits 2
+PASS: script source contains no child_process require
+PASS: script source contains no execSync
+PASS: script source contains no spawn/spawnSync call
+All test-361-cli.cjs legs passed.
+>>> tests/test-361-cli.cjs: PASSED
+
+--- tests/test-361-filing.cjs ---
+PASS: file-pack happy path exits 0
+PASS: file-pack happy path: stdout is valid JSON
+PASS: file-pack happy path: {ok:true, room_db:true}
+PASS: file-pack happy path: variant_census artifact exists
+PASS: file-pack happy path: s_curve_limits (empty lane) artifact exists
+PASS: empty lane artifact: contains "## Searched, not found"
+PASS: empty lane artifact: contains the honest empty-lane line
+PASS: file-pack happy path: variant_census lane present in result
+PASS: file-pack happy path: s_curve_limits lane present in result
+PASS: variant_census lane result: rows 3
+PASS: variant_census lane result: filed 2 (one per unique URL)
+PASS: variant_census lane result: landed 2
+PASS: variant_census lane result: not_landed empty
+PASS: variant_census lane result: artifact_path is room-relative
+PASS: empty lane result: rows 0, filed 0
+PASS: per-lane result reports {lane, artifact_path, rows, filed, landed, not_landed, message}
+PASS: room.db holds exactly 2 EvidenceClaim nodes for variant_census
+PASS: every filed EvidenceClaim node lands review_status proposed
+PASS: the grouped page-1 node (Academic + Practitioner rows) exists
+PASS: the grouped node's tier is Academic (highest of the group)
+PASS: the filed node artifact_path matches the room-relative lane artifact path
+PASS: the empty lane files 0 EvidenceClaim nodes
+PASS: nothing is written outside competitive-analysis/dominant-designs or .mindrian
+PASS: idempotent refiling: both runs exit 0
+PASS: idempotent refiling: second run still reports landed
+PASS: idempotent refiling: still exactly 2 EvidenceClaim nodes (UPSERT, no duplicates)
+PASS: no-room-db leg exits 0
+PASS: no-room-db leg: {ok:false, reason:no_room_db, filed:0}
+PASS: no-room-db leg: lane artifact is still written
+PASS: no-room-db leg: room.db is never created by file-pack itself
+PASS: no-room-db text report exits 0
+PASS: no-room-db text report: says plainly that room.db was not found
+PASS: invalid-lane leg exits 0
+PASS: invalid-lane leg: reported not run with its own reason
+PASS: invalid-lane leg: no artifact written for the not-run lane
+PASS: file-pack rejects a path-traversal --domain-slug with exit 2
+PASS: file-pack rejects a malformed --date with exit 2
+PASS: file-pack rejects a non-existent --room with exit 2
+PASS: file-pack rejects a missing --pack with exit 2
+PASS: file-pack usage errors: nothing written to the room directory
+PASS: default-session leg exits 0
+PASS: default session id is dominant-designs:<slug>:<date>, present in the node id
+PASS: four-zone report leg exits 0
+PASS: Zone 1 header matches the anatomy regex
+PASS: Zone 1 header carries the --room-label
+PASS: Zone 1 header carries the --stage
+PASS: Zone 2 body table names the Variant census lane
+PASS: Zone 2 body table names the S-curve limits lane
+PASS: Zone 4 footer has 2-3 lines starting with >
+PASS: Zone 4 footer: primary command is /mos:find-bottlenecks
+PASS: Zone 4 footer names /mos:macro-trends as an alternative
+PASS: Zone 4 footer names /mos:explore-trends as an alternative
+PASS: the 4-zone report text contains no em-dash
+PASS: Zone 1 header falls back to the room dir basename
+PASS: Zone 1 header falls back to "unknown stage"
+All test-361-filing.cjs legs passed.
+>>> tests/test-361-filing.cjs: PASSED
+
+--- tests/test-361-command-contract.cjs ---
+PASS: frontmatter: web_scope white, Task pre-approved, autonomous_safe true, hitl_shape/hitl_why/produces unchanged
+PASS: frontmatter: frameworks keep Dominant Design first; filing, reach_id, sub_mode unchanged; sensor_triggers per quick-260923-u8v
+PASS: frontmatter: teaching differs from the base row and mentions research
+PASS: DDR361-13: Setup section is byte-identical to the pre-phase fixture
+PASS: DDR361-13: quick-pass subsection is isolated between headings and names no research-mode surface
+PASS: DDR361-13: the quick-pass-or-deep-dive question occurs exactly once
+PASS: DDR361-13: both pinned When Complete lines are present
+PASS: D-12: the unattended-takes-quick-pass rule (A2) precedes ### Deep dive
+PASS: D-03/D-04: A3, A4, A5 present and ordered before the dispatch status block (A6)
+PASS: D-03/D-04: body names compose-queries and audit-query, and a navigator edit is re-audited before the card re-renders
+PASS: D-05: fan-out caps, subagent_type anchor (A7), and fixed Tavily parameters are all stated
+PASS: D-05: tavily-extract is mentioned only in a sentence that forbids it
+PASS: D-09/D-10: A9 present exactly, and no theo-structure line names a domain
+PASS: D-06/D-07/D-08: validate-lane, query_mismatch, structure_source(_reason), evidence_pack, depth: deep all named
+PASS: D-06/D-07: a row-id citation example is shown and no score/number appears unless sourced
+PASS: D-08: the deep-dive filing confirm (A8) precedes the file-pack --pack invocation
+PASS: Tri-Polar: a ## Tri-Polar section names Claude Desktop and Cowork, and the sourced pass runs in Claude Code
+PASS: D-11: exactly one complete Task grant row exists for commands/dominant-designs.md
+PASS: D-11/D-12: registry row key set unchanged, autonomous_safe true, teaching moved, registry hash moved
+PASS: hygiene: no em-dash/en-dash in commands/dominant-designs.md, and no "silent fallback"
+
+PASSED=20 FAILED=0
+>>> tests/test-361-command-contract.cjs: PASSED
+
+--- tests/test-361-agent-contract.cjs ---
+  ok   Leg 1: frontmatter parses, name/model/color are correct
+  ok   Leg 2: tools and allowed-tools are identical and match the fixed 4-entry list
+  ok   Leg 3: neither tool list contains a banned name or substring
+  ok   Leg 4: connector.excluded true with a non-empty reason, no hitl_shape/hitl_why anywhere in frontmatter
+  ok   Leg 5: layer is loop with a non-empty layer_why
+  ok   Leg 6: all three literal never-recompose/sourced-or-absent sentences present
+  ok   Leg 7: fixed Tavily parameters, one-call-per-query cap, and identical-string WebSearch fallback all stated
+  ok   Leg 8: body states it never writes, never calls Brain, and treats fetched page text as data
+  ok   Leg 9: return shape names all D-06-plus fields and carries no score-like key
+  ok   Leg 10: all four D-05 lane ids appear in the body
+  ok   Leg 11: no em-dash/en-dash, no test-250 banned phrase, at least 90 lines
+
+PASSED (11 legs)
+>>> tests/test-361-agent-contract.cjs: PASSED
+
+--- tests/test-143.2-doctrine-presence.cjs ---
+PASS test-143.2-doctrine-presence.cjs (16 requirements: OPS-01..05 + PUSH-01..06 framework-name-anchored + WFL-01 resolver clause + CONV-01/02 + MULL-01/02 + MULL Part-8 enum-guard + zero em-dashes across 7 surfaces + frozen frontmatter intact)
+>>> tests/test-143.2-doctrine-presence.cjs: PASSED
+
+--- tests/test-227-frontdoor-restraint.cjs ---
+test-227-frontdoor-restraint
+  ok   Assertion (a): trending-to-absurd SKILL.md connector.sensor_triggers stays the empty array
+  ok   Assertion (b): trending-to-absurd SKILL.md description still gates on explicit intent, a positive signal not a denylist
+  ok   Assertion (c): orchestrator.cjs generateAbsurdRings still clamps to the single requested horizon, not all three
+  ok   Assertion (d): conversation-mode SKILL.md Mode 2 still carries the exact uppercase restraint text
+
+PASS test-227-frontdoor-restraint (4 assertions)
+>>> tests/test-227-frontdoor-restraint.cjs: PASSED
+
+--- tests/test-204-ignite-wiring-grep.cjs ---
+  ok - commands/ignite.md contains "Gate B0"
+  ok - commands/ignite.md contains "room-chooser.cjs"
+  ok - commands/ignite.md contains "session-register.cjs"
+  ok - commands/ignite.md contains "resolvePick"
+  ok - commands/ignite.md contains "personaContext"
+  ok - skills/conversation-mode/SKILL.md contains "ignite"
+  ok - docs/CANON-PHASE-MAP.md contains "204"
+  ok - zero em-dashes in commands/ignite.md
+  ok - zero em-dashes in skills/conversation-mode/SKILL.md
+  ok - zero em-dashes in docs/CANON-PHASE-MAP.md
+
+PASS 10 assertions (204 ignite wiring grep)
+>>> tests/test-204-ignite-wiring-grep.cjs: PASSED
+
+--- tests/test-400-3-honest-status.cjs ---
+
+-- group hook --
+PASS: S1 a failed git-commit: cascade_status partial and the section partial advisory
+PASS: S2 graph-index first with its typed reason
+PASS: S3 at most 3 names, then "and <n> more"
+PASS: S4 outside a section: the honest partial status line
+PASS: S5 no failed step: cascade_status complete and the BASE advisory
+PASS: S6 skipped wins, an error key is failed, and the index-only words are unchanged
+400.3-03 S7 real cascade: word complete
+PASS: S7 the real cascade: last-cascade.json holds the word of its own output and the advisory names its failed steps
+PASS: S8 legacy Step 2 under a held write.lock: graphIndex error with reason write_lock_held
+
+-- group mcp --
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+PASS: M5 a refusal before the open (filename ..) gives invalid_filename with no graph_index and no partial key
+PASS: M2 the holder holds a write (mode BEGIN IMMEDIATE + write)
+M2 measured artifact_file under a held room.db write: 5016 ms
+PASS: M2 a busy room.db gives ok false, reason room_db_busy, in 4500-8000 ms (measured 5016 ms), and nothing is filed
+PASS: M3 the holder holds a write (mode BEGIN IMMEDIATE + write)
+PASS: M3 a hold of 300 ms with commit: ok true and graph_index.ok true
+PASS: M1 room.db removed: ok false, reason room_not_ready, not_ready_reason room_db_missing, nothing filed
+PASS: M4 room.db is garbage: ok false, reason room_not_ready, not_ready_reason room_db_unreadable, nothing filed (never no_room_db)
+
+15 passed, 0 failed, 0 known-open
+>>> tests/test-400-3-honest-status.cjs: PASSED
+
+--- lib/memory/post-write-triple.test.cjs ---
+PASS Test 1: Write to room section .md -> queue enqueues, stamp fires
+PASS Test 2: Write outside .room-root -> no enqueue, no stamp
+PASS Test 3: ROOM.md write -> no enqueue (system file), stamp still fires
+PASS Test 4: .txt write in section -> no debouncer enqueue
+PASS Test 5: foreground post-write < 1500ms for .md room-section write
+PASS Test 6: post-write exits 0 when cascade path is degraded
+PASS Test 7: post-write source shows backgrounded stamp + recompile
+PASS Test 8: tool_name="Edit" on section .md -> enqueue fires
+PASS Test 9: tool_name="MultiEdit" on section .md -> enqueue fires
+
+post-write-triple.test.cjs: 9/9 passed
+>>> lib/memory/post-write-triple.test.cjs: PASSED
+
+--- build-skill-mirrors check ---
+build-skill-mirrors --check: OK (112 mirrors match expected content; skip-list verified: trending-to-absurd)
+>>> build-skill-mirrors check: PASSED
+
+--- build-command-registry check ---
+command-registry: OK
+>>> build-command-registry check: PASSED
+
+--- build-connector-registry check ---
+connector-registry: OK
+(node:3652365) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+>>> build-connector-registry check: PASSED
+
+--- build-orchestration-projection check ---
+orchestration-projection: OK
+>>> build-orchestration-projection check: PASSED
+
+--- build-harness-manifest check ---
+harness-manifest: OK
+>>> build-harness-manifest check: PASSED
+
+--- render coverage check ---
+render-coverage: OK
+>>> render coverage check: PASSED
+
+--- substrate baseline is 199 ---
+>>> substrate baseline is 199: PASSED
+
+--- no em-dash or en-dash in 261127-bnd files ---
+>>> no em-dash or en-dash in 261127-bnd files: PASSED
+
+--- no personal name shape in the update command ---
+>>> no personal name shape in the update command: PASSED
+
+PASS=79 FAIL=0

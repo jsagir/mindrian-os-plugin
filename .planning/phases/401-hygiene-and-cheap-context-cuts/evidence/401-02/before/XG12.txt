@@ -1,0 +1,145 @@
+
+== Self-test: the leak scanner bites before it is trusted ==
+  ok   catches a ${CLAUDE_PLUGIN_ROOT} arg
+  ok   catches an alwaysLoad key
+  ok   ignores a clean foreign config
+
+== Bundle presence and catalog parity ==
+  ok   dist/generic-claude-dir/.claude/skills exists
+  ok   dist/zed/.agents/skills exists
+  FAIL generic bundle carries every source skill, by NAME not just count
+       Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  [
+    'act',
+    'admin',
+    'agentshield',
+    'analyze-needs',
+...
+    'eureka',
+-   'eureka-portfolio',
+    'explain-decision',
+    'explore-domains',
+    'explore-futures',
+    'explore-opportunity',
+    'explore-trends',
+...
+    'mva-brief',
++   'mva-option',
++   'mva-pipeline',
+    'mva-report',
+    'new-project',
+    'new-surface',
+    'onboard',
+    'operator',
+...
+    'publish',
++   'pws-brain',
+    'pws-methodology',
+    'qualify-opportunity',
++   'query',
+    'radar',
+    'reanalyze',
+    'research',
+    'room',
+    'room-passive',
+...
+    'scheduled-tasks',
+-   'scientific-roadmap',
+    'score-innovation',
+    'scout',
+-   'session-report',
+    'setup',
+    'show',
+    'skill',
+    'snapshot',
+    'speakers',
+
+  FAIL zed bundle carries every source skill, by NAME not just count
+       Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  [
+    'act',
+    'admin',
+    'agentshield',
+    'analyze-needs',
+...
+    'eureka',
+-   'eureka-portfolio',
+    'explain-decision',
+    'explore-domains',
+    'explore-futures',
+    'explore-opportunity',
+    'explore-trends',
+...
+    'mva-brief',
++   'mva-option',
++   'mva-pipeline',
+    'mva-report',
+    'new-project',
+    'new-surface',
+    'onboard',
+    'operator',
+...
+    'publish',
++   'pws-brain',
+    'pws-methodology',
+    'qualify-opportunity',
++   'query',
+    'radar',
+    'reanalyze',
+    'research',
+    'room',
+    'room-passive',
+...
+    'scheduled-tasks',
+-   'scientific-roadmap',
+    'score-innovation',
+    'scout',
+-   'session-report',
+    'setup',
+    'show',
+    'skill',
+    'snapshot',
+    'speakers',
+
+  ok   every bundled skill directory holds a SKILL.md
+
+== Structural shape: zed is flat, generic is nested ==
+  ok   zed bundle has ZERO directories below any skill directory
+  ok   generic bundle DOES retain nested skill subdirectories
+  ok   every subdirectory zed dropped is recorded in OMITTED-ASSETS.md
+  FAIL bundled SKILL.md bodies are byte-identical to source (no hand-edit drift)
+       ENOENT: no such file or directory, open '<home>/dev/MindrianOS-Plugin-401/dist/generic-claude-dir/.claude/skills/eureka-portfolio/SKILL.md'
+
+== Foreign-host .mcp.json: zero Claude-Code-only tokens ==
+  ok   foreignMcpConfig() shape carries neither forbidden token
+  ok   foreignMcpConfig() declares both servers with a literal path and MINDRIAN_OS_ROOT
+  ok   foreignMcpConfig() carries a path and nothing key-shaped (T-234-13)
+       (absent by design: git-ignored, machine-specific install path)
+  ok   the on-disk .mcp.json is either clean, or absent BY DESIGN (git-ignored)
+
+== dist/BUNDLE-VERSION.json staleness stamp ==
+  ok   exists and parses as JSON with all four required keys
+  ok   skill_count matches what actually shipped in both bundles
+
+== Zed 50KB catalog budget, measured from dist/ not from the generator ==
+       13357 / 51200 bytes
+  ok   the shipped zed catalog is under the 50KB budget
+  FAIL the shipped measurement matches the SOURCE-tree measurement exactly
+       the shipped bundle and the source tree disagree on the catalog size, which means the generator wrote a tree that does not match what it measured
+
+13357 !== 13201
+
+  ok   the shipped measurement matches what BUNDLE-VERSION.json claims
+
+== dist/README.md states the update story plainly ==
+  ok   exists and says there is no auto-update mechanism
+  ok   no em-dash anywhere in the generated bundle docs (house rule)
+
+test-234-dist-bundle: FAILED (4 check(s))
+EXIT=1

@@ -1,0 +1,12 @@
+test-341-payload-ceiling.cjs
+  PASS: arm 1: run-harness.cjs --check exits 0 and names release-payload-ceiling
+check-release-payload-ceiling: entryCount=2245 unpackedSize=45386145 size=13831750
+  PASS: arm 2: check() PASSES on the real repo root
+check-release-payload-ceiling: entryCount=3 unpackedSize=163 size=281
+  PASS: arm 3: check() FAILS on a tree missing npm-shrinkwrap.json from files
+check-release-payload-ceiling: entryCount=4 unpackedSize=243 size=342
+  PASS: arm 4: check() FAILS on a tree whose payload contains scripts/release.sh
+  PASS: arm 5: run-harness.cjs --tier pre-tag fails when the payload policy is pointed at a violating tree
+  PASS: arm 6: the runner source makes no network call
+RESULT: PASS=6 FAIL=0
+EXIT=0

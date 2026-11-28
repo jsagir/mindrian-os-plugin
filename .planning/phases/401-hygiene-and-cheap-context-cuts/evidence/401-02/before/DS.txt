@@ -1,0 +1,3 @@
+dist bundle STALE: bundle was generated from 2.0.0-beta.52, the live plugin is 2.0.0-beta.96
+Recovery: node scripts/build-dist-bundles.cjs
+EXIT=1

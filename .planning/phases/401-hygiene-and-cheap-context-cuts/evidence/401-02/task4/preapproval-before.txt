@@ -1,0 +1,7 @@
+ok: Q1 no frontmatter line of a command or a skill names a Brain tool (comment lines skipped)
+ok: Q2 no tool list entry of a command, a skill or an agent matches PB1, PB2 or PB3
+FAIL: Q3 no tool list line under dist/ names a Brain tool -- Q3 dist: 24 lines; first: dist/generic-claude-dir/.claude/skills/act/SKILL.md:42 dist/generic-claude-dir/.claude/skills/compare-ventures/SKILL.md:20 dist/generic-claude-dir/.claude/skills/find-analogies/SKILL.md:32 dist/generic-claude-dir/.claude/skills/find-connections/SKILL.md:20 dist/generic-claude-dir/.claude/skills/intel-pipeline/SKILL.md:31
+ok: Q4 settings files hold no Brain tool; no hook or script sets the permission decision to allow
+ok: Q5 the approved pre-approval list is empty
+ok: Q6 mutation arms: each Brain shape fails; ordinary MCP tools pass
+test-401-no-brain-preapproval: 5 passed, 1 failed

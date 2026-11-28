@@ -1,0 +1,2 @@
+build-skill-mirrors --check: OK (112 mirrors match expected content; skip-list verified: trending-to-absurd)
+EXIT=0

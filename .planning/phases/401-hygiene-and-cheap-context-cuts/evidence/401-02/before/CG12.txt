@@ -1,0 +1,2 @@
+frontmatter-split: OK (255 files)
+EXIT=0

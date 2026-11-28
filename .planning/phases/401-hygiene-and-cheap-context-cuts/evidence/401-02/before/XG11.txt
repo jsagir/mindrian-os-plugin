@@ -1,0 +1,9 @@
+  ok test1 provenance stamping
+  ok test2 rollback pairing required
+  ok test3 dry-run touches nothing
+  ok test4 rollback restores by selector
+  ok test5 Part 8 shape
+  ok test6 write-time 130.7-contract guard
+
+curation-batch.test.cjs: 6/6 behaviors green
+EXIT=0

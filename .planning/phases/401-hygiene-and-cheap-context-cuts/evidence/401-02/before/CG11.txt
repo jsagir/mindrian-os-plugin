@@ -1,0 +1,44 @@
+--- 401: frontmatter split (rule F1, rule B) ---
+ok: T1 no surface file holds a triple dash between its fences
+ok: T2 the host view equals the text between the fences in each file
+ok: T3 gray-matter parses each file; description is a string; key count equals column-0 key lines
+ok: T4 the new-surface generator writes no triple dash inside frontmatter
+ok: T5 rewriteLine and rewriteText unit cases
+ok: T6 rewriteText is idempotent on each of the 255 file texts
+ok: T7 rule B in memory: no transform changes a body byte
+ok: T8 rule B for generated mirrors: the mirror body follows the command body
+test-401-frontmatter-split: 8 passed, 0 failed
+>>> 401: frontmatter split (rule F1, rule B): PASSED
+
+--- 401: tool grants (rules G1, G2) ---
+ok: G1 rule G1: the host-read set of each file equals the fixture
+ok: G2 rule G2: the pending set of each file equals the fixture
+ok: G3 fixture totals equal the pinned constants; no fixture entry matches PB; no pending agent
+ok: G4 no file holds both keys; the pending key is not a host field; the host field list is the documented 20
+ok: G5 idempotence on disk: both codemods leave each command unchanged
+ok: G6 idempotence in memory: f(f(t)) equals f(t) for each command and each codemod
+ok: G7 mutation arms of the CLI
+test-401-tool-grants: 7 passed, 0 failed
+>>> 401: tool grants (rules G1, G2): PASSED
+
+--- 401: no Brain pre-approval (slice 3a; Q3 dist red by plan) ---
+>>> 401: no Brain pre-approval (slice 3a; Q3 dist red by plan): PASSED
+
+--- 401: release order (R1 to R4) ---
+ok: R1 the coverage-gate point runs both rule scripts and stays a pre-tag blocker
+ok: R2 scripts/release.sh runs the pre-tag acceptance before the first git tag command
+ok: R3 coupling on the real tree: the comment fix never ships without the grant state
+ok: R4 mutation arm of R3: a clean-split file with an unpinned host-read list is a violation
+test-401-release-order: 4 passed, 0 failed
+>>> 401: release order (R1 to R4): PASSED
+
+--- 401 keep-list ---
+ok: L1 retired literal
+ok: L2 KEEP_A
+ok: L3 KEEP_K
+ok: L4 mutation arms
+test-401-keep-list: 4 passed, 0 failed
+>>> 401 keep-list: PASSED
+
+PASSED=5 FAILED=0 SKIPPED=0 KNOWN=0
+EXIT=0

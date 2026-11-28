@@ -1,0 +1,29 @@
+PASS: K1 known legs and known exit code are KNOWN
+PASS: K2 a known leg plus one extra failing leg is FAILED and names the extra leg
+PASS: K3 non-zero exit with no failing-leg line is FAILED
+PASS: K4 exit 0 is PASSED and names the healed baseline legs
+PASS: K4b exit 0 with no baseline entry is PASSED
+PASS: K5 a different exit code is FAILED
+PASS: K6 temporary paths, ISO timestamps, durations and pids normalize to fixed tokens
+PASS: K6b every other character is compared exactly
+PASS: K6c a run-specific path and timestamp do not make a known leg new
+PASS: K7 exit 77 is SKIPPED, never PASSED
+PASS: K8 a known leg repeated beyond the baseline count is FAILED
+PASS: K9 CLI: known output prints a KNOWN verdict line and exits 0
+PASS: K9b CLI: an extra leg prints FAILED, names the leg and exits 1
+PASS: K9c CLI: a failing test with no baseline entry is FAILED
+PASS: K10 bash tests/run-all-3696.sh --self-test exits 0 (the aggregator counts known as KNOWN and known plus extra as FAILED)
+PASS: K11 the baseline records the plan base
+PASS: K11b every entry has a numeric exit code, a command and a non-empty failing_legs list
+PASS: K11c every baseline label names an existing test file
+PASS: K11d the three pre-existing reds named by the plan are in the baseline
+PASS: K12 the aggregator names at least 17 plain run legs for the phase test files, and no run_if leg is left
+PASS: K12b the aggregator has no run_known leg
+PASS: K12c every planned 3696 test file is named by a run leg
+PASS: K13 no em dash or en dash in test-3696-known-set.cjs
+PASS: K13 no em dash or en dash in known-failures-3696.cjs
+PASS: K13 no em dash or en dash in run-all-3696.sh
+PASS: K14 no network call
+--- test-3696-known-set ---
+PASS: 26 FAIL: 0
+EXIT=0

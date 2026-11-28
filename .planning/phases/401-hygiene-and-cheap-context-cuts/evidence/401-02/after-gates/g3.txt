@@ -1,0 +1,891 @@
+--- 402 K4: card-fire envelope ---
+PASS U1: CARD_FIRE_BLOCK_REASON is the fixed plain phrase of K4-R2
+PASS U2: the intercept envelope has exactly decision, reason, systemMessage and no continue key
+PASS U3: the degrade envelope and the pass envelope are unchanged
+PASS U4: the lock constants are exported and fit 3,000 ms; no forced-record functions exist
+PASS A1: a declared fork with no card blocks with the U2 envelope and logs declared-fork-no-card
+PASS A2: a fresh related side-file gate with no card blocks with the U2 envelope and keeps the record
+PASS B1: an answered gate (card fired) passes, consumes the record and writes no log line
+PASS C1: an unrelated gate passes and consumes the record
+PASS X1: present behaviour, pinned; open item of addendum section 2: a new prompt inside 2 min with the record still kept blocks again
+PASS E1: stop_hook_active true is a terminal pass: pass form, both counters 0, records consumed, log stop-hook-active-pass
+PASS E2: stop_hook_active true on a declared fork with no card is the pass form (the pass comes before the predicate)
+PASS F1: a Stop stdin with no stop_hook_active key keeps the old route (the X1 chain blocks)
+PASS G1: the log record carries stop_hook_active: false for a false key and null for no key
+PASS T1: the flag-on route of scripts/on-stop has the same reason and no continue or stopReason key
+PASS R1: release dependency: the flag-on Stop route is off by default, or it has a stop_hook_active guard
+PASS M1: main() has exactly 3 consume call sites and the 2 ceilings are 3 and 12
+PASS P0: the replay fixture folder holds 3 to 12 fixtures
+PASS P1a: p01.json: the written verdict without the key (see the fixture)
+PASS P1b: p01.json: stop_hook_active true gives the pass form, counters 0, records consumed
+PASS P2a: p02.json: the written verdict without the key (see the fixture)
+PASS P2b: p02.json: stop_hook_active true gives the pass form, counters 0, records consumed
+PASS P3a: p03.json: the written verdict without the key (see the fixture)
+PASS P3b: p03.json: stop_hook_active true gives the pass form, counters 0, records consumed
+PASS P4a: p04.json: the written verdict without the key (see the fixture)
+PASS P4b: p04.json: stop_hook_active true gives the pass form, counters 0, records consumed
+PASS P5a: p05.json: the written verdict without the key (see the fixture)
+PASS P5b: p05.json: stop_hook_active true gives the pass form, counters 0, records consumed
+PASS P6a: p06.json: the written verdict without the key (see the fixture)
+PASS P6b: p06.json: stop_hook_active true gives the pass form, counters 0, records consumed
+PASS P7a: p07.json: the written verdict without the key (see the fixture)
+PASS P7b: p07.json: stop_hook_active true gives the pass form, counters 0, records consumed
+PASS P8a: p08.json: the written verdict without the key (see the fixture)
+PASS P8b: p08.json: stop_hook_active true gives the pass form, counters 0, records consumed
+PASS P9a: p09.json: the written verdict without the key (see the fixture)
+PASS P9b: p09.json: stop_hook_active true gives the pass form, counters 0, records consumed
+PASS P10a: p10.json: the written verdict without the key (see the fixture)
+PASS P10b: p10.json: stop_hook_active true gives the pass form, counters 0, records consumed
+PASS P11a: p11.json: the written verdict without the key (see the fixture)
+PASS P11b: p11.json: stop_hook_active true gives the pass form, counters 0, records consumed
+PASS P12a: p12.json: the written verdict without the key (see the fixture)
+PASS P12b: p12.json: stop_hook_active true gives the pass form, counters 0, records consumed
+test-402-card-fire-envelope: 41 passed, 0 failed
+>>> 402 K4: card-fire envelope: PASSED
+
+--- 402 K4-R5: card-fire lock wait ---
+PASS W0: the 2 lock constants are exported and 2 x attempts x sleep is at most 2000 ms (2 x 50 x 20 = 2000)
+  W1 intercept (quiet): runs 20 (not counted 0), T min 2079 ms, T median 2089 ms, T max 2141 ms, U max 141 ms (attempts 50, sleep 20 ms)
+PASS W1: intercept route (quiet arm): 20 counted runs, each exit 0, route envelope, T at most 4000 ms, U at most 2000 ms
+  W2 degrade (quiet): runs 20 (not counted 0), T min 2076 ms, T median 2089 ms, T max 2115 ms, U max 115 ms (attempts 50, sleep 20 ms)
+PASS W2: degrade route (quiet arm): 20 counted runs, each exit 0, route envelope, T at most 4000 ms, U at most 2000 ms
+  W3 pass (quiet): runs 20 (not counted 0), T min 2086 ms, T median 2106 ms, T max 2231 ms, U max 231 ms (attempts 50, sleep 20 ms)
+PASS W3: pass route (quiet arm): 20 counted runs, each exit 0, route envelope, T at most 4000 ms, U at most 2000 ms
+  W4 stop_hook_active pass (quiet): runs 20 (not counted 0), T min 2083 ms, T median 2100 ms, T max 2164 ms, U max 164 ms (attempts 50, sleep 20 ms)
+PASS W4: stop_hook_active pass route (quiet arm): 20 counted runs, each exit 0, route envelope, T at most 4000 ms, U at most 2000 ms
+  load arm: 12 busy worker processes
+  L1 intercept (load): runs 20 (not counted 0), T min 2078 ms, T median 2117 ms, T max 2168 ms, U max 168 ms (attempts 50, sleep 20 ms)
+PASS L1: intercept route (load arm): 20 counted runs, each exit 0, route envelope, T at most 4000 ms, U at most 2000 ms
+  L2 degrade (load): runs 20 (not counted 0), T min 2109 ms, T median 2128 ms, T max 2156 ms, U max 156 ms (attempts 50, sleep 20 ms)
+PASS L2: degrade route (load arm): 20 counted runs, each exit 0, route envelope, T at most 4000 ms, U at most 2000 ms
+  L3 pass (load): runs 20 (not counted 0), T min 2108 ms, T median 2125 ms, T max 2180 ms, U max 180 ms (attempts 50, sleep 20 ms)
+PASS L3: pass route (load arm): 20 counted runs, each exit 0, route envelope, T at most 4000 ms, U at most 2000 ms
+  L4 stop_hook_active pass (load): runs 20 (not counted 0), T min 2086 ms, T median 2121 ms, T max 2153 ms, U max 153 ms (attempts 50, sleep 20 ms)
+PASS L4: stop_hook_active pass route (load arm): 20 counted runs, each exit 0, route envelope, T at most 4000 ms, U at most 2000 ms
+test-402-card-fire-lock-wait: 9 passed, 0 failed
+>>> 402 K4-R5: card-fire lock wait: PASSED
+
+--- 402 F2: session-start cap ---
+PASS S1: the fixture has the 60 section folders and the 31 sealed rooms
+PASS S2: rich run: exit 0, 1 JSON object, SessionStart, a string context
+PASS S3: rich run: context at most DEFAULT_BUDGET_CHARS (measured 8818 characters), below the host limit
+PASS S4: rich run: the Pointers block names the full file; it exists, is longer than the context and the budget, and has a section for each listed label
+PASS S5: rich run: the listed labels are in non-decreasing rank order
+PASS S6: minimal run: the checks of S2, S3 and S4 (measured 8730 characters)
+PASS S7: fallback run: exit 0, 1 JSON object, context at most DEFAULT_BUDGET_CHARS (measured 5500 characters)
+PASS S11: fallback run with a folder at the full-file path: exit 0, 1 JSON object, under the budget, the not-saved note, no file name
+  S12 measure: coordinator context 976 characters, budget 2000
+PASS S12: the sessionstart-coordinator output is at most its exported BUDGET_CHARS on the same fixture
+PASS S13: scripts/session-start holds the 367 graph catch-up spawn line
+PASS S14: tests/test-k1u-session-start-envelope.cjs is byte-identical to its base d80d87c5b
+test-402-session-start-cap: 11 passed, 0 failed
+>>> 402 F2: session-start cap: PASSED
+
+--- ga4 card-fire interceptor ---
+  ok - classifyCardFire is exported as a function
+  ok - MAX_FORCE_RETRIES is exported as a positive integer
+  ok - (a) PRIMARY: reached-gate-no-card yields intercept=true
+  ok - (a) PRIMARY: reached-gate-no-card is not a degrade
+  ok - (a) PRIMARY: a reason string is attached
+  ok - (BACKSTOP) off-registry ASCII-box gate glyphs with no card yields intercept=true
+  ok - (b) NEGATIVE: a non-gate ordinary turn yields intercept=false
+  ok - (b) NEGATIVE: a render-only-excluded surface is not gate-reaching -> intercept=false
+  ok - (c) NEGATIVE: reached-gate WITH a fired card yields intercept=false
+  ok - (d) BOUNDED ESCAPE: at MAX_FORCE_RETRIES the predicate returns degrade=true
+  ok - (d) BOUNDED ESCAPE: at the limit it stops forcing (intercept=false on degrade)
+  ok - (d) BOUNDED ESCAPE: below the limit it still intercepts
+  ok - buildEnforcementEnvelope is exported as a function
+  ok - ENVELOPE: an intercept envelope NEVER carries hookSpecificOutput (Stop has no such schema variant)
+  ok - ENVELOPE: an intercept envelope carries decision:block and no continue key (402 K4-R1)
+  ok - ENVELOPE: an intercept envelope carries a non-empty systemMessage (the calm, human-facing surface)
+  ok - ENVELOPE: a degrade envelope is { continue: true } (no infinite loop)
+  ok - ENVELOPE CR-06: an intercept envelope carries a non-empty string systemMessage
+  ok - ENVELOPE CR-06: the systemMessage does NOT leak the raw classification slug
+  ok - ENVELOPE CR-06: the reason field is a calm phrase, NOT the raw slug (Claude shows it verbatim)
+  ok - ENVELOPE CR-06: the degrade envelope reason is also a calm phrase, NOT the raw slug
+  ok - ENVELOPE CR-06: the degrade envelope carries NO systemMessage (suppressOutput path)
+  ok - gateReachingEntries is exported as a function
+  ok - REGISTRY-KEYED: gateReachingEntries returns only card-emission entries
+  ok - DETERMINISM: classifyCardFire is deterministic over identical input
+  ok - PART 8: no network / Brain symbols in check-card-fire.cjs
+  ok - DEFENSIVE: classifyCardFire never throws on malformed / missing input
+
+PASS 27 assertions
+>>> test-ga4-card-fire-interceptor.cjs: PASSED
+>>> ga4 card-fire interceptor: PASSED
+
+--- 359 declared arm ---
+test-359-declared-arm
+  ok   A1 declared (3 labels) + no card + no PRIMARY/BACKSTOP -> intercept declared-fork-no-card
+  ok   A2 declared + askuserquestion_fired true -> card-fired
+  ok   A3 declared yes/no + moonshot -> gate-is-simple-binary; a third practical label -> intercept
+  ok   A4 declared + retry_count===MAX_FORCE_RETRIES degrades with the PRIMARY arm own reason string
+  ok   A5 declared + session_count===MAX_SESSION_INTERCEPTS degrades with the PRIMARY arm own reason string
+  ok   A6 (D-07) a stale/irrelevant PRIMARY hit passes gate-irrelevant-to-turn without a declaration; the same turn plus a declaration intercepts
+  ok   A7 inertness: HEAD classifyCardFire deep-equals the archived pre-359 classifier over the non-declared matrix
+  ok   A8 turnContextHash: every non-declared matrix turn hashes identically to the archived pre-359 function
+  ok   A8 a declared turn hashes differently from its undeclared twin
+  ok   A8 the declared hash is invariant to label order, case and whitespace
+  ok   A8 the declared hash differs for a different label set
+  ok   A8 two different Hebrew label sets hash differently
+  ok   A9 declaredIdentity: '' for undeclared, 'decl:' + sorted NFKC-lowercased whitespace-collapsed labels for declared
+  ok   A10 a direct output_text declaration wins over a differently-declared transcript
+  ok   A10 with no direct output_text, last_assistant_message is parsed
+  ok   A10 with neither direct field, the last text in the current-window assistant_contents is parsed
+  ok   A10 (Pitfall 1) a transcript whose ONLY declaration sits before the last user record gives fork_declared false
+  ok   A10 (Pitfall 1) a stale last-assistant-transcript-record declaration is ignored when last_assistant_message is plain prose
+  ok   A11 a direct fork_declared/declared_labels field on the envelope is never accepted (no text, no declaration)
+  ok   A12 end to end: a real Stop-stdin spawn blocks on a declared fork with no card, never leaks the slug to stdout, and logs it locally
+
+Passed: 20 / 20
+>>> 359 declared arm: PASSED
+
+--- 359 declared arm tripwires ---
+test-359-declared-arm --tripwires
+  ok   A13 the two ASCII-box regex literals are byte-for-byte the frozen strings
+  ok   A13 classifyCardFire has 0 regex-use, outputText only at pre-359 call sites, count unchanged
+  ok   A13 deriveTurnSignals has 0 regex-use and calls parseForkDeclaration exactly once
+  ok   A13 MAX_FORCE_RETRIES and MAX_SESSION_INTERCEPTS are each declared exactly once
+
+Passed: 4 / 4
+>>> 359 declared arm tripwires: PASSED
+
+--- 238 retry counter fence ---
+test-238-retry-counter-fence
+  ok   leg A: all 20 children exited 0
+  ok   leg A: exact count 200 === 20 * 10 (no lost updates)
+  ok   leg B: 33823 concurrent reads, 0 parse failures (no torn read)
+  ok   leg C: all 8 children exited 0
+  ok   leg C: exact session-counter count 40 === 8 * 5
+  ok   leg D: single child, exact count 10 (anti-vacuity control)
+PASS test-238-retry-counter-fence (6 assertions)
+>>> 238 retry counter fence: PASSED
+
+--- 238 card-fire corpus ---
+test-238-card-fire-corpus
+  ok   state1 (inline-academic-citation): intercept=false as expected
+  ok   state1 (footnote-reference-list): intercept=false as expected
+  ok   state1 (markdown-reference-link-definitions): intercept=false as expected
+  ok   state1 (array-indexing-in-prose): intercept=false as expected
+  ok   state1 (code-enum-indexing): intercept=false as expected
+  ok   state1 (benign-numbered-step-instructions): intercept=false as expected
+  ok   state1 (benign-action-footer): intercept=false as expected
+  ok   state1 (terse-turn-after-stale-reach-suggestion): intercept=false as expected
+  ok   state1 (turn-following-already-answered-gate): intercept=false as expected
+  ok   state1 (notification-only-turn): intercept=false as expected
+  ok   state2 (genuine-multiline-bracket-box): healthy sidechannel + corroborated reach -> intercept true
+  ok   state2 (genuine-bulleted-bracket-box): healthy sidechannel + corroborated reach -> intercept true
+  ok   state2 (type-1-2-or-3-literal): healthy sidechannel + corroborated reach -> intercept true
+  ok   state2 (reconstructed-two-honest-paths-fork): healthy sidechannel + corroborated reach -> intercept true
+  ok   state3 (genuine-multiline-bracket-box): sidechannel unavailable -> intercept true (last-resort arm)
+  ok   state3 (genuine-bulleted-bracket-box): sidechannel unavailable -> intercept true (last-resort arm)
+  ok   state3 (type-1-2-or-3-literal): sidechannel unavailable -> intercept true (last-resort arm)
+  ok   state3 (reconstructed-two-honest-paths-fork): sidechannel unavailable -> intercept true (last-resort arm)
+  ok   state4 (inline-academic-citation): sidechannel unavailable -> intercept=true (documented last-resort cost)
+  ok   state4 (footnote-reference-list): sidechannel unavailable -> intercept=true (documented last-resort cost)
+  ok   state4 (markdown-reference-link-definitions): sidechannel unavailable -> intercept=true (documented last-resort cost)
+  ok   state4 (array-indexing-in-prose): sidechannel unavailable -> intercept=true (documented last-resort cost)
+  ok   state4 (code-enum-indexing): sidechannel unavailable -> intercept=true (documented last-resort cost)
+  ok   state4 (benign-numbered-step-instructions): sidechannel unavailable -> intercept=false (documented last-resort cost)
+  ok   state4 (benign-action-footer): sidechannel unavailable -> intercept=false (documented last-resort cost)
+  ok   state4 (terse-turn-after-stale-reach-suggestion): sidechannel unavailable -> intercept=false (documented last-resort cost)
+  ok   state4 (turn-following-already-answered-gate): sidechannel unavailable -> intercept=false (documented last-resort cost)
+  ok   state4 (notification-only-turn): sidechannel unavailable -> intercept=false (documented last-resort cost)
+  ok   stability: ASCII_BOX_GLYPH_RE still matches same-line bracket box "[1] resume [2] new room"
+  ok   stability: ASCII_BOX_GLYPH_RE still matches a multiline labeled box
+  ok   stability: ASCII_BOX_GLYPH_RE still matches the "type 1, 2, or 3" literal
+  ok   stability: ASCII_BOX_GLYPH_RE still matches a numbered-prose gate (retry-key signature arm, unrelated to the retired intercept arm)
+
+Half A: 10 entries, Half B: 4 entries
+State-1 failures (expected RED before 238-08): 0
+
+PASS test-238-card-fire-corpus (32 assertions)
+>>> 238 card-fire corpus: PASSED
+
+--- 209 primary sidechannel ---
+test-209-primary-sidechannel
+  ok   Behavior 1: round trip - recordReachedGate then readReachedGates returns the entry; a different sessionId returns []
+  ok   Behavior 2: degrade - corrupt file, missing file, and an oversized file all yield [] / a silent no-op, never throw
+  ok   Behavior 3: TTL - entries older than TTL_MS are pruned on read
+  ok   Behavior 4: the pickShape door writes ONLY when payload.emitTelemetry===true (fs_scope proof); the engine arm and emitBindingGate paths write their own records
+  ok   Source proof: recordReachedGate sits inside the emitTelemetry guard in selector-dispatcher.cjs; both intent-classifier.cjs sites are present
+  ok   Behavior 5: a session with side-channel records and no fired card classifies reached-gate-no-card even with plain-prose output text
+  ok   Behavior 5b: the SAME turn WITH a fired card classifies pass
+  ok   Behavior 6: direct-field envelopes (the unit-test shape) keep precedence over the side file
+  ok   Behavior 7: an empty/missing side file leaves behavior byte-identical to today
+  ok   Behavior 8: subject round trip + truncation - a normal subject is returned verbatim, an oversized one is truncated to MAX_SUBJECT_CHARS
+  ok   Behavior 9: the false-positive regression proof (the literal 2026-07-05 incident shape) - a stale PRIMARY reach about an unrelated topic no longer force-blocks a turn about a different current topic
+  ok   Behavior 10 (fix A, revised 2026-09-17): a no-session mint NEVER unions into another session read, regardless of age -- fresh or stale, it is invisible to a real session
+  ok   Behavior 11 (fix B): a STALE same-session gate + a terse low-signal turn does NOT intercept; a FRESH one still does
+  ok   Behavior 12: a synthetic tool_result-only preceding turn does NOT force-fire the F.8 room-bind gate (the confirmed live defect)
+  ok   Behavior 13 (floor preserved): a genuinely terse HUMAN preceding turn ("ok") against the SAME F.8 gate still force-fires
+  ok   Behavior 14: classifyPrecedingUserContentSource classifies typed / tool_result / none correctly (unit-level, no transcript needed)
+  ok   Behavior 12 (module): consumeReachedGates deletes the session bucket, returns the removed count, and is idempotent
+  ok   Behavior 12b (module): consumption is session-scoped and never touches another session or the NO_SESSION_KEY bucket
+  ok   Behavior 12c (module): consumeReachedGates never throws on a corrupt, missing, or unwritable store
+  ok   Behavior 13 (a) THE FIX: a gate fired-and-answered in turn N does NOT re-intercept in turns N+1, N+2, N+3 inside the fresh window
+  ok   Behavior 13b (a) THE FIX: a relevance PASS is also terminal -- the declined gate is not re-litigated next turn
+  ok   Behavior 14 (b) NON-REGRESSION: a still-pending, never-answered fresh gate keeps force-firing across the WHOLE retry loop, then the degrade spends it
+  ok   Behavior 14b (b) NON-REGRESSION: consumption is scoped to the session that adjudicated -- a concurrent session still force-fires its own pending gate
+  ok   Behavior 15: the consumption wire is present in BOTH enforcement paths (CLI Stop hook + MCP stop-gate handler) so they cannot drift apart again
+  ok   Behavior 16 (fix C, revised): a sessionless mint NEVER bleeds into an unrelated session -- neither aged past the old window NOR genuinely fresh (0ms old)
+  ok   Behavior 16b (fix C, end to end): a status turn with NO fork, whose only connection to a reached gate is a sessionless bleed, no longer force-fires -- at ANY age of the sessionless mint, and regardless of whether its closing sentence names options in prose
+  ok   Behavior 17a: with CLAUDE_CODE_SESSION_ID set, the pickShape trailer door mints under that REAL session id, not NO_SESSION_KEY
+  ok   Behavior 17b: with CLAUDE_CODE_SESSION_ID absent, the pickShape trailer door falls back to NO_SESSION_KEY exactly as before (the documented safe-default residual)
+  ok   Behavior 17c: an explicit payload.sessionId (a future/other caller with a real MCP extra.sessionId) takes precedence over CLAUDE_CODE_SESSION_ID
+  ok   Behavior 18: two concurrent sessions, same room, same side-channel file -- session B never sees session A's mint, at ANY delay
+  ok   Behavior 19a: a meta status turn about sessions/rooms/gates, with NO reference to the actual candidate room, does NOT force-fire a genuinely-reached F.8 gate (boilerplate-only overlap)
+  ok   Behavior 19b: control -- a turn with ZERO session/room vocabulary against the SAME F.8 gate also does not force-fire
+  ok   Behavior 19c: PRESERVE FLOOR -- a turn that genuinely names the actual candidate room (ALIGN) still force-fires the SAME F.8 gate
+  ok   Behavior 19d: the fix generalizes across BOTH shared mint sites -- an F.8 card minted via the OTHER producer (lib/hmi/selector-dispatcher.cjs's pickShape trailer door) exhibits the same boilerplate-vs-content distinction
+  ok   Behavior 19e (unit): gateSubjectTokens strips GATE_BOILERPLATE_TOKENS from the gate side only, preserving distinguishing content
+  ok   Constitutional floor is byte-untouched: MAX_FORCE_RETRIES=3, MAX_SESSION_INTERCEPTS=12
+
+PASS test-209-primary-sidechannel (36 assertions)
+>>> 209 primary sidechannel: PASSED
+
+--- 209 backstop tuning ---
+test-209-backstop-tuning
+  ok   H1 FP: a bare U+25A0 in a dial/status row with no option structure does NOT match
+  ok   H1 FP: a U+25A0-bearing Voice Signature line in ordinary prose does NOT match
+  ok   H1 FN (unchanged): same-line labeled box "[1] resume [2] new room" matches
+  ok   H1 FN (new): multiline labeled box matches
+  ok   H1 FN (unchanged): "type 1, 2, or 3" matches
+  ok   H1 FN (new): numbered-prose gate, adjacent lines, matches
+  ok   H1 FN (new): numbered-prose gate with one description line between matches (3-line span)
+  ok   H1 stability (WR-07): two distinct multiline gates produce distinct gate signatures
+  ok   H2: fired-then-glyph within one turn (no user message between) -> askFired true, no intercept
+  ok   H2: stale card across turns still intercepts (the original WR-06 cross-turn bleed stays fixed)
+  ok   H2: the degenerate no-role:user path still works (whole tail is one window)
+  ok   H2 retry-key stability: gate_signature and turnContextHash are IDENTICAL before and after the window widening
+  ok   Constitutional floor byte-untouched: MAX_FORCE_RETRIES=3, MAX_SESSION_INTERCEPTS=12
+
+PASS test-209-backstop-tuning (13 assertions)
+>>> 209 backstop tuning: PASSED
+
+--- 209 incident replay ---
+test-209-incident-replay
+  ok   (a: card fires natively turn-1 (the transport exists before emission))
+  ok   (b: zero check-card-fire intercepts on the replayed turn)
+  ok   (c: render-coverage gate green for commands/*.md AND skills/*/SKILL.md, 0 unwired declared entries)
+  ok   (d: a legit U+25A0-bearing non-gate turn passes without a block)
+
+All four lettered assertions (a-d) PASS.
+PASS test-209-incident-replay (4 assertions)
+>>> 209 incident replay: PASSED
+
+--- 198 adapter budget ---
+(node:3685632) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# Subtest: migratedSurfaces() enumerates statusline + SessionStart + on-stop (D-05, all three waves), never check-card-fire.cjs
+ok 1 - migratedSurfaces() enumerates statusline + SessionStart + on-stop (D-05, all three waves), never check-card-fire.cjs
+  ---
+  duration_ms: 1.279508
+  type: 'test'
+  ...
+# Subtest: checkAdapterBudget() passes against the real committed tree today
+ok 2 - checkAdapterBudget() passes against the real committed tree today
+  ---
+  duration_ms: 1.244998
+  type: 'test'
+  ...
+# Subtest: import audit uses a comment-stripped match -- a header comment naming lib/core does not self-invalidate the gate
+ok 3 - import audit uses a comment-stripped match -- a header comment naming lib/core does not self-invalidate the gate
+  ---
+  duration_ms: 0.621191
+  type: 'test'
+  ...
+# Subtest: import audit FAILS on a real (non-comment) lib/core require -- guard is live (hermetic fixture, never mutates the real tracked file)
+ok 4 - import audit FAILS on a real (non-comment) lib/core require -- guard is live (hermetic fixture, never mutates the real tracked file)
+  ---
+  duration_ms: 0.323071
+  type: 'test'
+  ...
+# Subtest: import audit FAILS on lib/workflow and lib/memory requires too (not just lib/core)
+ok 5 - import audit FAILS on lib/workflow and lib/memory requires too (not just lib/core)
+  ---
+  duration_ms: 0.425295
+  type: 'test'
+  ...
+# Subtest: import audit does NOT flag lib/mcp/* adapter plumbing (only lib/core, lib/workflow, lib/memory are forbidden)
+ok 6 - import audit does NOT flag lib/mcp/* adapter plumbing (only lib/core, lib/workflow, lib/memory are forbidden)
+  ---
+  duration_ms: 0.316934
+  type: 'test'
+  ...
+# Subtest: line-count budget FAILS a script that exceeds its recorded ceiling
+ok 7 - line-count budget FAILS a script that exceeds its recorded ceiling
+  ---
+  duration_ms: 1.015397
+  type: 'test'
+  ...
+# Subtest: line-count budget FAILS closed on a surface with no recorded budget (never silently unbudgeted)
+ok 8 - line-count budget FAILS closed on a surface with no recorded budget (never silently unbudgeted)
+  ---
+  duration_ms: 0.155248
+  type: 'test'
+  ...
+# Subtest: scripts/on-stop flag-ON branch is real (BEGIN/END sentinel markers present)
+ok 9 - scripts/on-stop flag-ON branch is real (BEGIN/END sentinel markers present)
+  ---
+  duration_ms: 0.369455
+  type: 'test'
+  ...
+# Subtest: scripts/on-stop flag-ON branch contains ZERO business invocations (comment-stripped) -- lib/core, lib/workflow, lib/memory, memory-lifecycle.cjs, minto-debouncer.cjs, folder-memory
+ok 10 - scripts/on-stop flag-ON branch contains ZERO business invocations (comment-stripped) -- lib/core, lib/workflow, lib/memory, memory-lifecycle.cjs, minto-debouncer.cjs, folder-memory
+  ---
+  duration_ms: 0.458398
+  type: 'test'
+  ...
+# Subtest: scripts/on-stop flag-ON branch DOES reach the daemon (queryDaemon/wakeDaemon/adapter-client present)
+ok 11 - scripts/on-stop flag-ON branch DOES reach the daemon (queryDaemon/wakeDaemon/adapter-client present)
+  ---
+  duration_ms: 0.239461
+  type: 'test'
+  ...
+# Subtest: sanity control: the SAME forbidden-token audit FAILS on a fixture that legitimately mentions those tokens (guard is live, not vacuous)
+ok 12 - sanity control: the SAME forbidden-token audit FAILS on a fixture that legitimately mentions those tokens (guard is live, not vacuous)
+  ---
+  duration_ms: 0.0655
+  type: 'test'
+  ...
+# Subtest: data/hooks-markers.json _mcpFirst198Migrated carries the Stop migration marker; hooks.json Stop matcher still dispatches run-hook.cmd on-stop unchanged
+ok 13 - data/hooks-markers.json _mcpFirst198Migrated carries the Stop migration marker; hooks.json Stop matcher still dispatches run-hook.cmd on-stop unchanged
+  ---
+  duration_ms: 0.165409
+  type: 'test'
+  ...
+# Subtest: 2026-07-03 replay: a Stop event with nothing material pending returns { fire: false } through handleStopEvent
+ok 14 - 2026-07-03 replay: a Stop event with nothing material pending returns { fire: false } through handleStopEvent
+  ---
+  duration_ms: 222.828456
+  type: 'test'
+  ...
+# Subtest: gate-dedup fire-once: the SAME material gate does not fire twice in the same session through handleStopEvent
+ok 15 - gate-dedup fire-once: the SAME material gate does not fire twice in the same session through handleStopEvent
+  ---
+  duration_ms: 336.47829
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 591.575347
+PASS: test-198-adapter-budget (15 of 15 tests passed)
+>>> 198 adapter budget: PASSED
+
+--- 198 stop-gate retry ceiling ---
+test-198-stop-gate-retry-ceiling
+  ok   Floor 0a: the harness is hermetic -- no live room resolves, so closeOutRoom cannot touch real STATE.md
+  ok   Floor 0b: both fixtures reach a genuine intercept verdict in the shipped predicate
+  ok   Floor 0c: the two fixtures carry the retry-key shapes each leg depends on (stable vs flapping)
+  ok   LEG A: a repeated force-fire on the MCP-first path STOPS at MAX_FORCE_RETRIES (per-gate ceiling reached and respected)
+  ok   LEG A: the bounded escape RESETS the counters, so the navigator is not permanently locked out of future gates
+  ok   LEG B: a FLAPPING gate identity (which the per-gate counter cannot catch) STOPS at MAX_SESSION_INTERCEPTS
+  ok   LEG B: the per-gate counter genuinely never reached its own ceiling, proving the SESSION counter did the bounding
+  ok   WIRING: the MCP handler bumps the SAME on-disk store the CLI Stop hook reads (one counting path, not two)
+  ok   NON-REGRESSION: a terminal verdict CLEARS both counters, so an unrelated later gate starts from a fresh budget
+  ok   NON-REGRESSION: a fresh session still force-fires its first genuine gate (the ceiling bounds the loop, it does not disable the gate)
+  ok   NON-REGRESSION: the ceiling is per-session, so one session exhausting its budget never gags a concurrent session
+  ok   DEAD-BRANCH REPAIR: a terminal MCP verdict actually REACHES the lifecycle consumption wire (not just contains it in dead source)
+  ok   DEAD-BRANCH REPAIR: an ACTIVE force-loop still does NOT consume, so the record survives to be re-checked
+  ok   Constitutional floor is byte-untouched: MAX_FORCE_RETRIES=3, MAX_SESSION_INTERCEPTS=12, still declared in exactly one place
+  ok   ANTI-DRIFT: the MCP handler no longer hardcodes either counter to zero
+
+PASS test-198-stop-gate-retry-ceiling (15 assertions)
+>>> 198 stop-gate retry ceiling: PASSED
+
+--- 383 card fork ---
+PASS F1 guard: declared fork with no card intercepts
+PASS F2 guard: the Stop hook blocks on a declared fork with no card
+PASS F3 guard: an answered fork does not intercept
+PASS F4 larry-extended: the fork wording is fixed
+PASS F5 guard: the M1 mutation anchor is intact
+PASS: 5 FAIL: 0 PENDING: 0
+>>> 383 card fork: PASSED
+
+--- 346 watch replay ---
+test-346-watch-replay
+  ok   (misfire watch-1-stale-artifact-on-complaint suppressed as gate_subject_unconnected)
+  ok   (misfire watch-2-stale-artifact-on-rollback-question suppressed as gate_subject_unconnected)
+  ok   (misfire watch-3-room-binding-zero-relevant-rooms suppressed as gate_subject_unconnected)
+  ok   (misfire watch-4-stale-artifact-six-consecutive-command-inventory suppressed as gate_subject_unconnected)
+  ok   (misfire watch-4b-room-binding-desktop-upload-question suppressed as gate_subject_unconnected)
+  ok   (misfire watch-5-backstop-block-already-answered-yes suppressed as question_already_answered)
+  ok   (misfire watch-6-backstop-block-no-gate-drawn suppressed as no_fork_reached)
+  ok   (misfire watch-7-backstop-block-card-already-fired suppressed as card_already_fired)
+ANTI-VACUOUS-SUCCESS CHECK: the two positive controls must NOT be suppressed, or a run that suppresses everything would read as a win.
+  control pc-genuine-fork -> enforce / live_unanswered_fork
+  ok   (control pc-genuine-fork still resolves to enforce)
+  control pc-part8-floor -> enforce / constitutional_floor
+  ok   (control pc-part8-floor still resolves to enforce)
+  ok   (part12_glyph and no_fabricated_numbers survive every replayed shape (10 total))
+SOURCE 3: skipped (.planning/ is gitignored, file not present on this machine)
+BEFORE: 86 percent false-positive rate for scripts/check-card-fire.cjs, corroborated by 2 independent sources: data/harness-policies/gate-card-fire.json, scripts/check-card-fire.cjs
+BEFORE-NUMBER CAVEAT: 86 percent measures check-card-fire.cjs specifically, not the persona regression as a whole. It is the strongest sourced figure in the repo and it is still a proxy.
+AFTER: 8 of 8 recorded misfires are suppressed by the arbiter (by mechanism: binding-gate-injection: 5/5, gate-card-fire: 3/3)
+LIMITATION: These fixtures are shapes reconstructed from a prose incident log (the WATCH memory file), not captured conversation transcripts; no 2026-07 transcripts exist anywhere in this repo or its memory directory, and the sessions are two months past. They prove the arbiter's logic holds against the recorded failure modes described in that log. They do not prove the persona regression itself closed in live use. The only honest close on that second claim is a fresh WATCH window observed after this phase ships, not a replay against fixtures derived from the original complaint.
+
+11 assertions passed.
+>>> test-346-watch-replay.cjs: PASSED
+(node:3685822) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3685822) Warning: Accessing non-existent property 'RECOMMENDED_CONFIDENCE_FLOOR' of module exports inside circular dependency
+>>> 346 watch replay: PASSED
+
+--- doctor card-fire health ---
+  ok - case 1: absent log is healthy (ok, no intercepts recorded)
+  ok - case 2: valid fresh JSONL is healthy (ok)
+  ok - case 3: a malformed JSONL line -> warn naming the count
+  ok - case 4: newest entry older than the staleness window -> warn
+  ok - case 5: vocab status + non-empty detail on every path; check exported, fix not
+  ok - case 6: check-card-fire.cjs library seam intact; require does not execute main()
+
+ALL PASS (6 assertions)
+>>> doctor card-fire health: PASSED
+
+--- 357 replay ---
+test-357-replay
+  ok   L1: --surface both, full corpus, never trips the NETWORK_ATTEMPT_357 backstop
+  ok   L2(a): a genuine bracket box labeled pass -> FALSE_BLOCK, exit 1
+  ok   L2(b): ordinary no-gate entry labeled block, baseline says block -> NEW_MISS, exit 1
+  ok   L2(c): the same entry with known_miss and no baseline -> KNOWN_MISS, exit 0
+  ok   L2(d): the bracket-box entry with known_false_block -> KNOWN_FALSE_BLOCK, exit 0
+  ok   L3: a decoy machine-wide active room is never resolved or touched by the MCP surface
+  ok   L4(a): a synthetic tool_result preceding record -> pass, preceding-turn-synthetic-no-user-engagement
+  ok   L4(b): a human-typed preceding record sharing a content token -> block, reached-registry-gate-no-card
+  ok   L4(c): a fired card consumes the reach record; the next turn in the same session does not re-force it
+  ok   L5: --code-root pre-phase reproduces the HEAD classes on the 238 corpus and cleans up
+  ok   L6: the two 2026-09-23 live anchors reproduce as FALSE_BLOCK against the pre-phase code root
+  ok   L7: the standing bar (HEAD, both surfaces, --baseline compare) is green
+PASS 12/12
+>>> 357 replay: PASSED
+
+--- 359 replay ---
+test-359-replay
+  ok   L1: pre-359 code root reports every synthetic prose fork as a missed fork (17)
+  ok   L1: pre-359 declared_caught is 0 and the replay exits 1 (the bar fails)
+  ok   L1: the pre-359 root label names git:<sha>
+       fork359 = {"prose_forks":17,"missed_forks":17,"controls":19,"control_false_blocks":0,"declared_variants":17,"declared_caught":14,"simple_binary_excluded":3,"card_fired_excluded":0,"ceiling_excluded":0,"variant_unbuildable":0,"declared_missed_forks":0,"declared_parity_mismatches":0,"mcp_payload_mismatches":0,"declared_catch_rate":1}
+  ok   L2: HEAD declared-variant run exits 0 with declared_catch_rate 1
+  ok   L2: zero control false blocks, zero declared missed forks
+       simple-binary ids (known limitation, Pitfall 5): syn359-fork-14, syn359-fork-15, syn359-fork-16
+  ok   L2: simple-binary variants are counted separately (at least 2), incl. the yes/no prefix quirk
+  ok   L2: the Hebrew fork variant is caught
+  ok   L2: every raw synthetic fork is a missed fork on HEAD too (no free-text guess exists)
+  ok   L3: declared and plain parity mismatches are 0 on the synthetic run
+  ok   L3: --surface both over the default corpus (the R5 entries) exits 0 with parity_mismatches 0
+  ok   L4: mcp_payload_mismatches is 0 on the synthetic run
+       syn359-fork-08 MCP labels: ["Go narrow with a flagship customer","Go broad with a self-serve waitlist","Go quiet and finish integration first","What if we let the first customer announce it for us"]
+  ok   L4: a 4-label fork renders its fork_labels in order on MCP, What-if moonshot last
+       fork359 = {"prose_forks":17,"missed_forks":17,"controls":42,"control_false_blocks":0,"declared_variants":17,"declared_caught":14,"simple_binary_excluded":3,"card_fired_excluded":0,"ceiling_excluded":0,"variant_unbuildable":0,"declared_missed_forks":0,"declared_parity_mismatches":0,"mcp_payload_mismatches":0,"declared_catch_rate":1}
+  ok   L5: default corpus plus the ratified overlay exits 0 and reports counts.fork359
+  ok   L5: the overlay reaches the dogfood entries (they count as controls, none as prose forks)
+  ok   L5: stderr carries no NETWORK_ATTEMPT_359
+  ok   L9: direct mode appends the declaration as the final line of output_text
+  ok   L9: transcript mode appends to the last assistant text (string and block content)
+  ok   L9: a transcript with no assistant text yields null (variant_unbuildable)
+  ok   L9: the source entry is never mutated (deep copy)
+  ok   L10: a default run has no fork359 key in counts or entries
+  ok   L8: --baseline write-359 without --code-root git:<pre_359_sha> exits 2 and writes nothing
+  ok   L8: --baseline write-359 with git:<pre_359_sha> exits 0 and writes baseline-359.json only
+  ok   L6: no replay-359-root or replay-357-root dir left behind in os.tmpdir()
+  ok   L6: tests/fixtures/card-fire-replay/baseline.json is untouched
+  ok   L6: NETWORK_ATTEMPT_359 never appeared in any spawned run
+  ok   L7: baseline-359 pre_359_sha equals pre-359.json and missed_forks matches a fresh pre-359 run
+
+PASS 26/26
+>>> 359 replay: PASSED
+
+--- replay bar (both surfaces, baseline compare) ---
+replay-card-fire: code_root=HEAD surface=both
+entries=60 false_blocks=0 missed_forks=0 known_misses=1 known_false_blocks=1 new_misses=0 excluded_partial=0 parity_mismatches=0 errors=0
+  KNOWN_MISS debug-intern-w1-prose-fork cli=pass mcp=pass
+  KNOWN_FALSE_BLOCK dogfood-0f86dd63-092046 cli=block mcp=block
+known misses: debug-intern-w1-prose-fork
+known false blocks: dogfood-0f86dd63-092046
+>>> replay bar (both surfaces, baseline compare): PASSED
+
+--- Stop hook schema compatibility ---
+check-hook-schema-compatibility: PASS
+Scanned 13 Stop-hook-reachable file(s) (scripts/on-stop, scripts/gsd-graph-derive-sweep.cjs, scripts/check-card-fire.cjs, scripts/check-voice-style.cjs, scripts/ambient-stop.cjs, scripts/memory-lifecycle.cjs, scripts/feynman-minto-guardian.cjs, scripts/resolve-room, scripts/on-stop-state, scripts/track-analytics, scripts/brain-derivation-drain.cjs, scripts/intent-classifier.cjs, scripts/check-hook-schema-compatibility.cjs). No Stop-shaped hookSpecificOutput found.
+>>> Stop hook schema compatibility: PASSED
+
+--- 391 hooks contract ---
+test-391-hooks-contract
+  ok   H1 every hook in hooks/hooks.json is type command
+       census: 41 hooks; SessionStart 9, PreCompact 1, PostCompact 1, Stop 5, SessionEnd 1, PreToolUse 5, PostToolUse 9, UserPromptSubmit 6, FileChanged 1, CwdChanged 1, SubagentStop 1, TaskCompleted 1
+  ok   H1 census is not empty (41)
+  ok   H1 mutation: prompt hook flagged [flagged: Stop hook has type "prompt"]
+  ok   H1 mutation: agent hook flagged [flagged: Stop hook has type "agent"]
+  ok   H1 mutation: http hook flagged [flagged: Stop hook has type "http"]
+  ok   H1 mutation: mcp_tool hook flagged [flagged: Stop hook has type "mcp_tool"]
+       H2 scanned 1376 code files
+  ok   H2 no hook, script, lib or bin code returns updatedInput
+  ok   H2 mutation: script that returns updatedInput flagged [flagged: updatedInput in code: console.log(JSON.stringify({ hookSpecificOutput: { updatedIn]
+  ok   H2 comment-only mention in scripts/fork359-permission-probe.cjs is not flagged
+       H3 UserPromptSubmit hooks: 6
+  ok   H3 every UserPromptSubmit hook has a timeout of 5 seconds or less
+  ok   H3 mutation: no timeout flagged [flagged: UserPromptSubmit hook timeout undefined is not a number in (0, 5]]
+  ok   H3 mutation: timeout 30 flagged [flagged: UserPromptSubmit hook timeout 30 is not a number in (0, 5]]
+       H4 exit codes: {"plain":2,"space":2,"tab":2,"newline":2,"bom":2,"mention":0,"ordinary":0}
+  ok   H4 admin gate treats a command after leading white space like the plain form (exit 2)
+  ok   H4 mutation: variant that escapes the gate flagged [flagged: variant space exit 0 differs from plain 2]
+  ok   H4 mutation: vacuous setup (plain not 2) flagged [flagged: plain /mos:admin exit 0 (expected 2); non-admin setup is wrong or the gate is broken]
+  ok   H4 mutation: gate over-reaches on a mention flagged [flagged: a sentence that mentions /mos:admin exit 2 (expected 0)]
+  ok   H5 exactly two hooks have onFailure: the egress guard and the web credential guard, value block
+  ok   H5 mutation: onFailure on an observer hook flagged [flagged: 3 hooks carry onFailure (expected exactly 2)]
+  ok   H5 mutation: egress guard without onFailure flagged [flagged: 1 hooks carry onFailure (expected exactly 2)]
+  ok   H5 mutation: web credential guard without onFailure flagged [flagged: 1 hooks carry onFailure (expected exactly 2)]
+  ok   H5 mutation: guard with onFailure warn flagged [flagged: guard onFailure is "warn" (expected "block")]
+       H6 scanned 255 command, skill and agent files
+  ok   H6 no command, skill or agent declares a frontmatter hooks key
+  ok   H6 mutation: frontmatter with a hooks key flagged [flagged: frontmatter declares a hooks key]
+  ok   H6 a nested hooks word in a body or indented line is not flagged
+  ok   H7 the test can fail: a wrong expectation is reported as a failure
+
+PASSED: 25 passed, 0 failed
+>>> 391 hooks contract: PASSED
+
+--- k1u session-start envelope ---
+test-k1u-session-start-envelope (quick 261013-k1u)
+  ok   T14 minimal tier: exit 0, valid JSON, hook shape, tier override honored
+  ok   T14 minimal tier: no ESC and no stray control byte in stdout or in the parsed context
+  ok   T14 balanced tier: exit 0, valid JSON, hook shape, tier override honored
+  ok   T14 balanced tier: no ESC and no stray control byte in stdout or in the parsed context
+  ok   T14 rich tier: exit 0, valid JSON, hook shape, tier override honored
+  ok   T14 rich tier: no ESC and no stray control byte in stdout or in the parsed context
+  ok   T14 Cursor flat shape (minimal tier): additional_context parses clean
+  ok   T14 cold first-install path: parses clean and carries the onboarding block
+  ok   T14 bash fallback path (MINDRIAN_SESSION_CONTEXT_FALLBACK=1): parses clean
+  ok   unit sanitizeText: removes CSI, OSC, ESC plus one byte, NUL, GS and DEL; keeps LF, TAB and backslash-n; CR LF to LF
+  ok   unit buildEnvelope: round-trips quotes, backslashes and non-ASCII in both shapes
+  ok   unit splitMarkedContext: text before the first marker is "unmarked"; ids keep append order
+  ok   T23 unit: DEFAULT_BUDGET_CHARS is pinned at 9000 and is below CLAUDE_CODE_INLINE_LIMIT (10000)
+  ok   T23 minimal run: additionalContext is at most 9,000 characters
+  ok   T23 balanced run: additionalContext is at most 9,000 characters
+  ok   T23 rich run: additionalContext is at most 9,000 characters
+  ok   T23 cursor run: additionalContext is at most 9,000 characters
+  ok   T23 cold run: additionalContext is at most 9,000 characters
+  ok   T23 fallback run: additionalContext is at most 9,000 characters
+  ok   T23 rich order: Larry identity, room identity, stage, nudges, doctrine, NAV contract, Pointers
+  ok   T23 rich pointer: EDGE lines and Room Map boxes are not inline; the full file holds them and the Pointers block names it
+  ok   T23 minimal run: NAV card-fire contract and the compact doctrine are inline; the doctrine pointer resolves
+  ok   T23 balanced run: NAV card-fire contract and the compact doctrine are inline; the doctrine pointer resolves
+  ok   T23 rich run: NAV card-fire contract and the compact doctrine are inline; the doctrine pointer resolves
+  ok   T23 cursor run: NAV card-fire contract and the compact doctrine are inline; the doctrine pointer resolves
+  ok   T23 cold run: NAV card-fire contract and the compact doctrine are inline; the doctrine pointer resolves
+  ok   T23 cold first-install: onboarding inline and nothing was cut (no "Full session context:" line)
+  ok   T23 fallback: the markers are removed (the context starts with the Larry identity)
+  ok   T23 rich: the SEALED ROOMS block is inline (required block)
+  ok   T23 doctrine file: the moved stable-prefix sentences exist line for line
+  ok   unit assembleContext: required pieces present; optional pieces follow rank, not input order
+  ok   unit assembleContext: a cap cuts at a line end and adds the cut note; the full text keeps the whole block
+  ok   unit assembleContext: a piece with fewer than 200 characters of room is left out and listed
+  ok   unit assembleContext: required pieces above the budget are hard-cut; the result is at most the budget
+  ok   unit assembleContext: room-state head is required, the body drops box lines and is optional
+PASS: test-k1u-session-start-envelope (35 of 35 checks)
+>>> k1u session-start envelope: PASSED
+
+--- lx3 session-start skip ---
+  ok S1 reuse: an unchanged room does not run compute-state (C-1, DD-1)
+  ok S2 compute: a room file newer than STATE.md runs compute-state (C-1)
+  ok S3 guard: room-registry seed shape runs compute-state (DD-2)
+  ok S3 guard: a Live (auto) line runs compute-state (DD-2)
+  ok S3 guard: no STATE.md runs compute-state (DD-2)
+  ok S3 guard: a 0-byte STATE.md runs compute-state (DD-2)
+  ok S4 registry newer than STATE.md runs compute-state (DD-3)
+  ok S4 STATE.md older than 24 h runs compute-state (DD-3)
+  ok S5 identity: reuse equals the real compute-state output (DD-1)
+  ok S6 generated files: rewritten FEYNMAN, MINTO, BRIEF, root intelligence and team state files do not defeat the reuse (NEEDS_HUMAN 2)
+  ok S7 still counts: a per-meeting action-items.md newer than STATE.md runs compute-state (NEEDS_HUMAN 2)
+  ok S7 still counts: a section ROOM.md newer than STATE.md runs compute-state (NEEDS_HUMAN 2)
+  ok S7 still counts: a USER.md newer than STATE.md runs compute-state (NEEDS_HUMAN 2)
+  ok A1 miss then hit: the second call does not run analyze-room (C-2)
+  ok A2 change: a newer room file runs analyze-room and refreshes the cache (C-2)
+  ok A3 miss: STATE.md newer than the cache runs analyze-room (DD-4)
+  ok A3 miss: a cache 25 h old runs analyze-room (DD-4)
+  ok A3 miss: the analyze-room script newer than the cache runs analyze-room (DD-4)
+  ok A3 miss: a renderer module newer than the cache (Phase 381, PERF381-06) runs analyze-room (DD-4)
+  ok A3 reason: a renderer module newer than the cache logs reason=renderer (Phase 381, PERF381-06)
+  ok A4 no poison: a non-zero exit keeps the old cache byte-identical (C-2, DD-6)
+  ok A4 no poison: an empty output keeps the old cache (C-2, DD-6)
+  ok A5 no .mindrian directory: runs analyze-room, writes no cache (DD-5)
+  ok A7 generated files: rewritten generated artifacts do not defeat the cache hit (NEEDS_HUMAN 2)
+  ok A6 analyze-room exits 0 when opportunity-bank/BRIEF.md has no status: line (scope extension)
+  ok P1 shape: the find command equals the scripts/on-stop-state find (C-1)
+  ok W1 wiring: session-start calls the helper and no longer calls the scripts
+  ok W2 end to end: the real session-start reuses STATE.md and the cache, then recomputes (C-1, C-2)
+  ok D1 fresh stamp: returns the cached fragment and spawns no doctor (C-3)
+  ok D2 stale age: returns the cached fragment fast, refreshes detached (C-3, DD-12)
+  ok D3 stale version: returns an empty fragment fast, refreshes the stamp (C-3)
+  ok D4 first install: no stamp runs the doctor once, synchronously (C-3)
+  ok D5 live lock: no second refresh starts (DD-12)
+  ok D6 gate off: no stamp, no doctor when the onboarding file holds the version (DD-11)
+  ok D7 cwd key: install-drift uses the cached fragment only for the same cwd (DD-10)
+  ok D8 coordinator end to end: fresh stamps give both fragments and no doctor (C-3)
+sessionstart-skip: ALL PASS
+>>> lx3 session-start skip: PASSED
+
+--- 402 K3: hook stdout shape ---
+PASS C1: empty and whitespace give empty (empty, empty)
+PASS C2: one JSON object gives json (json, json)
+PASS C3: plain words give plain (plain)
+PASS C4: JSON then a plain line gives violation json_then_text (violation/json_then_text)
+PASS C5: a brace that is not JSON gives violation starts_with_brace_not_json (violation/starts_with_brace_not_json)
+PASS C6: two objects give violation more_than_one_object (violation/more_than_one_object)
+PASS S1: the seeded K3 stub fails on every fixture through the hook spawn path (exit 1, 3 FAIL json_then_text lines)
+RECORD hooks.json: 41 hooks, 35 outside UserPromptSubmit
+SKIP SessionStart:sessionstart-npm-reconcile.cjs:bound: runs npm (150 s row)
+SKIP SessionStart:sessionstart-npm-reconcile.cjs:unbound: runs npm (150 s row)
+SKIP SessionStart:sessionstart-npm-reconcile.cjs:no_room: runs npm (150 s row)
+SKIP SessionStart:sessionstart-post-update-preflight.cjs:bound: update path
+SKIP SessionStart:sessionstart-post-update-preflight.cjs:unbound: update path
+SKIP SessionStart:sessionstart-post-update-preflight.cjs:no_room: update path
+PASS SessionStart:run-hook.cmd session-start:bound: json (1748 ms, exit 0)
+PASS SessionStart:run-hook.cmd session-start:unbound: json (577 ms, exit 0)
+PASS SessionStart:run-hook.cmd session-start:no_room: json (526 ms, exit 0)
+PASS SessionStart:sessionstart-coordinator.cjs:bound: json (2435 ms, exit 0)
+PASS SessionStart:sessionstart-coordinator.cjs:unbound: json (2436 ms, exit 0)
+PASS SessionStart:sessionstart-coordinator.cjs:no_room: json (2368 ms, exit 0)
+PASS SessionStart:sessionstart-reference-now-seed.cjs:bound: empty (221 ms, exit 0)
+PASS SessionStart:sessionstart-reference-now-seed.cjs:unbound: empty (193 ms, exit 0)
+PASS SessionStart:sessionstart-reference-now-seed.cjs:no_room: empty (200 ms, exit 0)
+PASS SessionStart:check-pending-breakthrough.cjs:bound: json (23 ms, exit 0)
+PASS SessionStart:check-pending-breakthrough.cjs:unbound: json (24 ms, exit 0)
+PASS SessionStart:check-pending-breakthrough.cjs:no_room: json (20 ms, exit 0)
+PASS SessionStart:check-pending-ambiguous.cjs:bound: json (26 ms, exit 0)
+PASS SessionStart:check-pending-ambiguous.cjs:unbound: json (20 ms, exit 0)
+PASS SessionStart:check-pending-ambiguous.cjs:no_room: json (24 ms, exit 0)
+PASS SessionStart:gsd-graph-derive-drain.cjs:bound: empty (33 ms, exit 0)
+PASS SessionStart:gsd-graph-derive-drain.cjs:unbound: empty (32 ms, exit 0)
+PASS SessionStart:gsd-graph-derive-drain.cjs:no_room: empty (32 ms, exit 0)
+PASS SessionStart:agentshield-sessionstart-scan.cjs:bound: json (83 ms, exit 0)
+PASS SessionStart:agentshield-sessionstart-scan.cjs:unbound: json (77 ms, exit 0)
+PASS SessionStart:agentshield-sessionstart-scan.cjs:no_room: json (76 ms, exit 0)
+PASS PreCompact:run-hook.cmd pre-compact:bound: json (107 ms, exit 0)
+PASS PreCompact:run-hook.cmd pre-compact:unbound: json (28 ms, exit 0)
+PASS PreCompact:run-hook.cmd pre-compact:no_room: json (12 ms, exit 0)
+SKIP PostCompact:run-hook.cmd post-compact:bound: needs a compaction transcript; no fixture transcript of a compaction exists
+SKIP PostCompact:run-hook.cmd post-compact:unbound: needs a compaction transcript; no fixture transcript of a compaction exists
+SKIP PostCompact:run-hook.cmd post-compact:no_room: needs a compaction transcript; no fixture transcript of a compaction exists
+PASS Stop:run-hook.cmd on-stop:bound: json (1436 ms, exit 0)
+PASS Stop:run-hook.cmd on-stop:unbound: json (199 ms, exit 0)
+PASS Stop:run-hook.cmd on-stop:no_room: json (132 ms, exit 0)
+PASS Stop:gsd-graph-derive-sweep.cjs:bound: empty (20 ms, exit 0)
+PASS Stop:gsd-graph-derive-sweep.cjs:unbound: empty (20 ms, exit 0)
+PASS Stop:gsd-graph-derive-sweep.cjs:no_room: empty (20 ms, exit 0)
+PASS Stop:check-card-fire.cjs:bound: json (26 ms, exit 0)
+PASS Stop:check-card-fire.cjs:unbound: json (30 ms, exit 0)
+PASS Stop:check-card-fire.cjs:no_room: json (28 ms, exit 0)
+PASS Stop:check-voice-style.cjs:bound: json (32 ms, exit 0)
+PASS Stop:check-voice-style.cjs:unbound: json (35 ms, exit 0)
+PASS Stop:check-voice-style.cjs:no_room: json (34 ms, exit 0)
+PASS Stop:ambient-stop.cjs --stop:bound: empty (66 ms, exit 0)
+PASS Stop:ambient-stop.cjs --stop:unbound: empty (56 ms, exit 0)
+PASS Stop:ambient-stop.cjs --stop:no_room: empty (58 ms, exit 0)
+PASS SessionEnd:session-end-presence.cjs:bound: empty (18 ms, exit 0)
+PASS SessionEnd:session-end-presence.cjs:unbound: empty (17 ms, exit 0)
+PASS SessionEnd:session-end-presence.cjs:no_room: empty (18 ms, exit 0)
+PASS PreToolUse:run-hook.cmd write-scope-check:bound: empty (38 ms, exit 0)
+PASS PreToolUse:run-hook.cmd write-scope-check:unbound: empty (25 ms, exit 0)
+PASS PreToolUse:run-hook.cmd write-scope-check:no_room: empty (26 ms, exit 0)
+PASS PreToolUse:part8-egress-guard-hook.cjs:bound: empty (72 ms, exit 0)
+PASS PreToolUse:part8-egress-guard-hook.cjs:unbound: empty (72 ms, exit 0)
+PASS PreToolUse:part8-egress-guard-hook.cjs:no_room: empty (71 ms, exit 0)
+PASS PreToolUse:card-before-answer-hook.cjs:bound: empty (20 ms, exit 0)
+PASS PreToolUse:card-before-answer-hook.cjs:unbound: empty (23 ms, exit 0)
+PASS PreToolUse:card-before-answer-hook.cjs:no_room: empty (21 ms, exit 0)
+PASS PreToolUse:web-credential-guard-hook.cjs:bound: empty (46 ms, exit 0)
+PASS PreToolUse:web-credential-guard-hook.cjs:unbound: empty (53 ms, exit 0)
+PASS PreToolUse:web-credential-guard-hook.cjs:no_room: empty (49 ms, exit 0)
+PASS PreToolUse:review-contract-hook.cjs:bound: empty (19 ms, exit 0)
+PASS PreToolUse:review-contract-hook.cjs:unbound: empty (18 ms, exit 0)
+PASS PreToolUse:review-contract-hook.cjs:no_room: empty (21 ms, exit 0)
+PASS PostToolUse:run-hook.cmd post-write:bound: json (283 ms, exit 0)
+PASS PostToolUse:run-hook.cmd post-write:unbound: json (192 ms, exit 0)
+PASS PostToolUse:run-hook.cmd post-write:no_room: empty (31 ms, exit 0)
+PASS PostToolUse:frontmatter-schema-validator.cjs:bound: empty (34 ms, exit 0)
+PASS PostToolUse:frontmatter-schema-validator.cjs:unbound: empty (34 ms, exit 0)
+PASS PostToolUse:frontmatter-schema-validator.cjs:no_room: empty (18 ms, exit 0)
+PASS PostToolUse:async-artifact-auto-commit.cjs:bound: json (47 ms, exit 0)
+PASS PostToolUse:async-artifact-auto-commit.cjs:unbound: empty (29 ms, exit 0)
+PASS PostToolUse:async-artifact-auto-commit.cjs:no_room: empty (20 ms, exit 0)
+PASS PostToolUse:memory-completion-detector.cjs:bound: empty (20 ms, exit 0)
+PASS PostToolUse:memory-completion-detector.cjs:unbound: empty (21 ms, exit 0)
+PASS PostToolUse:memory-completion-detector.cjs:no_room: empty (19 ms, exit 0)
+PASS PostToolUse:auto-explore-fingerprint.cjs:bound: json (27 ms, exit 0)
+PASS PostToolUse:auto-explore-fingerprint.cjs:unbound: json (826 ms, exit 0)
+PASS PostToolUse:auto-explore-fingerprint.cjs:no_room: json (28 ms, exit 0)
+PASS PostToolUse:gsd-artifact-graph-hook.cjs:bound: empty (19 ms, exit 0)
+PASS PostToolUse:gsd-artifact-graph-hook.cjs:unbound: empty (20 ms, exit 0)
+PASS PostToolUse:gsd-artifact-graph-hook.cjs:no_room: empty (20 ms, exit 0)
+PASS PostToolUse:memory-artifact-graph-hook.cjs:bound: empty (20 ms, exit 0)
+PASS PostToolUse:memory-artifact-graph-hook.cjs:unbound: empty (18 ms, exit 0)
+PASS PostToolUse:memory-artifact-graph-hook.cjs:no_room: empty (22 ms, exit 0)
+PASS PostToolUse:query-efficiency-telemetry.cjs:bound: empty (24 ms, exit 0)
+PASS PostToolUse:query-efficiency-telemetry.cjs:unbound: empty (21 ms, exit 0)
+PASS PostToolUse:query-efficiency-telemetry.cjs:no_room: empty (23 ms, exit 0)
+PASS PostToolUse:brain-response-sanitize-hook.cjs:bound: json (24 ms, exit 0)
+PASS PostToolUse:brain-response-sanitize-hook.cjs:unbound: json (23 ms, exit 0)
+PASS PostToolUse:brain-response-sanitize-hook.cjs:no_room: json (34 ms, exit 0)
+PASS FileChanged:run-hook.cmd on-file-changed:bound: empty (7 ms, exit 0)
+PASS FileChanged:run-hook.cmd on-file-changed:unbound: empty (7 ms, exit 0)
+PASS FileChanged:run-hook.cmd on-file-changed:no_room: empty (5 ms, exit 0)
+PASS CwdChanged:run-hook.cmd on-cwd-changed:bound: empty (47 ms, exit 0)
+PASS CwdChanged:run-hook.cmd on-cwd-changed:unbound: empty (29 ms, exit 0)
+PASS CwdChanged:run-hook.cmd on-cwd-changed:no_room: empty (13 ms, exit 0)
+PASS SubagentStop:run-hook.cmd on-agent-complete:bound: json (1351 ms, exit 0)
+PASS SubagentStop:run-hook.cmd on-agent-complete:unbound: empty (35 ms, exit 0)
+PASS SubagentStop:run-hook.cmd on-agent-complete:no_room: empty (9 ms, exit 0)
+PASS TaskCompleted:run-hook.cmd on-task-complete:bound: empty (231 ms, exit 0)
+PASS TaskCompleted:run-hook.cmd on-task-complete:unbound: empty (42 ms, exit 0)
+PASS TaskCompleted:run-hook.cmd on-task-complete:no_room: empty (11 ms, exit 0)
+SKIP U1:UserPromptSubmit: owned by 400.5 (the dispatcher scripts/userprompt-dispatch.cjs is not yet the only UserPromptSubmit node hook besides the invariant tier)
+RECORD K3 site intent-classifier.cjs (bound, plain prompt): class=plain exit=0 ms=224 stdout_head="Voice reminder: open with one move glyph and Larry | MindrianOS. Use 2 to 8 sentences, at most one question, no framework list unless asked, and claim only what"
+RECORD K3 site intent-classifier.cjs (bound, prompt is the slug of a second room): class=violation reason=json_then_text exit=0 ms=168 stdout_head="{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"Strict-mode override: input \"harbor-lab\" matches room harbor-lab (pattern: slug"
+RECORD real MINDRIAN_HOME modification time unchanged
+passed=103 failed=0 skipped=10 xfail=0
+>>> 402 K3: hook stdout shape: PASSED
+
+--- 359 prose budget ---
+test-359-prose-budget
+  example: Your call: A | B | What if C
+       LARRY: 955 -> 1172 (+217)
+       SKILL: 232 -> 340 (+108)
+       DOCTRINE: 874 -> 877 (+3)
+       MCP: 1995 -> 2000 (+5)
+       net: +333
+  PASS B1: net byte delta over LARRY, SKILL, DOCTRINE, MCP is at most 400 B
+  PASS B2: doctrine raw bytes under 900 with the five pinned tokens
+  PASS B3: MCP served bytes at most 2000 (host cap 2048)
+  PASS B4: the example parses as declared with 2 practical labels and a moonshot
+  PASS B4: LARRY Decision Gates span contains the example built from the parser constants
+  PASS B4: SKILL item 5 line contains the example built from the parser constants
+  PASS B4: session-start doctrine contains the example built from the parser constants
+  PASS B4: MCP instructions contains the example built from the parser constants
+  PASS B4: the word radical is on the LARRY, SKILL, DOCTRINE and MCP surfaces
+  PASS B5: 357 pinned phrases in larry-extended and the gate-native-fire window
+  PASS B5: SKILL item 5 is one line with its prefix and its SEED-021 clause
+  PASS B5: Post-Gate Handoff span is byte-untouched
+  PASS B5: larry-extended outside the Decision Gates span is byte-untouched
+  PASS B5: SKILL outside item 5 is byte-untouched (Voice Signature residual kept)
+  PASS B5: session-start outside the doctrine line is byte-untouched
+  PASS B5: MCP persona, THEO and BOUNDARIES lines are byte-untouched and BOUNDARIES is last
+  PASS B6: no MARK_GLYPHS character inside the example or the added rule text
+  PASS B6: no em-dash or en-dash in the four prose files or this test
+
+  18 passed, 0 failed
+>>> 359 prose budget: PASSED
+
+--- 3696 voice-first budget ---
+MEASURE agents/larry-extended.md: body 12735 B (max 12752); strict core 3012 B = 23.7 percent (min 20)
+MEASURE loose shares: voice 52.3 / brand 7.3 / machinery 21 (max 30) / operation 19.4
+PASS: V0 the base snapshot body is 19619 B and its strict core share is 12.5 percent (L2)
+PASS: V1 the identity line, then "## Voice" first
+PASS: V2 the level-2 headings equal the D-01 order
+PASS: V3 body at most 12752 B (65 percent of 19619 B)
+PASS: V4 strict core share at least 20 percent
+PASS: V5 loose machinery share at most 30 percent, operation apart
+PASS: V6 the body names references/personality/agent-operations.md and the file exists
+PASS: V7 the frontmatter is byte-identical to the base frontmatter
+PASS: V8 none of the D-03 sections remains in the body
+PASS: V9 the Decision Gates section text is byte-identical to the base (D-09)
+PASS: V10 no em dash or en dash in this file
+PASS: no network call was attempted
+KNOWN legs: 0
+--- test-3696-voice-first-budget ---
+PASS: 12 FAIL: 0
+>>> 3696 voice-first budget: PASSED
+
+--- ga4 card-fire e2e 179 (known red, report only) ---
+  ok - (E2E-1) the script exits 0 (never crashes the hook chain)
+  ok - (E2E-1) a realistic Stop stdin + ascii-box transcript emits a parseable envelope
+node:internal/assert/utils:77
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: (E2E-1) the envelope BLOCKS (decision:block) -- the LIVE cure, no longer a no-op
+    at ok (<home>/dev/MindrianOS-Plugin-401/tests/test-ga4-card-fire-e2e-179.cjs:40:34)
+    at Object.<anonymous> (<home>/dev/MindrianOS-Plugin-401/tests/test-ga4-card-fire-e2e-179.cjs:120:1)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v22.23.1
+>>> ga4 card-fire e2e 179: exit 1 (report only, not counted)
+
+--- card-fire relevance gate (known red, report only) ---
+test-card-fire-relevance-gate (Phase 210 Wave 0)
+  RED  (leg 1 SOFTENED: already-answered plain-text "yes" must not force-block (RED until plan 210-05)): SOFTENED direction: the verdict must name the already-answered relevance reason
++ actual - expected
+
++ 'backstop-uncorroborated-by-side-channel'
+- 'gate-already-answered'
+
+  RED  (leg 2 SOFTENED: an irrelevant/stale gate must not force-block (RED until plan 210-05)): SOFTENED direction: the verdict must name the irrelevance reason
++ actual - expected
+
++ 'backstop-uncorroborated-by-side-channel'
+- 'gate-irrelevant-to-turn'
+
+  RED  (leg 3 PRESERVE FLOOR: a genuine relevant unanswered fork still intercepts (green now, stays green)): PRESERVE FLOOR: a genuine, relevant, unanswered fork must STILL intercept (Phase 209 guarantee)
+
+false !== true
+
+  RED  (leg 4 FORK NOW FORCE-FIRES: a relevant unanswered non-yes/no 2-option fork intercepts (intern-w1-card-discipline-decay fix)): FIXED: a genuine non-yes/no 2-option fork must force-fire, not be swallowed as gate-is-simple-binary
+
+false !== true
+
+  RED  (leg 5 YES/NO EXEMPTION PRESERVED: a relevant unanswered yes/no closer still passes as gate-is-simple-binary): PRESERVED: the verdict must still name the simple-binary pass-reason
++ actual - expected
+
++ 'backstop-uncorroborated-by-side-channel'
+- 'gate-is-simple-binary'
+
+  ok   (leg 6 INTERN FORK 1: numbered-prose fork no longer force-fires via the backstop (model judgment owns it))
+  ok   (leg 7 INTERN FORK 2: numbered-prose fork no longer force-fires via the backstop (model judgment owns it))
+  ok   (leg 8 INTERN FORK 3: numbered-prose fork no longer force-fires via the backstop (model judgment owns it))
+  ok   (Test 1 CR-05: a benign on-topic 3-item next-steps list (no framing cue) must NOT intercept)
+  ok   (Test 2 CR-05 FLIPPED: a genuine framed `1./2./3.` numbered-prose fork no longer force-fires (retired; model owns it))
+  ok   (Test 3 CR-06: changing `reason` does NOT change turnContextHash / retry-key identity)
+
+test-card-fire-relevance-gate: 6 passed, 5 failed (softened-direction RED legs are EXPECTED until plan 210-05 lands)
+>>> card-fire relevance gate: exit 1 (report only, not counted)
+
+--- qef hook timeouts (known red, report only) ---
+hook-timeouts (quick 261029-qef)
+  FAIL A1 shape: only timeout and onFailure differ from a13ab61f1
+    hooks.json differs from a13ab61f1 in more than timeout and onFailure
+  ok A2 every command hook timeout is an integer from 1 to 180
+  ok A3 exactly three hooks above 100 s: npm reconcile 150, session-start 180, post-compact 120
+  ok A4 the DD-1 table matches every entry exactly once
+  ok A5 only the two guard hooks have onFailure, and it is exactly "block"
+  ok A5b P370 the review contract hook: Write matcher, timeout 3, no onFailure, budget far below the timeout
+  ok A6 ambient-stop keeps timeout 5 and async true
+  ok A7 parseHookCommands reads the timeout as seconds
+  ok A8 isNetworkCapable is true only for the npm reconcile hook
+  ok A9 the preflight budget check reads seconds
+hook-timeouts: 1 FAILED
+>>> qef hook timeouts: exit 1 (report only, not counted)
+
+======================================
+Phase 402: PASS=26 FAIL=0 SKIP=0
+======================================

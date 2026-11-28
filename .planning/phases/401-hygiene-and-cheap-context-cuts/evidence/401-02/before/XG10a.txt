@@ -1,0 +1,682 @@
+--- 341: syntax (scripts/release.sh) ---
+>>> 341: syntax (scripts/release.sh): PASSED
+
+--- 341: syntax (tests/run-all-341.sh) ---
+>>> 341: syntax (tests/run-all-341.sh): PASSED
+
+--- 341: run-harness --check (regression, standalone) ---
+run-harness: tier=all policies=19
+contract-parity-larry  blocking  pass  exit 0
+eureka-optin-once  logged  pass  exit 0
+gate-arbitration-decision  declared  ghost  runner is null (declared ghost, honest by design -- nothing to spawn)
+gate-card-fire  logged  pass  exit 0
+gate-graph-derive-health  logged  pass  exit 0
+gate-layer-declaration  logged  pass  exit 0
+gate-shape-declaration  logged  pass  exit 0
+gate-tool-honesty  logged  pass  exit 0
+gate-worktree-hygiene  blocking  pass  exit 0
+memory-write-policy  declared  ghost  runner is null (declared ghost, honest by design -- nothing to spawn)
+registry-drift  logged  pass  exit 0
+release-payload-ceiling  blocking  pass  exit 0
+session-start-verification  logged  pass  exit 0
+voice-backend-noun-free  declared  declared  declared rung: report only, not spawned
+voice-fork-as-card  logged  pass  exit 0
+voice-glyph-present  declared  declared  declared rung: report only, not spawned
+voice-hyphens-only  declared  declared  declared rung: report only, not spawned
+voice-length  declared  declared  declared rung: report only, not spawned
+voice-no-framework-dump  declared  declared  declared rung: report only, not spawned
+
+Totals: 12 pass, 0 fail, 2 ghost, 5 declared, 19 total.
+>>> 341: run-harness --check (regression, standalone): PASSED
+
+--- 341: build-harness-manifest --check (regression) ---
+harness-manifest: OK
+>>> 341: build-harness-manifest --check (regression): PASSED
+
+--- 341: check-shape-declaration --check (advisory CIRS R16 lint, exits 0) ---
+WARN: shape-declaration advisory (Phase 210): 55 violation(s) detected; not blocking (run with --strict to restore hard-fail)
+WARN:   - surface commands/admin.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/correct-reference-now.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/doctor.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/dogfood-flush.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/export.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/feynman-timeline-refresh.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/heal.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/help.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/hmi-status.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/models.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/mos.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/mva-brief.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/mva-report.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/onboard.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/organize.md: declares hitl_shape F.8 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/publish.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/radar.md: declares hitl_shape F.8 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/rooms.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/scheduled-tasks.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/setup.md: declares hitl_shape F.8 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/snapshot.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/splash.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/stance.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/update.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/vault.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/visualize.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface agents/larry-extended.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/admin/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/conversation-mode/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/correct-reference-now/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/doctor/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/dogfood-flush/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/export/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/feynman-timeline-refresh/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/heal/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/help/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/hmi-status/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/intelligence-orchestrator/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/models/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/mos/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/mva-brief/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/mva-report/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/onboard/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/organize/SKILL.md: declares hitl_shape F.8 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/publish/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/radar/SKILL.md: declares hitl_shape F.8 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/rooms/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/scheduled-tasks/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/setup/SKILL.md: declares hitl_shape F.8 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/snapshot/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/splash/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/stance/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/update/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/vault/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/visualize/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+Recovery: run node scripts/backfill-hitl-shape.cjs, or hand-author the missing declaration per docs/HITL-SHAPE-DECLARATION-CONTRACT.md, or add connector.excluded:true + reason if this skill reaches no fork.
+(node:2992677) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+>>> 341: check-shape-declaration --check (advisory CIRS R16 lint, exits 0): PASSED
+
+--- 341: run-all-310.sh (pre-existing release-ceremony suite, its 2 SKIPs are expected, FAIL must be 0) ---
+--- 310 leg 1: syntax (release.sh + verify-tag-push.sh) ---
+>>> 310 leg 1: syntax (release.sh + verify-tag-push.sh): PASSED
+
+--- 310 leg 2: preamble (lines 1-79) tripwire ---
+>>> 310 leg 2: preamble (lines 1-79) tripwire: PASSED
+
+--- 310 leg 3: exhaustive step-block scope tripwire (33 blocks, uniform hash match against the quick-261002-byh rebaseline) ---
+HASH MISMATCH (block weakened/changed outside an authorized rebaseline): # --- Step 0: Parse bump type + flags ---
+HASH MISMATCH (block weakened/changed outside an authorized rebaseline): # --- Step 0.5: semver preflight ---
+HASH MISMATCH (block weakened/changed outside an authorized rebaseline): # --- Step 1: Get current version + compute NEW_VERSION via semver ---
+block added or renamed (not in fixture): # --- Step 2.3: section-command ledger rebuild (Jev-scored), work item 3 of phase 379.1.1 ---
+HASH MISMATCH (block weakened/changed outside an authorized rebaseline): # --- Step 2.4: coverage gates (Canon Part 11 R2/R9/INV-10 step 3, Phase 172-13) ---
+block added or renamed (not in fixture): # --- Step 2.6: real-room receipt gate (quick 261005-muy, RULE 10) ---
+HASH MISMATCH (block weakened/changed outside an authorized rebaseline): # --- Step 3: Bump plugin.json AND package.json (5-way version consistency) ---
+HASH MISMATCH (block weakened/changed outside an authorized rebaseline): # --- Step 4: Bump marketplace.json (version + npm source pinned to the exact version) ---
+HASH MISMATCH (block weakened/changed outside an authorized rebaseline): # --- Step 5: Validate marketplace ---
+HASH MISMATCH (block weakened/changed outside an authorized rebaseline): # --- Step 6.5: Post-bump re-verification ---
+HASH MISMATCH (block weakened/changed outside an authorized rebaseline): # --- Step 6.6: doctor --acceptance --pre-tag (HARD ABORT, no --allow) ---
+HASH MISMATCH (block weakened/changed outside an authorized rebaseline): # --- Step 6.6a: module-registration verification (Phase 139 Plan 04, S4) ---
+HASH MISMATCH (block weakened/changed outside an authorized rebaseline): # --- Step 6.6b: doctor acceptance-gate SELF-COVERAGE (Phase 126 Plan 03) ---
+HASH MISMATCH (block weakened/changed outside an authorized rebaseline): # --- Step 6.7: Generate npm-shrinkwrap.json (dependency delivery for the npm source) ---
+block added or renamed (not in fixture): # --- Step 6.8: Build the Desktop copy (Phase 369.1, D-13; part of RULE 5 place 5) ---
+HASH MISMATCH (block weakened/changed outside an authorized rebaseline): # --- Step 7: Commit A (release commit) -- finalizes vN, NEVER git add -A ---
+HASH MISMATCH (block weakened/changed outside an authorized rebaseline): # --- Step 9.5: Publish @mindrian_os/cli at NEW_VERSION (BEFORE Commit B) ---
+block added or renamed (not in fixture): # --- Step 9.9: key-holder notice (quick 261007-c6j, owner ruling 2026-10-02; asks on every cut, default No, never unattended, fail open) ---
+HASH MISMATCH (block weakened/changed outside an authorized rebaseline): # --- Step 11: Post-release verification ---
+expected 33 step-block headers, found 37
+>>> 310 leg 3: exhaustive step-block scope tripwire (33 blocks, uniform hash match against the quick-261002-byh rebaseline): FAILED
+
+--- 310 leg 4: gate-count tripwire (non-comment exit 1 >= 59) ---
+baseline=59 actual=73 (>=, OK)
+>>> 310 leg 4: gate-count tripwire (non-comment exit 1 >= 59): PASSED
+
+--- 310 leg 5: literal preservation (constraint C1, 7 literals) ---
+  OK: Step 5.5
+  OK: git ls-remote --tags origin
+  OK: git push origin v
+  OK: RELEASE_TAG_PUSH_RETRIES
+  OK: RELEASE_TAG_PUSH_BACKOFF_S
+  OK: RELEASE_TAG_PUSH_RETRIES:-3
+  OK: SKIP_TAG_VERIFY
+>>> 310 leg 5: literal preservation (constraint C1, 7 literals): PASSED
+
+--- 310 leg 6: verify-tag-push.sh unit suite (9 cases) ---
+PASS: Case 1 (verified attempt 1 -> rc 0, no main-sha marker)
+PASS: Case 2 (verified attempt 2 -> rc 0, one retry line, sleep called once)
+PASS: Case 3 (never visible, main sha matches -> rc 10, warn wording, no red copy)
+PASS: Case 4 (never visible, main sha differs -> rc 1, mismatch named)
+PASS: Case 5 (main sha hook prints empty -> rc 1, fail closed)
+PASS: Case 6 (MOS_TAG_PROBE_HOOK=definitely_not_a_function -> rc 1, not-callable, retry loop never ran)
+PASS: Case 7 (called with 3 arguments -> rc 1, missing arguments)
+PASS: Case 8 (retries=6, never visible -> exactly 5 retry lines and 5 sleep calls)
+PASS: Case 9 (sources cleanly under set -euo pipefail, colors unset, no unbound-variable error)
+
+Total: 9  Passed: 9  Failed: 0
+>>> 310 leg 6: verify-tag-push.sh unit suite (9 cases): PASSED
+
+--- 310 leg 7: Step 5.5 real-block wiring suite (8 cases) ---
+PASS: Case 1 (warn -- tag never found, main sha matches real HEAD -> continues to AFTER_STEP_5_5)
+PASS: Case 2 (abort preserved -- tag never found, main sha does not match -> hard abort, sentinel absent)
+PASS: Case 3 (success unchanged -- tag found on attempt 2 -> AFTER_STEP_5_5, main-sha hook never called)
+PASS: Case 4 (SKIP_TAG_VERIFY=1 unchanged -- bypasses entirely, neither hook called)
+PASS: Case 5 (constraint C1 -- all seven source-text literals still present)
+PASS: Case 6 (ordering -- # --- Step 9.8 comes after # --- Step 5.5)
+PASS: Case 7 (fail-closed preamble -- library source line precedes # --- Step 0:)
+PASS: Case 8 (no real network -- ls-remote marker absent across every prior case)
+
+Total: 8  Passed: 8  Failed: 0
+>>> 310 leg 7: Step 5.5 real-block wiring suite (8 cases): PASSED
+
+--- 310 leg 11: npm propagation poll unit suite (quick 260917-o1y) ---
+PASS: Case 1 (fails twice under set -euo pipefail, succeeds attempt 3 -> rc=0, 2 waiting lines, MOS_NPM_PROP_SEEN set)
+PASS: Case 2 (bug tripwire: the SAME stub kills the OLD unguarded form under set -euo pipefail)
+PASS: Case 3 (budget exhausted: stub always fails, retries=2 backoff=0 -> rc=10, 2 waiting lines, single timeout line, no "abort")
+PASS: Case 4 (bad args: only 2 args -> rc=1, 0 npm calls)
+PASS: Case 5 (non-numeric retries -> rc=1, 0 npm calls, arithmetic guard proven under set -u)
+PASS: Case 6a (release.sh sources npm-propagation-poll.sh behind a missing-file guard)
+PASS: Case 6b (the source line sits BEFORE the first "# --- Step" header)
+PASS: Case 6c (Step 9.7 block calls mos_wait_for_npm_propagation with the package + $NEW_VERSION)
+PASS: Case 6d (Step 9.7 block defaults NPX_PROP_RETRIES to 48)
+PASS: Case 6e (Step 9.7 block defaults NPX_PROP_BACKOFF_S to 15)
+PASS: Case 6f (Step 9.7 block no longer contains the old unguarded "npm view" literal)
+PASS: Case 6g (the dry-run preview literal "npx --yes @mindrian_os/cli@" survives)
+PASS: Case 6h (at least one exit 1 gate remains inside the Step 9.7 block)
+
+Total: 13  Passed: 13  Failed: 0
+>>> 310 leg 11: npm propagation poll unit suite (quick 260917-o1y): PASSED
+
+--- 310 leg 8a: pre-existing release-gates suite (known-state aware) ---
+PASS: Test 1 (tag-push gate -- happy path: dry-run shows Step 5.5)
+PASS: Test 2 (tag-push gate -- push fails: actionable error mentions retry command)
+PASS: Test 3 (tag-push gate -- retry policy honors RELEASE_TAG_PUSH_RETRIES env)
+PASS: Test 4 (install-minisite HARD -- structural: HARD block has live-poll + git push origin main)
+PASS: Test 5 (MINISITE_DIR absent: dry-run emits `gh repo clone` recovery and NOT `git remote add origin`)
+PASS: Test 6 (origin remote missing: `git remote add origin <url>` recovery is emitted on this path only)
+PASS: Test 7 (install-minisite HARD -- rollback on post-sed grep mismatch)
+PASS: Test 8 (install-minisite HARD -- --no-minisite opt-out audit-logged)
+PASS: Test 9 (install-minisite HARD -- live-poll timeout configurable)
+PASS: Test 10 (npx-publish self-test -- structural: Step 9.7 block exists)
+PASS: Test 11 (npx-publish self-test -- failure aborts release)
+PASS: Test 12 (npx-publish self-test -- exit-0-no-scaffold is treated as failure)
+PASS: Test 13 (--dry-run output shows Step 5.5, 9.6, 9.7, 9.8)
+PASS: Test 14 (Step 6.7 slot delegates to release-lib/shrinkwrap-gate.sh and the library round-trips under fake hooks)
+PASS: Test 15 (Step 9.5 blacklist drops node_modules/ + unanchored release.sh, delegates to the ceiling runner, which passes today)
+
+Total: 15  Passed: 15  Failed: 0
+(suite passed cleanly -- the known pre-existing Test 10/11 issue appears to be resolved)
+>>> 310 leg 8a: PASSED
+
+--- 310 leg 8b: pre-existing release-gates suite file has zero diff ---
+>>> 310 leg 8b: pre-existing release-gates suite file has zero diff: PASSED
+
+--- 310 leg 9: scoped working-tree diff ---
+>>> 310 leg 9: SKIPPED (working tree already clean -- executor committed per task)
+
+--- 310 leg 10: em-dash guard ---
+>>> 310 leg 10: PASSED
+
+======================================
+Phase 310: PASS=10 FAIL=1 SKIP=1
+======================================
+>>> 341: run-all-310.sh (pre-existing release-ceremony suite, its 2 SKIPs are expected, FAIL must be 0): FAILED
+
+--- 341: D-04 shrinkwrap-in-payload tripwire ---
+ok   arm 1: npm-shrinkwrap.json present in pack payload
+ok   arm 2: .claude-plugin/plugin.json present at package root
+ok   arm 3: entryCount <= 20000 and unpackedSize <= 268435456
+ok   arm 4: no forbidden path in pack payload (scripts/release.sh, docs/, .planning/, mcp-server-brain/, tests/, lib/wiki/editor-src/, dist/, cypher/, .env)
+PASS=4 FAIL=0
+>>> 341: D-04 shrinkwrap-in-payload tripwire: PASSED
+
+--- 341: D-03 heavy-dependency tripwire ---
+ok   arm 1: @huggingface/transformers absent from dependencies
+ok   arm 2: @huggingface/transformers absent from optionalDependencies and peerDependencies
+ok   arm 3: devDependencies is absent or empty
+ok   arm 4 [npm-shrinkwrap.json]: no transitive-stack key in packages
+PASS=4 FAIL=0
+>>> 341: D-03 heavy-dependency tripwire: PASSED
+
+--- 341: shrinkwrap has zero dev entries ---
+test-341-shrinkwrap-no-dev.cjs
+  PASS: npm-shrinkwrap.json exists
+  PASS: npm-shrinkwrap.json parses as JSON
+  PASS: packages object is non-empty
+  PASS: zero dev:true entries in npm-shrinkwrap.json packages
+RESULT: PASS=4 FAIL=0
+>>> 341: shrinkwrap has zero dev entries: PASSED
+
+--- 341: shrinkwrap carries platform coverage ---
+test-341-shrinkwrap-platform-coverage.cjs
+  PASS: npm-shrinkwrap.json exists
+  PASS: sqlite-vec-darwin-arm64 present in npm-shrinkwrap.json
+  PASS: sqlite-vec-darwin-arm64 carries os:[darwin]
+  PASS: sqlite-vec-darwin-arm64 carries cpu:[arm64]
+  PASS: sqlite-vec-darwin-arm64 is optional:true
+  PASS: sqlite-vec-darwin-x64 present in npm-shrinkwrap.json
+  PASS: sqlite-vec-darwin-x64 carries os:[darwin]
+  PASS: sqlite-vec-darwin-x64 carries cpu:[x64]
+  PASS: sqlite-vec-darwin-x64 is optional:true
+  PASS: sqlite-vec-linux-arm64 present in npm-shrinkwrap.json
+  PASS: sqlite-vec-linux-arm64 carries os:[linux]
+  PASS: sqlite-vec-linux-arm64 carries cpu:[arm64]
+  PASS: sqlite-vec-linux-arm64 is optional:true
+  PASS: sqlite-vec-linux-x64 present in npm-shrinkwrap.json
+  PASS: sqlite-vec-linux-x64 carries os:[linux]
+  PASS: sqlite-vec-linux-x64 carries cpu:[x64]
+  PASS: sqlite-vec-linux-x64 is optional:true
+  PASS: sqlite-vec-windows-x64 present in npm-shrinkwrap.json
+  PASS: sqlite-vec-windows-x64 carries os:[win32]
+  PASS: sqlite-vec-windows-x64 carries cpu:[x64]
+  PASS: sqlite-vec-windows-x64 is optional:true
+  PASS: sqlite-vec-windows-arm64 absence is VISIBLE (no upstream platform package; a Windows-on-ARM machine gets sqlite-vec with no native binary and degrades to the cjs fallback in lib/core/semantic-index/vector-store.cjs)
+RESULT: PASS=22 FAIL=0
+>>> 341: shrinkwrap carries platform coverage: PASSED
+
+--- 341: payload ceiling policy ---
+test-341-payload-ceiling.cjs
+  PASS: arm 1: run-harness.cjs --check exits 0 and names release-payload-ceiling
+check-release-payload-ceiling: entryCount=2245 unpackedSize=45386145 size=13831750
+  PASS: arm 2: check() PASSES on the real repo root
+check-release-payload-ceiling: entryCount=3 unpackedSize=163 size=281
+  PASS: arm 3: check() FAILS on a tree missing npm-shrinkwrap.json from files
+check-release-payload-ceiling: entryCount=4 unpackedSize=243 size=342
+  PASS: arm 4: check() FAILS on a tree whose payload contains scripts/release.sh
+  PASS: arm 5: run-harness.cjs --tier pre-tag fails when the payload policy is pointed at a violating tree
+  PASS: arm 6: the runner source makes no network call
+RESULT: PASS=6 FAIL=0
+>>> 341: payload ceiling policy: PASSED
+
+--- 341: registry-drift policy ---
+test-341-registry-drift.cjs
+  PASS: arm 1: diffRegistries reports the one missing command
+  PASS: arm 2: visibility change appears in visibilityChanged, not removed
+check-registry-drift: baseline source = env (<home>/dev/MindrianOS-Plugin-401/tests/fixtures/341-registry-drift-baseline.json)
+check-registry-drift: deprecations source = data/command-deprecations.json (3 valid entries)
+  PASS: arm 3: check() against the real repo (fixture baseline) is ok today
+check-registry-drift: baseline source = env (/tmp/mos-341-registry-drift-Z9rV26/baseline.json)
+check-registry-drift: deprecations source = data/command-deprecations.json (3 valid entries)
+  PASS: arm 4: an invented baseline command is reported as removed
+  PASS: arm 5: run-harness.cjs --check exits 0 and names registry-drift
+  PASS: arm 6: run-harness.cjs --tier pre-tag still exits 0 with a logged policy pointed at a violating baseline
+  INFO: evidence_log /tmp/tmp.ZlQFXlhYC5/mindrian/registry-drift.jsonl exists=false empty=true
+  PASS: arm 7: evidence_log does not exist yet, or is empty (starting state honestly recorded)
+check-registry-drift: baseline source = env (/tmp/mos-341-registry-drift-7lt5WD/baseline.json)
+check-registry-drift: deprecations source = /tmp/mos-341-registry-drift-ElTtNI/deprecations.json (0 valid entries)
+  PASS: arm 8: a removal with no deprecation entry still fails with the unchanged message
+check-registry-drift: baseline source = env (/tmp/mos-341-registry-drift-7lt5WD/baseline.json)
+check-registry-drift: deprecations source = /tmp/mos-341-registry-drift-Kge1Tn/deprecations.json (1 valid entries)
+  PASS: arm 9: a removal with a valid deprecation entry passes and is named
+check-registry-drift: baseline source = env (/tmp/mos-341-registry-drift-7lt5WD/baseline.json)
+check-registry-drift: deprecations source = /tmp/mos-341-registry-drift-wUCAY1/deprecations.json (1 valid entries)
+  PASS: arm 10: an entry whose command is still in the registry fails as STALE
+check-registry-drift: baseline source = env (/tmp/mos-341-registry-drift-7lt5WD/baseline.json)
+check-registry-drift: deprecations source = /tmp/mos-341-registry-drift-vanZ9j/deprecations.json (0 valid entries)
+  PASS: arm 11: a malformed entry fails, accepts nothing, and the removal still fails
+  PASS: arm 12: validateDeprecations rejects four bad inputs
+check-registry-drift: baseline source = env (/tmp/mos-341-registry-drift-ftJzgQ/baseline.json)
+check-registry-drift: deprecations source = data/command-deprecations.json (3 valid entries)
+  PASS: arm 13: the real registry and data file accept /mos:query
+  PASS: arm 14: the v2.0.0-beta.65 baseline exits 0 and prints the accepted line
+  PASS: arm 15: the run-all-366 leg command exits 0 and states its baseline source
+RESULT: PASS=15 FAIL=0
+>>> 341: registry-drift policy: PASSED
+
+--- 341: eureka-deps-resolver ---
+Phase 341 Plan 02 -- eureka-deps-resolver hermetic suite
+  PASS: eurekaDepsRoot honors the env override
+  PASS: eurekaDepsRoot falls back to .mindrian/eureka-deps
+  PASS: requireEurekaDep loads a package planted in the side dir
+  PASS: requireEurekaDep returns null on a miss, never throws
+  PASS: requireEurekaDep rejects path-shaped names (relative and absolute)
+  PASS: eurekaDepInstalled reports side-dir hit and a clean miss
+
+eureka-deps-resolver: PASS=6 FAIL=0
+>>> 341: eureka-deps-resolver: PASSED
+
+--- 341: eureka-enable-argv ---
+Phase 341 Plan 02 -- eureka-enable argv hermetic suite
+  PASS: this test file never spells out the spawning function name (construction guard)
+  PASS: EUREKA_DEP_SPEC is exactly the pinned range
+  PASS: buildEurekaInstallArgv yields darwin/arm64 flags in order
+  PASS: buildEurekaInstallArgv yields win32/x64 flags
+  PASS: the argv is an array of strings, never a shell string, and carries no shell metacharacters
+  PASS: buildEurekaInstallArgv() with no arguments resolves --prefix to eurekaDepsRoot()
+
+eureka-enable-argv: PASS=6 FAIL=0
+>>> 341: eureka-enable-argv: PASSED
+
+--- 341: class-s-layer-split ---
+Phase 341 Plan 03 -- Class S layer-split hermetic suite
+  PASS: LAYERS has exactly 5 entries in the wire-locked order
+  PASS: advisory L5 failure does not fail the run, but is reported in full
+  PASS: blocker L1 failure still fails the run
+  PASS: real L5 (resolver mocked to a miss) names the exact enable command
+  PASS: L1 passes on a fixture that has sqlite-vec but NOT huggingface
+  PASS: cache-miss branch is reachable; awaited isModelCached, getEncoder not called
+
+class-s-layer-split: PASS=6 FAIL=0
+>>> 341: class-s-layer-split: PASSED
+
+--- 341: slim-install-honest-degrade ---
+Phase 341 Plan 03 -- slim-install honest-degrade hermetic suite (D-10)
+  PASS: getEncoder returns encoder_unavailable with the exact remedy in detail
+  PASS: embedTexts returns the same encoder_unavailable envelope, never throws
+  PASS: Class S passes overall (capability reachable), L5 advisory reports the remedy
+  PASS: data/command-registry.json still declares /mos:eureka, unchanged
+  PASS: report-html.cjs renders the remedy for degrade_cause encoder_unavailable
+
+slim-install-honest-degrade: PASS=5 FAIL=0
+>>> 341: slim-install-honest-degrade: PASSED
+
+--- 341: eureka-no-brain-reach ---
+Phase 341 Plan 03 -- Eureka no-Brain-reach topology tripwire (D-12)
+  PASS: eureka_critic registers on the LOCAL server (registerRouterTools), not brain-client
+  PASS: the perspective modules are in the guarded Eureka surface (eureka-recall and eureka-judge at least)
+  PASS: no Brain/Theo reach in lib/core/eureka-critic.cjs (comment lines excluded)
+  PASS: no Brain/Theo reach in lib/core/semantic-index/embedding-spine.cjs (comment lines excluded)
+  PASS: no Brain/Theo reach in lib/core/semantic-index/vector-store.cjs (comment lines excluded)
+  PASS: no Brain/Theo reach in lib/core/eureka/report-html.cjs (comment lines excluded)
+  PASS: no Brain/Theo reach in lib/core/eureka-deps-resolver.cjs (comment lines excluded)
+  PASS: no Brain/Theo reach in lib/core/eureka/eureka-enable.cjs (comment lines excluded)
+  PASS: no Brain/Theo reach in lib/mcp/approval-gate.cjs (comment lines excluded)
+  PASS: no Brain/Theo reach in lib/mcp/eureka-pair-screen.cjs (comment lines excluded)
+  PASS: no Brain/Theo reach in lib/mcp/eureka-job-record.cjs (comment lines excluded)
+  PASS: no Brain/Theo reach in lib/core/research-planner/perspectives/analogies-recall.cjs (comment lines excluded)
+  PASS: no Brain/Theo reach in lib/core/research-planner/perspectives/connections-recall.cjs (comment lines excluded)
+  PASS: no Brain/Theo reach in lib/core/research-planner/perspectives/eureka-judge.cjs (comment lines excluded)
+  PASS: no Brain/Theo reach in lib/core/research-planner/perspectives/eureka-recall.cjs (comment lines excluded)
+  PASS: no Brain/Theo reach in lib/core/research-planner/perspectives/hsi-recall.cjs (comment lines excluded)
+  PASS: no Brain/Theo reach in lib/core/research-planner/perspectives/index.cjs (comment lines excluded)
+  PASS: no Brain/Theo reach in lib/core/research-planner/perspectives/rs-recall.cjs (comment lines excluded)
+  PASS: no Brain/Theo reach in lib/core/research-planner/perspectives/shared.cjs (comment lines excluded)
+  PASS: no Brain/Theo reach in lib/core/research-planner/perspectives/whitespace-recall.cjs (comment lines excluded)
+  PASS: the ONLY network-capable call in the Eureka surface is the npm spawn in enableEureka (deliberate, user-initiated)
+  PASS: Phase 387: the engine uv sync is built only in runEngineSync (uvSyncArgs), called only after the approval test; the doctor child is offline
+  PASS: Phase 342's must-not-preclude registries exist and parse as JSON
+  PASS: commands/eureka.md still declares name: eureka and connects_to_spine: true
+  PASS: scripts/ still exposes the --refresh-names flag that maintains data/framework-names.json
+
+eureka-no-brain-reach: PASS=25 FAIL=0
+>>> 341: eureka-no-brain-reach: PASSED
+
+--- 341: release-shrinkwrap-gate ---
+PASS: Arm 1 (shrinkwrap hook returns non-zero -> rc 1, "npm shrinkwrap failed")
+PASS: Arm 2 (planted npm-shrinkwrap.json has a dev:true entry -> rc 1, "dev-only packages")
+PASS: Arm 3 (pack probe reports no npm-shrinkwrap.json -> rc 1, "NOT in the pack payload")
+PASS: Arm 4 (all three assertions pass -> rc 0, npm-shrinkwrap.json staged)
+PASS: Arm 5 (safe to source twice, safe under set -u, no unbound-variable error)
+
+Total: 5  Passed: 5  Failed: 0
+>>> 341: release-shrinkwrap-gate: PASSED
+
+--- 341: marketplace-npm-source ---
+PASS: Arm 1 (Step 4 writes {source, package, version}, deletes ref/url, no v prefix, no registry key)
+PASS: Arm 2 (running Step 4 twice for two different versions leaves a clean final shape, not an accumulating one)
+PASS: Arm 3 (the LIVE ~/mindrian-marketplace/.claude-plugin/marketplace.json is unmodified after this suite)
+
+Total: 3  Passed: 3  Failed: 0
+>>> 341: marketplace-npm-source: PASSED
+
+--- 341: version-of-record-source-version ---
+PASS: Arm 0 (doctor --acceptance --pre-tag exits 0 against a fixture home at the checkout version -- excludes this full-only point)
+PASS: Arm 0b (negative: installed_plugins.json carries a wrong version -> session-start-active-version fails, doctor exits non-zero)
+PASS: Arm 1 (npm shape {source:npm, package:@mindrian_os/cli, version:2.0.0-beta.31} matches ver -> accepted)
+PASS: Arm 2 (npm shape version carries a v prefix -> rejected, v prefix is wrong for npm)
+PASS: Arm 3 (correct version but a residual ref also present -> rejected, half-migrated D-01 state)
+PASS: Arm 4a (legacy {source:url, ref:v<ver>} shape, matching -> accepted during the transition)
+PASS: Arm 4b (legacy {source:url, ref} shape, mismatched ref -> rejected)
+PASS: Arm 5 (source object has neither version nor ref -> rejected)
+PASS: Arm 6 (source is missing entirely -> rejected)
+
+Total: 9  Passed: 9  Failed: 0
+>>> 341: version-of-record-source-version: PASSED
+
+--- 341: cold-install-evidence ---
+=== 341-06 cold-install record gate (waiver variant) ===
+  PASS: record file exists
+  PASS: states "WAIVED by the navigator, not observed"
+  PASS: quotes the navigator ruling verbatim
+  PASS: never says PROVEN (nothing was observed)
+  PASS: carries no win32 or darwin platform envelope
+  PASS: carries no fenced JSON block (no envelope is claimed)
+  PASS: has a "Not observed" section
+  PASS: Not observed lists the Windows run
+  PASS: Not observed lists the macOS run
+  PASS: Not observed lists first_install_seconds
+  PASS: Not observed lists the eureka enable smoke
+  PASS: Tri-Polar posture section says DEFERRED
+  PASS: Windows-on-ARM gap recorded
+  PASS: has a "What the collector measured on Linux" section
+  PASS: no placeholder (TBD, TODO, FIXME, xxx)
+  PASS: no em-dash
+  PASS: no en-dash
+
+PASS=17 FAIL=0
+>>> 341: cold-install-evidence: PASSED
+
+--- 341: legacy-install-teardown ---
+PASS ALREADY CLEAN: no legacy dir returns already-clean, ok, creates nothing
+PASS REFUSED: statusLine names the legacy dir
+PASS REFUSED: SessionStart hook carries the marker
+PASS REFUSED: malformed settings.json is not read as "no references"
+PASS REMOVED: backup exists with equal file count and bytes, legacy dir gone
+PASS DRY RUN: no apply leaves the directory in place and reports the plan
+PASS PATH GUARD: refuses every path that is not the exact legacy directory
+PASS PATH GUARD: a symlink at the legacy path is refused and the target survives
+PASS REDACTION: env values under KEY/TOKEN/SECRET/PASSWORD keys are never echoed
+PASS SCAN: absent settings.json yields zero references and never throws
+PASS CLI: no flag is a dry run and keeps the directory
+PASS CLI: --dry-run wins over --apply
+PASS CLI: --apply --quiet --json removes and reports the backup path
+PASS CLI: already clean is a single quiet line and exit 0
+PASS CLI: unknown flag prints usage and exits 2
+PASS CLI: a refusal exits 1
+PASS ORDER: scanLegacyReferences precedes cpSync precedes rmSync in migrate()
+PASS DASHES: the migrator and this test carry no em-dash or en-dash
+PASS=18 FAIL=0
+>>> 341: legacy-install-teardown: PASSED
+
+--- 341: install-sh-retired ---
+PASS the installer file does not exist at the repo root
+PASS check-first-touch-drift.cjs does not list it in DOC_SURFACES
+PASS node scripts/check-first-touch-drift.cjs exits 0
+PASS no live surface references the retired installer
+PASS README.md carries the two documented update commands
+PASS the scan is not vacuous: it sees a planted reference
+PASS this test carries no em-dash or en-dash
+PASS=7 FAIL=0
+>>> 341: install-sh-retired: PASSED
+
+--- 341: update-collapsed ---
+PASS: commands/update.md has exactly four "### Step " headings
+PASS: the retired touch-file literal appears nowhere in the live tree
+PASS: scripts/post-update-activation.cjs does not exist
+PASS: scripts/doctor.cjs has no post-update flag
+PASS: scripts/doctor.cjs STILL has the activation-reached-the-wire point
+PASS: hooks/hooks.json parses and STILL registers the preflight host and the npm-reconcile backstop
+  measured SessionStart entries: 9
+PASS: SessionStart hook count is unchanged at 9
+PASS: scripts/check-version-and-sha.cjs has no GitHub tag-ref call and no hotfix STATUS
+
+update-collapsed: PASS=8 FAIL=0
+>>> 341: update-collapsed: PASSED
+
+--- 341: session-verify-state ---
+PASS: detectVersionChange: empty home + real version -> changed:true, lastSeen:null (fresh install)
+PASS: detectVersionChange: same version unchanged, different version changed
+PASS: detectVersionChange: null and empty registered version are not a trigger
+PASS: malformed state.json: readVerifyState null, detectVersionChange changed:true, no throw
+PASS: writeVerifyState is atomic: no .tmp sibling remains
+PASS: shortVersionLabel: prerelease tail or whole version
+PASS: buildStatuslineSegment: exactly one segment for ok, failed, pending, null
+PASS: buildStatuslineSegment(null) and a versionless state return empty string
+PASS: mergeVerifyState preserves siblings: a verification write cannot erase a never
+PASS: EUREKA_OPTIN_COPY is the D-07b (c) literal byte for byte; three labels in order
+PASS: shouldAskEurekaOptin: the six D-07b (f) fixture states (ask, defer and reason)
+PASS: shouldAskEurekaOptin precedence: installed beats never, never beats reward-pending
+PASS: recordEurekaOptin: invalid choice writes nothing; valid choice records choice, version, numeric at
+PASS: buildEurekaOptinCard survives gate-render normalizeCard with all three option ids intact
+PASS: resolveOptinVersion: marker version first, repo-version fallback second
+PASS: module never throws on an unreachable root
+PASS: Canon Part 8: module source has no http, https or fetch token outside comments
+PASS: dash scan: no em-dash or en-dash in the module
+
+session-verify-state: PASS=18 FAIL=0
+>>> 341: session-verify-state: PASSED
+
+--- 341: session-start-tier ---
+PASS: doctor --help documents --session-start
+PASS: tier selects exactly the four expected points (both directions), mode session-start
+PASS: the wire point and the MCP surface point are NOT on the inline tier
+  MEASURED session-start tier wall clock: 177 ms
+PASS: the tier is bounded: measured wall clock under the 12000 ms hook budget
+PASS: failure path is wired and countable: DOCTOR_TEST_FAIL_POINT=install-state
+PASS: --only narrows the tier to the named point
+PASS: run-harness --tier session-start reports exactly two logged policies
+PASS: build-harness-manifest --check exits 0
+PASS: the schema enum grew by exactly one member: 6 members, includes session-start
+PASS: check-session-start-verification: unknown flag exits 2 with usage; runChecks is exported
+PASS: check-session-start-verification: a synthetic tree with a failed last verification reports it; absent state does not
+PASS: check-session-start-verification: tier-set drift is caught in both directions
+PASS: Canon Part 8: runner source has no http, https or fetch token outside comments
+
+session-start-tier: PASS=13 FAIL=0
+>>> 341: session-start-tier: PASSED
+
+--- 341: eureka-optin-once ---
+PASS: runner --check exits 0 on a clean tree; --bogus exits 2 with usage
+PASS: FIXTURES has exactly six members and exactly the six D-07b (f) names (set, both directions)
+PASS: the runner is a caller, not a second implementation: the declined literal lives only inside the FIXTURES block
+PASS: a real regression is caught: an always-ask decision function trips the three no-fire fixtures
+PASS: eureka-optin-state is in the session-start tier, never fails it, and names each of the four states honestly
+PASS: Canon Part 8: runner source has no http, https, fetch or spawn token outside comments
+
+eureka-optin-once: PASS=6 FAIL=0
+>>> 341: eureka-optin-once: PASSED
+
+--- 341: eureka-optin-once runner (D-07b f, blocking on the dev side) ---
+check-eureka-optin-once: OK (6 fixtures, 0 violations)
+>>> 341: eureka-optin-once runner (D-07b f, blocking on the dev side): PASSED
+
+--- 341: session-start-verify-hook ---
+  measured common-path wall clock: 29 ms
+PASS: no version change: empty envelope, exit 0, fast, doctor never spawned, verified_at_ms unchanged
+PASS: fresh install, no marker at all: counts as changed and runs the verification
+PASS: version changed, tier passes: local.ok true, last_seen set, wire pending, message carries the short label
+PASS: version changed, tier fails (stub): local.ok false, count 1, message names the count, hook still exits 0
+PASS: version changed, REAL doctor tier with DOCTOR_TEST_FAIL_POINT=install-state: count 1, hook exits 0
+PASS: inconclusive (doctor absent): local.ran false with a reason, exit 0, last_seen_version still written
+  measured hung-doctor wall clock: 5058 ms
+PASS: inconclusive (doctor hangs): the budget kills it, result is inconclusive, hook exits 0 inside its 12 s budget
+PASS: the F8 stale-registry cue still fires first and unchanged; the verification does not run
+PASS: source: the hook cannot block and cannot reach an install
+
+session-start-verify-hook: PASS=9 FAIL=0
+>>> 341: session-start-verify-hook: PASSED
+
+--- 341: verify-insight-delivery ---
+PASS: probe: wire ok + a room whose problem_type is IDP -> theo reachable, handle IDP, insight captured
+PASS: probe: wire failed + brain unavailable -> theo refused with the verbatim honest refusal, no insight
+PASS: probe: wire failed + brain available -> theo unreachable carrying the finding (never imitates reachable)
+PASS: probe: no room bound -> no Theo call at all and handle null
+PASS: probe: problem_type unknown is not a handle -> no call, no insight
+PASS: probe: an ungrounded or empty chain is a legitimate answer -> no insight manufactured
+PASS: Canon Part 8: the only room-derived value written or sent is UDP, IDP or WDP; a planted sentinel never appears
+PASS: router: delivers the capture once as additionalContext, marks it, and a second turn emits nothing
+PASS: router: defers while the first-install reward owns the turn; the capture survives and drain_retries counts
+PASS: router: never wedges: a missing capture gives up at 3; a mid-flight defer gives up at 8; both are terminal
+PASS: router: three earlier defers do not forfeit the insight once the reward is done
+PASS: router: with no router state yet, a FIRST_INSTALL machine defers and an onboarded machine delivers
+PASS: router: the original machine is untouched when there is no verify state at all
+PASS: source: the probe never writes to the terminal and never uses the raw overwrite
+
+verify-insight-delivery: PASS=14 FAIL=0
+>>> 341: verify-insight-delivery: PASSED
+
+--- 341: eureka-optin-card ---
+PASS: the copy is locked and single-sourced: the router instruction carries it character for character; no other file spells it
+PASS: fires once: copy and all three labels on the first turn; no card on the second, nor after a recorded answer
+PASS: one turn, one emit: a pending insight and the card ride the SAME envelope (no second mechanism)
+PASS: a card the model rendered is marked shown by gate_render, so Desktop is not nagged on the next session
+PASS: never an ASCII box: the verbatim SEED-021 clause, no box-drawing characters, no run of three dashes or equals
+PASS: defers, does not drop: no card while the reward owns the turn, retries count, no record; the card lands on the next turn of the SAME session
+PASS: the defer bound: at the bound the card is not shown and no record is written; a NEW session re-evaluates from scratch
+PASS: installedNow short-circuits: an installed stack never asks, and nothing is marked shown
+PASS: the three answers through gate_answer: not_now -> declined, never -> never, install ok -> installed, install failed -> declined plus the honest failure, never installed
+PASS: the aborted-call degradation: a thrown install records nothing and the card still asks next time
+PASS: no room needed: every answer above ran with no room bound and no room.db anywhere
+PASS: a non-reserved gate id is untouched: it still reaches the room resolution and writes no opt-in record
+PASS: a look-alike card under the reserved prefix cannot trigger an install (the locked copy is required)
+PASS: /mos:eureka enable clears never: a successful enable records installed and the card stops asking
+PASS: skipOptinRecord is honored: the never record is untouched
+PASS: Canon Part 8 and (g): a planted room sentinel appears in neither the instruction, the card, nor the state file; the recorder has no network token
+PASS: room_list: byte-identical when no card is due; exactly one extra top-level key, eureka_optin, when it is
+PASS: zero real install: no @huggingface directory was created under any temp deps root of this run
+
+eureka-optin-card: PASS=18 FAIL=0
+>>> 341: eureka-optin-card: PASSED
+
+--- 341: retired-classes-a-h ---
+ok   1 class H module file is gone
+FAIL 2 registry has no install-incomplete entry and exactly 29 parsed entries
+     registry entry count must be 29 (30 before plan 341-09); got 33
+     
+     33 !== 29
+     
+ok   3 class H helper symbols appear nowhere under lib/ or scripts/
+ok   4 doctor.cjs carries no class A recovery identifier and no install-cache check name
+ok   5 commands/doctor.md carries no class A section, no class A or H inventory line, no install-incomplete
+ok   6 no file under lib/, scripts/, commands/, bin/ references .install-receipt.json outside comment lines
+ok   6b the producers are gone (install.sh, class A formatter, class A recovery script)
+ok   7 class G module survives with check and fix and a fix_supported registry entry
+ok   8 class I and class J modules survive and stay registered
+ok   9 shared.cjs still exports resolveActivePluginRoot, INSTALL_DIR and checkInstallVersion
+ok   10 doctor.cjs keeps the activation-reached-the-wire and eureka-smoke-stack-ready point ids
+ok   11 doctor --json exits 0, parses, and carries no retired key
+ok   12 doctor --statusline-visibility --json exits 0 and reports class G alone
+ok   13 doctor --fix leaves a stale legacy directory byte-identical and creates no .new or .stale sibling
+ok   14 doctor --fix does not CREATE the legacy directory from the cache
+ok   15 this file and the touched files carry no em-dash or en-dash
+
+PASS=15 FAIL=1
+>>> 341: retired-classes-a-h: FAILED
+
+--- 341: retired-topology-halves ---
+ok   1 no deployment surface is scoped to the legacy topology
+ok   2 the class J module carries no legacy topology value
+FAIL 3 the registry entries for class I and class J exist and are fix_supported
+     parsed registry count must be 29 (set by plan 341-09); got 33
+     
+     33 !== 29
+     
+ok   4 class I still classifies legacy and still names the migration candidate
+ok   5 class I --fix still delegates to the teardown migrator
+ok   6 shared.cjs still exports readLegacyConfigPin and reads the platform config.json
+ok   7 dev-clone is live in both modules and at least one surface is dev-clone scoped
+ok   8 checkInstallVersion fall-through reads a legacy-only machine
+ok   9 classes I and J exist, export check, stay registered
+ok   10 the teardown migrator exists and exports scanLegacyReferences and migrate
+ok   11 a legacy-only machine reports topology legacy through the doctor engine
+ok   12 a legacy directory beside a marketplace cache yields a recoverable migration candidate
+ok   13 an empty machine reports not-found and a pinned dev root reports dev-clone
+ok   14 the migrator CLI dry run exits 0 on a temp home
+ok   15 this file carries no em-dash or en-dash
+
+PASS=14 FAIL=1
+>>> 341: retired-topology-halves: FAILED
+
+--- 341: step-block tripwire (release.sh Step blocks pinned to the 341 fixture) ---
+HASH MISMATCH (block weakened/changed outside authorized scope): # --- Step 0: Parse bump type + flags ---
+HASH MISMATCH (block weakened/changed outside authorized scope): # --- Step 0.5: semver preflight ---
+HASH MISMATCH (block weakened/changed outside authorized scope): # --- Step 1: Get current version + compute NEW_VERSION via semver ---
+block added or renamed (not in fixture): # --- Step 2.3: section-command ledger rebuild (Jev-scored), work item 3 of phase 379.1.1 ---
+HASH MISMATCH (block weakened/changed outside authorized scope): # --- Step 2.4: coverage gates (Canon Part 11 R2/R9/INV-10 step 3, Phase 172-13) ---
+expected 36 step-block headers (per fixture STEP_BLOCK_COUNT), found 37
+>>> 341: step-block tripwire (release.sh Step blocks pinned to the 341 fixture): FAILED
+
+--- 341: em-dash guard ---
+>>> 341: em-dash guard: PASSED
+
+======================================
+PASS=31 FAIL=4 SKIP=0 EXPECTED-RED=0
+======================================
+EXIT=1

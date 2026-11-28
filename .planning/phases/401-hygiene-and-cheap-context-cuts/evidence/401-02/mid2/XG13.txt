@@ -1,0 +1,214 @@
+[check-substrate] --baseline: full-repo scan (INFORMATIONAL, non-blocking)
+Found 199 violation(s) across lib/ + scripts/.
+
+[chokepoint-require] 46 violation(s):
+  lib/agents/auto-explore-agent.cjs:814: require('../core/lazygraph-ops.cjs')
+  lib/agents/reverse-salient-agent.cjs:436: require('../core/lazygraph-ops.cjs')
+  lib/agents/tension-hook-agent.cjs:288: require('../core/lazygraph-ops.cjs')
+  lib/core/breakthrough/scanner.cjs:40: require('../room-db.cjs')
+  lib/core/eureka/explore-chain.cjs:70: require('../room-db.cjs')
+  lib/core/eureka/opportunity-harvest.cjs:124: require('../room-db.cjs')
+  lib/core/futures/orchestrator.cjs:336: require('../lazygraph-ops.cjs')
+  lib/core/futures/orchestrator.cjs:479: require('../lazygraph-ops.cjs')
+  lib/core/futures/orchestrator.cjs:1163: require('../lazygraph-ops.cjs')
+  lib/core/graph-backfill.cjs:81: require('./room-db.cjs')
+  lib/core/graph-backfill.cjs:214: require('./lazygraph-ops.cjs')
+  lib/core/graph-ops.cjs:15: require('./lazygraph-ops.cjs')
+  lib/core/hsi-to-graph.test.cjs:44: require('./room-db.cjs')
+  lib/core/llm-name-suggester.test.cjs:43: require('./room-db.cjs')
+  lib/core/proactive-intelligence.cjs:135: require('./lazygraph-ops.cjs')
+  lib/core/room-auto-create.cjs:219: require('./room-db.cjs')
+  lib/core/room-auto-create.cjs:272: require('./room-db.cjs')
+  lib/core/room-discard-cascade.cjs:94: require('./room-db.cjs')
+  lib/core/room-discard-cascade.cjs:220: require('./room-db.cjs')
+  lib/core/room-discard-cascade.test.cjs:14: require('./room-db.cjs')
+  lib/core/room-naming-selector.cjs:302: require('./room-db.cjs')
+  lib/core/room-naming-selector.cjs:325: require('./room-db.cjs')
+  lib/core/room-naming-selector.test.cjs:16: require('./room-db.cjs')
+  lib/core/rs-expert-mapper.cjs:64: require('./lazygraph-ops.cjs')
+  lib/core/rs-mind-map.cjs:45: require('./lazygraph-ops.cjs')
+  lib/core/rs-neo4j-writer.cjs:52: require('./lazygraph-ops.cjs')
+  lib/core/rs-sqlite-mirror.cjs:64: require('./lazygraph-ops.cjs')
+  lib/core/rs-sqlite-mirror.cjs:71: require('./room-db.cjs')
+  lib/core/semantic-index/research-filing.cjs:58: require('../room-db.cjs')
+  lib/core/unknowns/verdict.cjs:47: require('../room-db.cjs')
+  lib/core/url-ingest.cjs:79: require('./room-db.cjs')
+  lib/memory/index-artifact-transaction.test.cjs:60: require('../core/lazygraph-ops.cjs')
+  lib/memory/lazygraph-rs-discoveries-view.test.cjs:36: require('../core/lazygraph-ops.cjs')
+  lib/memory/local-chain-recommender.test.cjs:42: require('../core/room-db.cjs')
+  lib/memory/spine-events-correlation.test.cjs:41: require('../core/room-db.cjs')
+  lib/memory/test-rs-expert-mapper.cjs:52: require('../core/lazygraph-ops.cjs')
+  lib/memory/test-rs-mind-map.cjs:57: require('../core/lazygraph-ops.cjs')
+  lib/memory/test-rs-sqlite-mirror.cjs:59: require('../core/lazygraph-ops.cjs')
+  lib/wiki/graph-links.cjs:32: require('../core/lazygraph-ops.cjs')
+  scripts/causal-to-graph.cjs:20: require('../lib/core/lazygraph-ops.cjs')
+  scripts/entity-extract.cjs:99: require('../lib/core/room-db.cjs')
+  scripts/graph-heal-pipeline.cjs:170: require('../lib/core/lazygraph-ops.cjs')
+  scripts/hsi-to-graph.cjs:23: require('../lib/core/lazygraph-ops.cjs')
+  scripts/huji-intake.cjs:33: require('../lib/core/room-db.cjs')
+  scripts/huji-run-one.cjs:60: require('../lib/core/room-db.cjs')
+  scripts/whitespace-to-graph.cjs:26: require('../lib/core/lazygraph-ops.cjs')
+
+[m3-direct-sqlite-require] 31 violation(s):
+  lib/core/breakthrough/review-queue.cjs:33: require('node:sqlite')
+  lib/core/chat-context-builder.cjs:35: require('node:sqlite')
+  lib/core/coverage-rollup.cjs:36: require('node:sqlite')
+  lib/core/cross-room-store.cjs:47: require('node:sqlite')
+  lib/core/hsi-to-graph.test.cjs:42: require('node:sqlite')
+  lib/core/proactive-intelligence.cjs:142: require('node:sqlite')
+  lib/core/semantic-index/tri-modal-index.cjs:253: require('node:sqlite')
+  lib/core/session-presence.cjs:285: require('node:sqlite')
+  lib/core/temporal/date-sync-gate.test.cjs:30: require('node:sqlite')
+  lib/core/temporal/dual-stamp.test.cjs:27: require('node:sqlite')
+  lib/core/venture-shape-nudge.cjs:90: require('node:sqlite')
+  lib/hmi/selector-telemetry.cjs:229: require('node:sqlite')
+  lib/hmi/shape-f0-renderer.cjs:105: require('node:sqlite')
+  lib/hmi/shape-f6-plan-review-renderer.cjs:216: require('node:sqlite')
+  lib/hmi/shape-f6-plan-review-renderer.cjs:276: require('node:sqlite')
+  lib/memory/heal-command.test.cjs:369: require('node:sqlite')
+  lib/memory/index-artifact-transaction.test.cjs:58: require('node:sqlite')
+  lib/memory/rs-discovery-engine.test.cjs:69: require('node:sqlite')
+  lib/workflow/cross-room-umbilical-closer.cjs:63: require('node:sqlite')
+  scripts/auto-explore-fingerprint.cjs:99: require('node:sqlite')
+  scripts/auto-explore-fingerprint.cjs:134: require('node:sqlite')
+  scripts/check-graph-export-typemap.cjs:37: require('node:sqlite')
+  scripts/discovery-cycle.cjs:128: require('node:sqlite')
+  scripts/doctor.cjs:3572: require('node:sqlite')
+  scripts/dogfood-derive.cjs:118: require('node:sqlite')
+  scripts/dogfood-emit.cjs:37: require('node:sqlite')
+  scripts/feynman-timeline-refresh-command.cjs:120: require('node:sqlite')
+  scripts/gsd-artifact-graph-hook.cjs:159: require('node:sqlite')
+  scripts/preflight-tension-surface.cjs:160: require('node:sqlite')
+  scripts/preflight-tension-surface.cjs:345: require('node:sqlite')
+  scripts/scout-cadence-guard.cjs:162: require('node:sqlite')
+
+[m4-cypher-interpolation] 32 violation(s):
+  lib/brain/hypergraph-event-schema.cjs:171: 'MATCH (' +
+  lib/core/brain-client.cjs:2231: MATCH path = (root:Framework)-[:CO_OCCURS*1..${maxDepth}
+  lib/core/brain-client.cjs:2490: MATCH path = (f)-[:FEEDS_INTO*1..${chainDepth}
+  lib/core/brain-derivation-prompts.cjs:223: 'MATCH (wi:WickedIndicator) WHERE false ' +
+  lib/core/brain-derivation-prompts.cjs:228: 'MATCH (wi:WickedIndicator)-[:FLAGS_PROBLEM_TYPE]->(pt:ProblemType) ' +
+  lib/core/brain-derivation-prompts.cjs:239: MATCH (o:Opportunity)-[:MATCHES_SECTION]->(s:Section {slug: "' + s
+  lib/core/brain-derivation-prompts.cjs:241: MATCH (o)-[:ADDRESSES_PROBLEM_TYPE]->(pt:ProblemType {name: "' + p
+  lib/core/brain-derivation-prompts.cjs:266: 'MATCH (rl:RigorLevel) ' +
+  lib/core/brain-derivation-prompts.cjs:278: 'MATCH (pt:ProblemType) ' +
+  lib/core/brain-derivation-prompts.cjs:300: MATCH (hsi:HsiRecommendation)-[:FOR_SECTION]->(s:Section {slug: "' + s
+  lib/core/brain-derivation-prompts.cjs:301: MATCH (hsi)-[:ADDRESSES_PROBLEM_TYPE]->(pt:ProblemType {name: "' + p
+  lib/core/rs-mind-map.cjs:388: 'MATCH (i:Innovation) ' +
+  lib/core/rs-mind-map.cjs:389: 'OPTIONAL MATCH (i)<-[:ENABLES]-(d:RSDiscovery)-[:DERIVED_FROM]->(p:Paper)-[:AUTHORED_BY]->(a:Author)-[:AFFILIATED_WITH]
+  scripts/backfill-correlation-id.cjs:195: 'MATCH (n {name: $name}) WHERE $label IN labels(n) ' +
+  scripts/backfill-correlation-id.cjs:204: 'MATCH (n {name: $name}) WHERE $label IN labels(n) ' +
+  scripts/curation-132-03-dedup-held-rename.cjs:150: 'MATCH (keeper) WHERE id(keeper) = $keeperId\n' +
+  scripts/curation-132-03-dedup-held-rename.cjs:165: 'MATCH (keeper) WHERE keeper.dedup_created_by = $created_by\n' +
+  scripts/curation-132-03-dedup-held-rename.cjs:177: 'MATCH (src)-[r]->(loser) WHERE id(loser) = $loserId AND id(src) <> $keeperId\n' +
+  scripts/curation-132-03-dedup-held-rename.cjs:178: 'MATCH (keeper) WHERE id(keeper) = $keeperId\n' +
+  scripts/curation-132-03-dedup-held-rename.cjs:193: 'MATCH (loser) WHERE id(loser) = $loserId\n' +
+  scripts/curation-132-03-dedup-held-rename.cjs:194: 'MATCH (keeper) WHERE id(keeper) = $keeperId\n' +
+  scripts/curation-132-03-dedup-held-rename.cjs:208: 'MATCH (loser:Archived) WHERE loser.archived_by = $created_by\n' +
+  scripts/curation-132-03-dedup-held-rename.cjs:259: 'MATCH (n) WHERE id(n) = $nodeId\n' +
+  scripts/curation-132-03-dedup-held-rename.cjs:280: 'MATCH (n) WHERE n.held_rename_by = $created_by\n' +
+  scripts/curation-132-05-pseudonymize.cjs:112: 'MATCH (p:Person {mindrian_internal: true})\n' +
+  scripts/curation-132-05-pseudonymize.cjs:132: 'MATCH (p:Person) WHERE p.pseudonymized_by = $created_by AND p.pseudonym_handle = $handle\n' +
+  scripts/generate-chat-embed.cjs:95: MATCH (a:Artifact)-[:BELONGS_TO]->(s:Section {name: '" + f
+  scripts/seed-brain-commands.cjs:255: MATCH (cmd:Command {name: '${escapedName}
+  scripts/seed-brain-commands.cjs:266: MATCH (f:Framework {name: '${fw.replace(/'/g, "\\'")}'}), (cmd:Command {name: '${escapedName}
+  scripts/seed-brain-commands.cjs:275: MATCH (cmd:Command {name: '${escapedName}
+  scripts/whitespace-to-brain.cjs:188: MATCH (wz:WhitespaceZone {hash: '${esc(hash)}
+  scripts/whitespace-to-brain.cjs:189: MATCH (f:Framework {name: '${esc(fw)}
+
+[opengraph-bypass] 38 violation(s):
+  lib/core/futures/orchestrator.cjs:374: openGraph(
+  lib/core/futures/orchestrator.cjs:488: openGraph(
+  lib/core/futures/orchestrator.cjs:578: openGraph(
+  lib/core/futures/orchestrator.cjs:1164: openGraph(
+  lib/core/graph-backfill.cjs:215: openGraph(
+  lib/core/graph-ops.cjs:145: openGraph(
+  lib/core/graph-ops.cjs:191: openGraph(
+  lib/core/graph-ops.cjs:250: openGraph(
+  lib/core/graph-ops.cjs:278: openGraph(
+  lib/core/graph-ops.cjs:340: openGraph(
+  lib/core/graph-ops.cjs:369: openGraph(
+  lib/core/rs-expert-mapper.cjs:244: openGraph(
+  lib/core/rs-mind-map.cjs:168: openGraph(
+  lib/memory/lazygraph-rs-discoveries-view.test.cjs:46: openGraph(
+  lib/memory/test-rs-expert-mapper.cjs:121: openGraph(
+  lib/memory/test-rs-mind-map.cjs:124: openGraph(
+  lib/memory/test-rs-mind-map.cjs:135: openGraph(
+  lib/memory/test-rs-mind-map.cjs:319: openGraph(
+  lib/memory/test-rs-sqlite-mirror.cjs:128: openGraph(
+  lib/memory/test-rs-sqlite-mirror.cjs:138: openGraph(
+  lib/memory/test-rs-sqlite-mirror.cjs:148: openGraph(
+  lib/memory/test-rs-sqlite-mirror.cjs:157: openGraph(
+  lib/memory/test-rs-sqlite-mirror.cjs:166: openGraph(
+  lib/wiki/graph-links.cjs:63: openGraph(
+  lib/wiki/graph-links.cjs:114: openGraph(
+  lib/wiki/graph-links.cjs:163: openGraph(
+  lib/wiki/graph-links.cjs:227: openGraph(
+  scripts/build-ecosystem-graph.cjs:199: openGraph(
+  scripts/causal-to-graph.cjs:65: openGraph(
+  scripts/cross-room-detect.cjs:84: openGraph(
+  scripts/discovery-cycle.cjs:198: openGraph(
+  scripts/generate-export.cjs:421: openGraph(
+  scripts/generate-presentation.cjs:495: openGraph(
+  scripts/graph-heal-pipeline.cjs:171: openGraph(
+  scripts/hsi-to-graph.cjs:184: openGraph(
+  scripts/rs-explain-command.cjs:108: openGraph(
+  scripts/rs-thesis-command.cjs:118: openGraph(
+  scripts/whitespace-to-graph.cjs:140: openGraph(
+
+[raw-graph-write] 52 violation(s):
+  lib/core/breakthrough/detectors.test.cjs:130: INSERT INTO nodes
+  lib/core/breakthrough/detectors.test.cjs:134: INSERT INTO nodes
+  lib/core/breakthrough/detectors.test.cjs:138: INSERT INTO edges
+  lib/core/breakthrough/resurfacing.test.cjs:39: INSERT INTO nodes
+  lib/core/breakthrough/resurfacing.test.cjs:46: UPDATE nodes
+  lib/core/breakthrough/scanner-d17-d18.test.cjs:45: INSERT INTO nodes
+  lib/core/breakthrough/scanner.cjs:422: UPDATE nodes
+  lib/core/breakthrough/scanner.test.cjs:39: INSERT INTO nodes
+  lib/core/breakthrough/scanner.test.cjs:106: UPDATE nodes
+  lib/core/breakthrough/scanner.test.cjs:253: INSERT INTO nodes
+  lib/core/breakthrough/schema.test.cjs:43: INSERT INTO nodes
+  lib/core/breakthrough/verb-dispatch.cjs:206: UPDATE nodes
+  lib/core/breakthrough/verb-dispatch.test.cjs:40: INSERT INTO nodes
+  lib/core/breakthrough/verb-dispatch.test.cjs:109: INSERT INTO nodes
+  lib/core/graph-ops.cjs:348: INSERT INTO edges
+  lib/core/graph-ops.cjs:402: INSERT INTO edges
+  lib/core/graph-ops.cjs:414: INSERT INTO edges
+  lib/core/node-insert.cjs:250: INSERT INTO nodes
+  lib/core/node-insert.cjs:263: INSERT INTO nodes
+  lib/core/rs-sqlite-mirror.cjs:336: DELETE FROM edges
+  lib/core/rs-sqlite-mirror.cjs:337: DELETE FROM edges
+  lib/core/rs-sqlite-mirror.cjs:338: DELETE FROM edges
+  lib/core/rs-sqlite-mirror.cjs:339: DELETE FROM nodes
+  lib/core/rs-sqlite-mirror.cjs:340: DELETE FROM nodes
+  lib/core/rs-sqlite-mirror.cjs:341: DELETE FROM nodes
+  lib/core/rs-sqlite-mirror.cjs:407: INSERT INTO nodes
+  lib/core/temporal/date-sync-gate.test.cjs:128: INSERT INTO nodes
+  lib/core/temporal/dual-stamp.test.cjs:133: INSERT INTO nodes
+  lib/core/temporal/point-in-time.test.cjs:58: INSERT INTO nodes
+  lib/core/temporal/supersession.test.cjs:46: INSERT INTO nodes
+  lib/memory/index-artifact-transaction.test.cjs:243: INSERT INTO nodes
+  lib/memory/lazygraph-rs-discoveries-view.test.cjs:52: INSERT INTO nodes
+  lib/memory/lazygraph-rs-discoveries-view.test.cjs:67: INSERT INTO nodes
+  lib/memory/test-rs-sqlite-mirror.cjs:248: DELETE FROM nodes
+  lib/memory/test-rs-sqlite-mirror.cjs:249: DELETE FROM edges
+  lib/memory/test-rs-sqlite-mirror.cjs:360: DELETE FROM nodes
+  lib/memory/test-rs-sqlite-mirror.cjs:361: DELETE FROM nodes
+  lib/memory/test-rs-sqlite-mirror.cjs:363: DELETE FROM edges
+  lib/memory/test-rs-sqlite-mirror.cjs:364: DELETE FROM edges
+  lib/memory/test-rs-sqlite-mirror.cjs:366: DELETE FROM edges
+  lib/memory/test-rs-sqlite-mirror.cjs:367: DELETE FROM nodes
+  scripts/build-ecosystem-graph.cjs:352: INSERT INTO edges
+  scripts/build-ecosystem-graph.cjs:393: INSERT INTO edges
+  scripts/build-ecosystem-graph.cjs:415: INSERT INTO edges
+  scripts/build-ecosystem-graph.cjs:423: INSERT INTO edges
+  scripts/build-ecosystem-graph.cjs:443: INSERT INTO edges
+  scripts/build-ecosystem-graph.cjs:477: INSERT INTO edges
+  scripts/check-pending-ambiguous.cjs:189: UPDATE nodes
+  scripts/check-pending-breakthrough.test.cjs:48: INSERT INTO nodes
+  scripts/hsi-to-graph.cjs:197: DELETE FROM edges
+  scripts/hsi-to-graph.cjs:198: DELETE FROM edges
+  scripts/hsi-to-graph.cjs:202: INSERT INTO edges
+
+Plan 03 wires --diff into the pre-commit hook and decides blocking-on-net-new.
+EXIT=0

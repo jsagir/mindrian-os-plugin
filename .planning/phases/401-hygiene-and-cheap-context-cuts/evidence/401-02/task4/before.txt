@@ -1,0 +1,5 @@
+dist files: 273
+dist files naming folder: 4
+dist allowed-tools lines with mindrian-brain: 22
+preapproval rc=1
+ok: Q1 ok: Q2 FAIL: Q3 ok: Q4 ok: Q5 ok: Q6 t234 rc=1
