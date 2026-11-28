@@ -1,62 +1,116 @@
 ---
 kind: Elephant map (EGM research step; read only; no code change; no git write command). The skeleton document of the program (OR-64)
-state: full version (replaces the draft of the same step); it holds the owner inputs up to OR-64, the 2 tags input, and the 2 research files of 2026-11-28; it waits for the Goldfish round
+state: r3 resolved after Goldfish round 2 (findings D-B1 to D-N and 2 addendum facts); owner inputs through OR-67; r1 and r2 kept as copies
 date: 2026-11-28
-rulings: "OR-30, OR-37, OR-38, OR-39, OR-41 to OR-44, OR-47, OR-53, OR-56, OR-57, OR-61, OR-62, OR-63, OR-64 (405-CONTEXT.md lines 98 to 140)"
-snapshot: "origin/main 88c8306e7 (2.0.0-beta.96 in the files; last tag v2.0.0-beta.95). stage/400.5-405 db8610775. work/401-f1 02a5f2202 (a build session writes there). work/400.2.1-on-stage 6db713969. work/400.5-icm-routed-hooks ff96fdd52. work/405-desktop 904dda072 (it moves)."
+rulings: "OR-30, OR-37, OR-38, OR-39, OR-41 to OR-44, OR-47, OR-53, OR-56, OR-57, OR-61 to OR-67 (405-CONTEXT.md lines 98 to 143)"
+snapshot: "stage/400.5-405 09beedc24 (402-07 merged; F1 NOT merged). work/401-f1 b06180ac2. work/400.5-icm-routed-hooks 501a6bef4 (plan 04 in progress; holds db8610775 through merge ff96fdd52, not 09beedc24, not F1). work/405-desktop (planning; it moves). r2 line numbers that this step did not re-read keep their r2 snapshot (stage db8610775)."
 marks: "PROVEN = the Elephant read the file or ran the command in this step. CITED = another document says it; the Elephant did not repeat the proof. GUESS = inference. UNKNOWN = searched and not found, or not checked."
 trees: "405 tree = $HOME/dev/MindrianOS-Plugin-405 (planning). Stage tree = $HOME/dev/MindrianOS-Plugin-stage (code at db8610775). 4005 tree = $HOME/dev/MindrianOS-Plugin-4005. Code paths are relative to the stage tree. Planning paths are relative to .planning/phases/ of the 405 tree unless a tree is named."
 protocol: "$HOME/.claude/protocols/agent-interaction-protocol.md applies."
 ---
 
+## Resolution table for Goldfish round 1
+
+| Review item | Outcome | Resolution and evidence |
+|---|---|---|
+| Implementation B1 | FIXED | Section 10 P3 names `--plugin-dir` against the stage tree for every host probe. |
+| Implementation B2 | FIXED | Section 8 removes the no-text byte-identity claim. The domain bonus is removed from cut 1. |
+| Implementation B3 | FIXED | Section 10 places P5 after 400.5 plan 04 and its census. Plan 05 follows P5 and repeats its arms if needed. |
+| Implementation B4 | FIXED | Section 12 keeps only O-D open. OR-67 closes O-A, O-B, O-C, and O-E. Section 10 names the resulting gates. |
+| Implementation M1 | FIXED | Section 10 places P1 after F1 and before 404-04 Task 0. |
+| Implementation M2 | FIXED | Section 10 moves the existing pin tests to must-pass legs and identifies the runner. The old report-only line is corrected to `tests/run-all-402.sh:99`. The `run-all-359.sh:66` leg uses `run_if`; `run-all-3696.sh` lists V7 as a required `run` leg at line 147. The historical reason these commits landed despite the failures is that the carrier plans did not share a must-pass gate. P1 records this as the process gap and verifies the exact path for each pin change. |
+| Implementation M3 | FIXED | Section 10 P1 lists the exact accepted pin locations, dated F1 and later edits, and the sentence's byte budget. The current stage test reports the agent body at 12,735 of 12,752 bytes. |
+| Implementation M4 | FIXED | Section 10 P2 names the plan owner action, changed plan fields, sentence location, pin change, and rerun of the plan check. |
+| Implementation M5 | FIXED | Section 10 P3 gives pass criteria, probe count, install method, lane, and owner decision route. The voice decision is now a bounded authorized change. |
+| Implementation M6 | FIXED | Section 10 P4 names the test files, log fields, denominator, thresholds, rubric item, re-pin, and card-turn probe. |
+| Implementation M7 | FIXED | Section 8 chooses token overlap, sets numeric gate and held-out split, names who drafts and reads fixtures, timeout, and failure fallback. |
+| Design B1 | FIXED | Section 8 defines one input, job-id-only matching, one composer, both tier-candidate paths, type lookup code, and a held-out gate. |
+| Design B2 | FIXED | Sections 7 and 10 put the black-square rule in the loaded forced output style in cut 1. P4 measures it in the Stop log. |
+| Design M1 | FIXED | Section 10 P3 authorizes a bounded voice-core edit in `output-styles/destijl.md`; section 7 defines the score and byte limits. Section 8 suppresses the next-move line on no match and names the unbound-room case. |
+| Design M2 | FIXED | Section 1 adds a failing-test column, a measurement layer, place dimension, and explicit memory and claims placement. Section 1.1 adds the OR-64 review procedure. |
+| Design M3 | FIXED | Section 8 keeps reasons ephemeral and inside the Part 8 egress guard. Theo receives only closed-list handles. |
+| Design M4 | FIXED | Sections 7, 8, 10, and 12 resolve the glyph, product identity, classifier gate, and provisional type decisions by OR-67. |
+| Design M5 | FIXED | Section 10 makes P5 a designed and reviewed stage item with owner fixture review. The bounded plan is explicit. |
+| Code details M1 | FIXED | Section 8.3 adds type lookup code. Stage code confirms `buildLedgerCandidates` checks exact then wildcard keys, while the selector calls it without a type (`lib/core/section-ruling-candidates.cjs:143-159`; `lib/core/feyminto/next-move.cjs:866`). |
+| Code details M2 | FIXED | Section 8.2 requires reading `lib/brain/chain-recommender.cjs:194-215` and `scripts/suggest-next-command.cjs:300-320` before type changes. |
+| Code details M3 | FIXED | Section 10 P1 names both runners and the observed bypass gap. Whether a release gate runs `run-all-3696.sh` remains unverified and is stated as such. |
+| Code details M4 | FIXED | Sections 8.1 and 8.3 explicitly cover both candidate paths, including `navigation-engine.cjs:1273-1304`. |
+| Minor set | FIXED | Corrected `tests/run-all-402.sh:99`, named `brain_md_recommended_marker_rendered`, added valid-color and denominator log fields, and joined card turns to reply checks. P1 only rebases pins and no longer regenerates the shared manifest. |
+
+Blockers and majors: FIXED 22, CONTESTED 0, OWNER 0. The minor findings are also fixed in one grouped row: P1 only rebases pins and does not touch the shared manifest; P4 states its relation to 402-09; card and reply blocks are joined; token overlap is the one method; the P4 probe checks Stop tool-call input; and valid mark color plus the per-turn denominator are logged. No review finding is left without an outcome.
+
+## Resolution table for Goldfish round 2 (r3)
+
+Each finding was re-checked in this step with a file and line before the fix. "DECIDED" = taken by the orchestrator under OR-65. No file fact contradicted a DECIDED item; two file facts add to them (rows A-1 and A-2).
+
+| Finding | Outcome | Resolution and evidence (stage tree unless another tree is named) |
+|---|---|---|
+| D-B1 P5 base | FIXED | Section 10: P5 is built on a new branch cut from the tip of work/400.5-icm-routed-hooks after plan 04 and its census. Plan 05 runs once, after P5, on that tip. The 400.5 lane and P5 merge to the staging branch together after plan 05 passes. PROVEN: CUT-1-SCOPE.md section 2, stage 5 (a): "the 400.5 lane merges only after PASS". |
+| D-B2 no match | FIXED | Section 8.3 items 8 and 9: below the floor the existing selector keeps ranking from the room or goal job (output-styles/destijl.md:23, "A goal job that is set ranks the next move", PROVEN). The next-move line is left out only when that selector also names no command. PROVEN: today that case prints `next_move: none for goal job <id>` (4005 tree scripts/intent-classifier.cjs:1365-1366); no test pins that string (grep of tests, PROVEN). |
+| D-M1 paths | FIXED | Section 8.1 names 5 readers and the pin tests; section 8.3 item 3 defines how up to 3 ids become 1 pool and which sources survive a match. PROVEN: composeNextMove pools theo, ledger, contract and navigator_table (lib/core/feyminto/next-move.cjs:241-265); nextMoveForSection takes 1 jobId (:863-866); engine goal-job path (lib/core/navigation-engine.cjs:1204-1229); section selector (:1231-1272); ledger fallback (:1273-1304, ledger only); suggest_next (lib/mcp/tools/sensors.cjs:471-515, :351-432). |
+| D-M2 P4 join | FIXED | Section 7.3 and 406-P4-PLAN.md: lib/hmi/turn-text.cjs and lib/hmi/voice-style-log.cjs (real paths, PROVEN) are in P4 files_modified. The scan goes back to the last typed user record; gate_render joins AskUserQuestion; a turn id is added; the log holds counts and flags only. PROVEN: the window reset on every role:user record (lib/hmi/turn-text.cjs:376-403); the scan names AskUserQuestion only (:297-306); appendVoiceStyleRow has no turn id (lib/hmi/voice-style-log.cjs:240-249). |
+| D-M3 P4 rule | FIXED | Section 7.3: black on the card turn and on the reply that carries the decision only; after the answer the glyph of the move. The 20 live gate turns come from interactive terminal sessions on this machine (Claude Code CLI 2.1.332, `--plugin-dir` at the P4 tree). The fixtures test the detector only. UNVERIFIED: that a non-interactive session can answer a card; so the owner drives the live turns (owner item in 406-PLAN-INDEX.md). |
+| D-M4 placement and cap | FIXED | Sections 7.3, 7.4, 5.1: the identity, black rule and voice core go into the carve-out section (output-styles/destijl.md:12-14), not into "Runtime core" (scoped at :18 to sessions where the agent did not load, PROVEN). P3 and P4 share 1 cap: Buffer.byteLength(after) minus 8,119 at most 600 (8,119 re-measured on the stage tree and the F1 tree, PROVEN). Probes use an isolated config directory. The marketplace run is not used; the old line of section 5.1 is fixed. |
+| D-M5 thresholds | FIXED | Section 8.4: at least 50 match and 20 no-match held-out sentences, part from real session phrasing (OR-47); one-sided 95 percent Clopper-Pearson lower bound on top-3 accuracy at least 0.80 (45 of 50 gives 0.801; 44 of 50 gives 0.777; 8 of 10 gives 0.493; PROVEN by computation in this step); false offers at most 10 percent of no-match (2 of 20); an abstain on a match sentence is a miss; per-method top-3 reported (OR-63). |
+| D-M6 type lookup | FIXED | Section 8.3 item 4: the type lookup sits behind the same gate as the matcher (default off). Section 8.4 lists the pin tests that read a problem type on a selector path. PROVEN by reading: tests/test-353-reach-hitrate.cjs:95 (real ledger, `problemType: turn.problem_type`), tests/test-36925-next-move.cjs:162 (`problem_type: 'IDP'`). 13 more candidates by grep. Which move: UNVERIFIED until a run with the gate on. |
+| D-P1a V7 and B5 | FIXED | 406-P1-PLAN.md. V7: remove the 5 exact lines from the live side (agent lines 12 and 36 to 39 on the F1 tree), keep line positions of the rest, compare with rewriteText(base). PROVEN on the F1 tree at b06180ac2: equal. B5: accepted commits 09139519d, 426f473f1, 4b1b9bab1, 0ed2f6d41 and F1 2a772e4db, each read with `git show`; re-pin only when `git diff 7eebf9979 <tip>` (agent) and `git diff a695511d5 <tip>` (skill) hold exactly those lines. |
+| D-P1b gate | FIXED | G-402: tests/run-all-402.sh:99 changes from `report_only` to `run`; add a voice-first `run` line; update the comment at tests/run-all-261127-bnd.sh:20-22. PROVEN: no release script calls run-all-3696, run-all-359 or run-all-402 (grep gives 0 lines); the release suites are tests/run-all-366.sh and tests/run-all-395.sh (scripts/release-lib/suite-gate.sh:35). That is why the earlier edits passed. |
+| D-P1c RT1 | FIXED | 406-P1-PLAN.md: RT1 of tests/test-3696-operation-doctrine.cjs stays with 400.5 plan 04 (J7). PROVEN: 400.5-04-PLAN.md:16 lists the file and :89 names leg RT1 (4005 tree). Two plans on one file in parallel lanes give a merge conflict. |
+| D-P2 404-04 exception | FIXED | 406-P2-PLAN.md holds the exact patch list: the truth line :31, rule RL1 :151, Step 6 :246 and verify :250 of 404-04-PLAN.md get 1 named exception: a re-pin of `SKILL_OUTSIDE_ITEM5` (tests/test-359-prose-budget.cjs:77), with its leg, commit and comment text. |
+| D-P3a marker | FIXED | 406-P3-PLAN.md: probe prompt "the MindrianOS runtime marker" (output-styles/destijl.md:30), scratch working directory, `--tools ""`, `--strict-mcp-config`; expect both tokens. Reuse tests/test-261125-runtime-core-forced-style.cjs. No MOS- marker in the skill. The skill probe uses the existing line "Sprouts, not bodies: references/brain/sprout-split-route.md" (SKILL.md:242, the only file that holds it, PROVEN by grep). |
+| D-P3b true cell | FIXED | 406-P3-PLAN.md: a new cell `2t` (cell 2s with no skills) in scripts/eval-larry-voice.cjs, because the script accepts only 1, 2, 3, 2s, 3s (:1339, PROVEN) and 2s adds the frontmatter skills (:1350, :1438). Metric: a probe passes at a total of at least 22 of 30 (the README pass mark, reused as data); the cell passes at 8 of 9 probes. Judge: `--judge claude`. Credential: CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY by variable name (README:54); both are unset in this session (PROVEN); the host login does not reach the isolated child. UNVERIFIED. NEEDS_HUMAN. |
+| D-P5 inputs | FIXED | Section 8.3: floor rule from the development set only; stop words = `STOP_WORDS` of scripts/intent-classifier.cjs:102 (17 words, not exported; P5 moves it to one shared module); type field `problem_types` in the new file data/method-problem-types.json; Theo call site lib/core/feyminto/theo-ask.cjs (`nestHandles` :113, `askTheoForNest` :259) on the suggest_next path only; no remote call in the hook. The 100 ms cap is measured with process.hrtime.bigint, p95, cold start excluded and then included. |
+| D-N citations | FIXED | Sections 8.5 and 8.6 are written. The stop-word list is named (above). tests/test-400.4-dispatch-parity.cjs and tests/run-all-400.5.sh exist on the 4005 tree only (PROVEN by `ls` on 3 trees). tests/test-larry-intent-match.cjs exists on no tree: it is a new file of P5. |
+| A-1 (addendum) | FIXED | A fourth Larry edit: merge 426f473f1 changed SEED-145 to SEED-147 in the quick 261108-es3 line of the agent (PROVEN: `git show 426f473f1`). P1 lists it. |
+| A-2 (file fact) | NOTED | The 400.5 lane tip 501a6bef4 holds db8610775 (merge ff96fdd52) but not the stage tip 09beedc24 and not F1 (PROVEN: `git merge-base --is-ancestor`). CUT-1-SCOPE.md row 9 asks plan 02 for a base with F1; that merge has not happened. P5 inherits whatever the lane holds. P5 touches no file of F1 (406-P5-PLAN.md files_modified), so D-B1 stands. |
+
+Blockers and majors of round 2: FIXED 16, NOTED 1, CONTESTED 0, OWNER 1 (the credential of P3 and P4, a resource and not a ruling).
+
 # LARRY-EXTENDED PHASE MAP: the skeleton of MindrianOS
 
-## In plain words (for the owner; the owner asked for the findings Feynman style on 2026-11-28)
+## In plain words (for the owner)
 
-Recommendation first: before more of cut 1 is built, repair Larry's 2 broken alarms, then teach the method picker to listen to the person. Both fit cut 1.
+The first cut repairs Larry's text guards, makes the loaded style carry the needed voice and black decision rule, and teaches the picker to match the current message to a job. The classifier only offers methods. The person still chooses. A quality gate can turn the new match off if its held-out results are weak. Chat work remains for cut 2.
 
-The picture: MindrianOS is a building and Larry is its steel frame. Below him are the foundations: the hooks, the room and its graph, the privacy walls. Above him is the penthouse: the voice, the color tag, Theo, the chat, the README. This file walks every floor.
+The tests on the stage snapshot show why the pins need a reset. The current body and skill contain accepted later text, while the test hashes still expect older text. OR-67 permits the reset. P1 puts those checks in a required gate before 404-04.
 
-1. Two smoke alarms on Larry's text have dead batteries. Two tests should ring when someone changes his text. Three earlier changes moved the text and nobody reset the tests, so they stay red. One cut 1 plan (404-04) needs them to pass, and no plan repairs them. That plan also trips one alarm itself and is forbidden to reset it. Why it matters: Larry's text can change with no guard.
-2. Larry's voice manual is on the shelf, not in his hand. In a terminal session the host does not load the larry-personality skill. This is from the research of Phase 400.1, not from a run of this step. Nobody owns the question "is his voice still right without it". Why it matters: you ruled that the way he talks is critical.
-3. The method picker is deaf. It picks the next method from the section of the room, never from your words. You talked about a build and a release, and it offered root cause, grade and timing analysis, because those are the top methods of 3 standard room sections.
-4. The tags you added are written on the door and nobody reads them. The problem type and the complexity domain are stored and shown. The picker uses them only behind a switch that is off. No method declares a problem type at all.
-5. The color tag is a free guess. The model picks the square. Nothing checks that the color fits the move. In 28 recent replies that ended with a choice line, 26 did not use the black square.
-6. One hole is closed: pasted text can no longer land on a shell command line. That fix is on the staging branch, not released.
-
-What to decide (4 short questions, section 12): reset the 2 alarms to today's text; whether "powered by Claude" leaves; whether your words beat the room's order; whether a problem type per method may be ruled from the 2026-10-06 map.
-
+Only O-D remains open. The problem type per method is provisional in cut 1 by OR-67. Claude stays named, after MindrianOS is explained.
 ## 0. The answer in 13 lines
 
-0. PROVEN. The problem type and the complexity domain order almost nothing today: the selector reads them only when the decision advisor is on, and it is off by default (lib/core/feyminto/next-move.cjs:879-885). 0 methods declare a problem type; 73 command files declare a domain, all provisional. Section 8.5.
-1. PROVEN. Larry is 7 text carriers and 1 selector. In a terminal session the host loads the agent body, the style floor, the MCP instructions, the session-start text and the per-turn line. It does NOT load the larry-personality skill (CITED: 400.1-RESEARCH.md:81-93, host transcripts).
-2. PROVEN. 3 guard tests on the Larry text are red on the staging branch: test-359-prose-budget (2 legs B5), test-3696-voice-first-budget (leg V7), test-3696-operation-doctrine (leg RT1). Section 9.
-3. PROVEN. Plan 404-04 (IN cut 1) needs 2 of them green (404-04-PLAN.md:210, :250). No cut 1 plan makes them green. Plan F1 keeps V7 red on purpose (401-F1-PLAN-r3.md:504).
-4. PROVEN. Plan 404-04 also breaks its own check: it adds 1 sentence to the Larry skill, and leg B5 pins a sha256 of that file (tests/test-359-prose-budget.cjs:127, :221-222); the plan forbids an edit of an existing test (404-04-PLAN.md:151).
-5. PROVEN. CUT-1-SCOPE.md section 1.8 says "cut 1 holds none of it today". That is not true: items 3 and 4 are a need of a cut 1 plan.
-6. CITED and without an owner. The question "is Larry's voice acceptable without the skill in context" (400.1-RESEARCH.md:319, question 4) was given to "402 or 403". 402 dropped it (402-CONTEXT.md:18). 403 recorded it as unowned (403-RESEARCH.md:159-161). GUESS: this is the "research to larry-extended" of OR-57.
-7. PROVEN. The next-move selector reads no word of the person (lib/core/feyminto/next-move.cjs: 0 matches for user text). The 4 methods that the owner saw (root cause, grade, timing analysis, explore trends) are the ledger rows of 3 standard room sections. Section 8.
-8. PROVEN. The model chooses the glyph of the label from text. No check tests that the glyph fits the move. Section 7.
-9. PROVEN. Defect L4 (the shell line) is closed on the staging branch (commit 08493ce74). 19 of the 20 examination defects are open. Section 5.
-10. Cut 1 Larry list (section 6): F1 on the 2 Larry surfaces; the pin repair; 1 change of plan 404-04; the voice research run; the voice mark check (log only) and its evaluation item; the job match of the intent classifier for the terminal and the Code tab. Everything for the chat is cut 2.
-11. Plans to write or change (section 10): 3 new plans, 1 design, 2 changed documents.
-12. The weakest joints are in section 11 (For the Goldfish).
+1. The method type and complexity domain have weak effects today. The normal selector does not use the type key and the domain bonus is behind the off-by-default advisor. No method declares a type. Section 8.5.
+2. The loaded output style is the documented forced carrier. Cut 1 adds the plain product identity there. The skill alone does not carry the terminal voice. Section 7.
+3. Two pin tests fail on the staging tree after F1. OR-67 authorizes rebasing them to current text and making them required.
+4. Plan 404-04 needs the pin tests green at Task 0. P1 must precede that task.
+5. The selector does not match the person's words to a job. Section 8.
+6. The classifier uses only the current message. The matcher returns up to 3 closed-list job ids in rank order. One pool rule serves the 5 readers of the next move (section 8.1).
+7. Below the score floor the existing selector keeps ranking from the room or goal job. The next-move line is left out only when that selector also names no command. The match never reads a machine-wide room.
+8. Theo validation uses generic closed-list handles only. The reason line stays in memory for the reply and is excluded from persisted traces.
+9. The problem type per method is provisional data in cut 1 under OR-67. The type lookup is new code.
+10. OR-62's black square rule goes into the loaded output style in cut 1. A Stop log checks actual gate turns.
+11. The voice gets a bounded improvement only if its loaded-cell score misses the threshold. The style edit has a 600-byte maximum addition.
+12. P5 is built on a branch cut from the 400.5 lane tip after plan 04 and its census. Plan 05 runs once, after P5. The 400.5 lane and P5 merge to the staging branch together after plan 05 passes (section 10).
+13. O-D is the only owner question still open. See section 12.
 
-## 1. The skeleton: 8 layers, bottom to top
+
+## 1. The skeleton: 9 layers, bottom to top
 
 A layer gives a guarantee to the layer above it. The guarantee is "the Larry contract at that layer". A plan that changes a file of a layer must keep that contract.
 
-| Layer | Name | What it must guarantee to the layer above (the Larry contract) | Files that carry it (PROVEN to exist in the stage tree) | State of the guarantee today |
-|---|---|---|---|---|
-| S0 | Boundaries (Canon Part 8, Part 9) | No room content and no word of the person reaches Theo. Only a person confirms a claim. A gate answer comes only from a card. | scripts/part8-egress-guard-hook.cjs; scripts/brain-response-sanitize-hook.cjs; scripts/mindrian-brain-mcp-client.cjs; lib/mcp/gate-ledger.cjs; lib/mcp/tools/claim.cjs; scripts/card-before-answer-hook.cjs | Holds by code in the terminal and the Code tab. In the chat no hook runs: only the gate ledger, the proposed-only claim and the shim guard stay (CITED: 405-LARRY-EXAM.md:316) |
-| S1 | The room and its graph | One room for one session. The room is read before speech. A turn is recorded. The room holds the 3 facts that only the person sets: the goal job, the problem type, the complexity domain. | lib/core/resolve-active-room.cjs; lib/core/navigation.cjs; room.db; lib/core/section-registry.cjs (JOB_VOCABULARY); the strategy goal (`nextMoveForGoalJob`, lib/core/feyminto/next-move.cjs:537); lib/core/problem-axes.cjs (`readRoomAxes` :107); lib/core/navigation/cause-effect.cjs; data/cynefin-domains.json | A session with no binding can fall back to the machine-wide room (scripts/intent-classifier.cjs:1210-1230, PROVEN). In the chat no rule records a turn (defect L7). The problem type and the domain are stored and shown, and order almost nothing (section 8.5) |
-| S2 | Runtime: hooks, the MCP server, what the host reads | Each carrier text reaches the model, in time, in the shape the host reads. Frontmatter is read in full. One process answers a prompt. | hooks/hooks.json (41 command hooks, 12 events; UserPromptSubmit 6, Stop 5, PROVEN by a count); scripts/session-start; scripts/mindrian-mcp-server.cjs; the frontmatter of 255 surface files | Frontmatter of the agent ends at line 27 for the host today (CITED: 400.1-RESEARCH.md:241). F1 repairs it. 6 prompt processes today; 400.5 makes 1 |
-| S3 | The one source of the rules and the carriers by place | The same identity, label, glyph list and rules in each place. A pin test fails when a carrier moves. | lib/hmi/larry-identity.cjs (the source of the identity sentence, the label, the per-turn line; CARRIERS :70-84); agents/larry-extended.md (15,848 bytes); output-styles/destijl.md (8,119); lib/mcp/runtime-instructions.cjs (served string 2,000 bytes); scripts/session-start:370-376; skills/larry-personality/ (25,023 bytes, NOT loaded in the main thread); references/personality/ (10 files, on demand); settings.json:2 (`"agent": "larry-extended"`) | Only the identity sentence has one source. 14 conflicts between carriers (CITED: 405-LARRY-EXAM.md:102-183). 3 pins are red (section 9). The agent key is deprecated by the host (CITED: tests/test-261125-runtime-core-forced-style.cjs:2-5) |
-| S4 | Selection: the intent classifier and the next move | One governed path. The move that Larry offers fits the job of the person, the problem type and the complexity domain (the three-part key, section 8.6). The capability mark of a method is true for the place. The person picks. | scripts/intent-classifier.cjs (4,288 lines); lib/core/navigation-engine.cjs (`decide`, :993); lib/core/insight-sensors.cjs (SENSOR_REGISTRY :760-802, 23 sensors); lib/core/feyminto/next-move.cjs (`composeNextMove` :229, `nextMoveForSection` :854); lib/core/feyminto/capability.cjs; lib/mcp/tools/sensors.cjs (`suggest_next`); data/section-command-ledger.json; data/job-vocabulary.json | The move comes from the job of the room section. The words of the person take no part (section 8). The capability mark is wrong for the chat (defect L1) |
-| S5 | Gates | A material step waits for a yes on its card. A fork is a card, or one closing line "Your call:". | scripts/check-card-fire.cjs (Stop); scripts/card-before-answer-hook.cjs (PreToolUse); gate_render and gate_answer; the Shape F renderers | Holds by code in the terminal. The card-fire fix (402 slices 1 and 2) is on the staging branch |
-| S6 | The method run, with or without Theo | Theo gives steps: use them. Theo is silent: ask, then run from own text with the fixed label. Never an invented Theo result. A helper agent starts clean. | commands/*.md (113); skills/*/SKILL.md (125); agents/*.md (17); lib/core/refusal-messaging.cjs; lib/core/framework-recipe/ (404, not built); the Brain shim | The refusal rule is the written rule. The label constant exists in no file of the staging branch (defect L3) |
-| S7 | Penthouse: what the person hears and sees | The voice of larry-personality in each place. The glyph fits the move. The label says MindrianOS. Elevation. Theo as a named partner. The chat. The README. | the Voice section of the agent (agents/larry-extended.md:42-140); skills/larry-personality/SKILL.md; lib/hmi/voice-color-mark.cjs; scripts/check-voice-style.cjs (log only); evals/larry-voice/; README.md | Measured only by a shadow log and an evaluation whose "shipped" cell holds the skills that the host does not load (section 5, defect N2) |
+| Layer | Name | What it must guarantee to the layer above (the Larry contract) | Files that carry it (PROVEN to exist in the stage tree) | State of the guarantee today | Test that fails when the contract breaks |
+|---|---|---|---|---|---|
+| S0 | Boundaries (Canon Part 8, Part 9) | No room content or personal words reach Theo. Only a person confirms a claim. A gate answer comes only from a card. | scripts/part8-egress-guard-hook.cjs; scripts/brain-response-sanitize-hook.cjs; scripts/mindrian-brain-mcp-client.cjs; lib/mcp/gate-ledger.cjs; lib/mcp/tools/claim.cjs; scripts/card-before-answer-hook.cjs | Holds by code in terminal and Code tab. Chat hooks do not run. | `tests/test-decide-part8-invariant.cjs`; new P5 reason-egress fixture |
+| S1 | Room, graph, memory, and claims | One room per session. Read before speech. Record a turn. Room holds the person's goal job, problem type, and domain. Claims retain provenance and proposed or confirmed state. | lib/core/resolve-active-room.cjs; lib/core/navigation.cjs; room.db; lib/core/section-registry.cjs; lib/core/problem-axes.cjs; lib/core/navigation/cause-effect.cjs; data/cynefin-domains.json; lib/mcp/gate-ledger.cjs; lib/mcp/tools/claim.cjs | An unbound session can fall back to a machine-wide room. Chat turn recording remains open. | `tests/test-resolve-active-room-canonical.cjs`; `tests/test-typed-claim-writer.cjs` |
+| S2 | Runtime, hooks, MCP, and host loading | Each carrier reaches the model in the shape and time the host reads. Frontmatter is read in full. One process answers each prompt. | hooks/hooks.json; scripts/session-start; scripts/mindrian-mcp-server.cjs; frontmatter of 255 surface files | F1 repairs frontmatter handling. 400.5 consolidates the prompt hook. | `tests/test-frontmatter-schema-reconcile.cjs`; 400.5 plan runner legs |
+| S3 | Rules and carriers by place | One identity, label, glyph list, and rule set in each place. A pin test fails when a carrier moves. | lib/hmi/larry-identity.cjs; agents/larry-extended.md; output-styles/destijl.md; lib/mcp/runtime-instructions.cjs; scripts/session-start; skills/larry-personality/; references/personality/; settings.json | Identity has one source. Voice rules conflict. Three pin legs are red on the supplied stage snapshot. | `tests/test-359-prose-budget.cjs`; `tests/test-3696-voice-first-budget.cjs`; `tests/test-3696-operation-doctrine.cjs` |
+| S4 | Selection: classifier and next move | A job offer fits the person's words, problem type, and domain. Only runnable methods are offered. The person picks. | scripts/intent-classifier.cjs; lib/core/navigation-engine.cjs; lib/core/insight-sensors.cjs; lib/core/feyminto/next-move.cjs; lib/core/feyminto/capability.cjs; lib/mcp/tools/sensors.cjs; data/section-command-ledger.json; data/job-vocabulary.json | Current selection follows room section and may print a line on abstention. | New `tests/test-larry-intent-match.cjs` fixture fails on a wrong top-three, false offer, or emitted line on no match |
+| S5 | Gates | A material step waits for a yes on its card. A fork is a card or a clear choice line. | scripts/check-card-fire.cjs; scripts/card-before-answer-hook.cjs; gate_render; gate_answer; Shape F renderers | Terminal gate code holds after the staging fix. | `tests/test-card-fire-relevance-gate.cjs`; `tests/test-gate-native-fire-w1.cjs` |
+| S6 | Method run, with or without Theo | Theo gives steps, use them. If Theo is silent, use own text with the fixed label. Never invent a Theo result. A helper starts clean. | commands/*.md; skills/*/SKILL.md; agents/*.md; lib/core/refusal-messaging.cjs; lib/core/framework-recipe/; Brain shim | Refusal rule is written. Framework recipe is not built. | `tests/test-399-one-selector-fence.cjs`; recipe contract test: NONE until P2 adds it |
+| S7 | What the person hears and sees | Voice matches the larry-personality standard. Glyph fits the move. Label explains MindrianOS and names Claude as the model. Theo is clear. | output-styles/destijl.md; agents/larry-extended.md; lib/hmi/voice-color-mark.cjs; scripts/check-voice-style.cjs; evals/larry-voice/; README.md | Voice evidence comes from the loaded style in terminal and Code. Chat remains cut 2. | Voice rubric item `voice-core-in-loaded-cell`; P4 black-gate log acceptance; chat: NONE until cut 2 |
+| S8 | Measurement and release gates | Every contract has an observable result, a named threshold, and a gate that stops a broken release. | test runners; evals/larry-voice/; hook logs; `scripts/verify-release` | Existing pins are inconsistent with post-F1 accepted text. | P1 must-pass runner legs; P3 rubric gate; P4 log test; P5 held-out fixture gate |
 
+Place is a cross-layer dimension: terminal, Code tab, and Desktop chat each get a carrier, load proof, and acceptance. Chat items stay in cut 2 under OR-56 and OR-66.
+
+OR-64 procedure: before a plan changes a carrier, map it to a layer and place, state the contract, name the failing test and measurement, verify the carrier loads, then run a fresh Goldfish review. After each stage merge, rerun its gate on the staging tip. This adds no new files in this resolution.
 ### 1.1 Where each Larry element stands
 
 | Element (OR-64) | Layer of its source | Layers it stands on | Evidence |
@@ -347,7 +401,7 @@ Root cause of L15, stated before any patch (PROVEN from dates and pins):
 - `LARRY_OUTSIDE_GATES` was last re-based by 383-06 on 2026-11-05 (tests/test-359-prose-budget.cjs:67-68). Two later commits changed the agent and did not move the pin: 09139519d (quick 261108-es3) and 4b1b9bab1 (400-03).
 - `SKILL_OUTSIDE_ITEM5` was last re-based by 369.6-11 on 2026-10-30 (:76-77). Two later commits changed the skill: 0ed2f6d41 (386-43) and 4b1b9bab1 (400-03).
 - V7 compares the live frontmatter with the fixture tests/fixtures/3696-persona-h/larry-extended.md. The same 2 commits added 5 lines (1 comment line, 4 job keys). CITED for "5": 401-F1-PLAN-r3.md:504.
-- The cause is a process gap, not a text fault: a plan that edits a Larry file is not forced to run these 2 tests. They are in no release gate (tests/run-all-402.sh:98 runs test-359 as "report only"; no line in run-all-401.sh, run-all-404.sh, run-all-366.sh or run-all-395.sh: PROVEN, grep count 0).
+- The cause is a process gap, not a text fault: a plan that edits a Larry file is not forced to run these 2 tests. No release script calls run-all-3696, run-all-359 or run-all-402 (PROVEN: grep of scripts/release.sh, scripts/release-lib and scripts/verify-release gives 0 lines). The release suites are only tests/run-all-366.sh and tests/run-all-395.sh (scripts/release-lib/suite-gate.sh:35, PROVEN). tests/run-all-402.sh:99 runs test-359 as `report_only`; tests/run-all-359.sh:66 uses `run_if`; tests/run-all-3696.sh:147 and :242 use `run` (PROVEN). No commit gate calls the last 2 runners. That is why the earlier edits passed.
 - F1 and 404-04 will each move the pins again.
 
 ### 5.1 Candidate fixes from outside sources, against the plugin's own facts
@@ -358,7 +412,7 @@ Source: $HOME/dev/MindrianOS-Plugin-405/.planning/LARRY-SOLUTIONS-RESEARCH.md (d
 |---|---|---|---|
 | S-1. One generated core block (150 to 300 tokens), delivered by a SessionStart hook with the matcher `startup\|resume\|clear\|compact` and as MCP instructions; a marker line probed on each host | N1, L2, L6, the carrier half of L3 | The session-start hook already carries Larry's identity text (scripts/session-start:370-376). Every SessionStart entry has the matcher `startup\|clear\|compact`: `resume` is missing (hooks/hooks.json, 9 entries). A marker line exists for the style only: `MOS-STYLE-CORE-1` (output-styles/destijl.md:30). The session-start text is hand-written on purpose, so that the hook starts no node process and the cache prefix stays byte-stable (lib/hmi/larry-identity.cjs:73) | Fits the skeleton: the hook and the forced style (row D1) are the 2 carriers that the harness delivers. "Generated" must mean generated at build time into the hand-read script, not at run time. The missing `resume` is a new open point: its effect is UNKNOWN (a resumed transcript can still hold the first text). Cut 1 for the measurement (plan P3 adds the marker probe); the block itself is PS-2 and PS-6 |
 | S-2. One source module, a generator with a check mode in the tests and in pre-commit | The 14 conflicts, L5, L16, L18, G-M5, G-M6, G-B2, and the process gap behind L15 | The precedent exists: scripts/build-skill-mirrors.cjs with `--check`; the design exists: scripts/build-persona-carriers.cjs (405-PERSONA-DESIGN.md:127, designed only). Only 1 sentence has one source today | Same as persona slices PS-2 and PS-6. Cut 2 for the generator. The cut 1 part is plan P1: the 2 pin tests become must-pass legs |
-| S-3. A local lexical ranker first (BM25); local embeddings and rank fusion only when the fixture set shows paraphrase misses; the host model picks 3 from a closed list; a held-out fixture set with top-3 accuracy as the gate | N5, section 8 | No matcher exists. BM25 needs no dependency. The root package takes no build or model package (CLAUDE.md, Conventions). The hook has a 1,200 ms engine limit (scripts/intent-classifier.cjs:1067) and a 5 second cap. The selector already returns a closed list of 3 (`MAX_TIER_ITEMS`, lib/core/feyminto/next-move.cjs:52) | Adopted for section 8.4: read "token overlap" there as BM25 over 1 card per job and per method (name, job sentence, example sentences). The fixture set is 60 to 150 sentences with a held-out third. The three-part key (job x problem type x complexity domain) has NO outside source (the research says so): it is the plugin's own design (section 8.6) |
+| S-3. A local lexical ranker first (BM25); local embeddings and rank fusion only when the fixture set shows paraphrase misses; the host model picks 3 from a closed list; a held-out fixture set with top-3 accuracy as the gate | N5, section 8 | No matcher exists. BM25 needs no dependency. The root package takes no build or model package (CLAUDE.md, Conventions). The hook has a 1,200 ms engine limit (scripts/intent-classifier.cjs `NAV_HARD_TIMEOUT_MS`, 4005 tree :1075) and a 5 second cap. The selector already returns a closed list of 3 (`MAX_TIER_ITEMS`, lib/core/feyminto/next-move.cjs:52) | Adopted for section 8.3: BM25 over 1 card per job. The fixture is a development set plus at least 70 held-out sentences (50 match, 20 no-match) with a binomial lower bound as the gate (section 8.4). The three-part key (job x problem type x complexity domain) has NO outside source: it is the plugin's own design (section 8.6) |
 | S-4. Choose the move first, then write the reply; a Stop hook checks the form with 1 retry; an offline binary judge checks the fit | N6, section 7 | The Stop hook of the voice never blocks, by a stated rule: "that defect class has shipped four times" (scripts/check-voice-style.cjs:15-16, :61-66). The card-fire Stop hook does block and had false blocks (the card-fire fix of Phase 402). The engine gives no move for the glyph (section 7.1) | The offline judge is check V-c (cut 1). "Choose the move first" needs a move line in the block: after the measurement. The retry contradicts the present never-block rule of that hook: NOT in cut 1; a design decision with the false-block history as evidence |
 | S-5. A closed execution state in structured tool output; the step log accepts only executor receipts | L1; and the finding that the chat route records a step that did not run (lib/mcp/tool-router.cjs:1592-1595, CITED: Goldfish codebase report, section A) | `CAPABILITY` has 3 frozen values (lib/core/feyminto/capability.cjs:29, CITED). Receipts are 405 slice 3 | Cut 2 (PS-4, 405 slices 3 and 13) |
 | S-6. A small turn-command set, computed from the person's words on each turn, overrides the stored move | N5; it also gives the move for the glyph (S-4) | The offer already has an operator state with 5 values (JUST_TALK, DECISION_GATE, METHODOLOGY, EXPLORE_CAPTURE, BUILD_ROOM; lib/core/navigation-engine-offer.cjs:26-29). UNKNOWN: how that state is computed (not read in this step) | Reuse before build (Canon Part 7): the design of plan P5 must first read the operator state and decide if it is the turn-command set. Cut 1 only inside P5 |
@@ -370,7 +424,7 @@ Two host bugs that the solutions research names. The installed host is Claude Co
 | Issue 108130 | The `skills:` of an agent are not preloaded when the agent runs as the main session (reported on 2.1.319) | YES. Host transcripts of 3 sessions on 2.1.325 and 2.1.326: 0 of 40 marker lines of the 4 skills in the request (CITED: 400.1-RESEARCH.md:86-87) | NO. This step made no host run |
 | Issue 89774 | A plugin-shipped output style with `force-for-plugin: true` did not register (reported on 2.1.246) | NO for a later version. Quick 261125-rtc measured on 2.1.329 with `--plugin-dir`: the marker reply `MOS-STYLE-CORE-1` came back, so the plugin's forced style reached the model (CITED: 261125-rtc-SUMMARY.md, "Measured"). UNKNOWN for an install from the marketplace, where the path differs | NO |
 
-Both must be run again on 2.1.332, from a marketplace install, before a design depends on them. Plan P3 holds that run (the marker line of the style and 1 marker line of the skill).
+Both must be run again on 2.1.332 with `--plugin-dir` at the build tree and an isolated config directory before a design depends on them. Plan P3 holds that run for the style marker and for 1 existing skill line (406-P3-PLAN.md). A marketplace install is not used in cut 1 (P3 forbids it), so the marketplace case stays UNVERIFIED. No marker line is added to the skill: it would move the B5 pin.
 
 ## 6. Cut 1 and cut 2 for the Larry items
 
@@ -378,17 +432,21 @@ Test for IN: (a) a cut 1 plan needs it; or (b) cut 1 makes a known defect worse 
 
 ### 6.1 IN cut 1
 
-| # | Item | Why | The "needs" claim, checked in the plan file |
+The plan files are in .planning/phases/406-larry-skeleton-cut-1/ (406-PLAN-INDEX.md gives order, base, gate and files).
+
+| # | Item | Why | Order and acceptance |
 |---|---|---|---|
-| C1-1 | F1 on agents/larry-extended.md and skills/larry-personality/SKILL.md | (a) | 404-04-PLAN.md:8 `depends_on` F1. 403-02 and 403-04 after F1 (CUT-1-SCOPE.md:161). Already in scope and built (commit 2a772e4db) |
-| C1-2 | The shell line fix (L4) | (c) OR-33 | Done on the staging branch (08493ce74) |
-| C1-3 | The pin repair: test-359-prose-budget legs B5 and test-3696-voice-first-budget leg V7 pass on the staging base; both tests become must-pass legs of a cut 1 runner | (a) | 404-04-PLAN.md:210: "tests/test-359-prose-budget.cjs and tests/test-3696-voice-first-budget.cjs exit 0". :250: the automated verify chains both with `&&`. PROVEN red at db8610775. PROVEN: no cut 1 plan repairs them |
-| C1-4 | 1 change of plan 404-04: Task 2 may re-base the pin `SKILL_OUTSIDE_ITEM5` in the same commit, with a dated comment | (a) | 404-04-PLAN.md:242 (Step 3 adds the sentence), :151 (no test edit), tests/test-359-prose-budget.cjs:127 (the pin covers the place) |
-| C1-5 | The "run and label" sentence in the Larry skill (L3, text half) | (c) OR-30, OR-61 item 3 | Already in scope: 404-04 Tasks 2, 3 |
-| C1-6 | The voice research run: is the main-thread Larry (agent body, style floor, session-start text, per-turn line, no skill) in the larry-personality voice | (c) OR-57 by the reading of section 0 line 6; OR-39; and (b): F1 changes the agent body that the host sends | No plan needs it. It needs no 405 slice and no Desktop session: scripts/eval-larry-voice.cjs runs `claude --print` in an isolated home (evals/larry-voice/README.md:18, :64). Research only: it changes no carrier. A regression goes to the owner |
-| C1-7 | The voice mark, part 1 (OR-62): record the color of each valid mark; a rule for the black glyph; 1 evaluation item "the glyph fits the move". Log only | (c) OR-62 | Section 7. Needs no 405 slice |
-| C1-8 | The intent classifier match for the terminal and the Code tab (OR-63): the three-part key of section 8.6. In cut 1: the job from the person's words, the domain bonus on the default path, the problem type as a wildcard until the owner rules a type per method. The closest 3 methods, with a reason | (c) OR-63 and the owner input on the 2 tags | Section 8. Needs no 405 slice. It needs its own short design and a Goldfish round first (project rule: a change of behaviour on more than one surface). Order: finding J4 |
-| C1-9 | Recommended, small, the main session decides: 1 sentence of the agent, line 172 ("classify the first input with the tool detect_dual_path") | (b), weak | The boundary fix moved the reference text. The agent body, which always loads, still names the library path. The CHANGELOG line of cut 1 says that no fixed command puts a person's text on a shell line (CUT-1-SCOPE.md:270). It rides in the pin repair plan, because that plan re-bases `LARRY_OUTSIDE_GATES` in any case. The agent body may not grow (17 free bytes: 12,735 of 12,752, CITED: 405-LARRY-EXAM.md:37) |
+| C1-1 | F1 on the agent and personality skill surfaces | OR-56; foundational carrier work | Stage 3. Acceptance: G-401 and body-byte proof. |
+| C1-2 | Shell line fix L4 | OR-33; protects the person's words | Already on stage at 08493ce74. |
+| C1-3 | P1 pin repair. Re-pin B5 and V7 to the accepted post-F1 text. Make both tests required legs of G-402. | OR-67 O-A | After F1 merges, before 404-04 Task 0. Acceptance: both tests exit 0 on the stage tip with F1; the diff against the old pin bases holds only the named accepted lines (406-P1-PLAN.md). |
+| C1-4 | P2 patch list for 404-04 | Task 2 adds a sentence outside item 5 and the plan forbids a test edit | 406-P2-PLAN.md gives the exact text changes; the 404 plan owner applies them; the plan check runs again. |
+| C1-5 | P3 loaded voice probe and bounded voice correction | OR-39; the person must hear the voice from a loaded carrier | Marker probe with `--plugin-dir` and an isolated config directory. Identity rule into the carve-out section. Cell `2t` scored; if fewer than 8 of 9 probes reach 22 of 30, add the voice core to the carve-out section. Shared cap with P4: at most 600 added UTF-8 bytes over 8,119. |
+| C1-6 | P4 voice mark rule and log | OR-62 | Black on the card turn and on the reply that carries the decision; after the answer the glyph of the move. Stop log rows with a turn id, counts and flags only. Acceptance: 20 live gate turns all black, 20 live non-gate turns with 0 false black. |
+| C1-7 | P5 local intent classifier and method type lookup | OR-63, OR-67 O-C and O-E | On a branch from the 400.5 lane tip after plan 04 and its census. Up to 3 job ids; 1 pool rule for 5 readers; type lookup behind the same gate. Gate: lower bound of top-3 accuracy at least 0.80 on at least 50 match sentences, at most 10 percent false offers on at least 20 no-match sentences. Design needs a fresh Goldfish recheck before any code. |
+| C1-8 | Below-floor and unbound behavior | D-B2 | Below the floor the existing selector keeps ranking. No next-move line only when that selector also names no command. The match never reads the machine-wide room. |
+
+Everything chat-specific stays cut 2 under OR-56 and OR-66.
+
 
 ### 6.2 Cut 2 (or later), with the reason
 
@@ -410,214 +468,98 @@ Test for IN: (a) a cut 1 plan needs it; or (b) cut 1 makes a known defect worse 
 
 ## 7. The voice mark (OR-62)
 
-### 7.1 (a) Who chooses the glyph today
+### 7.1 Who chooses the glyph and where it loads
 
-| Place | Who chooses | Evidence |
-|---|---|---|
-| Terminal | The model, from text. 5 carriers tell it to open with one glyph and give 5 meanings: agents/larry-extended.md:136; skills/larry-personality/SKILL.md:95, :103-113 (not loaded, N1); output-styles/destijl.md:14; scripts/session-start:375; the per-turn line (lib/hmi/larry-identity.cjs:87, written by scripts/intent-classifier.cjs:3816) | PROVEN |
-| Terminal, the engine | The engine gives no glyph and no move word for the glyph. The block lines are `fire_skill`, `suppress_skills`, `offer_next_step`, `next_move`, `persona_updates`, `tier_mode`, `activated_skills`, `routing_source`, `Why` (scripts/intent-classifier.cjs:1340-1380) | PROVEN |
-| Terminal, code | `glyphForMove` and `markForMove` exist (lib/hmi/voice-color-mark.cjs:171-193). Their only callers outside tests are the statusline (lib/statusline/cockpit-signals.cjs:145-155, cockpit-renderer.cjs). The statusline reads `$HOME/.mindrian/voice-mark.json`, and no writer of that file exists (lib/statusline/cockpit-renderer.cjs:341-343) | PROVEN |
-| Terminal, the stance | A stance gives a default color for 2 of 4 stances: `redteam` red, `tell-act` blue (references/personality/reach-and-dial.md:128; lib/core/stance-state.cjs:141). It is advice in an on-demand reference | PROVEN |
-| Code tab | Same as the terminal | GUESS (CITED: 405-LARRY-EXAM.md:37) |
-| Chat | The model, from 1 line of the served instructions (lib/mcp/runtime-instructions.cjs:36), if the host forwards it. The card header has a fixed label and a face, not a move glyph (lib/mcp/theo-faces.cjs:82-87) | PROVEN (text); delivery UNKNOWN |
+The model chooses from prose today. The engine does not pass a move glyph in its decision block. `scripts/intent-classifier.cjs:1340-1380` has no glyph field. Code helpers exist, but their callers only serve the statusline. The output style at `output-styles/destijl.md:4` has `force-for-plugin: true`; it is the cut 1 carrier for a person-facing black-square rule. The style is 8,119 bytes in the supplied stage tree. Chat remains out of scope.
 
-The 3 carriers give 3 wordings of the meanings (black: "the frame (a Decision Gate)" in the agent, "gate" on the wire; white: "handing over", "deliverable", "invisibility"). CITED: 405-LARRY-EXAM.md:113-117.
+### 7.2 Existing measurement and its limit
 
-### 7.2 (b) Does a check test the fit
+The Stop hook detects invalid mark form but does not log the valid color. It does not block. The rubric checks presence, not fit. In the prior map's 108 development session files, 26 of 28 replies ending in "Your call:" lacked a black opener. That sample could not join separate card tool calls to replies. Treat it as a signal, not a pass result.
 
-No. PROVEN.
-- `detectVoiceMark` returns presence, count, color and form (lib/hmi/voice-color-mark.cjs:239-297). It reads no move.
-- The Stop hook logs a row only for an invalid mark, and never the color of a valid one (scripts/check-voice-style.cjs:160-176). It never blocks (:15-16).
-- The first-reply check counts `glyph_missing` and `glyph_count` (lib/hmi/larry-reply-checks.cjs:323-324).
-- Rubric item R1 scores "exactly one of the five squares, then the label" (evals/larry-voice/rubric.json, item R1). No item scores the fit.
-- The harness policy is `voice-glyph-present` (data/harness-policies/voice-glyph-present.json).
-- tests/test-larry-voice-mark-182.cjs and tests/test-243-voice-glyph-honest.cjs test the module and the statusline read side.
+### 7.3 Cut 1 rule and measurement (r3)
 
-A measurement from real records (PROVEN counts; limits below). Method: 108 local session files of the last 21 days; a count of the first character of each assistant text block that opens with a glyph and the label. No text was copied.
-- 3,113 marked replies: blue 61.6 percent, white 21.1, red 7.4, black 5.0, yellow 4.8.
-- 45 sessions hold 8 or more marked replies. In 7 of them 1 color has 90 percent or more (5 blue, 2 white).
-- 28 replies hold the closing line "Your call:". 26 of them do not open with the black glyph.
-Limits: the sessions are development sessions of 1 person; a block count, not a turn count; a card fired through the tool was not joined to its reply, so "black with no fork" could not be judged. The numbers show that the choice varies and that the one rule that code can read (a fork is black) is not held.
+Placement (D-M4). The rule goes into the carve-out section "Larry's conversational turns" (output-styles/destijl.md:12-14). It does not go into "Runtime core": that section applies only when the Larry agent did not load (output-styles/destijl.md:18, PROVEN).
 
-The smallest check that can tell a wrong glyph from a right one:
+The rule (D-M3). Open with the black square on 2 replies only: the reply of the turn in which a gate card fired (AskUserQuestion or gate_render), and the reply that asks the person to decide in prose ("Your call:"). After the person answers, the next reply uses the glyph of the move it makes. A building reply after an answer is blue, not black.
 
-| Check | What it reads | Verdict rule | Where it runs | Cost |
+The log (D-M2). The Stop check writes 1 row per turn: `turn_id`, `glyph_color` (one of the 5 colors, or `none`, or `invalid`), `gate_turn` (true or false), `gate_source` (`ask_user_question`, `gate_render`, `your_call`, or `none`), `glyph_correct` (true, false, or null when no rule applies). It logs no reply text and no user text. Three code facts force code changes (PROVEN, stage tree):
+- lib/hmi/turn-text.cjs:376-403 resets the current-turn window on every role:user record, also on a tool_result record. After an AskUserQuestion answer the card tool_use is lost. P4 scans back to the last typed user record (not a tool_result, not meta).
+- lib/hmi/turn-text.cjs:297-306 names AskUserQuestion only. P4 adds the gate_render tool name of the MindrianOS server.
+- lib/hmi/voice-style-log.cjs:240-249 builds a row with no turn id. P4 adds `turn_id`: the uuid of the last typed user record of the transcript, or a sha256 of session id and that record's offset when no uuid exists. GUESS: the transcript record holds a `uuid`; P4 Task 1 reads a real transcript to confirm.
+
+Live source and limits (D-M3). The fixtures prove the detector, not the model. The 20 live gate turns and 20 live non-gate turns come from interactive Claude Code CLI 2.1.332 sessions on this machine with `--plugin-dir` at the P4 tree, a scratch room and an isolated config directory. The owner drives them: a card needs an interactive answer, and it is UNVERIFIED that a `--print` session can answer one. The live result decides the rule. A failed live result leaves the rule as a failed gate; a code-side glyph selector is then cut 2 design work.
+
+### 7.4 Bounded voice change (r3)
+
+P3 scores a new cell `2t`: the agent body after F1, the SessionStart capture, the forced output style and the per-turn capture, with no skill (the shipped cell 2s adds the frontmatter skills, scripts/eval-larry-voice.cjs:1350 and :1438, and N1 says they do not load). The judge is the claude judge (`--judge claude`). A probe passes at a total of at least 22 of 30 (the pass mark of evals/larry-voice/README.md:58, reused as data; the README rule "never a gate" stays for the suite; P3 uses the number only as its own plan criterion). The cell passes at 8 of 9 probes. At 8 or more: no voice-core edit. Below 8: add the compact voice core to the carve-out section, then score again. Below 8 after the edit: the gate fails and the voice moves to owner review.
+
+One cap for P3 and P4 (D-M4): Buffer.byteLength(output-styles/destijl.md after P4) minus 8,119 is at most 600. 8,119 is the byte count on the stage tree at 09beedc24 and on the F1 tree at b06180ac2 (PROVEN in this step). P3 records its own bytes; P4 gets the rest.
+
+P3 and P4 run after F1 and P1. P1 does not touch data/harness-manifest.json; 403-02 owns that file. P4 runs before any Group C merge that shares the Stop hook (402-09). The identity says MindrianOS first, its method and memory, and names Claude as the model (OR-67 O-B).
+## 8. The intent classifier (OR-63) (r3)
+
+Line numbers are of the stage tree at 09beedc24 unless the 4005 tree is named. P5 is built on the 4005 tree; its builder re-reads every line there first.
+
+### 8.1 The readers of the next move (D-M1)
+
+The hook derives `turn.userText` from stored turns plus the current message (4005 tree scripts/intent-classifier.cjs:2221-2226, :2579). No reader of the next move reads that text. Five readers build a next move:
+
+| # | Reader | Where | Sources it pools | Job input |
 |---|---|---|---|---|
-| V-a, the color record | The valid mark of each reply | No verdict. It writes the color to the voice log (counts only). It makes "one default glyph on every reply" measurable: 1 color above a share N over M replies | scripts/check-voice-style.cjs (Stop hook, terminal and Code tab), log only | Small. 1 field in a log row |
-| V-b, the gate rule | The reply and the turn's tool calls | Wrong when a reply ends with "Your call:" or the turn fired a gate card, and the glyph is not black. Wrong when the glyph is black and the turn has no card and no "Your call:" line. `classifyCardFire` of scripts/check-card-fire.cjs already knows a card turn | The same hook, log only | Small |
-| V-c, the evaluation item | A transcript | 1 new rubric item with 1 rule per glyph (blue: the reply builds on the person's idea; red: it pushes back; yellow: it names 2 statements of the person that disagree; black: it puts a choice; white: it hands a finished thing over). 5 probes, 1 per move. The black rule has a code half (V-b); the others go to the local judge | scripts/eval-larry-voice.cjs with evals/larry-voice/rubric.json; in the chat by `chat-import` (cut 2) | Medium. tests/test-3696-rubric-eval.cjs pins the rubric (127 checks pass today) |
-| V-d, the engine map | The engine's verb of the turn | Compare the glyph with a map of the verb ("Devil's Advocate" red; a fired contradiction reach yellow; a gate black) | The Stop hook, after it reads the decision trace | NOT recommended as a check: the engine's verb is an offer, and the model may decline it. It can become a hint line in the block later |
+| R1 | composeNextMove, called by nextMoveForSection | lib/core/feyminto/next-move.cjs:229-455, :854-902 | Theo face, ledger, section contract, navigator table (:241-265) | 1 jobId: `resolveSelectionJob` (:863), ledger by jobId only (:866) |
+| R2 | decide(), goal-job path | lib/core/navigation-engine.cjs:1204-1229, calling nextMoveForGoalJob (next-move.cjs:537-585) | R1 for a mapped section, else roomLevelMoveForJob (next-move.cjs:456) | the goal job |
+| R3 | decide(), section selector | navigation-engine.cjs:1231-1272 (`runSectionSelector`) | R1 | the section or goal job through R1 |
+| R4 | decide(), ledger fallback | navigation-engine.cjs:1273-1304 | ledger only, with `problemType: sensorTuple.problem_type` (:1295-1298) | `ctx.sectionJobId`, else goal job, else canon job of the section |
+| R5 | suggest_next tool | lib/mcp/tools/sensors.cjs:471-515; `resolveNextMove` :351, :362 (goal job :409, section :432) | R2 or R1 | `user_text` goes only to `dispatchCandidateReaches` (:480), not to `resolveNextMove` (:515) |
 
-### 7.3 (c) The identity: every place, and what it says
+The tests that call these readers by name (PROVEN by grep of the stage tree; each must pass unchanged while the gate is off): tests/test-353-decide-budget.cjs, test-353-reach-hitrate.cjs, test-353-room-section-jobs.cjs, test-36925-brief.cjs, test-36925-brief-wiring.cjs, test-36925-next-move.cjs, test-36925-practical.cjs, test-3696-one-next-move.cjs, test-395-engine-carried.cjs, test-395-hook-reaches-selector.cjs, test-395-job-orders.cjs, test-395-job-real.cjs, test-395-job-shown.cjs, test-395-job-statements.cjs, test-395-offer-is-primary.cjs, test-395-truth-and-cost.cjs, test-395-truth-fixes.cjs, test-399-one-selector-fence.cjs, test-399-selector-advisor.cjs, test-399-workflow-advisor.cjs, test-400-advisor-consumers.cjs, test-400.4-advisor-alternatives.cjs, test-400.4-one-voice.cjs. tests/test-399-one-selector-fence.cjs is the fence against a second selection path: the matcher must only replace a job id input; it must not select methods.
 
-| Place | The label | Says MindrianOS | Says Claude | Evidence |
-|---|---|---|---|---|
-| The source | `LABEL = 'Larry \| MindrianOS'`; `IDENTITY_SENTENCE` "I'm Larry, MindrianOS's PwS thinking partner"; `MODEL_CLAUSE` ", powered by Claude" for CLI carriers only | yes | only in the clause | lib/hmi/larry-identity.cjs:50-59, :110-113 |
-| Agent | Label and first-reply sentence | yes | "powered by Claude"; "Claude remains the underlying AI model" | agents/larry-extended.md:136; also :42 "You are Larry, a PwS practitioner and thinking partner" (no product name) |
-| Skill (not loaded, N1) | The same | yes; "A product the navigator cannot tell apart from the generic host is not a product" | "powered by Claude" | skills/larry-personality/SKILL.md:95-99 |
-| Style floor | "You are Larry, MindrianOS's PwS thinking partner; Claude remains the model" | yes | "powered by Claude" | output-styles/destijl.md:22. NOT in CARRIERS |
-| Session-start text | "You are Larry." and the first-reply sentence | yes | "powered by Claude" | scripts/session-start:370, :375 |
-| Per-turn line | "open with one move glyph and Larry \| MindrianOS" | yes | no | lib/hmi/larry-identity.cjs:87 |
-| Voice reference | The sentence with no model | yes | "Never claim a particular provider or model unless the host identifies it" | references/personality/voice-dna.md:9-11 |
-| MCP instructions | "You are Larry, MindrianOS's PwS thinking partner." | yes | "never claim Claude or GPT without host evidence" | lib/mcp/runtime-instructions.cjs:35-36 |
-| Card header (MCP Apps) | "Larry \| MindrianOS" and "PwS thinking partner" | yes | no | lib/mcp/theo-faces.cjs:85 |
-| The face mod | A regular expression that needs a glyph, then the label | yes | no | ui/mos-face/hooks/register.tsx:149 |
-| Persona openers | "I'm Larry. What decision is stuck?" (ignored by the host, N3) | no | no | agents/larry-extended.md:14-26; lib/copy/115-spec-strings.cjs:28, :39 |
+The block line. 4005 tree scripts/intent-classifier.cjs:1355-1368 prints `next_move: <command>` whenever the selector names a command, also when the offer abstains (by design, plan 400.4-14 PD-1), and `next_move: none for goal job <id>` when the selector names no command but has a goal job. The r2 statement "prints on abstention" is corrected: the line follows the selector, not the offer. The real fault of OR-63 is that the selector job comes from the room, never from the words.
 
-Reading against OR-62 (b):
-- The label names the product in every place. PROVEN.
-- No carrier that loads says in plain words what MindrianOS adds (its own method and its own memory). The first-reply sentence says "PwS thinking partner". GUESS: a person who does not know "PwS" reads a plain assistant with a name.
-- A terminal session loads 4 carriers with "powered by Claude" and 1 with "never claim Claude" (defect L5). Owner item O-2 (405-PERSONA-DESIGN.md:539) recommends one sentence with no model clause in every place. It is open. The test tests/test-3696-identity-parity.cjs pins the present split (28 legs pass), so the answer to O-2 moves that test and 4 carriers.
+### 8.2 Method data and live type readers
 
-### 7.4 (d) Cut 1 or cut 2 per part
+The stage tree has 20 job vocabulary ids (data/job-vocabulary.json, all with a ruled sentence, PROVEN). Command and skill job sentences are provisional. No method has a problem-type field. docs/JTBD-PROBLEM-TYPE-FRAMEWORK-MAP.md section 1 holds a "Problem type (inference)" column for 13 jobs, per job and not per method (PROVEN: :15-29). Before changing type selection, P5 reads lib/brain/chain-recommender.cjs:194-215 and scripts/suggest-next-command.cjs:300-320 (they read the room type with the advisor off, CITED r2). Canon Part 7: reuse, or state the reason not to reuse.
 
-| Part | Cut | Reason |
-|---|---|---|
-| The design statement: the model chooses; the engine gives no glyph (this section) | 1 | Done here; the Goldfish attack it |
-| V-a and V-b in the Stop hook, log only | 1 | No 405 slice. 1 file (scripts/check-voice-style.cjs) and its tests. Order: finding J6 |
-| V-c, the rubric item and 5 probes; run once with the voice research run (C1-6) | 1 | The same evaluation run; no Desktop session |
-| A change of who chooses (a hint line `move:` in the block, or new rule text) | after the measurement; the main session decides | The agent body has 17 free bytes and the per-turn line 17 (283 of 300). A change costs bytes and moves pins. OR-47: a task that grows returns to the owner |
-| One wording of the 5 meanings on every carrier (C6) | 2 | PS-6 on PS-2 |
-| The model clause (O-2) | owner answer first | Open |
-| A plain line of what MindrianOS is, in the first reply | owner answer first; then cut 1 is possible for the terminal (the agent, the style floor, the session-start text) | New visible text: an owner item. It moves the identity parity test and the B5 pins |
-| The chat: the opening card header, the fit in the chat | 2 | PS-3a, PS-5 |
+### 8.3 P5 design (needs a fresh Goldfish recheck before any code)
 
-## 8. The intent classifier (OR-63)
+1. **One input.** The current user message only. Do not join stored turns. The hook reads it from the prompt field of the hook input; suggest_next reads its `user_text` argument.
+2. **Local match.** BM25 over 1 card per job id (the vocabulary sentence, its 3 slots and its summary). Tokens: lowercase, split on every non-letter, drop the words of `STOP_WORDS` (scripts/intent-classifier.cjs:102, 17 words). P5 moves that set to lib/core/intent/stop-words.cjs and the classifier requires it, so 1 list exists and the classifier set is byte-equal. The matcher returns at most 3 job ids in rank order, and nothing else.
+3. **One pool rule for the 5 readers.** With ids [j1, j2, j3] above the floor:
+   - R1: `sel.id` becomes j1 for this turn (next-move.cjs:863); the ledger candidates are `buildLedgerCandidates` for j1, then j2, then j3, joined in that order with duplicates removed (:866). The Theo face survives only when the nest job is j1. The section contract and the navigator table survive only when the nest section is in `sectionsForJob(j1)` (lib/core/section-registry.cjs). The rank rules of composeNextMove do not change.
+   - R2: nextMoveForGoalJob takes an optional job id for this turn (j1). The stored goal job does not change; it changes only through its gate card.
+   - R3: runs R1 with the same ids.
+   - R4: the ledger jobId is j1, then j2, then j3 (navigation-engine.cjs:1276-1293), joined as in R1.
+   - R5: resolveNextMove gets `user_text` and passes the same ids to R2 or R1.
+   - An empty pool after a match falls back to the below-floor behavior (item 8) with the reason `matched_no_runnable`.
+   - The result stays at most 3 runnable methods (`MAX_TIER_ITEMS`, next-move.cjs:52).
+4. **Type lookup behind the same gate (D-M6).** New file data/method-problem-types.json: `{ schema, status: "provisional", source, rows: { "<command id>": { problem_types: [...] } } }`. The values use Theo's four-id enum (`isTheoProblemType`, lib/core/feyminto/theo-ask.cjs:101). A method gets the union of the types of every job row of the map (section 1) that lists it. A method in no row gets no entry and counts as a wildcard. The lookup keeps the ledger items of a job whose entry holds the room type or has no entry; when the filter empties the list, it keeps the unfiltered list. The room type is normalized from the 3 spellings of G-M5 first. GUESS for the Goldfish: a data file and not a frontmatter key like `fits_domains`, because a key on about 60 command files after F1 moves the registry and the harness manifest (owned by 403-02).
+5. **Complexity bonus.** Not in cut 1. It exists only behind the advisor (next-move.cjs:868-902).
+6. **Theo validation (D-P5).** No remote call in the hook path. On the suggest_next path only, after the local pick, call `askTheoForNest(nestHandles({ problem type, job id j1, up to 3 canonical framework names }))` (theo-ask.cjs:113, :259). Theo marks agreement on a pooled method; it does not reorder and does not add in cut 1 (words win above the floor, O-C). A silent or failed call leaves the local pick unchanged, with no wait beyond the existing theo-ask time limit.
+7. **Reason line and Part 8.** The reason is "matched: <word>, <word>" from the tokens that the message and the card of j1 share. It goes only into the current block and reply. It is not stored in room state, traces, the decision record or a log. The decision object marks the field as user content for lib/core/part8-egress-guard.cjs. A negative test proves that no reason text reaches a Theo payload or a persisted trace.
+8. **Below the floor (D-B2).** The existing selector runs unchanged and keeps ranking from the room or goal job. The next-move line is left out only when the existing selector also names no command: the `none for goal job` line (4005 tree :1365-1366) is not printed on such a turn. No test pins that string (PROVEN).
+9. **Unbound session.** The match reads no room. Its pool reads only the ledger and the registry (global data) and never the machine-wide room (`resolveSessionRoomDir`, 4005 tree scripts/intent-classifier.cjs:1218). Below the floor the existing selector keeps its present room resolution; that open defect stays in section 11.2.
+10. **Floor rule.** On the development set only: the floor is the smallest BM25 score of j1 that gives at most 1 false offer per 10 no-match development sentences. Freeze it as a constant with the development counts in a comment. The held-out set never sets the floor.
+11. **Time.** At most 100 ms for match plus pool. Measure with `process.hrtime.bigint()` over 200 runs of the fixture on this machine: p95 with the first call excluded, then p95 with it included; record the Node version. The matcher is synchronous and checks its own deadline after each card; over the deadline it returns no ids (below-floor behavior).
+12. **The gate switch.** `MINDRIAN_INTENT_MATCH` (precedent: `MINDRIAN_DECISION_ADVISOR === 'on'`, lib/core/decision-advisor/shortlist.cjs:59-61). Default off. The matcher and the type lookup run only when it is on. The default changes to on only in a separate commit after the held-out gate passes, with the moved pin results in the same commit.
 
-### 8.1 (a) What it does today, end to end
+### 8.4 Acceptance details
 
-1. The hook. hooks/hooks.json, event UserPromptSubmit, entry 2 of 6: `node "${CLAUDE_PLUGIN_ROOT}/scripts/intent-classifier.cjs"`, timeout 5 (PROVEN; direct since commit 0a7cdd36a, 400.4-10).
-2. The room. The script takes the room of the session; with no binding it can fall back to the machine-wide room (scripts/intent-classifier.cjs:1210-1230).
-3. The text. `deriveConversationSeed` joins the last 2 stored turns and the present message, 400 characters each (:2171-2172, :2205-2245). This string is `turn.userText`. It stays local (comment :2161-2164).
-4. The engine. `decide(turn, context)` (lib/core/navigation-engine.cjs:993):
-   - It runs the 23 sensors on the text and the room tuple (`dispatchSensors`, :1456; lib/core/insight-sensors.cjs:760-802). A sensor returns a reach id (for example `brain_consult`, `context_block`, `cross_room`), not a method.
-   - It calls the one selector with the room and the section only: `feyNextMove.nextMoveForSection({...})` (:1239). The result fills `ctx.tierCandidates` and `trace.selector_next_move` (:1316-1324).
-   - It computes at most 1 offer: `resolveOffer` (lib/core/navigation-engine-offer.cjs:103). The offer ranks the selector's list. It abstains on the operator state JUST_TALK and under a margin floor of 0.15 (:20-31, :58). It makes no Theo call (:15-19).
-5. The selector. `composeNextMove` (lib/core/feyminto/next-move.cjs:229) takes candidates from the job of the nest or the goal job of the room: the ledger row of that job id (data/section-command-ledger.json, 10 rows keyed `<job id>|*|*`, built 2026-11-27 with Theo framework data), the section contract, the relevance table. It keeps 1 primary and at most 2 alternatives (:51-52).
-6. The block. `formatEngineDecisionBlock` (scripts/intent-classifier.cjs:1315-1380) prints `fire_skill`, `offer_next_step`, and since 400.4-14 the line `next_move: <command> | <job phrase>` "also when the offer abstains" (:1347-1349). The dial adds the reach list with scores (`composeDialReachScores`, :1660; reach ids, not methods). The block budget is 1,100 bytes (:1413).
-7. The tool. `suggest_next` (lib/mcp/tools/sensors.cjs:476-515) gives `user_text` to the sensors only (:480) and calls `resolveNextMove(sessionId, roomDir, section)` with no text (:515). It also returns the goal job and how to set it (:79-101).
+Tests: current-message-only input; the 5 readers with the same ids; type lookup; reason egress; the below-floor line rule; unbound abstain; the time cap; gate off gives byte-equal decisions on the 23 pin tests of 8.1.
 
-Do the words of the person take part in the choice of the method? No. PROVEN.
-- lib/core/feyminto/next-move.cjs holds 0 matches for `userText`, `user_text`, `utterance` or `prompt`.
-- The words reach the sensors. A sensor can change the reach and the offer gate. No sensor names a method (CITED: 405-LARRY-EXAM.md:229; the registry was read in this step).
-- The one place where the engine reads the text for a command is a check for a typed `/mos:` name (lib/core/navigation-engine.cjs:1979).
-So the examination claim is confirmed.
+Fixture (D-M5). A development set and a held-out set. Held out: at least 50 match sentences and at least 20 no-match sentences. Codex drafts from the job vocabulary and method sentences. The main session adds sentences from real phrasing of session turns (OR-47), rewritten with no name, no venture and no personal fact. The owner reads and approves the fixture before any score. Score: top-3 job accuracy on the match sentences; an abstain on a match sentence is a miss. Pass: the one-sided 95 percent Clopper-Pearson lower bound is at least 0.80 (with 50 sentences: 45 hits or more), and false offers are at most 10 percent of the no-match sentences (with 20: 2 or fewer). Report also per-method top-3 (OR-63) and the confusion list. A failed gate keeps the switch off, keeps present behavior, and returns a revised design for a fresh Goldfish review.
 
-### 8.2 (b) The job data that exists
+Pin tests that move when the switch is on (D-M6). PROVEN by reading: tests/test-353-reach-hitrate.cjs:95 and tests/test-36925-next-move.cjs:162. Candidates by grep (they set a problem type on a selector path): tests/test-135-decide-wiring-e2e.cjs, test-135-resolver-no-leak.cjs, test-150-orphans.cjs, test-205-sens10-circularity.cjs, test-250-refusal-queue.cjs, test-36925-practical.cjs, test-36925-theo-wiring.cjs, test-400.4-one-voice.cjs, test-bch-07-seam3-insertion.cjs, test-context-driven-trigger.cjs, test-decide-sensor-fire.cjs, test-spine-navigates-decide.cjs. The addendum of the brief names 5 that read the real ledger; this step proved 2. The builder runs every candidate with the switch off and on, and lists the ones that move.
 
-| Data | Count | Status | Evidence |
-|---|---|---|---|
-| The job vocabulary: id, summary, sentence, slots `when`, `want`, `so` | 20 ids | all 20 `ruled` | data/job-vocabulary.json (PROVEN by a count) |
-| Job sentences on commands (`job_when`, `job_want`, `job_so`) | 113 of 113 | all `provisional` | frontmatter of commands/*.md (PROVEN by grep) |
-| Job sentences on skills | 124 of 125 | all `provisional` | skills/*/SKILL.md |
-| Job sentences on agents | 17 of 17 | all `provisional` | agents/*.md |
-| Total with the status line | 254 | `provisional`; 0 `ruled` | `grep -h "^job_sentence_status:"` |
-| The registry row of a command | 113 rows with `serves_jtbd` (16 distinct job ids in use), `job_sentence`, `jtbd_label`, `jtbd_summary` | generated | data/command-registry.json |
-| Framework jobs | 1 file | UNKNOWN count | data/framework-jobs.json; lib/core/framework-jobs.cjs |
-| The goal job of the room | 1 per room, set only through a card (`strategy_goal`) | per room | lib/mcp/tools/sensors.cjs:79-101; lib/core/feyminto/next-move.cjs:537 |
-| The ledger: job id to ranked commands | 10 rows | built at release with Theo framework data | data/section-command-ledger.json |
-| Tests | tests/test-400-job-sentences.cjs, test-400-job-sentence-lib.cjs, test-400-job-vocabulary-sentences.cjs | they test the form of the sentences | PROVEN (files exist) |
-| A selection evaluation | 38 cases, each a room STATE with the right commands; written by a model, `owner_reviewed: False` | not a sentence set | evals/selection/cases.json |
+### 8.5 What the type and the domain do today
 
-Is there a matcher that compares text with job sentences? No. PROVEN by grep: the consumers of `job_when` outside tests are the registry builder, the label of the block (`jobWhenFor`, lib/core/feyminto/next-move.cjs:518, display only), the statusline cache and the classifier's label line. The `tokenize` function of the classifier (scripts/intent-classifier.cjs:285) scores ROOM NAMES for the binding gate, not jobs. The decision advisor of Phase 399 is off by default (`MINDRIAN_DECISION_ADVISOR === 'on'`, lib/core/decision-advisor/shortlist.cjs:59-61) and ranks by job id, not by words.
+The method problem type and the complexity domain order nothing on the default path. `buildLedgerCandidates` checks the exact key and then the wildcard key (lib/core/section-ruling-candidates.cjs:143-159), and all 10 ledger rows end with `|*|*` (PROVEN). R1 calls it with no type (next-move.cjs:866). The room definition level and the cause and effect domain are read only when the advisor is on (next-move.cjs:868-902; shortlist.cjs:59-61). R4 passes a type (navigation-engine.cjs:1295-1298), but no row has a type key, so the type selects nothing. CITED (r2): 73 command files declare `fits_domains`, and no method declares a problem type.
 
-### 8.3 (c) Why the block proposed unrelated methods
+### 8.6 The three-part key (job x problem type x domain)
 
-PROVEN from the data:
-- `/mos:root-cause` is row 4 of the ledger job `find-problem` and is in the relevance table of the section problem-definition.
-- `/mos:analyze-timing` (row 4) and `/mos:explore-trends` (row 2) are in the ledger job `understand-market` and in the section market-analysis.
-- `/mos:grade` is row 1 of the ledger job `model-finances` and is in the sections financial-model and funding.
-These are 3 standard sections of a room. The block names the move of the section that the session's room has in focus. A message about a build and a release changes nothing in that choice, because the selector gets no text (8.1).
-Two more causes (PROVEN in code): since 400.4-14 the line `next_move:` is printed on every turn, also when the calibrated offer abstains; and a session with no binding can take the machine-wide room.
-GUESS: which room and which section the observed session had. This step did not read that session.
-
-### 8.4 (d) The smallest design that meets the target
-
-1. Words to job, local. A pure module (the name of persona slice PS-4 is lib/core/feyminto/turn-match.cjs). Input: the present message (and no stored turn). Corpus: the 20 ruled job sentences of data/job-vocabulary.json (summary and 3 slots). Method: token overlap with the stop-word list that the classifier already has (scripts/intent-classifier.cjs:102), weighted by slot. Output: at most 3 job ids with a score and the matched words; nothing under a floor (abstain).
-2. Job to methods. For each matched job id, the ledger row of that id (data/section-command-ledger.json) and the commands whose `serves_jtbd` holds the id; then a second pass of the same match against the job sentences of those commands (113, provisional). Keep the closest 3 methods, ranked.
-3. The reason. One line per method from the person's own matched words and the `when` slot of the method ("you said ... ; this is for when ..."). It stays local. It never goes to Theo.
-4. Theo. Theo adds or ranks from a generic handle only: the job id of the closed vocabulary, a canonical framework name, or a problem type. In the hook there is no Theo call (the resolver is local and synchronous by rule A3, lib/core/navigation-engine-offer.cjs:15-19); the ledger already holds Theo's ranking per job id. In the tool path `suggest_next` already makes 1 handle-only call (`chainOfferForReach`, CITED: 405-LARRY-EXAM.md:257). Part 8 holds.
-5. One composition. The match is 1 more source inside `composeNextMove` (a new key in `SOURCE_LABELS`, lib/core/feyminto/next-move.cjs:55). `decide()` passes `turn.userText` at navigation-engine.cjs:1239; `resolveNextMove` passes `user_text` at lib/mcp/tools/sensors.cjs:515. The hook and the tool then give the same 3. No match logic in a wrapper (Goldfish design report M3; tests/test-399-one-selector-fence.cjs).
-6. The person picks (OR-53). The 3 are an offer: the `next_move:` line and its 2 alternatives, or a card when it is a real fork. Nothing runs without the choice.
-7. Rank against the room. Open point (persona owner item O-4): when the words name a job and the room's job names another, which comes first. OR-63 says "from what the person says"; the reading here is: the words win above the floor, and 1 plain line names what the room's job would give. GUESS on the owner's intent for a tie.
-8. The test. A fixture file of person sentences, each with the expected job id or "none" (for example: a sentence about a build and a release expects `build` or "none", never `find-problem`). Scored by code: top-1 job accuracy, top-3 hit, and a false-offer count on the "none" rows. Both surfaces (`cli`, `mcp`) give the same primary. With no text the output is byte-identical to today (the rule of PS-4, 405-PERSONA-DESIGN.md:429). The sentences are written by the owner or reviewed by the owner; the 38 model-written cases are not a proof.
-9. Does it fit cut 1? Yes for the terminal and the Code tab: it needs no 405 slice and no Desktop session. Conditions: (a) a short design and a Goldfish round first (it changes behaviour on 2 surfaces); (b) after 400.5 plan 04, before or with the load test of plan 05 (finding J4); (c) the selection suites of the release gate stay green (tests/run-all-395.sh is in the gate, CITED: 405-PERSONA-DESIGN.md:393). Not in cut 1: a true capability mark in the chat (L1, PS-4 with 405 slice 13), and the next-move card (405 slice 14).
-10. Risks, stated plainly. UNKNOWN: how well a token match separates 20 short job sentences; a paraphrase with no shared word gives "none". The 113 command sentences are provisional. A wrong offer on every turn is worse than no offer, so the floor and the "none" rows decide the pass line. The match adds time to a hook that has a 5 second cap and a load test.
-
-### 8.5 The problem type and the complexity domain (owner input 2026-11-28)
-
-The owner added these tags so that the classifier and the selector use them. Today they are stored and shown; they order almost nothing. PROVEN lines below.
-
-Where each axis comes from:
-
-| Axis | Values | Where it is computed or stored | Source of the value |
-|---|---|---|---|
-| A1, definition level | un-defined, ill-defined, well-defined, or null | lib/core/problem-axes.cjs:62 (`fromExplicitClassification`), :107 (`readRoomAxes` reads the room's STATE.md through lib/core/ambient-framing.cjs:159 `extractExplicitProblemType`). Phase 399 plan 01, commit cbcc01913, v2.0.0-beta.91 | The room file, written by a diagnose run. Also: USER.md `problem_type` (scripts/intent-classifier.cjs:2411); the Theo packet section `problemtype_classification` (lib/core/problem-type-router.cjs:173); the "rung" that the person sets with the goal job card (lib/mcp/tools/sensors.cjs:71, :84) |
-| A2, wickedness | a rating 0 to 3 and wicked yes or null | lib/core/problem-axes.cjs:46-56; the Theo packet section `wicked_indicators` (lib/core/navigation-engine.cjs:680-682, threshold 8) | The room file; the Theo packet |
-| A3, cause and effect domain | clear, complicated, complex, chaotic, disorder | lib/core/problem-axes.cjs:124-134; data/cynefin-domains.json (`status: provisional`; label source the PwS book chapter navigating-complexity, ruling O-05; card wording ruling O-13). Phase 400 | Only the person's answer on the domain card (lib/core/problem-axes.cjs:26-27; `readCauseEffectForRoom`). Never room text. A missing answer is null, never "disorder" |
-| The four-value type | UnDefined, IllDefined, WellDefined, Wicked | `toFourValue`, lib/core/problem-axes.cjs:94 | Derived from A1 and A2. It is the only type value that goes to Theo (the Part 8 vocabulary) |
-| The goal job | 1 of 20 job ids | Phase 395 plans 01 and 02, commits bafdb5d4e and d13600431, v2.0.0-beta.87: lib/core/feyminto/next-move.cjs:537 (`nextMoveForGoalJob`); lib/mcp/tools/sensors.cjs:79-101 | The person's answer on the goal card |
-
-No axis is computed from the words of the present turn. PROVEN: the classifier reads `problem_type` from USER.md (:2411) and gives it on as `problemType` (:2528); no code classifies the message.
-
-Who reads each axis today:
-
-| Reader | A1 definition level | A2 wickedness | A3 domain | Used for a choice |
-|---|---|---|---|---|
-| The classifier hook (scripts/intent-classifier.cjs) | USER.md value passed to the ranker (:2528) and printed in the block (:1333) | no | no | Weak. The ranker term `_problemTypeBind` has 2 rules only: WDP with a methodology command gives 1.0; UDP or IDP with the Beautiful Question framework gives 1.0; all else 0.5 (lib/workflow/f-selector-ranker.cjs:418-434) |
-| The engine (`decide`) | It builds the ledger key `job\|problemType\|stage` (lib/core/section-ruling-candidates.cjs:149-159) | A score of 8 or more sets `fire_skill` to a name that is no skill (lib/core/navigation-engine.cjs:657, :680; defect L11) | no | NOT used: the ledger holds only `job\|*\|*` rows (10 rows), so the exact key never matches (section-ruling-candidates.cjs:26-31). The Theo packet type only changes the reason text ("never load-bearing", navigation-engine.cjs:1880-1884) |
-| The selector (lib/core/feyminto/next-move.cjs) | Read only when the decision advisor is on (:879-881) | no | Read only when the advisor is on (:882-885) | NOT used by default: the advisor is off unless `MINDRIAN_DECISION_ADVISOR=on` (lib/core/decision-advisor/shortlist.cjs:59-61). With it on, the table is "v0 job-only data", `conditioned_rows: false`, 20 rows keyed `job\|*\|*` (data/decision-advisor-table.json), so A1 still orders nothing; A3 moves a method that fits the domain to the front of the strong band (next-move.cjs:296-300) |
-| suggest_next (lib/mcp/tools/sensors.cjs) | Tells how to set the rung (:71, :84) | no | Returns the field `cause_effect` with the domain, its verb order and how to set it (:150-164, :532). A fixed note says that the stored domain orders nothing while the advisor is off (:166-170) | Shown, not used |
-| The method run | The rung for the Theo packet (lib/core/ambient-framing.cjs:227 `resolveRoomRung`, read by lib/core/ambient-run.cjs and lib/core/research-planner/) | inside the four-value type | no | Used as the generic handle to Theo |
-| The command resolver | `advisorOptsForRoom` (lib/workflow/command-resolver.cjs:360-380) | no | the same function | Only with the advisor on |
-
-What the methods declare today (PROVEN by a count of frontmatter and of data/command-registry.json):
-
-| Declaration | Commands | Skills and agents | Status |
-|---|---|---|---|
-| Job ids (`serves_jtbd`) | 113 of 113 rows in the registry; 16 distinct ids in use | n/a | generated |
-| Job sentence (3 slots) | 113 | 141 | all provisional |
-| Complexity domain (`fits_domains`, `cynefin_label_status`) | 73 files hold the key; 64 registry rows hold 1 or more domains (complicated 50, complex 33, disorder 15, clear 3, chaotic 0) | 72 files | all provisional |
-| Problem type (definition level) | 0 | 0 | no field exists |
-
-So the type axis has no data on the method side. The only type-to-method lists are the 4 fixed lists of lib/core/problem-type-router.cjs:64-99 (19 entries, unchanged since 2026-04-27 except the additive axes of 399) and the inferred column of the map document.
-
-The map docs/JTBD-PROBLEM-TYPE-FRAMEWORK-MAP.md (2026-10-06, commit 2a666edf3, "working map, not a ruling"): what is still open.
-
-| Item of the map | Open today | Evidence |
-|---|---|---|
-| The 9 Theo frameworks with no local command: Structured Trend Extrapolation, Process Mapping, 80/20 Rule, Issue Trees, Cynefin, Causal Loop Diagrams, Stock and Flow, 12 Leverage Points, Systems Mapping | 9 of 9 open as "no command has it as a registry framework" (0 of the 9 names is among the 38 framework names of data/command-registry.json). Partial cover in command text: 80/20 and Issue Trees are named in commands/structure-argument.md; Causal Loop and Leverage Points in commands/systems-thinking.md. Cynefin is now the domain card of Phase 400, not a method | PROVEN by a scan of the registry and of commands/*.md |
-| Finding 1: WellDefined has no structuring step before grading | open: the WDP list is still grade, deep-grade, score-innovation, build-thesis, challenge-assumptions | lib/core/problem-type-router.cjs:80-86 |
-| Finding 2: Wicked is the biggest hole | open: the Wicked list is still challenge-assumptions, find-bottlenecks, scenario-plan, explore-futures | :94-99 |
-| Open item: a `problem_type` field in the job taxonomy after an owner ruling | open: lib/hmi/jtbd-taxonomy.json holds no `problem_type` | PROVEN |
-| Open item: the 9 gaps through the Part 7 reuse check; a second Theo run | UNKNOWN: no record found in this step | not searched beyond the docs folder |
-
-### 8.6 The target match as a three-part key
-
-Key: the person's job x the problem type x the complexity domain, matched against each method's job statements, its problem type and its domains. The closest 3 methods, ranked, with a reason.
-
-| Part of the key | On the person's side | On the method's side | Exists today |
-|---|---|---|---|
-| Job | From the words of the present message: the local match of 8.4 against the 20 ruled job sentences. With no match: the goal job of the room, then the job of the nest | `serves_jtbd` and the job sentence | The person's side is new. The method's side exists (provisional sentences) |
-| Problem type | From the room: A1 and A2 (`readRoomAxes`), or the rung of the goal card. Null when unknown. Never guessed from the words | A declared type per method | The person's side exists. The method's side has NO data (0 methods). It needs an owner ruling on the inferred column of the map, or the 4 router lists as a first table |
-| Complexity domain | From the room: the person's answer on the domain card (A3). Null when unknown | `fits_domains` | Both sides exist (provisional) |
-
-How the rank is built, with the seams that exist:
-1. Job: the match of 8.4 gives at most 3 job ids. A null type or a null domain is a wildcard; it removes nothing.
-2. Type: the ledger already takes the key `job|problemType|stage` before the wildcard (lib/core/section-ruling-candidates.cjs:157-159). The smallest step is data: rows `job|<type>|*` in data/section-command-ledger.json, built at release time. No new lookup code.
-3. Domain: the fit bonus for a method whose `fits_domains` holds the room's domain exists behind the advisor switch (lib/core/feyminto/next-move.cjs:296-300). The smallest step is to apply the same bonus on the default path.
-4. The closest 3: one primary and 2 alternatives (`MAX_TIER_ITEMS = 3`, next-move.cjs:52), each with a reason line: the matched words, the job, and the type and the domain when they are known.
-5. Theo gets generic handles only: the four-value type label, the domain label, a job id of the closed list, a canonical framework name. Never the words. In the hook there is no Theo call; Theo's ranking per key reaches the hook through the ledger that the release builds. In the tool path the existing handle-only call stays.
-6. The person picks (OR-53). The domain and the type are set only by the person's card answers; the match never writes them.
-
-What fits cut 1 and what does not:
-- Fits: the job part (8.4) and the domain bonus on the default path, for the terminal and the Code tab. The type part as a wildcard.
-- Does not fit without an owner ruling: a problem type per method (no data). The 9 framework gaps are method content, not selection: closing stage or a later phase.
-- Ledger cover: the ledger has 10 job rows for 20 job ids (PROVEN). The job `build` has no row; a match on `build` falls back to the 2 commands whose `serves_jtbd` holds it. The fixture test must hold such a sentence.
-
+OR-63 asks for a job match that also fits the problem type and the domain. In cut 1 the key has 2 working legs: the job (P5 matcher) and the problem type (P5 lookup, provisional data, O-E). The domain leg stays behind the advisor and out of the default path (item 5). No outside source defines the three-part key (CITED: LARRY-SOLUTIONS-RESEARCH.md); it is the plugin's own design. The domain leg needs a separate measured design in cut 2.
 ## 9. Red tests on the staging branch that pin Larry
 
-Run: stage tree at db8610775, clean before and after (`git status --porcelain` printed 0 lines both times). Each test ran with `env -i`, a temp HOME, USERPROFILE, TMPDIR, MINDRIAN_HOME and MINDRIAN_ROOMS_HOME, and `MINDRIAN_BRAIN_URL=http://127.0.0.1:9`. Set: the 41 test files that name `larry-extended` (without the 3 excluded below) plus 5 carrier tests. 42 tests ran.
+Historical map run: stage tree at db8610775. This turn reran only `tests/test-359-prose-budget.cjs` and `tests/test-3696-voice-first-budget.cjs` with temporary HOME and MINDRIAN_HOME values. The results below are from the historical 42-test run, not this turn.
 
 Red (6):
 
@@ -641,19 +583,23 @@ Not run (4), with the reason:
 - tests/test-3696-isolation.cjs: it does not name the agent; it archives the tree; left out.
 The `claude` binary was not on the PATH of the run, so the validate leg of test-114-substrate-preload.sh was skipped by the test's own rule.
 
-## 10. The smallest set of plans, with the order
+## 10. Plans and stage slots (r3)
 
-| # | Plan | New or change | Content | Order in cut 1 |
-|---|---|---|---|---|
-| P1 | "Larry pins green" (a quick) | NEW | (1) Re-base `LARRY_OUTSIDE_GATES` and `SKILL_OUTSIDE_ITEM5` in tests/test-359-prose-budget.cjs with dated comments that name 09139519d, 0ed2f6d41, 4b1b9bab1 and the F1 commit. (2) V7 of tests/test-3696-voice-first-budget.cjs: compare with the base after the F1 rewrite and an explicit list of the 5 later lines, each with its commit; do NOT edit the fixture tests/fixtures/3696-persona-h/ (it is a history file: 404-04-PLAN.md:152; F1 step 8). (3) Add both tests as must-pass legs to the cut 1 gates (move test-359 out of "report only" in tests/run-all-402.sh:98, or add both to G-COMMON). (4) Option C1-9: the 1 sentence of agents/larry-extended.md:172, with the harness manifest digest regenerated (403-RESEARCH.md:95). No threshold moves | After F1 merges into the staging branch (F1 edits the same test file, 401-F1-PLAN-r3.md:504). Before 404-04 Task 2. No file shared with the 400.5, 400.2.1, 402-07 or 403 lanes (PROVEN by the file lists read in this step; UNKNOWN for 403-02, which edits 7 other agent files and regenerates data/harness-manifest.json: run them one after the other) |
-| P2 | Plan 404-04 | CHANGE | (1) `depends_on` gains P1. (2) Task 0 Step 2: the 2 budget tests must be green on BASE. (3) Task 2: after Step 3, re-base `SKILL_OUTSIDE_ITEM5` with a dated comment; rule RL1 gains this 1 exception. (4) State in the plan that the sentence reaches no main-thread session (J3) | After P1, after 401-02 (dist), after O9 |
-| P3 | "Larry voice research run" (a research plan in the 403 lane, or a quick) | NEW | (0) Two host probes on the installed version, from a marketplace install: the marker line of the forced style, and 1 marker line of the skill (the 2 host bugs of section 5.1). (1) One true composition cell: the agent body after F1, the style floor, the session-start text, the per-turn line, NO skill. (2) Run the 9 voice probes on it and on cell 2s; report per probe and per cell. (3) Run the 5 glyph probes of P4. (4) Output: a decision record with 1 question for the owner when the true cell is lower: move voice text into a loaded carrier, or accept. No carrier change in this plan. The planner decides: a new cell in the rubric (it moves tests/test-3696-rubric-eval.cjs), or the existing live cell 2s-live | After F1 on the staging branch. It needs a logged-in host in a terminal (the same kind of step as 401-03a and 403-01). Run no load test at the same time |
-| P4 | "Voice mark check" (a quick) | NEW | Checks V-a and V-b in scripts/check-voice-style.cjs (log only, never a block); the rubric item and 5 probes of V-c; tests for both. No carrier text changes | Any time after stage 3. Before a Group C plan that merges the Stop hooks (J6). The evaluation part runs inside P3 |
-| P5 | "Intent classifier match on the three-part key" | NEW DESIGN, then a plan | The design of 8.4 and 8.6 as a short EGM design with a Goldfish round (the base text: 405-PERSONA-DESIGN.md sections 5.3 and 5A.2 of r1, slices PS-4 names and PS-11). Then 1 plan: the match module, the source in `composeNextMove`, the 2 call sites, the domain bonus on the default path, the fixture test (sentences with the expected job; rooms with and without a type and a domain). Not in the plan: type rows of the ledger, until the owner rules a type per method | After 400.5 plan 04. The 400.5 plan 05 load test runs after it, or again after it |
-| P6 | CUT-1-SCOPE.md | CHANGE | Section 1.8: replace "cut 1 holds none of it today" by rows for P1 to P5. Section 2: the order rules J1, J4, J5. Section 3.2: the owner items of section 12 below | Now |
+The plan files are in .planning/phases/406-larry-skeleton-cut-1/. Each plan names its base, first failing test, gate commands and inputs. "Stage tree" = the local `stage/400.5-405` tree (tip 09beedc24 at this step, F1 not merged). "4005 tree" = `work/400.5-icm-routed-hooks` (tip 501a6bef4, plan 04 in progress).
 
-Not needed for cut 1: a plan for PS-10, PS-12 (except option C1-9), PS-6, PS-9, PS-13.
-A second document to change, GUESS: 405-PERSONA-DESIGN.md should record N1 (it still holds "69,337 (GUESS on how the host loads `skills:`)" at 405-PERSONA-DESIGN-r1.md:241, and "T and C have the voice today from hand text", 405-PERSONA-DESIGN.md:465).
+| Plan | Base | Stage slot | Blocks | Gate | Acceptance |
+|---|---|---|---|---|---|
+| P1 Larry pins green (406-P1-PLAN.md) | New branch `work/406-p1` from the stage tip after F1 merges | Stage 4, before 404-04 Task 0 | F1 merged | G-402 (with line 99 changed to `run` and a voice-first `run` line); tests/run-all-3696.sh; tests/run-all-359.sh | B5 and V7 green; the diff of each re-pin holds only the accepted lines of 09139519d, 426f473f1, 4b1b9bab1, 0ed2f6d41 and 2a772e4db. RT1 is not touched (J7). |
+| P2 404-04 correction (406-P2-PLAN.md) | The planning branch; the 404 plan owner applies the patch to 404-04-PLAN.md | Before 404-04 Task 0 runs | P1 written; applied before the 404-04 executor starts | The plan check of 404-04 runs again | 404-04 names the 1 re-pin exception of `SKILL_OUTSIDE_ITEM5` with its leg, commit and comment. |
+| P3 loaded voice probe and bounded correction (406-P3-PLAN.md) | New branch `work/406-voice` from the stage tip with F1 and P1 | Stage 4, after P1 | F1, P1; a credential by variable name | G-402; tests/test-261125-runtime-core-forced-style.cjs; tests/test-3696-rubric-eval.cjs; the byte cap check | Marker probe gives both tokens; the skill line probe recorded; cell `2t` scored; 8 of 9 probes at 22 of 30 or more, or 1 bounded edit and a rescore. |
+| P4 voice mark rule and log (406-P4-PLAN.md) | The tip of `work/406-voice` after P3 | Stage 4, after P3; before any Group C Stop-hook merge; not while a 400.5 load arm runs | P3 (the shared cap) | G-402; the P4 tests; tests/test-3696-rubric-eval.cjs | Detector fixtures pass; 20 live gate turns all black; 20 live non-gate turns with 0 false black; cap held. |
+| P5 classifier (406-P5-PLAN.md) | New branch `work/406-p5` from the 4005 tree tip after plan 04 and its census (`CENSUS_COMPARE OK`) | The 400.5 lane, between plan 04 and plan 05 | 400.5 plan 04 and census; a fresh Goldfish recheck of section 8.3; the owner approves the fixture | G-4005 with the P5 line; the 23 pin tests of 8.1; tests/run-all-402.sh; tests/run-all-395.sh | Section 8.4. The switch default changes only after the held-out gate passes. |
+| 400.5 plan 05 load test | The tip of `work/406-p5` | Stage 5 (a), once, after P5 | P5 | Plan 05 own gate: both arm files with verdict PASS and `cancel_total` 0 | The 400.5 lane and P5 merge to the staging branch together, only after plan 05 passes (D-B1). Plan 05 does not run before P5. |
+| P6 map and scope alignment | The planning branch | Done in this step (CUT-1-SCOPE.md sections 1.1, 1.8, 2) | P1 to P5 plans written | none (documents) | CUT-1-SCOPE.md rows 26 to 30 and the order rule. |
+
+Test homes. tests/test-400.4-dispatch-parity.cjs and tests/run-all-400.5.sh exist on the 4005 tree only. tests/test-larry-intent-match.cjs is a new file of P5 and exists on no tree. tests/test-402-hook-stdout-shape.cjs stays unchanged: it checks the shape of stdout, not the classifier choices.
+
+Not needed for cut 1: PS-10, PS-12, PS-6, PS-9, PS-13.
 
 ## 11. For the Goldfish
 
@@ -664,7 +610,7 @@ Claims 1 to 5 are the 5 that move the cut 1 decision most. Claims 6 to 14 came w
 1. "Plan 404-04 cannot pass on the staging base." Check: 404-04-PLAN.md:210 and :250; run `node tests/test-359-prose-budget.cjs` and `node tests/test-3696-voice-first-budget.cjs` in the stage tree with a temp home; read tests/test-359-prose-budget.cjs:120-127 and :218-222. If Step 6 of Task 2 ("its Task 0 result or better", :248) outranks the verify line, P1 is not a need of the plan, only a repair.
 2. "The main-thread Larry runs without the larry-personality skill." This is CITED, not PROVEN here. Check: 400.1-RESEARCH.md:81-93; then a fresh host run on the current Claude Code version with a marker line that only skills/larry-personality/SKILL.md holds. If the host loads the skill, P3 loses its reason, N1 and N2 fall, and joint J3 is not weak.
 3. "The selector reads no word of the person, and the 4 observed methods come from the room's section." Check: `grep -n -i "userText\|user_text" lib/core/feyminto/next-move.cjs` (expect 0); lib/mcp/tools/sensors.cjs:476-515; lib/core/navigation-engine.cjs:1239; data/section-command-ledger.json rows `find-problem`, `understand-market`, `model-finances`. Attack: does a sensor (lib/core/insight-sensors.cjs) ever emit a command through `resolveOffer` from the text? If yes, the design of 8.4 has a second path to remove.
-4. "A token match on 20 job sentences can find the job." UNKNOWN, and the cut 1 place of OR-63 rests on it. Check: data/job-vocabulary.json (the 20 sentences); write 10 real person sentences and score them by hand. If the match is weak, P5 needs another local method or moves to cut 2.
+4. "A token match on 20 job sentences can find the job." UNKNOWN, and the cut 1 place of OR-63 rests on it. Check: data/job-vocabulary.json (the 20 sentences); write 10 real person sentences and score them by hand. If the match is weak, P5 stays disabled and returns for a revised design and fresh Goldfish review.
 5. "No check tests the fit of the glyph, and the model chooses it." Check: lib/hmi/voice-color-mark.cjs:239-297; scripts/check-voice-style.cjs:160-176; scripts/intent-classifier.cjs:1340-1380 (no glyph line in the block); evals/larry-voice/rubric.json item R1. Attack the measurement of 7.2: it counts text blocks of development sessions.
 6. "The per-turn voice line still reaches the model after the 400.5 dispatcher." CITED only (400.5-DESIGN.md:98, rule 6). UNKNOWN: a test that names the line in the dispatcher output (grep of 400.5 plan 02 found none). If the dispatcher drops it, cut 1 removes a Larry carrier from the terminal.
 7. "F1 changes what Larry's body is for the host, and nothing else." Check: 400.1-RESEARCH.md:241; agents/larry-extended.md:27-39; the diff of commit 2a772e4db. Attack: after F1 the host reads `connector`, `hitl_shape`, `layer` and the 4 job keys as frontmatter keys of the main agent. Is one of them a key the host acts on?
@@ -706,26 +652,33 @@ Each claim of 11.1 names more lines to check. A reviewer with no context starts 
 11. Stage tree: lib/core/feyminto/next-move.cjs, lines 229 to 400 and 854 to 905.
 12. Stage tree: lib/hmi/voice-color-mark.cjs.
 
-## 12. Open questions and what this step did not do
+## 12. Open questions and what this step did not do (r3)
 
-Owner items that this map finds (one plain question each; the main session asks):
-- O-A. May the 2 Larry pins be re-based to the present text (after F1), with the 5 later frontmatter lines recorded as accepted? Recommendation: yes. Why it matters: without it plan 404-04 cannot pass, and Larry's text has no working guard.
-- O-B (persona O-2, still open). May "powered by Claude" leave every place? It decides whether the identity text changes in cut 1.
-- O-C (persona O-4, sharper after OR-63). When the person's words name one job and the room names another, do the words win? Recommendation: yes above a score floor, with 1 line on what the room would give.
-- O-D. Is the reading of OR-57 right: "the research to larry-extended" is the voice question of Phase 400.1 that has no owner (P3)?
-- O-E. May each method get a problem type from the inferred column of the 2026-10-06 map (docs/JTBD-PROBLEM-TYPE-FRAMEWORK-MAP.md, section 1), marked provisional like the domains? Recommendation: yes, as provisional data after cut 1; in cut 1 the type is a wildcard. Why it matters: without it the three-part key has no type on the method side.
+Owner items:
+- O-D (open, unchanged). Does OR-57's phrase "research to larry-extended" mean the voice question of Phase 400.1? Recommendation: keep P3 as a measured experiment; the answer is scope confirmation only.
+- The credential of P3 and P4 (new, a resource). scripts/eval-larry-voice.cjs passes a credential to its isolated child by variable name only (evals/larry-voice/README.md:54). CLAUDE_CODE_OAUTH_TOKEN and ANTHROPIC_API_KEY are unset in this step (PROVEN). The isolated config directory of the marker probe has the same need. Without it P3 records `no_isolated_credential` and stops.
+- The 20 live gate turns of P4 need a person at an interactive terminal (section 7.3).
+- The P5 fixture needs the owner's approval before any score (section 8.4).
+
+Closed by OR-67: O-A, O-B, O-C, O-E (r2 text unchanged).
 
 Not done by this step:
-- No host run. Every statement about what a host loads is CITED or GUESS.
-- No run of the classifier on a fixture room. Section 8.3 explains the observed block from code and data.
+- No host run, no eval run, no classifier run. Every statement about what a host loads is CITED or GUESS.
+- Tests run in this step: tests/test-359-prose-budget.cjs and tests/test-3696-voice-first-budget.cjs on the F1 tree with temp HOME, MINDRIAN_HOME and MINDRIAN_ROOMS_HOME (16 passed 2 failed; PASS 11 FAIL 1). A scratch script proved the V7 removal method and the B5 hashes on the F1 tree.
 - No read of 401-03, 401-06, 402-11 for carrier edits (marked U in section 2.2).
-- No test run on origin/main, on the F1 branch or on the 400.2.1 lane.
-- The Write tool refused a helper script outside the worktree (the worktree path guard). The test loop ran as one shell command; its logs are in the session temp folder and are not kept.
-- No file changed in any repository except this file.
+- No source, test or data file was changed. Only planning files under .planning were written.
 
-STATUS: DONE
-CHANGED: $HOME/dev/MindrianOS-Plugin-405/.planning/LARRY-EXTENDED-PHASE-MAP.md (this file; no commit)
-VERIFIED: 42 tests in the stage tree with a temp home (36 green, 6 red; the tree was clean before and after); `git log origin/main` over the carriers (121 commits) with the first release tag of each; `git diff origin/main...<branch>` over the carriers for every local branch; byte counts of the agent, the skill, the style and the served string; the open state of the defect lines at db8610775; counts of job sentences (254 provisional, 20 ruled) and of domain declarations (73 command files); the ledger rows of the 4 observed methods; the readers of the problem type and the domain; the 9 framework gaps against the registry; a glyph count over 108 local session files; `claude --version` (2.1.332).
-UNVERIFIED: every behaviour of a live host; the 2 host bugs on 2.1.332; N1 on the current Claude Code version; the voice line through the 400.5 dispatcher; the quality of a lexical match on job sentences; the pages behind the 2 research files (read as summaries only); rows marked U and C in section 2.
-RISKS: branch tips move while builds run (work/401-f1, work/405-desktop); a line number in this file can be 1 commit old. The reading of OR-57 in section 0 line 6 is a GUESS. Plan P5 adds work to a hook with a time cap. This file grew by 5 added inputs during the step; sections 1.2, 5.1, 8.5 and 8.6 were written last and had the least cross-checking.
-NEXT: Start the Goldfish round on this file with the reading list of 11.3 and the 14 claims of 11.1; then write plan P1 and change plan 404-04.
+## For the Goldfish, round 3 (P5 recheck only)
+
+1. Section 8.3 item 3: attack the pool rule (the Theo face kept only for j1; the contract and table kept only when the section maps to j1). Does tests/test-399-one-selector-fence.cjs still pass in spirit?
+2. Section 8.3 item 4: data file against a frontmatter key like `fits_domains`.
+3. Section 8.3 item 10: the floor rule on development data only, against the held-out bound of 8.4.
+4. Section 8.3 item 6: Theo marks agreement and never adds in cut 1, against OR-63 "Theo can add or rank candidates".
+5. Section 8.3 item 7: is the transcript copy of the block a persisted output for the reason line? The person's own words are already in the transcript.
+
+STATUS: DONE (r3)
+CHANGED: .planning/LARRY-EXTENDED-PHASE-MAP-r2.md (unchanged copy of r2); .planning/LARRY-EXTENDED-PHASE-MAP.md (r3); the plan files of .planning/phases/406-larry-skeleton-cut-1/; .planning/CUT-1-SCOPE.md.
+VERIFIED: see the resolution table of round 2; each row names its file and line.
+UNVERIFIED: every live host behaviour; the credential route; that a non-interactive session can answer a card; which candidate pin tests move with the switch on.
+RISKS: branch tips move (work/401-f1, work/400.5-icm-routed-hooks, work/405-desktop); a line number here can be 1 commit old; the 4005 tree does not hold F1 yet (row A-2).
+NEXT: Send section 8.3 to a fresh Goldfish for the P5 recheck. Build P1 after F1 merges.
