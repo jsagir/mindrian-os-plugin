@@ -20,6 +20,7 @@ const cases = [
  ['j-invalid',false,'none','invalid',null,null],
  ['k-blue-card',true,'ask_user_question','blue','blue',false],
  ['l-prior-tool-result',true,'ask_user_question','black','blue',true],
+ ['m-api-request-blob',true,'ask_user_question','black','blue',true],
 ];
 const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(),'voice406-'));
 process.env.MINDRIAN_HOME=tmp;
