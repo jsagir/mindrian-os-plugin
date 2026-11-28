@@ -319,3 +319,8 @@ Flags that this plan expects NOT to use: `--no-cut-listener`, `--no-theo-check`,
 - No edit of .planning/ROADMAP.md or .planning/STATE.md. No PLAN.md file was written or changed.
 - The gates of stage 2 were not run again by this step.
 - The state of Phase 400.2.1 was not assessed here; row 13 and section 1.7 hold only what read-only git commands show.
+
+## Decisions of the main session on U1 and U2 (2026-11-28; the owner can overrule)
+
+- U1: the default holds. Group C of Phase 402 (402-08, 402-09, 402-10) does not hold cut 1. It joins cut 1 only if, at the gate of stage 6, its entry gate is met on a base that does NOT need Group B, contract item N6 is designed, and the 100 ms gain threshold has a measured test; otherwise it moves to cut 2. Reason: the frames are not plans yet, and a hook consolidation that ships without its measured gain breaks owner rule OR-47.
+- U2: yes. The card move of OR-24 waits for 405 slice 12 (the shape contract v2) and goes to cut 2. The 400.2.1 VERIFICATION of cut 1 covers the defect fixes S3 to S10 only, and says so in its first lines.
