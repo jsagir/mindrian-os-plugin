@@ -1311,7 +1311,7 @@ function buildGenerateArgs(spec) {
   // no plugin directory, no tools, no saved session, no MCP servers, no slash commands
   const args = ['--print', '--output-format', 'stream-json', '--verbose', '--tools', '', '--no-session-persistence',
     '--strict-mcp-config', '--disable-slash-commands', '--system-prompt-file', String(spec.systemPromptFile)];
-  if (spec && spec.hostLogin) args.splice(args.length - 1, 0, '--setting-sources', 'project');
+  if (spec && spec.hostLogin) args.splice(args.indexOf('--system-prompt-file'), 0, '--setting-sources', 'project');
   if (model) args.push('--model', String(model));
   args.push(spec.prompt);
   return args;
