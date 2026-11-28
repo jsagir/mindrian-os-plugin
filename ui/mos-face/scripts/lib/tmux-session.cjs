@@ -30,7 +30,7 @@ const shq = (s) => "'" + String(s).replace(/'/g, "'\\''") + "'";
 // The registered commands of the mod that read or change only the panel itself. /mos-ask is left out
 // (it puts a question in the prompt box) and /mos-advice is left out (it asks Theo now).
 const ALLOWED_SLASH = [
-  '/mos-state', '/mos-face', '/mos-style', '/mos-chip', '/mos-suggest', '/mos-refresh',
+  '/mos-focus', '/mos-state', '/mos-face', '/mos-style', '/mos-chip', '/mos-suggest', '/mos-refresh',
   '/mos-plain', '/mos-text', '/mos-words', '/mos-auto', '/theo-calls',
 ];
 

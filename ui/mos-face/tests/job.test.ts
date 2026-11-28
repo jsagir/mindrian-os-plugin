@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 import type { TestBody } from 'claude-code/testing'
 
-import { compactJob, guessJob, jobRows, jobStatement, readJob } from '../hooks/job'
+import { compactJob, guessJob, jobRows, jobStatement, readGoal, readJob } from '../hooks/job'
 import type { JobRow } from '../hooks/job'
 import { JOBS } from '../hooks/jobs'
 import { ENVELOPE, PANE, PROMPTS, recordCalls, takeTurn, turnHooks } from './support'
@@ -149,7 +149,7 @@ test('J2 readJob: a fresh recorded job, a live person-set job, and every case th
   expect(readJob(stateFile(current({ entered_at: '' })), NOW)).toBeNull()
 })
 
-test('J2 compactJob keeps only the fields of the current job: the goal never travels', () => {
+test('J2 compactJob discards goal prose and history', () => {
   const compact = compactJob(FRESH_AUTO)
   expect(compact).not.toBe('')
   expect(compact.includes(GOAL_CANARY)).toBe(false)
@@ -205,6 +205,32 @@ test('J2 sources in the pane: the recorded job first, then the person-set label,
   pane = await $.ui.mount(at(48))
   expect(await joined(pane)).toContain(`I want to ${want('decide-pursue')}`)
   await pane.unmount()
+})
+
+test('J2 a ratified goal uses the room vocabulary independently of a current job', () => {
+  for (const cur of [null, current(), current({ jtbd: 'explore' })]) {
+    const state = JSON.stringify({
+      current: cur,
+      goal: { jtbd: 'model-finances', parent_question: GOAL_CANARY, sentence: GOAL_CANARY, label: GOAL_CANARY },
+      goal_history: [{ jtbd: 'audit-room' }],
+    })
+    const compact = compactJob(state)
+    expect(JSON.parse(compact).goal).toEqual({ jtbd: 'model-finances' })
+    expect(compact.includes(GOAL_CANARY)).toBe(false)
+    expect(readGoal(compact)).toEqual(readGoal(state))
+    expect(readGoal(compact)?.label).toBe('Hold the numbers')
+    expect(readGoal(compact)?.sentence).toMatch(/^When I need to know whether the money side/)
+  }
+})
+
+test('J2 only a declared goal can select intent', () => {
+  for (const goal of [null, [], 'find-problem', {}, { jtbd: 'explore' }, { jtbd: 'UNKNOWN' }, { jtbd: '__proto__' }]) {
+    const state = JSON.stringify({ current: current(), goal, goal_history: [{ jtbd: 'find-problem' }] })
+    expect(readGoal(state)).toBeNull()
+    expect(readGoal(compactJob(state))).toBeNull()
+    expect(JSON.parse(compactJob(state)).goal).toBeUndefined()
+  }
+  expect(readGoal('{not json')).toBeNull()
 })
 
 // ---- J3 cue match -----------------------------------------------------------------------------
@@ -527,13 +553,14 @@ test('J7 plain: with NO_COLOR every meaning survives in words and the Job rows a
 
 // ---- J8 command count -------------------------------------------------------------------------
 
-test('J8 the registered commands are 15 and the 14th is mos-job, with a clean description and clean results', async ($, on) => {
+test('J8 the registered commands are 16 and the 14th is mos-job, with a clean description and clean results', async ($, on) => {
   const registered: { name: string; description: string }[] = []
   const { clock } = recordCalls(on, { registered })
   await $.session.start(START)
   await clock.settle()
 
-  expect(registered.length).toBe(15)
+  expect(registered.length).toBe(16)
+  expect(registered[15]?.name).toBe('mos-focus')
   expect(registered[13]?.name).toBe('mos-job')
   expect(registered.map(one => one.name)).toContain('mos-job')
   const description = registered[13]?.description ?? ''

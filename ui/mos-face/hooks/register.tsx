@@ -13,7 +13,7 @@ import { askTheo, classify, frameFor, situationOf, subjectOf, thinkPrompt, words
 import { boundRoom } from './bind'
 import { DOCTOR, STATE_COMMANDS, TERM_COMMANDS, WHY } from './commands'
 import { gaugeText } from './gauge'
-import { FIX_COMMAND, JOB_NARROW_BELOW, compactJob, guessJob, jobLine, jobRows, jobShown, readJob } from './job'
+import { FIX_COMMAND, JOB_NARROW_BELOW, compactJob, guessJob, jobLine, jobRows, jobShown, readGoal, readJob } from './job'
 import { JOBS } from './jobs'
 import { workspaceOf } from './paths'
 import { PROPOSALS } from './proposals'
@@ -35,6 +35,7 @@ import type { Run } from './face'
 import { stateFor, stateForLead } from './face-events'
 import { clock, fit, nowLine, panelLights, plain, recommend, stateBlocks, stateText, statusText, suggestionText } from './lines'
 import { contextCanvas } from './meter'
+import { focusOverview } from './focus'
 import { bandLayout, hintLayout, overviewLayout, screenColumnsOf } from './overview'
 import { isPanelReading, readRoom, resetReach } from './source'
 import { contextBand, factLabel, nextMove, pluginFacts, readStatusLocal, roomFacts } from './status'
@@ -56,9 +57,12 @@ import { THEO_CALL_THOUGHTS, THEO_EMPTY, THEO_FAILED, THOUGHTS, glossaryWords } 
 // - In Theo's face the colors are the voice vocabulary (blue building, red
 //   challenging, yellow contradiction or reframe, black human decision, white
 //   handover). The face is an illustration of real events, never proof.
-// - Theo receives a framework name and a problem type only, never the talk.
+// - The ask can include a cleaned excerpt of user words while sharing is enabled.
 
 const PANE = 'mos-state'
+const FOCUS = 'mos-focus'
+let focusSession = ''
+let adviceScope = 0
 // Below this many columns the panel says so, instead of drawing a broken layout.
 const MIN_PANE = 30
 const emptyTotals: TheoTotals = { total: 0, ok: 0, empty: 0, error: 0, blocked: 0 }
@@ -312,13 +316,29 @@ const noteChange = async ($: EngineInterface, input: { tool: string; section?: u
 // recent prompts, and whether the person hid it. No read, no call.
 const jobNow = async ($: EngineInterface) => {
   const now = await $.clock.now()
-  const record = readJob(await read($, jobRecord), now)
+  const stored = await read($, jobRecord)
+  const goal = readGoal(stored)
+  const record = readJob(stored, now)
   const guess = record ? null : guessJob(recentUser, JOBS)
-  const id = jobShown(record, guess)
+  const id = goal?.id ?? jobShown(record, guess)
   const hiddenFor = await read($, jobHiddenFor)
   const isHidden2 = (await read($, jobHidden)) && (hiddenFor === '' || hiddenFor === id)
 
-  return { record, guess, id, isHidden: isHidden2 }
+  return { goal, record, guess, id, isHidden: isHidden2 }
+}
+
+// Both drawing and activation consult the same cached room, goal and selector record.
+const focusState = async ($: EngineInterface) => {
+  const snapshot = await read($, snap)
+  const room = await read($, bound)
+  const job = await jobNow($)
+  const now = await $.clock.now()
+  return focusOverview({
+    snapshot, room, job, now, session: focusSession,
+    busy: await read($, isRefreshing),
+    failed: Boolean(await read($, refreshNote)),
+    local: await read($, statusLocal),
+  })
 }
 
 // One pinned line under the prompt, in words. A fallback that does not depend
@@ -402,16 +422,23 @@ const refresh = async ($: EngineInterface, force = true, askReach = force) => {
         failed = true
         throw error
       })
-      await update($, snap, () => snapshot)
       // The room's recorded job: one small local file, read inside the same tick, with a cut-off of its
-      // own. Nothing is read at prompt time, and only the fields of the current job are kept.
+      // own. Nothing is read at prompt time, and only the recognized goal id and compact current job are kept.
       const jobPath = snapshot.room?.path ?? ''
       const jobText = jobPath === '' ? '' : await withTimeout($, $.fs.read(`${jobPath}/.mindrian/jtbd-state.json`).then(String), 4000).catch(() => '')
-      await update($, jobRecord, () => compactJob(jobText))
+      const compact = compactJob(jobText)
+      const changedGoal = readGoal(await read($, jobRecord))?.id !== readGoal(compact)?.id
+      if (before && ((before.room?.path ?? '') !== jobPath || changedGoal)) {
+        adviceScope++
+        await update($, advice, () => noAdvice)
+        seenFrameworks = []
+        seenCommands = []
+      }
+      await update($, jobRecord, () => compact)
       // The status line's own local files: eight small reads, started together, with a cut-off of their own.
       // When the cut-off hits, the last good reading stays.
-      const local = await withTimeout($, readStatusLocal($, jobPath), 4000).catch(() => null)
-      if (local !== null) await update($, statusLocal, () => local)
+      const local = await withTimeout($, readStatusLocal($, jobPath, focusSession), 4000).catch(() => null)
+      await update($, statusLocal, () => local)
       if (before?.room && snapshot.room && before.room.slug === snapshot.room.slug) {
         for (const sec of snapshot.room.sections) {
           const prev = before.room.sections.find(one => one.name === sec.name)
@@ -428,6 +455,7 @@ const refresh = async ($: EngineInterface, force = true, askReach = force) => {
         await update($, bound, () => binding.room)
         await update($, boundHow, () => binding.how)
       }
+      await update($, snap, () => snapshot)
       const cwd = await $.session.cwd().catch(() => '')
       const folder = await workspaceOf($, cwd)
       await update($, workspace, () => folder)
@@ -446,9 +474,11 @@ const refresh = async ($: EngineInterface, force = true, askReach = force) => {
   }
 }
 
-const openPane = async ($: EngineInterface) => {
+const openPane = async ($: EngineInterface, id = PANE, focus = false) => {
   try {
-    await $.ui.open({ id: PANE, title: '/m:os', columns: 46 })
+    const other = id === FOCUS ? PANE : FOCUS
+    if ((await $.ui.panes()).some(pane => pane.id === other)) await $.ui.close({ id: other })
+    await $.ui.open({ id, title: id === FOCUS ? 'Theo | Focus' : '/m:os', columns: 46, ...(focus ? { focus: true as const } : {}) })
     await update($, paneAsked, () => true)
     $.ui.invalidate('ui.render')
   } catch {
@@ -479,6 +509,7 @@ const knownNames = async ($: EngineInterface): Promise<string[]> => {
 const runAdvice = async ($: EngineInterface, force: boolean) => {
   try {
     if (autoInFlight) return
+    const scope = adviceScope
     const now = await $.clock.now()
     if (!force && now - lastAskAt < 45000) return
 
@@ -519,6 +550,7 @@ const runAdvice = async ($: EngineInterface, force: boolean) => {
     try {
       const noted = (await read($, wordsOn)) ? wordsForNoted(handle.matched, recentUser, await knownNames($)) : { text: '', left: [] }
       const result = await askTheo($, handle, turnsDone, seenFrameworks.slice(-6), noted.text, seenCommands.slice(-6), PROPOSALS, noted.left)
+      if (scope !== adviceScope) return
       if (result.status === 'ok' && result.framework !== '') seenFrameworks = [...seenFrameworks, result.framework].slice(-8)
       if (result.status === 'ok') seenCommands = [...seenCommands, ...result.commands.slice(0, 1)].slice(-8)
       const because = repeats
@@ -850,6 +882,7 @@ const RAISED = MUTED
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await update($, isHidden, () => false)
+    focusSession = await $.session.id().catch(() => '')
     treeRowsBase = 10
     treeInnerCols = Number.POSITIVE_INFINITY
     const noColor = await $.env.get('NO_COLOR')
@@ -872,6 +905,7 @@ export const register: Register = on => {
       ['theo-calls', 'Open a pane with every call made to Theo this session'],
       ['mos-job', 'Show or hide the job line, the guess of what you are doing'],
       ['mos-tree', 'Browse every section and file of the room: next, prev, up, find, open, clear'],
+      ['mos-focus', 'Resume your room goal and prepare your next move'],
     ] as const) {
       await $.command.register({ name, description })
     }
@@ -882,7 +916,7 @@ export const register: Register = on => {
     await update($, faceAsset, () => (got.asset === null ? '' : JSON.stringify(got.asset)))
     await update($, faceAssetNote, () => (got.asset === null ? got.reason : ''))
 
-    $.ui.toast('/m:os loaded. /mos-state opens it.')
+    $.ui.toast('/m:os loaded. /mos-focus opens Theo.')
     resetReach()
     slowStreak = 0
     slowUntil = 0
@@ -891,10 +925,15 @@ export const register: Register = on => {
     poll = $.clock.every(TICK_MS, () => {
       void refresh($, false)
     })
-    void openPane($)
+    void openPane($, FOCUS)
     await pin($)
 
     return next(e)
+  })
+
+  on('command.run', { command: FOCUS }, async $ => {
+    await openPane($, FOCUS, true)
+    return { text: 'Focus opened. Prepare a move here, then send it from the prompt.' }
   })
 
   on('command.run', { command: 'mos-state' }, async $ => {
@@ -972,7 +1011,7 @@ export const register: Register = on => {
     const tokens = usage?.context.tokens !== undefined && usage.context.window ? `, ${usage.context.tokens} of ${usage.context.window} tokens` : ''
     const snapshot = await read($, snap)
     const job = await jobNow($)
-    const jobWords = jobLine(
+    const jobWords = job.goal && !job.isHidden ? `GOAL (chosen for ${snapshot?.room?.slug ?? 'room'}): ${job.goal.label}` : jobLine(
       jobRows({ record: job.record, guess: job.guess, stage: snapshot?.room?.stage ?? '', section: await read($, openSection), hidden: job.isHidden, width: 200, plain: true }),
     )
     const input = {
@@ -1235,6 +1274,57 @@ export const register: Register = on => {
     }
 
     return next(e)
+  })
+
+  on('ui.render', { component: 'Pane', requestId: FOCUS }, async ($, e) => {
+    const { Box, Text, Button } = $.ui.resolve(e)
+    const width = Math.max(1, e.props.bodyColumns - 2)
+    const short = e.props.scroll.bodyRows < 12
+    const current = await focusState($)
+    const state = await read($, face)
+    const styleNow = await read($, style)
+    const plainMode = await read($, isPlain)
+    const shape = overviewLayout({ bodyRows: e.props.scroll.bodyRows, columns: width, screenColumns: e.viewport?.columns, plain: plainMode, style: styleNow })
+    const rows = shape.header.kind === 'tile' ? faceRuns(await read($, faceAsset), state, 6) : []
+    const spacious = e.props.scroll.bodyRows >= 18
+    const action = async () => {
+      const latest = await focusState($)
+      if (latest.room !== current.room || latest.goal !== current.goal || latest.command !== current.command) {
+        $.ui.toast('The room or move changed. Read the current move and try again.')
+        $.ui.invalidate('ui.render')
+        return
+      }
+      if (latest.command === '') return
+      const draft = await $.prompt.read().catch(() => null)
+      if (!draft || draft.text !== '') {
+        $.ui.toast(`Keep your draft. When ready, type ${latest.command}`)
+        return
+      }
+      await askAbout($, latest.command)
+    }
+    if (width < MIN_PANE - 2) return <Text {...ink}>Use /mos-text for the room and goal.</Text>
+    return (
+      <Box flexDirection="column" backgroundColor={INK} paddingX={1} width={e.props.bodyColumns}>
+        <Box gap={1}>
+          {rows.length > 0 && <Box flexDirection="column">{rows.map((runs, k) =>
+            <Text key={`focus-face-${k}`}>{runs.map((run, i) => <Text key={String(i)} color={run.top} backgroundColor={run.bottom}>{'▀'.repeat(run.w)}</Text>)}</Text>)}</Box>}
+          <Box flexDirection="column">
+            <Text {...ink} bold>{`Theo  ${rows.length ? '' : LINE_FACE[state] + ' '}${LABEL[state]}`}</Text>
+            <Text {...soft} wrap="truncate-end">{fit(current.place, width - (rows.length ? 7 : 0))}</Text>
+          </Box>
+        </Box>
+        {spacious && <Text> </Text>}
+        <Text {...(plainMode ? ink : { color: PAPER, backgroundColor: INK })} bold>{current.title}</Text>
+        <Text {...ink} wrap={short ? 'truncate-end' : 'wrap'}>{current.words}</Text>
+        {!short && current.sentence && <Text {...soft}>{current.sentence}</Text>}
+        {spacious && <Text> </Text>}
+        {!short && <Text {...soft}>{current.reason}</Text>}
+        {current.command !== '' && <Button key="prepare" label={fit(current.button, width)} onPress={action} />}
+        <Button key="details" label="Theo and room details" onPress={() => openPane($, PANE, true)} />
+        {spacious && <Text> </Text>}
+        {!short && <Text {...soft}>Plain text: /mos-text</Text>}
+      </Box>
+    )
   })
 
   // ---- Drawing --------------------------------------------------------------
@@ -1688,6 +1778,7 @@ export const register: Register = on => {
             )}
           </Box>
         )}
+        {job.goal && !job.isHidden && <Text {...ink} bold>{`Room goal: ${job.goal.label}`}</Text>}
         {gap('job')}
 
         {heading('WRITES TO', room ?? 'nothing - this session is not bound')}
@@ -1706,7 +1797,7 @@ export const register: Register = on => {
         ))}
         <Text {...ink}> </Text>
 
-        {heading('NEXT', 'from Theo')}
+        {heading('NEXT', moveNow.source === 'theo' ? 'from Theo' : moveNow.source === 'routed' ? 'room cue' : 'available moves')}
         <Text {...ink}>{g(`${factLabel('next', narrowLabels)}  ${moveNow.words}`)}</Text>
         {next.status === 'asking' && <Text {...soft}>asking Theo...</Text>}
         {isStale && <Text {...soft}>{`Theo's last suggestion is ${age} turns old, so it is hidden. Ask Theo now for a fresh one.`}</Text>}
@@ -1771,6 +1862,7 @@ export const register: Register = on => {
 
         <Text {...ink}> </Text>
         <Box gap={1}>
+          {knob('focus', 'Back to focus', () => openPane($, FOCUS, true))}
           {knob('refresh', 'Refresh', () => refresh($))}
           <Text {...(isOld ? ink : soft)} bold={isOld}>
             {snapshot ? `${isOld ? 'stale: ' : ''}read ${clock(snapshot.at)} (${agoText(snapshot.at, now)})` : 'not read yet'}
@@ -1788,7 +1880,7 @@ export const register: Register = on => {
     if (e.props.hasSurvey) return next(e)
 
     const panes = await $.ui.panes().catch(() => [])
-    if (panes.some(pane => pane.id === PANE && pane.isPlaced)) return next(e)
+    if (panes.some(pane => (pane.id === PANE || pane.id === FOCUS) && pane.isPlaced)) return next(e)
 
     const { Box, Text, Button } = $.ui.resolve(e)
     const hidden = await read($, isHidden)
@@ -1838,6 +1930,8 @@ export const register: Register = on => {
     const textWidth = layout.textWidth
     const first = next2.status === 'ok' ? next2.commands[0] : undefined
     const why = first ? WHY[first] : undefined
+    const bandJob = await jobNow($)
+    const bandGoal = bandJob.isHidden || (await read($, snap))?.room?.slug !== await read($, bound) ? null : bandJob.goal
     const badge = (
       <Text color={MOVE_FG[mv]} backgroundColor={MOVE_BG[mv]} bold>{' Theo | MindrianOS '}</Text>
     )
@@ -1879,7 +1973,7 @@ export const register: Register = on => {
               {fit(`${wordsOnly ? `${LINE_FACE[state]} ` : ''}${LABEL[state]}${note ? `  ${note}` : ''} | Theo ${turnTotals.total} this turn, ${totals.total} in all`, textWidth)}
             </Text>
             <Text {...ink} wrap="truncate-end">
-              {fit(why ? `Theo: ${plain(why)}` : `"${thought}"`, textWidth)}
+              {fit(bandGoal ? `Goal: ${bandGoal.label}` : why ? `Theo: ${plain(why)}` : `"${thought}"`, textWidth)}
             </Text>
             {assetText === '' && assetNote !== '' && <Text {...soft}>{assetNote}</Text>}
           </Box>
@@ -1907,7 +2001,7 @@ export const register: Register = on => {
           </Box>
         )}
         <Box backgroundColor={RAISED} flexShrink={0}>
-          <Button key="dash" label={layout.label} onPress={() => openPane($)} />
+          <Button key="dash" label={layout.label} onPress={() => openPane($, FOCUS, true)} />
         </Box>
         {layout.showBox && (
           <Box backgroundColor={RAISED} flexShrink={0}>

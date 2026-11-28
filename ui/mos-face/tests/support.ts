@@ -98,6 +98,7 @@ export type Call = { noun: 'tool' | 'http' | 'process'; tool: string; input: str
 
 export type WorldOptions = {
   isBound?: boolean
+  opened?: string[]
   statuses?: (string | undefined)[]
   cwd?: string
   env?: Record<string, string>
@@ -156,7 +157,10 @@ export function world(on: Parameters<TestBody>[1], options: WorldOptions = {}) {
     options.registered?.push({ name: String(e.name), description: String(e.description ?? '') })
     return { value: { command: 'x' } }
   })
-  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('ui.open', (_, e) => {
+    options.opened?.push(e.id)
+    return { value: { isPlaced: true } }
+  })
   on('ui.toast', (_, e) => {
     options.toasts?.push(String(e.text))
     return { value: undefined }

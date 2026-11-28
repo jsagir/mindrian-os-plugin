@@ -103,7 +103,7 @@ test('W3 /mos-advice with the shim tool missing and the raw call refused says no
 
 // ---- W4 (gap 12) ----------------------------------------------------------------------------------
 
-test('W4 the load notice at session start is one line of at most 40 characters and names /mos-state', async ($, on) => {
+test('W4 the load notice at session start is one line of at most 40 characters and names /mos-focus', async ($, on) => {
   const toasts: string[] = []
   const { clock } = recordCalls(on, { toasts })
   await $.session.start(START)
@@ -111,7 +111,7 @@ test('W4 the load notice at session start is one line of at most 40 characters a
 
   expect(toasts).toHaveLength(1)
   expect(toasts[0]?.length ?? 99).toBeLessThanOrEqual(40)
-  expect(toasts[0]).toContain('/mos-state')
+  expect(toasts[0]).toContain('/mos-focus')
   expect(toasts[0]?.includes('\n')).toBe(false)
 })
 

@@ -1,5 +1,6 @@
 import type { JobRecord } from '../types'
-import { JOBS } from './jobs'
+import type { Goal } from './jobs'
+import { GOALS, JOBS } from './jobs'
 
 // The Job line (Phase 380 plan 14, D-09, MOD380-08): one jobs-to-be-done statement, "when I am in this
 // situation, I want to do this, so that I get this", guessed from LOCAL data only.
@@ -58,34 +59,44 @@ export const FIX_COMMAND = '/mos:jtbd set'
 
 // ---- The recorded job ---------------------------------------------------------------------------
 
-function currentOf(text: string): Record<string, unknown> | null {
-  if (typeof text !== 'string' || text.trim() === '') return null
-  let data: unknown
+function objectOf(value: unknown): Record<string, unknown> | null {
+  return value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null
+}
+
+function stateOf(text: string): Record<string, unknown> | null {
   try {
-    data = JSON.parse(text)
+    return objectOf(JSON.parse(text))
   } catch {
     return null
   }
-  if (data === null || typeof data !== 'object') return null
-  const cur = (data as { current?: unknown }).current
-  if (cur === null || typeof cur !== 'object' || Array.isArray(cur)) return null
-
-  return cur as Record<string, unknown>
 }
 
-// The text of the state file reduced to the fields of the current job. This is all the panel keeps.
+function goalOf(value: unknown): Goal | null {
+  const id = objectOf(value)?.jtbd
+
+  return GOALS.find(goal => goal.id === id) ?? null
+}
+
+export function readGoal(text: string): Goal | null {
+  return goalOf(stateOf(text)?.goal)
+}
+
+// Keep the goal id independently of the transient current job. Goal prose stays in the room.
 export function compactJob(text: string): string {
-  const cur = currentOf(text)
-  if (cur === null) return ''
+  const state = stateOf(text)
+  const cur = objectOf(state?.current)
+  const goal = goalOf(state?.goal)
+  if (!cur && !goal) return ''
 
   return JSON.stringify({
-    current: {
+    current: cur && {
       jtbd: cur.jtbd,
       confidence: cur.confidence,
       entered_at: cur.entered_at,
       expires_at: cur.expires_at,
       manual_set: cur.manual_set,
     },
+    goal: goal ? { jtbd: goal.id } : undefined,
   })
 }
 
@@ -94,7 +105,7 @@ export function compactJob(text: string): string {
 // automatic job with no time stamp (freshness cannot be shown). It accepts the whole file or the
 // compact text.
 export function readJob(text: string, now: number): JobRecord | null {
-  const cur = currentOf(text)
+  const cur = objectOf(stateOf(text)?.current)
   if (cur === null) return null
   const id = cur.jtbd
   if (typeof id !== 'string' || !SHOWN.has(id)) return null

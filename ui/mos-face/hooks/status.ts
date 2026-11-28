@@ -1,6 +1,7 @@
 import type { EngineInterface } from 'claude-code'
 
 import type { Reach, Snapshot, StatusLocal, VoiceLocal } from '../types'
+import { WHY } from './commands'
 import { mindrianDir } from './paths'
 
 // Status parity (Phase 380 plan 15, D-08, MOD380-07): the panel keeps what the plugin status line
@@ -39,7 +40,7 @@ export const STATUS_FIELDS: Record<string, StatusField> = {
   health: { source: '~/.mindrian/room-health.json', panel: 'health', wide: 'HEALTH', narrow: 'HEALTH' },
   post_update: { source: '~/.mindrian/session-verify/state.json, local.ok', panel: 'now', wide: 'NOW', narrow: 'NOW' },
   ctx_pct: { source: 'host: session usage, context percent', panel: 'context', wide: 'Context', narrow: 'CTX' },
-  next_move: { source: '~/.mindrian/next-move.json', panel: 'next', wide: 'NEXT MOVE', narrow: 'MOVE' },
+  next_move: { source: '~/.mindrian/next-move/<session>.json, or next-move.json without a session', panel: 'next', wide: 'NEXT MOVE', narrow: 'MOVE' },
   brain: { source: '~/.mindrian/bridge/brain-health.json', panel: 'theo', wide: 'THEO', narrow: 'THEO' },
   voice_glyph: { source: '~/.mindrian/voice-mark.json', panel: 'speaks', wide: 'SPEAKS', narrow: 'VOICE' },
   who: { source: '~/.mindrian/voice-mark.json, current_who', panel: 'speaks', wide: 'SPEAKS', narrow: 'VOICE' },
@@ -143,15 +144,29 @@ export function parseVoice(text: string | null): VoiceLocal | null {
   return { color: colorOf(data), move: MOVE_COLOR[move] ? move : '', who, switched, direction }
 }
 
+const SAFE_SESSION = /^[A-Za-z0-9_-]{1,128}$/
+const MOVE_TTL_MS = 24 * 60 * 60 * 1000
+
+function freshMove(ts: unknown, now: number): ts is number {
+  return typeof ts === 'number' && Number.isFinite(ts) && ts <= now && now - ts <= MOVE_TTL_MS
+}
+
+export function goalCommand(local: StatusLocal | null, sessionId: string, room: string | null, goalId: string, now: number): string | null {
+  const move = local?.selector
+  if (!move || !room || !goalId || move.session !== sessionId || move.room !== room || move.job !== goalId) return null
+
+  return freshMove(move.ts, now) && Object.hasOwn(WHY, move.command) ? move.command : null
+}
+
 // Read the status line's own local files. Eight small reads, each once, started together; the
 // operator file is read only when a room is read. A missing or damaged file gives null for its field.
 // Never throws, and nothing is guessed.
-export async function readStatusLocal($: Engine, roomPath: string): Promise<StatusLocal> {
+export async function readStatusLocal($: Engine, roomPath: string, sessionId?: string): Promise<StatusLocal> {
   const dir = await mindrianDir($)
   const get = (path: string): Promise<string | null> => $.fs.read(path).then(String, () => null)
   const absent: Promise<string | null> = Promise.resolve(null)
   const [next, brain, verify, voice, stance, update, health, operator] = await Promise.all([
-    get(`${dir}/next-move.json`),
+    sessionId === undefined ? get(`${dir}/next-move.json`) : SAFE_SESSION.test(sessionId) ? get(`${dir}/next-move/${sessionId}.json`) : absent,
     get(`${dir}/bridge/brain-health.json`),
     get(`${dir}/session-verify/state.json`),
     get(`${dir}/voice-mark.json`),
@@ -162,7 +177,6 @@ export async function readStatusLocal($: Engine, roomPath: string): Promise<Stat
   ])
 
   const nextData = parse(next)
-  const cue = str(nextData?.next_move).trim()
   const stanceData = parse(stance)
   const stanceName = str(stanceData?.stance)
   const updateData = parse(update)
@@ -177,8 +191,17 @@ export async function readStatusLocal($: Engine, roomPath: string): Promise<Stat
   const verifyFailed = local !== null && typeof local === 'object' && (local as Obj).ok === false
   const now = await $.clock.now()
 
+  const ts = nextData?.ts
+  const scoped = sessionId !== undefined && nextData?.version === 2 && nextData.session_id === sessionId && freshMove(ts, now)
+  const cue = sessionId === undefined || scoped ? str(nextData?.next_move).trim() : ''
+  const selector = scoped && cue && nextData.source === 'selector' && typeof nextData.room === 'string'
+    && typeof nextData.job_id === 'string' && typeof nextData.command === 'string' && Object.hasOwn(WHY, nextData.command)
+    ? { session: sessionId, room: nextData.room, job: nextData.job_id, command: nextData.command, ts }
+    : null
+
   return {
     at: now,
+    selector,
     nextMove: cue === '' ? null : cue,
     brain: brainFromHealth(brain, now),
     postUpdate: verifyFailed,
