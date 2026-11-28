@@ -52,6 +52,7 @@ run "401: tool grants (rules G1, G2)" node tests/test-401-tool-grants.cjs
 run "401: no Brain pre-approval (slice 3a; Q3 dist red by plan)" \
   bash -c 'test "$(node tests/test-401-no-brain-preapproval.cjs 2>&1 | grep -oE "^(ok|FAIL): [A-Z][0-9]+" | tr "\n" " ")" = "ok: Q1 ok: Q2 FAIL: Q3 ok: Q4 ok: Q5 ok: Q6 "'
 run "401: release order (R1 to R4)" node tests/test-401-release-order.cjs
+run "401 keep-list" node tests/test-401-keep-list.cjs
 
 echo "PASSED=$PASS FAILED=$FAIL SKIPPED=$SKIP KNOWN=$KNOWN"
 exit $(( FAIL > 0 ? 1 : 0 ))
