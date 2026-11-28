@@ -42,3 +42,12 @@ Majors:
 - M4. Hidden decisions: 4 against 5 questions; not asked: the domain bonus on provisional labels; the plain "what MindrianOS is" line (7.4); whether P5 gates cut 1; the V-b meaning of black; a must-pass gate for the pins.
 - M5. Scope: P5 needs a design, a Goldfish round, owner fixtures and a second load test: the largest cut 1 risk; P1 item 4 and the gate change are scope growth inside a quick.
 Minors: m1 V-b false wrong when card and reply are separate blocks; m2 one term (BM25); m3 `claude --print` in an isolated home may not load the marketplace install path.
+
+## Codebase details (read only; no shell in that reviewer, so no test ran)
+
+Blocker: NONE. No wrong claim changes the cut 1 list. Claims 1, 3, 5, 8, 9, 10, 11, 12 CONFIRMED by reading; 2, 4, 6, 7, 13, 14 CANNOT DECIDE BY READING (host behaviour or other trees).
+- Major 1. Section 8.6 step 2 is WRONG ("rows job|<type>|* ... No new lookup code"): lib/core/section-ruling-candidates.cjs:157-159 tries only `job|type|stage`, then `job|*|*`; the selector calls `buildLedgerCandidates({ jobId: sel.id })` with no type (lib/core/feyminto/next-move.cjs:866); `ledgerRating` reads only `jobId + '|*|*'` (next-move.cjs:162); the type goes in only at navigation-engine.cjs:1295-1298, a fallback when the selector set no list (:1273). The type part needs code.
+- Major 2. Section 8.5 omits a live reader of the type with the advisor off: lib/brain/chain-recommender.cjs:194-215 maps `roomState.problemType` through problem-type-router to a seed framework; scripts/suggest-next-command.cjs:300-320 uses it to compose the command sequence. The design of P5 must read this path first (Canon Part 7).
+- Major 3. The root cause of L15 is incomplete: both pin tests are already required legs (tests/run-all-3696.sh:147 and :242; tests/run-all-359.sh:66); P1 must state why these runners did not stop the 3 commits; UNVERIFIED whether a release gate calls run-all-3696.sh.
+- Major 4. Section 8.4 step 5 ("one composition") misses the second path to `ctx.tierCandidates`: navigation-engine.cjs:1273-1304 is the ledger fallback, with no text; a match inside `composeNextMove` alone leaves that path deaf.
+- Minors: tests/run-all-402.sh report-only line is :99; section 7.1 omits the line `brain_md_recommended_marker_rendered` (intent-classifier.cjs:1364); section 7.2: the Stop hook writes 1 denominator row per turn (check-voice-style.cjs:127-141), the color is not logged; section 0 says 3 red pins, L15 says 2.
