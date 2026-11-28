@@ -24,7 +24,8 @@ function parse(lines) {
     let m;
     if ((m = /^HOOKS_LIST (\S+)$/.exec(l))) { hooks.add(m[1]); continue; }
     if ((m = /^(NAMED|HOOKS) (PASS|SKIP) (\S+)$/.exec(l))) { rows.set(m[1] + ' ' + m[3], { st: m[2], first: '' }); continue; }
-    if ((m = /^(NAMED|HOOKS) FAIL (\S+) exit=(\S+) first=(.*)$/.exec(l))) { rows.set(m[1] + ' ' + m[2], { st: 'FAIL', first: m[4] }); continue; }
+    // Plan 400.5-04: a commit count in a first line (tests/test-384-perf-harness.cjs, "1453 commit(s) checked") is masked.
+    if ((m = /^(NAMED|HOOKS) FAIL (\S+) exit=(\S+) first=(.*)$/.exec(l))) { rows.set(m[1] + ' ' + m[2], { st: 'FAIL', first: m[4].replace(/\d+ commit\(s\)/g, '<n> commit(s)') }); continue; }
     if ((m = /^FEYN (FAIL [^ ]+ \(exit [^)]*\)|MISS [^ ]+ \(file does not exist\))$/.exec(l))) { feynBad.add(m[1].split(' ').slice(0, 2).join(' ')); continue; }
     if ((m = /^RUNALL400\.4 (.*)$/.exec(l))) {
       rows.set('RUNALL400.4 -', { st: /\bFAILED=0\b/.test(m[1]) ? 'PASS' : 'FAIL', first: m[1].replace(/PASSED=\d+/, 'PASSED=<n>').replace(/KNOWN=\d+/, 'KNOWN=<n>') });
