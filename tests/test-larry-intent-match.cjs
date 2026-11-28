@@ -23,6 +23,27 @@ function assertShape(result) {
   assert.ok(result.ids.length <= 3); result.ids.forEach(id => assert.ok(vocabulary.ids.includes(id)));
 }
 function percentile(values, p) { const s = [...values].sort((a,b)=>a-b); return s[Math.min(s.length-1, Math.ceil(p*s.length)-1)]; }
+function binomialTail(n, k, p) {
+  if (k <= 0) return 1;
+  if (k > n) return 0;
+  let term = Math.pow(1 - p, n);
+  let sum = 0;
+  for (let x = 0; x <= n; x++) {
+    if (x >= k) sum += term;
+    if (x < n) term *= ((n - x) / (x + 1)) * (p / (1 - p));
+  }
+  return sum;
+}
+function lowerBound(k, n) {
+  if (k === 0 || n === 0) return 0;
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 100; i++) {
+    const mid = (lo + hi) / 2;
+    if (binomialTail(n, k, mid) < 0.05) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
 function runMatcher() {
   const sw = require('../lib/core/intent/stop-words.cjs');
   assert.deepEqual([...sw.STOP_WORDS], [...legacyStop]);
@@ -31,6 +52,8 @@ function runMatcher() {
   assert.match(source, /require\(['"]\.\.\/lib\/core\/intent\/stop-words\.cjs['"]\)/);
   assert.doesNotMatch(source, /const STOP_WORDS = new Set\(/); assert.doesNotMatch(source, /function tokenize\(/);
   const matcher = require('../lib/core/intent/job-match.cjs');
+  assert.equal(Number(lowerBound(45, 50).toFixed(3)), 0.801);
+  assert.equal(Number(lowerBound(24, 25).toFixed(3)), 0.824);
   assert.equal(matcher.matchEnabled({MINDRIAN_INTENT_MATCH:'on'}), true);
   const previous = process.env.MINDRIAN_INTENT_MATCH;
   for (const value of [undefined, '', 'off', 'ON', '1', 'true']) {
@@ -368,5 +391,53 @@ if (part === 'matcher' || part === 'all') { try { runMatcher(); } catch(e) { con
 if (part === 'readers' || part === 'all') { try { runReaders(); } catch(e) { console.error(`FAIL readers: ${e.message}`); process.exitCode=1; } }
 if (part === 'egress' || part === 'all') runEgress().then(() => { if (!process.exitCode) console.log('ALL PASS'); }).catch(e => { console.error(`FAIL egress: ${e.stack || e.message}`); process.exitCode=1; });
 if (part === 'devpath') { try { runDevpath(); } catch(e) { console.error(`FAIL devpath: ${e.stack || e.message}`); process.exitCode=1; } }
-if (part === 'heldout') console.log('SKIP heldout');
-if (part !== 'egress' && part !== 'all' && !process.exitCode) console.log('ALL PASS');
+function runHeldout() {
+  const heldout = require('./fixtures/406/intent-match/held-out.json');
+  const matcher = require('../lib/core/intent/job-match.cjs');
+  const matches = heldout.match_rows;
+  const noMatches = heldout.no_match_rows;
+  const onEnv = { MINDRIAN_INTENT_MATCH: 'on' };
+  const scored = matches.map(row => ({ row, ids: matcher.matchJobs(row.text, { env: onEnv }).ids }));
+  function summary(rows) {
+    const top3 = rows.filter(x => x.ids.length && x.ids.includes(x.row.expected_job)).length;
+    const top1 = rows.filter(x => x.ids[0] === x.row.expected_job).length;
+    return { n: rows.length, top3, top1, lower: lowerBound(top3, rows.length) };
+  }
+  const blindRows = scored.filter(x => x.row.origin === 'real' || x.row.origin === 'blind');
+  const offeredNoMatch = noMatches.filter(row => matcher.matchJobs(row.text, { env: onEnv }).ids.length > 0).length;
+  const jobs = {};
+  for (const x of scored) {
+    const item = jobs[x.row.expected_job] || (jobs[x.row.expected_job] = { n: 0, top3: 0 });
+    item.n++;
+    if (x.ids.length && x.ids.includes(x.row.expected_job)) item.top3++;
+  }
+  const prior = process.env.MINDRIAN_INTENT_MATCH;
+  let matchedNoRunnable = 0, matchedCount = 0;
+  try {
+    process.env.MINDRIAN_INTENT_MATCH = 'on';
+    const engine = require('../lib/core/navigation-engine.cjs');
+    for (const x of scored) {
+      if (!x.ids.length) continue;
+      matchedCount++;
+      const ctx = { surface: 'cli', brainAvailable: false, intentMatchIds: x.ids, intentRoomBound: false };
+      engine.decide({}, ctx);
+      if (ctx.intentMatchReason === 'matched_no_runnable') matchedNoRunnable++;
+    }
+  } finally {
+    if (prior === undefined) delete process.env.MINDRIAN_INTENT_MATCH;
+    else process.env.MINDRIAN_INTENT_MATCH = prior;
+  }
+  const all = summary(scored);
+  const realBlind = summary(blindRows);
+  const falseOffers = { count: offeredNoMatch, rate: noMatches.length ? offeredNoMatch / noMatches.length : 0 };
+  const result = {
+    all, real_blind: realBlind, false_offers: falseOffers, per_job: jobs,
+    confusion: scored.filter(x => !x.ids.length || !x.ids.includes(x.row.expected_job)).map(x => ({ id: x.row.id, expected_job: x.row.expected_job, got: x.ids })),
+    matched_no_runnable: { count: matchedNoRunnable, rate: matchedCount ? matchedNoRunnable / matchedCount : 0 },
+  };
+  result.pass = all.lower >= 0.80 && realBlind.lower >= 0.80 && falseOffers.rate <= 0.10;
+  console.log(`HELDOUT ${JSON.stringify(result)}`);
+  console.log(`HELDOUT_GATE ${result.pass ? 'PASS' : 'FAIL'}`);
+}
+if (part === 'heldout') { try { runHeldout(); } catch (e) { console.error(`FAIL heldout: ${e.stack || e.message}`); process.exitCode = 1; } }
+if (part !== 'egress' && part !== 'all' && part !== 'heldout' && !process.exitCode) console.log('ALL PASS');

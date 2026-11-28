@@ -1,0 +1,489 @@
+{
+  "schema": "406-p5-intent-match-fixture/1",
+  "set": "held-out",
+  "_note": "Held-out set. Do not read in Tasks 2 to 4. Scored once in Task 5. Blind rows: a fresh writer that saw only a one-line topic per row. Real rows: rewritten from the phrasing style of session turns, with no name, no venture and no personal fact.",
+  "match_rows": [
+    {
+      "id": "h-b01",
+      "text": "our project folder has gotten huge over the past months and i bet half of it is outdated or pretty thin. where do i even start?",
+      "expected_job": "audit-room",
+      "origin": "blind"
+    },
+    {
+      "id": "h-b02",
+      "text": "It's the end of the year. Can we go through everything I've gathered so far and find what's missing?",
+      "expected_job": "audit-room",
+      "origin": "blind"
+    },
+    {
+      "id": "h-b03",
+      "text": "Starting something totally new today and I have nothing written down yet. Help me set it up from scratch?",
+      "expected_job": "build",
+      "origin": "blind"
+    },
+    {
+      "id": "h-b04",
+      "text": "There's a method I use all the time that isn't in your usual set. Can I teach it to you so we reuse it?",
+      "expected_job": "build",
+      "origin": "blind"
+    },
+    {
+      "id": "h-b05",
+      "text": "got three quotes back from suppliers and they all look kinda similar. how do i pick just one",
+      "expected_job": "compare-options",
+      "origin": "blind"
+    },
+    {
+      "id": "h-b06",
+      "text": "Torn between two ways to price this. Which one should I actually go with?",
+      "expected_job": "compare-options",
+      "origin": "blind"
+    },
+    {
+      "id": "h-b07",
+      "text": "How would nature or aircraft engineers solve my delivery routing mess? I want ideas from totally different fields.",
+      "expected_job": "connect-domains",
+      "origin": "blind"
+    },
+    {
+      "id": "h-b08",
+      "text": "Pretty sure hospitals or airlines had this same scheduling nightmare before. What did they do about it?",
+      "expected_job": "connect-domains",
+      "origin": "blind"
+    },
+    {
+      "id": "h-b09",
+      "text": "Someone offered us a huge deal but it would eat up like six months of our time. Do I take it or pass?",
+      "expected_job": "decide-pursue",
+      "origin": "blind"
+    },
+    {
+      "id": "h-b10",
+      "text": "theres this side thing i really want to do... is it smart or just a distraction? need a yes or no",
+      "expected_job": "decide-pursue",
+      "origin": "blind"
+    },
+    {
+      "id": "h-b11",
+      "text": "Just wrapped up a round of customer conversations. Now I need to map out how the product should be put together.",
+      "expected_job": "design-solution",
+      "origin": "blind"
+    },
+    {
+      "id": "h-b12",
+      "text": "I know what bugs our customers. How do I turn that list into an actual spec the team can build from?",
+      "expected_job": "design-solution",
+      "origin": "blind"
+    },
+    {
+      "id": "h-b13",
+      "text": "Just hung up with a possible partner, want to get the main points down before i forget them",
+      "expected_job": "file-meeting",
+      "origin": "blind"
+    },
+    {
+      "id": "h-b14",
+      "text": "Here's the transcript from my advisor meeting this morning, can you file the important stuff?",
+      "expected_job": "file-meeting",
+      "origin": "blind"
+    },
+    {
+      "id": "h-b15",
+      "text": "Most of our work is moving fine but one part is so slow it's holding up everything else. Frustrating.",
+      "expected_job": "find-bottleneck",
+      "origin": "blind"
+    },
+    {
+      "id": "h-b16",
+      "text": "We keep pushing the launch date. What is the one thing that keeps causing the delay?",
+      "expected_job": "find-bottleneck",
+      "origin": "blind"
+    },
+    {
+      "id": "h-b17",
+      "text": "people keep canceling and honestly none of us can say why",
+      "expected_job": "find-problem",
+      "origin": "blind"
+    },
+    {
+      "id": "h-b18",
+      "text": "Sales are way down lately and I don't think it's only the price. Something else is off, I just can't see it.",
+      "expected_job": "find-problem",
+      "origin": "blind"
+    },
+    {
+      "id": "h-b19",
+      "text": "I built something new but have no clue how it could make money. What are my options?",
+      "expected_job": "model-business",
+      "origin": "blind"
+    },
+    {
+      "id": "h-b20",
+      "text": "Trying to figure out who actually pays us, how it reaches them, and whether the margin even works",
+      "expected_job": "model-business",
+      "origin": "blind"
+    },
+    {
+      "id": "h-b21",
+      "text": "How long can we last with what's in the bank, and what should spending look like for next year?",
+      "expected_job": "model-finances",
+      "origin": "blind"
+    },
+    {
+      "id": "h-b22",
+      "text": "I've got a sheet with all our costs and revenue. Can you help me make sense of it?",
+      "expected_job": "model-finances",
+      "origin": "blind"
+    },
+    {
+      "id": "h-b23",
+      "text": "Need to lay out the next three months: what gets done, by when, and who owns each piece.",
+      "expected_job": "plan-execution",
+      "origin": "drafted"
+    },
+    {
+      "id": "h-b24",
+      "text": "how should i split work across the team for the next twelve weeks without burning anyone out",
+      "expected_job": "plan-execution",
+      "origin": "blind"
+    },
+    {
+      "id": "h-b25",
+      "text": "Pitching to investors on Tuesday and I'm nervous. Help me get ready?",
+      "expected_job": "prepare-pitch",
+      "origin": "blind"
+    },
+    {
+      "id": "h-b26",
+      "text": "Big sales call coming up. Can you throw the hardest questions at me so I can practice?",
+      "expected_job": "prepare-pitch",
+      "origin": "blind"
+    },
+    {
+      "id": "h-b27",
+      "text": "Our method is patent pending but I'm scared a bigger player just copies it anyway. How worried should I be?",
+      "expected_job": "protect-assets",
+      "origin": "blind"
+    },
+    {
+      "id": "h-b28",
+      "text": "Confused about how to protect what we made. Trademark, copyright, keep it secret? Which fits?",
+      "expected_job": "protect-assets",
+      "origin": "blind"
+    },
+    {
+      "id": "h-b29",
+      "text": "How big is this niche really, and who else is already playing in it?",
+      "expected_job": "understand-market",
+      "origin": "blind"
+    },
+    {
+      "id": "h-b30",
+      "text": "Before we jump into this industry I want to know where it's heading and how big each slice is.",
+      "expected_job": "understand-market",
+      "origin": "blind"
+    },
+    {
+      "id": "h-b31",
+      "text": "want to test if people would really pay for this before i build it. smallest experiment possible?",
+      "expected_job": "validate-idea",
+      "origin": "blind"
+    },
+    {
+      "id": "h-b32",
+      "text": "I'm assuming customers care most about speed. How can I check that against real numbers?",
+      "expected_job": "validate-idea",
+      "origin": "blind"
+    },
+    {
+      "id": "h-b33",
+      "text": "Two of my notes describe completely different ideal customers. Which one is right?",
+      "expected_job": "surface-contradiction",
+      "origin": "blind"
+    },
+    {
+      "id": "h-b34",
+      "text": "no real agenda today, just want to toss around some random what-ifs",
+      "expected_job": "explore",
+      "origin": "blind"
+    },
+    {
+      "id": "h-r01",
+      "text": "here is the call i had with an advisor this morning, pull out the action items please",
+      "expected_job": "file-meeting",
+      "origin": "real"
+    },
+    {
+      "id": "h-r02",
+      "text": "do you remember the follow ups from last week's sit down? put them in",
+      "expected_job": "file-meeting",
+      "origin": "real"
+    },
+    {
+      "id": "h-r03",
+      "text": "i feel this project got messy over time, i want some order and to see where we stand",
+      "expected_job": "audit-room",
+      "origin": "real"
+    },
+    {
+      "id": "h-r04",
+      "text": "wait, something is missing in your thinking, go back to what we said earlier",
+      "expected_job": "navigate",
+      "origin": "real"
+    },
+    {
+      "id": "h-r05",
+      "text": "you are wandering off, stop and pull back what we had before",
+      "expected_job": "navigate",
+      "origin": "real"
+    },
+    {
+      "id": "h-r06",
+      "text": "the dates in here look wrong, it acts like it is still last month",
+      "expected_job": "temporal-correction",
+      "origin": "real"
+    },
+    {
+      "id": "h-r07",
+      "text": "the timeline is off, today is not the day it shows",
+      "expected_job": "temporal-correction",
+      "origin": "real"
+    },
+    {
+      "id": "h-r08",
+      "text": "what can we do to move this thing forward, it feels stuck",
+      "expected_job": "find-bottleneck",
+      "origin": "real"
+    },
+    {
+      "id": "h-r09",
+      "text": "how far are we from finishing and what are the next steps with dates",
+      "expected_job": "plan-execution",
+      "origin": "real"
+    },
+    {
+      "id": "h-r10",
+      "text": "nothing specific today, just want to throw some thoughts around",
+      "expected_job": "explore",
+      "origin": "real"
+    },
+    {
+      "id": "h-r11",
+      "text": "one note says the users are students and another says companies, which is right?",
+      "expected_job": "surface-contradiction",
+      "origin": "real"
+    },
+    {
+      "id": "h-r12",
+      "text": "can we set up a new room for the project i started yesterday",
+      "expected_job": "build",
+      "origin": "real"
+    },
+    {
+      "id": "h-r13",
+      "text": "should i even keep going with this or drop it",
+      "expected_job": "decide-pursue",
+      "origin": "real"
+    },
+    {
+      "id": "h-r14",
+      "text": "research what the market for this might look like",
+      "expected_job": "understand-market",
+      "origin": "real"
+    },
+    {
+      "id": "h-d01",
+      "text": "change your stance and be more critical with me",
+      "expected_job": "navigate",
+      "origin": "drafted"
+    },
+    {
+      "id": "h-d02",
+      "text": "the room recorded the wrong reference date, fix it",
+      "expected_job": "temporal-correction",
+      "origin": "drafted"
+    },
+    {
+      "id": "h-d03",
+      "text": "let me just think out loud for a while",
+      "expected_job": "explore",
+      "origin": "drafted"
+    },
+    {
+      "id": "h-d04",
+      "text": "my notes contradict each other and i need to resolve that",
+      "expected_job": "surface-contradiction",
+      "origin": "drafted"
+    },
+    {
+      "id": "h-d05",
+      "text": "lay out the costs and revenue so i see how long the money lasts",
+      "expected_job": "model-finances",
+      "origin": "drafted"
+    },
+    {
+      "id": "h-d06",
+      "text": "how do i protect my intellectual property",
+      "expected_job": "protect-assets",
+      "origin": "drafted"
+    },
+    {
+      "id": "h-d07",
+      "text": "compare these options against the same criteria",
+      "expected_job": "compare-options",
+      "origin": "drafted"
+    },
+    {
+      "id": "h-d08",
+      "text": "how have other fields solved a problem like mine",
+      "expected_job": "connect-domains",
+      "origin": "drafted"
+    },
+    {
+      "id": "h-d09",
+      "text": "check my room for gaps and weak evidence",
+      "expected_job": "audit-room",
+      "origin": "drafted"
+    },
+    {
+      "id": "h-d10",
+      "text": "test whether this hypothesis holds up",
+      "expected_job": "validate-idea",
+      "origin": "drafted"
+    }
+  ],
+  "no_match_rows": [
+    {
+      "id": "h-n01",
+      "text": "thanks, that was helpful",
+      "expected_job": null,
+      "origin": "drafted"
+    },
+    {
+      "id": "h-n02",
+      "text": "ok",
+      "expected_job": null,
+      "origin": "drafted"
+    },
+    {
+      "id": "h-n03",
+      "text": "hello there",
+      "expected_job": null,
+      "origin": "drafted"
+    },
+    {
+      "id": "h-n04",
+      "text": "why does this python loop throw an index error",
+      "expected_job": null,
+      "origin": "drafted"
+    },
+    {
+      "id": "h-n05",
+      "text": "when is the next release going out",
+      "expected_job": null,
+      "origin": "drafted"
+    },
+    {
+      "id": "h-n06",
+      "text": "what time is it in tokyo right now",
+      "expected_job": null,
+      "origin": "drafted"
+    },
+    {
+      "id": "h-n07",
+      "text": "can you help me",
+      "expected_job": null,
+      "origin": "drafted"
+    },
+    {
+      "id": "h-n08",
+      "text": "i want to know how this works",
+      "expected_job": null,
+      "origin": "drafted"
+    },
+    {
+      "id": "h-n09",
+      "text": "how are you today",
+      "expected_job": null,
+      "origin": "drafted"
+    },
+    {
+      "id": "h-n10",
+      "text": "translate this sentence into french please",
+      "expected_job": null,
+      "origin": "drafted"
+    },
+    {
+      "id": "h-n11",
+      "text": "write a haiku about autumn leaves",
+      "expected_job": null,
+      "origin": "drafted"
+    },
+    {
+      "id": "h-n12",
+      "text": "fix the typo in my last message",
+      "expected_job": null,
+      "origin": "drafted"
+    },
+    {
+      "id": "h-n13",
+      "text": "what is the capital of australia",
+      "expected_job": null,
+      "origin": "drafted"
+    },
+    {
+      "id": "h-n14",
+      "text": "sounds good, carry on",
+      "expected_job": null,
+      "origin": "drafted"
+    },
+    {
+      "id": "h-n15",
+      "text": "how do i undo my last git commit",
+      "expected_job": null,
+      "origin": "drafted"
+    },
+    {
+      "id": "h-n16",
+      "text": "explain what a regular expression is",
+      "expected_job": null,
+      "origin": "drafted"
+    },
+    {
+      "id": "h-n17",
+      "text": "i want help with something",
+      "expected_job": null,
+      "origin": "drafted"
+    },
+    {
+      "id": "h-n18",
+      "text": "bump the version and update the changelog",
+      "expected_job": null,
+      "origin": "drafted"
+    },
+    {
+      "id": "h-n19",
+      "text": "lol",
+      "expected_job": null,
+      "origin": "drafted"
+    },
+    {
+      "id": "h-n20",
+      "text": "what is the weather tomorrow",
+      "expected_job": null,
+      "origin": "drafted"
+    },
+    {
+      "id": "h-n21",
+      "text": "can you summarize this paragraph for me",
+      "expected_job": null,
+      "origin": "drafted"
+    },
+    {
+      "id": "h-n22",
+      "text": "how do i install node on windows",
+      "expected_job": null,
+      "origin": "drafted"
+    }
+  ]
+}

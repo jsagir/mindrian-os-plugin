@@ -29,6 +29,7 @@ run_one() {
 
 run_one "tests/test-400.5-dispatch-notes.cjs" node tests/test-400.5-dispatch-notes.cjs
 run_one "tests/test-400.5-classifier-deadline.cjs" node tests/test-400.5-classifier-deadline.cjs
+run_one "406 intent match" node tests/test-larry-intent-match.cjs
 run_one "tests/test-400.5-load-20.cjs --self-test" node tests/test-400.5-load-20.cjs --self-test
 
 # The 400.4 runner sets its own temp HOME and prints its own PASSED=n FAILED=n KNOWN=n line.
