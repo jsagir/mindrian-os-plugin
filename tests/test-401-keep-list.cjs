@@ -6,6 +6,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
+const childProcess = require('node:child_process');
 const ROOT = path.resolve(__dirname, '..');
 const KEEP_A = [
   'tests/test-260906-gr1-brain-shaped-tool-gate.cjs','tests/test-260917-dgf-part8-hook-disposition.cjs','tests/test-386-b2-brain-write-blocked.cjs','tests/test-386-web-credential-hook.cjs','tests/test-395-egress-leaks.cjs','tests/test-396-theo-route-matrix.cjs','tests/test-brain-response-sanitize.cjs','tests/test-366-guard-navigator-release.cjs','tests/test-245-brain-envelope-shape.cjs','tests/fixtures/392-part8-replay/route-matrix.json','tests/test-391-agent-tools-naming.cjs',
@@ -13,6 +14,8 @@ const KEEP_A = [
   'r-and-d/breakthrough-engines/engines/analogies/agents/analogy-query-fetcher.md','r-and-d/breakthrough-engines/engines/analogies/commands/find-analogies.md','r-and-d/breakthrough-engines/engines/analogies/skills/find-analogies/SKILL.md','r-and-d/breakthrough-engines/engines/bono/agents/persona-analyst.md','r-and-d/breakthrough-engines/engines/rs/rs-experts/commands/rs-experts.md','r-and-d/breakthrough-engines/engines/rs/rs-experts/skills/rs-experts/SKILL.md','r-and-d/breakthrough-engines/engines/rs/rs-explain/commands/rs-explain.md','r-and-d/breakthrough-engines/engines/rs/rs-explain/skills/rs-explain/SKILL.md','r-and-d/breakthrough-engines/engines/rs/rs-fetch/commands/rs-fetch.md','r-and-d/breakthrough-engines/engines/rs/rs-fetch/skills/rs-fetch/SKILL.md','r-and-d/breakthrough-engines/engines/rs/rs-thesis/commands/rs-thesis.md','r-and-d/breakthrough-engines/engines/rs/rs-thesis/skills/rs-thesis/SKILL.md'
 ];
 const KEEP_K = ['scripts/release.sh','scripts/check-release-payload-ceiling.cjs','tests/test-341-payload-shrinkwrap-present.cjs','tests/test-267-mcpv2-sdk-era.cjs','lib/core/room-auto-create.test.cjs','lib/core/venture-shape-nudge.test.cjs','tests/test-room-auto-create-fingerprint-integration.cjs','tests/test-render-v2-provenance.cjs','lib/core/room-auto-create.cjs','lib/core/breakthrough/detectors.cjs'];
+// Phase 401 slice 2, AC2.2; a new file that holds the literal must fail this leg; owner ruling O1.
+const EXPECTED_K = [...KEEP_K, 'data/capability-ledger.json', 'tests/test-401-keep-list.cjs', 'tools/401/measure.cjs', 'tests/test-401-brain-backend-retired.cjs'];
 const A = 'mcp__mindrian-brain__', K = 'mcp-server-brain', RETIRED = 'pws-brain-mcp';
 const read = (root, rel) => { try { return fs.readFileSync(path.join(root, rel), 'utf8'); } catch (_) { return null; } };
 function l1(root) {
@@ -39,7 +42,33 @@ function listLeg(root, paths, literal, id) {
   return { ok: missing.length === 0, errors: missing.map((p) => id + ' missing ' + p) };
 }
 function l2(root) { return listLeg(root, KEEP_A, A, 'L2'); }
-function l3(root) { return listLeg(root, KEEP_K, K, 'L3'); }
+function trackedPaths(root) {
+  if (fs.existsSync(path.join(root, '.git'))) {
+    return childProcess.execFileSync('git', ['-C', root, 'ls-files'], { encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
+  }
+  const found = [];
+  function walk(dir, rel) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name === '.git' || entry.name === 'node_modules') continue;
+      const child = rel ? rel + '/' + entry.name : entry.name;
+      if (entry.isDirectory()) walk(path.join(dir, entry.name), child);
+      else found.push(child);
+    }
+  }
+  walk(root, '');
+  return found;
+}
+function l3(root) {
+  const paths = trackedPaths(root).filter((rel) => !rel.startsWith('docs/') && !rel.startsWith('.planning/') && rel !== 'CHANGELOG.md');
+  const actual = paths.filter((rel) => { const body = read(root, rel); return body !== null && body.includes(K); }).sort();
+  const expected = EXPECTED_K.slice().sort();
+  const extra = actual.filter((rel) => !expected.includes(rel));
+  const missing = expected.filter((rel) => !actual.includes(rel));
+  const errors = [];
+  if (extra.length) errors.push('L3 extra ' + extra.join(', '));
+  if (missing.length) errors.push('L3 missing ' + missing.join(', '));
+  return { ok: errors.length === 0, errors };
+}
 function copyPaths(root, dest, paths) { for (const rel of paths) { const from = path.join(root, rel), to = path.join(dest, rel); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(from, to); } }
 function mutateFile(root, rel, from, to) { const f = path.join(root, rel), s = fs.readFileSync(f, 'utf8'); fs.writeFileSync(f, s.replace(from, to)); }
 function mutationArms(root) {
@@ -62,8 +91,15 @@ function mutationArms(root) {
     };
     expectPathFail('keep-a', [KEEP_A[0]], KEEP_A[0], l2, (d) => mutateFile(d, KEEP_A[0], new RegExp(A, 'g'), ''));
     expectPathFail('keep-k', [KEEP_K[0]], KEEP_K[0], l3, (d) => mutateFile(d, KEEP_K[0], new RegExp(K, 'g'), ''));
-    const control = path.join(base, 'control'); fs.mkdirSync(control); copyPaths(root, control, [...new Set([...l1paths, ...KEEP_A, ...KEEP_K])]);
-    results.push({ name: 'control', passed: l1(control).ok && l2(control).ok && l3(control).ok });
+    expectPathFail('new-keep-k', [...EXPECTED_K], 'tests/planted-401-extra.cjs', l3, (d) => {
+      const f = path.join(d, 'tests/planted-401-extra.cjs');
+      fs.writeFileSync(f, K);
+    });
+    const control = path.join(base, 'control'); fs.mkdirSync(control); copyPaths(root, control, [...new Set([...l1paths, ...KEEP_A, ...EXPECTED_K])]);
+    const feynmanPath = path.join(control, 'lib/memory/run-feynman-tests.cjs');
+    fs.writeFileSync(feynmanPath, fs.readFileSync(feynmanPath, 'utf8').split(K).join(''));
+    const controlResult = [l1(control), l2(control), l3(control)];
+    results.push({ name: 'control', passed: controlResult.every((result) => result.ok), error: controlResult.flatMap((result) => result.errors || []).join(', ') });
     return results;
   } finally { fs.rmSync(base, { recursive: true, force: true }); }
 }
@@ -82,4 +118,4 @@ if (require.main === module) {
   if (process.argv.some((x) => x.startsWith('--') && x !== '--root') || (at >= 0 && !process.argv[at + 1])) { console.error('Usage: node tests/test-401-keep-list.cjs [--root <dir>]'); process.exitCode = 2; }
   else main(at >= 0 ? path.resolve(process.argv[at + 1]) : ROOT);
 }
-module.exports = { l1, l2, l3, KEEP_A, KEEP_K };
+module.exports = { l1, l2, l3, KEEP_A, KEEP_K, EXPECTED_K };
