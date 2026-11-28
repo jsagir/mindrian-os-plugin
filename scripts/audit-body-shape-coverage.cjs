@@ -50,6 +50,7 @@ const VALID_SHAPES = new Set([
   'C',  // Room Card
   'D',  // Document View
   'E',  // Action Report
+  'action-report',  // Named form of E in command frontmatter
   // Shape F family (Decision Gate, SKILL.md Section 2 + Phase 88.2)
   'F.0',  // Mini Decision Gate (Phase 88.2)
   'F.1',  // Next Move selector
@@ -78,7 +79,7 @@ function parseFrontmatter(text) {
     // Match "key: value" at the start of the line (allow letters,
     // digits, underscores, hyphens in keys).
     const kv = line.match(/^([A-Za-z_][A-Za-z0-9_-]*):\s*(.*)$/);
-    if (kv) out[kv[1]] = kv[2].trim();
+    if (kv) out[kv[1]] = kv[2].trim().replace(/^(['"])(.*)\1$/, '$2');
   }
   return out;
 }
@@ -100,7 +101,7 @@ function normalizeShape(raw) {
   v = v.replace(/\s*\(.*\)\s*$/, '');
   // Strip surrounding quotes (single or double).
   v = v.replace(/^['"]|['"]$/g, '');
-  return v.trim();
+  return v.trim() === 'action-report' ? 'E' : v.trim();
 }
 
 /**
