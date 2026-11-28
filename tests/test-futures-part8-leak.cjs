@@ -104,32 +104,38 @@ const PLANTED_BODY = 'urban mobility automation trends then SECRETROOMBODY the p
     };
 
     // Drive seedGrounding + perRingResearch + runSignalResearch with the planted
-    // body as the input "query" / domain handle. The genericDomainHandle clamp
-    // must strip the planted payload before fetchCorpus sees it.
+    // body as the input "query" / domain handle. A clean handle exercises
+    // the recording corpus first so a disabled SIGNAL path cannot pass.
+    await orch.runSignalResearch(tmp, 'urban mobility', { corpus: recordingCorpus, cache: realCache });
     await orch.seedGrounding(tmp, PLANTED_BODY, { corpus: recordingCorpus, cache: realCache });
     await orch.runSignalResearch(tmp, PLANTED_BODY, { corpus: recordingCorpus, cache: realCache });
     const ring = [{ id: 'x', ring: 1, parent_id: null, domain: 'Economic', horizon: 'mid', confidence: 0.5, label: 'l' }];
     await orch.perRingResearch(tmp, ring, PLANTED_BODY, { corpus: recordingCorpus, cache: realCache });
 
-    assert.ok(seen.length >= 1, 'the SIGNAL path fired at least one fetch');
     for (const q of seen) {
-      assert.ok(!/SECRETROOMBODY/.test(q), 'tripwire: SECRETROOMBODY never reaches fetchCorpus (got: ' + q + ')');
+      assert.ok(!/SECRETROOMBODY/i.test(q), 'tripwire: SECRETROOMBODY never reaches fetchCorpus in any letter case');
       assert.ok(!/jonathan@example\.com/.test(q), 'tripwire: the email never reaches fetchCorpus');
       assert.ok(!/proprietary|47x return|financial model/.test(q), 'tripwire: the deep proprietary body never reaches fetchCorpus');
       assert.ok(q.split(' ').length <= 6, 'tripwire: every fetchCorpus query is a bounded generic handle');
     }
+    assert.deepStrictEqual(seen, ['urban mobility'], 'only the clean handle reaches fetchCorpus');
     pass('runtime: planted room content (SECRET body + email) never reaches fetchCorpus');
 
     // B2. The REAL fetchCorpus audit chokepoint rejects the planted body outright
     //     (pre-egress; zero fetch). Defense-in-depth: even if the clamp were
     //     bypassed, the shipped audit fails closed.
-    let threw = false;
+    const originalFetch = globalThis.fetch;
+    let calls = 0;
+    globalThis.fetch = async () => { calls++; throw new Error('unexpected provider call'); };
     try {
-      await realCorpus.fetchCorpus({ source: 'openalex', query: PLANTED_BODY, limit: 1 });
-    } catch (_e) {
-      threw = true;
+      for (const source of realCorpus.SOURCES) {
+        await assert.rejects(realCorpus.fetchCorpus({ source, query: PLANTED_BODY, limit: 1 }),
+          { name: 'ExternalEgressViolation' }, source + ' must reject the planted room body');
+      }
+      assert.strictEqual(calls, 0, 'the audit blocks every source before fetch');
+    } finally {
+      globalThis.fetch = originalFetch;
     }
-    assert.strictEqual(threw, true, 'the real fetchCorpus audit rejects the planted user-content body pre-egress');
     pass('runtime: the real research-corpus audit chokepoint fails closed on the planted body');
 
     // B3. The chaining handoffs make ZERO Brain/external call -- the resolver is

@@ -7,12 +7,10 @@
  *     for the seed concept BEFORE ring-1 generation
  *   - perRingResearch (fire point b) either adjusts >=1 consequence confidence
  *     with a cited public source OR proposes >=1 consequence tagged signal-derived
- *   - the fetchCorpus `query` argument is ALWAYS a GENERIC HANDLE: a long
- *     consequence body is bounded to a short keyword phrase, so a room artifact
- *     body can NEVER ride through fetchCorpus as a "handle" (Part 8)
+ *   - a long consequence body produces no SIGNAL fetch (Part 8)
  *   - a second call within the 30-day TTL window is a cache hit (isFresh true),
  *     bounding external calls -- this is NOT always-on
- *   - genericDomainHandle strips a body to <= 6 words (the boundary clamp)
+ *   - genericDomainHandle rejects a body longer than six words
  *   - the REAL research-corpus.fetchCorpus audit chokepoint rejects a forbidden
  *     user-content query (defense-in-depth proof the boundary is real)
  *
@@ -54,17 +52,13 @@ function makeFakeCorpus(seenQueries, results) {
     tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'futures-signal-'));
 
     // ---------------------------------------------------------------------
-    // 1. genericDomainHandle: a long body is bounded to <= 6 words.
+    // 1. A long consequence body cannot supply a search handle.
     // ---------------------------------------------------------------------
     const longBody = 'The autonomous fleet displaces forty thousand drivers and triggers a regional unemployment spike that cascades into housing markets and local tax bases over a decade';
     const handle = genericDomainHandle(longBody);
-    assert.ok(handle.split(' ').length <= 6, 'genericDomainHandle bounds to <= 6 words (got ' + handle.split(' ').length + ')');
-    // The Part 8 guarantee is the bound: the FULL body (the substantive
-    // consequence content past the first few words) can never cross. A bounded
-    // leading phrase is generic by construction; the body's payload is dropped.
-    assert.ok(!/unemployment spike|housing markets|tax bases/.test(handle), 'the consequence body payload (past the leading phrase) does not survive into the handle');
-    assert.ok(handle.length < longBody.length / 3, 'the handle is a small fraction of the body length');
-    pass('genericDomainHandle clamps a body to a short generic phrase');
+    assert.strictEqual(handle, '', 'a long body has no generic handle');
+    assert.strictEqual(genericDomainHandle('jonathan@example.com'), '', 'audit short inputs before removing punctuation');
+    pass('genericDomainHandle rejects a long body and a short email address');
 
     // ---------------------------------------------------------------------
     // 2. seedGrounding (fire point a): grounds ring-1 with >=1 public source.
@@ -125,15 +119,12 @@ function makeFakeCorpus(seenQueries, results) {
     pass('perRingResearch (fire point b) proposes a signal-derived consequence when the domain is new');
 
     // ---------------------------------------------------------------------
-    // 6. Part 8 floor: a consequence BODY passed as a "query" is bounded to a
-    //    generic handle before fetchCorpus -- the full body never crosses.
+    // 6. Part 8 keeps even the leading words of a consequence body local.
     // ---------------------------------------------------------------------
     const seenD = [];
     const corpusD = makeFakeCorpus(seenD, []);
     await runSignalResearch(tmp, longBody, { corpus: corpusD, cache: realCache });
-    assert.ok(seenD.length === 1, 'runSignalResearch fired one fetch');
-    assert.ok(seenD[0].split(' ').length <= 6, 'the fetchCorpus query is a bounded generic handle, not the full body');
-    assert.ok(!/unemployment spike|housing markets|tax bases/.test(seenD[0]), 'the consequence body payload did NOT cross to fetchCorpus');
+    assert.strictEqual(seenD.length, 0, 'runSignalResearch skips the fetch for a long body');
     pass('Part 8: a consequence body cannot ride through fetchCorpus as a handle');
 
     // ---------------------------------------------------------------------

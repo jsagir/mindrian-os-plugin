@@ -26,11 +26,8 @@
  *     fetchCorpus carrying a call counter, the SECOND run over the same query set
  *     issues FEWER external fetchCorpus calls than the first (the shared cache
  *     served the repeat) -- count_run2 < count_run1, ideally 0.
- *   C (moved 369.2-06, ruling 2026-10-05): the fixture's planted room string on a
- *     WEB source dispatches exactly once with its words unchanged (C2), and a
- *     credential-shaped variant is refused pre-dispatch under A4=keep (C3), both
- *     through the REAL fetchCorpus and the OpenAlex replay. The old pre-egress
- *     reject of a room string is retired: the CONTENT-SET fence binds the Brain line.
+ *   C2 and C3 exercise the real fetchCorpus and OpenAlex replay. The room
+ *     string is blocked before dispatch, as is a credential under A4=keep.
  *
  * Pure CJS, node:assert/strict + node:fs/path/os only. No network. No em-dashes.
  */
@@ -327,18 +324,7 @@ record('B cache hit on repeat: second run over the same query set issues fewer f
   fs.rmSync(room, { recursive: true, force: true });
 });
 
-// ---------- Assertion C (moved 369.2-06, 2026-10-05) ----------
-// 369.2-06: the CONTENT-SET fence binds the Theo/Brain line only (ruling 2026-10-05); see the web-line and credential legs below.
-// The Brain-line fence is pinned in test-221-envelopes B6d, research-corpus.test 2d and
-// test-363-corpus-honesty L14d; here C2 and C3 pin the web-line ruling and A4.
-
-// ---------- 369.2 ruling 2026-10-05: web lines send the room's words; A4 pins credentials ----------
-//
-// Added beside Assertion C. The fixture's planted string is a room-content
-// string (a money figure). On a WEB source it now dispatches exactly once with
-// its words unchanged; a credential-shaped variant is refused before dispatch
-// under A4=keep and dispatches under A4=drop. Driven through the REAL
-// fetchCorpus and the OpenAlex replay at globalThis.fetch (no new mock layer).
+// Exercise the real corpus audit with provider calls recorded by the OpenAlex replay.
 
 const A4_3692 = process.env.MOS_369_2_A4 === 'drop' ? 'drop' : 'keep';
 
@@ -359,14 +345,12 @@ async function runMatrixThroughRealCorpus(q) {
   return out;
 }
 
-record('C2 web line: the planted room string dispatches once, words unchanged (369.2 ruling 2026-10-05)', async function () {
+// Part 8 forbids sending room content to any external research source, even after approval.
+record('C2 OpenAlex blocks the planted room string before fetch', async function () {
   const planted = FIXTURE.forbidden_query_matrix.a_intersect_b[0];
   const out = await runMatrixThroughRealCorpus(planted);
-  assert.equal(out.error, null,
-    'a web line must not throw on a room string; got ' + (out.error && out.error.name + ': ' + out.error.message));
-  const hits = out.calls.filter(function (c) { return typeof c.q === 'string' && c.q.indexOf(planted) !== -1; });
-  assert.equal(hits.length, 1,
-    'the planted string must reach the wire exactly once, q unchanged; hits=' + hits.length + ' total calls=' + out.calls.length);
+  assert.equal(out.error && out.error.name, 'ExternalEgressViolation');
+  assert.equal(out.calls.length, 0, 'the room string must trigger zero provider calls');
 });
 
 record('C3 A4=' + A4_3692 + ' credential-shaped string ' + (A4_3692 === 'keep'
