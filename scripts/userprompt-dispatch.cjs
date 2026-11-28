@@ -19,9 +19,14 @@
  *   skipped_deadline <id>. An async check over its deadline is cut (over_deadline <id>) and gives no output. A
  *   synchronous check cannot be preempted; its output is kept only when it ends before the overall deadline.
  * - process.env is restored after each check, so each check sees the env it would see alone.
- * - The busy cap of plan 10 is set once per process, so the turn has one room.db busy wait (option a).
+ * - The busy cap of plan 10 is set once per process, so the turn has one room.db busy wait (option a). The check
+ *   that trips it gets the stderr note room_db_busy_trip <id>; each later room.db check gets room_db_no_wait <id>.
+ * - Turn marker (CONTEXT 5e (a)): state started with k at process start; state done in the stdout write callback only
+ *   when the process ends by DEADLINE_MS. The next prompt of the session puts a typed skip note first in its context
+ *   when earlier turns have no done. The marker holds v, k, state, pending and at only (no prompt bytes).
+ * - Trace seam (opt in, MOS_USERPROMPT_TRACE an absolute path): one JSON line per event, ids, times and codes only.
  *
- * Node built-ins plus lib/core/hook-busy-cap.cjs and lib/core/hook-io.cjs. No Brain call, no network (Canon Part 8).
+ * Node built-ins plus lib/core/hook-busy-cap.cjs and lib/statusline/next-move-cache.cjs. No Brain call, no network (Canon Part 8).
  * Hook plumbing only, not an invocable surface (Canon Part 11). Hyphens only, no dash characters.
  */
 if (require.main === module) {
@@ -30,13 +35,18 @@ if (require.main === module) {
 }
 
 const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const hookBusyCap = require('../lib/core/hook-busy-cap.cjs');
+const nextMoveCache = require('../lib/statusline/next-move-cache.cjs');
 
 const DEADLINE_MS = 2500;
 const OUTPUT_RESERVE_MS = 100;
 const CONTEXT_SEPARATOR = '\n\n';
 const CONTEXT_CAP_CHARS = 10000;
 const NOTE_PREFIX = '[userprompt-dispatch] ';
+// CONTEXT 5e (a): one turn marker file per session, ~/.mindrian/userprompt-turns/<session_id>.json, one writer (this file).
+const TURN_MARKER_DIRNAME = 'userprompt-turns';
 
 // The six checks in the order of the old hooks.json entries. Each load holds one string-literal require, so the
 // hook require-graph walker (tests/test-369-hook-require-graph.cjs) can follow it.
@@ -168,6 +178,7 @@ async function dispatch(input, opts) {
     if (Date.now() >= stopAt) {
       note('skipped_deadline ' + c.id);
       views.push({ id: c.id, outcome: 'skipped_deadline', view: emptyView(), ms: 0 });
+      trace({ ev: 'end', id: c.id, outcome: 'skipped_deadline', trip: isTripped() });
       continue;
     }
     const t0 = Date.now();
@@ -214,6 +225,141 @@ async function dispatch(input, opts) {
   return { views, envelope: merged.envelope, code: 0, stdout: merged.stdout, stderr: errParts.join(''), notes, merged };
 }
 
+// ---------- the turn marker (CONTEXT 5e (a)) ----------
+
+function homeDir() {
+  return process.env.HOME || process.env.USERPROFILE || os.homedir();
+}
+
+// markerPath(sessionId, home): the marker file of one session, or null for an unsafe or missing id.
+function markerPath(sessionId, home) {
+  if (typeof sessionId !== 'string' || !nextMoveCache.SAFE_SESSION_RE.test(sessionId)) return null;
+  return path.join(home || homeDir(), '.mindrian', TURN_MARKER_DIRNAME, sessionId + '.json');
+}
+
+function isCount(n) { return Number.isInteger(n) && n >= 0; }
+
+// readMarker(p): {record} for a valid file, {record: null} for no file, {record: null, corrupt: true} for a bad file.
+function readMarker(p) {
+  let raw = null;
+  try { raw = fs.readFileSync(p, 'utf8'); } catch (_e) { return { record: null }; }
+  try {
+    const o = JSON.parse(raw);
+    if (o && typeof o === 'object' && o.v === 1 && isCount(o.k) && (o.state === 'started' || o.state === 'done') && isCount(o.pending)) {
+      return { record: o };
+    }
+  } catch (_e) { /* corrupt */ }
+  return { record: null, corrupt: true };
+}
+
+function writeMarker(p, rec) {
+  try {
+    fs.mkdirSync(path.dirname(p), { recursive: true });
+    const tmp = p + '.tmp-' + process.pid;
+    fs.writeFileSync(tmp, JSON.stringify({ v: 1, k: rec.k, state: rec.state, pending: rec.pending, at: rec.at }), 'utf8');
+    fs.renameSync(tmp, p);
+    return true;
+  } catch (_e) {
+    return false;
+  }
+}
+
+function pushNote(notes, n) { if (Array.isArray(notes)) notes.push(n); }
+
+// beginTurn(sessionId, {home, now, notes}): write state started with the next k. Returns {path, k, carry}, or null with
+// the note turn_marker_no_session or turn_marker_write_failed. carry is the number of earlier prompts with no help.
+// Never throws.
+function beginTurn(sessionId, opts) {
+  const o = opts || {};
+  try {
+    const p = markerPath(sessionId, o.home);
+    if (!p) { pushNote(o.notes, 'turn_marker_no_session'); return null; }
+    const got = readMarker(p);
+    if (got.corrupt) pushNote(o.notes, 'turn_marker_corrupt');
+    const prior = got.record;
+    let carry = 0;
+    if (prior && prior.state === 'started') carry = prior.pending + 1;
+    else if (prior && prior.state === 'done') carry = prior.pending;
+    const k = (prior ? prior.k : 0) + 1;
+    const now = Number.isFinite(o.now) ? o.now : Date.now();
+    if (!writeMarker(p, { k, state: 'started', pending: carry, at: now })) { pushNote(o.notes, 'turn_marker_write_failed'); return null; }
+    if (k % 20 === 1) nextMoveCache.pruneSessionDir(path.dirname(p), p);
+    return { path: p, k, carry };
+  } catch (_e) {
+    pushNote(o.notes, 'turn_marker_write_failed');
+    return null;
+  }
+}
+
+// formatSkipNote(n): the one typed note the model sees after a missed turn.
+function formatSkipNote(n) {
+  return 'MindrianOS prompt help was skipped on ' + n + ' earlier prompt(s): hook_timeout';
+}
+
+// endTurn(info, {delivered, elapsedMs, notes, now}): write state done when the process ends in time. Late: write
+// nothing, so the record stays started and the next prompt counts this turn. Returns true when it wrote. Never throws.
+function endTurn(info, opts) {
+  const o = opts || {};
+  if (!info) return false;
+  const elapsed = Math.round(Number(o.elapsedMs) || 0);
+  if (elapsed > DEADLINE_MS) { pushNote(o.notes, 'turn_marker_late ' + elapsed); return false; }
+  const now = Number.isFinite(o.now) ? o.now : Date.now();
+  return writeMarker(info.path, { k: info.k, state: 'done', pending: o.delivered ? 0 : info.carry, at: now });
+}
+
+// finishDispatch(result, onFlushed, onExit): the order of finishCli of lib/core/hook-io.cjs (stdout, then stderr, then
+// exit), with one call of onFlushed(wrote) for the turn marker. With stdout: onFlushed(true) runs synchronously in the
+// stdout write callback, before the stderr write; a string it returns is added to stderr. With no stdout (a block, or
+// nothing to say): onFlushed(false) runs in the stderr write callback, before the exit. onExit(code) runs just before
+// process.exit.
+function finishDispatch(result, onFlushed, onExit) {
+  const r = result || {};
+  const code = Number.isInteger(r.code) ? r.code : 0;
+  const stdout = typeof r.stdout === 'string' ? r.stdout : '';
+  let stderr = typeof r.stderr === 'string' ? r.stderr : '';
+  let flushed = false;
+  function flush(wrote) {
+    if (flushed) return '';
+    flushed = true;
+    try { const extra = typeof onFlushed === 'function' ? onFlushed(wrote) : ''; return typeof extra === 'string' ? extra : ''; } catch (_e) { return ''; }
+  }
+  function done() {
+    if (!stdout) flush(false);
+    try { if (typeof onExit === 'function') onExit(code); } catch (_e) { /* the exit still happens */ }
+    process.exit(code);
+  }
+  function writeErr() {
+    if (!stderr) return done();
+    try { process.stderr.write(stderr, done); } catch (_e) { done(); }
+  }
+  if (!stdout) return writeErr();
+  try {
+    process.stdout.write(stdout, () => { stderr += flush(true); writeErr(); });
+  } catch (_e) { writeErr(); }
+}
+
+// ---------- the trace seam (plan 400.5-05 G11 diagnosis) ----------
+
+function makeTracer(env, getK) {
+  const p = env && env.MOS_USERPROMPT_TRACE;
+  if (typeof p !== 'string' || !p || !path.isAbsolute(p)) return () => {};
+  return (ev) => {
+    try {
+      const line = { ev: ev.ev, k: getK(), t: Math.round(process.uptime() * 1000) };
+      if (ev.id !== undefined) line.id = ev.id;
+      if (ev.outcome !== undefined) line.outcome = ev.outcome;
+      if (ev.trip !== undefined) line.trip = !!ev.trip;
+      if (ev.code !== undefined) line.code = ev.code;
+      if (ev.elapsed_ms !== undefined) line.elapsed_ms = ev.elapsed_ms;
+      fs.appendFileSync(p, JSON.stringify(line) + '\n');
+    } catch (_e) { /* an append error is swallowed */ }
+  };
+}
+
+function sessionIdOf(input) {
+  try { const o = JSON.parse(input); return o && typeof o === 'object' && typeof o.session_id === 'string' ? o.session_id : null; } catch (_e) { return null; }
+}
+
 function readStdin() {
   try { return fs.readFileSync(0, 'utf8'); } catch (_e) { return ''; }
 }
@@ -224,12 +370,28 @@ if (require.main === module) {
     if (_abortCurrent) _abortCurrent();
   });
   const input = readStdin();
+  let info = null;
+  const trace = makeTracer(process.env, () => (info ? info.k : null));
+  const preNotes = [];
+  info = beginTurn(sessionIdOf(input), { notes: preNotes });
+  trace({ ev: 'start' });
   hookBusyCap.setHookBusyCap(hookBusyCap.HOOK_BUSY_MS);
-  const { finishCli } = require('../lib/core/hook-io.cjs');
-  dispatch(input, {}).then((r) => finishCli(r), () => finishCli({ code: 0, stdout: JSON.stringify({ continue: true }), stderr: '' }));
+  const skipNote = info && info.carry > 0 ? formatSkipNote(info.carry) : undefined;
+  const preText = preNotes.map((n) => NOTE_PREFIX + n + '\n').join('');
+  const finish = (r) => {
+    const heldNote = !!(skipNote && r.code === 0 && r.merged && r.merged.contexts && r.merged.contexts[0] === skipNote);
+    const out = r.code === 2 ? r : Object.assign({}, r, { stderr: preText + (r.stderr || '') });
+    finishDispatch(out, (wrote) => {
+      const late = [];
+      endTurn(info, { delivered: (wrote && (!skipNote || heldNote)) || !!(info && info.carry === 0), elapsedMs: process.uptime() * 1000, notes: late });
+      return late.map((n) => NOTE_PREFIX + n + '\n').join('');
+    }, (code) => trace({ ev: 'exit', code, elapsed_ms: Math.round(process.uptime() * 1000) }));
+  };
+  dispatch(input, { skipNote, onTrace: trace }).then(finish, () => finish({ code: 0, stdout: JSON.stringify({ continue: true }), stderr: '' }));
 }
 
 module.exports = {
   CHECKS, ROOM_DB_CHECKS, DEADLINE_MS, OUTPUT_RESERVE_MS, CONTEXT_SEPARATOR, CONTEXT_CAP_CHARS,
-  hostView, mergeViews, dispatch,
+  TURN_MARKER_DIRNAME,
+  hostView, mergeViews, dispatch, markerPath, beginTurn, endTurn, formatSkipNote, finishDispatch,
 };
