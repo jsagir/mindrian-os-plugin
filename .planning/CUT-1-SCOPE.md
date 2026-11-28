@@ -324,3 +324,9 @@ Flags that this plan expects NOT to use: `--no-cut-listener`, `--no-theo-check`,
 
 - U1: the default holds. Group C of Phase 402 (402-08, 402-09, 402-10) does not hold cut 1. It joins cut 1 only if, at the gate of stage 6, its entry gate is met on a base that does NOT need Group B, contract item N6 is designed, and the 100 ms gain threshold has a measured test; otherwise it moves to cut 2. Reason: the frames are not plans yet, and a hook consolidation that ships without its measured gain breaks owner rule OR-47.
 - U2: yes. The card move of OR-24 waits for 405 slice 12 (the shape contract v2) and goes to cut 2. The 400.2.1 VERIFICATION of cut 1 covers the defect fixes S3 to S10 only, and says so in its first lines.
+
+## Website folder for the release (done by the main session, 2026-11-28)
+
+Fact: the default website folder (~/mindrian-website, a link to ~/dev/mindrian-website) is on the branch book-site with 492 changed paths of work in progress. Step 9.6b of scripts/release.sh writes there: it commits the version bump on the CURRENT branch and runs `git push origin main`, which pushes the local main ref, not that commit. On book-site the bump would land on the wrong branch and the website would not get it.
+Done: a clean worktree of the website repository on its main branch, fast-forwarded to origin/main (fa2b05c5): /home/jsagi/dev/mindrian-website-release. The book-site work is untouched (still 492 changed paths on book-site).
+Release rule for cut 1: run the release with `MINDRIAN_WEBSITE_DIR=/home/jsagi/dev/mindrian-website-release/website` so Step 9.6b and the Step 9.6c listener both use the clean main worktree. Before the cut, `git -C /home/jsagi/dev/mindrian-website-release pull --ff-only` and check that `git status --porcelain` is empty.
