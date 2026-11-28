@@ -136,8 +136,8 @@ ok('every gear-shift exit resolves to kind:methodology',
 // existing hierarchical router coverage; pin its unique membership as a guard.
 const uniqueMcp = new Set(toolRouter.ALL_TOOL_COMMANDS.map(norm));
 // Phase 364-08: methodology gains scientific-roadmap (Tri-Polar reach for /mos:scientific-roadmap)
-ok('ALL_TOOL_COMMANDS mints no new tool (unique membership pinned at 66)',
-  uniqueMcp.size === 66);
+ok('ALL_TOOL_COMMANDS mints no new tool (unique membership pinned at 72; 2026-11-28 parity route cut added six CLI names, no MCP tool minted)',
+  uniqueMcp.size === 72);
 
 // The suppress behavior end-to-end is exercised via the router's own suggest
 // helper: an internal command must never be surfaced. (Structural proof: the

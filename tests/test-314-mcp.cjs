@@ -189,7 +189,7 @@ async function main() {
     C.check('MC1 the old name ' + c + ' is still accepted', schema.safeParse({ command: c }).success === true);
   });
   const uniq = new Set(toolRouter.ALL_TOOL_COMMANDS.map(function (c) { return String(c).toLowerCase(); }));
-  C.check('MC1 ALL_TOOL_COMMANDS has 66 unique members', uniq.size === 66, 'size=' + uniq.size);
+  C.check('MC1 ALL_TOOL_COMMANDS has 72 unique members', uniq.size === 72, 'size=' + uniq.size);
   C.check('MC1 ALL_TOOL_COMMANDS does not hold eureka-portfolio', !uniq.has('eureka-portfolio'));
   const pointerText = text(await probe.handlers.intelligence({ command: 'eureka-run' }));
   C.check('MC1 the old names still answer the research_run pointer', pointerText.indexOf('research_run') !== -1 && pointerText.indexOf('perspective_recall') !== -1, pointerText.slice(0, 160));

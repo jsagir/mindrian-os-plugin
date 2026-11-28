@@ -9,7 +9,7 @@
  * Tri-Polar, NV-2, ROOT, Part 8). layer: harness
  *
  *   M1  METHODOLOGY_COMMANDS carries 'scientific-roadmap'; the zod enum accepts it
- *   M2  ALL_TOOL_COMMANDS has 66 unique members
+ *   M2  ALL_TOOL_COMMANDS has 72 unique members
  *   M3  stated_goal room, all-null step: reference + status + honest refusal +
  *       /mos:research + uncovered + the Desktop line
  *   M4  authored step: the seven step labels in list order
@@ -115,7 +115,7 @@ async function main() {
   C.check('M1 the schema still rejects an unknown command',
     probe.configs.methodology.inputSchema.safeParse({ command: 'not-a-command' }).success === false);
   const uniq = new Set(toolRouter.ALL_TOOL_COMMANDS.map(function (c) { return String(c).toLowerCase(); }));
-  C.check('M2 ALL_TOOL_COMMANDS has 66 unique members', uniq.size === 66, 'size=' + uniq.size);
+  C.check('M2 ALL_TOOL_COMMANDS has 72 unique members', uniq.size === 72, 'size=' + uniq.size);
   C.check('M2 scientific-roadmap is in ALL_TOOL_COMMANDS', uniq.has('scientific-roadmap'));
 
   // M3: stated_goal, all-null step, thin chain.
