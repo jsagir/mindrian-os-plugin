@@ -1345,7 +1345,8 @@ function formatEngineDecisionBlock(decision, routing, offerLine) {
         const cue = require(path.join(__dirname, '..', 'lib', 'statusline', 'next-move-cache.cjs'));
         const phrase = cue.shortJobPhrase(sm.command, sm.job_when);
         lines.push('next_move: ' + sm.command + (phrase ? ' | ' + phrase : ''));
-      } else if (typeof sm.job_id === 'string' && sm.job_id) {
+      } else if (typeof sm.job_id === 'string' && sm.job_id
+          && !require('../lib/core/intent/job-match.cjs').matchEnabled()) {
         lines.push('next_move: none for goal job ' + sm.job_id);
       }
     }
@@ -2531,6 +2532,8 @@ function runNavigationEngine(roomDir, sessionId) {
         //                      getRoomContext result; no second room.db read).
         // D-03a LOCAL-lane fence: these ride context ONLY (the routing lane); they
         // are NEVER added to the turn object or any path reaching buildBrainPacket.
+        intentMatchIds: (() => { try { return require('../lib/core/intent/job-match.cjs').matchJobs(STDIN_MESSAGE).ids; } catch (_e) { return []; } })(),
+        intentRoomBound: TURN_ROOM_SOURCE !== null,
         stage: userPersona && userPersona.venture_stage ? userPersona.venture_stage : undefined,
         roomDir: roomDir,
         roomState: {

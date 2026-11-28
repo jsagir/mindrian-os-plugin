@@ -1,0 +1,286 @@
+{
+  "schema": "method-problem-types/1",
+  "status": "provisional",
+  "source": "docs/JTBD-PROBLEM-TYPE-FRAMEWORK-MAP.md section 1, column Problem type (inference), per job row (OR-67 O-E)",
+  "rows": {
+    "/mos:discover": {
+      "problem_types": [
+        "UnDefined"
+      ]
+    },
+    "/mos:beautiful-question": {
+      "problem_types": [
+        "UnDefined",
+        "IllDefined"
+      ]
+    },
+    "/mos:explore-domains": {
+      "problem_types": [
+        "UnDefined",
+        "IllDefined"
+      ]
+    },
+    "/mos:explore-futures": {
+      "problem_types": [
+        "UnDefined",
+        "WellDefined"
+      ]
+    },
+    "/mos:explore-trends": {
+      "problem_types": [
+        "UnDefined",
+        "IllDefined"
+      ]
+    },
+    "/mos:trending-to-absurd": {
+      "problem_types": [
+        "UnDefined",
+        "IllDefined"
+      ]
+    },
+    "/mos:research": {
+      "problem_types": [
+        "UnDefined",
+        "IllDefined"
+      ]
+    },
+    "/mos:build-knowledge": {
+      "problem_types": [
+        "UnDefined"
+      ]
+    },
+    "/mos:leadership": {
+      "problem_types": [
+        "UnDefined"
+      ]
+    },
+    "/mos:mos-reason": {
+      "problem_types": [
+        "UnDefined"
+      ]
+    },
+    "/mos:structure-argument": {
+      "problem_types": [
+        "UnDefined",
+        "WellDefined"
+      ]
+    },
+    "/mos:think-hats": {
+      "problem_types": [
+        "UnDefined",
+        "WellDefined"
+      ]
+    },
+    "/mos:bono": {
+      "problem_types": [
+        "UnDefined",
+        "WellDefined"
+      ]
+    },
+    "/mos:analyze-needs": {
+      "problem_types": [
+        "UnDefined",
+        "IllDefined"
+      ]
+    },
+    "/mos:user-needs": {
+      "problem_types": [
+        "UnDefined",
+        "IllDefined"
+      ]
+    },
+    "/mos:root-cause": {
+      "problem_types": [
+        "UnDefined",
+        "IllDefined"
+      ]
+    },
+    "/mos:causal": {
+      "problem_types": [
+        "UnDefined",
+        "IllDefined",
+        "Wicked"
+      ]
+    },
+    "/mos:futures": {
+      "problem_types": [
+        "UnDefined",
+        "IllDefined"
+      ]
+    },
+    "/mos:whitespace": {
+      "problem_types": [
+        "UnDefined",
+        "IllDefined"
+      ]
+    },
+    "/mos:find-analogies": {
+      "problem_types": [
+        "UnDefined",
+        "IllDefined"
+      ]
+    },
+    "/mos:find-connections": {
+      "problem_types": [
+        "UnDefined",
+        "IllDefined"
+      ]
+    },
+    "/mos:rs-experts": {
+      "problem_types": [
+        "UnDefined",
+        "IllDefined",
+        "Wicked"
+      ]
+    },
+    "/mos:analyze-timing": {
+      "problem_types": [
+        "IllDefined"
+      ]
+    },
+    "/mos:diffusion": {
+      "problem_types": [
+        "IllDefined"
+      ]
+    },
+    "/mos:dominant-designs": {
+      "problem_types": [
+        "IllDefined"
+      ]
+    },
+    "/mos:macro-trends": {
+      "problem_types": [
+        "IllDefined"
+      ]
+    },
+    "/mos:mullins": {
+      "problem_types": [
+        "IllDefined"
+      ]
+    },
+    "/mos:analyze-systems": {
+      "problem_types": [
+        "IllDefined",
+        "Wicked"
+      ]
+    },
+    "/mos:systems-thinking": {
+      "problem_types": [
+        "IllDefined",
+        "Wicked"
+      ]
+    },
+    "/mos:find-bottlenecks": {
+      "problem_types": [
+        "IllDefined",
+        "Wicked"
+      ]
+    },
+    "/mos:rs-fetch": {
+      "problem_types": [
+        "IllDefined",
+        "Wicked"
+      ]
+    },
+    "/mos:rs-explain": {
+      "problem_types": [
+        "IllDefined",
+        "Wicked"
+      ]
+    },
+    "/mos:rs-thesis": {
+      "problem_types": [
+        "IllDefined",
+        "Wicked"
+      ]
+    },
+    "/mos:scientific-roadmap": {
+      "problem_types": [
+        "IllDefined",
+        "Wicked",
+        "WellDefined"
+      ]
+    },
+    "/mos:challenge-assumptions": {
+      "problem_types": [
+        "Wicked",
+        "WellDefined"
+      ]
+    },
+    "/mos:validate": {
+      "problem_types": [
+        "WellDefined"
+      ]
+    },
+    "/mos:map-unknowns": {
+      "problem_types": [
+        "WellDefined"
+      ]
+    },
+    "/mos:lean-canvas": {
+      "problem_types": [
+        "WellDefined"
+      ]
+    },
+    "/mos:score-innovation": {
+      "problem_types": [
+        "WellDefined"
+      ]
+    },
+    "/mos:diagnose": {
+      "problem_types": [
+        "WellDefined"
+      ]
+    },
+    "/mos:build-thesis": {
+      "problem_types": [
+        "WellDefined"
+      ]
+    },
+    "/mos:compare-ventures": {
+      "problem_types": [
+        "WellDefined"
+      ]
+    },
+    "/mos:deep-grade": {
+      "problem_types": [
+        "WellDefined"
+      ]
+    },
+    "/mos:scenario-plan": {
+      "problem_types": [
+        "WellDefined"
+      ]
+    },
+    "/mos:hat-briefing": {
+      "problem_types": [
+        "WellDefined"
+      ]
+    },
+    "/mos:persona": {
+      "problem_types": [
+        "WellDefined"
+      ]
+    },
+    "/mos:jtbd": {
+      "problem_types": [
+        "WellDefined"
+      ]
+    },
+    "/mos:grade": {
+      "problem_types": [
+        "WellDefined"
+      ]
+    },
+    "/mos:diagnostics": {
+      "problem_types": [
+        "WellDefined"
+      ]
+    },
+    "/mos:validate-proposition": {
+      "problem_types": [
+        "WellDefined"
+      ]
+    }
+  }
+}

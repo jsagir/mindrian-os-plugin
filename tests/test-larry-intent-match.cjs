@@ -4,7 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
-const part = process.argv[process.argv.indexOf('--part') + 1] || 'all';
+const partIndex = process.argv.indexOf('--part');
+const part = partIndex >= 0 ? (process.argv[partIndex + 1] || 'all') : 'all';
 const dev = require('./fixtures/406/intent-match/dev.json');
 const vocabulary = require('../data/job-vocabulary.json');
 const legacyStop = new Set(['a','an','the','of','to','in','on','at','and','or','but','is','are','was','were','be','been']);
@@ -76,7 +77,168 @@ function runMatcher() {
   assert.ok(warmP95<=100 && coldIncluded<=100,`p95 exceeded: ${warmP95}, ${coldIncluded}`);
   console.log(`M8 match p95 ms: warm=${warmP95.toFixed(3)} cold_included=${coldIncluded.toFixed(3)} node=${process.version}`);
 }
+function runReaders() {
+  const NM = require('../lib/core/feyminto/next-move.cjs');
+  const engine = require('../lib/core/navigation-engine.cjs');
+  const offer = require('../lib/core/navigation-engine-offer.cjs');
+  const matcher = require('../lib/core/intent/job-match.cjs');
+  assert.equal(typeof NM.filterMethodCandidatesForProblemType, 'function', 'type lookup export missing');
+  assert.equal(typeof engine.decide, 'function');
+  assert.equal(typeof offer.selectorIds, 'function');
+  assert.equal(typeof matcher.matchEnabled, 'function');
+  const types = require('../data/method-problem-types.json');
+  assert.equal(types.schema, 'method-problem-types/1');
+  assert.equal(types.status, 'provisional');
+  for (const [id, row] of Object.entries(types.rows)) {
+    assert.ok(id.startsWith('/mos:'));
+    assert.ok(Array.isArray(row.problem_types));
+    for (const type of row.problem_types) assert.ok(['UnDefined','IllDefined','WellDefined','Wicked'].includes(type));
+  }
+  const before = [
+    { id: '/mos:discover' }, { id: '/mos:build-knowledge' }, { id: '/mos:unmapped-wildcard' },
+  ];
+  const narrowed = NM.filterMethodCandidatesForProblemType([{ source: 'x', items: before }], 'Ill-Defined');
+  assert.ok(narrowed[0].items.some((x) => x.id === '/mos:unmapped-wildcard'));
+  assert.ok(narrowed[0].items.length > 0 && narrowed[0].items.length < before.length);
+  const fallback = NM.filterMethodCandidatesForProblemType([{ source: 'x', items: [{ id: '/mos:discover' }] }], 'Wicked');
+  assert.deepEqual(fallback[0].items, [{ id: '/mos:discover' }]);
+  const prior = process.env.MINDRIAN_INTENT_MATCH;
+  process.env.MINDRIAN_INTENT_MATCH = 'on';
+  const ids = ['explore', 'find-problem', 'compare-options'];
+  const pool = NM.buildIntentLedgerPool(ids, null);
+  const direct = []; const seen = new Set();
+  for (const id of ids) {
+    const tiers = require('../lib/core/section-ruling-candidates.cjs').buildLedgerCandidates({ jobId: id });
+    for (const tier of (tiers || [])) for (const item of (tier.items || [])) {
+      if (!seen.has(item.id)) { seen.add(item.id); direct.push(item); }
+    }
+  }
+  assert.deepEqual(pool && pool[0] && pool[0].items, direct.slice(0, 3));
+  assert.ok(!pool || pool[0].items.length <= 3);
+  assert.deepEqual(offer.selectorIds({ tierCandidatesSource: 'intent_match', tierCandidates: pool }), pool && pool[0] ? pool[0].items.map((x) => x.id) : null);
+  assert.equal(engine.selectorChainHold({ tierCandidatesSource: 'intent_match', tierCandidates: [{ items: [{ id: '/mos:one' }] }] }, '/mos:two'), 'other_command');
+  const hook = require('../scripts/intent-classifier.cjs');
+  const sample = dev.match_rows.find((row) => {
+    const m = matcher.matchJobs(row.text);
+    return m.ids.length && NM.buildIntentLedgerPool(m.ids, null);
+  });
+  assert.ok(sample, 'development row with runnable matched ledger pool');
+  const sampleIds = matcher.matchJobs(sample.text).ids;
+  const decisionCtx = { intentMatchIds: sampleIds, intentRoomBound: false, goalJobId: 'audit-room', surface: 'cli', operator: 'DECISION_GATE', jtbd: 'audit-room', sectionPath: 'problem-definition', quadruple: { reasoning: { governing_thought: 'Fixture thought', is_stale: false } }, brainAvailable: false, roomState: {} };
+  const decision = engine.decide({}, decisionCtx);
+  const selectorCommand = decision.decision_trace.selector_next_move && decision.decision_trace.selector_next_move.command;
+  assert.equal(decisionCtx.tierCandidatesSource, 'intent_match');
+  assert.equal(selectorCommand, decisionCtx.tierCandidates[0].items[0].id);
+  assert.equal(decision.offer_next_step && decision.offer_next_step.command, selectorCommand);
+  const rendered = hook.formatEngineDecisionBlock(decision, null, null);
+  assert.ok(rendered.includes('next_move: ' + selectorCommand));
+  const lineInput = { decision_trace: { selector_next_move: { command: null, job_id: 'audit-room' } }, offer_next_step: null };
+  assert.ok(!hook.formatEngineDecisionBlock(lineInput, null, null).includes('none for goal job'));
+  delete process.env.MINDRIAN_INTENT_MATCH;
+  assert.ok(hook.formatEngineDecisionBlock(lineInput, null, null).includes('none for goal job'));
+  process.env.MINDRIAN_INTENT_MATCH = 'on';
+  const emptyOn = engine.decide({}, { intentMatchIds: [], intentRoomBound: false, surface: 'cli' });
+  delete process.env.MINDRIAN_INTENT_MATCH;
+  const emptyOff = engine.decide({}, { surface: 'cli' });
+  const withoutTiming = (d) => {
+    const copy = JSON.parse(JSON.stringify(d));
+    const clean = (v) => {
+      if (!v || typeof v !== 'object') return;
+      for (const key of Object.keys(v)) { if (/_ms$/.test(key)) delete v[key]; else clean(v[key]); }
+    };
+    clean(copy);
+    if (copy.decision_trace) delete copy.decision_trace._meta;
+    return copy;
+  };
+  assert.deepEqual(withoutTiming(emptyOn), withoutTiming(emptyOff));
+  assert.equal(emptyOn.decision_trace.selector_next_move, null);
+  const offWithIdsCtx = { intentMatchIds: sampleIds, intentRoomBound: false, goalJobId: 'audit-room', surface: 'cli', operator: 'DECISION_GATE', jtbd: 'audit-room', sectionPath: 'problem-definition', quadruple: { reasoning: { governing_thought: 'Fixture thought', is_stale: false } }, brainAvailable: false, roomState: {} };
+  const offWithoutIdsCtx = { goalJobId: 'audit-room', surface: 'cli', operator: 'DECISION_GATE', jtbd: 'audit-room', sectionPath: 'problem-definition', quadruple: { reasoning: { governing_thought: 'Fixture thought', is_stale: false } }, brainAvailable: false, roomState: {} };
+  const offWithIds = engine.decide({}, offWithIdsCtx);
+  const offWithoutIds = engine.decide({}, offWithoutIdsCtx);
+  assert.notEqual(offWithIdsCtx.tierCandidatesSource, 'intent_match');
+  assert.deepEqual(withoutTiming(offWithIds), withoutTiming(offWithoutIds));
+  assert.equal(hook.formatEngineDecisionBlock(offWithIds, null, null), hook.formatEngineDecisionBlock(offWithoutIds, null, null));
+  const sensorsSource = fs.readFileSync(path.join(root, 'lib/mcp/tools/sensors.cjs'), 'utf8');
+  assert.match(sensorsSource, /matchJobs\(user_text\)\.ids/);
+  assert.match(sensorsSource, /resolveNextMoveCore\(sessionId, roomDir, section, opts\)/);
+  process.env.MINDRIAN_INTENT_MATCH = 'on';
+  const H = require('./helpers/isolated-home-36925.cjs');
+  const iso = H.mkIsolatedHome('406-intent-r2');
+  const scratchRoom = path.join(iso.roomsHome, 'r2-room');
+  fs.cpSync(path.join(root, 'tests/fixtures/272/room'), scratchRoom, { recursive: true });
+  const sectionMove = NM.nextMoveForSection({ roomDir: scratchRoom, sectionDir: path.join(scratchRoom, 'problem-definition'), surface: 'cli', jobIds: sampleIds });
+  assert.ok(sectionMove && sectionMove.job && sectionMove.job.id === sampleIds[0], 'R1 uses the first matched job id');
+  const r3Context = { intentMatchIds: sampleIds, intentRoomBound: true, roomDir: scratchRoom, section: 'problem-definition', surface: 'cli' };
+  engine.decide({}, r3Context);
+  assert.equal(r3Context.tierCandidatesSource, 'intent_match', 'R3 uses the matched section selector');
+  assert.equal(r3Context.intentMatchJobId, sampleIds[0]);
+  const brief = require('../lib/core/feyminto/brief.cjs');
+  const briefInput = { roomDir: scratchRoom, sectionPath: path.join(scratchRoom, 'problem-definition'), identity: { name: 'Fixture Larry' }, now: () => '2026-01-01T00:00:00.000Z' };
+  const briefOn = brief.renderBrief(briefInput);
+  delete process.env.MINDRIAN_INTENT_MATCH;
+  const briefOff = brief.renderBrief(briefInput);
+  assert.equal(briefOn, briefOff, 'brief output is independent of the intent switch');
+  process.env.MINDRIAN_INTENT_MATCH = 'on';
+  const goalPick = NM.nextMoveForGoalJob({ roomDir: scratchRoom, jobId: 'compare-options', jobIds: ['compare-options'] });
+  assert.ok(goalPick && goalPick.next_move && goalPick.next_move.primary, 'R2 explicit matched job runs without a stored goal');
+  assert.equal(goalPick.job_id, 'compare-options');
+  assert.doesNotMatch(NM.buildIntentLedgerPool.toString(), /roomDir|resolveSelectionJob/);
+  const cache = require('../lib/statusline/next-move-cache.cjs');
+  const cuePath = (sid) => path.join(process.env.HOME, '.mindrian', 'next-move', sid + '.json');
+  const sid = 'p5-cue-r7';
+  const cueDecision = { decision_trace: { selector_next_move: { command: selectorCommand, job_when: 'fixture', job_id: sampleIds[0] } }, offer_next_step: { command: '/mos:other', jtbd: 'other' } };
+  assert.equal(cache.persistFromDecision(cueDecision, { sessionId: sid }), true);
+  assert.equal(JSON.parse(fs.readFileSync(cuePath(sid), 'utf8')).command, selectorCommand);
+  const fallbackSid = 'p5-cue-fallback';
+  const fallbackDecision = { decision_trace: { selector_next_move: { command: null, job_id: sampleIds[0] } }, offer_next_step: { command: '/mos:other', jtbd: 'other' } };
+  assert.equal(cache.persistFromDecision(fallbackDecision, { sessionId: fallbackSid }), true);
+  assert.equal(JSON.parse(fs.readFileSync(cuePath(fallbackSid), 'utf8')).command, '/mos:other');
+  const defaultSid = 'p5-cue-default';
+  assert.equal(cache.persistFromDecision({ decision_trace: { selector_next_move: null }, offer_next_step: null }, { sessionId: defaultSid }), true);
+  assert.equal(cache.readNextMove({ sessionId: defaultSid }), 'set a goal job');
+  delete process.env.MINDRIAN_INTENT_MATCH;
+  assert.equal(offer.selectorIds({ tierCandidatesSource: 'intent_match', tierCandidates: pool }), null);
+  assert.equal(engine.selectorChainHold({ tierCandidatesSource: 'intent_match', tierCandidates: [{ items: [{ id: '/mos:one' }] }] }, '/mos:two'), null);
+  if (prior !== undefined) process.env.MINDRIAN_INTENT_MATCH = prior;
+  const matchMs = []; const poolMs = [];
+  for (let i = 0; i < 200; i++) {
+    let t = process.hrtime.bigint(); matcher.matchJobs(dev.match_rows[i % dev.match_rows.length].text, { env: { MINDRIAN_INTENT_MATCH: 'on' } }); matchMs.push(Number(process.hrtime.bigint() - t) / 1e6);
+    t = process.hrtime.bigint(); NM.buildIntentLedgerPool(ids, null); poolMs.push(Number(process.hrtime.bigint() - t) / 1e6);
+  }
+  const mp95 = percentile(matchMs.slice(1), .95), mpCold = percentile(matchMs, .95);
+  const pp95 = percentile(poolMs.slice(1), .95), ppCold = percentile(poolMs, .95);
+  console.log(`R14 pool p95 ms: warm=${pp95.toFixed(3)} cold_included=${ppCold.toFixed(3)}`);
+  assert.ok(mp95 + pp95 <= 100 && mpCold + ppCold <= 100, `combined p95 exceeded: ${mp95 + pp95}, ${mpCold + ppCold}`);
+  console.log('ok readers: type lookup data shape');
+}
+function runDevpath() {
+  const H = require('./helpers/isolated-home-36925.cjs');
+  const iso = H.mkIsolatedHome('406-intent-devpath');
+  const roomDir = path.join(iso.roomsHome, 'intent-devpath');
+  fs.cpSync(path.join(root, 'tests/fixtures/272/room'), roomDir, { recursive: true });
+  const matcher = require('../lib/core/intent/job-match.cjs');
+  const engine = require('../lib/core/navigation-engine.cjs');
+  process.env.MINDRIAN_INTENT_MATCH = 'on';
+  for (const arm of ['bound', 'unbound']) {
+    const rows = [...dev.match_rows, ...dev.no_match_rows].filter((row) => (row.room === 'bound') === (arm === 'bound'));
+    let matched = 0; let pooled = 0; let noRunnable = 0;
+    for (const row of rows) {
+      const ids = matcher.matchJobs(row.text).ids;
+      if (ids.length) matched++;
+      const ctx = { intentMatchIds: ids, intentRoomBound: arm === 'bound', surface: 'cli', problemType: null };
+      if (arm === 'bound') ctx.roomDir = roomDir;
+      engine.decide({}, ctx);
+      if (Array.isArray(ctx.tierCandidates) && ctx.tierCandidates.length && ctx.tierCandidates[0].items && ctx.tierCandidates[0].items.length) pooled++;
+      if (ctx.intentMatchReason === 'matched_no_runnable') noRunnable++;
+    }
+    const rate = matched ? noRunnable / matched : 0;
+    console.log(`devpath ${arm}: rows=${rows.length} matched_above_floor=${matched} non_empty_pool=${pooled} matched_no_runnable=${noRunnable} rate=${rate.toFixed(4)}`);
+  }
+}
 if (part === 'matcher' || part === 'all') { try { runMatcher(); } catch(e) { console.error(`FAIL matcher: ${e.message}`); process.exitCode=1; } }
-for (const name of ['readers','egress']) if (part === name || part === 'all') console.log(`SKIP ${name}`);
+if (part === 'readers' || part === 'all') { try { runReaders(); } catch(e) { console.error(`FAIL readers: ${e.message}`); process.exitCode=1; } }
+if (part === 'egress' || part === 'all') console.log('SKIP egress');
+if (part === 'devpath') { try { runDevpath(); } catch(e) { console.error(`FAIL devpath: ${e.stack || e.message}`); process.exitCode=1; } }
 if (part === 'heldout') console.log('SKIP heldout');
 if (!process.exitCode) console.log('ALL PASS');
