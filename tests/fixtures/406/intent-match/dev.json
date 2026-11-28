@@ -1,0 +1,741 @@
+{
+  "schema": "406-p5-intent-match-fixture/1",
+  "set": "development",
+  "_note": "Drafted chat examples for development coverage across canonical jobs and no-match requests.",
+  "match_rows": [
+    {
+      "id": "dv-audit-room-1",
+      "text": "I want to check my room for missing pieces, stale claims, and weak evidence.",
+      "expected_job": "audit-room",
+      "expected_method": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-audit-room-2",
+      "text": "I have added a lot over time and worry the material no longer agrees. Can you help me find the gaps?",
+      "expected_job": "audit-room",
+      "expected_method": null,
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-audit-room-3",
+      "text": "My notes feel unreliable now; I need a careful review of what is outdated or poorly supported.",
+      "expected_job": "audit-room",
+      "expected_method": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-build-1",
+      "text": "I need to create a room or method that I do not have yet.",
+      "expected_job": "build",
+      "expected_method": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-build-2",
+      "text": "I cannot do this work in my current setup, so I want a new structure that fits it.",
+      "expected_job": "build",
+      "expected_method": null,
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-build-3",
+      "text": "How do I make a place for this venture and the way I need to work?",
+      "expected_job": "build",
+      "expected_method": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-compare-options-1",
+      "text": "I need to compare several choices using the same criteria.",
+      "expected_job": "compare-options",
+      "expected_method": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-compare-options-2",
+      "text": "I am torn between a few paths and want the tradeoffs laid out clearly.",
+      "expected_job": "compare-options",
+      "expected_method": null,
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-compare-options-3",
+      "text": "Can you help me see which option fits best when I judge them side by side?",
+      "expected_job": "compare-options",
+      "expected_method": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-connect-domains-1",
+      "text": "I want to find how another field solved a similar problem.",
+      "expected_job": "connect-domains",
+      "expected_method": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-connect-domains-2",
+      "text": "My own area has no clear answer, so I would like to borrow an idea from somewhere else.",
+      "expected_job": "connect-domains",
+      "expected_method": null,
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-connect-domains-3",
+      "text": "Could you look across different fields for a useful parallel to this challenge?",
+      "expected_job": "connect-domains",
+      "expected_method": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-decide-pursue-1",
+      "text": "I need to judge if this opportunity deserves months of my time.",
+      "expected_job": "decide-pursue",
+      "expected_method": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-decide-pursue-2",
+      "text": "I am unsure whether to commit to this direction or walk away; help me make a reasoned call.",
+      "expected_job": "decide-pursue",
+      "expected_method": null,
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-decide-pursue-3",
+      "text": "Before I invest more effort, I want to know whether this path is worth following.",
+      "expected_job": "decide-pursue",
+      "expected_method": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-design-solution-1",
+      "text": "I know the need and want to shape a solution that meets it.",
+      "expected_job": "design-solution",
+      "expected_method": "/mos:find-analogies",
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-design-solution-2",
+      "text": "Help me decide what to build and how its parts should answer the need.",
+      "expected_job": "design-solution",
+      "expected_method": "/mos:find-analogies",
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-design-solution-3",
+      "text": "I have the problem clear; now I need to settle on a design before construction starts.",
+      "expected_job": "design-solution",
+      "expected_method": "/mos:find-analogies",
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-explore-1",
+      "text": "I have no clear task yet and want to think aloud across a few ideas.",
+      "expected_job": "explore",
+      "expected_method": "/mos:think-hats",
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-explore-2",
+      "text": "I am still finding my way around this topic and want to see what is worth a closer look.",
+      "expected_job": "explore",
+      "expected_method": "/mos:think-hats",
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-explore-3",
+      "text": "Can we wander through some questions together while I work out what matters?",
+      "expected_job": "explore",
+      "expected_method": "/mos:think-hats",
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-file-meeting-1",
+      "text": "I want to capture what we said in the meeting and add it to my room.",
+      "expected_job": "file-meeting",
+      "expected_method": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-file-meeting-2",
+      "text": "My notes are the only record of that discussion; help me preserve the useful points.",
+      "expected_job": "file-meeting",
+      "expected_method": null,
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-file-meeting-3",
+      "text": "I just finished talking with the group and need the decisions and insights put somewhere safe.",
+      "expected_job": "file-meeting",
+      "expected_method": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-find-bottleneck-1",
+      "text": "I want to find which lagging part is holding back the rest.",
+      "expected_job": "find-bottleneck",
+      "expected_method": "/mos:find-bottlenecks",
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-find-bottleneck-2",
+      "text": "Most of this effort is moving, but one piece keeps slowing everything down. Help me locate it.",
+      "expected_job": "find-bottleneck",
+      "expected_method": "/mos:find-bottlenecks",
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-find-bottleneck-3",
+      "text": "What is the main constraint that stops progress across the whole venture?",
+      "expected_job": "find-bottleneck",
+      "expected_method": "/mos:find-bottlenecks",
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-find-problem-1",
+      "text": "I see symptoms but need to uncover the real cause underneath them.",
+      "expected_job": "find-problem",
+      "expected_method": "/mos:user-needs",
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-find-problem-2",
+      "text": "Help me get past what people complain about and identify the issue worth fixing.",
+      "expected_job": "find-problem",
+      "expected_method": "/mos:user-needs",
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-find-problem-3",
+      "text": "I do not want to treat the surface effect; I need to find what is actually broken.",
+      "expected_job": "find-problem",
+      "expected_method": "/mos:user-needs",
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-model-business-1",
+      "text": "I want to map how this idea creates, delivers, and captures value.",
+      "expected_job": "model-business",
+      "expected_method": "/mos:lean-canvas",
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-model-business-2",
+      "text": "I have a concept but cannot see how it becomes a working business; help me make that picture.",
+      "expected_job": "model-business",
+      "expected_method": "/mos:lean-canvas",
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-model-business-3",
+      "text": "Can you show how the pieces of this venture fit together to sustain it?",
+      "expected_job": "model-business",
+      "expected_method": "/mos:lean-canvas",
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-model-finances-1",
+      "text": "I need to lay out costs, revenue, funding, and runway for my venture.",
+      "expected_job": "model-finances",
+      "expected_method": "/mos:grade",
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-model-finances-2",
+      "text": "Help me understand how long our available resources can support the work and what they cover.",
+      "expected_job": "model-finances",
+      "expected_method": "/mos:grade",
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-model-finances-3",
+      "text": "I cannot tell if the financial side works; I need a clear view of inflows and expenses.",
+      "expected_job": "model-finances",
+      "expected_method": "/mos:grade",
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-navigate-1",
+      "text": "I want to redirect this conversation because we have drifted off track.",
+      "expected_job": "navigate",
+      "expected_method": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-navigate-2",
+      "text": "The earlier idea is stale; help me change how you respond or bring back useful room context.",
+      "expected_job": "navigate",
+      "expected_method": null,
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-navigate-3",
+      "text": "Can we shift your approach so this discussion gets useful again?",
+      "expected_job": "navigate",
+      "expected_method": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-plan-execution-1",
+      "text": "I want to set milestones, owners, and dates for the next three months.",
+      "expected_job": "plan-execution",
+      "expected_method": "/mos:act",
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-plan-execution-2",
+      "text": "We know the work but not who takes each part or when; help me turn it into a schedule.",
+      "expected_job": "plan-execution",
+      "expected_method": "/mos:act",
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-plan-execution-3",
+      "text": "How can I make the next stretch of work clear enough that people can carry it out?",
+      "expected_job": "plan-execution",
+      "expected_method": "/mos:act",
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-prepare-pitch-1",
+      "text": "I have a customer meeting coming up and want to prepare what I will say.",
+      "expected_job": "prepare-pitch",
+      "expected_method": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-prepare-pitch-2",
+      "text": "Help me get ready for the questions a partner may ask and leave with a clear next step.",
+      "expected_job": "prepare-pitch",
+      "expected_method": null,
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-prepare-pitch-3",
+      "text": "I need to walk into an upcoming discussion prepared to explain my venture and listen well.",
+      "expected_job": "prepare-pitch",
+      "expected_method": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-protect-assets-1",
+      "text": "I want to protect the ideas and know-how that others could copy.",
+      "expected_job": "protect-assets",
+      "expected_method": "/mos:challenge-assumptions",
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-protect-assets-2",
+      "text": "Help me understand how to keep our original work and rights from being taken.",
+      "expected_job": "protect-assets",
+      "expected_method": "/mos:challenge-assumptions",
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-protect-assets-3",
+      "text": "What should I do so the value we created stays defensible and ours?",
+      "expected_job": "protect-assets",
+      "expected_method": "/mos:challenge-assumptions",
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-surface-contradiction-1",
+      "text": "I want to find statements in my room that do not agree with each other.",
+      "expected_job": "surface-contradiction",
+      "expected_method": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-surface-contradiction-2",
+      "text": "Some of my saved material tells different stories; help me spot and resolve the conflict.",
+      "expected_job": "surface-contradiction",
+      "expected_method": null,
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-surface-contradiction-3",
+      "text": "Can you check where the room has inconsistent claims so I know what to trust?",
+      "expected_job": "surface-contradiction",
+      "expected_method": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-temporal-correction-1",
+      "text": "I need to correct the date my room uses as its reference.",
+      "expected_job": "temporal-correction",
+      "expected_method": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-temporal-correction-2",
+      "text": "My records show the wrong point in time; help me set the date straight.",
+      "expected_job": "temporal-correction",
+      "expected_method": null,
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-temporal-correction-3",
+      "text": "The calendar date I know differs from the one in my notes, so I need them aligned.",
+      "expected_job": "temporal-correction",
+      "expected_method": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-understand-market-1",
+      "text": "I want to learn the size and shape of the market around my idea.",
+      "expected_job": "understand-market",
+      "expected_method": "/mos:macro-trends",
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-understand-market-2",
+      "text": "Help me understand who is in this space and what forces are changing it.",
+      "expected_job": "understand-market",
+      "expected_method": "/mos:macro-trends",
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-understand-market-3",
+      "text": "I have a concept but need to know whether the market is large and active enough for it.",
+      "expected_job": "understand-market",
+      "expected_method": "/mos:macro-trends",
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-validate-idea-1",
+      "text": "I want to test whether my claim holds up under scrutiny.",
+      "expected_job": "validate-idea",
+      "expected_method": "/mos:validate-proposition",
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-validate-idea-2",
+      "text": "Help me check this idea against evidence before I build on it.",
+      "expected_job": "validate-idea",
+      "expected_method": "/mos:validate-proposition",
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-validate-idea-3",
+      "text": "I have an assumption I have not tested; show me how to find out if it stands.",
+      "expected_job": "validate-idea",
+      "expected_method": "/mos:validate-proposition",
+      "origin": "drafted",
+      "room": "bound"
+    }
+  ],
+  "no_match_rows": [
+    {
+      "id": "dv-n01",
+      "text": "thanks",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-n02",
+      "text": "ok",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-n03",
+      "text": "hello there, hope your day is going well",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-n04",
+      "text": "good morning",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-n05",
+      "text": "bye for now",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-n06",
+      "text": "What does this Python error mean?",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-n07",
+      "text": "How do I write a loop in JavaScript?",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-n08",
+      "text": "Why is my SQL query returning no rows?",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-n09",
+      "text": "Can you explain a regular expression?",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-n10",
+      "text": "What changed in the latest release?",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-n11",
+      "text": "Which version is current?",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-n12",
+      "text": "When will the next update ship?",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-n13",
+      "text": "What is the capital of Portugal?",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-n14",
+      "text": "How does photosynthesis work?",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-n15",
+      "text": "Why is the sky blue?",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-n16",
+      "text": "Who first mapped the Pacific Ocean?",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-n17",
+      "text": "want a joke please",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-n18",
+      "text": "help me understand this word",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-n19",
+      "text": "how does a rainbow form",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-n20",
+      "text": "need a quick definition of gravity",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-n21",
+      "text": "can you tell me the time",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-n22",
+      "text": "I want to know how clouds form",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-n23",
+      "text": "can you help with basic fractions",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-n24",
+      "text": "I want to know how a bicycle works",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-n25",
+      "text": "how do I boil an egg",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-n26",
+      "text": "need help choosing a book to read",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-n27",
+      "text": "can you explain why leaves change color",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-n28",
+      "text": "I want to know how tides work",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-n29",
+      "text": "how far away is the Moon",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-n30",
+      "text": "need a simple explanation of magnets",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-n31",
+      "text": "can you help me remember a spelling rule",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-n32",
+      "text": "I want to know how birds migrate",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-n33",
+      "text": "what is the difference between a star and a planet",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-n34",
+      "text": "tell me a short story",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "unbound"
+    },
+    {
+      "id": "dv-n35",
+      "text": "please repeat that sentence",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "bound"
+    },
+    {
+      "id": "dv-n36",
+      "text": "I cannot hear the audio clearly",
+      "expected_job": null,
+      "origin": "drafted",
+      "room": "unbound"
+    }
+  ]
+}
