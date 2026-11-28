@@ -210,7 +210,135 @@ function runReaders() {
   const pp95 = percentile(poolMs.slice(1), .95), ppCold = percentile(poolMs, .95);
   console.log(`R14 pool p95 ms: warm=${pp95.toFixed(3)} cold_included=${ppCold.toFixed(3)}`);
   assert.ok(mp95 + pp95 <= 100 && mpCold + ppCold <= 100, `combined p95 exceeded: ${mp95 + pp95}, ${mpCold + ppCold}`);
+  const sectionTimes = []; const goalTimes = [];
+  for (let i = 0; i < 200; i++) {
+    let t = process.hrtime.bigint(); NM.nextMoveForSection({ roomDir: scratchRoom, sectionDir: path.join(scratchRoom, 'problem-definition'), surface: 'cli', jobIds: ids }); sectionTimes.push(Number(process.hrtime.bigint() - t) / 1e6);
+    t = process.hrtime.bigint(); NM.nextMoveForGoalJob({ roomDir: scratchRoom, jobId: ids[0], jobIds: ids }); goalTimes.push(Number(process.hrtime.bigint() - t) / 1e6);
+  }
+  const sWarm = percentile(sectionTimes.slice(1), .95), sCold = percentile(sectionTimes, .95);
+  const gWarm = percentile(goalTimes.slice(1), .95), gCold = percentile(goalTimes, .95);
+  console.log(`R14b bound pool p95 ms: section warm=${sWarm.toFixed(3)} cold_included=${sCold.toFixed(3)}; goal warm=${gWarm.toFixed(3)} cold_included=${gCold.toFixed(3)}`);
+  assert.ok(mp95 + Math.max(sWarm, gWarm) <= 100 && mpCold + Math.max(sCold, gCold) <= 100, 'match plus bound pool p95 exceeded 100 ms');
   console.log('ok readers: type lookup data shape');
+}
+function walkFiles(dir) {
+  if (!fs.existsSync(dir)) return [];
+  const out = [];
+  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, ent.name);
+    if (ent.isDirectory()) out.push(...walkFiles(p));
+    else { try { out.push(fs.readFileSync(p)); } catch (_e) {} }
+  }
+  return out;
+}
+async function runEgress() {
+  const marker = 'zqxmarker';
+  const matcher = require('../lib/core/intent/job-match.cjs');
+  const tokenize = require('../lib/core/intent/stop-words.cjs').tokenize;
+  const engine = require('../lib/core/navigation-engine.cjs');
+  const H = require('./helpers/isolated-home-36925.cjs');
+  const iso = H.mkIsolatedHome('406-intent-egress');
+  const prior = process.env.MINDRIAN_INTENT_MATCH;
+  process.env.MINDRIAN_INTENT_MATCH = 'on';
+  const rows = dev.match_rows.slice(0, 5);
+  assert.equal(rows.length, 5);
+  const vocabText = JSON.stringify(vocabulary.jobs || vocabulary);
+  for (const row of rows) {
+    const msg = `${row.text} ${marker}`;
+    const ids = matcher.matchJobs(row.text).ids;
+    const ctx = { intentMatchIds: ids, intentRoomBound: false, surface: 'cli', operator: 'DECISION_GATE', sectionPath: 'problem-definition', brainAvailable: false, roomState: {} };
+    const decision = engine.decide({ user_message: msg, message: msg, text: msg }, ctx);
+    const serialized = JSON.stringify({ decision, trace: decision.decision_trace, files: walkFiles(iso.home).concat(walkFiles(iso.roomsHome), walkFiles(process.env.HOME || iso.home)).map(b => b.toString('utf8')) });
+    assert.ok(!serialized.includes(marker), 'marker leaked to decision, trace, or persisted output');
+    const serializedTokens = new Set(tokenize(serialized));
+    const vocabTokens = new Set(tokenize(vocabText));
+    assert.ok(!serializedTokens.has(marker), 'marker token leaked');
+    const reasonTokens = matcher.matchJobs(row.text).reason_tokens;
+    for (const token of reasonTokens) assert.ok(!Object.prototype.hasOwnProperty.call(decision, token), `reason token became decision field: ${token}`);
+    assert.ok(!serialized.includes('reason_tokens'), 'reason token collection leaked');
+  }
+  for (const row of [...dev.match_rows, ...dev.no_match_rows]) assert.ok(matcher.matchJobs(row.text).ids.every(id => vocabulary.ids.includes(id)), 'matcher returned an id outside the closed vocabulary');
+  const bad = engine.decide({}, { intentMatchIds: ['not-a-job', '../x', 'audit-room '], surface: 'cli' });
+  assert.notEqual(bad.decision_trace && bad.decision_trace.selector_next_move && bad.decision_trace.selector_next_move.nest_source, 'intent_match');
+
+  // E3 captures the existing chain recommender payload at its shipped seam.
+  let captured = null;
+  const chainPath = require.resolve('../lib/brain/chain-recommender.cjs');
+  const originalChain = require.cache[chainPath];
+  const chainModule = originalChain || { id: chainPath, filename: chainPath, loaded: true, exports: {} };
+  const chainExports = chainModule.exports;
+  const oldOffer = chainExports.chainOfferForReach;
+  chainExports.chainOfferForReach = async (...args) => { captured = args; return null; };
+  require.cache[chainPath] = chainModule;
+  delete require.cache[require.resolve('../lib/mcp/tools/sensors.cjs')];
+  const sensors = require('../lib/mcp/tools/sensors.cjs');
+  let suggest;
+  sensors.register({ registerTool(name, _schema, handler) { if (name === 'suggest_next') suggest = handler; } }, {});
+  assert.equal(typeof suggest, 'function');
+  const originalFetch = global.fetch;
+  let suggestOff = 0, suggestOn = 0, decideOff = 0, decideOn = 0;
+  const countFetch = async (...args) => { countFetch.count++; return { ok: false, status: 503, json: async () => ({}) }; };
+  countFetch.count = 0; global.fetch = countFetch;
+  delete process.env.MINDRIAN_INTENT_MATCH;
+  await suggest({ user_text: marker }, {}); suggestOff = countFetch.count;
+  process.env.MINDRIAN_INTENT_MATCH = 'on';
+  await suggest({ user_text: marker }, {}); suggestOn = countFetch.count - suggestOff;
+  countFetch.count = 0;
+  delete process.env.MINDRIAN_INTENT_MATCH;
+  const e4Ids = matcher.matchJobs(rows[0].text, { env: { MINDRIAN_INTENT_MATCH: 'on' } }).ids;
+  assert.ok(e4Ids.length > 0, 'E4 needs an above-floor message');
+  const e4Ctx = () => ({ surface: 'cli', brainAvailable: false, intentMatchIds: e4Ids.slice(), intentRoomBound: false });
+  engine.decide({}, e4Ctx()); decideOff = countFetch.count;
+  countFetch.count = 0;
+  process.env.MINDRIAN_INTENT_MATCH = 'on';
+  const e4On = e4Ctx(); engine.decide({}, e4On); decideOn = countFetch.count;
+  assert.equal(e4On.tierCandidatesSource, 'intent_match', 'E4 on-arm must take the matched pool path');
+  global.fetch = originalFetch;
+  assert.equal(suggestOn, suggestOff, 'switch changed suggest_next Brain call count');
+  assert.equal(decideOn, decideOff, 'switch changed decide Brain call count');
+  console.log(`E4 brain calls: suggest_next off=${suggestOff} on=${suggestOn}; decide off=${decideOff} on=${decideOn}`);
+  assert.ok(!JSON.stringify(captured || []).includes(marker), 'marker leaked to chainOfferForReach args');
+  const allReasons = rows.flatMap(r => matcher.matchJobs(r.text).reason_tokens);
+  for (const token of allReasons) assert.ok(!JSON.stringify(captured || []).includes(token), `reason token in chain payload: ${token}`);
+  const bornHook = require('./helpers/isolated-home-36925.cjs').birthFixtureRoom({ iso, slug: 'hook-room', vname: 'Test Venture', ventureText: 'Test venture onboarding platform' });
+  assert.ok(bornHook && bornHook.ok === true, 'E2 fixture birth failed');
+  const hookRoom = fs.realpathSync(bornHook.roomDir);
+  const hookEnv = Object.assign({}, iso.env, {
+    HOME: iso.home,
+    MINDRIAN_HOME: path.join(iso.home, 'mindrian'),
+    MINDRIAN_ROOMS_HOME: iso.roomsHome,
+    MINDRIAN_BRAIN_URL: 'http://127.0.0.1:9',
+    MINDRIAN_INTENT_MATCH: 'on',
+    MINDRIAN_ROOM_DIR: hookRoom,
+    MINDRIAN_ROOMS_ROOT: iso.roomsHome,
+    MINDRIAN_COPILOT_INJECT_FINDINGS: '0',
+    MINDRIAN_VOICE_REMINDER: '0',
+    MINDRIAN_NAV_NO_SUPPRESS: '1',
+    MOS_NAV_TEST_DISABLE_DRAIN: '1',
+  });
+  const hookRun = spawnSync(process.execPath, [path.join(root, 'scripts/intent-classifier.cjs')], {
+    input: JSON.stringify({ user_message: `check my room for gaps, drift and weak evidence ${marker}`, session_id: 'egress-hook-session' }),
+    env: hookEnv, cwd: hookRoom, encoding: 'utf8', timeout: 20000,
+  });
+  assert.notEqual(hookRun.error && hookRun.error.code, 'EACCES', 'hook child could not run in sandbox');
+  assert.equal(hookRun.status, 0, `hook child did not complete: status=${hookRun.status} error=${hookRun.error && hookRun.error.message}`);
+  const hookBytes = walkFiles(iso.home).concat(walkFiles(iso.roomsHome));
+  assert.ok(!hookBytes.some(b => b.includes(Buffer.from(marker))), 'marker leaked to a hook file');
+  assert.ok(!(hookRun.stdout || '').includes(marker), 'marker leaked to hook stdout block');
+  assert.ok((hookRun.stdout || '').indexOf('NAVIGATION DECISION (engine v1)') !== -1, 'E2 hook must print the decision block (engine ran)');
+  const sensorsPath = require.resolve('../lib/mcp/tools/sensors.cjs');
+  const Module = require('node:module');
+  const sensorProbe = new Module(sensorsPath, module);
+  sensorProbe.filename = sensorsPath;
+  sensorProbe.paths = Module._nodeModulePaths(path.dirname(sensorsPath));
+  sensorProbe._compile(fs.readFileSync(sensorsPath, 'utf8') + '\nmodule.exports._testResolveNextMove = resolveNextMove;\n', sensorsPath);
+  const defaultCall = sensorProbe.exports._testResolveNextMove('e6-session', hookRoom, 'problem-definition');
+  const explicitEmpty = sensorProbe.exports._testResolveNextMove('e6-session', hookRoom, 'problem-definition', { jobIds: [] });
+  assert.deepEqual(defaultCall, explicitEmpty, 'three-argument caller differs from explicit empty jobIds');
+  if (oldOffer === undefined) delete chainExports.chainOfferForReach; else chainExports.chainOfferForReach = oldOffer;
+  if (originalChain) require.cache[chainPath] = originalChain; else delete require.cache[chainPath];
+  if (prior === undefined) delete process.env.MINDRIAN_INTENT_MATCH; else process.env.MINDRIAN_INTENT_MATCH = prior;
+  console.log('ok egress: decision, selector ids, and suggest_next payload');
 }
 function runDevpath() {
   const H = require('./helpers/isolated-home-36925.cjs');
@@ -238,7 +366,7 @@ function runDevpath() {
 }
 if (part === 'matcher' || part === 'all') { try { runMatcher(); } catch(e) { console.error(`FAIL matcher: ${e.message}`); process.exitCode=1; } }
 if (part === 'readers' || part === 'all') { try { runReaders(); } catch(e) { console.error(`FAIL readers: ${e.message}`); process.exitCode=1; } }
-if (part === 'egress' || part === 'all') console.log('SKIP egress');
+if (part === 'egress' || part === 'all') runEgress().then(() => { if (!process.exitCode) console.log('ALL PASS'); }).catch(e => { console.error(`FAIL egress: ${e.stack || e.message}`); process.exitCode=1; });
 if (part === 'devpath') { try { runDevpath(); } catch(e) { console.error(`FAIL devpath: ${e.stack || e.message}`); process.exitCode=1; } }
 if (part === 'heldout') console.log('SKIP heldout');
-if (!process.exitCode) console.log('ALL PASS');
+if (part !== 'egress' && part !== 'all' && !process.exitCode) console.log('ALL PASS');
