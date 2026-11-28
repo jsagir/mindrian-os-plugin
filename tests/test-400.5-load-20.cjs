@@ -145,6 +145,9 @@ function classifyDebugLine(l) {
   const s = String(l || '');
   if (!s.includes('UserPromptSubmit')) return null;
   if (/\bsuccess:/.test(s) || /finished with status 0\b/.test(s)) return 'ok';
+  // A debug line that echoes the hook's own JSON output ("Checking first line for async", "Parsed initial response")
+  // carries the context text, which can hold the word timeout (the note "hook_timeout" of a missed turn). It is output, not a status.
+  if (/Parsed initial response|Checking first line for async|"additionalContext"/.test(s)) return 'ok';
   if (/cancel|timed out|timeout/i.test(s)) return 'cancel';
   if (/\b(running|executing|starting)\b/i.test(s)) return 'start';
   return null;
@@ -518,7 +521,9 @@ async function selfTest() {
     check('S3 a response that names a timeout counts as a cancel', t.cancels === 1, JSON.stringify(t));
     const okLine = '2026-11-27T11:16:08.533Z [DEBUG] "Hook UserPromptSubmit (UserPromptSubmit) success:\\nMindrianOS prompt help was skipped on 1 earlier prompt(s): hook_timeout"';
     check('S3 a debug success line with the word timeout in its output is not a cancel', classifyDebugLine(okLine) === 'ok', classifyDebugLine(okLine));
-    check('S3 a debug line that names a UserPromptSubmit timeout is a cancel', classifyDebugLine('2026-11-27T11:16:08.533Z [DEBUG] Hooks: UserPromptSubmit [node x] timed out after 3000ms') === 'cancel');
+    const echoLine = '2026-11-28T08:06:22.514Z [DEBUG] Hooks: Parsed initial response: {"continue":true,"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"MindrianOS prompt help was skipped on 1 earlier prompt(s): hook_timeout"}}';
+    check('S3 a debug line that echoes the hook JSON output with the word timeout in its context is not a cancel', classifyDebugLine(echoLine) === 'ok', classifyDebugLine(echoLine));
+    check('S3 a debug line that names a UserPromptSubmit timeout is a cancel',classifyDebugLine('2026-11-27T11:16:08.533Z [DEBUG] Hooks: UserPromptSubmit [node x] timed out after 3000ms') === 'cancel');
   }
 
   // S4: CPU load start and stop.
