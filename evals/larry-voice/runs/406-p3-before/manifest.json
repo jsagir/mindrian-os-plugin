@@ -45,13 +45,13 @@
   "replies_sha256": "83aa41727e40efb894912189604ff19d8a86a8049a57259495f49a538a5e9774",
   "inputs_clean": true,
   "executables": {
-    "node": "/home/jsagi/.nvm/versions/node/v22.23.1/bin/node",
-    "claude": "/home/jsagi/.local/share/claude/versions/2.1.332"
+    "node": "~/.nvm/versions/node/v22.23.1/bin/node",
+    "claude": "~/.local/share/claude/versions/2.1.332"
   },
   "created": "2026-11-28T03:49:13.148Z",
   "samples": 1,
   "model": "opus",
   "skipped": {},
   "credential_route": "host_login",
-  "seal": "aa052f5165ace9617266ae22cb542651572c2f55fba21e5b2ad77374fdabcb86"
+  "seal": "617ab736a7c27deee39ce20299f6d9725a076efcf598560d4d37c27efc29be9a"
 }
