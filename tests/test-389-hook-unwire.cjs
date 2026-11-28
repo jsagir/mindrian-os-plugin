@@ -88,9 +88,12 @@ check('the census dropped by exactly one command (UserPromptSubmit one less) and
   // Plan 370-06 (owner answers O6B and O8, 2026-11-08) then ADDED one PreToolUse command on purpose
   // (the review contract hook, matcher Write, timeout 3, log-only). It is a deliberate change: total
   // and PreToolUse are one higher, and the two onFailure block commands stay the same.
+  // Phase 400.5 Path H (plan 13 contract): the six UserPromptSubmit hooks run in one dispatcher process:
+  // the six UserPromptSubmit commands became one dispatcher command, so the total is 36 and
+  // UserPromptSubmit is 1.
   const expected = Object.assign({}, BEFORE, {
-    total: BEFORE.total - 1 + 1,
-    UserPromptSubmit: BEFORE.UserPromptSubmit - 1,
+    total: 36,
+    UserPromptSubmit: 1,
     PreToolUse: BEFORE.PreToolUse + 1,
   });
   assert.deepStrictEqual(now, expected);
@@ -98,8 +101,16 @@ check('the census dropped by exactly one command (UserPromptSubmit one less) and
 
 check('the first-install router group stays in UserPromptSubmit and exactly two commands carry onFailure block', () => {
   const doc = loadHooks();
-  const router = commandsOf(doc, 'UserPromptSubmit').filter((c) => c.command.includes('first-install-router.cjs'));
-  assert.strictEqual(router.length, 1, 'router commands ' + router.length);
+  // Phase 400.5 Path H (plan 13 contract): the six UserPromptSubmit hooks run in one dispatcher process:
+  // the router runs inside the one dispatcher command, as the check first-install-router of CHECKS.
+  const cmds = commandsOf(doc, 'UserPromptSubmit');
+  assert.strictEqual(cmds.length, 1, 'UserPromptSubmit commands ' + cmds.length);
+  assert.ok(cmds[0].command.includes('scripts/userprompt-dispatch.cjs"'), 'the one command is not the dispatcher: ' + cmds[0].command);
+  const { CHECKS } = require('../scripts/userprompt-dispatch.cjs');
+  const router = CHECKS.filter((c) => c.file === 'scripts/first-install-router.cjs');
+  assert.strictEqual(router.length, 1, 'router checks ' + router.length);
+  assert.strictEqual(router[0].id, 'first-install-router', 'router check id ' + router[0].id);
+  assert.deepStrictEqual(router[0].argv, [], 'router check argv ' + JSON.stringify(router[0].argv));
   let blockers = 0;
   for (const ev of Object.keys(doc.hooks || {})) {
     for (const c of commandsOf(doc, ev)) if (c.onFailure === 'block') blockers++;
