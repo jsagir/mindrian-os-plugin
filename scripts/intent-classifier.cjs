@@ -99,10 +99,7 @@ const ZERO_SCORE_GATE_MIN_TOKENS = (function () {
   return n;
 })();
 
-const STOP_WORDS = new Set([
-  'a', 'an', 'the', 'of', 'to', 'in', 'on', 'at',
-  'and', 'or', 'but', 'is', 'are', 'was', 'were', 'be', 'been',
-]);
+const { STOP_WORDS, tokenize } = require('../lib/core/intent/stop-words.cjs');
 
 // Brand / boilerplate STOP-SET (2026-06-28 fix). Product-branded and paste-chrome
 // tokens are credited by scoreRoom as if they were real room-name or entity
@@ -281,20 +278,6 @@ function discoverSealedRooms(root, deadline) {
 // ---------------------------------------------------------------------------
 // Tokenizer + fingerprint builder
 // ---------------------------------------------------------------------------
-
-function tokenize(text) {
-  if (!text || typeof text !== 'string') return [];
-  const lowered = text.toLowerCase();
-  const rough = lowered.split(/[^a-z0-9]+/);
-  const out = [];
-  for (const t of rough) {
-    if (!t) continue;
-    if (t.length < 2) continue;
-    if (STOP_WORDS.has(t)) continue;
-    out.push(t);
-  }
-  return out;
-}
 
 function splitRoomName(name) {
   if (!name || typeof name !== 'string') return [];
