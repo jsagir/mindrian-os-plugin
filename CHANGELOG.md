@@ -1,3 +1,8 @@
+## [Unreleased] -- v2.0.0-beta.98 (in progress)
+
+### Added
+- 
+
 ## [2.0.0-beta.97] - 2026-11-28
 
 ### Fixed
