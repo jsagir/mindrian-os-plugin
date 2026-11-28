@@ -14,7 +14,7 @@ protocol: "$HOME/.claude/protocols/agent-interaction-protocol.md applies."
 
 1. P1 (pins) after F1 merges. Then P2 is applied to 404-04 before its Task 0.
 2. P3 then P4 on one branch (`work/406-voice`), after P1.
-3. P5 (r2) on the 400.5 lane, after plan 04 and its census. Goldfish round 3 is resolved. P5 ships with the switch `MINDRIAN_INTENT_MATCH` off. Then 400.5 plan 05 once, with 1 extra contention arm with the switch on. Then the 400.5 lane and P5 merge together. If plan 05 fails, cut 1 ships without the 400.5 lane and without P5.
+3. P5 (r3) on the 400.5 lane, after plan 04 and its census. Goldfish rounds 3 and 4 are resolved. P5 ships the local pick only; the Theo validation is deferred to cut 2. P5 ships with the switch `MINDRIAN_INTENT_MATCH` off. Then 400.5 plan 05 once, with 1 extra contention arm with the switch on. Then the 400.5 lane and P5 merge together. If plan 05 fails, cut 1 ships without the 400.5 lane and without P5.
 
 P3 and P5 share no file (PROVEN by the `files_modified` lists). P4 and P5 share no file. P1 and P5 share no file.
 
@@ -26,7 +26,7 @@ P3 and P5 share no file (PROVEN by the `files_modified` lists). P4 and P5 share 
 | 406-P2 404-04 correction | The planning branch work/405-desktop | The plan check of 404-04 again | .planning/phases/404-theo-recipes/404-04-PLAN.md | none (the 404 plan owner applies it) | 27 |
 | 406-P3 loaded voice probe | New branch `work/406-voice` from the stage tip with F1 and P1 | G-402; tests/test-261125-runtime-core-forced-style.cjs; tests/test-3696-rubric-eval.cjs; the byte cap leg | output-styles/destijl.md; scripts/eval-larry-voice.cjs; tests/test-3696-rubric-eval.cjs; tests/test-261125-runtime-core-forced-style.cjs; evals/larry-voice/README.md; new run records | the credential for isolated probes (NEEDS_HUMAN) | 28 |
 | 406-P4 voice mark rule and log | The tip of `work/406-voice` after P3 | G-402 (with the new P4 line); tests/test-406-voice-mark-log.cjs; the caller tests of lib/hmi/turn-text.cjs | output-styles/destijl.md; lib/hmi/turn-text.cjs; lib/hmi/voice-style-log.cjs; scripts/check-voice-style.cjs; tests/test-406-voice-mark-log.cjs; tests/fixtures/406/voice-mark-turns/; tests/run-all-402.sh | the owner drives 40 live turns | 29 |
-| 406-P5 intent classifier (r2) | New branch `work/406-p5` from the 4005 tree tip after plan 04 and its census | G-4005 (with the P5 line) and CENSUS_COMPARE OK of 400.5-04-after-census.txt against 406-P5-after-census.txt; the 23 pin tests of map 8.1; tests/run-all-402.sh; tests/run-all-395.sh | lib/core/intent/job-match.cjs; lib/core/intent/stop-words.cjs; data/method-problem-types.json; scripts/intent-classifier.cjs; lib/core/feyminto/next-move.cjs; lib/core/feyminto/theo-ask.cjs; lib/core/navigation-engine.cjs; lib/core/section-ruling-candidates.cjs; lib/mcp/tools/sensors.cjs; tests/test-larry-intent-match.cjs; tests/fixtures/406/intent-match/; tests/run-all-400.5.sh | Goldfish round 3 resolved (406-P5-GOLDFISH-R3-RESOLUTION.md); the owner reads the held-out set before Task 5; the switch-on commit is a later owner item | 30 |
+| 406-P5 intent classifier (r3) | New branch `work/406-p5` from the 4005 tree tip after plan 04 and its census | G-4005 (with the P5 line) and CENSUS_COMPARE OK of 400.5-04-after-census.txt against 406-P5-after-census.txt; the 23 pin tests of map 8.1; tests/run-all-402.sh; tests/run-all-395.sh | lib/core/intent/job-match.cjs; lib/core/intent/stop-words.cjs; data/method-problem-types.json; scripts/intent-classifier.cjs; lib/core/feyminto/next-move.cjs; lib/core/navigation-engine.cjs; lib/core/navigation-engine-offer.cjs; lib/core/section-ruling-candidates.cjs; lib/mcp/tools/sensors.cjs; tests/test-larry-intent-match.cjs; tests/fixtures/406/intent-match/; tests/run-all-400.5.sh | Goldfish rounds 3 and 4 resolved (406-P5-GOLDFISH-R3-RESOLUTION.md); the owner reads the held-out set before Task 5; the switch-on commit is a later owner item | 30 |
 
 ## The first failing test of each plan
 
@@ -50,5 +50,6 @@ P3 and P5 share no file (PROVEN by the `files_modified` lists). P4 and P5 share 
 - P4: 40 interactive turns driven by the owner (20 gate, 20 non-gate).
 - P5: the owner reads and approves the held-out set before the held-out score (Task 5). Tasks 2 to 4 use the development set and do not wait.
 - P5: the switch-on commit (default `on`) is a later owner item, after the held-out gate passed and the owner read the result.
+- P5: the owner can overrule the O-C deviation (the Theo validation deferred to cut 2; map 8.3 item 6, round 4 N1).
 - P5: 400.5 plan 05 needs 1 extra contention arm with `MINDRIAN_INTENT_MATCH=on`; the 400.5 plan owner applies that patch to 400.5-05-PLAN.md (it is in the 4005 tree, read only for this step).
 - O-D (map section 12) stays open; it does not block a plan.
