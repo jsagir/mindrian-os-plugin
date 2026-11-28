@@ -1,4 +1,4 @@
-HEAD 9a5a84efaa4526c267c16bc2b6b26fb580f55676
+HEAD ff96fdd52c62d1242ce24b7d9856167d248276ef
 NAMED FAIL tests/test-261029-qef-hook-timeouts.cjs exit=1 first=  FAIL A1 shape: only timeout and onFailure differ from a13ab61f1
 NAMED PASS tests/test-385-hook-unwire.cjs
 NAMED PASS tests/test-389-hook-unwire.cjs
@@ -61,6 +61,7 @@ HOOKS_LIST tests/test-386-web-credential-hook.cjs
 HOOKS_LIST tests/test-391-ledger-2-1-319.cjs
 HOOKS_LIST tests/test-396-theo-route-matrix.cjs
 HOOKS_LIST tests/test-400-3-guard-deadline.cjs
+HOOKS_LIST tests/test-402-card-fire-lock-wait.cjs
 HOOKS_LIST tests/test-auto-explore-canon-part-8.cjs
 HOOKS_LIST tests/test-auto-explore-fingerprint.cjs
 HOOKS_LIST tests/test-brain-response-sanitize.cjs
@@ -75,11 +76,11 @@ HOOKS PASS tests/test-239-brain-tool-liveness.cjs
 HOOKS PASS tests/test-239-verify-release-section-18.cjs
 HOOKS PASS tests/test-251-skeleton-split.cjs
 HOOKS PASS tests/test-260906-gr1-brain-shaped-tool-gate.cjs
-HOOKS PASS tests/test-261118-vbv-hook-telemetry-queue.cjs
+HOOKS FAIL tests/test-261118-vbv-hook-telemetry-queue.cjs exit=1 first=FAIL - Q9 session start: gsd-graph-derive-drain.cjs starts the drain detached with --sweep; a real run drains; hooks.json is unchanged: database is locked
 HOOKS PASS tests/test-341-update-collapsed.cjs
 HOOKS PASS tests/test-355-part8-egress.cjs
 HOOKS PASS tests/test-359-devonly-tripwire.cjs
-HOOKS FAIL tests/test-369.1-desktop-artifact.cjs exit=1 first=FAIL: safety the test left the repo git status unchanged -- git status changed during the run
+HOOKS PASS tests/test-369.1-desktop-artifact.cjs
 HOOKS PASS tests/test-36925-brief-wiring.cjs
 HOOKS FAIL tests/test-3696-isolation.cjs exit=1 first=FAIL: B5b every evidence line of the table still holds in the file at the stated line
 HOOKS PASS tests/test-3696-operation-probe.cjs
@@ -87,11 +88,12 @@ HOOKS PASS tests/test-370-hook.cjs
 HOOKS PASS tests/test-370-tripolar.cjs
 HOOKS PASS tests/test-380-budget.cjs
 HOOKS SKIP tests/test-380-build.cjs
-HOOKS FAIL tests/test-384-perf-harness.cjs exit=1 first=  FAIL B9 the real range base..HEAD passes :: 1 phase-guard: 1416 commit(s) checked
+HOOKS FAIL tests/test-384-perf-harness.cjs exit=1 first=  FAIL B9 the real range base..HEAD passes :: 1 phase-guard: 1453 commit(s) checked
 HOOKS PASS tests/test-386-web-credential-hook.cjs
 HOOKS PASS tests/test-391-ledger-2-1-319.cjs
 HOOKS PASS tests/test-396-theo-route-matrix.cjs
 HOOKS PASS tests/test-400-3-guard-deadline.cjs
+HOOKS PASS tests/test-402-card-fire-lock-wait.cjs
 HOOKS FAIL tests/test-auto-explore-canon-part-8.cjs exit=1 first=not ok 2 - 117-05 canon-part-8 Test 2: hooks/hooks.json contains mcp__brain_.* matcher invoking brain-response-sanitize-hook.cjs
 HOOKS FAIL tests/test-auto-explore-fingerprint.cjs exit=1 first=not ok 3 - hook with .room-root but no room.db marks Tier 0 in ledger
 HOOKS PASS tests/test-brain-response-sanitize.cjs
@@ -102,7 +104,7 @@ HOOKS PASS tests/test-post-compact-nav04-closure.cjs
 HOOKS PASS tests/test-r1-posttooluse-interceptor-spike.cjs
 FEYN PASS lib/memory/feynman-prompts.test.cjs
 FEYN PASS lib/memory/narrative-schema.test.cjs
-FEYN PASS scripts/vault-section-minto-generator.test.cjs
+FEYN FAIL scripts/vault-section-minto-generator.test.cjs (exit 1)
 FEYN PASS lib/memory/feynman-prompts-drift.test.cjs
 FEYN PASS scripts/vault-section-minto-generator.integration.test.cjs
 FEYN PASS scripts/vault-regenerate-all.test.cjs
