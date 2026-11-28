@@ -31,9 +31,9 @@ function cleanRollback(batchId) {
 }
 function makeBatch() {
   return require('../lib/brain/curation-batch.cjs').makeBatch({
-    batchId: 'phase-401-retired-test',
-    forwardCyphers: cleanForward('phase-401-retired-test'),
-    rollbackCyphers: cleanRollback('phase-401-retired-test'),
+    batchId: 'phase-132-curation-batch-401',
+    forwardCyphers: cleanForward('phase-132-curation-batch-401'),
+    rollbackCyphers: cleanRollback('phase-132-curation-batch-401'),
   });
 }
 function refusalArm(withCreds) {
