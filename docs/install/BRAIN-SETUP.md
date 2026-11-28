@@ -117,6 +117,24 @@ opaque error and never a silent local substitute.
 
 On POSIX, all three key-bearing files (the two `.env`-style files plus the install-token cache) MUST be `chmod 600`. The resolver refuses to load a key from a group/world-readable file (SEC-02).
 
+## User-side `.mcp.json` snippet (hand-wired setups only)
+
+The plugin ships its own `.mcp.json` and registers the `mindrian-brain` server for you. Use this block only if you wire the server by hand in another project. The server name must stay `mindrian-brain`, because the canonical tool names start with it.
+
+```json
+{
+  "mcpServers": {
+    "mindrian-brain": {
+      "command": "node",
+      "args": ["/absolute/path/to/MindrianOS-Plugin/scripts/mindrian-brain-mcp-client.cjs"],
+      "alwaysLoad": true
+    }
+  }
+}
+```
+
+Replace the path with the absolute folder of the installed plugin. The shape matches the `mindrian-brain` entry in the plugin's own `.mcp.json`.
+
 ## References
 
 - `.planning/phases/127-brain-mcp-local-stdio-shim/127-CONTEXT.md` (design contract for this milestone)
