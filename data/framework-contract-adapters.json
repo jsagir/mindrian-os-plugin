@@ -1,0 +1,80 @@
+{
+  "schema_version": "2.0",
+  "adapters": [
+    {
+      "surface": "/mos:structure-argument",
+      "sub_mode": "pyramid-argument",
+      "profile_id": "pws-pyramid-principle",
+      "profile_version": "0.1.0",
+      "contract_refs": [
+        "pws/pyramid-principle@0.1.0"
+      ],
+      "filing": "fileEvidenceWithReadback"
+    },
+    {
+      "surface": "/mos:structure-argument",
+      "sub_mode": "mece-partition",
+      "profile_id": "pws-mece-partition",
+      "profile_version": "0.1.0",
+      "contract_refs": [
+        "pws/mece-partition@0.1.0"
+      ],
+      "filing": "fileEvidenceWithReadback"
+    },
+    {
+      "surface": "/mos:bono",
+      "sub_mode": "bono",
+      "profile_id": "pws-bono-validation",
+      "profile_version": "0.1.0",
+      "contract_refs": [
+        "pws/bono-validation@0.1.0"
+      ],
+      "filing": "fileEvidenceWithReadback",
+      "hooks": [
+        "topic-confirm",
+        "hypothesis-confirm",
+        "ruling"
+      ]
+    },
+    {
+      "surface": "/mos:map-unknowns",
+      "sub_mode": "unknowns-matrix",
+      "profile_id": "pws-knowns-unknowns",
+      "profile_version": "0.1.0",
+      "contract_refs": [
+        "pws/knowns-unknowns@0.1.0"
+      ],
+      "filing": "fileEvidenceWithReadback"
+    },
+    {
+      "surface": "/mos:analyze-systems",
+      "sub_mode": "systems-analysis",
+      "profile_id": "pws-systems-map",
+      "profile_version": "0.1.0",
+      "contract_refs": [
+        "pws/systems-map@0.1.0"
+      ],
+      "filing": "fileEvidenceWithReadback"
+    },
+    {
+      "surface": "/mos:build-thesis",
+      "sub_mode": "thesis-build",
+      "profile_id": "pws-value-proposition-build",
+      "profile_version": "0.1.0",
+      "contract_refs": [
+        "pws/value-proposition-build@0.1.0"
+      ],
+      "filing": "fileEvidenceWithReadback"
+    },
+    {
+      "surface": "/mos:validate-proposition",
+      "sub_mode": "value-prop",
+      "profile_id": "pws-value-proposition-screen",
+      "profile_version": "0.1.0",
+      "contract_refs": [
+        "pws/value-proposition-screen@0.1.0"
+      ],
+      "filing": "fileEvidenceWithReadback"
+    }
+  ]
+}

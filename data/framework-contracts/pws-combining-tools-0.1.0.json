@@ -1,0 +1,149 @@
+{
+  "schema_version": "2.0",
+  "id": "pws/combining-tools",
+  "version": "0.1.0",
+  "title": "PWS Combining Tools Orchestration",
+  "framework": "Week 7 Combining Tools for Deep Opportunity Exploration",
+  "profile": "pws-combining-tools",
+  "status": "proposed",
+  "authority": {
+    "kind": "pws-book-chapter",
+    "commit": "222aa196f8260d3e55121b867a3714360ef88ecc",
+    "path": "chapters/week-07-combining-tools.md",
+    "source_status": "draft-v3-enriched",
+    "strength": "proposed-policy-from-source-sequence"
+  },
+  "accepts": [
+    "domain.brief",
+    "domain.representation",
+    "performance.baseline",
+    "evidence.bundle",
+    "framework.catalog"
+  ],
+  "produces": [
+    "performance.gap",
+    "framework.handoff",
+    "use_case",
+    "orchestration.trace"
+  ],
+  "steps": [
+    {
+      "id": "represent-domain",
+      "title": "Represent the system, lifecycle, capability, or user struggle",
+      "input": ["domain.brief", "evidence.bundle"],
+      "output": ["domain.representation"],
+      "completion": "The selected representation states its boundary, units, evidence, and why this lens fits."
+    },
+    {
+      "id": "establish-gap",
+      "title": "Name the measured performance gap",
+      "input": ["domain.representation", "performance.baseline"],
+      "output": ["performance.gap"],
+      "completion": "Expected and observed performance, affected part, and evidence limits are explicit."
+    },
+    {
+      "id": "select-by-io-fit",
+      "title": "Select a second contract by artifact fit",
+      "input": ["performance.gap", "framework.catalog"],
+      "output": ["framework.handoff"],
+      "completion": "The candidate accepts the gap artifact and produces the missing artifact needed next."
+    },
+    {
+      "id": "approve-handoff",
+      "title": "Approve the exact contract handoff",
+      "input": ["framework.handoff"],
+      "output": ["framework.handoff.approved"],
+      "completion": "The person sees the contract reference, inputs, expected output, limitations, and reason for selection before execution."
+    },
+    {
+      "id": "consume-hired-output",
+      "title": "Consume the approved contract output",
+      "input": ["framework.handoff.approved"],
+      "output": ["opportunity.candidate"],
+      "completion": "The output is linked to the gap and preserves evidence, assumption, unknown, and counterevidence custody."
+    },
+    {
+      "id": "return-to-use-case",
+      "title": "Return the result to a concrete use case",
+      "input": ["performance.gap", "opportunity.candidate"],
+      "output": ["use_case", "orchestration.trace"],
+      "completion": "The result states what the problem is, who has it, why they have it, and whether payment is plausible."
+    }
+  ],
+  "controls": [
+    {
+      "id": "gap-before-hire",
+      "rule": "Do not select a second framework or propose a solution before a measured gap is established.",
+      "failure_code": "GAP_NOT_ESTABLISHED"
+    },
+    {
+      "id": "io-fit-not-name-adjacency",
+      "rule": "A candidate is selected because its accepted input and produced output fit the missing artifact, not because its name is nearby or familiar.",
+      "failure_code": "FRAMEWORK_IO_MISMATCH"
+    },
+    {
+      "id": "approval-before-execution",
+      "rule": "The exact contract reference and handoff are approved before execution; search results alone are not executable contracts.",
+      "failure_code": "FRAMEWORK_APPROVAL_REQUIRED"
+    },
+    {
+      "id": "return-required",
+      "rule": "A hired framework output must return to the originating gap and use case.",
+      "failure_code": "USE_CASE_RETURN_MISSING"
+    },
+    {
+      "id": "proposed-opt-in",
+      "rule": "Because this orchestration contract is proposed, runtimes exclude it unless include_proposed is explicitly enabled.",
+      "failure_code": "PROPOSED_CONTRACT_NOT_ENABLED"
+    }
+  ],
+  "evidence_rules": {
+    "representation": "A diagram or narrative without source-backed domain observations is a hypothesis, not a validated representation.",
+    "gap": "A gap names the expected and observed states, measure or criterion, population or boundary, and evidence status.",
+    "handoff": "Evidence, assumptions, unknowns, contradictions, and source locators remain attached across contract boundaries.",
+    "search": "A discovered framework remains unverified until a compatible contract and authority record are available."
+  },
+  "capability_slots": [
+    {
+      "id": "gap-evidence",
+      "kind": "research",
+      "trigger": "The representation is plausible but the performance gap lacks an adequate baseline or observation.",
+      "required_input": ["domain.representation", "evidence.gap_set"],
+      "produces": ["performance.baseline", "evidence.bundle"]
+    },
+    {
+      "id": "framework-discovery",
+      "kind": "framework_search",
+      "trigger": "No approved local contract accepts the gap and produces the missing artifact.",
+      "required_input": ["performance.gap", "artifact.missing"],
+      "produces": ["framework.candidate_set"]
+    },
+    {
+      "id": "approved-framework-run",
+      "kind": "framework_contract",
+      "trigger": "A compatible contract handoff has been approved.",
+      "required_input": ["framework.handoff.approved"],
+      "produces": ["opportunity.candidate"]
+    }
+  ],
+  "completion": {
+    "complete_when": [
+      "A source-backed representation exists.",
+      "A performance gap is established.",
+      "A compatible second contract was approved and its output consumed.",
+      "The output returns to a concrete use case."
+    ],
+    "partial_when": [
+      "The gap needs evidence.",
+      "No approved compatible contract exists.",
+      "The handoff awaits approval or fieldwork."
+    ],
+    "must_return": [
+      "status",
+      "performance.gap",
+      "framework.handoff",
+      "use_case",
+      "orchestration.trace"
+    ]
+  }
+}

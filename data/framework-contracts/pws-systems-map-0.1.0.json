@@ -1,0 +1,179 @@
+{
+  "schema_version": "2.0",
+  "id": "pws/systems-map",
+  "version": "0.1.0",
+  "title": "PWS Systems Map",
+  "framework": "Systems Thinking",
+  "profile": "pws-systems-map",
+  "status": "proposed",
+  "authority": {
+    "kind": "pws-book-chapter",
+    "commit": "222aa196f8260d3e55121b867a3714360ef88ecc",
+    "path": "chapters/systems-thinking-loops.md",
+    "source_status": "owner-review-draft",
+    "strength": "ai-derived"
+  },
+  "accepts": [
+    "domain.brief",
+    "behavior.observation_set",
+    "evidence.bundle"
+  ],
+  "produces": [
+    "system.story",
+    "system.boundary",
+    "system.causal_loop_map",
+    "system.problem_type_verdict",
+    "evidence.gap_set"
+  ],
+  "steps": [
+    {
+      "id": "name-recurring-behavior",
+      "title": "Name the recurring behavior over time",
+      "input": ["domain.brief", "behavior.observation_set"],
+      "output": ["system.behavior_pattern"],
+      "completion": "The subject is a repeated pattern rather than a single event."
+    },
+    {
+      "id": "inspect-domain-evidence",
+      "title": "Inspect what is known about the domain",
+      "input": ["system.behavior_pattern", "evidence.bundle"],
+      "output": ["system.domain_evidence", "evidence.gap_set"],
+      "completion": "The map distinguishes observed facts, source-backed findings, assumptions, and unknowns."
+    },
+    {
+      "id": "name-system",
+      "title": "Name elements, interconnections, and purpose",
+      "input": ["system.behavior_pattern", "system.domain_evidence"],
+      "output": ["system.definition"],
+      "completion": "Purpose is inferred from behavior and the parts jointly produce an effect no part produces alone."
+    },
+    {
+      "id": "draw-boundary",
+      "title": "Declare the boundary and containing system",
+      "input": ["system.definition"],
+      "output": ["system.boundary"],
+      "completion": "Included actors, excluded actors, exclusions, reasons, and the containing system are explicit."
+    },
+    {
+      "id": "decide-system-or-technical",
+      "title": "Decide whether a systems map is warranted",
+      "input": ["system.definition", "system.boundary"],
+      "output": ["system.problem_type_verdict"],
+      "completion": "A one-cause repair can stop as technical; recurring interaction effects continue as a systems problem."
+    },
+    {
+      "id": "tell-causal-story",
+      "title": "Tell the causal story before drawing",
+      "input": ["system.problem_type_verdict", "system.domain_evidence"],
+      "output": ["system.story"],
+      "completion": "A reader can follow actors, decisions, variables, and effects in prose before seeing a diagram."
+    },
+    {
+      "id": "sign-links",
+      "title": "Turn the story into moving variables and signed links",
+      "input": ["system.story"],
+      "output": ["system.signed_links"],
+      "completion": "Every variable can move up or down and every link is marked same, opposite, or direction unknown."
+    },
+    {
+      "id": "close-loops",
+      "title": "Close and classify the feedback loops",
+      "input": ["system.signed_links"],
+      "output": ["system.causal_loop_map"],
+      "completion": "At least one reinforcing and one balancing loop are closed and their polarity is checked."
+    },
+    {
+      "id": "annotate-dynamics",
+      "title": "Annotate delays, actors, goals, and effects",
+      "input": ["system.causal_loop_map"],
+      "output": ["system.causal_loop_map"],
+      "completion": "Known delays have rough sizes, loops have decision-makers and goals, and intended and unintended effects are separate."
+    },
+    {
+      "id": "retain-explanatory-loops",
+      "title": "Retain only loops that explain the recurring behavior",
+      "input": ["system.causal_loop_map", "system.behavior_pattern"],
+      "output": ["system.causal_loop_map", "evidence.gap_set"],
+      "completion": "Each retained loop explains the pattern and unknown directions or missing evidence remain visible."
+    }
+  ],
+  "controls": [
+    {
+      "id": "behavior-over-time",
+      "rule": "A full systems map starts from recurring behavior over time, not a one-off event.",
+      "failure_code": "BEHAVIOR_OVER_TIME_REQUIRED"
+    },
+    {
+      "id": "technical-stop",
+      "rule": "A technical problem with one repair is a valid stop and must not be inflated into a systems map.",
+      "failure_code": "SYSTEMS_MAP_NOT_WARRANTED"
+    },
+    {
+      "id": "evidence-before-map",
+      "rule": "A full map requires adequate domain observations or sources; missing evidence yields needs_capability rather than invented links.",
+      "failure_code": "NEEDS_EVIDENCE"
+    },
+    {
+      "id": "causal-story-first",
+      "rule": "The causal story precedes the diagram and every diagram element is traceable to it.",
+      "failure_code": "CAUSAL_STORY_REQUIRED"
+    },
+    {
+      "id": "closed-loops",
+      "rule": "An open causal chain is not a feedback loop.",
+      "failure_code": "CLOSED_LOOP_REQUIRED"
+    },
+    {
+      "id": "reinforcing-and-balancing",
+      "rule": "A full map contains at least one reinforcing loop and one balancing loop, or records why one cannot yet be established.",
+      "failure_code": "LOOP_TYPE_COVERAGE_REQUIRED"
+    },
+    {
+      "id": "map-before-leverage",
+      "rule": "Do not claim a leverage point until the behavior, boundary, and explanatory loops are mapped.",
+      "failure_code": "MAP_BEFORE_LEVERAGE"
+    }
+  ],
+  "evidence_rules": {
+    "behavior": "Recurring behavior is supported by repeated observations, records, or credible domain sources.",
+    "links": "Each causal link cites an observation or source, or is marked as a hypothesis or direction unknown.",
+    "delays": "Delay size can be approximate but must state its basis or uncertainty.",
+    "counterevidence": "Counterexamples and alternate loop stories remain in the result.",
+    "wickedness": "A wicked problem is addressed through mapping and leverage hypotheses, not declared solved."
+  },
+  "capability_slots": [
+    {
+      "id": "domain-research",
+      "kind": "research",
+      "trigger": "The recurring pattern is plausible but the domain evidence is too thin to establish links or boundaries.",
+      "required_input": ["system.behavior_pattern", "evidence.gap_set"],
+      "produces": ["system.domain_evidence", "evidence.bundle"]
+    },
+    {
+      "id": "system-fieldwork",
+      "kind": "fieldwork",
+      "trigger": "Actors, delays, decisions, or recurring behavior require observation or data the server cannot access.",
+      "required_input": ["evidence.gap_set"],
+      "produces": ["behavior.observation_set", "evidence.bundle"]
+    }
+  ],
+  "completion": {
+    "complete_when": [
+      "The technical-stop verdict is supported, or a full map meets all mapping controls.",
+      "A full map links a recurring behavior to its boundary and explanatory loops.",
+      "Actors, goals, delays, intended effects, unintended effects, and unknowns are explicit."
+    ],
+    "partial_when": [
+      "Domain research or fieldwork remains outstanding.",
+      "A causal link, delay, actor, goal, or loop direction is still unknown."
+    ],
+    "must_return": [
+      "status",
+      "system.problem_type_verdict",
+      "system.story",
+      "system.boundary",
+      "system.causal_loop_map",
+      "evidence.gap_set"
+    ]
+  }
+}

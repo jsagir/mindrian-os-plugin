@@ -1,0 +1,145 @@
+{
+  "schema_version": "2.0",
+  "id": "pws/value-proposition-build",
+  "version": "0.1.0",
+  "title": "PWS Value Proposition Build",
+  "framework": "PWS Value Proposition",
+  "profile": "pws-value-proposition-build",
+  "status": "proposed",
+  "authority": {
+    "kind": "pws-book-chapter",
+    "commit": "222aa196f8260d3e55121b867a3714360ef88ecc",
+    "path": "chapters/pws-value-proposition.md",
+    "source_status": "owner-review-draft",
+    "strength": "ai-derived"
+  },
+  "accepts": [
+    "problem.well_defined",
+    "customer.segment",
+    "buyer.evidence",
+    "alternative.set"
+  ],
+  "produces": [
+    "value_proposition.draft",
+    "buyer.test_plan",
+    "assumption.set",
+    "evidence.gap_set"
+  ],
+  "steps": [
+    {
+      "id": "select-first-segment",
+      "title": "Select the first buyer segment",
+      "input": ["problem.well_defined", "customer.segment", "buyer.evidence"],
+      "output": ["customer.segment.scoped"],
+      "completion": "The first segment is specific enough to find and speak with this week."
+    },
+    {
+      "id": "map-job-pains-gains",
+      "title": "Map the job, pains, and gains",
+      "input": ["customer.segment.scoped", "buyer.evidence"],
+      "output": ["customer.job_map", "assumption.set"],
+      "completion": "Every item is labeled heard from a buyer or assumed by the team."
+    },
+    {
+      "id": "name-alternatives",
+      "title": "Name the alternatives to beat",
+      "input": ["customer.job_map", "alternative.set", "buyer.evidence"],
+      "output": ["alternative.set"],
+      "completion": "Current workarounds, competitors, and doing nothing are represented."
+    },
+    {
+      "id": "write-reason-to-buy",
+      "title": "Write the reason to buy in one breath",
+      "input": ["customer.job_map", "alternative.set"],
+      "output": ["value_proposition.draft"],
+      "completion": "A stranger can repeat the proposed reason to buy after one hearing."
+    },
+    {
+      "id": "test-with-buyers",
+      "title": "Test the proposition with real buyers",
+      "input": ["value_proposition.draft", "buyer.evidence"],
+      "output": ["buyer.test_plan", "buyer.test_result", "evidence.gap_set"],
+      "completion": "At least two segment conversations are recorded and what changed in the proposition is explicit."
+    },
+    {
+      "id": "revise-proposition",
+      "title": "Revise using the evidence",
+      "input": ["buyer.test_result", "value_proposition.draft"],
+      "output": ["value_proposition.draft", "assumption.set"],
+      "completion": "The current proposition separates evidence from assumptions and records its revision history."
+    }
+  ],
+  "controls": [
+    {
+      "id": "well-defined-precondition",
+      "rule": "The build begins from a well-defined problem; otherwise it returns the missing problem artifact.",
+      "failure_code": "WELL_DEFINED_PROBLEM_REQUIRED"
+    },
+    {
+      "id": "ordered-five-moves",
+      "rule": "Segment, job-pains-gains, alternatives, reason to buy, and buyer test occur in that order.",
+      "failure_code": "VALUE_BUILD_ORDER_VIOLATION"
+    },
+    {
+      "id": "heard-versus-assumed",
+      "rule": "Every buyer claim is labeled heard or assumed.",
+      "failure_code": "EVIDENCE_ASSUMPTION_MIXED"
+    },
+    {
+      "id": "doing-nothing",
+      "rule": "The alternative set includes doing nothing or explains why it is impossible.",
+      "failure_code": "DO_NOTHING_ALTERNATIVE_MISSING"
+    },
+    {
+      "id": "real-buyer-test",
+      "rule": "A complete exercise includes at least two real conversations with people in the selected segment.",
+      "failure_code": "BUYER_FIELDWORK_REQUIRED"
+    },
+    {
+      "id": "changed-thinking",
+      "rule": "Completion states what changed because of buyer evidence; unchanged thinking requires an evidence-backed explanation.",
+      "failure_code": "LEARNING_NOT_DEMONSTRATED"
+    }
+  ],
+  "evidence_rules": {
+    "buyer_voice": "Direct buyer statements retain source, date, segment, context, and whether the statement was observed or reported.",
+    "assumptions": "Team interpretations and AI suggestions remain assumptions until tested.",
+    "alternatives": "Competitor and workaround claims cite current evidence or remain unverified.",
+    "revision": "The artifact records what evidence changed and preserves the prior version."
+  },
+  "capability_slots": [
+    {
+      "id": "buyer-fieldwork",
+      "kind": "fieldwork",
+      "trigger": "Fewer than two relevant buyer conversations exist or the proposition has not been tested with the segment.",
+      "required_input": ["buyer.test_plan", "customer.segment.scoped"],
+      "produces": ["buyer.evidence", "buyer.test_result"]
+    },
+    {
+      "id": "alternative-search",
+      "kind": "search",
+      "trigger": "The team cannot establish current alternatives, workarounds, or doing-nothing behavior from supplied material.",
+      "required_input": ["customer.segment.scoped", "customer.job_map"],
+      "produces": ["alternative.set", "evidence.bundle"]
+    }
+  ],
+  "completion": {
+    "complete_when": [
+      "The five ordered moves are complete.",
+      "Evidence and assumptions are separate.",
+      "At least two relevant buyer conversations are recorded.",
+      "The artifact shows what changed."
+    ],
+    "partial_when": [
+      "The problem is not yet well-defined.",
+      "Buyer fieldwork or alternative search remains outstanding."
+    ],
+    "must_return": [
+      "status",
+      "value_proposition.draft",
+      "buyer.test_plan",
+      "assumption.set",
+      "evidence.gap_set"
+    ]
+  }
+}

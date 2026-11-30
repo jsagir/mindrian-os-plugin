@@ -1,0 +1,138 @@
+{
+  "schema_version": "2.0",
+  "id": "pws/pyramid-principle",
+  "version": "0.1.0",
+  "title": "PWS Pyramid Principle",
+  "framework": "The Pyramid Principle",
+  "profile": "pws-pyramid-principle",
+  "status": "proposed",
+  "authority": {
+    "kind": "pws-book-chapter",
+    "commit": "222aa196f8260d3e55121b867a3714360ef88ecc",
+    "path": "chapters/pyramid-principle.md",
+    "source_status": "draft-v1",
+    "strength": "source-backed-draft"
+  },
+  "accepts": [
+    "argument.draft",
+    "argument.scqa",
+    "argument.partition.mece",
+    "evidence.bundle"
+  ],
+  "produces": [
+    "argument.pyramid",
+    "argument.logic_findings",
+    "evidence.gap_set"
+  ],
+  "steps": [
+    {
+      "id": "frame-scqa",
+      "title": "Frame situation, complication, question, and answer",
+      "input": ["argument.draft"],
+      "output": ["argument.scqa"],
+      "completion": "Situation is stable, complication raises the question, and the answer responds to that question."
+    },
+    {
+      "id": "state-governing-answer",
+      "title": "State one governing answer first",
+      "input": ["argument.scqa"],
+      "output": ["argument.governing_answer"],
+      "completion": "A stranger can read one sentence and know what the argument will establish."
+    },
+    {
+      "id": "consume-mece-partition",
+      "title": "Consume a reviewed sibling partition",
+      "input": ["argument.partition.mece"],
+      "output": ["argument.reason_groups"],
+      "completion": "Two to four reason groups carry the MECE findings produced by the partition contract."
+    },
+    {
+      "id": "test-vertical-logic",
+      "title": "Test whether each parent follows from its children",
+      "input": ["argument.governing_answer", "argument.reason_groups"],
+      "output": ["argument.vertical_logic_findings"],
+      "completion": "Each reason supports the governing answer and each lower-level item supports its parent."
+    },
+    {
+      "id": "anchor-evidence",
+      "title": "Anchor reasons in evidence or explicit limitations",
+      "input": ["argument.reason_groups", "evidence.bundle"],
+      "output": ["argument.evidence_map", "evidence.gap_set"],
+      "completion": "Every consequential claim has direct support, a contradiction, or a named evidence limitation."
+    },
+    {
+      "id": "render-answer-first",
+      "title": "Render the answer-first pyramid",
+      "input": ["argument.scqa", "argument.vertical_logic_findings", "argument.evidence_map"],
+      "output": ["argument.pyramid", "argument.logic_findings"],
+      "completion": "The top line summarizes what follows and all open findings remain visible."
+    }
+  ],
+  "controls": [
+    {
+      "id": "scqa-fit",
+      "rule": "The complication raises the stated question and the governing answer answers that question.",
+      "failure_code": "SCQA_MISMATCH"
+    },
+    {
+      "id": "answer-first",
+      "rule": "The governing answer appears before its supporting reasons and summarizes them accurately.",
+      "failure_code": "GOVERNING_ANSWER_MISSING"
+    },
+    {
+      "id": "mece-custody",
+      "rule": "Sibling partition quality is supplied by pws/mece-partition; this contract does not silently certify MECE.",
+      "failure_code": "MECE_REVIEW_REQUIRED"
+    },
+    {
+      "id": "vertical-support",
+      "rule": "Every parent claim follows from its children without a missing inference.",
+      "failure_code": "VERTICAL_LOGIC_GAP"
+    },
+    {
+      "id": "evidence-honesty",
+      "rule": "A reason without adequate support carries an explicit evidence limitation and cannot support an unconditional conclusion.",
+      "failure_code": "UNSUPPORTED_REASON"
+    }
+  ],
+  "evidence_rules": {
+    "scope": "Evidence quality is separate from structural quality.",
+    "claim_linkage": "Each inspected passage links to the exact claim it supports, partially supports, contradicts, backgrounds, or leaves unverified.",
+    "release_gate": "A missing or contradicted decisive premise yields a conditional or revised answer, not a supported unconditional answer.",
+    "citation_floor": "Unread or inaccessible material is marked unverified."
+  },
+  "capability_slots": [
+    {
+      "id": "partition-repair",
+      "kind": "framework_contract",
+      "trigger": "The draft has sibling reasons but no reviewed MECE partition.",
+      "required_input": ["argument.parent_claim", "argument.sibling_set", "evidence.bundle"],
+      "produces": ["argument.partition.mece", "argument.partition.findings"]
+    },
+    {
+      "id": "evidence-research",
+      "kind": "research",
+      "trigger": "A consequential open claim lacks adequate evidence and the requested outcome requires a supported answer.",
+      "required_input": ["evidence.gap_set", "argument.governing_answer"],
+      "produces": ["evidence.bundle"]
+    }
+  ],
+  "completion": {
+    "complete_when": [
+      "SCQA is coherent.",
+      "A reviewed MECE partition is attached.",
+      "Vertical logic has been tested.",
+      "Evidence status and open claims are explicit."
+    ],
+    "partial_when": [
+      "MECE review is missing.",
+      "A decisive premise remains unsupported or contradicted."
+    ],
+    "must_return": [
+      "status",
+      "argument.pyramid",
+      "argument.logic_findings",
+      "evidence.gap_set"
+    ]
+  }
+}

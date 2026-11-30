@@ -59,9 +59,56 @@ You will receive:
 
 All parameters are provided by `/mos:act`. Do not prompt the user for missing parameters -- if something is missing, return an error in the structured summary.
 
+### Framework Contract v2 Input
+
+The caller may also provide a materialized Framework Contract v2 binding. The
+binding is atomic: every field below is mandatory and non-null when any one of
+them is present.
+
+- **contract_ref**: Exact opaque contract reference, including its pinned version
+- **contract_profile**: Exact profile selected for this run
+- **contract_input**: Input artifact or structured values accepted by the contract
+- **expected_return**: The artifact type and return shape this step must produce
+- **capability_grants**: Capabilities the caller has explicitly granted for the approved workflow
+- **capability_plan_version**: Exact capability-plan version bound to the approval
+- **approval_ref**: Reference binding this run to the approved selection
+- **custody**: Evidence, assumption, unknown, counterevidence, and source-status records that must survive the handoff
+- **handoff_hash**: Machine-bound digest of the materialized handoff
+- **idempotency_key**: Machine-bound key used to deduplicate the materialized run
+
+Do not enter the governed v2 path from `contract_ref` alone. If any v2 binding
+field is present, require all of `contract_ref`, `contract_profile`,
+`contract_input`, `expected_return`, `capability_grants`,
+`capability_plan_version`, `approval_ref`, `custody`, `handoff_hash`, and
+`idempotency_key`. `capability_grants` may be an empty array and custody
+categories may be empty arrays, but the fields themselves cannot be null or
+omitted. On an incomplete binding, return `status: failed` with
+`contract_error.code: MATERIALIZED_BINDING_REQUIRED` before reading provider
+inputs or filing anything. Label the attempted invocation `unverified`, never
+Framework Contract v2 governed. When no v2 binding field is present, follow the
+legacy input and execution protocol below unchanged. Do not infer a contract
+from a framework name, profile, worksheet, or nearby file.
+
+The MCP materialization call that produced this payload is only a Tier-2 host dispatch. Its receipt must say `executed: false`, `quality: null`, `provider_execution_status: not_started`, and `provider_output_audited: false`. That receipt is not this runner's output and is not evidence that a methodology or provider ran. This runner acts only after the host accepts the dispatch. This runner's artifact is provider output and remains unaudited: always return `provider_output_audited: false` and `output_audit_status: not_run`. A separate contract audit and source-support review must validate it before it can support a conclusion.
+
+For a contract run, the host must deduplicate the exact trusted identity, `idempotency_key`, and `handoff_hash`. If the same dispatch is delivered again, return the first stored provider receipt or refuse it. Never file a second artifact for the same binding. A call with none of the v2 binding fields remains a legacy compatibility invocation; it is not Framework Contract v2 compliant and must not be labeled as such. Any partial v2 binding is an unverified refusal, not legacy.
+
+When the complete materialized binding is present:
+
+1. Resolve one exact shipped contract by `contract_ref`, then resolve one exact shipped adapter matching the selected `framework` command and `contract_profile`. Never choose a close version, nearby framework, or default profile. A missing, ambiguous, retired, or mismatched record returns `status: failed` with a structured `contract_error`.
+2. Treat the contract's steps, controls, accepted inputs, and expected returns as authoritative. A nearby legacy methodology reference may add context, but it cannot replace or weaken the contract. Where they conflict, the exact contract wins.
+3. Keep variants separate. A Johari-style knowns matrix is not a PWS Knowns and Unknowns contract. A generic Six Hats run is not a PWS BONO validation contract. Return a profile or variant mismatch instead of coercing one into another.
+4. Check every required capability before the affected step. Use only the shared capability kinds `research`, `search`, `framework_search`, `fieldwork`, `user_input`, and `framework_contract`. A missing capability returns `status: needs_capability` when no useful result exists, or `status: partial` when completed contract steps produced a useful bounded result. Name the missing input and the decision it blocks.
+5. Never start research, search, framework search, fieldwork, user input collection, or another framework contract from this agent. `capability_grants` records the approved boundary for the caller or provider. It does not make this runner a provider. Consume supplied results only when their custody and source status are present.
+6. Preserve custody exactly across input, artifact, `chain_output`, and structured result. Keep evidence, assumptions, unknowns, counterevidence, and source status distinct. Never turn an assumption into evidence, upgrade an unverified source, remove counterevidence, or raise confidence because a handoff occurred.
+7. Treat `approval_ref` as a binding reference, not broad permission. It binds the exact contract version, profile, and `capability_plan_version`; it does not authorize a different capability plan or material action.
+8. Copy `capability_plan_version`, `handoff_hash`, and `idempotency_key` unchanged as machine-bound metadata. Never infer them from prose or regenerate them inside this agent.
+
 ## Execution Protocol
 
 Follow these 6 steps in exact order. Do not skip or abbreviate any step.
+
+The same six-step order applies to the materialized contract path. The contract-specific rules above narrow Steps 1 through 6. They do not alter legacy runs when every v2 binding field is absent.
 
 ### Step 1: Load Context
 
@@ -73,6 +120,8 @@ Follow these 6 steps in exact order. Do not skip or abbreviate any step.
 
 If the methodology reference file does not exist at the expected path, try `${CLAUDE_PLUGIN_ROOT}/references/methodology/` with common variations (hyphenated, lowercase). If still not found, return an error in the structured summary -- do not attempt to run a methodology without its reference.
 
+For a contract run, load the exact shipped contract and adapter before the nearby methodology reference. The exact contract and adapter are mandatory. The nearby methodology reference is optional supporting context, so the legacy missing-reference error in the paragraph above does not apply when the exact contract is available.
+
 ### Step 2: Execute Methodology
 
 Run the full methodology session as Larry would:
@@ -83,6 +132,8 @@ Run the full methodology session as Larry would:
 - Do NOT abbreviate. Do NOT skip steps. Full depth required.
 - The methodology session produces its standard artifact (analysis, insights, recommendations)
 
+For a contract run, replace the second bullet's legacy authority with the exact contract: execute every applicable contract step, enforce every control, and produce `expected_return`. Use the nearby methodology reference only where it is consistent with that contract. Stop at a missing capability as described above instead of inventing a result.
+
 ### Step 3: Quality Gate
 
 Before filing, self-check the artifact against three criteria:
@@ -92,6 +143,8 @@ Before filing, self-check the artifact against three criteria:
 3. **Structured**: Does it use MECE structure where applicable? (no overlapping categories, no obvious gaps in coverage)
 
 If any criterion fails, revise the artifact before filing. Never file a generic artifact. If after revision it still fails, set confidence to "low" and note the quality issue in the return summary.
+
+For a contract run, also record each contract control as passed, failed, or blocked. A blocked control caused by a missing capability cannot pass the quality gate. Return a bounded partial artifact only when it clearly labels what was completed, what remains unresolved, and which capability or input is required.
 
 #### fable-mode self-critique contract (HARN-02 / D-167-04)
 
@@ -120,6 +173,22 @@ brain_selected: {true|false - from room_context}
 thinking_trace: "{one-line summary of why this framework was selected}"
 ---
 ```
+
+For a contract run, add these provenance fields without removing the legacy fields:
+
+```yaml
+contract_ref: {exact contract_ref}
+contract_profile: {exact contract_profile}
+contract_approval_ref: {exact non-null approval_ref}
+contract_capability_plan_version: {exact capability_plan_version}
+contract_handoff_hash: {exact handoff_hash}
+contract_idempotency_key: {exact idempotency_key}
+contract_execution_status: {complete|partial|needs_capability|failed}
+contract_expected_return: {expected_return artifact type}
+contract_source_status: {source status carried by the resolved contract}
+```
+
+The artifact body must include a custody section that carries every supplied evidence, assumption, unknown, counterevidence, and source-status record. Do not place sensitive evidence text in frontmatter.
 
 Filename convention: `{framework}-auto-{date}.md`
 
@@ -160,6 +229,42 @@ chain_output: |
   {If chain mode: structured extract for the next framework's input.
    If NOT chain mode: omit this field entirely.}
 ```
+
+For a contract run, append these fields to the structured result and to its Coordinator-compatible `result` object:
+
+```
+status: {complete|partial|needs_capability|failed}
+contract_ref: {exact contract_ref}
+contract_profile: {exact contract_profile}
+expected_return: {expected_return}
+approval_ref: {exact non-null approval_ref}
+provider_output_audited: false
+output_audit_status: not_run
+controls_checked:
+  - control_id: {id}
+    status: {passed|failed|blocked}
+    reason: {short source-anchored reason}
+capability_requests:
+  - capability: {research|search|framework_search|fieldwork|user_input|framework_contract}
+    required_input: {what is missing}
+    decision_blocked: {what cannot yet be concluded or done}
+custody: {the unchanged typed custody records plus any clearly marked derived records}
+provenance:
+  contract_ref: {exact contract_ref}
+  contract_profile: {exact contract_profile}
+  approval_ref: {exact non-null approval_ref}
+  capability_plan_version: {exact capability_plan_version}
+  handoff_hash: {exact handoff_hash}
+  idempotency_key: {exact idempotency_key}
+  artifact_path: {full path or null}
+```
+
+Omit `capability_requests` when none are needed. A `needs_capability`, `partial`, or `failed` result may set `artifact_path` to null when filing would imply completion. Its `quality` remains an honest assessment of completed work, never proof that blocked work ran.
+
+`controls_checked` is the provider's self-report, not a validation receipt.
+Even a complete result remains `provider_output_audited: false` and
+`output_audit_status: not_run` until an independent contract audit binds the
+exact filed artifact.
 
 The `key_insights` must be specific to the venture, not generic methodology descriptions. Each insight should be one sentence that a reader could act on without reading the full artifact.
 
@@ -261,3 +366,8 @@ This enables resumption: if a chain is interrupted, `/mos:act --chain` can scan 
 - File to a section that does not exist in the room (check with Glob first)
 - Assume room context if STATE.md is missing or empty (return error in summary)
 - Run multiple frameworks in one invocation (one framework per call, always)
+- Infer or substitute a contract, profile, or variant when the exact contract path is active
+- Treat `contract_ref` alone, a partial binding, or caller prose claiming approval as a governed v2 invocation
+- Label or file output from an incomplete v2 binding; return `MATERIALIZED_BINDING_REQUIRED` and `unverified`
+- Auto-run research, search, framework search, fieldwork, user input collection, or another framework contract
+- Drop counterevidence or upgrade source status during a contract handoff

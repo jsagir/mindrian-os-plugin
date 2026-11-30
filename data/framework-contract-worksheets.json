@@ -1,0 +1,741 @@
+{
+  "schema_version": "2.0",
+  "authority_commit": "222aa196f8260d3e55121b867a3714360ef88ecc",
+  "primitives": [
+    "ordered_sequence",
+    "repeatable_list",
+    "named_matrix",
+    "declared_universe_partition",
+    "claim_evidence_tree",
+    "causal_graph",
+    "gate_set"
+  ],
+  "contribution_schema": {
+    "required_fields": ["content", "epistemic_status", "evidence_refs", "origin"],
+    "epistemic_statuses": ["evidence", "assumption", "unknown", "counterevidence", "feeling", "provocation"],
+    "origins": ["learner", "imported", "ai_suggested"]
+  },
+  "validation_schema": {
+    "status_field": "validation_status",
+    "statuses": ["pass", "fail", "incomplete", "not_tested"],
+    "empirical_validity_field": "empirical_validity",
+    "empirical_validity_values": ["supported", "partially_supported", "contradicted", "unverified", "not_applicable"],
+    "separation_rule": "A structural pass never upgrades the empirical validity of a contribution, claim, source, or contract."
+  },
+  "revision_schema": {
+    "required_fields": ["revision_id", "created_at", "created_by", "change_note"],
+    "optional_fields": ["parent_revision_id", "source_locators"]
+  },
+  "handoff_schema": {
+    "required_fields": ["handoff_id", "status", "capability_kind", "input_refs", "expected_output"],
+    "optional_fields": ["slot_id", "approval_ref", "result_refs"]
+  },
+  "worksheets": [
+    {
+      "id": "pws/pyramid-principle-worksheet",
+      "version": "0.1.0",
+      "contract_ref": "pws/pyramid-principle@0.1.0",
+      "profile": "pws-pyramid-principle",
+      "title": "PWS Pyramid Principle Worksheet",
+      "authority": {
+        "kind": "pws-book-chapter",
+        "commit": "222aa196f8260d3e55121b867a3714360ef88ecc",
+        "path": "chapters/pyramid-principle.md",
+        "source_status": "draft-v1",
+        "strength": "source-backed-draft"
+      },
+      "source_cautions": [
+        "This is a communication layer for an already researched or well-defined problem, not a substitute for discovery.",
+        "Two to four support groups are a readability default; fewer can pass when they cover the question.",
+        "This view consumes a MECE review and never certifies sibling exclusivity or coverage by itself.",
+        "A first sentence can predict the page while decisive unsupported claims still remain conditional."
+      ],
+      "completion_hints": [
+        "The complication raises the question and the answer responds to it.",
+        "A reader can predict the page from the governing answer.",
+        "Every parent follows from its children or carries an open logic finding.",
+        "Structural completion does not make open evidence empirically valid."
+      ],
+      "revision_fields": ["revision_id", "created_at", "created_by", "change_note", "parent_revision_id", "source_locators"],
+      "handoff_fields": ["handoff_id", "status", "capability_kind", "input_refs", "expected_output", "slot_id", "approval_ref", "result_refs"],
+      "steps": [
+        {
+          "id": "frame-scqa",
+          "contract_step_id": "frame-scqa",
+          "title": "Frame SCQA",
+          "primitive": "ordered_sequence",
+          "required_fields": ["situation", "complication", "question", "answer"],
+          "optional_fields": ["scope", "time_horizon", "open_framing_finding"],
+          "completion_hint": "The situation is stable, the complication raises the question, and the answer answers it."
+        },
+        {
+          "id": "state-governing-answer",
+          "contract_step_id": "state-governing-answer",
+          "title": "State the governing answer",
+          "primitive": "claim_evidence_tree",
+          "required_fields": ["governing_answer", "reader_prediction"],
+          "optional_fields": ["answer_limit", "conditional_language"],
+          "completion_hint": "A stranger can read the first sentence and predict what the page will establish."
+        },
+        {
+          "id": "consume-mece-partition",
+          "contract_step_id": "consume-mece-partition",
+          "title": "Attach the reviewed reason groups",
+          "primitive": "declared_universe_partition",
+          "required_fields": ["parent_claim", "reason_groups", "mece_contract_ref", "partition_validation_status"],
+          "optional_fields": ["partition_findings", "group_order", "open_gap"],
+          "completion_hint": "Two to four named groups are readable by default and every open MECE finding remains attached."
+        },
+        {
+          "id": "test-vertical-logic",
+          "contract_step_id": "test-vertical-logic",
+          "title": "Test vertical logic",
+          "primitive": "claim_evidence_tree",
+          "required_fields": ["parent_claims", "child_claims", "why_children_support_parent", "validation_status"],
+          "optional_fields": ["missing_inference", "repair"],
+          "completion_hint": "Each child supports its parent and each reason supports the governing answer, or the exact gap is recorded."
+        },
+        {
+          "id": "anchor-evidence",
+          "contract_step_id": "anchor-evidence",
+          "title": "Anchor claims in evidence",
+          "primitive": "claim_evidence_tree",
+          "required_fields": ["claim_id", "contributions", "empirical_validity"],
+          "optional_fields": ["evidence_limit", "contradiction", "research_handoff"],
+          "completion_hint": "Each consequential claim has support, counterevidence, or a visible evidence limitation."
+        },
+        {
+          "id": "render-answer-first",
+          "contract_step_id": "render-answer-first",
+          "title": "Render the answer-first pyramid",
+          "primitive": "ordered_sequence",
+          "required_fields": ["governing_answer", "support_groups", "logic_findings", "evidence_gaps"],
+          "optional_fields": ["reader_prediction_check", "revision_note"],
+          "completion_hint": "The top line summarizes the support and all unresolved logic or evidence remains visible."
+        }
+      ]
+    },
+    {
+      "id": "pws/mece-partition-worksheet",
+      "version": "0.1.0",
+      "contract_ref": "pws/mece-partition@0.1.0",
+      "profile": "pws-mece-partition",
+      "title": "PWS MECE Partition Worksheet",
+      "authority": {
+        "kind": "pws-book-chapter",
+        "commit": "222aa196f8260d3e55121b867a3714360ef88ecc",
+        "path": "chapters/pyramid-principle.md",
+        "source_status": "draft-v1",
+        "strength": "source-backed-draft"
+      },
+      "source_cautions": [
+        "The declared universe and membership rule come before an overlap or coverage judgment.",
+        "MECE is a structural judgment and never establishes empirical truth.",
+        "An item that does not fit becomes an explicit gap, exclusion, or boundary revision; it is not discarded.",
+        "Shared evidence must be declared rather than counted as exclusive membership."
+      ],
+      "completion_hints": [
+        "The parent question, universe, membership rule, sibling kind, and order are explicit.",
+        "Overlap, gaps, exclusions, shared items, and unassigned items are reviewable.",
+        "A pass says the partition is structurally adequate, not that its claims are supported."
+      ],
+      "revision_fields": ["revision_id", "created_at", "created_by", "change_note", "parent_revision_id", "source_locators"],
+      "handoff_fields": ["handoff_id", "status", "capability_kind", "input_refs", "expected_output", "slot_id", "approval_ref", "result_refs"],
+      "steps": [
+        {
+          "id": "declare-boundary",
+          "contract_step_id": "declare-boundary",
+          "title": "Declare the universe and boundary",
+          "primitive": "declared_universe_partition",
+          "required_fields": ["parent_claim", "parent_question", "declared_universe", "membership_rule"],
+          "optional_fields": ["exclusions", "boundary_rationale"],
+          "completion_hint": "A reviewer can tell what set is being divided and what the siblings must jointly answer."
+        },
+        {
+          "id": "normalize-sibling-kind",
+          "contract_step_id": "normalize-sibling-kind",
+          "title": "Normalize sibling kind and order",
+          "primitive": "declared_universe_partition",
+          "required_fields": ["classification_basis", "siblings", "membership_assignments", "declared_order"],
+          "optional_fields": ["renamed_siblings", "ordering_rationale"],
+          "completion_hint": "Every sibling uses the same classification basis and one defensible order."
+        },
+        {
+          "id": "test-exclusivity",
+          "contract_step_id": "test-exclusivity",
+          "title": "Test exclusivity",
+          "primitive": "declared_universe_partition",
+          "required_fields": ["membership_assignments", "overlap_findings", "validation_status"],
+          "optional_fields": ["shared_items", "merge_or_resplit_repair"],
+          "completion_hint": "Material overlap is removed, declared as shared, or left as an exact fail finding."
+        },
+        {
+          "id": "test-coverage",
+          "contract_step_id": "test-coverage",
+          "title": "Test coverage",
+          "primitive": "declared_universe_partition",
+          "required_fields": ["declared_universe", "membership_assignments", "gap_findings", "validation_status"],
+          "optional_fields": ["unassigned_items", "excluded_items_with_reasons", "new_category_candidate"],
+          "completion_hint": "Every relevant item is assigned, explicitly shared, excluded with a reason, or surfaced as a gap."
+        },
+        {
+          "id": "repair-partition",
+          "contract_step_id": "repair-partition",
+          "title": "Repair and return the partition",
+          "primitive": "declared_universe_partition",
+          "required_fields": ["revised_siblings", "membership_assignments", "exclusivity_status", "coverage_status", "sibling_kind_status", "order_status"],
+          "optional_fields": ["open_findings", "handoff_target"],
+          "completion_hint": "The result records pass, fail, incomplete, or not tested for each structural check without claiming empirical validity."
+        }
+      ]
+    },
+    {
+      "id": "pws/bono-validation-worksheet",
+      "version": "0.1.0",
+      "contract_ref": "pws/bono-validation@0.1.0",
+      "profile": "pws-bono-validation",
+      "title": "PWS BONO Validation Worksheet",
+      "authority": {
+        "kind": "pws-book-chapter",
+        "commit": "222aa196f8260d3e55121b867a3714360ef88ecc",
+        "path": "chapters/bono-validation.md",
+        "source_status": "draft-v1",
+        "strength": "source-backed-draft"
+      },
+      "source_cautions": [
+        "This is the PWS one-hypothesis BONO validation profile, not a generic Six Thinking Hats session.",
+        "White facts need inspected evidence or retraction; Red feelings do not need evidence and do not count as evidence.",
+        "Green provocations remain provocations until tested.",
+        "The only verdicts are supported, rejected, refined, and undecided; refined needs a sharper hypothesis and undecided needs a precise unknown."
+      ],
+      "completion_hints": [
+        "One falsifiable hypothesis passes through White, Red, Black, Yellow, Green, and Blue in that order.",
+        "The verdict paragraph follows from three to five traceable claims.",
+        "One assumption is selected for a world test and unavailable fieldwork remains incomplete."
+      ],
+      "revision_fields": ["revision_id", "created_at", "created_by", "change_note", "parent_revision_id", "source_locators"],
+      "handoff_fields": ["handoff_id", "status", "capability_kind", "input_refs", "expected_output", "slot_id", "approval_ref", "result_refs"],
+      "steps": [
+        {
+          "id": "state-one-hypothesis",
+          "contract_step_id": "state-one-hypothesis",
+          "title": "State one falsifiable hypothesis",
+          "primitive": "gate_set",
+          "required_fields": ["hypothesis", "scope", "falsifying_observation"],
+          "optional_fields": ["decision_context", "prior_revision"],
+          "completion_hint": "There is exactly one scoped claim and a stranger can identify what would prove it wrong."
+        },
+        {
+          "id": "white-facts",
+          "contract_step_id": "white-facts",
+          "title": "White facts and missing facts",
+          "primitive": "claim_evidence_tree",
+          "required_fields": ["claims", "evidence_refs", "missing_facts", "retractions"],
+          "optional_fields": ["source_locators", "unverified_sources"],
+          "completion_hint": "Every factual claim is sourced, marked unknown, or retracted."
+        },
+        {
+          "id": "red-feeling",
+          "contract_step_id": "red-feeling",
+          "title": "Red honest reaction",
+          "primitive": "repeatable_list",
+          "required_fields": ["feelings"],
+          "optional_fields": ["speaker", "time_recorded"],
+          "completion_hint": "Each contribution uses epistemic_status feeling and is not treated as evidence."
+        },
+        {
+          "id": "black-disconfirmation",
+          "contract_step_id": "black-disconfirmation",
+          "title": "Black disconfirming evidence",
+          "primitive": "claim_evidence_tree",
+          "required_fields": ["failure_claims", "counterevidence", "falsifying_tests"],
+          "optional_fields": ["risk_conditions", "open_test_handoff"],
+          "completion_hint": "The reading names concrete disconfirming evidence or an executable falsifying test."
+        },
+        {
+          "id": "yellow-value",
+          "contract_step_id": "yellow-value",
+          "title": "Yellow evidence-backed value",
+          "primitive": "claim_evidence_tree",
+          "required_fields": ["value_claims", "evidence_or_assumption_labels"],
+          "optional_fields": ["beneficiary", "value_limit"],
+          "completion_hint": "Every upside is linked to evidence or explicitly labeled as an assumption."
+        },
+        {
+          "id": "green-provocations",
+          "contract_step_id": "green-provocations",
+          "title": "Green provocations and alternatives",
+          "primitive": "repeatable_list",
+          "required_fields": ["provocations", "alternatives"],
+          "optional_fields": ["testable_derivative", "selection_note"],
+          "completion_hint": "Each contribution uses epistemic_status provocation and is not promoted to a fact or commitment."
+        },
+        {
+          "id": "blue-ruling",
+          "contract_step_id": "blue-ruling",
+          "title": "Blue ruling",
+          "primitive": "gate_set",
+          "required_fields": ["verdict", "verdict_paragraph", "controlling_reason", "hat_trace"],
+          "optional_fields": ["refined_hypothesis", "precise_unknown", "evidence_gaps"],
+          "completion_hint": "The ruling is supported, rejected, refined, or undecided and includes the output required by that verdict."
+        },
+        {
+          "id": "trace-final-claims",
+          "contract_step_id": "trace-final-claims",
+          "title": "Trace earned claims and select a world test",
+          "primitive": "claim_evidence_tree",
+          "required_fields": ["earned_claims", "claim_hat_trace", "world_test_assumption", "world_test_observation"],
+          "optional_fields": ["fieldwork_handoff", "remaining_unknowns"],
+          "completion_hint": "Three to five earned claims support the verdict and one assumption has a concrete world test."
+        }
+      ]
+    },
+    {
+      "id": "pws/knowns-unknowns-worksheet",
+      "version": "0.1.0",
+      "contract_ref": "pws/knowns-unknowns@0.1.0",
+      "profile": "pws-knowns-unknowns",
+      "title": "PWS Knowns and Unknowns Worksheet",
+      "authority": {
+        "kind": "pws-book-chapter",
+        "commit": "222aa196f8260d3e55121b867a3714360ef88ecc",
+        "path": "chapters/quadrant-tools.md",
+        "source_status": "draft-v1",
+        "strength": "strongly-grounded-draft"
+      },
+      "source_cautions": [
+        "This view uses the PWS four knowledge states: known knowns, known unknowns, unknown unknowns, and unknown knowns.",
+        "Johari self-known and other-known axes are a different method and must be rejected as a variant mismatch.",
+        "A known known needs evidence; confidence alone does not make it known.",
+        "An unknown known is tacit, ignored, or disavowed knowledge with a plausible source, not another generic blind spot."
+      ],
+      "completion_hints": [
+        "All four named cells are considered and empty cells carry a reason and open finding.",
+        "The unknown-known cell is highlighted for explicit review.",
+        "Reclassification preserves the prior state and the evidence that caused the move."
+      ],
+      "revision_fields": ["revision_id", "created_at", "created_by", "change_note", "parent_revision_id", "source_locators"],
+      "handoff_fields": ["handoff_id", "status", "capability_kind", "input_refs", "expected_output", "slot_id", "approval_ref", "result_refs"],
+      "steps": [
+        {
+          "id": "set-boundary",
+          "contract_step_id": "set-boundary",
+          "title": "Set the knowledge boundary",
+          "primitive": "named_matrix",
+          "required_fields": ["variant", "decision", "scope", "time_horizon", "cell_names"],
+          "optional_fields": ["excluded_topics", "boundary_rationale"],
+          "completion_hint": "The variant is pws-four-knowledge-states and the matrix is tied to one decision and boundary."
+        },
+        {
+          "id": "populate-known-knowns",
+          "contract_step_id": "populate-known-knowns",
+          "title": "Populate known knowns",
+          "primitive": "named_matrix",
+          "required_fields": ["known_knowns", "evidence_refs"],
+          "optional_fields": ["source_locators", "reclassification_history"],
+          "completion_hint": "Each known has inspected evidence or is moved to another state."
+        },
+        {
+          "id": "populate-known-unknowns",
+          "contract_step_id": "populate-known-unknowns",
+          "title": "Populate known unknowns",
+          "primitive": "named_matrix",
+          "required_fields": ["known_unknown_questions", "decision_effects"],
+          "optional_fields": ["research_priority", "research_handoff"],
+          "completion_hint": "Each item is an answerable question and says how an answer could affect the decision."
+        },
+        {
+          "id": "probe-unknown-unknowns",
+          "contract_step_id": "probe-unknown-unknowns",
+          "title": "Probe unknown unknowns",
+          "primitive": "named_matrix",
+          "required_fields": ["external_or_adversarial_probe", "blind_spot_candidates", "probe_limits"],
+          "optional_fields": ["counterexamples", "search_handoff"],
+          "completion_hint": "Blind-spot candidates stay hypotheses and the limits of the probe remain visible."
+        },
+        {
+          "id": "surface-unknown-knowns",
+          "contract_step_id": "surface-unknown-knowns",
+          "title": "Surface and highlight unknown knowns",
+          "primitive": "named_matrix",
+          "required_fields": ["unknown_knowns", "plausible_sources", "highlighted_unknown_known"],
+          "optional_fields": ["ignored_record", "tacit_holder", "fieldwork_handoff"],
+          "completion_hint": "At least one real tacit or ignored known has a plausible source, or the cell is explicitly incomplete."
+        },
+        {
+          "id": "challenge-and-prioritize",
+          "contract_step_id": "challenge-and-prioritize",
+          "title": "Challenge cells and prioritize next moves",
+          "primitive": "named_matrix",
+          "required_fields": ["four_cells", "classification_challenges", "priority_moves", "validation_status"],
+          "optional_fields": ["reclassifications", "open_findings", "handoffs"],
+          "completion_hint": "All four states are challenged and every next move links to the decision without upgrading hypotheses to evidence."
+        }
+      ]
+    },
+    {
+      "id": "pws/systems-map-worksheet",
+      "version": "0.1.0",
+      "contract_ref": "pws/systems-map@0.1.0",
+      "profile": "pws-systems-map",
+      "title": "PWS Systems Map Worksheet",
+      "authority": {
+        "kind": "pws-book-chapter",
+        "commit": "222aa196f8260d3e55121b867a3714360ef88ecc",
+        "path": "chapters/systems-thinking-loops.md",
+        "source_status": "owner-review-draft",
+        "strength": "ai-derived"
+      },
+      "source_cautions": [
+        "The source is an owner-review draft with ai-derived strength; this worksheet does not upgrade it.",
+        "A one-cause technical repair is a valid stop and must not be inflated into a systems map.",
+        "An open chain is not a feedback loop, and missing evidence leaves a loop incomplete rather than fabricated.",
+        "A full map starts from recurring behavior and needs both a reinforcing and a balancing loop, or an exact incomplete finding."
+      ],
+      "completion_hints": [
+        "Recurring behavior, evidence, boundary, and causal story precede the diagram.",
+        "Signed links close into at least one R loop and one B loop when a full map is warranted.",
+        "Delays, actors, goals, intended effects, unintended effects, and unknown directions stay explicit.",
+        "No leverage claim is complete before the explanatory map."
+      ],
+      "revision_fields": ["revision_id", "created_at", "created_by", "change_note", "parent_revision_id", "source_locators"],
+      "handoff_fields": ["handoff_id", "status", "capability_kind", "input_refs", "expected_output", "slot_id", "approval_ref", "result_refs"],
+      "steps": [
+        {
+          "id": "name-recurring-behavior",
+          "contract_step_id": "name-recurring-behavior",
+          "title": "Name recurring behavior over time",
+          "primitive": "ordered_sequence",
+          "required_fields": ["behavior_pattern", "time_window", "repeated_observations"],
+          "optional_fields": ["one_off_event", "measurement_limit"],
+          "completion_hint": "The subject is a repeated pattern rather than a single event."
+        },
+        {
+          "id": "inspect-domain-evidence",
+          "contract_step_id": "inspect-domain-evidence",
+          "title": "Inspect domain evidence",
+          "primitive": "claim_evidence_tree",
+          "required_fields": ["domain_claims", "contributions", "evidence_gaps"],
+          "optional_fields": ["counterexamples", "research_handoff"],
+          "completion_hint": "Observed facts, sources, assumptions, unknowns, and counterevidence remain distinct."
+        },
+        {
+          "id": "name-system",
+          "contract_step_id": "name-system",
+          "title": "Name the system",
+          "primitive": "named_matrix",
+          "required_fields": ["elements", "interconnections", "purpose_inferred_from_behavior"],
+          "optional_fields": ["alternate_purpose", "definition_limit"],
+          "completion_hint": "The parts jointly produce an effect no part produces alone."
+        },
+        {
+          "id": "draw-boundary",
+          "contract_step_id": "draw-boundary",
+          "title": "Declare the boundary",
+          "primitive": "declared_universe_partition",
+          "required_fields": ["included_actors", "excluded_actors", "exclusion_reasons", "containing_system"],
+          "optional_fields": ["boundary_alternatives", "boundary_risk"],
+          "completion_hint": "Included and excluded actors, reasons, and the containing system are explicit."
+        },
+        {
+          "id": "decide-system-or-technical",
+          "contract_step_id": "decide-system-or-technical",
+          "title": "Decide system or technical",
+          "primitive": "gate_set",
+          "required_fields": ["problem_type_verdict", "controlling_reason", "validation_status"],
+          "optional_fields": ["technical_repair", "systems_continuation"],
+          "completion_hint": "A technical problem stops honestly; only recurring interaction effects continue to a full map."
+        },
+        {
+          "id": "tell-causal-story",
+          "contract_step_id": "tell-causal-story",
+          "title": "Tell the causal story",
+          "primitive": "causal_graph",
+          "required_fields": ["actors", "decisions", "moving_variables", "prose_causal_story"],
+          "optional_fields": ["alternate_story", "story_evidence_gaps"],
+          "completion_hint": "A reader can follow the causal account in prose before seeing nodes and links."
+        },
+        {
+          "id": "sign-links",
+          "contract_step_id": "sign-links",
+          "title": "Sign causal links",
+          "primitive": "causal_graph",
+          "required_fields": ["variables", "links", "link_polarities", "link_contributions"],
+          "optional_fields": ["direction_unknown", "alternate_link"],
+          "completion_hint": "Each variable can move and each link is same, opposite, or direction unknown with evidence status."
+        },
+        {
+          "id": "close-loops",
+          "contract_step_id": "close-loops",
+          "title": "Close and classify loops",
+          "primitive": "causal_graph",
+          "required_fields": ["closed_loops", "reinforcing_loop", "balancing_loop", "polarity_check", "validation_status"],
+          "optional_fields": ["open_chain", "missing_loop_type"],
+          "completion_hint": "A full map has a closed R loop and closed B loop, or remains incomplete without invented links."
+        },
+        {
+          "id": "annotate-dynamics",
+          "contract_step_id": "annotate-dynamics",
+          "title": "Annotate dynamics",
+          "primitive": "causal_graph",
+          "required_fields": ["delays", "actors", "goals", "intended_effects", "unintended_effects"],
+          "optional_fields": ["delay_size_basis", "goal_conflict"],
+          "completion_hint": "Known delays have a basis or uncertainty and every loop retains actors, goals, and effects."
+        },
+        {
+          "id": "retain-explanatory-loops",
+          "contract_step_id": "retain-explanatory-loops",
+          "title": "Retain explanatory loops",
+          "primitive": "causal_graph",
+          "required_fields": ["retained_loops", "behavior_explanations", "evidence_gaps", "validation_status"],
+          "optional_fields": ["removed_loops", "leverage_hypotheses"],
+          "completion_hint": "Each retained loop explains the recurring behavior and unsupported directions remain incomplete."
+        }
+      ]
+    },
+    {
+      "id": "pws/value-proposition-build-worksheet",
+      "version": "0.1.0",
+      "contract_ref": "pws/value-proposition-build@0.1.0",
+      "profile": "pws-value-proposition-build",
+      "title": "PWS Value Proposition Build Worksheet",
+      "authority": {
+        "kind": "pws-book-chapter",
+        "commit": "222aa196f8260d3e55121b867a3714360ef88ecc",
+        "path": "chapters/pws-value-proposition.md",
+        "source_status": "owner-review-draft",
+        "strength": "ai-derived"
+      },
+      "source_cautions": [
+        "The source is an owner-review draft with ai-derived strength; this worksheet does not ratify it.",
+        "The five moves are segment, job-pains-gains, alternatives, one-breath reason, and buyer test in that order.",
+        "Every buyer statement is heard or assumed; an AI suggestion remains an assumption until tested.",
+        "A complete exercise needs at least two relevant buyer conversations and a record of what changed."
+      ],
+      "completion_hints": [
+        "Begin only when a well-defined problem artifact is available.",
+        "Include current workarounds, competitors, and doing nothing among the alternatives.",
+        "Buyer fieldwork can be planned by the server but remains incomplete until results are supplied.",
+        "Revision preserves the prior proposition and says which evidence changed the current one."
+      ],
+      "revision_fields": ["revision_id", "created_at", "created_by", "change_note", "parent_revision_id", "source_locators"],
+      "handoff_fields": ["handoff_id", "status", "capability_kind", "input_refs", "expected_output", "slot_id", "approval_ref", "result_refs"],
+      "steps": [
+        {
+          "id": "select-first-segment",
+          "contract_step_id": "select-first-segment",
+          "title": "Select the first segment",
+          "primitive": "ordered_sequence",
+          "required_fields": ["well_defined_problem_ref", "segment", "segment_reachability"],
+          "optional_fields": ["excluded_segments", "segment_evidence"],
+          "completion_hint": "The first segment is specific enough to find and speak with this week."
+        },
+        {
+          "id": "map-job-pains-gains",
+          "contract_step_id": "map-job-pains-gains",
+          "title": "Map job, pains, and gains",
+          "primitive": "named_matrix",
+          "required_fields": ["job", "pains", "gains", "heard_or_assumed"],
+          "optional_fields": ["buyer_quotes", "source_locators", "assumption_tests"],
+          "completion_hint": "Every item is labeled heard from a buyer or assumed by the team."
+        },
+        {
+          "id": "name-alternatives",
+          "contract_step_id": "name-alternatives",
+          "title": "Name alternatives",
+          "primitive": "repeatable_list",
+          "required_fields": ["current_workarounds", "competitors", "doing_nothing"],
+          "optional_fields": ["alternative_evidence", "search_handoff"],
+          "completion_hint": "Doing nothing is represented or its impossibility is explained."
+        },
+        {
+          "id": "write-reason-to-buy",
+          "contract_step_id": "write-reason-to-buy",
+          "title": "Write the one-breath reason",
+          "primitive": "claim_evidence_tree",
+          "required_fields": ["segment", "job", "reason_to_buy", "alternative_difference"],
+          "optional_fields": ["evidence_limit", "repeat_back_test"],
+          "completion_hint": "A stranger can repeat the proposed reason to buy after one hearing."
+        },
+        {
+          "id": "test-with-buyers",
+          "contract_step_id": "test-with-buyers",
+          "title": "Test with real buyers",
+          "primitive": "repeatable_list",
+          "required_fields": ["buyer_test_plan", "buyer_conversations", "thinking_changes", "validation_status"],
+          "optional_fields": ["fieldwork_handoff", "evidence_gaps"],
+          "completion_hint": "At least two segment conversations and what changed are supplied, otherwise the step is incomplete."
+        },
+        {
+          "id": "revise-proposition",
+          "contract_step_id": "revise-proposition",
+          "title": "Revise from evidence",
+          "primitive": "ordered_sequence",
+          "required_fields": ["prior_proposition", "current_proposition", "evidence_that_changed_it", "remaining_assumptions"],
+          "optional_fields": ["unchanged_reason", "next_test"],
+          "completion_hint": "The current proposition separates evidence from assumptions and preserves its revision trail."
+        }
+      ]
+    },
+    {
+      "id": "pws/value-proposition-screen-worksheet",
+      "version": "0.1.0",
+      "contract_ref": "pws/value-proposition-screen@0.1.0",
+      "profile": "pws-value-proposition-screen",
+      "title": "PWS Real-Win-Worth Screen Worksheet",
+      "authority": {
+        "kind": "pws-book-chapter",
+        "commit": "222aa196f8260d3e55121b867a3714360ef88ecc",
+        "path": "chapters/pws-value-proposition.md",
+        "source_status": "owner-review-draft",
+        "strength": "ai-derived"
+      },
+      "source_cautions": [
+        "The source is an owner-review draft with ai-derived strength; this worksheet does not ratify it.",
+        "Real, Win, and Worth are independent gates and must not be averaged.",
+        "A definite no cannot be canceled by strength in another gate.",
+        "Insufficient evidence yields not-yet or unresolved, and a rethink verdict names the exact gate and upstream artifact."
+      ],
+      "completion_hints": [
+        "Each gate keeps evidence, assumptions, counterevidence, and empirical validity separate.",
+        "The weakest answer controls the decision without a numeric average.",
+        "The verdict is go ahead, rethink, or drop and follows from the weakest gate.",
+        "Required fieldwork remains incomplete until real results are supplied."
+      ],
+      "revision_fields": ["revision_id", "created_at", "created_by", "change_note", "parent_revision_id", "source_locators"],
+      "handoff_fields": ["handoff_id", "status", "capability_kind", "input_refs", "expected_output", "slot_id", "approval_ref", "result_refs"],
+      "steps": [
+        {
+          "id": "assess-real",
+          "contract_step_id": "assess-real",
+          "title": "Assess Real",
+          "primitive": "gate_set",
+          "required_fields": ["gate", "answer", "direct_buyer_evidence", "assumptions", "empirical_validity"],
+          "optional_fields": ["corroboration", "counterevidence", "evidence_gap"],
+          "completion_hint": "The Real answer uses direct evidence from the selected segment and keeps broad market claims separate."
+        },
+        {
+          "id": "assess-win",
+          "contract_step_id": "assess-win",
+          "title": "Assess Win",
+          "primitive": "gate_set",
+          "required_fields": ["gate", "answer", "required_resources", "current_or_obtainable_resources", "risks", "empirical_validity"],
+          "optional_fields": ["alternatives", "risk_responses", "evidence_gap"],
+          "completion_hint": "Capability and differentiation claims retain current constraints, alternatives, risks, and evidence status."
+        },
+        {
+          "id": "assess-worth",
+          "contract_step_id": "assess-worth",
+          "title": "Assess Worth",
+          "primitive": "gate_set",
+          "required_fields": ["gate", "answer", "expected_return", "calculation_basis", "costs", "time", "opportunity_cost", "empirical_validity"],
+          "optional_fields": ["comparison_case", "uncertainty", "evidence_gap"],
+          "completion_hint": "Returns and consequences show their basis, uncertainty, and opportunity cost."
+        },
+        {
+          "id": "find-weakest-answer",
+          "contract_step_id": "find-weakest-answer",
+          "title": "Find the weakest gate",
+          "primitive": "gate_set",
+          "required_fields": ["real_answer", "win_answer", "worth_answer", "weakest_gate", "weakest_reason", "no_average_check"],
+          "optional_fields": ["decisive_counterevidence", "research_handoff", "fieldwork_handoff"],
+          "completion_hint": "A definite no, not-yet, and unresolved answer retain their independent effect."
+        },
+        {
+          "id": "issue-verdict",
+          "contract_step_id": "issue-verdict",
+          "title": "Issue the verdict",
+          "primitive": "gate_set",
+          "required_fields": ["verdict", "weakest_gate", "decision_rationale", "validation_status"],
+          "optional_fields": ["return_target", "exact_question_to_revisit", "open_evidence_gap"],
+          "completion_hint": "Go ahead, rethink, or drop follows from the weakest answer; rethink names the exact return target."
+        }
+      ]
+    },
+    {
+      "id": "pws/combining-tools-worksheet",
+      "version": "0.1.0",
+      "contract_ref": "pws/combining-tools@0.1.0",
+      "profile": "pws-combining-tools",
+      "title": "PWS Combining Tools Worksheet",
+      "authority": {
+        "kind": "pws-book-chapter",
+        "commit": "222aa196f8260d3e55121b867a3714360ef88ecc",
+        "path": "chapters/week-07-combining-tools.md",
+        "source_status": "draft-v3-enriched",
+        "strength": "proposed-policy-from-source-sequence"
+      },
+      "source_cautions": [
+        "This is a proposed orchestration policy derived from the source sequence and requires explicit pilot opt-in.",
+        "The sequence is representation, measured gap, approved contract hire, and use-case return.",
+        "A second contract is selected by input-output fit, not framework name adjacency.",
+        "Research, search, and framework discovery do not auto-run, and a discovered framework is not executable without an authorized contract.",
+        "Evidence, assumptions, unknowns, counterevidence, and source locators keep custody across the handoff."
+      ],
+      "completion_hints": [
+        "A source-backed representation exists before the gap is established.",
+        "The performance gap states expected and observed performance, boundary, and evidence status.",
+        "The person approves the exact contract reference, inputs, expected output, limitations, and selection reason before execution.",
+        "The hired output returns to what, who, why, and whether payment is plausible."
+      ],
+      "revision_fields": ["revision_id", "created_at", "created_by", "change_note", "parent_revision_id", "source_locators"],
+      "handoff_fields": ["handoff_id", "status", "capability_kind", "input_refs", "expected_output", "slot_id", "approval_ref", "result_refs"],
+      "steps": [
+        {
+          "id": "represent-domain",
+          "contract_step_id": "represent-domain",
+          "title": "Represent the domain",
+          "primitive": "ordered_sequence",
+          "required_fields": ["representation_type", "boundary", "units", "contributions", "lens_fit"],
+          "optional_fields": ["representation_limit", "alternate_lens"],
+          "completion_hint": "The system, lifecycle, capability, or user struggle is bounded and evidence status is explicit."
+        },
+        {
+          "id": "establish-gap",
+          "contract_step_id": "establish-gap",
+          "title": "Establish the measured gap",
+          "primitive": "claim_evidence_tree",
+          "required_fields": ["expected_performance", "observed_performance", "measure_or_criterion", "affected_boundary", "evidence_refs", "empirical_validity"],
+          "optional_fields": ["population", "baseline_limit", "research_handoff"],
+          "completion_hint": "The measured gap is established before any framework hire or solution proposal."
+        },
+        {
+          "id": "select-by-io-fit",
+          "contract_step_id": "select-by-io-fit",
+          "title": "Select by artifact fit",
+          "primitive": "gate_set",
+          "required_fields": ["gap_artifact", "missing_artifact", "candidate_contract_ref", "accepted_input_fit", "produced_output_fit", "selection_reason"],
+          "optional_fields": ["bounded_alternatives", "framework_search_handoff"],
+          "completion_hint": "One recommended contract fits the input and missing output; no-fit remains unresolved."
+        },
+        {
+          "id": "approve-handoff",
+          "contract_step_id": "approve-handoff",
+          "title": "Approve the exact hire",
+          "primitive": "gate_set",
+          "required_fields": ["contract_ref", "input_refs", "expected_output", "limitations", "selection_reason", "approval_ref"],
+          "optional_fields": ["decision_options", "rejection_reason"],
+          "completion_hint": "Execution waits until the person approves the exact contract version and handoff."
+        },
+        {
+          "id": "consume-hired-output",
+          "contract_step_id": "consume-hired-output",
+          "title": "Consume the approved output",
+          "primitive": "ordered_sequence",
+          "required_fields": ["approved_handoff_ref", "result_refs", "gap_link", "custody_check"],
+          "optional_fields": ["contract_findings", "open_capability"],
+          "completion_hint": "The output links back to the gap with evidence, assumption, unknown, counterevidence, and source status unchanged."
+        },
+        {
+          "id": "return-to-use-case",
+          "contract_step_id": "return-to-use-case",
+          "title": "Return to the use case",
+          "primitive": "ordered_sequence",
+          "required_fields": ["what_problem", "who_has_it", "why_they_have_it", "payment_plausibility", "orchestration_trace"],
+          "optional_fields": ["unresolved_item", "next_world_test"],
+          "completion_hint": "The hired result changes or clarifies a concrete use case and every unresolved item remains visible."
+        }
+      ]
+    }
+  ]
+}

@@ -12,7 +12,7 @@
  * unconditionally returns quality: 'high' without ever resolving
  * step.command to anything runnable (237-RESEARCH.md, REACH-01).
  *
- * Nine legs:
+ * Nine original legs plus one focused contract-metadata leg:
  *   Leg 1 TIER 1 EXECUTES:       /mos:snapshot against a real seeded room
  *                                 genuinely spawns scripts/generate-hub.cjs
  *                                 and <roomDir>/exports/hub.html exists
@@ -30,6 +30,10 @@
  *                                 requires_host_dispatch === true, and
  *                                 dispatch.agent === 'framework-runner'.
  *                                 Asserts explicitly quality !== 'high'.
+ *   Contract metadata:             a materialized Tier-2 step copies every
+ *                                 present Framework Contract v2 binding to
+ *                                 chain_output and the host dispatch while
+ *                                 executed stays false and quality stays null.
  *   Leg 4 ALLOWLIST CLOSED:      an unknown command (shell-metacharacter
  *                                 payload + a path-like string) routes to
  *                                 tier 2 and creates nothing.
@@ -115,6 +119,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { isDeepStrictEqual } = require('node:util');
 
 const REPO_ROOT = path.resolve(__dirname, '..');
 const DISPATCHER_PATH = path.join(REPO_ROOT, 'lib', 'core', 'chain-step-dispatcher.cjs');
@@ -330,7 +335,65 @@ async function legTier2Honesty() {
   assert.notStrictEqual(outcome.quality, 'high', "3h: EXPLICIT assertion: quality !== 'high' for a Tier-2 refusal");
   check(true, "3h: quality !== 'high' for a Tier-2 refusal (explicit assert.notStrictEqual above)");
 
+  const contractFields = [
+    'contract_ref', 'contract_profile', 'contract_input', 'expected_return',
+    'capability_grants', 'capability_plan_version', 'approval_ref', 'custody', 'handoff_hash', 'idempotency_key',
+  ];
+  check(
+    contractFields.every((field) => !Object.prototype.hasOwnProperty.call(outcome.chain_output, field)
+      && !Object.prototype.hasOwnProperty.call(outcome.chain_output.dispatch, field)),
+    '3i: a legacy Tier-2 step gains no Framework Contract v2 metadata keys'
+  );
+
   return outcome;
+}
+
+async function legTier2MaterializedMetadata() {
+  const tmp = mkTmp('t23707-tier2-contract-');
+  const roomDir = seedRoom(tmp);
+  const metadata = {
+    contract_ref: 'pws/pyramid-principle@0.1.0',
+    contract_profile: 'pws-pyramid',
+    contract_input: { question: 'What should the decision maker do?' },
+    expected_return: { artifact_type: 'structured_argument' },
+    capability_grants: [{ kind: 'search', approval_ref: 'approval-contract-237' }],
+    capability_plan_version: 'plan-3',
+    approval_ref: 'approval-contract-237',
+    custody: {
+      evidence: [{ id: 'e-1', source_status: 'verified' }],
+      assumptions: [{ id: 'a-1' }],
+      unknowns: [{ id: 'u-1' }],
+      counterevidence: [{ id: 'c-1', source_status: 'unverified' }],
+    },
+    handoff_hash: 'sha256:contract-237-handoff',
+    idempotency_key: 'contract-237-idempotency',
+  };
+  const step = Object.assign({
+    step: 1,
+    command: '/mos:structure-argument',
+    framework: 'The Pyramid Principle',
+  }, metadata);
+
+  const outcome = await dispatcher.dispatchStep(step, null, {
+    roomDir: roomDir,
+    targetSection: 'problem-definition',
+  });
+
+  Object.keys(metadata).forEach((field) => {
+    check(
+      Object.prototype.hasOwnProperty.call(outcome.chain_output, field)
+        && isDeepStrictEqual(outcome.chain_output[field], metadata[field]),
+      'contract metadata: chain_output preserves present own field ' + field
+    );
+    check(
+      outcome.chain_output.dispatch
+        && Object.prototype.hasOwnProperty.call(outcome.chain_output.dispatch, field)
+        && isDeepStrictEqual(outcome.chain_output.dispatch[field], metadata[field]),
+      'contract metadata: host dispatch preserves present own field ' + field
+    );
+  });
+  check(outcome.chain_output.executed === false, 'contract metadata: Tier 2 remains executed === false');
+  check(outcome.quality === null, 'contract metadata: Tier 2 quality remains null');
 }
 
 async function legAllowlistClosed() {
@@ -510,6 +573,7 @@ async function main() {
   await legTier1Executes();
   await legTier1HonestFailure();
   await legTier2Honesty();
+  await legTier2MaterializedMetadata();
   await legAllowlistClosed();
   legNoShell();
   await legArtifactContainment();

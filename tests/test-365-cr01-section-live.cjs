@@ -145,12 +145,19 @@ const FW_MATERIAL = 'Six Thinking Hats';
       JSON.stringify(resumed.halted_at));
   }
 
-  // ---- S4 the schema and description are untouched: no section input exists ----
+  // ---- S4 legacy inputs remain and only the two v2 contract inputs are added ----
   {
     const h = handlerFor(room());
     const keys = Object.keys(h.opts.inputSchema.shape || {}).sort();
-    check('S4 chain_run input fields are unchanged',
-      JSON.stringify(keys) === JSON.stringify(['chain', 'evidence_node_ids', 'gate_answer', 'subject_node_id']), JSON.stringify(keys));
+    const legacy = ['chain', 'evidence_node_ids', 'gate_answer', 'subject_node_id'];
+    const added = keys.filter((key) => !legacy.includes(key));
+    check('S4 every legacy chain_run input remains',
+      legacy.every((key) => keys.includes(key)), JSON.stringify(keys));
+    check('S4 only the two Framework Contract v2 inputs are additive',
+      JSON.stringify(added) === JSON.stringify(['contract_approval', 'contract_selection']), JSON.stringify(added));
+    check('S4 both Framework Contract v2 inputs are optional',
+      h.opts.inputSchema.shape.contract_selection.isOptional()
+      && h.opts.inputSchema.shape.contract_approval.isOptional());
   }
 
   check('the run made no network attempt', net.attempts() === 0);

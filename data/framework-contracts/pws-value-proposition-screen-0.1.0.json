@@ -1,0 +1,140 @@
+{
+  "schema_version": "2.0",
+  "id": "pws/value-proposition-screen",
+  "version": "0.1.0",
+  "title": "PWS Real-Win-Worth Screen",
+  "framework": "PWS Value Proposition",
+  "profile": "pws-value-proposition-screen",
+  "status": "proposed",
+  "authority": {
+    "kind": "pws-book-chapter",
+    "commit": "222aa196f8260d3e55121b867a3714360ef88ecc",
+    "path": "chapters/pws-value-proposition.md",
+    "source_status": "owner-review-draft",
+    "strength": "ai-derived"
+  },
+  "accepts": [
+    "problem.well_defined",
+    "value_proposition.draft",
+    "buyer.evidence",
+    "capability.evidence",
+    "business_case.evidence"
+  ],
+  "produces": [
+    "value_proposition.screen",
+    "decision.verdict",
+    "decision.return_target",
+    "evidence.gap_set"
+  ],
+  "steps": [
+    {
+      "id": "assess-real",
+      "title": "Assess whether the problem and demand are real",
+      "input": ["problem.well_defined", "value_proposition.draft", "buyer.evidence"],
+      "output": ["value_screen.real"],
+      "completion": "The answer separates direct buyer evidence, corroboration, assumptions, and remaining uncertainty."
+    },
+    {
+      "id": "assess-win",
+      "title": "Assess whether this team can win",
+      "input": ["value_proposition.draft", "capability.evidence"],
+      "output": ["value_screen.win"],
+      "completion": "Required resources, obtainable resources, alternatives, risks, and risk responses are explicit."
+    },
+    {
+      "id": "assess-worth",
+      "title": "Assess whether the opportunity is worth doing",
+      "input": ["value_proposition.draft", "business_case.evidence"],
+      "output": ["value_screen.worth"],
+      "completion": "Expected return, basis, costs, time, and opportunity cost are explicit."
+    },
+    {
+      "id": "find-weakest-answer",
+      "title": "Name the weakest answer without averaging",
+      "input": ["value_screen.real", "value_screen.win", "value_screen.worth"],
+      "output": ["value_screen.weakest", "evidence.gap_set"],
+      "completion": "A definite no, not-yet, and unresolved answer retain their independent effect on the decision."
+    },
+    {
+      "id": "issue-verdict",
+      "title": "Issue go ahead, rethink, or drop",
+      "input": ["value_screen.weakest"],
+      "output": ["value_proposition.screen", "decision.verdict", "decision.return_target"],
+      "completion": "The verdict follows from the weakest answer and rethink names the exact question or artifact to revisit."
+    }
+  ],
+  "controls": [
+    {
+      "id": "well-defined-precondition",
+      "rule": "The screen begins from a well-defined problem and a proposition artifact.",
+      "failure_code": "SCREEN_INPUT_REQUIRED"
+    },
+    {
+      "id": "separate-gates",
+      "rule": "Real, Win, and Worth remain independent gates with separate evidence and assumptions.",
+      "failure_code": "GATES_COLLAPSED"
+    },
+    {
+      "id": "no-average",
+      "rule": "Do not average the three answers or let strength on one cancel a definite no on another.",
+      "failure_code": "DEFINITE_NO_OVERRIDDEN"
+    },
+    {
+      "id": "definite-no",
+      "rule": "A definite no yields drop or a return to the named upstream artifact, never an unconditional go ahead.",
+      "failure_code": "INVALID_GO_VERDICT"
+    },
+    {
+      "id": "uncertainty-honesty",
+      "rule": "Insufficient evidence yields not-yet or unresolved and identifies the evidence that could change it.",
+      "failure_code": "INSUFFICIENT_EVIDENCE_HIDDEN"
+    },
+    {
+      "id": "return-target",
+      "rule": "Rethink names Real, Win, or Worth and the exact upstream artifact to revise.",
+      "failure_code": "RETURN_TARGET_MISSING"
+    }
+  ],
+  "evidence_rules": {
+    "real": "Direct evidence from the selected segment establishes occurrence and current behavior; broad market claims cannot substitute.",
+    "win": "Capability and differentiation claims cite current resources, constraints, alternatives, and risks.",
+    "worth": "Returns and consequences show calculation basis, comparison, uncertainty, and opportunity cost.",
+    "weakest_answer": "Contradictory evidence remains visible and can narrow or reverse the verdict.",
+    "fieldwork": "A server cannot mark interviews, observations, or experiments complete without supplied results."
+  },
+  "capability_slots": [
+    {
+      "id": "screen-research",
+      "kind": "research",
+      "trigger": "A decisive Real, Win, or Worth claim is answerable from sources or existing data but lacks adequate evidence.",
+      "required_input": ["evidence.gap_set", "value_proposition.draft"],
+      "produces": ["buyer.evidence", "capability.evidence", "business_case.evidence"]
+    },
+    {
+      "id": "screen-fieldwork",
+      "kind": "fieldwork",
+      "trigger": "The weakest answer requires buyer contact, observation, experiment, or inaccessible internal data.",
+      "required_input": ["evidence.gap_set", "value_screen.weakest"],
+      "produces": ["test.result", "buyer.evidence"]
+    }
+  ],
+  "completion": {
+    "complete_when": [
+      "Real, Win, and Worth each separate evidence from assumptions.",
+      "The weakest answer is explicit.",
+      "The verdict is go ahead, rethink, or drop and follows from the weakest answer.",
+      "Rethink names its return target."
+    ],
+    "partial_when": [
+      "A decisive gate requires research or fieldwork.",
+      "The proposition or problem artifact is not ready for screening."
+    ],
+    "must_return": [
+      "status",
+      "value_proposition.screen",
+      "decision.verdict",
+      "decision.return_target",
+      "evidence.gap_set"
+    ]
+  }
+}

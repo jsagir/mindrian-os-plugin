@@ -1,0 +1,107 @@
+{
+  "schema_version": "2.0",
+  "id": "pws/mece-partition",
+  "version": "0.1.0",
+  "title": "PWS MECE Partition",
+  "framework": "MECE (Mutually Exclusive, Collectively Exhaustive)",
+  "profile": "pws-mece-partition",
+  "status": "proposed",
+  "authority": {
+    "kind": "pws-book-chapter",
+    "commit": "222aa196f8260d3e55121b867a3714360ef88ecc",
+    "path": "chapters/pyramid-principle.md",
+    "source_status": "draft-v1",
+    "strength": "source-backed-draft"
+  },
+  "accepts": [
+    "argument.parent_claim",
+    "argument.sibling_set",
+    "evidence.bundle"
+  ],
+  "produces": [
+    "argument.partition.mece",
+    "argument.partition.findings"
+  ],
+  "steps": [
+    {
+      "id": "declare-boundary",
+      "title": "Declare the parent claim and partition boundary",
+      "input": ["argument.parent_claim", "argument.sibling_set"],
+      "output": ["argument.partition.boundary"],
+      "completion": "The set being divided and the question the siblings jointly answer are explicit."
+    },
+    {
+      "id": "normalize-sibling-kind",
+      "title": "Make siblings the same kind",
+      "input": ["argument.partition.boundary"],
+      "output": ["argument.partition.normalized_siblings"],
+      "completion": "Every sibling uses one declared classification basis and a defensible order."
+    },
+    {
+      "id": "test-exclusivity",
+      "title": "Test for material overlap",
+      "input": ["argument.partition.normalized_siblings", "evidence.bundle"],
+      "output": ["argument.partition.overlap_findings"],
+      "completion": "Evidence that could move between siblings without changing meaning is identified for merge or resplit."
+    },
+    {
+      "id": "test-coverage",
+      "title": "Test for material gaps",
+      "input": ["argument.partition.normalized_siblings", "evidence.bundle"],
+      "output": ["argument.partition.gap_findings"],
+      "completion": "Unassigned relevant evidence and unanswered parts of the parent question are surfaced rather than discarded."
+    },
+    {
+      "id": "repair-partition",
+      "title": "Repair and certify the partition",
+      "input": ["argument.partition.overlap_findings", "argument.partition.gap_findings"],
+      "output": ["argument.partition.mece", "argument.partition.findings"],
+      "completion": "The result records pass or open findings for exclusivity, coverage, sibling kind, and order."
+    }
+  ],
+  "controls": [
+    {
+      "id": "single-basis",
+      "rule": "Sibling categories use one declared classification basis and are the same kind.",
+      "failure_code": "SIBLING_KIND_MISMATCH"
+    },
+    {
+      "id": "material-exclusivity",
+      "rule": "Material evidence is not claimed by more than one sibling unless the shared relationship is stated explicitly.",
+      "failure_code": "MATERIAL_OVERLAP"
+    },
+    {
+      "id": "material-coverage",
+      "rule": "Together the siblings cover the parent question; an uncovered relevant item becomes a gap finding.",
+      "failure_code": "MATERIAL_GAP"
+    },
+    {
+      "id": "no-scrap-discard",
+      "rule": "Evidence that does not fit is not silently dropped; it triggers a missing-category or scope finding.",
+      "failure_code": "UNASSIGNED_EVIDENCE"
+    }
+  ],
+  "evidence_rules": {
+    "assignment": "Each relevant evidence item is linked to exactly one sibling or explicitly marked shared, excluded with a reason, or unassigned.",
+    "traceability": "Every overlap or gap finding names the affected sibling and evidence item.",
+    "independence": "MECE is a structural judgment and does not establish that a claim is true or supported."
+  },
+  "capability_slots": [],
+  "completion": {
+    "complete_when": [
+      "The parent boundary is explicit.",
+      "Sibling kind and order are declared.",
+      "Exclusivity and coverage have been tested.",
+      "Open overlap, gap, and unassigned-evidence findings are attached to the output."
+    ],
+    "partial_when": [
+      "The boundary or sibling kind is still ambiguous.",
+      "Relevant evidence remains unassigned without a recorded finding."
+    ],
+    "must_return": [
+      "status",
+      "argument.partition.mece",
+      "argument.partition.findings"
+    ]
+  }
+}

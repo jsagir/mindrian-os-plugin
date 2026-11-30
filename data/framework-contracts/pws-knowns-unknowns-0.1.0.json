@@ -1,0 +1,152 @@
+{
+  "schema_version": "2.0",
+  "id": "pws/knowns-unknowns",
+  "version": "0.1.0",
+  "title": "PWS Knowns and Unknowns Matrix",
+  "framework": "Knowns and Unknowns Matrix Framework",
+  "profile": "pws-knowns-unknowns",
+  "status": "proposed",
+  "authority": {
+    "kind": "pws-book-chapter",
+    "commit": "222aa196f8260d3e55121b867a3714360ef88ecc",
+    "path": "chapters/quadrant-tools.md",
+    "source_status": "draft-v1",
+    "strength": "strongly-grounded-draft"
+  },
+  "accepts": [
+    "decision.context",
+    "evidence.bundle",
+    "knowledge.claim_set"
+  ],
+  "produces": [
+    "knowledge.matrix.pws",
+    "research.question_set",
+    "blind_spot_set",
+    "tacit_knowledge_set"
+  ],
+  "steps": [
+    {
+      "id": "set-boundary",
+      "title": "Set the decision and knowledge boundary",
+      "input": ["decision.context", "knowledge.claim_set"],
+      "output": ["knowledge.boundary"],
+      "completion": "The matrix is tied to one decision, scope, and time horizon."
+    },
+    {
+      "id": "populate-known-knowns",
+      "title": "Populate verified known knowns",
+      "input": ["knowledge.claim_set", "evidence.bundle"],
+      "output": ["knowledge.known_knowns"],
+      "completion": "Each known is linked to actual evidence or moved out of this state."
+    },
+    {
+      "id": "populate-known-unknowns",
+      "title": "Populate named, researchable known unknowns",
+      "input": ["knowledge.boundary"],
+      "output": ["knowledge.known_unknowns", "research.question_set"],
+      "completion": "Each gap is phrased as an answerable question with a decision effect."
+    },
+    {
+      "id": "probe-unknown-unknowns",
+      "title": "Probe blind spots and external shocks",
+      "input": ["knowledge.boundary", "evidence.bundle"],
+      "output": ["knowledge.unknown_unknowns", "blind_spot_set"],
+      "completion": "The run records external perspectives, scenario prompts, or the limits of the probe."
+    },
+    {
+      "id": "surface-unknown-knowns",
+      "title": "Surface tacit or ignored knowledge",
+      "input": ["knowledge.claim_set", "evidence.bundle"],
+      "output": ["knowledge.unknown_knowns", "tacit_knowledge_set"],
+      "completion": "At least one real ignored or tacit known has a plausible source, or the inability to surface one is an open finding."
+    },
+    {
+      "id": "challenge-and-prioritize",
+      "title": "Challenge classifications and prioritize next moves",
+      "input": ["knowledge.known_knowns", "knowledge.known_unknowns", "knowledge.unknown_unknowns", "knowledge.unknown_knowns"],
+      "output": ["knowledge.matrix.pws"],
+      "completion": "All four states are represented, challenged, and linked to a decision or next inquiry."
+    }
+  ],
+  "controls": [
+    {
+      "id": "pws-variant",
+      "rule": "This profile uses four knowledge states, not the Johari self-known and other-known axes.",
+      "failure_code": "VARIANT_MISMATCH"
+    },
+    {
+      "id": "known-evidence",
+      "rule": "A known known requires evidence; confidence alone does not qualify.",
+      "failure_code": "KNOWN_REQUIRES_EVIDENCE"
+    },
+    {
+      "id": "researchable-unknown",
+      "rule": "A known unknown is written as an answerable question rather than vague concern.",
+      "failure_code": "KNOWN_UNKNOWN_NOT_RESEARCHABLE"
+    },
+    {
+      "id": "external-blind-spot-probe",
+      "rule": "Unknown unknowns require an external or adversarial probe and retain the probe's limits.",
+      "failure_code": "BLIND_SPOT_PROBE_REQUIRED"
+    },
+    {
+      "id": "real-unknown-known",
+      "rule": "Unknown knowns identify tacit or ignored knowledge with a plausible source, not a generic blind-spot statement.",
+      "failure_code": "UNKNOWN_KNOWN_SOURCE_REQUIRED"
+    },
+    {
+      "id": "four-state-coverage",
+      "rule": "All four knowledge states are considered; an empty state carries a reason and an open finding.",
+      "failure_code": "FOUR_STATE_COVERAGE_REQUIRED"
+    }
+  ],
+  "evidence_rules": {
+    "known_knowns": "Verified facts link to inspected evidence and retain source status.",
+    "known_unknowns": "Research questions state what result would affect the decision.",
+    "unknown_unknowns": "Blind-spot candidates remain hypotheses until independently supported.",
+    "unknown_knowns": "Tacit or ignored knowledge names the person, record, behavior, or repeated observation that could surface it.",
+    "reclassification": "A claim can move between states when evidence changes; prior classification remains in the trace."
+  },
+  "capability_slots": [
+    {
+      "id": "known-unknown-research",
+      "kind": "research",
+      "trigger": "A prioritized known unknown can be answered with available sources or data.",
+      "required_input": ["research.question_set"],
+      "produces": ["evidence.bundle"]
+    },
+    {
+      "id": "blind-spot-search",
+      "kind": "search",
+      "trigger": "The matrix needs external perspectives, counterexamples, or adjacent-domain signals to probe blind spots.",
+      "required_input": ["knowledge.boundary"],
+      "produces": ["blind_spot_set", "evidence.bundle"]
+    },
+    {
+      "id": "tacit-knowledge-fieldwork",
+      "kind": "fieldwork",
+      "trigger": "The relevant knowledge is likely held by people or records not available to the server.",
+      "required_input": ["knowledge.boundary"],
+      "produces": ["tacit_knowledge_set"]
+    }
+  ],
+  "completion": {
+    "complete_when": [
+      "All four PWS knowledge states are populated or carry a reasoned open finding.",
+      "Knowns are evidence-linked.",
+      "Known unknowns are researchable.",
+      "A real unknown known is surfaced or explicitly remains outstanding."
+    ],
+    "partial_when": [
+      "External blind-spot search or tacit-knowledge fieldwork remains outstanding.",
+      "A claimed known lacks evidence."
+    ],
+    "must_return": [
+      "status",
+      "knowledge.matrix.pws",
+      "research.question_set",
+      "blind_spot_set",
+      "tacit_knowledge_set"
+    ]
+  }
+}

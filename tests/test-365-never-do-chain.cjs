@@ -383,8 +383,18 @@ function mkSteps(cmds) {
       const now = capture(chainTool);
       check('K5 FIXTURE: chain_run is registered on both', !!base.chain_run && !!now.chain_run);
       check('K5 the description is byte-identical to PLAN_BASE', base.chain_run.description === now.chain_run.description);
-      check('K5 the input schema is identical to PLAN_BASE',
-        JSON.stringify(shape(base.chain_run.inputSchema)) === JSON.stringify(shape(now.chain_run.inputSchema)));
+      const baseShape = base.chain_run.inputSchema.shape || {};
+      const nowShape = now.chain_run.inputSchema.shape || {};
+      const legacyKeys = Object.keys(baseShape).sort();
+      check('K5 every legacy input field is byte-equivalent to PLAN_BASE',
+        legacyKeys.every((key) => Object.prototype.hasOwnProperty.call(nowShape, key)
+          && JSON.stringify(shape(baseShape[key])) === JSON.stringify(shape(nowShape[key]))));
+      const addedKeys = Object.keys(nowShape).filter((key) => !legacyKeys.includes(key)).sort();
+      check('K5 only the two Framework Contract v2 inputs are additive',
+        JSON.stringify(addedKeys) === JSON.stringify(['contract_approval', 'contract_selection']), JSON.stringify(addedKeys));
+      check('K5 both Framework Contract v2 inputs are optional schemas',
+        nowShape.contract_selection && nowShape.contract_selection.isOptional()
+        && nowShape.contract_approval && nowShape.contract_approval.isOptional());
       check('K5 the title is identical to PLAN_BASE', base.chain_run.title === now.chain_run.title);
     }
   }

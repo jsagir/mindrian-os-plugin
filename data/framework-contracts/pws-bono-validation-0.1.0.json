@@ -1,0 +1,165 @@
+{
+  "schema_version": "2.0",
+  "id": "pws/bono-validation",
+  "version": "0.1.0",
+  "title": "PWS BONO Validation",
+  "framework": "Six Thinking Hats",
+  "profile": "pws-bono-validation",
+  "status": "proposed",
+  "authority": {
+    "kind": "pws-book-chapter",
+    "commit": "222aa196f8260d3e55121b867a3714360ef88ecc",
+    "path": "chapters/bono-validation.md",
+    "source_status": "draft-v1",
+    "strength": "source-backed-draft"
+  },
+  "accepts": [
+    "hypothesis.what_if",
+    "evidence.bundle",
+    "decision.context"
+  ],
+  "produces": [
+    "hypothesis.ruling",
+    "hypothesis.refined",
+    "evidence.gap_set",
+    "test.assumption"
+  ],
+  "steps": [
+    {
+      "id": "state-one-hypothesis",
+      "title": "State one falsifiable what-if hypothesis",
+      "input": ["hypothesis.what_if", "decision.context"],
+      "output": ["hypothesis.scoped"],
+      "completion": "A stranger can identify the observation that would prove the single claim wrong."
+    },
+    {
+      "id": "white-facts",
+      "title": "White - establish facts and missing facts",
+      "input": ["hypothesis.scoped", "evidence.bundle"],
+      "output": ["bono.white_reading"],
+      "completion": "Each factual statement cites inspected evidence or is retracted or marked unknown."
+    },
+    {
+      "id": "red-feeling",
+      "title": "Red - record the honest reaction",
+      "input": ["hypothesis.scoped"],
+      "output": ["bono.red_reading"],
+      "completion": "The reaction is stated without requiring evidence or justification."
+    },
+    {
+      "id": "black-disconfirmation",
+      "title": "Black - seek specific disconfirming evidence",
+      "input": ["hypothesis.scoped", "evidence.bundle"],
+      "output": ["bono.black_reading"],
+      "completion": "The reading names concrete failure evidence or the test that would reveal it."
+    },
+    {
+      "id": "yellow-value",
+      "title": "Yellow - establish evidence-backed value",
+      "input": ["hypothesis.scoped", "evidence.bundle"],
+      "output": ["bono.yellow_reading"],
+      "completion": "The upside is linked to evidence or marked as an assumption."
+    },
+    {
+      "id": "green-provocations",
+      "title": "Green - generate provocations and alternatives",
+      "input": ["hypothesis.scoped"],
+      "output": ["bono.green_reading"],
+      "completion": "Alternatives are explicitly labeled provocations rather than commitments or facts."
+    },
+    {
+      "id": "blue-ruling",
+      "title": "Blue - govern the process and issue the ruling",
+      "input": ["bono.white_reading", "bono.red_reading", "bono.black_reading", "bono.yellow_reading", "bono.green_reading"],
+      "output": ["hypothesis.ruling", "hypothesis.refined", "evidence.gap_set"],
+      "completion": "The verdict is supported, rejected, refined, or undecided and names the controlling reason."
+    },
+    {
+      "id": "trace-final-claims",
+      "title": "Trace the final claims and world test",
+      "input": ["hypothesis.ruling"],
+      "output": ["test.assumption"],
+      "completion": "Three to five claims earn the verdict, every hat is traceable, and one assumption is selected for a world test."
+    }
+  ],
+  "controls": [
+    {
+      "id": "one-hypothesis",
+      "rule": "One run examines exactly one scoped, falsifiable hypothesis.",
+      "failure_code": "ONE_HYPOTHESIS_REQUIRED"
+    },
+    {
+      "id": "white-custody",
+      "rule": "White facts cite inspected evidence, are marked unknown, or are retracted.",
+      "failure_code": "WHITE_SOURCE_OR_RETRACTION_REQUIRED"
+    },
+    {
+      "id": "black-specificity",
+      "rule": "Black names specific disconfirming evidence or a falsifying test before general caution.",
+      "failure_code": "BLACK_DISCONFIRMATION_REQUIRED"
+    },
+    {
+      "id": "yellow-grounding",
+      "rule": "Yellow separates evidence-backed value from optimistic assumption.",
+      "failure_code": "YELLOW_EVIDENCE_REQUIRED"
+    },
+    {
+      "id": "green-label",
+      "rule": "Green outputs are labeled provocations and are not promoted to evidence.",
+      "failure_code": "GREEN_PROVOCATION_LABEL_REQUIRED"
+    },
+    {
+      "id": "blue-verdict",
+      "rule": "Blue issues exactly one verdict: supported, rejected, refined, or undecided.",
+      "failure_code": "BLUE_VERDICT_REQUIRED"
+    },
+    {
+      "id": "named-unknown",
+      "rule": "An undecided verdict names the precise unknown; a refined verdict returns the sharper hypothesis.",
+      "failure_code": "NAMED_UNKNOWN_REQUIRED"
+    }
+  ],
+  "evidence_rules": {
+    "white": "Facts require inspected source support and a locator; unread sources remain unverified.",
+    "red": "A feeling is valid as a reaction but never counts as evidence for the hypothesis.",
+    "black": "Counterevidence remains visible and can change the verdict.",
+    "yellow": "Value claims carry evidence or an explicit assumption label.",
+    "green": "Provocations are hypotheses to test, not findings.",
+    "blue": "The ruling cites the hat readings that control it."
+  },
+  "capability_slots": [
+    {
+      "id": "targeted-evidence-research",
+      "kind": "research",
+      "trigger": "White or Black identifies a consequential, answerable evidence gap.",
+      "required_input": ["hypothesis.scoped", "evidence.gap_set"],
+      "produces": ["evidence.bundle"]
+    },
+    {
+      "id": "world-test",
+      "kind": "fieldwork",
+      "trigger": "The ruling depends on an assumption that cannot be resolved from existing sources.",
+      "required_input": ["test.assumption"],
+      "produces": ["test.result"]
+    }
+  ],
+  "completion": {
+    "complete_when": [
+      "One hypothesis was examined through all six governed lenses.",
+      "The verdict follows from three to five traceable claims.",
+      "Refined and undecided verdicts carry their required output.",
+      "One assumption is named for a world test."
+    ],
+    "partial_when": [
+      "A hat is missing or cannot be traced into the verdict.",
+      "The verdict depends on unavailable research or fieldwork."
+    ],
+    "must_return": [
+      "status",
+      "hypothesis.ruling",
+      "hypothesis.refined",
+      "evidence.gap_set",
+      "test.assumption"
+    ]
+  }
+}
