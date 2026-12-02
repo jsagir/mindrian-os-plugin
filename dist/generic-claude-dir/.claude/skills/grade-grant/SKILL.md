@@ -2,7 +2,7 @@
 name: grade-grant
 description: Grade a grant application against a local IIA grant rubric (Tnufa first) -- from a pasted draft OR straight from your room -- and get a build roadmap per room section
 license: BSL-1.1. See LICENSE for complete terms (Business Source License 1.1, Change Date 2030-04-16 to Apache License 2.0).
-help_jtbd: "Grade your room or a pasted draft against a real grant rubric, see exactly which room section to build next, or decompose a finished application into a room."
+help_jtbd: "Grade your room or a pasted draft against a grant rubric, and see which room section to build next."
 body_shape: C
 layer: "graph"
 hitl_stages:
