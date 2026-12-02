@@ -474,7 +474,23 @@ async function main() {
   pinNoTimeout('C', 'lib/core/session-presence.cjs', "conn = new DatabaseSync('file:' + dbPath + '?mode=ro');", REASON_READONLY);
   pinNoTimeout('C', 'lib/core/coverage-rollup.cjs', "conn = new DatabaseSync('file:' + dbPath + '?mode=ro');", REASON_READONLY);
   pinNoTimeout('C', 'lib/core/graph-derivation.cjs', "parentConn = new DatabaseSync('file:' + _fileUriPath(parentDbPath) + '?mode=ro');", REASON_READONLY);
-  pinNoTimeout('C', 'lib/core/navigation/spine-events.cjs', "return new DatabaseSync('file:' + _fileUriPath(dbPath) + '?mode=ro');", REASON_READONLY);
+  // REVERSED 2026-12-02 for this one opener (the shared read-only opener used by 49 callers). The Phase 276 reason above
+  // did not hold on a real room.db: while the Phase 367 background catch-up held the file, a read straight after a write
+  // failed in 0 ms with "database is locked" (test-startup-flows failed 7 of 8 runs on the 367 tip, test-369-gate-mirror
+  // about a third of runs on the integration branch; with the wait both pass 12 of 12). The opener now waits a bounded
+  // READ_ONLY_BUSY_MS through the hook busy cap. tests/test-identity-read-busy-wait.cjs proves the behavior; this pin
+  // proves the wait stays in the source and stays behind the cap. The other read-only openers keep their pins.
+  {
+    const src = readSrc('lib/core/navigation/spine-events.cjs');
+    const open = src.indexOf('function openRoomDbReadOnlyForCaller');
+    const body = open === -1 ? '' : src.slice(open, open + 2500);
+    check(
+      "C (source-level pin, reversed 2026-12-02) lib/core/navigation/spine-events.cjs opener carries a bounded wait behind the hook busy cap",
+      open !== -1 && body.indexOf("?mode=ro") !== -1 && body.indexOf("handle.exec('PRAGMA busy_timeout = ' + ") !== -1
+        && body.indexOf('capBusyMs(READ_ONLY_BUSY_MS)') !== -1 && /READ_ONLY_BUSY_MS\s*=\s*2000/.test(src),
+      'opener found: ' + (open !== -1)
+    );
+  }
   pinNoTimeout('C', 'lib/core/chat-context-builder.cjs', 'const db = new DatabaseSync(dbPath, { readOnly: true });', REASON_READONLY);
   pinNoTimeout('C', 'lib/core/proactive-intelligence.cjs', 'const db = new DatabaseSync(dbPath, { open: true, readOnly: true });', REASON_READONLY);
 
