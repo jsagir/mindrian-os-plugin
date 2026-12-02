@@ -189,7 +189,7 @@ async function main() {
   // in the URL is refused per A4.
   const A4_3692 = process.env.MOS_369_2_A4 === 'drop' ? 'drop' : 'keep';
 
-  await test('Gate 1b-web (369.2 ruling 2026-10-05): planted room-content URL dispatches exactly once, urls unchanged', async function () {
+  await test('Gate 1b-web (superseded by 7494ed513, Part 8 fix 2026-11-28): planted room-content URL is refused before any fetch, on every source', async function () {
     process.env.TAVILY_API_KEY = 'test-key-not-real';
     const state = stubFetch();
     try {
@@ -201,9 +201,11 @@ async function main() {
       } catch (err) {
         thrown = err;
       }
-      assert.strictEqual(thrown, null, 'a web line must not throw on a room string; got ' + (thrown && thrown.name));
-      assert.strictEqual(state.calls, 1, 'exactly one outbound request; got ' + state.calls);
-      assert.strictEqual(JSON.parse(state.captured[0].init.body).urls, planted.url, 'urls reaches the wire unchanged');
+      // Commit 7494ed513 (2026-11-28) runs the content audit on every registered source: room content never reaches an
+      // external research source, so a room string on a web line fails closed before any fetch. This replaces the
+      // 2026-10-05 expectation that a web line dispatches once with its words unchanged.
+      assert.ok(thrown instanceof ExternalEgressViolation, 'a room string on a web line is refused; got ' + (thrown && thrown.name));
+      assert.strictEqual(state.calls, 0, 'zero outbound requests; got ' + state.calls);
     } finally { restore(); }
   });
 
