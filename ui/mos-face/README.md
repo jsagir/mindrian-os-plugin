@@ -2,6 +2,14 @@
 
 The /m:os face panel mod. It draws a side panel, one status line and buttons in the prompt box, natively in the Claude Code terminal. It shows the state of the room in plain English.
 
+## Resume work with Theo
+
+Launch `claude --plugin-dir ui/mos-face` from the repository root. Focus opens beside the conversation. Type `/mos-focus` to bring the controls into keyboard focus.
+
+The first view shows the room that will receive your work and its chosen goal. A current job you set or a local guess appears with its source when the room has no chosen goal. **Prepare** puts the room selector's command in an empty prompt. Review or edit it, then press Enter. If you already have a draft, Theo leaves it in place. **Find next moves** prepares the usual room command when there is no matching selection.
+
+Open **Theo and room details** or type `/mos-state` for the full face, room tree, recent calls and sharing controls. `/mos-text` prints the details, `/mos-job` changes job visibility, and `/mos-face` toggles the face box above the prompt.
+
 ## Walled package
 
 This folder is a walled package (CLAUDE.md D-17, Phase 369.26 precedent, D-05 of Phase 380).
@@ -99,7 +107,7 @@ The mod adds no hook and no read that can starve a prompt (MOD380-05). The tests
 
 ### The hook list
 
-The module registers events only: session.start, 15 command.run commands (mos-state, mos-face, mos-style, mos-chip, mos-suggest, mos-ask, mos-refresh, mos-words, mos-text, mos-plain, mos-advice, mos-auto, theo-calls, mos-job, mos-tree), prompt.submit, turn.start, tool.call, turn.complete and 5 ui.render entries. There is no shell hook. The module's hooks/hooks.json holds only the module list, and the hooks.json of the plugin names no shell command for this mod. `claude plugin validate --json` prints the list, and the gate fails on any addition.
+The module registers events only: session.start, 16 command.run commands (mos-state, mos-face, mos-style, mos-chip, mos-suggest, mos-ask, mos-refresh, mos-words, mos-text, mos-plain, mos-advice, mos-auto, theo-calls, mos-job, mos-tree, mos-focus), prompt.submit, turn.start, tool.call, turn.complete and 6 ui.render entries. There is no shell hook. The module's hooks/hooks.json holds only the module list, and the hooks.json of the plugin names no shell command for this mod. `claude plugin validate --json` prints the list, and the gate fails on any addition.
 
 prompt.submit and turn.start do no file, tool, network or process work and never wait on the clock.
 
@@ -149,7 +157,7 @@ What the words must be:
 
 What the tests scan:
 
-- tests/copy.test.tsx draws the band and the pane in 10 states (the 11 canon states except Reframe, which no real event reaches; its thoughts are scanned in C4), 3 face styles (tile, mini and line), 4 widths (100, 48, 40 and 30) and plain mode, opens every block, and scans every Text and every Button. It also scans the 15 command descriptions and results, every toast, and every table (glossary, thoughts, labels, why lines).
+- tests/copy.test.tsx draws the band and the pane in 10 states (the 11 canon states except Reframe, which no real event reaches; its thoughts are scanned in C4), 3 face styles (tile, mini and line), 4 widths (100, 48, 40 and 30) and plain mode, opens every block, and scans every Text and every Button. It also scans the 16 command descriptions and results, every toast, and every table (glossary, thoughts, labels, why lines).
 - tests/test-380-copy.cjs reads every string of the hook sources (also JSX text) and scans the manifest description. It runs the commands check below.
 - scripts/face-commands.cjs --check keeps hooks/commands.ts honest against data/command-registry.json: no unknown command, no stack word, no PLUGIN_VERSION constant. A changed registry sentence only warns. Run --write, then the build.
 - A command name such as /mos:brain-derive is a name the plugin owns. The scan removes command names before it looks for words.

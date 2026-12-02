@@ -101,6 +101,7 @@ export type VoiceLocal = {
 export type StatusLocal = {
   at: number
   nextMove: string | null
+  selector?: { session: string; room: string; job: string; command: string; ts: number } | null
   brain: 'ok' | 'error' | null
   postUpdate: boolean
   voice: VoiceLocal | null

@@ -129,7 +129,7 @@ function needTs() { if (!ts) throw tsLoadError || new Error('tmux-session.cjs is
 
 scenario('P4 the slash allow-list accepts registered /mos-* commands and nothing else', () => {
   needTs();
-  for (const good of ['/mos-text', '/mos-words', '/mos-refresh', '/mos-state', '/mos-plain', '/mos-face', '/theo-calls']) {
+  for (const good of ['/mos-text', '/mos-words', '/mos-refresh', '/mos-focus', '/mos-state', '/mos-plain', '/mos-face', '/theo-calls']) {
     assert.strictEqual(ts.isAllowedSlash(good), true, good);
   }
   for (const bad of ['/mos-evil', 'mos-text', 'hello', '', '/mos-text\n', '/mos-text\r', '/mos-text now', '/mos-text\n/mos-words', ' /mos-text', '/clear', '/mos-ask', '/mos-advice', null, undefined, 42]) {

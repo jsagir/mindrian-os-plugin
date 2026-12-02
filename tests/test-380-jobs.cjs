@@ -17,7 +17,7 @@
 //       job with no outcome (named), a changed one-line, a changed cue, a blank outcome, a banned
 //       word, an em-dash, a missing job, a stale header. The mutations run in a scratch copy.
 //   N2  hooks/job.ts and hooks/jobs.ts hold no tool name, no fetch, no process call, no import of
-//       advice.ts, and job.ts never names the goal field of the state file (outside a comment).
+//       advice.ts, and job.ts reads no goal history or parent question (outside a comment).
 //   N3  hooks/job.ts imports only ./jobs and ../types.
 // CJS, Node built-ins only. Hermetic: no network. The scratch copy is made under the system temp
 // folder. Hyphens only.
@@ -136,7 +136,7 @@ if (!fs.existsSync(SCRIPT)) {
   if (real.status !== 0) say((real.stdout || '') + (real.stderr || ''));
   check(real.status === 0, 'N1 face-jobs.cjs --check exits 0 on the real files');
 
-  // A scratch copy: only the three files the script reads, under the system temp folder.
+  // A scratch copy: the generator and its canonical inputs, under the system temp folder.
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'face-jobs-'));
   const mk = () => {
     const root = fs.mkdtempSync(path.join(scratch, 'copy-'));
@@ -146,6 +146,10 @@ if (!fs.existsSync(SCRIPT)) {
     fs.copyFileSync(SCRIPT, path.join(root, 'ui', 'mos-face', 'scripts', 'face-jobs.cjs'));
     fs.copyFileSync(jobsPath, path.join(root, 'ui', 'mos-face', 'hooks', 'jobs.ts'));
     fs.copyFileSync(TAXONOMY, path.join(root, 'lib', 'hmi', 'jtbd-taxonomy.json'));
+    for (const rel of ['lib/core/section-registry.cjs', 'data/command-registry.json', 'data/job-vocabulary.json', 'data/section-job-canon.json']) {
+      fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+      fs.copyFileSync(path.join(REPO, rel), path.join(root, rel));
+    }
     return root;
   };
   const edit = (root, rel, fn) => {
@@ -207,8 +211,9 @@ if (!fs.existsSync(jobPath)) {
     for (const [name, rule] of FORBIDDEN) check(!rule.test(text), 'N2 hooks/' + file + ' holds no ' + name);
   }
   const jobCode = code(fs.readFileSync(jobPath, 'utf8'));
-  check(!/\bgoal\b/i.test(jobCode), 'N2 hooks/job.ts never names the goal field of the state file');
-  const imports = [...jobCode.matchAll(/from\s+['"]([^'"]+)['"]/g)].map((m) => m[1]).sort();
+  check(!/\b(goal_history|parent_question)\b/i.test(jobCode), 'N2 hooks/job.ts reads no goal history or parent question');
+  check(/goal:\s*goal\s*\?\s*\{\s*jtbd:\s*goal\.id\s*\}\s*:\s*undefined/.test(jobCode), 'N2 compact goal contains only its vocabulary ID');
+  const imports = [...new Set([...jobCode.matchAll(/from\s+['"]([^'"]+)['"]/g)].map((m) => m[1]))].sort();
   check(JSON.stringify(imports) === JSON.stringify(['../types', './jobs']), 'N3 hooks/job.ts imports only ./jobs and ../types (' + imports.join(', ') + ')');
 }
 

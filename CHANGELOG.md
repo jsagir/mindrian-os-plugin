@@ -1,7 +1,8 @@
 ## [Unreleased] -- v2.0.0-beta.98 (in progress)
 
-### Added
-- 
+### Changed
+
+- The face panel in the Claude Code terminal opens with Theo and your room goal. It shows where work will be filed, the goal chosen for that room, and a next command when the room selector has a fresh match. Prepare puts the command into an empty draft for review. Open Theo and room details for the full face and room tree, or type `/mos-focus` to return. An ask to Theo can send the framework name, problem type and an optional short excerpt of your words. Turn the excerpt off with `/mos-words`. <!-- quick-261128-mos-face -->
 
 ## [2.0.0-beta.97] - 2026-11-28
 

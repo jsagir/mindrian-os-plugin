@@ -1,4 +1,5 @@
 import { expect, test } from 'claude-code/testing'
+import type { EngineInterface } from 'claude-code'
 import type { TestBody } from 'claude-code/testing'
 
 import { JOBS } from '../hooks/jobs'
@@ -7,6 +8,8 @@ import {
   STATUS_FIELDS,
   brainFromHealth,
   contextBand,
+  goalCommand,
+  readStatusLocal,
   healthWord,
   nextMove,
   theoWord,
@@ -53,7 +56,7 @@ const JOB_FILE = json({
 const FILES: Record<string, string> = {
   '/.mindrian/brain-prewarm.json': PREWARM,
   '/.mindrian/install-state.json': INSTALL,
-  '/.mindrian/next-move.json': json({ next_move: 'map unknowns', command: '/mos:map-unknowns', jtbd: null, ts: NOW }),
+  '/.mindrian/next-move/sess-1.json': json({ version: 2, session_id: 'sess-1', source: 'offer', next_move: 'map unknowns', command: '/mos:map-unknowns', jtbd: null, ts: NOW }),
   '/.mindrian/bridge/brain-health.json': json({ status: 'ok', at: iso(NOW) }),
   '/.mindrian/room-health.json': json({ status: 'drift', at: iso(NOW) }),
   '/.mindrian/stance-state.json': json({ stance: 'redteam', updated_at: iso(NOW) }),
@@ -278,7 +281,7 @@ test('P8 order: the room, what is filed and the version, then the context, then 
     ['JOB', index('JOB')],
     ['WRITES TO', index('WRITES TO')],
     ['NOW', index('NOW')],
-    ['NEXT', index('NEXT', /from Theo/)],
+    ['NEXT', index('NEXT', /room cue$/)],
     ['NEXT MOVE', index('NEXT MOVE')],
     ['STALE', index('STALE')],
     ['HEALTH', index('HEALTH')],
@@ -422,7 +425,7 @@ test('P14 nothing leaves: values of the status files never appear in any outboun
   const canary = 'NEXTMOVECANARY7741'
   const files = {
     ...FILES,
-    '/.mindrian/next-move.json': json({ next_move: canary, command: '/mos:x', jtbd: null, ts: NOW }),
+    '/.mindrian/next-move/sess-1.json': json({ version: 2, session_id: 'sess-1', source: 'offer', next_move: canary, command: '/mos:x', jtbd: null, ts: NOW }),
     '/.mindrian/update-check.json': json({ available: true, available_version: '9.9.9-UPDATECANARY5512' }),
   }
   const { calls, clock } = recordCalls(on, { files })
@@ -539,4 +542,43 @@ test('S1 S2 brainFromHealth: a fresh stamp is read, no stamp or a stamp more tha
   expect(brainFromHealth(json({ status: 'error', at: iso(NOW + 16 * MIN) }), NOW)).toBe(null)
   expect(brainFromHealth('not json {', NOW)).toBe(null)
   expect(brainFromHealth(null, NOW)).toBe(null)
+})
+
+test('only a fresh selector command for this session, room and goal can be filled', async () => {
+  const record = {
+    version: 2, session_id: 'sess-1', room: 'fixture', job_id: 'find-problem', ts: NOW,
+    source: 'selector', command: '/mos:diagnose', next_move: 'diagnose',
+  }
+  let data = json(record)
+  const paths: string[] = []
+  const engine = {
+    env: { get: async () => '' },
+    fs: { read: async (path: string) => {
+      paths.push(path)
+      return path.includes('/next-move/') ? data : ''
+    } },
+    clock: { now: async () => NOW },
+  } as unknown as EngineInterface
+
+  const read = (id = 'sess-1') => readStatusLocal(engine, '/rooms/fixture', id)
+  const local = await read()
+  expect(paths.filter(path => path.includes('next-move'))).toEqual(['/.mindrian/next-move/sess-1.json'])
+  expect(goalCommand(local, 'sess-1', 'fixture', 'find-problem', NOW)).toBe('/mos:diagnose')
+  expect(goalCommand(local, 'sess-2', 'fixture', 'find-problem', NOW)).toBeNull()
+  expect(goalCommand(local, 'sess-1', 'other', 'find-problem', NOW)).toBeNull()
+  expect(goalCommand(local, 'sess-1', 'fixture', 'other', NOW)).toBeNull()
+  expect(goalCommand(local, 'sess-1', 'fixture', 'find-problem', NOW + 24 * HOUR + 1)).toBeNull()
+  for (const change of [
+    { source: 'offer' }, { version: 1 }, { session_id: 'sess-2' }, { ts: NOW + 1 },
+    { ts: NOW - 24 * HOUR - 1 }, { ts: 'now' }, { command: 'constructor' },
+    { command: '/mos:missing' }, { command: '/mos:diagnose with extra words' }, { next_move: '' },
+  ]) {
+    data = json({ ...record, ...change })
+    expect(goalCommand(await read(), 'sess-1', 'fixture', 'find-problem', NOW)).toBeNull()
+  }
+  paths.length = 0
+  await read('../outside')
+  expect(paths.filter(path => path.includes('next-move'))).toEqual([])
+  await readStatusLocal(engine, '/rooms/fixture')
+  expect(paths.filter(path => path.includes('next-move'))).toEqual(['/.mindrian/next-move.json'])
 })

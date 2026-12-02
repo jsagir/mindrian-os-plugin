@@ -100,7 +100,7 @@ const TICK_FILE_READS_BEFORE = 2
 const STATUS_FILES = [
   '/.mindrian/bridge/brain-health.json',
   '/.mindrian/conversation-operator.json',
-  '/.mindrian/next-move.json',
+  '/.mindrian/next-move/sess-1.json',
   '/.mindrian/room-health.json',
   '/.mindrian/session-verify/state.json',
   '/.mindrian/stance-state.json',

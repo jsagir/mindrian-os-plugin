@@ -32,6 +32,7 @@ const path = require('node:path');
 const MOD = path.resolve(__dirname, '..');
 const REPO = path.resolve(MOD, '..', '..');
 const TAXONOMY = path.join(REPO, 'lib', 'hmi', 'jtbd-taxonomy.json');
+const registry = require(path.join(REPO, 'lib', 'core', 'section-registry.cjs'));
 const TARGET = path.join(MOD, 'hooks', 'jobs.ts');
 
 const EM = String.fromCharCode(0x2014);
@@ -129,7 +130,15 @@ const HEADER = [
 ].join('\n');
 
 function render(table) {
-  return HEADER + 'export const JOBS: readonly Job[] = ' + JSON.stringify(table, null, 2) + '\n';
+  // The selector treats explore as no intent. Keep only the leading label for the panel.
+  const goals = registry.JOB_VOCABULARY.filter(id => id !== 'explore').map(id => {
+    const offer = registry.jobOffer(id);
+    const label = offer.label.split(/ - | \(/, 1)[0];
+    return { ...offer, label };
+  });
+  return HEADER + 'export const JOBS: readonly Job[] = ' + JSON.stringify(table, null, 2) + '\n\n'
+    + 'export type Goal = { id: string; label: string; sentence: string | null }\n\n'
+    + 'export const GOALS: readonly Goal[] = ' + JSON.stringify(goals, null, 2) + '\n';
 }
 
 function build(taxonomy) {

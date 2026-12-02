@@ -192,3 +192,103 @@ export const JOBS: readonly Job[] = [
     "shown": false
   }
 ]
+
+export type Goal = { id: string; label: string; sentence: string | null }
+
+export const GOALS: readonly Goal[] = [
+  {
+    "id": "audit-room",
+    "label": "Audit Data Room health",
+    "sentence": "When my room has grown and I am not sure it still holds together, I want to check it for gaps, drift, weak evidence and shaky decisions, so I can fix the weak spots before I build on them."
+  },
+  {
+    "id": "build",
+    "label": "Build or extend the room or the method surface itself",
+    "sentence": "When my work needs a room or a method that does not exist yet, I want to create it, so I can work inside a structure that fits my venture."
+  },
+  {
+    "id": "compare-options",
+    "label": "Compare alternatives across criteria",
+    "sentence": "When I have several options in front of me and must pick one, I want to compare them against the same criteria, so I can choose with the trade-offs in plain view."
+  },
+  {
+    "id": "connect-domains",
+    "label": "Find cross-domain analogues",
+    "sentence": "When my thinking is stuck inside my own field, I want to find how other fields have solved a similar problem, so I can borrow a proven idea instead of starting from scratch."
+  },
+  {
+    "id": "decide-pursue",
+    "label": "Decide if a venture / opportunity / approach is worth pursuing.",
+    "sentence": "When an opportunity is in front of me and pursuing it would cost me months, I want to judge whether it is worth pursuing, so I can commit to it or let it go with a clear reason."
+  },
+  {
+    "id": "design-solution",
+    "label": "Design the solution",
+    "sentence": "When I know the need and must shape what to build, I want to design the solution and show how it meets that need, so I can commit to one design before I spend money building it."
+  },
+  {
+    "id": "file-meeting",
+    "label": "Capture and route meeting intelligence into the room.",
+    "sentence": "When a meeting just ended and its insights sit only in my notes, I want to capture what was said and route it into the room, so I can keep that knowledge from getting lost."
+  },
+  {
+    "id": "find-bottleneck",
+    "label": "Find the lagging component",
+    "sentence": "When progress stalls even though most parts of the venture move forward, I want to find the lagging part that holds the rest back, so I can put my effort where it unblocks the whole system."
+  },
+  {
+    "id": "find-problem",
+    "label": "Find the problem worth solving",
+    "sentence": "When I see symptoms but am not sure what the real problem is, I want to dig past the symptoms to the root cause, so I can spend my effort on a problem worth solving."
+  },
+  {
+    "id": "model-business",
+    "label": "Model the business",
+    "sentence": "When I have an idea but not yet a way to make it a business, I want to model how it creates, delivers and captures value, so I can see whether the business can stand on its own."
+  },
+  {
+    "id": "model-finances",
+    "label": "Hold the numbers",
+    "sentence": "When I need to know whether the money side of my venture works, I want to lay out costs, revenue, funding and runway, so I can plan how long the money lasts and what it must pay for."
+  },
+  {
+    "id": "navigate",
+    "label": "Steer the conversation",
+    "sentence": "When the conversation drifts or an earlier thought goes stale, I want to steer my thinking partner back by changing its stance or pulling from the room memory, so I can get back on a useful track."
+  },
+  {
+    "id": "plan-execution",
+    "label": "Plan the next 90 days",
+    "sentence": "When I know what comes next but not who does it or by when, I want to plan the next three months with milestones, owners and dates, so I can turn the plan into work that gets done."
+  },
+  {
+    "id": "prepare-pitch",
+    "label": "Prepare for an investor / partner / customer meeting.",
+    "sentence": "When a meeting with an investor, a partner or a customer is coming up, I want to prepare what I will say and what they will ask, so I can walk in ready and leave with a next step."
+  },
+  {
+    "id": "protect-assets",
+    "label": "Protect what is ours",
+    "sentence": "When my venture holds ideas, rights or know-how that others could copy, I want to protect my intellectual property and my defensibility, so I can keep the value I create as mine."
+  },
+  {
+    "id": "surface-contradiction",
+    "label": "Notice and resolve internal contradictions in the room.",
+    "sentence": "When parts of my room say things that do not agree, I want to notice the contradictions and resolve them, so I can trust what the room tells me."
+  },
+  {
+    "id": "temporal-correction",
+    "label": "Correct the room's reference date when the known date and the recorded date disagree.",
+    "sentence": "When the date I know and the date my room recorded disagree, I want to correct the reference date of the room, so I can read every entry against the right point in time."
+  },
+  {
+    "id": "understand-market",
+    "label": "Understand the market for this idea",
+    "sentence": "When I have an idea and do not yet know the market around it, I want to learn the size, structure and dynamics of that market, so I can judge whether the market can carry my idea."
+  },
+  {
+    "id": "validate-idea",
+    "label": "Test if an idea / hypothesis / claim holds up under scrutiny.",
+    "sentence": "When I hold an idea, a hypothesis or a claim that I have not tested, I want to test whether it holds up under scrutiny, so I can build on evidence instead of hope."
+  }
+]
