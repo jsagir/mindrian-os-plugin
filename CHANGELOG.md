@@ -1,5 +1,9 @@
 ## [Unreleased] -- v2.0.0-beta.98 (in progress)
 
+### Fixed
+
+- **Binding to a room right after a write no longer fails with "room.db is in use by another process".** The room identity read now waits up to 2 seconds for a lock held a moment ago. The background graph catch-up (Phase 367) holds the room file briefly after a write, and the read before had no wait at all.
+
 ### Changed
 
 - The face panel in the Claude Code terminal opens with Theo and your room goal. It shows where work will be filed, the goal chosen for that room, and a next command when the room selector has a fresh match. Prepare puts the command into an empty draft for review. Open Theo and room details for the full face and room tree, or type `/mos-focus` to return. An ask to Theo can send the framework name, problem type and an optional short excerpt of your words. Turn the excerpt off with `/mos-words`. <!-- quick-261128-mos-face -->
