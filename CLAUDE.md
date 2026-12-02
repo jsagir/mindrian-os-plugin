@@ -71,12 +71,13 @@ Run the relevant suite after edits, before declaring a task done. Users never ru
 
 ## Modular References (@include)
 
-The long-form doctrine is NOT inlined here; these four lean includes load with this file, and each is the door to its deeper doc:
+The long-form doctrine is NOT inlined here; these five lean includes load with this file, and each is the door to its deeper doc:
 
 @.claude/includes/architecture.md
 @.claude/includes/moat.md
 @.claude/includes/decisions.md
 @.claude/includes/release-process.md
+@.claude/includes/cut-orchestration.md
 
 - moat.md (the moat: WHEN/WHICH/SEQUENCE) deepens into docs/MOAT-MANDATE.md and docs/MWP-SPECIFICATION.md.
 - architecture.md (ICM Layers 0-4 + cascade) deepens into docs/research/LIVE_DATA_ROOM_JTBD_PAPER.md.
