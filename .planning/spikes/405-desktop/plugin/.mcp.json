@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "probe": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/server/plugin-probe.cjs"],
+      "env": {
+        "MOS405_SERVER_NAME": "mos-405-plugin-probe",
+        "MOS405_LAUNCHER": "plugin"
+      }
+    },
+    "theo-context": {
+      "type": "http",
+      "url": "https://theo-context.onrender.com/mcp"
+    }
+  }
+}

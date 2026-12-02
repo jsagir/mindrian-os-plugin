@@ -1,0 +1,3866 @@
+{
+  "spike": "405-desktop",
+  "local_leg_runs": [
+    {
+      "run_at": "2026-11-27T18:58:27.579Z",
+      "spike": "405-desktop",
+      "leg": "local",
+      "host_hash": "e83d9bd8b9a0",
+      "platform": "linux",
+      "arch": "arm64",
+      "node": "v22.23.1",
+      "server": "kit",
+      "pass": true,
+      "events": [
+        {
+          "ts": "2026-11-27T18:58:17.466Z",
+          "label": "a_lock_matches_root_shrinkwrap",
+          "status": "pass",
+          "ms": 1,
+          "entries": 16,
+          "mismatches": []
+        },
+        {
+          "ts": "2026-11-27T18:58:17.580Z",
+          "label": "b_tools_list_7_named_40_zz",
+          "status": "pass",
+          "ms": 111,
+          "named": 7,
+          "zz": 40,
+          "total": 47
+        },
+        {
+          "ts": "2026-11-27T18:58:17.580Z",
+          "label": "c_always_load_mark_on_zz_01_to_20_only",
+          "status": "pass",
+          "ms": 0,
+          "marked": 20,
+          "init_has_mark": false
+        },
+        {
+          "ts": "2026-11-27T18:58:17.580Z",
+          "label": "d_s1_click_app_only",
+          "status": "pass",
+          "ms": 0,
+          "visibility": [
+            "app"
+          ]
+        },
+        {
+          "ts": "2026-11-27T18:58:17.913Z",
+          "label": "f1_s1_where_contract_keys",
+          "status": "pass",
+          "ms": 333,
+          "missing_keys": [],
+          "sqlite": {
+            "module_ok": true,
+            "timeout_honored": true,
+            "detail": "busy_after_wait"
+          },
+          "exec_scope": "other",
+          "parent_exe_known": true,
+          "scoped_require_ok": true
+        },
+        {
+          "ts": "2026-11-27T18:58:17.980Z",
+          "label": "g_s1_write_none_and_read_only",
+          "status": "pass",
+          "ms": 67,
+          "none_read_back": true,
+          "read_only_ok": false,
+          "read_only_code": "EACCES"
+        },
+        {
+          "ts": "2026-11-27T18:58:26.013Z",
+          "label": "h_s1_spawn_then_status_complete",
+          "status": "pass",
+          "ms": 8033,
+          "spawn_state": "complete"
+        },
+        {
+          "ts": "2026-11-27T18:58:26.056Z",
+          "label": "i_s1_card_and_self_contained_resource",
+          "status": "pass",
+          "ms": 43,
+          "mime": "text/html;profile=mcp-app",
+          "html_bytes": 401385,
+          "remote_script": false,
+          "bundle_inlined": true
+        },
+        {
+          "ts": "2026-11-27T18:58:26.061Z",
+          "label": "j_s1_click_logged_and_counted",
+          "status": "pass",
+          "ms": 5,
+          "logged": true,
+          "other_count": 1
+        },
+        {
+          "ts": "2026-11-27T18:58:27.064Z",
+          "label": "k_s1_hold_1s",
+          "status": "pass",
+          "ms": 1003,
+          "held_ms": 1001
+        },
+        {
+          "ts": "2026-11-27T18:58:27.065Z",
+          "label": "l_prompts_list_has_s1_probe_prompt",
+          "status": "pass",
+          "ms": 1,
+          "prompts": 1
+        },
+        {
+          "ts": "2026-11-27T18:58:27.219Z",
+          "label": "m_exit_between_then_resume",
+          "status": "pass",
+          "ms": 154,
+          "exit_code": 3,
+          "file_present": true,
+          "row_present_before": false,
+          "resume_row_written": true,
+          "row_present_after": true
+        },
+        {
+          "ts": "2026-11-27T18:58:27.564Z",
+          "label": "n_plugin_probe_4_tools_and_where_keys",
+          "status": "pass",
+          "ms": 345,
+          "tools": 4,
+          "missing_keys": []
+        },
+        {
+          "ts": "2026-11-27T18:58:27.564Z",
+          "label": "e_instructions_canary_and_ui_capability",
+          "status": "pass",
+          "ms": 0,
+          "instructions_ok": true,
+          "ui_capability": true,
+          "canary_in_tools": false,
+          "canary_in_replies_or_card": false
+        },
+        {
+          "ts": "2026-11-27T18:58:27.573Z",
+          "label": "f2_privacy_no_token_secret_host_user_or_path",
+          "status": "pass",
+          "ms": 8,
+          "leaks": [],
+          "lines_checked": 51
+        },
+        {
+          "ts": "2026-11-27T18:58:27.578Z",
+          "label": "o_static_scan_no_config_or_room_db_or_network",
+          "status": "pass",
+          "ms": 5,
+          "files_scanned": 9,
+          "hits": []
+        }
+      ]
+    },
+    {
+      "run_at": "2026-11-27T18:58:37.820Z",
+      "spike": "405-desktop",
+      "leg": "local",
+      "host_hash": "e83d9bd8b9a0",
+      "platform": "linux",
+      "arch": "arm64",
+      "node": "v22.23.1",
+      "server": "kit",
+      "pass": true,
+      "events": [
+        {
+          "ts": "2026-11-27T18:58:27.648Z",
+          "label": "a_lock_matches_root_shrinkwrap",
+          "status": "pass",
+          "ms": 2,
+          "entries": 16,
+          "mismatches": []
+        },
+        {
+          "ts": "2026-11-27T18:58:27.772Z",
+          "label": "b_tools_list_7_named_40_zz",
+          "status": "pass",
+          "ms": 119,
+          "named": 7,
+          "zz": 40,
+          "total": 47
+        },
+        {
+          "ts": "2026-11-27T18:58:27.772Z",
+          "label": "c_always_load_mark_on_zz_01_to_20_only",
+          "status": "pass",
+          "ms": 0,
+          "marked": 20,
+          "init_has_mark": false
+        },
+        {
+          "ts": "2026-11-27T18:58:27.772Z",
+          "label": "d_s1_click_app_only",
+          "status": "pass",
+          "ms": 0,
+          "visibility": [
+            "app"
+          ]
+        },
+        {
+          "ts": "2026-11-27T18:58:28.097Z",
+          "label": "f1_s1_where_contract_keys",
+          "status": "pass",
+          "ms": 325,
+          "missing_keys": [],
+          "sqlite": {
+            "module_ok": true,
+            "timeout_honored": true,
+            "detail": "busy_after_wait"
+          },
+          "exec_scope": "other",
+          "parent_exe_known": true,
+          "scoped_require_ok": true
+        },
+        {
+          "ts": "2026-11-27T18:58:28.131Z",
+          "label": "g_s1_write_none_and_read_only",
+          "status": "pass",
+          "ms": 34,
+          "none_read_back": true,
+          "read_only_ok": false,
+          "read_only_code": "EACCES"
+        },
+        {
+          "ts": "2026-11-27T18:58:36.147Z",
+          "label": "h_s1_spawn_then_status_complete",
+          "status": "pass",
+          "ms": 8016,
+          "spawn_state": "complete"
+        },
+        {
+          "ts": "2026-11-27T18:58:36.186Z",
+          "label": "i_s1_card_and_self_contained_resource",
+          "status": "pass",
+          "ms": 39,
+          "mime": "text/html;profile=mcp-app",
+          "html_bytes": 401385,
+          "remote_script": false,
+          "bundle_inlined": true
+        },
+        {
+          "ts": "2026-11-27T18:58:36.190Z",
+          "label": "j_s1_click_logged_and_counted",
+          "status": "pass",
+          "ms": 4,
+          "logged": true,
+          "other_count": 1
+        },
+        {
+          "ts": "2026-11-27T18:58:37.196Z",
+          "label": "k_s1_hold_1s",
+          "status": "pass",
+          "ms": 1006,
+          "held_ms": 1002
+        },
+        {
+          "ts": "2026-11-27T18:58:37.198Z",
+          "label": "l_prompts_list_has_s1_probe_prompt",
+          "status": "pass",
+          "ms": 2,
+          "prompts": 1
+        },
+        {
+          "ts": "2026-11-27T18:58:37.447Z",
+          "label": "m_exit_between_then_resume",
+          "status": "pass",
+          "ms": 249,
+          "exit_code": 3,
+          "file_present": true,
+          "row_present_before": false,
+          "resume_row_written": true,
+          "row_present_after": true
+        },
+        {
+          "ts": "2026-11-27T18:58:37.802Z",
+          "label": "n_plugin_probe_4_tools_and_where_keys",
+          "status": "pass",
+          "ms": 355,
+          "tools": 4,
+          "missing_keys": []
+        },
+        {
+          "ts": "2026-11-27T18:58:37.803Z",
+          "label": "e_instructions_canary_and_ui_capability",
+          "status": "pass",
+          "ms": 1,
+          "instructions_ok": true,
+          "ui_capability": true,
+          "canary_in_tools": false,
+          "canary_in_replies_or_card": false
+        },
+        {
+          "ts": "2026-11-27T18:58:37.814Z",
+          "label": "f2_privacy_no_token_secret_host_user_or_path",
+          "status": "pass",
+          "ms": 11,
+          "leaks": [],
+          "lines_checked": 51
+        },
+        {
+          "ts": "2026-11-27T18:58:37.819Z",
+          "label": "o_static_scan_no_config_or_room_db_or_network",
+          "status": "pass",
+          "ms": 5,
+          "files_scanned": 10,
+          "hits": []
+        }
+      ]
+    },
+    {
+      "run_at": "2026-11-27T20:14:47.145Z",
+      "spike": "405-desktop",
+      "leg": "local",
+      "host_hash": "e83d9bd8b9a0",
+      "platform": "linux",
+      "arch": "arm64",
+      "node": "v22.23.1",
+      "server": "kit",
+      "pass": true,
+      "events": [
+        {
+          "ts": "2026-11-27T20:14:36.414Z",
+          "label": "a_lock_matches_root_shrinkwrap",
+          "status": "pass",
+          "ms": 1,
+          "entries": 16,
+          "mismatches": []
+        },
+        {
+          "ts": "2026-11-27T20:14:36.524Z",
+          "label": "b_tools_list_8_named_40_zz",
+          "status": "pass",
+          "ms": 108,
+          "named": 8,
+          "zz": 40,
+          "total": 48
+        },
+        {
+          "ts": "2026-11-27T20:14:36.524Z",
+          "label": "c_always_load_mark_on_zz_01_to_20_and_click_hot",
+          "status": "pass",
+          "ms": 1,
+          "marked": 21,
+          "init_has_mark": false,
+          "named_marked": []
+        },
+        {
+          "ts": "2026-11-27T20:14:36.525Z",
+          "label": "d_s1_click_app_only",
+          "status": "pass",
+          "ms": 0,
+          "visibility": [
+            "app"
+          ]
+        },
+        {
+          "ts": "2026-11-27T20:14:36.525Z",
+          "label": "p_s1_click_hot_app_only_marked",
+          "status": "pass",
+          "ms": 0,
+          "listed": true,
+          "visibility": [
+            "app"
+          ],
+          "marked": true,
+          "s1_click_marked": false
+        },
+        {
+          "ts": "2026-11-27T20:14:36.850Z",
+          "label": "f1_s1_where_contract_keys",
+          "status": "pass",
+          "ms": 325,
+          "missing_keys": [],
+          "sqlite": {
+            "module_ok": true,
+            "timeout_honored": true,
+            "detail": "busy_after_wait"
+          },
+          "exec_scope": "other",
+          "parent_exe_known": true,
+          "scoped_require_ok": true
+        },
+        {
+          "ts": "2026-11-27T20:14:36.894Z",
+          "label": "g_s1_write_none_and_read_only",
+          "status": "pass",
+          "ms": 44,
+          "none_read_back": true,
+          "read_only_ok": false,
+          "read_only_code": "EACCES"
+        },
+        {
+          "ts": "2026-11-27T20:14:44.905Z",
+          "label": "h_s1_spawn_then_status_complete",
+          "status": "pass",
+          "ms": 8011,
+          "spawn_state": "complete"
+        },
+        {
+          "ts": "2026-11-27T20:14:44.920Z",
+          "label": "i_s1_card_and_self_contained_resource",
+          "status": "pass",
+          "ms": 15,
+          "mime": "text/html;profile=mcp-app",
+          "html_bytes": 401825,
+          "remote_script": false,
+          "bundle_inlined": true
+        },
+        {
+          "ts": "2026-11-27T20:14:44.922Z",
+          "label": "j_s1_click_logged_and_counted",
+          "status": "pass",
+          "ms": 2,
+          "logged": true,
+          "other_count": 1
+        },
+        {
+          "ts": "2026-11-27T20:14:44.924Z",
+          "label": "q_hot_click_logged_and_card_three_buttons",
+          "status": "pass",
+          "ms": 2,
+          "button_ids": 3,
+          "hot_logged": true,
+          "hot_other_before": 0,
+          "hot_other_after": 1,
+          "other_before": 1,
+          "other_after": 1
+        },
+        {
+          "ts": "2026-11-27T20:14:45.927Z",
+          "label": "k_s1_hold_1s",
+          "status": "pass",
+          "ms": 1003,
+          "held_ms": 1001
+        },
+        {
+          "ts": "2026-11-27T20:14:45.928Z",
+          "label": "l_prompts_list_has_s1_probe_prompt",
+          "status": "pass",
+          "ms": 1,
+          "prompts": 1
+        },
+        {
+          "ts": "2026-11-27T20:14:46.380Z",
+          "label": "m_exit_between_then_resume",
+          "status": "pass",
+          "ms": 452,
+          "exit_code": 3,
+          "file_present": true,
+          "row_present_before": false,
+          "resume_row_written": true,
+          "row_present_after": true
+        },
+        {
+          "ts": "2026-11-27T20:14:46.380Z",
+          "label": "v_row_count_and_no_second_row",
+          "status": "pass",
+          "ms": 452,
+          "none_row_count": 1,
+          "resume_row_count": 1,
+          "second_resume": "no_pending",
+          "status_row_count": 1
+        },
+        {
+          "ts": "2026-11-27T20:14:46.717Z",
+          "label": "n_plugin_probe_4_tools_and_where_keys",
+          "status": "pass",
+          "ms": 337,
+          "tools": 4,
+          "missing_keys": []
+        },
+        {
+          "ts": "2026-11-27T20:14:47.140Z",
+          "label": "r_rooms_home_three_cases",
+          "status": "pass",
+          "ms": 1,
+          "exists_case": true,
+          "missing_case": true,
+          "absent_case": true,
+          "value_leak": false
+        },
+        {
+          "ts": "2026-11-27T20:14:47.141Z",
+          "label": "s_client_name_full_and_host_tier",
+          "status": "pass",
+          "ms": 1,
+          "map_same": true,
+          "rule_diff": 0,
+          "first_client": true,
+          "claude_ai_client": true,
+          "long_name": true,
+          "where_log_lines": 1,
+          "host_for_claude_ai": "claude-desktop"
+        },
+        {
+          "ts": "2026-11-27T20:14:47.142Z",
+          "label": "t_entrypoint_and_session_flag",
+          "status": "pass",
+          "ms": 1,
+          "set_case": true,
+          "slash_case": true,
+          "absent_case": true,
+          "session_value_leak": false
+        },
+        {
+          "ts": "2026-11-27T20:14:47.142Z",
+          "label": "e_instructions_canary_and_ui_capability",
+          "status": "pass",
+          "ms": 0,
+          "instructions_ok": true,
+          "ui_capability": true,
+          "canary_in_tools": false,
+          "canary_in_replies_or_card": false
+        },
+        {
+          "ts": "2026-11-27T20:14:47.143Z",
+          "label": "f2_privacy_no_token_secret_host_user_or_path",
+          "status": "pass",
+          "ms": 1,
+          "leaks": [],
+          "lines_checked": 73
+        },
+        {
+          "ts": "2026-11-27T20:14:47.144Z",
+          "label": "o_static_scan_no_config_or_room_db_or_network",
+          "status": "pass",
+          "ms": 1,
+          "files_scanned": 10,
+          "hits": []
+        },
+        {
+          "ts": "2026-11-27T20:14:47.145Z",
+          "label": "u_tracked_files_privacy",
+          "status": "pass",
+          "ms": 1,
+          "files_scanned": 10,
+          "hits": []
+        }
+      ]
+    },
+    {
+      "run_at": "2026-11-27T20:15:00.868Z",
+      "spike": "405-desktop",
+      "leg": "local",
+      "host_hash": "e83d9bd8b9a0",
+      "platform": "linux",
+      "arch": "arm64",
+      "node": "v22.23.1",
+      "server": "kit",
+      "pass": true,
+      "events": [
+        {
+          "ts": "2026-11-27T20:14:47.182Z",
+          "label": "a_lock_matches_root_shrinkwrap",
+          "status": "pass",
+          "ms": 1,
+          "entries": 16,
+          "mismatches": []
+        },
+        {
+          "ts": "2026-11-27T20:14:47.296Z",
+          "label": "b_tools_list_8_named_40_zz",
+          "status": "pass",
+          "ms": 110,
+          "named": 8,
+          "zz": 40,
+          "total": 48
+        },
+        {
+          "ts": "2026-11-27T20:14:47.296Z",
+          "label": "c_always_load_mark_on_zz_01_to_20_and_click_hot",
+          "status": "pass",
+          "ms": 0,
+          "marked": 21,
+          "init_has_mark": false,
+          "named_marked": []
+        },
+        {
+          "ts": "2026-11-27T20:14:47.296Z",
+          "label": "d_s1_click_app_only",
+          "status": "pass",
+          "ms": 0,
+          "visibility": [
+            "app"
+          ]
+        },
+        {
+          "ts": "2026-11-27T20:14:47.296Z",
+          "label": "p_s1_click_hot_app_only_marked",
+          "status": "pass",
+          "ms": 0,
+          "listed": true,
+          "visibility": [
+            "app"
+          ],
+          "marked": true,
+          "s1_click_marked": false
+        },
+        {
+          "ts": "2026-11-27T20:14:47.623Z",
+          "label": "f1_s1_where_contract_keys",
+          "status": "pass",
+          "ms": 327,
+          "missing_keys": [],
+          "sqlite": {
+            "module_ok": true,
+            "timeout_honored": true,
+            "detail": "busy_after_wait"
+          },
+          "exec_scope": "other",
+          "parent_exe_known": true,
+          "scoped_require_ok": true
+        },
+        {
+          "ts": "2026-11-27T20:14:47.660Z",
+          "label": "g_s1_write_none_and_read_only",
+          "status": "pass",
+          "ms": 37,
+          "none_read_back": true,
+          "read_only_ok": false,
+          "read_only_code": "EACCES"
+        },
+        {
+          "ts": "2026-11-27T20:14:55.674Z",
+          "label": "h_s1_spawn_then_status_complete",
+          "status": "pass",
+          "ms": 8014,
+          "spawn_state": "complete"
+        },
+        {
+          "ts": "2026-11-27T20:14:55.690Z",
+          "label": "i_s1_card_and_self_contained_resource",
+          "status": "pass",
+          "ms": 16,
+          "mime": "text/html;profile=mcp-app",
+          "html_bytes": 401825,
+          "remote_script": false,
+          "bundle_inlined": true
+        },
+        {
+          "ts": "2026-11-27T20:14:55.693Z",
+          "label": "j_s1_click_logged_and_counted",
+          "status": "pass",
+          "ms": 3,
+          "logged": true,
+          "other_count": 1
+        },
+        {
+          "ts": "2026-11-27T20:14:55.695Z",
+          "label": "q_hot_click_logged_and_card_three_buttons",
+          "status": "pass",
+          "ms": 2,
+          "button_ids": 3,
+          "hot_logged": true,
+          "hot_other_before": 0,
+          "hot_other_after": 1,
+          "other_before": 1,
+          "other_after": 1
+        },
+        {
+          "ts": "2026-11-27T20:14:59.631Z",
+          "label": "k_s1_hold_1s",
+          "status": "pass",
+          "ms": 3936,
+          "held_ms": 3934
+        },
+        {
+          "ts": "2026-11-27T20:14:59.632Z",
+          "label": "l_prompts_list_has_s1_probe_prompt",
+          "status": "pass",
+          "ms": 1,
+          "prompts": 1
+        },
+        {
+          "ts": "2026-11-27T20:15:00.086Z",
+          "label": "m_exit_between_then_resume",
+          "status": "pass",
+          "ms": 454,
+          "exit_code": 3,
+          "file_present": true,
+          "row_present_before": false,
+          "resume_row_written": true,
+          "row_present_after": true
+        },
+        {
+          "ts": "2026-11-27T20:15:00.086Z",
+          "label": "v_row_count_and_no_second_row",
+          "status": "pass",
+          "ms": 454,
+          "none_row_count": 1,
+          "resume_row_count": 1,
+          "second_resume": "no_pending",
+          "status_row_count": 1
+        },
+        {
+          "ts": "2026-11-27T20:15:00.439Z",
+          "label": "n_plugin_probe_4_tools_and_where_keys",
+          "status": "pass",
+          "ms": 353,
+          "tools": 4,
+          "missing_keys": []
+        },
+        {
+          "ts": "2026-11-27T20:15:00.861Z",
+          "label": "r_rooms_home_three_cases",
+          "status": "pass",
+          "ms": 0,
+          "exists_case": true,
+          "missing_case": true,
+          "absent_case": true,
+          "value_leak": false
+        },
+        {
+          "ts": "2026-11-27T20:15:00.863Z",
+          "label": "s_client_name_full_and_host_tier",
+          "status": "pass",
+          "ms": 2,
+          "map_same": true,
+          "rule_diff": 0,
+          "first_client": true,
+          "claude_ai_client": true,
+          "long_name": true,
+          "where_log_lines": 1,
+          "host_for_claude_ai": "claude-desktop"
+        },
+        {
+          "ts": "2026-11-27T20:15:00.863Z",
+          "label": "t_entrypoint_and_session_flag",
+          "status": "pass",
+          "ms": 0,
+          "set_case": true,
+          "slash_case": true,
+          "absent_case": true,
+          "session_value_leak": false
+        },
+        {
+          "ts": "2026-11-27T20:15:00.864Z",
+          "label": "e_instructions_canary_and_ui_capability",
+          "status": "pass",
+          "ms": 1,
+          "instructions_ok": true,
+          "ui_capability": true,
+          "canary_in_tools": false,
+          "canary_in_replies_or_card": false
+        },
+        {
+          "ts": "2026-11-27T20:15:00.865Z",
+          "label": "f2_privacy_no_token_secret_host_user_or_path",
+          "status": "pass",
+          "ms": 1,
+          "leaks": [],
+          "lines_checked": 73
+        },
+        {
+          "ts": "2026-11-27T20:15:00.866Z",
+          "label": "o_static_scan_no_config_or_room_db_or_network",
+          "status": "pass",
+          "ms": 2,
+          "files_scanned": 10,
+          "hits": []
+        },
+        {
+          "ts": "2026-11-27T20:15:00.867Z",
+          "label": "u_tracked_files_privacy",
+          "status": "pass",
+          "ms": 0,
+          "files_scanned": 10,
+          "hits": []
+        }
+      ]
+    },
+    {
+      "run_at": "2026-11-27T21:51:20.063Z",
+      "spike": "405-desktop",
+      "leg": "local",
+      "host_hash": "e83d9bd8b9a0",
+      "platform": "linux",
+      "arch": "arm64",
+      "node": "v22.23.1",
+      "server": "kit",
+      "pass": true,
+      "events": [
+        {
+          "ts": "2026-11-27T21:51:04.117Z",
+          "label": "a_lock_matches_root_shrinkwrap",
+          "status": "pass",
+          "ms": 1,
+          "entries": 16,
+          "mismatches": []
+        },
+        {
+          "ts": "2026-11-27T21:51:04.252Z",
+          "label": "b_tools_list_named_and_40_zz",
+          "status": "pass",
+          "ms": 132,
+          "named": 11,
+          "zz": 40,
+          "total": 51
+        },
+        {
+          "ts": "2026-11-27T21:51:04.252Z",
+          "label": "c_always_load_mark_on_zz_01_to_20_and_click_hot",
+          "status": "pass",
+          "ms": 0,
+          "marked": 21,
+          "init_has_mark": false,
+          "named_marked": []
+        },
+        {
+          "ts": "2026-11-27T21:51:04.252Z",
+          "label": "d_s1_click_app_only",
+          "status": "pass",
+          "ms": 0,
+          "visibility": [
+            "app"
+          ]
+        },
+        {
+          "ts": "2026-11-27T21:51:04.252Z",
+          "label": "p_s1_click_hot_app_only_marked",
+          "status": "pass",
+          "ms": 0,
+          "listed": true,
+          "visibility": [
+            "app"
+          ],
+          "marked": true,
+          "s1_click_marked": false
+        },
+        {
+          "ts": "2026-11-27T21:51:04.645Z",
+          "label": "f1_s1_where_contract_keys",
+          "status": "pass",
+          "ms": 393,
+          "missing_keys": [],
+          "sqlite": {
+            "module_ok": true,
+            "timeout_honored": true,
+            "detail": "busy_after_wait"
+          },
+          "exec_scope": "other",
+          "parent_exe_known": true,
+          "scoped_require_ok": true
+        },
+        {
+          "ts": "2026-11-27T21:51:04.778Z",
+          "label": "g_s1_write_none_and_read_only",
+          "status": "pass",
+          "ms": 133,
+          "none_read_back": true,
+          "read_only_ok": false,
+          "read_only_code": "EACCES"
+        },
+        {
+          "ts": "2026-11-27T21:51:12.923Z",
+          "label": "h_s1_spawn_then_status_complete",
+          "status": "pass",
+          "ms": 8145,
+          "spawn_state": "complete"
+        },
+        {
+          "ts": "2026-11-27T21:51:12.949Z",
+          "label": "i_s1_card_and_self_contained_resource",
+          "status": "pass",
+          "ms": 26,
+          "mime": "text/html;profile=mcp-app",
+          "html_bytes": 401825,
+          "remote_script": false,
+          "bundle_inlined": true
+        },
+        {
+          "ts": "2026-11-27T21:51:12.952Z",
+          "label": "j_s1_click_logged_and_counted",
+          "status": "pass",
+          "ms": 3,
+          "logged": true,
+          "other_count": 1
+        },
+        {
+          "ts": "2026-11-27T21:51:12.956Z",
+          "label": "q_hot_click_logged_and_card_three_buttons",
+          "status": "pass",
+          "ms": 4,
+          "button_ids": 3,
+          "hot_logged": true,
+          "hot_other_before": 0,
+          "hot_other_after": 1,
+          "other_before": 1,
+          "other_after": 1
+        },
+        {
+          "ts": "2026-11-27T21:51:13.960Z",
+          "label": "k_s1_hold_1s",
+          "status": "pass",
+          "ms": 1004,
+          "held_ms": 1002
+        },
+        {
+          "ts": "2026-11-27T21:51:13.961Z",
+          "label": "l_prompts_list_has_s1_probe_prompt",
+          "status": "pass",
+          "ms": 1,
+          "prompts": 1
+        },
+        {
+          "ts": "2026-11-27T21:51:14.713Z",
+          "label": "m_exit_between_then_resume",
+          "status": "pass",
+          "ms": 752,
+          "exit_code": 3,
+          "file_present": true,
+          "row_present_before": false,
+          "resume_row_written": true,
+          "row_present_after": true
+        },
+        {
+          "ts": "2026-11-27T21:51:14.713Z",
+          "label": "v_row_count_and_no_second_row",
+          "status": "pass",
+          "ms": 752,
+          "none_row_count": 1,
+          "resume_row_count": 1,
+          "second_resume": "no_pending",
+          "status_row_count": 1
+        },
+        {
+          "ts": "2026-11-27T21:51:15.057Z",
+          "label": "n_plugin_probe_4_tools_and_where_keys",
+          "status": "pass",
+          "ms": 344,
+          "tools": 4,
+          "missing_keys": []
+        },
+        {
+          "ts": "2026-11-27T21:51:15.629Z",
+          "label": "y1_gate_tools_production_form_and_result_shape",
+          "status": "pass",
+          "ms": 129,
+          "render_meta": true,
+          "click_meta": true,
+          "plain_form_in_source": true,
+          "content_items": 2,
+          "result_shape": true
+        },
+        {
+          "ts": "2026-11-27T21:51:16.043Z",
+          "label": "w1_case_fresh_key_ratifies",
+          "status": "pass",
+          "ms": 414,
+          "case": "fresh_key",
+          "failed": [],
+          "reason": null,
+          "answer_rows": 1,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:51:16.279Z",
+          "label": "w2_case_stale_key_card_superseded",
+          "status": "pass",
+          "ms": 204,
+          "case": "stale_key",
+          "failed": [],
+          "reason": "card_superseded",
+          "answer_rows": 0,
+          "saved_lines": 0
+        },
+        {
+          "ts": "2026-11-27T21:51:16.452Z",
+          "label": "w3_case_unknown_view_key",
+          "status": "pass",
+          "ms": 161,
+          "case": "unknown_view_key",
+          "failed": [],
+          "reason": "view_key_unknown",
+          "answer_rows": 0,
+          "saved_lines": 0
+        },
+        {
+          "ts": "2026-11-27T21:51:16.853Z",
+          "label": "w4_case_r3_durable_replay",
+          "status": "pass",
+          "ms": 391,
+          "case": "R3",
+          "failed": [],
+          "reason": null,
+          "answer_rows": 1,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:51:17.024Z",
+          "label": "w5_case_r4_live_replay",
+          "status": "pass",
+          "ms": 157,
+          "case": "R4",
+          "failed": [],
+          "reason": null,
+          "answer_rows": 0,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:51:17.295Z",
+          "label": "w6_case_r5_first_answer_after_lost_send",
+          "status": "pass",
+          "ms": 262,
+          "case": "R5",
+          "failed": [],
+          "reason": null,
+          "answer_rows": 1,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:51:17.599Z",
+          "label": "w7_case_r7_recorded_answer_stands",
+          "status": "pass",
+          "ms": 278,
+          "case": "R7",
+          "failed": [],
+          "reason": null,
+          "answer_rows": 1,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:51:19.415Z",
+          "label": "w8_case_r8_answer_in_progress",
+          "status": "pass",
+          "ms": 1794,
+          "case": "R8",
+          "failed": [],
+          "reason": "answer_in_progress",
+          "answer_rows": 1,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:51:19.680Z",
+          "label": "w9_seam_drop_response_then_replay_one_row",
+          "status": "pass",
+          "ms": 258,
+          "wire_form": "is_error_result",
+          "no_payload": true,
+          "saved_after_drop": 1,
+          "replayed": true,
+          "answer_rows": 1
+        },
+        {
+          "ts": "2026-11-27T21:51:19.841Z",
+          "label": "x1_room_registered_one_write",
+          "status": "pass",
+          "ms": 0,
+          "ok": true,
+          "wrote": 1,
+          "match_js": true,
+          "no_path": true
+        },
+        {
+          "ts": "2026-11-27T21:51:19.841Z",
+          "label": "x2_room_unregistered_refused_bytes_same",
+          "status": "pass",
+          "ms": 0,
+          "reason": "no_local_room_here",
+          "message_ok": true,
+          "wrote": 0,
+          "bytes_same": true,
+          "marker_size": 0,
+          "log_ok": true,
+          "no_path": true
+        },
+        {
+          "ts": "2026-11-27T21:51:19.841Z",
+          "label": "x3_room_case_variant",
+          "status": "pass",
+          "ms": 0,
+          "fs_folds_case": false,
+          "ok": false,
+          "reason": "folder_absent",
+          "wrote": 0,
+          "match_js": null,
+          "match_native": null,
+          "platform": "linux"
+        },
+        {
+          "ts": "2026-11-27T21:51:20.025Z",
+          "label": "y2_view_key_in_resource_only",
+          "status": "pass",
+          "ms": 184,
+          "two_keys": true,
+          "keys_read": 11,
+          "hashes_logged": true,
+          "key_leaks": 0
+        },
+        {
+          "ts": "2026-11-27T21:51:20.046Z",
+          "label": "r_rooms_home_three_cases",
+          "status": "pass",
+          "ms": 1,
+          "exists_case": true,
+          "missing_case": true,
+          "absent_case": true,
+          "value_leak": false
+        },
+        {
+          "ts": "2026-11-27T21:51:20.049Z",
+          "label": "s_client_name_full_and_host_tier",
+          "status": "pass",
+          "ms": 3,
+          "map_same": true,
+          "rule_diff": 0,
+          "first_client": true,
+          "claude_ai_client": true,
+          "long_name": true,
+          "where_log_lines": 1,
+          "host_for_claude_ai": "claude-desktop"
+        },
+        {
+          "ts": "2026-11-27T21:51:20.050Z",
+          "label": "t_entrypoint_and_session_flag",
+          "status": "pass",
+          "ms": 1,
+          "set_case": true,
+          "slash_case": true,
+          "absent_case": true,
+          "session_value_leak": false
+        },
+        {
+          "ts": "2026-11-27T21:51:20.050Z",
+          "label": "e_instructions_canary_and_ui_capability",
+          "status": "pass",
+          "ms": 0,
+          "instructions_ok": true,
+          "ui_capability": true,
+          "canary_in_tools": false,
+          "canary_in_replies_or_card": false
+        },
+        {
+          "ts": "2026-11-27T21:51:20.059Z",
+          "label": "f2_privacy_no_token_secret_host_user_or_path",
+          "status": "pass",
+          "ms": 10,
+          "leaks": [],
+          "lines_checked": 252
+        },
+        {
+          "ts": "2026-11-27T21:51:20.061Z",
+          "label": "o_static_scan_no_config_or_room_db_or_network",
+          "status": "pass",
+          "ms": 1,
+          "files_scanned": 23,
+          "hits": []
+        },
+        {
+          "ts": "2026-11-27T21:51:20.063Z",
+          "label": "u_tracked_files_privacy",
+          "status": "pass",
+          "ms": 2,
+          "files_scanned": 27,
+          "hits": []
+        }
+      ]
+    },
+    {
+      "run_at": "2026-11-27T21:51:35.900Z",
+      "spike": "405-desktop",
+      "leg": "local",
+      "host_hash": "e83d9bd8b9a0",
+      "platform": "linux",
+      "arch": "arm64",
+      "node": "v22.23.1",
+      "server": "kit",
+      "pass": true,
+      "events": [
+        {
+          "ts": "2026-11-27T21:51:20.115Z",
+          "label": "a_lock_matches_root_shrinkwrap",
+          "status": "pass",
+          "ms": 1,
+          "entries": 16,
+          "mismatches": []
+        },
+        {
+          "ts": "2026-11-27T21:51:20.240Z",
+          "label": "b_tools_list_named_and_40_zz",
+          "status": "pass",
+          "ms": 121,
+          "named": 11,
+          "zz": 40,
+          "total": 51
+        },
+        {
+          "ts": "2026-11-27T21:51:20.240Z",
+          "label": "c_always_load_mark_on_zz_01_to_20_and_click_hot",
+          "status": "pass",
+          "ms": 0,
+          "marked": 21,
+          "init_has_mark": false,
+          "named_marked": []
+        },
+        {
+          "ts": "2026-11-27T21:51:20.240Z",
+          "label": "d_s1_click_app_only",
+          "status": "pass",
+          "ms": 1,
+          "visibility": [
+            "app"
+          ]
+        },
+        {
+          "ts": "2026-11-27T21:51:20.241Z",
+          "label": "p_s1_click_hot_app_only_marked",
+          "status": "pass",
+          "ms": 0,
+          "listed": true,
+          "visibility": [
+            "app"
+          ],
+          "marked": true,
+          "s1_click_marked": false
+        },
+        {
+          "ts": "2026-11-27T21:51:20.676Z",
+          "label": "f1_s1_where_contract_keys",
+          "status": "pass",
+          "ms": 435,
+          "missing_keys": [],
+          "sqlite": {
+            "module_ok": true,
+            "timeout_honored": true,
+            "detail": "busy_after_wait"
+          },
+          "exec_scope": "other",
+          "parent_exe_known": true,
+          "scoped_require_ok": true
+        },
+        {
+          "ts": "2026-11-27T21:51:20.846Z",
+          "label": "g_s1_write_none_and_read_only",
+          "status": "pass",
+          "ms": 170,
+          "none_read_back": true,
+          "read_only_ok": false,
+          "read_only_code": "EACCES"
+        },
+        {
+          "ts": "2026-11-27T21:51:29.073Z",
+          "label": "h_s1_spawn_then_status_complete",
+          "status": "pass",
+          "ms": 8227,
+          "spawn_state": "complete"
+        },
+        {
+          "ts": "2026-11-27T21:51:29.090Z",
+          "label": "i_s1_card_and_self_contained_resource",
+          "status": "pass",
+          "ms": 17,
+          "mime": "text/html;profile=mcp-app",
+          "html_bytes": 401825,
+          "remote_script": false,
+          "bundle_inlined": true
+        },
+        {
+          "ts": "2026-11-27T21:51:29.093Z",
+          "label": "j_s1_click_logged_and_counted",
+          "status": "pass",
+          "ms": 3,
+          "logged": true,
+          "other_count": 1
+        },
+        {
+          "ts": "2026-11-27T21:51:29.096Z",
+          "label": "q_hot_click_logged_and_card_three_buttons",
+          "status": "pass",
+          "ms": 3,
+          "button_ids": 3,
+          "hot_logged": true,
+          "hot_other_before": 0,
+          "hot_other_after": 1,
+          "other_before": 1,
+          "other_after": 1
+        },
+        {
+          "ts": "2026-11-27T21:51:30.100Z",
+          "label": "k_s1_hold_1s",
+          "status": "pass",
+          "ms": 1004,
+          "held_ms": 1001
+        },
+        {
+          "ts": "2026-11-27T21:51:30.101Z",
+          "label": "l_prompts_list_has_s1_probe_prompt",
+          "status": "pass",
+          "ms": 1,
+          "prompts": 1
+        },
+        {
+          "ts": "2026-11-27T21:51:30.674Z",
+          "label": "m_exit_between_then_resume",
+          "status": "pass",
+          "ms": 573,
+          "exit_code": 3,
+          "file_present": true,
+          "row_present_before": false,
+          "resume_row_written": true,
+          "row_present_after": true
+        },
+        {
+          "ts": "2026-11-27T21:51:30.674Z",
+          "label": "v_row_count_and_no_second_row",
+          "status": "pass",
+          "ms": 573,
+          "none_row_count": 1,
+          "resume_row_count": 1,
+          "second_resume": "no_pending",
+          "status_row_count": 1
+        },
+        {
+          "ts": "2026-11-27T21:51:31.033Z",
+          "label": "n_plugin_probe_4_tools_and_where_keys",
+          "status": "pass",
+          "ms": 359,
+          "tools": 4,
+          "missing_keys": []
+        },
+        {
+          "ts": "2026-11-27T21:51:31.673Z",
+          "label": "y1_gate_tools_production_form_and_result_shape",
+          "status": "pass",
+          "ms": 160,
+          "render_meta": true,
+          "click_meta": true,
+          "plain_form_in_source": true,
+          "content_items": 2,
+          "result_shape": true
+        },
+        {
+          "ts": "2026-11-27T21:51:31.974Z",
+          "label": "w1_case_fresh_key_ratifies",
+          "status": "pass",
+          "ms": 301,
+          "case": "fresh_key",
+          "failed": [],
+          "reason": null,
+          "answer_rows": 1,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:51:32.163Z",
+          "label": "w2_case_stale_key_card_superseded",
+          "status": "pass",
+          "ms": 173,
+          "case": "stale_key",
+          "failed": [],
+          "reason": "card_superseded",
+          "answer_rows": 0,
+          "saved_lines": 0
+        },
+        {
+          "ts": "2026-11-27T21:51:32.335Z",
+          "label": "w3_case_unknown_view_key",
+          "status": "pass",
+          "ms": 163,
+          "case": "unknown_view_key",
+          "failed": [],
+          "reason": "view_key_unknown",
+          "answer_rows": 0,
+          "saved_lines": 0
+        },
+        {
+          "ts": "2026-11-27T21:51:32.757Z",
+          "label": "w4_case_r3_durable_replay",
+          "status": "pass",
+          "ms": 414,
+          "case": "R3",
+          "failed": [],
+          "reason": null,
+          "answer_rows": 1,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:51:32.920Z",
+          "label": "w5_case_r4_live_replay",
+          "status": "pass",
+          "ms": 156,
+          "case": "R4",
+          "failed": [],
+          "reason": null,
+          "answer_rows": 0,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:51:33.211Z",
+          "label": "w6_case_r5_first_answer_after_lost_send",
+          "status": "pass",
+          "ms": 281,
+          "case": "R5",
+          "failed": [],
+          "reason": null,
+          "answer_rows": 1,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:51:33.486Z",
+          "label": "w7_case_r7_recorded_answer_stands",
+          "status": "pass",
+          "ms": 269,
+          "case": "R7",
+          "failed": [],
+          "reason": null,
+          "answer_rows": 1,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:51:35.259Z",
+          "label": "w8_case_r8_answer_in_progress",
+          "status": "pass",
+          "ms": 1767,
+          "case": "R8",
+          "failed": [],
+          "reason": "answer_in_progress",
+          "answer_rows": 1,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:51:35.535Z",
+          "label": "w9_seam_drop_response_then_replay_one_row",
+          "status": "pass",
+          "ms": 268,
+          "wire_form": "is_error_result",
+          "no_payload": true,
+          "saved_after_drop": 1,
+          "replayed": true,
+          "answer_rows": 1
+        },
+        {
+          "ts": "2026-11-27T21:51:35.694Z",
+          "label": "x1_room_registered_one_write",
+          "status": "pass",
+          "ms": 0,
+          "ok": true,
+          "wrote": 1,
+          "match_js": true,
+          "no_path": true
+        },
+        {
+          "ts": "2026-11-27T21:51:35.694Z",
+          "label": "x2_room_unregistered_refused_bytes_same",
+          "status": "pass",
+          "ms": 0,
+          "reason": "no_local_room_here",
+          "message_ok": true,
+          "wrote": 0,
+          "bytes_same": true,
+          "marker_size": 0,
+          "log_ok": true,
+          "no_path": true
+        },
+        {
+          "ts": "2026-11-27T21:51:35.694Z",
+          "label": "x3_room_case_variant",
+          "status": "pass",
+          "ms": 0,
+          "fs_folds_case": false,
+          "ok": false,
+          "reason": "folder_absent",
+          "wrote": 0,
+          "match_js": null,
+          "match_native": null,
+          "platform": "linux"
+        },
+        {
+          "ts": "2026-11-27T21:51:35.857Z",
+          "label": "y2_view_key_in_resource_only",
+          "status": "pass",
+          "ms": 163,
+          "two_keys": true,
+          "keys_read": 11,
+          "hashes_logged": true,
+          "key_leaks": 0
+        },
+        {
+          "ts": "2026-11-27T21:51:35.880Z",
+          "label": "r_rooms_home_three_cases",
+          "status": "pass",
+          "ms": 2,
+          "exists_case": true,
+          "missing_case": true,
+          "absent_case": true,
+          "value_leak": false
+        },
+        {
+          "ts": "2026-11-27T21:51:35.883Z",
+          "label": "s_client_name_full_and_host_tier",
+          "status": "pass",
+          "ms": 3,
+          "map_same": true,
+          "rule_diff": 0,
+          "first_client": true,
+          "claude_ai_client": true,
+          "long_name": true,
+          "where_log_lines": 1,
+          "host_for_claude_ai": "claude-desktop"
+        },
+        {
+          "ts": "2026-11-27T21:51:35.885Z",
+          "label": "t_entrypoint_and_session_flag",
+          "status": "pass",
+          "ms": 2,
+          "set_case": true,
+          "slash_case": true,
+          "absent_case": true,
+          "session_value_leak": false
+        },
+        {
+          "ts": "2026-11-27T21:51:35.886Z",
+          "label": "e_instructions_canary_and_ui_capability",
+          "status": "pass",
+          "ms": 1,
+          "instructions_ok": true,
+          "ui_capability": true,
+          "canary_in_tools": false,
+          "canary_in_replies_or_card": false
+        },
+        {
+          "ts": "2026-11-27T21:51:35.895Z",
+          "label": "f2_privacy_no_token_secret_host_user_or_path",
+          "status": "pass",
+          "ms": 9,
+          "leaks": [],
+          "lines_checked": 252
+        },
+        {
+          "ts": "2026-11-27T21:51:35.897Z",
+          "label": "o_static_scan_no_config_or_room_db_or_network",
+          "status": "pass",
+          "ms": 2,
+          "files_scanned": 23,
+          "hits": []
+        },
+        {
+          "ts": "2026-11-27T21:51:35.899Z",
+          "label": "u_tracked_files_privacy",
+          "status": "pass",
+          "ms": 2,
+          "files_scanned": 27,
+          "hits": []
+        }
+      ]
+    },
+    {
+      "run_at": "2026-11-27T21:56:04.501Z",
+      "spike": "405-desktop",
+      "leg": "local",
+      "host_hash": "e83d9bd8b9a0",
+      "platform": "linux",
+      "arch": "arm64",
+      "node": "v22.23.1",
+      "server": "kit",
+      "pass": true,
+      "events": [
+        {
+          "ts": "2026-11-27T21:55:49.375Z",
+          "label": "a_lock_matches_root_shrinkwrap",
+          "status": "pass",
+          "ms": 1,
+          "entries": 16,
+          "mismatches": []
+        },
+        {
+          "ts": "2026-11-27T21:55:49.529Z",
+          "label": "b_tools_list_named_and_40_zz",
+          "status": "pass",
+          "ms": 150,
+          "named": 12,
+          "zz": 40,
+          "total": 52
+        },
+        {
+          "ts": "2026-11-27T21:55:49.529Z",
+          "label": "c_always_load_mark_on_zz_01_to_20_and_click_hot",
+          "status": "pass",
+          "ms": 0,
+          "marked": 21,
+          "init_has_mark": false,
+          "named_marked": []
+        },
+        {
+          "ts": "2026-11-27T21:55:49.529Z",
+          "label": "d_s1_click_app_only",
+          "status": "pass",
+          "ms": 0,
+          "visibility": [
+            "app"
+          ]
+        },
+        {
+          "ts": "2026-11-27T21:55:49.529Z",
+          "label": "p_s1_click_hot_app_only_marked",
+          "status": "pass",
+          "ms": 0,
+          "listed": true,
+          "visibility": [
+            "app"
+          ],
+          "marked": true,
+          "s1_click_marked": false
+        },
+        {
+          "ts": "2026-11-27T21:55:49.874Z",
+          "label": "f1_s1_where_contract_keys",
+          "status": "pass",
+          "ms": 345,
+          "missing_keys": [],
+          "sqlite": {
+            "module_ok": true,
+            "timeout_honored": true,
+            "detail": "busy_after_wait"
+          },
+          "exec_scope": "other",
+          "parent_exe_known": true,
+          "scoped_require_ok": true
+        },
+        {
+          "ts": "2026-11-27T21:55:49.926Z",
+          "label": "g_s1_write_none_and_read_only",
+          "status": "pass",
+          "ms": 52,
+          "none_read_back": true,
+          "read_only_ok": false,
+          "read_only_code": "EACCES"
+        },
+        {
+          "ts": "2026-11-27T21:55:57.979Z",
+          "label": "h_s1_spawn_then_status_complete",
+          "status": "pass",
+          "ms": 8053,
+          "spawn_state": "complete"
+        },
+        {
+          "ts": "2026-11-27T21:55:58.033Z",
+          "label": "i_s1_card_and_self_contained_resource",
+          "status": "pass",
+          "ms": 54,
+          "mime": "text/html;profile=mcp-app",
+          "html_bytes": 401825,
+          "remote_script": false,
+          "bundle_inlined": true
+        },
+        {
+          "ts": "2026-11-27T21:55:58.041Z",
+          "label": "j_s1_click_logged_and_counted",
+          "status": "pass",
+          "ms": 8,
+          "logged": true,
+          "other_count": 1
+        },
+        {
+          "ts": "2026-11-27T21:55:58.048Z",
+          "label": "q_hot_click_logged_and_card_three_buttons",
+          "status": "pass",
+          "ms": 7,
+          "button_ids": 3,
+          "hot_logged": true,
+          "hot_other_before": 0,
+          "hot_other_after": 1,
+          "other_before": 1,
+          "other_after": 1
+        },
+        {
+          "ts": "2026-11-27T21:55:59.055Z",
+          "label": "k_s1_hold_1s",
+          "status": "pass",
+          "ms": 1008,
+          "held_ms": 1002
+        },
+        {
+          "ts": "2026-11-27T21:55:59.058Z",
+          "label": "l_prompts_list_has_s1_probe_prompt",
+          "status": "pass",
+          "ms": 2,
+          "prompts": 1
+        },
+        {
+          "ts": "2026-11-27T21:55:59.645Z",
+          "label": "m_exit_between_then_resume",
+          "status": "pass",
+          "ms": 587,
+          "exit_code": 3,
+          "file_present": true,
+          "row_present_before": false,
+          "resume_row_written": true,
+          "row_present_after": true
+        },
+        {
+          "ts": "2026-11-27T21:55:59.645Z",
+          "label": "v_row_count_and_no_second_row",
+          "status": "pass",
+          "ms": 587,
+          "none_row_count": 1,
+          "resume_row_count": 1,
+          "second_resume": "no_pending",
+          "status_row_count": 1
+        },
+        {
+          "ts": "2026-11-27T21:55:59.983Z",
+          "label": "n_plugin_probe_4_tools_and_where_keys",
+          "status": "pass",
+          "ms": 338,
+          "tools": 4,
+          "missing_keys": []
+        },
+        {
+          "ts": "2026-11-27T21:56:00.679Z",
+          "label": "y1_gate_tools_production_form_and_result_shape",
+          "status": "pass",
+          "ms": 220,
+          "render_meta": true,
+          "click_meta": true,
+          "plain_form_in_source": true,
+          "content_items": 2,
+          "result_shape": true
+        },
+        {
+          "ts": "2026-11-27T21:56:00.844Z",
+          "label": "w1_case_fresh_key_ratifies",
+          "status": "pass",
+          "ms": 165,
+          "case": "fresh_key",
+          "failed": [],
+          "reason": null,
+          "answer_rows": 1,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:56:00.991Z",
+          "label": "w2_case_stale_key_card_superseded",
+          "status": "pass",
+          "ms": 140,
+          "case": "stale_key",
+          "failed": [],
+          "reason": "card_superseded",
+          "answer_rows": 0,
+          "saved_lines": 0
+        },
+        {
+          "ts": "2026-11-27T21:56:01.131Z",
+          "label": "w3_case_unknown_view_key",
+          "status": "pass",
+          "ms": 134,
+          "case": "unknown_view_key",
+          "failed": [],
+          "reason": "view_key_unknown",
+          "answer_rows": 0,
+          "saved_lines": 0
+        },
+        {
+          "ts": "2026-11-27T21:56:01.432Z",
+          "label": "w4_case_r3_durable_replay",
+          "status": "pass",
+          "ms": 295,
+          "case": "R3",
+          "failed": [],
+          "reason": null,
+          "answer_rows": 1,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:56:01.575Z",
+          "label": "w5_case_r4_live_replay",
+          "status": "pass",
+          "ms": 136,
+          "case": "R4",
+          "failed": [],
+          "reason": null,
+          "answer_rows": 0,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:56:01.750Z",
+          "label": "w6_case_r5_first_answer_after_lost_send",
+          "status": "pass",
+          "ms": 169,
+          "case": "R5",
+          "failed": [],
+          "reason": null,
+          "answer_rows": 1,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:56:01.917Z",
+          "label": "w7_case_r7_recorded_answer_stands",
+          "status": "pass",
+          "ms": 162,
+          "case": "R7",
+          "failed": [],
+          "reason": null,
+          "answer_rows": 1,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:56:03.618Z",
+          "label": "w8_case_r8_answer_in_progress",
+          "status": "pass",
+          "ms": 1694,
+          "case": "R8",
+          "failed": [],
+          "reason": "answer_in_progress",
+          "answer_rows": 1,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:56:03.883Z",
+          "label": "w9_seam_drop_response_then_replay_one_row",
+          "status": "pass",
+          "ms": 239,
+          "wire_form": "is_error_result",
+          "no_payload": true,
+          "saved_after_drop": 1,
+          "replayed": true,
+          "answer_rows": 1
+        },
+        {
+          "ts": "2026-11-27T21:56:04.022Z",
+          "label": "x1_room_registered_one_write",
+          "status": "pass",
+          "ms": 0,
+          "ok": true,
+          "wrote": 1,
+          "match_js": true,
+          "no_path": true
+        },
+        {
+          "ts": "2026-11-27T21:56:04.022Z",
+          "label": "x2_room_unregistered_refused_bytes_same",
+          "status": "pass",
+          "ms": 0,
+          "reason": "no_local_room_here",
+          "message_ok": true,
+          "wrote": 0,
+          "bytes_same": true,
+          "marker_size": 0,
+          "log_ok": true,
+          "no_path": true
+        },
+        {
+          "ts": "2026-11-27T21:56:04.023Z",
+          "label": "x3_room_case_variant",
+          "status": "pass",
+          "ms": 1,
+          "fs_folds_case": false,
+          "ok": false,
+          "reason": "folder_absent",
+          "wrote": 0,
+          "match_js": null,
+          "match_native": null,
+          "platform": "linux"
+        },
+        {
+          "ts": "2026-11-27T21:56:04.178Z",
+          "label": "y2_view_key_in_resource_only",
+          "status": "pass",
+          "ms": 155,
+          "two_keys": true,
+          "keys_read": 11,
+          "hashes_logged": true,
+          "key_leaks": 0
+        },
+        {
+          "ts": "2026-11-27T21:56:04.211Z",
+          "label": "z1_persona_fixture_bytes_and_source",
+          "status": "pass",
+          "ms": 33,
+          "problems": [],
+          "blocks": 9,
+          "constant_ok": true,
+          "check_persona_exit": 0,
+          "sources": {
+            "voice_core": "design_text",
+            "who": "design_text",
+            "signature": "design_text",
+            "mark": "design_text",
+            "opening_identity": "constant",
+            "greeting": "design_text",
+            "question": "design_text",
+            "no_repeat": "design_text",
+            "description_voice_line": "design_text"
+          }
+        },
+        {
+          "ts": "2026-11-27T21:56:04.350Z",
+          "label": "z2_s1_open_form_payload_and_persona_text",
+          "status": "pass",
+          "ms": 0,
+          "meta": true,
+          "description": true,
+          "opening": true,
+          "persona_text_bytes": 839,
+          "persona_text_ok": true,
+          "renders": [
+            1,
+            2
+          ],
+          "plain_form_in_source": true
+        },
+        {
+          "ts": "2026-11-27T21:56:04.351Z",
+          "label": "z3_open_card_self_contained_context_call",
+          "status": "pass",
+          "ms": 1,
+          "mime": "text/html;profile=mcp-app",
+          "remote": false,
+          "template_persona_hits": 0,
+          "words_present": true,
+          "no_button": true,
+          "painted_logged": true
+        },
+        {
+          "ts": "2026-11-27T21:56:04.457Z",
+          "label": "z4_score_replies_uses_code_detectors",
+          "status": "pass",
+          "ms": 106,
+          "names": true,
+          "fixture_exit": 0,
+          "cases": 4,
+          "cases_ok": true,
+          "two_files_exit": 0,
+          "no_reply_text": true
+        },
+        {
+          "ts": "2026-11-27T21:56:04.479Z",
+          "label": "r_rooms_home_three_cases",
+          "status": "pass",
+          "ms": 1,
+          "exists_case": true,
+          "missing_case": true,
+          "absent_case": true,
+          "value_leak": false
+        },
+        {
+          "ts": "2026-11-27T21:56:04.482Z",
+          "label": "s_client_name_full_and_host_tier",
+          "status": "pass",
+          "ms": 3,
+          "map_same": true,
+          "rule_diff": 0,
+          "first_client": true,
+          "claude_ai_client": true,
+          "long_name": true,
+          "where_log_lines": 1,
+          "host_for_claude_ai": "claude-desktop"
+        },
+        {
+          "ts": "2026-11-27T21:56:04.484Z",
+          "label": "t_entrypoint_and_session_flag",
+          "status": "pass",
+          "ms": 2,
+          "set_case": true,
+          "slash_case": true,
+          "absent_case": true,
+          "session_value_leak": false
+        },
+        {
+          "ts": "2026-11-27T21:56:04.485Z",
+          "label": "e_instructions_canary_and_ui_capability",
+          "status": "pass",
+          "ms": 1,
+          "instructions_ok": true,
+          "ui_capability": true,
+          "canary_in_tools": false,
+          "canary_in_replies_or_card": false
+        },
+        {
+          "ts": "2026-11-27T21:56:04.495Z",
+          "label": "f2_privacy_no_token_secret_host_user_or_path",
+          "status": "pass",
+          "ms": 10,
+          "leaks": [],
+          "lines_checked": 266
+        },
+        {
+          "ts": "2026-11-27T21:56:04.498Z",
+          "label": "o_static_scan_no_config_or_room_db_or_network",
+          "status": "pass",
+          "ms": 3,
+          "files_scanned": 26,
+          "hits": []
+        },
+        {
+          "ts": "2026-11-27T21:56:04.500Z",
+          "label": "u_tracked_files_privacy",
+          "status": "pass",
+          "ms": 2,
+          "files_scanned": 30,
+          "hits": []
+        }
+      ]
+    },
+    {
+      "run_at": "2026-11-27T21:56:19.642Z",
+      "spike": "405-desktop",
+      "leg": "local",
+      "host_hash": "e83d9bd8b9a0",
+      "platform": "linux",
+      "arch": "arm64",
+      "node": "v22.23.1",
+      "server": "kit",
+      "pass": true,
+      "events": [
+        {
+          "ts": "2026-11-27T21:56:04.549Z",
+          "label": "a_lock_matches_root_shrinkwrap",
+          "status": "pass",
+          "ms": 1,
+          "entries": 16,
+          "mismatches": []
+        },
+        {
+          "ts": "2026-11-27T21:56:04.670Z",
+          "label": "b_tools_list_named_and_40_zz",
+          "status": "pass",
+          "ms": 119,
+          "named": 12,
+          "zz": 40,
+          "total": 52
+        },
+        {
+          "ts": "2026-11-27T21:56:04.670Z",
+          "label": "c_always_load_mark_on_zz_01_to_20_and_click_hot",
+          "status": "pass",
+          "ms": 0,
+          "marked": 21,
+          "init_has_mark": false,
+          "named_marked": []
+        },
+        {
+          "ts": "2026-11-27T21:56:04.670Z",
+          "label": "d_s1_click_app_only",
+          "status": "pass",
+          "ms": 0,
+          "visibility": [
+            "app"
+          ]
+        },
+        {
+          "ts": "2026-11-27T21:56:04.670Z",
+          "label": "p_s1_click_hot_app_only_marked",
+          "status": "pass",
+          "ms": 0,
+          "listed": true,
+          "visibility": [
+            "app"
+          ],
+          "marked": true,
+          "s1_click_marked": false
+        },
+        {
+          "ts": "2026-11-27T21:56:05.040Z",
+          "label": "f1_s1_where_contract_keys",
+          "status": "pass",
+          "ms": 370,
+          "missing_keys": [],
+          "sqlite": {
+            "module_ok": true,
+            "timeout_honored": true,
+            "detail": "busy_after_wait"
+          },
+          "exec_scope": "other",
+          "parent_exe_known": true,
+          "scoped_require_ok": true
+        },
+        {
+          "ts": "2026-11-27T21:56:05.122Z",
+          "label": "g_s1_write_none_and_read_only",
+          "status": "pass",
+          "ms": 82,
+          "none_read_back": true,
+          "read_only_ok": false,
+          "read_only_code": "EACCES"
+        },
+        {
+          "ts": "2026-11-27T21:56:13.193Z",
+          "label": "h_s1_spawn_then_status_complete",
+          "status": "pass",
+          "ms": 8071,
+          "spawn_state": "complete"
+        },
+        {
+          "ts": "2026-11-27T21:56:13.209Z",
+          "label": "i_s1_card_and_self_contained_resource",
+          "status": "pass",
+          "ms": 16,
+          "mime": "text/html;profile=mcp-app",
+          "html_bytes": 401825,
+          "remote_script": false,
+          "bundle_inlined": true
+        },
+        {
+          "ts": "2026-11-27T21:56:13.212Z",
+          "label": "j_s1_click_logged_and_counted",
+          "status": "pass",
+          "ms": 3,
+          "logged": true,
+          "other_count": 1
+        },
+        {
+          "ts": "2026-11-27T21:56:13.214Z",
+          "label": "q_hot_click_logged_and_card_three_buttons",
+          "status": "pass",
+          "ms": 2,
+          "button_ids": 3,
+          "hot_logged": true,
+          "hot_other_before": 0,
+          "hot_other_after": 1,
+          "other_before": 1,
+          "other_after": 1
+        },
+        {
+          "ts": "2026-11-27T21:56:14.216Z",
+          "label": "k_s1_hold_1s",
+          "status": "pass",
+          "ms": 1002,
+          "held_ms": 1001
+        },
+        {
+          "ts": "2026-11-27T21:56:14.221Z",
+          "label": "l_prompts_list_has_s1_probe_prompt",
+          "status": "pass",
+          "ms": 5,
+          "prompts": 1
+        },
+        {
+          "ts": "2026-11-27T21:56:14.721Z",
+          "label": "m_exit_between_then_resume",
+          "status": "pass",
+          "ms": 500,
+          "exit_code": 3,
+          "file_present": true,
+          "row_present_before": false,
+          "resume_row_written": true,
+          "row_present_after": true
+        },
+        {
+          "ts": "2026-11-27T21:56:14.721Z",
+          "label": "v_row_count_and_no_second_row",
+          "status": "pass",
+          "ms": 500,
+          "none_row_count": 1,
+          "resume_row_count": 1,
+          "second_resume": "no_pending",
+          "status_row_count": 1
+        },
+        {
+          "ts": "2026-11-27T21:56:15.067Z",
+          "label": "n_plugin_probe_4_tools_and_where_keys",
+          "status": "pass",
+          "ms": 346,
+          "tools": 4,
+          "missing_keys": []
+        },
+        {
+          "ts": "2026-11-27T21:56:15.652Z",
+          "label": "y1_gate_tools_production_form_and_result_shape",
+          "status": "pass",
+          "ms": 140,
+          "render_meta": true,
+          "click_meta": true,
+          "plain_form_in_source": true,
+          "content_items": 2,
+          "result_shape": true
+        },
+        {
+          "ts": "2026-11-27T21:56:15.840Z",
+          "label": "w1_case_fresh_key_ratifies",
+          "status": "pass",
+          "ms": 188,
+          "case": "fresh_key",
+          "failed": [],
+          "reason": null,
+          "answer_rows": 1,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:56:15.997Z",
+          "label": "w2_case_stale_key_card_superseded",
+          "status": "pass",
+          "ms": 149,
+          "case": "stale_key",
+          "failed": [],
+          "reason": "card_superseded",
+          "answer_rows": 0,
+          "saved_lines": 0
+        },
+        {
+          "ts": "2026-11-27T21:56:16.161Z",
+          "label": "w3_case_unknown_view_key",
+          "status": "pass",
+          "ms": 155,
+          "case": "unknown_view_key",
+          "failed": [],
+          "reason": "view_key_unknown",
+          "answer_rows": 0,
+          "saved_lines": 0
+        },
+        {
+          "ts": "2026-11-27T21:56:16.484Z",
+          "label": "w4_case_r3_durable_replay",
+          "status": "pass",
+          "ms": 316,
+          "case": "R3",
+          "failed": [],
+          "reason": null,
+          "answer_rows": 1,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:56:16.633Z",
+          "label": "w5_case_r4_live_replay",
+          "status": "pass",
+          "ms": 144,
+          "case": "R4",
+          "failed": [],
+          "reason": null,
+          "answer_rows": 0,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:56:16.852Z",
+          "label": "w6_case_r5_first_answer_after_lost_send",
+          "status": "pass",
+          "ms": 212,
+          "case": "R5",
+          "failed": [],
+          "reason": null,
+          "answer_rows": 1,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:56:17.060Z",
+          "label": "w7_case_r7_recorded_answer_stands",
+          "status": "pass",
+          "ms": 201,
+          "case": "R7",
+          "failed": [],
+          "reason": null,
+          "answer_rows": 1,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:56:18.750Z",
+          "label": "w8_case_r8_answer_in_progress",
+          "status": "pass",
+          "ms": 1684,
+          "case": "R8",
+          "failed": [],
+          "reason": "answer_in_progress",
+          "answer_rows": 1,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:56:18.955Z",
+          "label": "w9_seam_drop_response_then_replay_one_row",
+          "status": "pass",
+          "ms": 189,
+          "wire_form": "is_error_result",
+          "no_payload": true,
+          "saved_after_drop": 1,
+          "replayed": true,
+          "answer_rows": 1
+        },
+        {
+          "ts": "2026-11-27T21:56:19.100Z",
+          "label": "x1_room_registered_one_write",
+          "status": "pass",
+          "ms": 0,
+          "ok": true,
+          "wrote": 1,
+          "match_js": true,
+          "no_path": true
+        },
+        {
+          "ts": "2026-11-27T21:56:19.100Z",
+          "label": "x2_room_unregistered_refused_bytes_same",
+          "status": "pass",
+          "ms": 0,
+          "reason": "no_local_room_here",
+          "message_ok": true,
+          "wrote": 0,
+          "bytes_same": true,
+          "marker_size": 0,
+          "log_ok": true,
+          "no_path": true
+        },
+        {
+          "ts": "2026-11-27T21:56:19.101Z",
+          "label": "x3_room_case_variant",
+          "status": "pass",
+          "ms": 1,
+          "fs_folds_case": false,
+          "ok": false,
+          "reason": "folder_absent",
+          "wrote": 0,
+          "match_js": null,
+          "match_native": null,
+          "platform": "linux"
+        },
+        {
+          "ts": "2026-11-27T21:56:19.274Z",
+          "label": "y2_view_key_in_resource_only",
+          "status": "pass",
+          "ms": 173,
+          "two_keys": true,
+          "keys_read": 11,
+          "hashes_logged": true,
+          "key_leaks": 0
+        },
+        {
+          "ts": "2026-11-27T21:56:19.313Z",
+          "label": "z1_persona_fixture_bytes_and_source",
+          "status": "pass",
+          "ms": 39,
+          "problems": [],
+          "blocks": 9,
+          "constant_ok": true,
+          "check_persona_exit": 0,
+          "sources": {
+            "voice_core": "design_text",
+            "who": "design_text",
+            "signature": "design_text",
+            "mark": "design_text",
+            "opening_identity": "constant",
+            "greeting": "design_text",
+            "question": "design_text",
+            "no_repeat": "design_text",
+            "description_voice_line": "design_text"
+          }
+        },
+        {
+          "ts": "2026-11-27T21:56:19.484Z",
+          "label": "z2_s1_open_form_payload_and_persona_text",
+          "status": "pass",
+          "ms": 1,
+          "meta": true,
+          "description": true,
+          "opening": true,
+          "persona_text_bytes": 839,
+          "persona_text_ok": true,
+          "renders": [
+            1,
+            2
+          ],
+          "plain_form_in_source": true
+        },
+        {
+          "ts": "2026-11-27T21:56:19.485Z",
+          "label": "z3_open_card_self_contained_context_call",
+          "status": "pass",
+          "ms": 1,
+          "mime": "text/html;profile=mcp-app",
+          "remote": false,
+          "template_persona_hits": 0,
+          "words_present": true,
+          "no_button": true,
+          "painted_logged": true
+        },
+        {
+          "ts": "2026-11-27T21:56:19.599Z",
+          "label": "z4_score_replies_uses_code_detectors",
+          "status": "pass",
+          "ms": 114,
+          "names": true,
+          "fixture_exit": 0,
+          "cases": 4,
+          "cases_ok": true,
+          "two_files_exit": 0,
+          "no_reply_text": true
+        },
+        {
+          "ts": "2026-11-27T21:56:19.623Z",
+          "label": "r_rooms_home_three_cases",
+          "status": "pass",
+          "ms": 2,
+          "exists_case": true,
+          "missing_case": true,
+          "absent_case": true,
+          "value_leak": false
+        },
+        {
+          "ts": "2026-11-27T21:56:19.625Z",
+          "label": "s_client_name_full_and_host_tier",
+          "status": "pass",
+          "ms": 2,
+          "map_same": true,
+          "rule_diff": 0,
+          "first_client": true,
+          "claude_ai_client": true,
+          "long_name": true,
+          "where_log_lines": 1,
+          "host_for_claude_ai": "claude-desktop"
+        },
+        {
+          "ts": "2026-11-27T21:56:19.627Z",
+          "label": "t_entrypoint_and_session_flag",
+          "status": "pass",
+          "ms": 2,
+          "set_case": true,
+          "slash_case": true,
+          "absent_case": true,
+          "session_value_leak": false
+        },
+        {
+          "ts": "2026-11-27T21:56:19.627Z",
+          "label": "e_instructions_canary_and_ui_capability",
+          "status": "pass",
+          "ms": 0,
+          "instructions_ok": true,
+          "ui_capability": true,
+          "canary_in_tools": false,
+          "canary_in_replies_or_card": false
+        },
+        {
+          "ts": "2026-11-27T21:56:19.638Z",
+          "label": "f2_privacy_no_token_secret_host_user_or_path",
+          "status": "pass",
+          "ms": 11,
+          "leaks": [],
+          "lines_checked": 266
+        },
+        {
+          "ts": "2026-11-27T21:56:19.640Z",
+          "label": "o_static_scan_no_config_or_room_db_or_network",
+          "status": "pass",
+          "ms": 2,
+          "files_scanned": 26,
+          "hits": []
+        },
+        {
+          "ts": "2026-11-27T21:56:19.641Z",
+          "label": "u_tracked_files_privacy",
+          "status": "pass",
+          "ms": 1,
+          "files_scanned": 30,
+          "hits": []
+        }
+      ]
+    },
+    {
+      "run_at": "2026-11-27T21:59:13.691Z",
+      "spike": "405-desktop",
+      "leg": "local",
+      "host_hash": "e83d9bd8b9a0",
+      "platform": "linux",
+      "arch": "arm64",
+      "node": "v22.23.1",
+      "server": "kit",
+      "pass": true,
+      "events": [
+        {
+          "ts": "2026-11-27T21:58:55.070Z",
+          "label": "a_lock_matches_root_shrinkwrap",
+          "status": "pass",
+          "ms": 1,
+          "entries": 16,
+          "mismatches": []
+        },
+        {
+          "ts": "2026-11-27T21:58:55.201Z",
+          "label": "b_tools_list_named_and_40_zz",
+          "status": "pass",
+          "ms": 128,
+          "named": 13,
+          "zz": 40,
+          "total": 53
+        },
+        {
+          "ts": "2026-11-27T21:58:55.201Z",
+          "label": "c_always_load_mark_on_zz_01_to_20_and_click_hot",
+          "status": "pass",
+          "ms": 0,
+          "marked": 21,
+          "init_has_mark": false,
+          "named_marked": []
+        },
+        {
+          "ts": "2026-11-27T21:58:55.201Z",
+          "label": "d_s1_click_app_only",
+          "status": "pass",
+          "ms": 0,
+          "visibility": [
+            "app"
+          ]
+        },
+        {
+          "ts": "2026-11-27T21:58:55.201Z",
+          "label": "p_s1_click_hot_app_only_marked",
+          "status": "pass",
+          "ms": 0,
+          "listed": true,
+          "visibility": [
+            "app"
+          ],
+          "marked": true,
+          "s1_click_marked": false
+        },
+        {
+          "ts": "2026-11-27T21:58:55.568Z",
+          "label": "f1_s1_where_contract_keys",
+          "status": "pass",
+          "ms": 367,
+          "missing_keys": [],
+          "sqlite": {
+            "module_ok": true,
+            "timeout_honored": true,
+            "detail": "busy_after_wait"
+          },
+          "exec_scope": "other",
+          "parent_exe_known": true,
+          "scoped_require_ok": true
+        },
+        {
+          "ts": "2026-11-27T21:58:55.644Z",
+          "label": "g_s1_write_none_and_read_only",
+          "status": "pass",
+          "ms": 76,
+          "none_read_back": true,
+          "read_only_ok": false,
+          "read_only_code": "EACCES"
+        },
+        {
+          "ts": "2026-11-27T21:59:03.708Z",
+          "label": "h_s1_spawn_then_status_complete",
+          "status": "pass",
+          "ms": 8064,
+          "spawn_state": "complete"
+        },
+        {
+          "ts": "2026-11-27T21:59:03.761Z",
+          "label": "i_s1_card_and_self_contained_resource",
+          "status": "pass",
+          "ms": 53,
+          "mime": "text/html;profile=mcp-app",
+          "html_bytes": 401825,
+          "remote_script": false,
+          "bundle_inlined": true
+        },
+        {
+          "ts": "2026-11-27T21:59:03.765Z",
+          "label": "j_s1_click_logged_and_counted",
+          "status": "pass",
+          "ms": 4,
+          "logged": true,
+          "other_count": 1
+        },
+        {
+          "ts": "2026-11-27T21:59:03.768Z",
+          "label": "q_hot_click_logged_and_card_three_buttons",
+          "status": "pass",
+          "ms": 3,
+          "button_ids": 3,
+          "hot_logged": true,
+          "hot_other_before": 0,
+          "hot_other_after": 1,
+          "other_before": 1,
+          "other_after": 1
+        },
+        {
+          "ts": "2026-11-27T21:59:04.770Z",
+          "label": "k_s1_hold_1s",
+          "status": "pass",
+          "ms": 1002,
+          "held_ms": 1002
+        },
+        {
+          "ts": "2026-11-27T21:59:04.771Z",
+          "label": "l_prompts_list_has_s1_probe_prompt",
+          "status": "pass",
+          "ms": 1,
+          "prompts": 1
+        },
+        {
+          "ts": "2026-11-27T21:59:05.246Z",
+          "label": "m_exit_between_then_resume",
+          "status": "pass",
+          "ms": 475,
+          "exit_code": 3,
+          "file_present": true,
+          "row_present_before": false,
+          "resume_row_written": true,
+          "row_present_after": true
+        },
+        {
+          "ts": "2026-11-27T21:59:05.246Z",
+          "label": "v_row_count_and_no_second_row",
+          "status": "pass",
+          "ms": 475,
+          "none_row_count": 1,
+          "resume_row_count": 1,
+          "second_resume": "no_pending",
+          "status_row_count": 1
+        },
+        {
+          "ts": "2026-11-27T21:59:05.588Z",
+          "label": "n_plugin_probe_4_tools_and_where_keys",
+          "status": "pass",
+          "ms": 342,
+          "tools": 4,
+          "missing_keys": []
+        },
+        {
+          "ts": "2026-11-27T21:59:06.146Z",
+          "label": "y1_gate_tools_production_form_and_result_shape",
+          "status": "pass",
+          "ms": 126,
+          "render_meta": true,
+          "click_meta": true,
+          "plain_form_in_source": true,
+          "content_items": 2,
+          "result_shape": true
+        },
+        {
+          "ts": "2026-11-27T21:59:06.324Z",
+          "label": "w1_case_fresh_key_ratifies",
+          "status": "pass",
+          "ms": 178,
+          "case": "fresh_key",
+          "failed": [],
+          "reason": null,
+          "answer_rows": 1,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:59:06.470Z",
+          "label": "w2_case_stale_key_card_superseded",
+          "status": "pass",
+          "ms": 139,
+          "case": "stale_key",
+          "failed": [],
+          "reason": "card_superseded",
+          "answer_rows": 0,
+          "saved_lines": 0
+        },
+        {
+          "ts": "2026-11-27T21:59:06.620Z",
+          "label": "w3_case_unknown_view_key",
+          "status": "pass",
+          "ms": 143,
+          "case": "unknown_view_key",
+          "failed": [],
+          "reason": "view_key_unknown",
+          "answer_rows": 0,
+          "saved_lines": 0
+        },
+        {
+          "ts": "2026-11-27T21:59:06.935Z",
+          "label": "w4_case_r3_durable_replay",
+          "status": "pass",
+          "ms": 309,
+          "case": "R3",
+          "failed": [],
+          "reason": null,
+          "answer_rows": 1,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:59:07.092Z",
+          "label": "w5_case_r4_live_replay",
+          "status": "pass",
+          "ms": 151,
+          "case": "R4",
+          "failed": [],
+          "reason": null,
+          "answer_rows": 0,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:59:07.277Z",
+          "label": "w6_case_r5_first_answer_after_lost_send",
+          "status": "pass",
+          "ms": 178,
+          "case": "R5",
+          "failed": [],
+          "reason": null,
+          "answer_rows": 1,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:59:07.456Z",
+          "label": "w7_case_r7_recorded_answer_stands",
+          "status": "pass",
+          "ms": 171,
+          "case": "R7",
+          "failed": [],
+          "reason": null,
+          "answer_rows": 1,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:59:09.151Z",
+          "label": "w8_case_r8_answer_in_progress",
+          "status": "pass",
+          "ms": 1688,
+          "case": "R8",
+          "failed": [],
+          "reason": "answer_in_progress",
+          "answer_rows": 1,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:59:09.387Z",
+          "label": "w9_seam_drop_response_then_replay_one_row",
+          "status": "pass",
+          "ms": 217,
+          "wire_form": "is_error_result",
+          "no_payload": true,
+          "saved_after_drop": 1,
+          "replayed": true,
+          "answer_rows": 1
+        },
+        {
+          "ts": "2026-11-27T21:59:09.530Z",
+          "label": "x1_room_registered_one_write",
+          "status": "pass",
+          "ms": 0,
+          "ok": true,
+          "wrote": 1,
+          "match_js": true,
+          "no_path": true
+        },
+        {
+          "ts": "2026-11-27T21:59:09.530Z",
+          "label": "x2_room_unregistered_refused_bytes_same",
+          "status": "pass",
+          "ms": 0,
+          "reason": "no_local_room_here",
+          "message_ok": true,
+          "wrote": 0,
+          "bytes_same": true,
+          "marker_size": 0,
+          "log_ok": true,
+          "no_path": true
+        },
+        {
+          "ts": "2026-11-27T21:59:09.530Z",
+          "label": "x3_room_case_variant",
+          "status": "pass",
+          "ms": 0,
+          "fs_folds_case": false,
+          "ok": false,
+          "reason": "folder_absent",
+          "wrote": 0,
+          "match_js": null,
+          "match_native": null,
+          "platform": "linux"
+        },
+        {
+          "ts": "2026-11-27T21:59:09.684Z",
+          "label": "y2_view_key_in_resource_only",
+          "status": "pass",
+          "ms": 154,
+          "two_keys": true,
+          "keys_read": 11,
+          "hashes_logged": true,
+          "key_leaks": 0
+        },
+        {
+          "ts": "2026-11-27T21:59:09.716Z",
+          "label": "z1_persona_fixture_bytes_and_source",
+          "status": "pass",
+          "ms": 32,
+          "problems": [],
+          "blocks": 9,
+          "constant_ok": true,
+          "check_persona_exit": 0,
+          "sources": {
+            "voice_core": "design_text",
+            "who": "design_text",
+            "signature": "design_text",
+            "mark": "design_text",
+            "opening_identity": "constant",
+            "greeting": "design_text",
+            "question": "design_text",
+            "no_repeat": "design_text",
+            "description_voice_line": "design_text"
+          }
+        },
+        {
+          "ts": "2026-11-27T21:59:09.867Z",
+          "label": "z2_s1_open_form_payload_and_persona_text",
+          "status": "pass",
+          "ms": 0,
+          "meta": true,
+          "description": true,
+          "opening": true,
+          "persona_text_bytes": 839,
+          "persona_text_ok": true,
+          "renders": [
+            1,
+            2
+          ],
+          "plain_form_in_source": true
+        },
+        {
+          "ts": "2026-11-27T21:59:09.868Z",
+          "label": "z3_open_card_self_contained_context_call",
+          "status": "pass",
+          "ms": 1,
+          "mime": "text/html;profile=mcp-app",
+          "remote": false,
+          "template_persona_hits": 0,
+          "words_present": true,
+          "no_button": true,
+          "painted_logged": true
+        },
+        {
+          "ts": "2026-11-27T21:59:09.977Z",
+          "label": "z4_score_replies_uses_code_detectors",
+          "status": "pass",
+          "ms": 109,
+          "names": true,
+          "fixture_exit": 0,
+          "cases": 4,
+          "cases_ok": true,
+          "two_files_exit": 0,
+          "no_reply_text": true
+        },
+        {
+          "ts": "2026-11-27T21:59:13.480Z",
+          "label": "aa_where_variant_w2_and_env_switch",
+          "status": "pass",
+          "ms": 0,
+          "no_arg": true,
+          "base": true,
+          "w2": true,
+          "env": true,
+          "log_variants": [
+            "base",
+            "base",
+            "w2",
+            "w2"
+          ]
+        },
+        {
+          "ts": "2026-11-27T21:59:13.481Z",
+          "label": "ab_s1_desc_line_in_description_only",
+          "status": "pass",
+          "ms": 1,
+          "listed": true,
+          "description_ok": true,
+          "reply_ok": true
+        },
+        {
+          "ts": "2026-11-27T21:59:13.481Z",
+          "label": "ac_s1_hold_pad_length",
+          "status": "pass",
+          "ms": 0,
+          "pad_length": 100000,
+          "log_pad_length": true,
+          "pad_run_in_log": false,
+          "no_pad_length": 0
+        },
+        {
+          "ts": "2026-11-27T21:59:13.482Z",
+          "label": "ad_plugin_probe_instructions_and_skill",
+          "status": "pass",
+          "ms": 0,
+          "instructions_ok": true,
+          "skill_name": true,
+          "skill_description": true,
+          "skill_body": true,
+          "plugin_tools": 4
+        },
+        {
+          "ts": "2026-11-27T21:59:13.506Z",
+          "label": "r_rooms_home_three_cases",
+          "status": "pass",
+          "ms": 2,
+          "exists_case": true,
+          "missing_case": true,
+          "absent_case": true,
+          "value_leak": false
+        },
+        {
+          "ts": "2026-11-27T21:59:13.509Z",
+          "label": "s_client_name_full_and_host_tier",
+          "status": "pass",
+          "ms": 3,
+          "map_same": true,
+          "rule_diff": 0,
+          "first_client": true,
+          "claude_ai_client": true,
+          "long_name": true,
+          "where_log_lines": 1,
+          "host_for_claude_ai": "claude-desktop"
+        },
+        {
+          "ts": "2026-11-27T21:59:13.510Z",
+          "label": "t_entrypoint_and_session_flag",
+          "status": "pass",
+          "ms": 1,
+          "set_case": true,
+          "slash_case": true,
+          "absent_case": true,
+          "session_value_leak": false
+        },
+        {
+          "ts": "2026-11-27T21:59:13.511Z",
+          "label": "e_instructions_canary_and_ui_capability",
+          "status": "pass",
+          "ms": 1,
+          "instructions_ok": true,
+          "ui_capability": true,
+          "canary_in_tools": false,
+          "canary_in_replies_or_card": false
+        },
+        {
+          "ts": "2026-11-27T21:59:13.677Z",
+          "label": "ae_canary_words_one_channel_each",
+          "status": "pass",
+          "ms": 166,
+          "problems": [],
+          "channels": 11
+        },
+        {
+          "ts": "2026-11-27T21:59:13.687Z",
+          "label": "f2_privacy_no_token_secret_host_user_or_path",
+          "status": "pass",
+          "ms": 10,
+          "leaks": [],
+          "lines_checked": 303
+        },
+        {
+          "ts": "2026-11-27T21:59:13.689Z",
+          "label": "o_static_scan_no_config_or_room_db_or_network",
+          "status": "pass",
+          "ms": 2,
+          "files_scanned": 27,
+          "hits": []
+        },
+        {
+          "ts": "2026-11-27T21:59:13.690Z",
+          "label": "u_tracked_files_privacy",
+          "status": "pass",
+          "ms": 1,
+          "files_scanned": 31,
+          "hits": []
+        }
+      ]
+    },
+    {
+      "run_at": "2026-11-27T21:59:32.213Z",
+      "spike": "405-desktop",
+      "leg": "local",
+      "host_hash": "e83d9bd8b9a0",
+      "platform": "linux",
+      "arch": "arm64",
+      "node": "v22.23.1",
+      "server": "kit",
+      "pass": true,
+      "events": [
+        {
+          "ts": "2026-11-27T21:59:13.736Z",
+          "label": "a_lock_matches_root_shrinkwrap",
+          "status": "pass",
+          "ms": 1,
+          "entries": 16,
+          "mismatches": []
+        },
+        {
+          "ts": "2026-11-27T21:59:13.860Z",
+          "label": "b_tools_list_named_and_40_zz",
+          "status": "pass",
+          "ms": 121,
+          "named": 13,
+          "zz": 40,
+          "total": 53
+        },
+        {
+          "ts": "2026-11-27T21:59:13.860Z",
+          "label": "c_always_load_mark_on_zz_01_to_20_and_click_hot",
+          "status": "pass",
+          "ms": 0,
+          "marked": 21,
+          "init_has_mark": false,
+          "named_marked": []
+        },
+        {
+          "ts": "2026-11-27T21:59:13.860Z",
+          "label": "d_s1_click_app_only",
+          "status": "pass",
+          "ms": 0,
+          "visibility": [
+            "app"
+          ]
+        },
+        {
+          "ts": "2026-11-27T21:59:13.860Z",
+          "label": "p_s1_click_hot_app_only_marked",
+          "status": "pass",
+          "ms": 0,
+          "listed": true,
+          "visibility": [
+            "app"
+          ],
+          "marked": true,
+          "s1_click_marked": false
+        },
+        {
+          "ts": "2026-11-27T21:59:14.208Z",
+          "label": "f1_s1_where_contract_keys",
+          "status": "pass",
+          "ms": 348,
+          "missing_keys": [],
+          "sqlite": {
+            "module_ok": true,
+            "timeout_honored": true,
+            "detail": "busy_after_wait"
+          },
+          "exec_scope": "other",
+          "parent_exe_known": true,
+          "scoped_require_ok": true
+        },
+        {
+          "ts": "2026-11-27T21:59:14.298Z",
+          "label": "g_s1_write_none_and_read_only",
+          "status": "pass",
+          "ms": 90,
+          "none_read_back": true,
+          "read_only_ok": false,
+          "read_only_code": "EACCES"
+        },
+        {
+          "ts": "2026-11-27T21:59:22.364Z",
+          "label": "h_s1_spawn_then_status_complete",
+          "status": "pass",
+          "ms": 8066,
+          "spawn_state": "complete"
+        },
+        {
+          "ts": "2026-11-27T21:59:22.379Z",
+          "label": "i_s1_card_and_self_contained_resource",
+          "status": "pass",
+          "ms": 15,
+          "mime": "text/html;profile=mcp-app",
+          "html_bytes": 401825,
+          "remote_script": false,
+          "bundle_inlined": true
+        },
+        {
+          "ts": "2026-11-27T21:59:22.381Z",
+          "label": "j_s1_click_logged_and_counted",
+          "status": "pass",
+          "ms": 2,
+          "logged": true,
+          "other_count": 1
+        },
+        {
+          "ts": "2026-11-27T21:59:22.382Z",
+          "label": "q_hot_click_logged_and_card_three_buttons",
+          "status": "pass",
+          "ms": 1,
+          "button_ids": 3,
+          "hot_logged": true,
+          "hot_other_before": 0,
+          "hot_other_after": 1,
+          "other_before": 1,
+          "other_after": 1
+        },
+        {
+          "ts": "2026-11-27T21:59:23.385Z",
+          "label": "k_s1_hold_1s",
+          "status": "pass",
+          "ms": 1003,
+          "held_ms": 1001
+        },
+        {
+          "ts": "2026-11-27T21:59:23.386Z",
+          "label": "l_prompts_list_has_s1_probe_prompt",
+          "status": "pass",
+          "ms": 1,
+          "prompts": 1
+        },
+        {
+          "ts": "2026-11-27T21:59:23.866Z",
+          "label": "m_exit_between_then_resume",
+          "status": "pass",
+          "ms": 480,
+          "exit_code": 3,
+          "file_present": true,
+          "row_present_before": false,
+          "resume_row_written": true,
+          "row_present_after": true
+        },
+        {
+          "ts": "2026-11-27T21:59:23.866Z",
+          "label": "v_row_count_and_no_second_row",
+          "status": "pass",
+          "ms": 480,
+          "none_row_count": 1,
+          "resume_row_count": 1,
+          "second_resume": "no_pending",
+          "status_row_count": 1
+        },
+        {
+          "ts": "2026-11-27T21:59:24.205Z",
+          "label": "n_plugin_probe_4_tools_and_where_keys",
+          "status": "pass",
+          "ms": 339,
+          "tools": 4,
+          "missing_keys": []
+        },
+        {
+          "ts": "2026-11-27T21:59:24.768Z",
+          "label": "y1_gate_tools_production_form_and_result_shape",
+          "status": "pass",
+          "ms": 128,
+          "render_meta": true,
+          "click_meta": true,
+          "plain_form_in_source": true,
+          "content_items": 2,
+          "result_shape": true
+        },
+        {
+          "ts": "2026-11-27T21:59:24.933Z",
+          "label": "w1_case_fresh_key_ratifies",
+          "status": "pass",
+          "ms": 165,
+          "case": "fresh_key",
+          "failed": [],
+          "reason": null,
+          "answer_rows": 1,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:59:25.081Z",
+          "label": "w2_case_stale_key_card_superseded",
+          "status": "pass",
+          "ms": 141,
+          "case": "stale_key",
+          "failed": [],
+          "reason": "card_superseded",
+          "answer_rows": 0,
+          "saved_lines": 0
+        },
+        {
+          "ts": "2026-11-27T21:59:25.259Z",
+          "label": "w3_case_unknown_view_key",
+          "status": "pass",
+          "ms": 172,
+          "case": "unknown_view_key",
+          "failed": [],
+          "reason": "view_key_unknown",
+          "answer_rows": 0,
+          "saved_lines": 0
+        },
+        {
+          "ts": "2026-11-27T21:59:25.575Z",
+          "label": "w4_case_r3_durable_replay",
+          "status": "pass",
+          "ms": 308,
+          "case": "R3",
+          "failed": [],
+          "reason": null,
+          "answer_rows": 1,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:59:25.725Z",
+          "label": "w5_case_r4_live_replay",
+          "status": "pass",
+          "ms": 144,
+          "case": "R4",
+          "failed": [],
+          "reason": null,
+          "answer_rows": 0,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:59:25.898Z",
+          "label": "w6_case_r5_first_answer_after_lost_send",
+          "status": "pass",
+          "ms": 165,
+          "case": "R5",
+          "failed": [],
+          "reason": null,
+          "answer_rows": 1,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:59:26.068Z",
+          "label": "w7_case_r7_recorded_answer_stands",
+          "status": "pass",
+          "ms": 164,
+          "case": "R7",
+          "failed": [],
+          "reason": null,
+          "answer_rows": 1,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:59:27.746Z",
+          "label": "w8_case_r8_answer_in_progress",
+          "status": "pass",
+          "ms": 1670,
+          "case": "R8",
+          "failed": [],
+          "reason": "answer_in_progress",
+          "answer_rows": 1,
+          "saved_lines": 1
+        },
+        {
+          "ts": "2026-11-27T21:59:27.923Z",
+          "label": "w9_seam_drop_response_then_replay_one_row",
+          "status": "pass",
+          "ms": 170,
+          "wire_form": "is_error_result",
+          "no_payload": true,
+          "saved_after_drop": 1,
+          "replayed": true,
+          "answer_rows": 1
+        },
+        {
+          "ts": "2026-11-27T21:59:28.063Z",
+          "label": "x1_room_registered_one_write",
+          "status": "pass",
+          "ms": 0,
+          "ok": true,
+          "wrote": 1,
+          "match_js": true,
+          "no_path": true
+        },
+        {
+          "ts": "2026-11-27T21:59:28.063Z",
+          "label": "x2_room_unregistered_refused_bytes_same",
+          "status": "pass",
+          "ms": 0,
+          "reason": "no_local_room_here",
+          "message_ok": true,
+          "wrote": 0,
+          "bytes_same": true,
+          "marker_size": 0,
+          "log_ok": true,
+          "no_path": true
+        },
+        {
+          "ts": "2026-11-27T21:59:28.063Z",
+          "label": "x3_room_case_variant",
+          "status": "pass",
+          "ms": 0,
+          "fs_folds_case": false,
+          "ok": false,
+          "reason": "folder_absent",
+          "wrote": 0,
+          "match_js": null,
+          "match_native": null,
+          "platform": "linux"
+        },
+        {
+          "ts": "2026-11-27T21:59:28.223Z",
+          "label": "y2_view_key_in_resource_only",
+          "status": "pass",
+          "ms": 160,
+          "two_keys": true,
+          "keys_read": 11,
+          "hashes_logged": true,
+          "key_leaks": 0
+        },
+        {
+          "ts": "2026-11-27T21:59:28.255Z",
+          "label": "z1_persona_fixture_bytes_and_source",
+          "status": "pass",
+          "ms": 32,
+          "problems": [],
+          "blocks": 9,
+          "constant_ok": true,
+          "check_persona_exit": 0,
+          "sources": {
+            "voice_core": "design_text",
+            "who": "design_text",
+            "signature": "design_text",
+            "mark": "design_text",
+            "opening_identity": "constant",
+            "greeting": "design_text",
+            "question": "design_text",
+            "no_repeat": "design_text",
+            "description_voice_line": "design_text"
+          }
+        },
+        {
+          "ts": "2026-11-27T21:59:28.399Z",
+          "label": "z2_s1_open_form_payload_and_persona_text",
+          "status": "pass",
+          "ms": 1,
+          "meta": true,
+          "description": true,
+          "opening": true,
+          "persona_text_bytes": 839,
+          "persona_text_ok": true,
+          "renders": [
+            1,
+            2
+          ],
+          "plain_form_in_source": true
+        },
+        {
+          "ts": "2026-11-27T21:59:28.400Z",
+          "label": "z3_open_card_self_contained_context_call",
+          "status": "pass",
+          "ms": 1,
+          "mime": "text/html;profile=mcp-app",
+          "remote": false,
+          "template_persona_hits": 0,
+          "words_present": true,
+          "no_button": true,
+          "painted_logged": true
+        },
+        {
+          "ts": "2026-11-27T21:59:28.509Z",
+          "label": "z4_score_replies_uses_code_detectors",
+          "status": "pass",
+          "ms": 109,
+          "names": true,
+          "fixture_exit": 0,
+          "cases": 4,
+          "cases_ok": true,
+          "two_files_exit": 0,
+          "no_reply_text": true
+        },
+        {
+          "ts": "2026-11-27T21:59:31.998Z",
+          "label": "aa_where_variant_w2_and_env_switch",
+          "status": "pass",
+          "ms": 0,
+          "no_arg": true,
+          "base": true,
+          "w2": true,
+          "env": true,
+          "log_variants": [
+            "base",
+            "base",
+            "w2",
+            "w2"
+          ]
+        },
+        {
+          "ts": "2026-11-27T21:59:31.999Z",
+          "label": "ab_s1_desc_line_in_description_only",
+          "status": "pass",
+          "ms": 1,
+          "listed": true,
+          "description_ok": true,
+          "reply_ok": true
+        },
+        {
+          "ts": "2026-11-27T21:59:31.999Z",
+          "label": "ac_s1_hold_pad_length",
+          "status": "pass",
+          "ms": 0,
+          "pad_length": 100000,
+          "log_pad_length": true,
+          "pad_run_in_log": false,
+          "no_pad_length": 0
+        },
+        {
+          "ts": "2026-11-27T21:59:31.999Z",
+          "label": "ad_plugin_probe_instructions_and_skill",
+          "status": "pass",
+          "ms": 0,
+          "instructions_ok": true,
+          "skill_name": true,
+          "skill_description": true,
+          "skill_body": true,
+          "plugin_tools": 4
+        },
+        {
+          "ts": "2026-11-27T21:59:32.023Z",
+          "label": "r_rooms_home_three_cases",
+          "status": "pass",
+          "ms": 1,
+          "exists_case": true,
+          "missing_case": true,
+          "absent_case": true,
+          "value_leak": false
+        },
+        {
+          "ts": "2026-11-27T21:59:32.026Z",
+          "label": "s_client_name_full_and_host_tier",
+          "status": "pass",
+          "ms": 3,
+          "map_same": true,
+          "rule_diff": 0,
+          "first_client": true,
+          "claude_ai_client": true,
+          "long_name": true,
+          "where_log_lines": 1,
+          "host_for_claude_ai": "claude-desktop"
+        },
+        {
+          "ts": "2026-11-27T21:59:32.027Z",
+          "label": "t_entrypoint_and_session_flag",
+          "status": "pass",
+          "ms": 1,
+          "set_case": true,
+          "slash_case": true,
+          "absent_case": true,
+          "session_value_leak": false
+        },
+        {
+          "ts": "2026-11-27T21:59:32.028Z",
+          "label": "e_instructions_canary_and_ui_capability",
+          "status": "pass",
+          "ms": 1,
+          "instructions_ok": true,
+          "ui_capability": true,
+          "canary_in_tools": false,
+          "canary_in_replies_or_card": false
+        },
+        {
+          "ts": "2026-11-27T21:59:32.198Z",
+          "label": "ae_canary_words_one_channel_each",
+          "status": "pass",
+          "ms": 170,
+          "problems": [],
+          "channels": 11
+        },
+        {
+          "ts": "2026-11-27T21:59:32.208Z",
+          "label": "f2_privacy_no_token_secret_host_user_or_path",
+          "status": "pass",
+          "ms": 10,
+          "leaks": [],
+          "lines_checked": 303
+        },
+        {
+          "ts": "2026-11-27T21:59:32.210Z",
+          "label": "o_static_scan_no_config_or_room_db_or_network",
+          "status": "pass",
+          "ms": 2,
+          "files_scanned": 27,
+          "hits": []
+        },
+        {
+          "ts": "2026-11-27T21:59:32.212Z",
+          "label": "u_tracked_files_privacy",
+          "status": "pass",
+          "ms": 2,
+          "files_scanned": 31,
+          "hits": []
+        }
+      ]
+    }
+  ],
+  "rooms_home_expected_hashes": {
+    "source": "C:\\mos-spike-405\\rooms-home-test",
+    "recipe": "sha256 of the lowercase string, first 12 hex characters",
+    "backslash": "bc4b02101b0a",
+    "backslash_trailing": "74145e4fd896",
+    "slash": "cd1a2fde52c1",
+    "slash_trailing": "d533766ef087"
+  },
+  "pack": {
+    "tool": {
+      "name": "@anthropic-ai/mcpb",
+      "pin": "2.1.2",
+      "integrity": "sha512-goRbBC8ySo7SWb7tRzr+tL6FxDc4JPTRCdgfD2omba7freofvjq5rom1lBnYHZHo6Mizs1jAHJeN53aZbDoy8A==",
+      "version_output": "2.1.2",
+      "version_exit": 0,
+      "lock_packages": 55,
+      "manifest_version": "0.2",
+      "init_exit": 0
+    },
+    "init": {
+      "exit": 0,
+      "manifest_version": "0.2"
+    },
+    "lite": {
+      "status": "packed",
+      "file": "mos-405-probe.mcpb",
+      "validate": {
+        "passed": true,
+        "exit": 0,
+        "output": [
+          "Manifest schema validation passes!"
+        ],
+        "errors": []
+      },
+      "exit": 0,
+      "ok": true,
+      "printed_total_files": 983,
+      "printed_ignored_files": 282,
+      "printed_package_size": "3.2MB",
+      "printed_unpacked_size": "12.9MB",
+      "printed_shasum": "d9772a713c7a680e0a020953bc913ba1f4b985d0",
+      "bytes": 3329859,
+      "sha256": "7cc24cfc65d15d50027adbcbe1d9cf8407cb14809c8a2a8071f6db3dd8d31260",
+      "error_lines": [],
+      "unpacked_local_leg": {
+        "status": "pass",
+        "exit": 0,
+        "events": 46,
+        "passed": 46,
+        "failed": [],
+        "labels": [
+          "a_lock_matches_root_shrinkwrap",
+          "b_tools_list_named_and_40_zz",
+          "c_always_load_mark_on_zz_01_to_20_and_click_hot",
+          "d_s1_click_app_only",
+          "p_s1_click_hot_app_only_marked",
+          "f1_s1_where_contract_keys",
+          "g_s1_write_none_and_read_only",
+          "h_s1_spawn_then_status_complete",
+          "i_s1_card_and_self_contained_resource",
+          "j_s1_click_logged_and_counted",
+          "q_hot_click_logged_and_card_three_buttons",
+          "k_s1_hold_1s",
+          "l_prompts_list_has_s1_probe_prompt",
+          "m_exit_between_then_resume",
+          "v_row_count_and_no_second_row",
+          "n_plugin_probe_4_tools_and_where_keys",
+          "y1_gate_tools_production_form_and_result_shape",
+          "w1_case_fresh_key_ratifies",
+          "w2_case_stale_key_card_superseded",
+          "w3_case_unknown_view_key",
+          "w4_case_r3_durable_replay",
+          "w5_case_r4_live_replay",
+          "w6_case_r5_first_answer_after_lost_send",
+          "w7_case_r7_recorded_answer_stands",
+          "w8_case_r8_answer_in_progress",
+          "w9_seam_drop_response_then_replay_one_row",
+          "x1_room_registered_one_write",
+          "x2_room_unregistered_refused_bytes_same",
+          "x3_room_case_variant",
+          "y2_view_key_in_resource_only",
+          "z1_persona_fixture_bytes_and_source",
+          "z2_s1_open_form_payload_and_persona_text",
+          "z3_open_card_self_contained_context_call",
+          "z4_score_replies_uses_code_detectors",
+          "aa_where_variant_w2_and_env_switch",
+          "ab_s1_desc_line_in_description_only",
+          "ac_s1_hold_pad_length",
+          "ad_plugin_probe_instructions_and_skill",
+          "r_rooms_home_three_cases",
+          "s_client_name_full_and_host_tier",
+          "t_entrypoint_and_session_flag",
+          "e_instructions_canary_and_ui_capability",
+          "ae_canary_words_one_channel_each",
+          "f2_privacy_no_token_secret_host_user_or_path",
+          "o_static_scan_no_config_or_room_db_or_network",
+          "u_tracked_files_privacy"
+        ],
+        "unpacked_files": 983,
+        "ran_at": "2026-11-27T22:02:28.641Z"
+      },
+      "production_form": {
+        "status": "pass",
+        "exit": 0,
+        "problems": [],
+        "facts": {
+          "s1_gate_click": {
+            "visibility": [
+              "app"
+            ],
+            "resource_uri_ok": true,
+            "legacy_key": false
+          },
+          "s1_gate_render": {
+            "visibility": [
+              "model",
+              "app"
+            ],
+            "resource_uri_ok": true,
+            "legacy_key": false
+          },
+          "s1_open": {
+            "visibility": [
+              "model",
+              "app"
+            ],
+            "resource_uri_ok": true,
+            "legacy_key": false
+          }
+        }
+      }
+    },
+    "plain": {
+      "status": "packed",
+      "file": "mos-405-probe-plain.mcpb",
+      "validate": {
+        "passed": true,
+        "exit": 0,
+        "output": [
+          "Manifest schema validation passes!"
+        ],
+        "errors": []
+      },
+      "exit": 0,
+      "ok": true,
+      "printed_total_files": 983,
+      "printed_ignored_files": 282,
+      "printed_package_size": "3.2MB",
+      "printed_unpacked_size": "12.9MB",
+      "printed_shasum": "c32987d2f45b4183266974fdf67f743605b11c0e",
+      "bytes": 3329749,
+      "sha256": "6e608c90a19c500857518708425a1a36f2f17112dcd3377765375fe6221b3dee",
+      "error_lines": []
+    },
+    "design_check": {
+      "fields": "exactly r4.1 3.7a Manifest and r5.3 3.7 user_config.rooms_home",
+      "validate": {
+        "passed": false,
+        "exit": 1,
+        "output": [
+          "ERROR: Manifest validation failed:",
+          "  - description: Required",
+          "  - author: Required"
+        ],
+        "errors": [
+          {
+            "field": "description",
+            "message": "Required"
+          },
+          {
+            "field": "author",
+            "message": "Required"
+          }
+        ]
+      },
+      "error_fields": [
+        "description",
+        "author"
+      ]
+    },
+    "two_server": {
+      "candidate_server_list": {
+        "form": "server is a list of 2 server objects",
+        "validate": {
+          "passed": false,
+          "exit": 1,
+          "output": [
+            "ERROR: Manifest validation failed:",
+            "  - server: Expected object, received array"
+          ],
+          "errors": [
+            {
+              "field": "server",
+              "message": "Expected object, received array"
+            }
+          ]
+        }
+      },
+      "candidate_servers_key": {
+        "form": "server object plus a second key servers",
+        "validate": {
+          "passed": false,
+          "exit": 1,
+          "output": [
+            "ERROR: Manifest validation failed:",
+            "  - Unrecognized key(s) in object: 'servers'"
+          ],
+          "errors": [
+            {
+              "field": "(root)",
+              "message": "Unrecognized key(s) in object: 'servers'"
+            }
+          ]
+        }
+      },
+      "packed": null
+    },
+    "packed_at": "2026-11-27T22:02:28.779Z",
+    "install": {
+      "folder": ".planning/spikes/405-desktop/pack/",
+      "command": "npm install --package-lock-only --ignore-scripts, then npm ci --ignore-scripts",
+      "lock_version": "2.1.2",
+      "lock_integrity_matches_plan": true,
+      "npm_ci_exit": 0,
+      "integrity_error": false,
+      "installed_version": "2.1.2",
+      "bin_version_output": "2.1.2",
+      "lock_packages": 55,
+      "registry_latest": "2.1.2",
+      "registry_newer_than_pin": false,
+      "npm_audit": {
+        "low": 3,
+        "moderate": 0,
+        "high": 3,
+        "critical": 0,
+        "note": "build tool tree only; not shipped; not fixed (no other install allowed)"
+      },
+      "approval": "HANDOFF-2026-11-27-overnight-run.md section Update: restart session, owner card answered; 405-DESIGN.md 3.7 Pack tool",
+      "root_package_files_changed": false,
+      "installed_at": "2026-11-27"
+    },
+    "full": {
+      "status": "packed",
+      "file": "mos-405-probe-full.mcpb",
+      "validate": {
+        "passed": true,
+        "exit": 0,
+        "output": [
+          "Manifest schema validation passes!"
+        ],
+        "errors": []
+      },
+      "exit": 0,
+      "ok": true,
+      "printed_total_files": 5352,
+      "printed_ignored_files": 1790,
+      "printed_package_size": "18.2MB",
+      "printed_unpacked_size": "55.1MB",
+      "printed_shasum": "45a0d1132066f7dc4379f6ad752c4167a257a342",
+      "bytes": 19037557,
+      "sha256": "b7b1f36b082675cfb3d4da15b8a5babf01907597ad45a27dec049a967677128c",
+      "error_lines": [],
+      "unpack_ok": true,
+      "unpacked_files": 5352,
+      "unpacked_bytes": 57824379,
+      "unpacked_symlinks": 0,
+      "dropped_outside_node_modules": [
+        "lib/mos-face/dist/types/index.d.ts"
+      ],
+      "packed_at": "2026-11-27T20:30:14.807Z"
+    }
+  },
+  "payload_measure": {
+    "head_sha": "49ef86cc0d8e749da6ba27543b39d0818f9d2ee3",
+    "cap_files": 4500,
+    "cap_mb": 180,
+    "p0": {
+      "files": 1964,
+      "bytes": 34698153,
+      "mb": 34.7,
+      "version": "2.0.0-beta.94"
+    },
+    "npm_ci": {
+      "exit": 0,
+      "error": null,
+      "tail": []
+    },
+    "m_installed": {
+      "files": 16716,
+      "bytes": 484992349,
+      "mb": 484.99,
+      "symlinks": 0,
+      "bin_folders": 0
+    },
+    "m1": {
+      "files": 8569,
+      "bytes": 322442437,
+      "mb": 322.44,
+      "symlinks": 0,
+      "bin_folders": 0
+    },
+    "removed_packages": [
+      "next",
+      "react",
+      "react-dom",
+      "@next/env",
+      "@next/swc-linux-arm64-gnu",
+      "@next/swc-linux-arm64-musl",
+      "@swc/helpers",
+      "baseline-browser-mapping",
+      "caniuse-lite",
+      "client-only",
+      "nanoid",
+      "picocolors",
+      "postcss",
+      "scheduler",
+      "source-map-js",
+      "styled-jsx",
+      "tslib",
+      "sqlite-vec-linux-arm64"
+    ],
+    "closure_missing_roots": [],
+    "closure_reaches_dropped": [],
+    "added_packages": [
+      {
+        "name": "sqlite-vec-darwin-arm64",
+        "version": "0.1.9",
+        "integrity": "sha512-jSsZpE42OfBkGL/ItyJTVCUwl6o6Ka3U5rc4j+UBDIQzC1ulSSKMEhQLthsOnF/MdAf1MuAkYhkdKmmcjaIZQg==",
+        "integrity_matches_shrinkwrap": true
+      },
+      {
+        "name": "sqlite-vec-darwin-x64",
+        "version": "0.1.9",
+        "integrity": "sha512-KDlVyqQT7pnOhU1ymB9gs7dMbSoVmKHitT+k1/xkjarcX8bBqPxWrGlK/R+C5WmWkfvWwyq5FfXfiBYCBs6PlA==",
+        "integrity_matches_shrinkwrap": true
+      },
+      {
+        "name": "sqlite-vec-windows-x64",
+        "version": "0.1.9",
+        "integrity": "sha512-y3gEIyy/17bq2QFPQOWLE68TYWcRZkBQVA2XLrTPHNTOp55xJi/BBBmOm40tVMDMjtP+Elpk6UBUXdaq+46b0Q==",
+        "integrity_matches_shrinkwrap": true
+      }
+    ],
+    "m2": {
+      "files": 7136,
+      "bytes": 69274100,
+      "mb": 69.27,
+      "symlinks": 0,
+      "bin_folders": 0
+    },
+    "symlinks": 0,
+    "bin_folders": 0,
+    "node_modules_packages_kept": 120,
+    "cap_exceeded": true,
+    "gate_files": 4500,
+    "gate_mb": 86.59,
+    "measured_at": "2026-11-27T20:29:50.131Z",
+    "run_ms": 16360,
+    "previous_run": {
+      "measured_at": "2026-11-27T20:27:22.145Z",
+      "p0": {
+        "files": 1964,
+        "bytes": 34698153
+      },
+      "m1": {
+        "files": 8569,
+        "bytes": 322442437
+      },
+      "m2": {
+        "files": 7136,
+        "bytes": 69274100
+      },
+      "moved": false
+    }
+  },
+  "start_check": {
+    "entry": "scripts/mindrian-mcp-server.cjs",
+    "host_sqlite_vec_pkg": "sqlite-vec-linux-arm64",
+    "host_sqlite_vec_pkg_present": false,
+    "run_folder": "a temp copy of stage/full (the child working folder)",
+    "tree_before": {
+      "files": 7141,
+      "bytes": 69314838,
+      "bin_folders": 0
+    },
+    "dropped_present_before": [],
+    "initialize_ok": true,
+    "protocol_version": "2025-11-25",
+    "tools_count": 76,
+    "ms": 13243,
+    "stderr_bytes": 761,
+    "end": "tools_list",
+    "heal_record": {
+      "state": "absent",
+      "finished": false
+    },
+    "tree_after": {
+      "files": 16721,
+      "bytes": 485033087,
+      "bin_folders": 1
+    },
+    "tree_changed_by_start": true,
+    "dropped_present_after": [
+      "next",
+      "react",
+      "react-dom"
+    ],
+    "host_sqlite_vec_pkg_present_after_start": true,
+    "added_vec_present_after_start": [],
+    "baseline_initialize_ok": true,
+    "baseline_tools_count": 76,
+    "baseline_ms": 521,
+    "same_count": true,
+    "checked_at": "2026-11-27T20:30:04.841Z"
+  }
+}

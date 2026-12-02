@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOS 405 probe decision card</title>
+<!--
+  Phase 405 plan 405-00c probe decision card (design K4; the rules of
+  card.html). One self-contained file: the pinned ext-apps client bundle is
+  inlined by probe-lib.cjs at read time from the kit node_modules. No remote
+  script, font or image. The view key of the read replaces the marker in the
+  served copy; the key is never shown, never logged and never sent to the
+  model. The card calls the app-only tool s1_gate_click only inside a click
+  handler. Hyphens only.
+-->
+<style>
+  body { margin: 0; padding: 16px; font: 14px/1.4 system-ui, sans-serif; background: #f7f5ef; color: #111; }
+  h1 { font-size: 16px; margin: 0 0 8px; border-left: 8px solid #0053b5; padding-left: 8px; }
+  .line { margin: 4px 0; font-family: ui-monospace, monospace; }
+  .row { display: block; margin: 6px 0; padding: 6px 8px; border: 2px solid #111; background: #fff; cursor: pointer; }
+  button { margin: 8px 8px 0 0; padding: 6px 12px; font: inherit; border: 2px solid #111; background: #fff; cursor: pointer; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  #status { margin-top: 8px; min-height: 1.4em; font-family: ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<h1>MOS 405 probe decision card</h1>
+<div class="line" id="gate">gate: none</div>
+<div class="line" id="cardkey">card key: none</div>
+<div class="line" id="vk">VIEWKEY set: no</div>
+<label class="row"><input type="radio" name="pick" value="approve" checked> Approve</label>
+<label class="row"><input type="radio" name="pick" value="stop"> Stop</label>
+<button id="confirm" type="button" disabled>Confirm</button>
+<button id="confirm-drop" type="button" disabled>Confirm, response dropped</button>
+<div id="status"></div>
+<script type="module">
+/*MOS405_EXT_APPS_BUNDLE*/
+</script>
+<script type="module">
+let VIEWKEY;
+VIEWKEY = '__MOS_VIEW_KEY__';
+const $ = (id) => document.getElementById(id);
+const status = (t) => { $('status').textContent = t; };
+const NO_RECEIPT = 'No receipt arrived. Click Confirm again to check. Nothing runs twice.';
+const keySet = typeof VIEWKEY === 'string' && /^[0-9a-f]{64}$/.test(VIEWKEY);
+$('vk').textContent = 'VIEWKEY set: ' + (keySet ? 'yes' : 'no');
+const card = { gate_id: null, card_key: null, approving: [], rejecting: [] };
+
+// A copy of the 5 verdict rules of design 3.5 (the server checks them again).
+function verdictForChosen(lists, ids) {
+  const approving = Array.isArray(lists.approving) && lists.approving.length > 0 ? lists.approving : null;
+  const rejecting = Array.isArray(lists.rejecting) && lists.rejecting.length > 0 ? lists.rejecting : null;
+  if (ids.length === 1 && ['approve', 'reject', 'defer'].includes(ids[0])) return ids[0];
+  if (approving && ids.some((id) => approving.includes(id))) return 'approve';
+  if (rejecting && ids.some((id) => rejecting.includes(id))) return 'reject';
+  if (approving) return 'defer';
+  return 'approve';
+}
+
+function payloadOf(r) {
+  if (!r || typeof r !== 'object') return null;
+  if (r.structuredContent && typeof r.structuredContent === 'object') return r.structuredContent;
+  try { return JSON.parse((r.content || []).find((c) => c.type === 'text').text); } catch (_e) { return null; }
+}
+
+function takeCard(r) {
+  const p = payloadOf(r);
+  if (!p || typeof p.gate_id !== 'string' || typeof p.card_key !== 'string') return;
+  card.gate_id = p.gate_id;
+  card.card_key = p.card_key;
+  card.approving = Array.isArray(p.approving) ? p.approving : [];
+  card.rejecting = Array.isArray(p.rejecting) ? p.rejecting : [];
+  $('gate').textContent = 'gate: ' + card.gate_id;
+  $('cardkey').textContent = 'card key: ' + card.card_key;
+  $('confirm').disabled = false;
+  $('confirm-drop').disabled = false;
+}
+
+const App = globalThis.__MOS405_APP;
+if (typeof App !== 'function') {
+  status('sdk: blocked');
+} else {
+  let app = null;
+  try {
+    app = new App({ name: 'MOS 405 probe decision card', version: '0.0.1' }, {});
+    // Handlers are set before connect().
+    app.ontoolinput = () => {};
+    app.ontoolresult = (r) => { takeCard(r); };
+    app.onerror = () => { status('error: the host connection failed'); };
+    await app.connect(undefined, { timeout: 10000 });
+    async function send(seam) {
+      if (!card.gate_id) { status('result: refused no_card'); return; }
+      const picked = document.querySelector('input[name="pick"]:checked');
+      const chosen = [picked ? picked.value : 'approve'];
+      const verdict = verdictForChosen(card, chosen);
+      const args = { gate_id: card.gate_id, card_key: card.card_key, view_key: keySet ? VIEWKEY : '', chosen, verdict };
+      if (seam) args.seam = seam;
+      let r = null;
+      try { r = await app.callServerTool({ name: 's1_gate_click', arguments: args }, { timeout: 15000 }); } catch (_e) { r = null; }
+      const p = r && r.isError !== true ? payloadOf(r) : null;
+      if (!p || typeof p.ok !== 'boolean') { status(NO_RECEIPT); return; }
+      if (p.ok && p.replayed) status('result: replayed true (' + p.verdict + ')');
+      else if (p.ok) status('result: saved (' + p.verdict + ')');
+      else status('result: refused ' + p.reason);
+    }
+    $('confirm').addEventListener('click', () => { send(null); });
+    $('confirm-drop').addEventListener('click', () => { send('drop_response'); });
+  } catch (_e) {
+    status('connect: failed');
+  }
+}
+</script>
+</body>
+</html>

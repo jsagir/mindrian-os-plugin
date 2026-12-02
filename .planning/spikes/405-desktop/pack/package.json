@@ -1,0 +1,9 @@
+{
+  "name": "mos-405-pack",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Phase 405 slice 0 pack tool, walled folder. Owner approved 2026-11-27.",
+  "dependencies": {
+    "@anthropic-ai/mcpb": "2.1.2"
+  }
+}

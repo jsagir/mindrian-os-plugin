@@ -220,9 +220,27 @@ const DIFF_ONLY_RULE_EXEMPTIONS = {
   'lib/core/graph-ops.cjs': new Set(['opengraph-bypass']),
 };
 
+// Quick 261127-spx: diff-mode-ONLY rule exemptions for a folder prefix.
+// Reason: the Phase 405 Desktop spike kit requires `node:sqlite` to test the
+// sqlite timeout option and a write in a scratch database in a temp folder;
+// it opens no room.db of a room.
+// Owner ruling: 2026-11-27 narrow exception: this exact folder, the m3 rule
+// only, the --diff scan only; the 5 other rules stay active in the folder;
+// this is not an ALLOWED_DIRECT_IMPORT entry because that list turns off every
+// rule in every scan mode.
+// Removal: remove this entry and tests/test-261127-spx-spike-scratch-exception.cjs
+// when the folder .planning/spikes/405-desktop/ is deleted.
+const DIFF_ONLY_PREFIX_RULE_EXEMPTIONS = [
+  { prefix: '.planning/spikes/405-desktop/', rules: new Set(['m3-direct-sqlite-require']) },
+];
+
 function isDiffExemptHit(filePath, rule) {
   const exempt = DIFF_ONLY_RULE_EXEMPTIONS[filePath];
-  return !!exempt && exempt.has(rule);
+  if (exempt && exempt.has(rule)) return true;
+  const normalized = String(filePath).replace(/\\/g, '/');
+  return DIFF_ONLY_PREFIX_RULE_EXEMPTIONS.some(
+    (e) => normalized.startsWith(e.prefix) && e.rules.has(rule)
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -555,4 +573,5 @@ module.exports = {
   isAllowedPath,
   ALLOWED_DIRECT_IMPORT,
   BANNED_REQUIRE_PATTERNS,
+  DIFF_ONLY_PREFIX_RULE_EXEMPTIONS,
 };

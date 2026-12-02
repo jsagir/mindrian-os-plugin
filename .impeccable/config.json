@@ -1,0 +1,19 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          ".planning/spikes/405-desktop/card.html",
+          ".planning/spikes/405-desktop/gate.html",
+          ".planning/spikes/405-desktop/open.html"
+        ],
+        "createdAt": "2026-11-27T18:57:08.785Z",
+        "reason": "Claude triage: throwaway Desktop spike probe views (plans 405-00a and 405-00c, not shipped); ground near the house m:os paper token #F7F3ED used by lib/mcp/app-html views (brand rule: paper ground)"
+      }
+    ]
+  }
+}
