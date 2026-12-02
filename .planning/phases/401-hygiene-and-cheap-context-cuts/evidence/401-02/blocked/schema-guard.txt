@@ -1,0 +1,38 @@
+SCHEMA DRIFT GUARD - PHASE 108
+
+A new table is being added that does not appear in the canonical alias table:
+
+  File:    <staged>
+  Line:    2723
+  Table:   brain_api_keys
+
+This violates Phase 108 D-05 (Do not invent parallel schema).
+
+Resolution options:
+  1. Add the table name to .planning/phases/108-graph-memory-schema-reconciliation/aliases.yml
+     under node_aliases with resolution: NEW and a Canon Part justification.
+  2. Use an existing table (see aliases.yml for the canonical list).
+  3. If this is a one-off override, commit with --no-verify AND open a canon-amendment PR
+     to document the exception.
+
+Reference: .planning/phases/108-graph-memory-schema-reconciliation/108-CONTEXT.md D-05
+
+SCHEMA DRIFT GUARD - PHASE 108
+
+A new table is being added that does not appear in the canonical alias table:
+
+  File:    <staged>
+  Line:    2770
+  Table:   brain_access_requests
+
+This violates Phase 108 D-05 (Do not invent parallel schema).
+
+Resolution options:
+  1. Add the table name to .planning/phases/108-graph-memory-schema-reconciliation/aliases.yml
+     under node_aliases with resolution: NEW and a Canon Part justification.
+  2. Use an existing table (see aliases.yml for the canonical list).
+  3. If this is a one-off override, commit with --no-verify AND open a canon-amendment PR
+     to document the exception.
+
+Reference: .planning/phases/108-graph-memory-schema-reconciliation/108-CONTEXT.md D-05
+

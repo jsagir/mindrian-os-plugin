@@ -1,0 +1,5 @@
+ok: L1 retired literal
+ok: L2 KEEP_A
+FAIL: L3 KEEP_K -- L3 extra .env.brain.template, .gitignore, commands/admin.md, dist/generic-claude-dir/.claude/skills/admin/SKILL.md, dist/generic-claude-dir/.claude/skills/brain-connector/SKILL.md, dist/zed/.agents/skills/admin/SKILL.md, dist/zed/.agents/skills/brain-connector/SKILL.md, lib/brain/curation-batch.cjs, lib/core/arbitration.cjs, lib/core/doctor/mcp-surface-module.cjs, lib/memory/mcp-server-brain-deps.test.cjs, lib/memory/run-feynman-tests.cjs, lib/memory/test-rs-brain-substrate-shape.cjs, mcp-server-brain/CLAUDE.md, mcp-server-brain/lib/brain-ask.cjs, mcp-server-brain/lib/brain-vector-search.cjs, mcp-server-brain/lib/query-embedder.cjs, mcp-server-brain/render.yaml, scripts/admin-brain-write.cjs, scripts/export-pinecone-embeddings.cjs, scripts/load-embeddings-into-neo4j.cjs, skills/admin/SKILL.md, skills/brain-connector/SKILL.md, tests/127.1-query-embedder.test.cjs, tests/fixtures/3696-known-failures.json, tests/run-all-127.sh, tests/run-all-3696.sh, tests/test-127.2-00-brain-edge-bundle.sh, tests/test-brain-client-params.cjs
+ok: L4 mutation arms
+test-401-keep-list: 3 passed, 1 failed

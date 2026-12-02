@@ -1,0 +1,2 @@
+command-registry: OK
+EXIT=0

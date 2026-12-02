@@ -1,0 +1,34 @@
+test-396-theo-route-matrix
+  ok   [R0] fixture has guard_head
+  ok   [R0] fixture has state
+  ok   [R0] fixture rows is a non-empty array
+  ok   [R1] fixture names equal the fixed tool-name list
+  ok   [R2] mcp__plugin_mos_mindrian-brain__brain_ask hook=true post=true shaped=true
+  ok   [R2] mcp__mindrian-brain__brain_search hook=true post=true shaped=true
+  ok   [R2] mcp__theo__brain_ask hook=true post=true shaped=true
+  ok   [R2] mcp__theo__search hook=true post=true shaped=true
+  ok   [R2] mcp__theo__search_theo_chunks_fulltext hook=true post=true shaped=true
+  ok   [R2] mcp__theo__text2cypher hook=true post=true shaped=true
+  ok   [R2] mcp__theo__recommend_chain hook=true post=true shaped=true
+  ok   [R2] mcp__theo__classify_problem_type hook=true post=true shaped=true
+  ok   [R2] mcp__theo__case_story hook=true post=true shaped=true
+  ok   [R2] mcp__theo__room_bind hook=true post=true shaped=true
+  ok   [R2] mcp__theo-context__canon_search hook=true post=true shaped=true
+  ok   [R2] mcp__theo-context__normalize_framework_name hook=true post=true shaped=true
+  ok   [R2] mcp__claude_ai_Theo-Claude__canon_search hook=true post=true shaped=true
+  ok   [R2] mcp__claude_ai_Theo-Claude__framework_route hook=true post=true shaped=true
+  ok   [R2] mcp__claude_ai_theo-claude__canon_search hook=true post=true shaped=true
+  ok   [R2] mcp__claude_ai_PWS_Brain__brain_ask hook=true post=true shaped=true
+  ok   [R2] mcp__claude_ai_PWS_brain__brain_ask hook=true post=true shaped=true
+  ok   [R2] mcp__pws-brain-mcp__brain_ask hook=true post=true shaped=true
+  ok   [R2] mcp__pws-brain-mcp__search hook=true post=true shaped=true
+  ok   [R2] mcp__notion__search hook=false post=false shaped=false
+  ok   [R3] the non-Theo control never matches
+
+state: theo_routes_closed  guard_head: 5f6bb8e26
+hook_sees=false for 0 mcp__theo* name(s):
+
+======================================
+Checks: 25  Failed: 0
+======================================
+EXIT=0

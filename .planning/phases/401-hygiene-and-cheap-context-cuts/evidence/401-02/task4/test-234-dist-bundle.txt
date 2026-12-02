@@ -1,0 +1,41 @@
+
+== Self-test: the leak scanner bites before it is trusted ==
+  ok   catches a ${CLAUDE_PLUGIN_ROOT} arg
+  ok   catches an alwaysLoad key
+  ok   ignores a clean foreign config
+
+== Bundle presence and catalog parity ==
+  ok   dist/generic-claude-dir/.claude/skills exists
+  ok   dist/zed/.agents/skills exists
+  ok   generic bundle carries every source skill, by NAME not just count
+  ok   zed bundle carries every source skill, by NAME not just count
+  ok   every bundled skill directory holds a SKILL.md
+
+== Structural shape: zed is flat, generic is nested ==
+  ok   zed bundle has ZERO directories below any skill directory
+  ok   generic bundle DOES retain nested skill subdirectories
+  ok   every subdirectory zed dropped is recorded in OMITTED-ASSETS.md
+  ok   bundled SKILL.md bodies are byte-identical to source (no hand-edit drift)
+
+== Foreign-host .mcp.json: zero Claude-Code-only tokens ==
+  ok   foreignMcpConfig() shape carries neither forbidden token
+  ok   foreignMcpConfig() declares both servers with a literal path and MINDRIAN_OS_ROOT
+  ok   foreignMcpConfig() carries a path and nothing key-shaped (T-234-13)
+       (on-disk file present and scanned)
+  ok   the on-disk .mcp.json is either clean, or absent BY DESIGN (git-ignored)
+
+== dist/BUNDLE-VERSION.json staleness stamp ==
+  ok   exists and parses as JSON with all four required keys
+  ok   skill_count matches what actually shipped in both bundles
+
+== Zed 50KB catalog budget, measured from dist/ not from the generator ==
+       13201 / 51200 bytes
+  ok   the shipped zed catalog is under the 50KB budget
+  ok   the shipped measurement matches the SOURCE-tree measurement exactly
+  ok   the shipped measurement matches what BUNDLE-VERSION.json claims
+
+== dist/README.md states the update story plainly ==
+  ok   exists and says there is no auto-update mechanism
+  ok   no em-dash anywhere in the generated bundle docs (house rule)
+
+test-234-dist-bundle: OK

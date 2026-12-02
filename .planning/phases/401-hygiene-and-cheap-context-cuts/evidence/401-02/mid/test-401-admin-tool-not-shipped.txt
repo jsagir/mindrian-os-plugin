@@ -1,0 +1,12 @@
+ok: P1 package files exclude tools
+FAIL: P2 payload excludes operator file paths -- npm pack spawn failed: spawnSync <home>/.nvm/versions/node/v22.23.1/bin/node EPERM
+
+false !== true
+
+FAIL: P3 operator file classifier -- npm pack spawn failed: spawnSync <home>/.nvm/versions/node/v22.23.1/bin/node EPERM
+FAIL: P4 operator tool exists in tree -- The expression evaluated to a falsy value:
+
+  assert.ok(require('node:fs').existsSync(path.join(ROOT, 'tools/brain-admin/brain-admin.cjs')))
+
+test-401-admin-tool-not-shipped: 1 passed, 3 failed
+EXIT=1

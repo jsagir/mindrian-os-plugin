@@ -1,0 +1,276 @@
+========================================
+  Phase 127 scoped test runner
+========================================
+
+--- Running: test-127-00-shim-handshake.sh ---
+  ok Test 1: .mcp.json is valid JSON
+  ok Test 2: .mcp.json has both mindrian-os and mindrian-brain entries
+  ok Test 3: mindrian-brain.command === "node"
+  FAIL Test 4: mindrian-brain.args[0] uses ${CLAUDE_PLUGIN_ROOT} pattern
+  ok Test 5: mindrian-brain.alwaysLoad === true
+  FAIL Test 6: mindrian-os.args[0] uses ${CLAUDE_PLUGIN_ROOT} pattern (consistency)
+  ok Test 7: live JSON-RPC initialize -> serverInfo.name == mindrian-brain
+  ok Test 8: live tools/call brain_schema refuses with BRAIN_UNREACHABLE (Theo unreachable, no methodology served)
+  ok Test 9: live tools/call brain_ask returns DirectiveEnvelope GUIDED brain_unreachable
+
+PASSED: 7
+FAILED: 2
+FAILED TESTS:
+  - Test 4: mindrian-brain.args[0] uses ${CLAUDE_PLUGIN_ROOT} pattern
+  - Test 6: mindrian-os.args[0] uses ${CLAUDE_PLUGIN_ROOT} pattern (consistency)
+>>> test-127-00-shim-handshake.sh: FAILED
+
+--- Running: test-127-01-migration-safety.sh ---
+PASS: T1-clean-no-legacy
+PASS: T2-legacy-same-key-execute
+PASS: T3-legacy-different-key-removed
+PASS: T4-already-migrated-idempotency
+PASS: T5-SG-1-claude-json-byte-equality
+PASS: T6-SG-4-no-raw-identifiers-in-log
+PASS: T7-SG-2-snapshot-mode-0600
+PASS: T8-SG-3-dry-run-no-side-effects
+
+==== RESULTS ====
+PASS: 8
+FAIL: 0
+ALL 4 SAFETY GUARDS VERIFIED
+>>> test-127-01-migration-safety.sh: PASSED
+
+--- Running: test-127-02-doctor-class-m.sh ---
+PASS: T1-help-mentions-brain-smoke
+PASS: T2-brain-smoke-json-output
+PASS: T3-class-flag-invariant-exit-0
+PASS: T4-no-identity-refusal-cascade
+PASS: T5-doctor-md-lists-brain-smoke
+
+==== RESULTS ====
+PASS: 5
+FAIL: 0
+CLASS M WIRED + LIVE PROBE VERIFIED
+>>> test-127-02-doctor-class-m.sh: PASSED
+
+--- Running: test-127-03-acceptance-gates.sh ---
+Running CONTEXT acceptance gates 1-5...
+
+==== ACCEPTANCE GATES ====
+  gate-1     PASS :: Theo unreachable refused honestly (kind unreachable, no key sentence) and served zero methodology content
+  gate-2     SKIP :: MINDRIAN_TEST_LIVE_KEY not set
+  gate-3     PASS :: migration removed legacy entry, snapshot + log present
+  gate-4     PASS :: shim emitted canonical startup line
+  gate-5     PASS :: Class-M reported expected cascade (L0-L2 PASS, L3 FAIL unreachable, L4-L6 skipped)
+
+VERDICT: ALL ACCEPTANCE GATES PASSED (SKIP is non-fatal)
+>>> test-127-03-acceptance-gates.sh: PASSED
+
+--- Running: test-127-03-canon-part-8-adversarial.sh ---
+Canon Part 8 adversarial sweep across Phase 127 production sources...
+
+CANON PART 8 ADVERSARIAL AUDIT: PASS (delegation property holds across 6 Phase 127 sources)
+>>> test-127-03-canon-part-8-adversarial.sh: PASSED
+
+--- Running: test-127-03-no-em-dashes.sh ---
+
+Scanned 28 Phase 127 files (sources + tests + fixtures + docs)
+NO-EM-DASHES HARD RULE: PASS across all Phase 127 files
+>>> test-127-03-no-em-dashes.sh: PASSED
+
+--- Running: ../lib/core/mindrian-brain-shim.test.cjs ---
+  ok shim file exists and is executable (mode & 0o111)
+  ok shim source registers exactly 6 tools (brain_ask|query|schema|search|stats|write)
+  ok shim source contains zero Brain network surface (fetch / http. / brain.mindrian / onrender)
+  ok shim source contains zero sendPacket( / buildBrainPacket calls (Phase 110 contract)
+  ok shim file starts with #!/usr/bin/env node shebang
+  ok shim spawn writes "[mindrian-brain] MCP server v... started (stdio)" to stderr within 3s
+
+PASSED: 6
+FAILED: 0
+>>> ../lib/core/mindrian-brain-shim.test.cjs: PASSED
+
+--- Running: ../lib/core/directive-envelope.test.cjs ---
+  ok wrapDirective(null, {}) returns Tier-0 sentinel envelope
+  ok wrapDirective({text:"..."}, {}) defaults to mode=GUIDED
+  ok wrapDirective(resp, {user_said_just_tell_me:true}) returns AUTONOMOUS
+  ok wrapDirective(resp, {session_count:9, room_mature:true, in_commit_phase:true}) returns HYBRID
+  ok wrapDirective(resp, {is_first_material:true}) returns GUIDED (never autonomous on cold start)
+  ok every envelope contains user_override map with the 3 documented overrides
+  ok every envelope contains next_gate.sub_shape matching /^F\.[1-5]$/ and options array
+  ok selectMode({}) returns mode=GUIDED by default (DEFAULT_MODE invariant)
+  ok DEFAULT_MODE constant exported and === "GUIDED" (Larry pedagogical canon lock)
+
+PASSED: 9
+FAILED: 0
+>>> ../lib/core/directive-envelope.test.cjs: PASSED
+
+--- Running: ../scripts/migrate-brain-mcp-from-http-to-stdio.test.cjs ---
+PASS: T1 planMigration returns action=none when no legacy entry present
+PASS: T2 planMigration returns action=remove for a legacy HTTP entry
+PASS: T3 planMigration returns action=remove whatever the legacy header carried (no refusal)
+PASS: T4 planMigration second call returns action=already_migrated after executePlan(remove)
+PASS: T5 executePlan dryRun=true returns would_have, no removeFn call, no files written
+PASS: T6 executePlan writes snapshot BEFORE invoking removeFn (SG-2 ordering)
+PASS: T7 SG-1 HARD INVARIANT: ~/.claude.json byte-identical before+after executePlan
+PASS: T9 migrations.jsonl has exactly one removed record with fingerprint/source/action/ts (SG-4)
+PASS: T10 CLI --dry-run exits 0 and prints "dry-run" without spawning claude
+PASS: T11 CLI --help prints usage and exits 0
+
+==== RESULTS ====
+PASS: 10
+FAIL: 0
+>>> ../scripts/migrate-brain-mcp-from-http-to-stdio.test.cjs: PASSED
+
+--- Running: ../lib/core/migration-snapshot.test.cjs ---
+PASS: T1 fingerprintEntry returns 16 hex chars
+PASS: T2 fingerprintEntry distinguishes by args[0] and is deterministic
+PASS: T3 fingerprintEntry uses source-name "mindrian-brain:" prefix per TELEMETRY-121-02
+PASS: T4 snapshotPath replaces colons with dashes for Windows filesystem safety
+PASS: T5 readMigrationsLog returns [] when log file does not exist
+PASS: T6 appendMigrationLog creates log with mode 0600 and round-trips via readMigrationsLog
+PASS: T7 isAlreadyMigrated returns true after matching record appended, false for different fingerprint
+PASS: T8 appendMigrationLog rejects record containing Bearer-shaped string (SG-4 invariant)
+PASS: T9 appendMigrationLog rejects record containing UUID-shaped value (SG-4 invariant)
+
+==== RESULTS ====
+PASS: 9
+FAIL: 0
+>>> ../lib/core/migration-snapshot.test.cjs: PASSED
+
+--- Running: ../lib/core/doctor/class-m-brain-smoke.test.cjs ---
+  ok LAYERS constant: 7 frozen entries with stable ids, origin_shadow first
+  ok fixBrainSmoke(result) is a no-op (diagnostic-only invariant)
+  ok L1 broken -> L2-L6 cascade to skipped-prior-layer-failed (L0 unaffected, passes)
+  ok L1 OK + L2 no origin configured -> L3-L6 cascade to skipped
+  ok L1+L2 OK + L3 returns null -> L4-L6 cascade to skipped
+  ok L1+L2+L3 OK + L4 timeout -> L5-L6 cascade to skipped
+  ok checkBrainSmoke() returns { ok, layers:[7], overall_ms }
+  ok All 7 layers PASS via mocks; overall_ms < 30000 (30s budget)
+  ok Each layer.ms is non-negative number
+  ok opts injection seams enable hermetic testing + Class M referenced in source
+  ok Test A: shadow present (user scope) -- not-ok, names scope/host, exact fix line, plugin-provides sentence, zero secret leak
+  ok Test B: shadow present (local scope) -- scope local, fix line -s local
+  ok Test C: no shadow -- ok true, reason says none found
+  ok Test D: the plugin's own .mcp.json shim is never consulted; reader called once with the Claude Code path
+  FAIL Test E: resolved-origin row -- resolved_origin/is_theo/override/theo_health carried, reason names origin
+    payload.override false when MINDRIAN_BRAIN_URL is unset
+
+true !== false
+
+  ok Test F: theo_health rejection degrades honestly -- no throw, no theo_health key, ok unaffected
+  ok Test G: non-Theo origin, MINDRIAN_BRAIN_URL override -- is_theo false, override true, ok follows shadow only
+  ok Test H: shadow present does not blind L1-L6 -- all 7 layers run, zero skipped-prior-layer-failed
+  ok Test I: THEO_NODE_FLOOR === 27000 (exported), CANON_NODE_FLOOR unchanged at 29000
+  ok L6 store_identity: Theo-shaped stats ({nodes,relationships,labels}) dual-read PASS (added, not retargeted)
+  ok L6 store_identity: neither totalRecordCount nor nodes -- honest FAIL naming both fields (added, not retargeted)
+  ok L6 store_identity: stale-replica signature, below-floor, canon pass, null fail-closed, stamp present/absent
+
+PASSED: 21
+FAILED: 1
+>>> ../lib/core/doctor/class-m-brain-smoke.test.cjs: FAILED
+
+--- Running: ../lib/core/refusal-messaging.test.cjs ---
+  ok the keyless sentinel (status constant, response builder, Larry hint) is not exported
+  ok REFUSAL_KINDS is exactly unreachable, tier_denied, not_ready, rate_limited, egress_blocked
+  ok an unrecognized kind coerces to unreachable and names no key
+  ok isAvailable() returns true with a fresh HOME and nothing configured
+  ok shim requires the refusal chokepoint and has no keyless sentinel
+  ok plan 127-00 shim test file still PASSES after refactor
+
+PASSED: 6
+FAILED: 0
+>>> ../lib/core/refusal-messaging.test.cjs: PASSED
+
+--- Running: 127.1-embedding-integrity.test.cjs ---
+fixture missing -- run Plan 127.1-01 to generate tests/fixtures/127.1/embedding-manifest.fixture.json (MINDRIAN_127_1_FIXTURE_MODE not set to 1)
+>>> 127.1-embedding-integrity.test.cjs: FAILED
+
+--- Running: 127.1-index-config.test.cjs ---
+fixture missing -- run Plan 127.1-02 to generate tests/fixtures/127.1/index-config.fixture.json (MINDRIAN_127_1_FIXTURE_MODE not set to 1)
+>>> 127.1-index-config.test.cjs: FAILED
+
+--- Running: 127.1-query-embedder.test.cjs ---
+TAP version 13
+# Subtest: 127.1 query-embedder -- module constants are locked
+ok 1 - 127.1 query-embedder -- module constants are locked
+  ---
+  duration_ms: 0.61829
+  type: 'test'
+  ...
+# Subtest: 127.1 query-embedder -- embedQuery returns a 1024-length numeric array
+ok 2 - 127.1 query-embedder -- embedQuery returns a 1024-length numeric array
+  ---
+  duration_ms: 1.187356
+  type: 'test'
+  ...
+# Subtest: 127.1 query-embedder -- embedQuery applies the e5 `query: ` prefix
+ok 3 - 127.1 query-embedder -- embedQuery applies the e5 `query: ` prefix
+  ---
+  duration_ms: 0.245522
+  type: 'test'
+  ...
+# Subtest: 127.1 query-embedder -- rejects a non-string input
+ok 4 - 127.1 query-embedder -- rejects a non-string input
+  ---
+  duration_ms: 0.47002
+  type: 'test'
+  ...
+# Subtest: 127.1 query-embedder -- rejects an empty-string input
+ok 5 - 127.1 query-embedder -- rejects an empty-string input
+  ---
+  duration_ms: 0.483572
+  type: 'test'
+  ...
+# Subtest: 127.1 query-embedder -- rejects a wrong-length backend vector, naming the observed length
+ok 6 - 127.1 query-embedder -- rejects a wrong-length backend vector, naming the observed length
+  ---
+  duration_ms: 0.261366
+  type: 'test'
+  ...
+# Subtest: 127.1 query-embedder -- rejects a non-numeric backend vector
+ok 7 - 127.1 query-embedder -- rejects a non-numeric backend vector
+  ---
+  duration_ms: 0.17627
+  type: 'test'
+  ...
+# Subtest: 127.1 query-embedder -- backend unreachable rejects with `embedding backend unavailable`
+ok 8 - 127.1 query-embedder -- backend unreachable rejects with `embedding backend unavailable`
+  ---
+  duration_ms: 0.175174
+  type: 'test'
+  ...
+# Subtest: 127.1 query-embedder -- backend non-2xx rejects with `embedding backend unavailable`
+ok 9 - 127.1 query-embedder -- backend non-2xx rejects with `embedding backend unavailable`
+  ---
+  duration_ms: 0.278206
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13.967676
+OK 127.1-query-embedder 1024-dim e5-large verified
+>>> 127.1-query-embedder.test.cjs: PASSED
+
+--- Running: 127.1-graphrag-overlap.test.cjs ---
+fixture missing -- Plan 127.1-03 must run before this gate (MINDRIAN_127_1_FIXTURE_MODE not set to 1); missing: tests/fixtures/127.1/overlap-baseline.fixture.json, tests/fixtures/127.1/overlap-neo4j.fixture.json
+>>> 127.1-graphrag-overlap.test.cjs: FAILED
+
+========================================
+  Summary (127 scoped)
+========================================
+  Total:  16
+  Passed: 11
+  Failed: 5
+  Time:   10s
+
+  Failed (see header for plan ownership):
+    - test-127-00-shim-handshake.sh
+    - ../lib/core/doctor/class-m-brain-smoke.test.cjs
+    - 127.1-embedding-integrity.test.cjs
+    - 127.1-index-config.test.cjs
+    - 127.1-graphrag-overlap.test.cjs
+========================================
+EXIT=1

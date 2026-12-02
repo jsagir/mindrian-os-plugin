@@ -1,0 +1,230 @@
+--- 403: omitClaudeMd position, list, mutation, ledger sentence ---
+ok: L1 listed agents hold the key in the required position
+ok: L2 unlisted agents do not hold the key
+ok: L3 position mutations are detected
+ok: L4 new files have no long dash characters
+ok: L5 ledger evidence records the bounded K5 scratch delta
+>>> 403: omitClaudeMd position, list, mutation, ledger sentence: PASSED
+
+--- 403: job sentences (leg S7) ---
+ok: S0 the run-step list holds 73 names, each resolves to one command file
+ok: S1 every run-step command has the 4 job keys, status provisional, and valid slots
+ok: S2 the registry job_sentence equals the frontmatter slots for all 113 commands (plan 400-03)
+ok: S3 each generated mirror holds the same 4 job lines as its command file
+ok: S4 no two run-step sentences are identical; organize, mva-brief and mva-report are labelled (O-12)
+ok: S5 all 113 commands have the 4 job keys, valid slots and distinct sentences; the registry has 113 non-null rows
+ok: S6 the 12 standalone skills have the 4 job keys and valid slots
+ok: S7 the 17 agents have the 4 job keys; each differs from base c1e496ae8 only by those 4 lines (T-400-06)
+ok: M1 the MCP sentence file key set equals the 63 connector surfaces
+ok: M2 each MCP entry is {when, want, so, status: provisional} with valid slots
+ok: M3 no MCP sentence equals a command sentence or another MCP sentence
+ok: M4 the MCP file has keys schema, _note, tools only; no en dash or em dash
+ok: F1 every surface is labelled: vocabulary 20, commands 113, skills 12, agents 17, MCP tools 63, framework statements 184; all slots valid and round-trip
+ok: F2 mutation control: the same file checks report a command without job_want and an MCP want that ends in a period
+ok: F3 apply-job-sentences --check --require-all exits 0 with full counts
+15 passed, 0 failed
+>>> 403: job sentences (leg S7): PASSED
+
+--- 403: agent tools naming (391) ---
+test-391-agent-tools-naming
+       surfaces: 17 agents, 125 skills, 113 commands; MCP servers: mindrian-os, mindrian-brain
+  ok   A1 parser handles list, flow list, string, comma and parenthesis forms
+       mcp__ tokens read from tools and allowed-tools lines: 30
+  ok   A1 the scan read a plausible number of mcp__ tokens
+  ok   A2 A3 A4 no unowned tools-form problem in agents, skills, commands
+  ok   A5 every PENDING_OWNER entry matches a real line (0 entries)
+  REPORT (Tier B, print only)
+       plugin agents with mcpServers or initialPrompt (host ignores both): 2 -> larry-extended[mcpServers+initialPrompt], reverse-salient-agent[mcpServers]
+       ignored unknown key instances across agents: 149; by key: activation_gate 1, allowed-tools 2, connector 17, extends 1, hitl_shape 9, hitl_stages 1, hitl_why 10, initialPrompt 1, job_sentence_status 17, job_so 17, job_want 17, job_when 17, layer 17, layer_why 16, mcpServers 2, persona_variants 2, serves_jtbd 2
+  ok   A6 Tier B report printed
+  ok   A14 no plugin agent carries allowed-tools next to a tools list (except dominant-design-researcher, research-lane-analyst)
+  ok   A12 every agent with allowed-tools has a tools list or the note marker
+  ok   A10 analogy-query-fetcher tools match the card row; no allowed-tools key
+  ok   A13 analogy-query-fetcher no widening against the removed allowed-tools list
+  ok   A10 brain-query tools match the card row; no allowed-tools key
+  ok   A13 brain-query no widening against the removed allowed-tools list
+  ok   A10 chain-step-reviewer tools match the card row; no allowed-tools key
+  ok   A13 chain-step-reviewer no widening against the removed allowed-tools list
+  ok   A10 competitor-watch-fetcher tools match the card row; no allowed-tools key
+  ok   A13 competitor-watch-fetcher no widening against the removed allowed-tools list
+  ok   A10 framework-runner tools match the card row; no allowed-tools key
+  ok   A13 framework-runner no widening against the removed allowed-tools list
+  ok   A10 grading tools match the card row; no allowed-tools key
+  ok   A13 grading no widening against the removed allowed-tools list
+  ok   A10 grant-reviewer tools match the card row; no allowed-tools key
+  ok   A13 grant-reviewer no widening against the removed allowed-tools list
+  ok   A10 investor tools match the card row; no allowed-tools key
+  ok   A13 investor no widening against the removed allowed-tools list
+  ok   A10 meeting-perspective-extractor tools match the card row; no allowed-tools key
+  ok   A13 meeting-perspective-extractor no widening against the removed allowed-tools list
+  ok   A10 opportunity-scanner tools match the card row; no allowed-tools key
+  ok   A13 opportunity-scanner no widening against the removed allowed-tools list
+  ok   A10 persona-analyst tools match the card row; no allowed-tools key
+  ok   A13 persona-analyst no widening against the removed allowed-tools list
+  ok   A10 research tools match the card row; no allowed-tools key
+  ok   A13 research no widening against the removed allowed-tools list
+  ok   A10 vault-section-reviewer tools match the card row; no allowed-tools key
+  ok   A13 vault-section-reviewer no widening against the removed allowed-tools list
+  ok   A10 applied set holds 13 agents
+  ok   A12 mutation: agent with allowed-tools and no tools or marker flagged [flagged: x has allowed-tools but neither tools nor 391-NOTE-allowed-tools-not-enforced]
+  ok   A14 mutation: agent with both allowed-tools and tools flagged [flagged: x carries allowed-tools next to a tools list (the host does not apply allowed-tools)]
+  ok   A14 the KEEP list agent with both keys is accepted
+  ok   A13 mutation: widened tools list flagged [flagged: tools entry not in allowed-tools: Write]
+  ok   A13 plugin-scoped rewrite of an allowed entry accepted
+  ok   A7 no hidden character, no name over 256, no skills list over 32 (255 files, 125 folders)
+  ok   A8 mutation A2: bare server entry flagged [flagged: bare server entry mcp__github]
+  ok   A8 mutation A3: server with double underscore, bare name flagged [flagged: server reports__v2 needs __* or an exact tool name: mcp__reports__v2]
+  ok   A8 mutation A3: whole name plus __* and exact tool name accepted
+  ok   A8 mutation A4: mcp__brain_* flagged [flagged: glob is not mcp__SERVER__*: mcp__brain_*]
+  ok   A8 mutation A4: bare star flagged [flagged: glob is not mcp__SERVER__*: *]
+  ok   A8 mutation A4: mcp__SERVER__* and Bash(...) patterns accepted
+  ok   A8 mutation A7: zero-width character flagged [flagged: n holds a hidden, separator or angle-bracket character]
+  ok   A8 mutation A7: direction mark flagged [flagged: n holds a hidden, separator or angle-bracket character]
+  ok   A8 mutation A7: angle bracket flagged [flagged: n holds a hidden, separator or angle-bracket character]
+  ok   A8 mutation A7: no-break space flagged [flagged: n holds a hidden, separator or angle-bracket character]
+  ok   A8 mutation A7: name of 257 characters flagged [flagged: n is longer than 256 characters (257)]
+  ok   A8 mutation A7: plain name with a space accepted
+  ok   A8 mutation A7: 33-entry skills list flagged [flagged: skills list has 33 entries (max 32)]
+  ok   A8 mutation A5: unmatched pending entry flagged STALE [flagged: STALE pending entry mcp__gone_* in agents/none.md]
+  ok   A8 mutation A5: matched pending entry does not fail
+  ok   A9 the test can fail: a wrong expectation is reported as a failure
+
+PASSED: 56 passed, 0 failed
+>>> 403: agent tools naming (391): PASSED
+
+--- 403: runner contract, leg K7 (363) ---
+PASS: K1 frontmatter: no hitl_shape, Form B hitl_stages exact, hitl_why, Agent and Write, connector keys unchanged
+PASS: K2 byte preservation: every pre-phase section is identical (the R10 paragraph excepted)
+PASS: K3 anchors R1-R10 present, R10 placed, ordering pins hold
+PASS: K4 the R1 section: forbidden words absent, required words present
+PASS: K5 Tri-Polar: a section names Claude Desktop, Cowork, research_run; deep runs execute in Claude Code
+PASS: K6 scout.md and scheduled-tasks.md: base sentences intact, D-05 pointer added
+PASS: K7 agents/research-lane-analyst.md: Read-only, excluded with reason, no shape, input and output contract
+PASS: K8 registry: research row keeps its key set, teaching moved, hash moved, analyst excluded
+PASS: K9 hygiene: no em-dash, en-dash or banned phrase in any file this plan writes
+--- 363-18 runner contract ---
+PASS: 9 FAIL: 0
+>>> 403: runner contract, leg K7 (363): PASSED
+
+--- 403: agent contract (361) ---
+  ok   Leg 1: frontmatter parses, name/model/color are correct
+  ok   Leg 2: tools and allowed-tools are identical and match the fixed 4-entry list
+  ok   Leg 3: neither tool list contains a banned name or substring
+  ok   Leg 4: connector.excluded true with a non-empty reason, no hitl_shape/hitl_why anywhere in frontmatter
+  ok   Leg 5: layer is loop with a non-empty layer_why
+  ok   Leg 6: all three literal never-recompose/sourced-or-absent sentences present
+  ok   Leg 7: fixed Tavily parameters, one-call-per-query cap, and identical-string WebSearch fallback all stated
+  ok   Leg 8: body states it never writes, never calls Brain, and treats fetched page text as data
+  ok   Leg 9: return shape names all D-06-plus fields and carries no score-like key
+  ok   Leg 10: all four D-05 lane ids appear in the body
+  ok   Leg 11: no em-dash/en-dash, no test-250 banned phrase, at least 90 lines
+
+PASSED (11 legs)
+>>> 403: agent contract (361): PASSED
+
+--- 403: capability ledger schema (265) ---
+tests/test-265-capability-ledger-schema.cjs: PASSED (71 rows)
+>>> 403: capability ledger schema (265): PASSED
+
+--- 403: connector registry check ---
+connector-registry: OK
+(node:3699206) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+>>> 403: connector registry check: PASSED
+
+--- 403: orchestration projection check ---
+orchestration-projection: OK
+>>> 403: orchestration projection check: PASSED
+
+--- 403: shape declaration check ---
+WARN: shape-declaration advisory (Phase 210): 55 violation(s) detected; not blocking (run with --strict to restore hard-fail)
+WARN:   - surface commands/admin.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/correct-reference-now.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/doctor.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/dogfood-flush.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/export.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/feynman-timeline-refresh.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/heal.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/help.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/hmi-status.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/models.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/mos.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/mva-brief.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/mva-report.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/onboard.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/organize.md: declares hitl_shape F.8 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/publish.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/radar.md: declares hitl_shape F.8 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/rooms.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/scheduled-tasks.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/setup.md: declares hitl_shape F.8 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/snapshot.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/splash.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/stance.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/update.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/vault.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/visualize.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface agents/larry-extended.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/admin/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/conversation-mode/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/correct-reference-now/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/doctor/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/dogfood-flush/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/export/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/feynman-timeline-refresh/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/heal/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/help/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/hmi-status/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/intelligence-orchestrator/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/models/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/mos/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/mva-brief/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/mva-report/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/onboard/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/organize/SKILL.md: declares hitl_shape F.8 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/publish/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/radar/SKILL.md: declares hitl_shape F.8 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/rooms/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/scheduled-tasks/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/setup/SKILL.md: declares hitl_shape F.8 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/snapshot/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/splash/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/stance/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/update/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/vault/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/visualize/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+Recovery: run node scripts/backfill-hitl-shape.cjs, or hand-author the missing declaration per docs/HITL-SHAPE-DECLARATION-CONTRACT.md, or add connector.excluded:true + reason if this skill reaches no fork.
+(node:3699220) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+>>> 403: shape declaration check: PASSED
+
+--- 403: harness check ---
+run-harness: tier=all policies=19
+contract-parity-larry  blocking  pass  exit 0
+eureka-optin-once  logged  pass  exit 0
+gate-arbitration-decision  declared  ghost  runner is null (declared ghost, honest by design -- nothing to spawn)
+gate-card-fire  logged  pass  exit 0
+gate-graph-derive-health  logged  pass  exit 0
+gate-layer-declaration  logged  pass  exit 0
+gate-shape-declaration  logged  pass  exit 0
+gate-tool-honesty  logged  pass  exit 0
+gate-worktree-hygiene  blocking  pass  exit 0
+memory-write-policy  declared  ghost  runner is null (declared ghost, honest by design -- nothing to spawn)
+registry-drift  logged  pass  exit 0
+release-payload-ceiling  blocking  pass  exit 0
+session-start-verification  logged  pass  exit 0
+voice-backend-noun-free  declared  declared  declared rung: report only, not spawned
+voice-fork-as-card  logged  pass  exit 0
+voice-glyph-present  declared  declared  declared rung: report only, not spawned
+voice-hyphens-only  declared  declared  declared rung: report only, not spawned
+voice-length  declared  declared  declared rung: report only, not spawned
+voice-no-framework-dump  declared  declared  declared rung: report only, not spawned
+
+Totals: 12 pass, 0 fail, 2 ghost, 5 declared, 19 total.
+>>> 403: harness check: PASSED
+
+--- 403: dist bundle stale check ---
+dist bundle fresh: stale=false (source_version 2.0.0-beta.96)
+>>> 403: dist bundle stale check: PASSED (known red healed - drop the run_known wrapper at phase close)
+
+PASSED=11 FAILED=0 SKIPPED=0 KNOWN=0

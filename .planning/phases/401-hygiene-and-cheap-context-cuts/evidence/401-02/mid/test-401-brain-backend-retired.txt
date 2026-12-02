@@ -1,0 +1,41 @@
+FAIL: R1 admin write refuses and audits -- spawnSync <home>/.nvm/versions/node/v22.23.1/bin/node EPERM
++ actual - expected
+
++ Error: spawnSync <home>/.nvm/versions/node/v22.23.1/bin/node EPERM
++     at Object.spawnSync (node:internal/child_process:1120:20)
++     at Object.spawnSync (node:child_process:902:24)
++     at <home>/dev/MindrianOS-Plugin-401/tests/test-401-brain-backend-retired.cjs:74:35
++     at report (<home>/dev/MindrianOS-Plugin-401/tests/test-401-brain-backend-retired.cjs:12:5)
++     at add (<home>/dev/MindrianOS-Plugin-401/tests/test-401-brain-backend-retired.cjs:63:40)
++     at main (<home>/dev/MindrianOS-Plugin-401/tests/test-401-brain-backend-retired.cjs:64:3)
++     at Object.<anonymous> (<home>/dev/MindrianOS-Plugin-401/tests/test-401-brain-backend-retired.cjs:109:30)
++     at Module._compile (node:internal/modules/cjs/loader:1781:14)
++     at Object..js (node:internal/modules/cjs/loader:1913:10)
++     at Module.load (node:internal/modules/cjs/loader:1505:32) {
++   code: 'EPERM',
++   errno: -1,
++   path: '<home>/.nvm/versions/node/v22.23.1/bin/node',
++   spawnargs: [
++     'scripts/admin-brain-write.cjs',
++     '--execute'
++   ],
++   syscall: 'spawnSync <home>/.nvm/versions/node/v22.23.1/bin/node'
++ }
+- undefined
+
+FAIL: R2 driver loader refuses with typed error -- The validation function is expected to return "true". Received false
+
+Caught error:
+
+Error: curation-batch: neo4j-driver not found at <home>/dev/MindrianOS-Plugin-401/mcp-server-brain/node_modules/neo4j-driver. This is an operator-only path (Neo4j curation-batch writes) that needs mcp-server-brain/node_modules/neo4j-driver, which is not part of the published npm plugin artifact. Run this from a dev checkout with mcp-server-brain/ dependencies installed, not from an installed plugin.
+FAIL: R3 retired driver references are absent -- The expression evaluated to a falsy value:
+
+  assert.ok(!source.includes('mcp-server-brain'))
+
+FAIL: R4 un-injected batch writes refuse -- The validation function is expected to return "true". Received false
+
+Caught error:
+
+Error: makeBatch: batchId must match /^phase-132-curation-batch-\d+$/, got "phase-401-retired-test"
+test-401-brain-backend-retired: 0 passed, 4 failed
+EXIT=1

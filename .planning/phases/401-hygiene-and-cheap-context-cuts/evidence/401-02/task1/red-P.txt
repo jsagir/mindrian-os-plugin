@@ -1,0 +1,8 @@
+ok: P1 package files exclude tools
+ok: P2 payload excludes operator file paths
+ok: P3 operator file classifier
+FAIL: P4 operator tool exists in tree -- The expression evaluated to a falsy value:
+
+  assert.ok(require('node:fs').existsSync(path.join(ROOT, 'tools/brain-admin/brain-admin.cjs')))
+
+test-401-admin-tool-not-shipped: 3 passed, 1 failed

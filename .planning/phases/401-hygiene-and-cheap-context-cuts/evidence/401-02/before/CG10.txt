@@ -1,0 +1,6 @@
+ok: B3 the fixture names base_commit c1e496ae8
+ok: B1 no description grows against the base; same file set; total not above the base total
+ok: B2 no description holds a job sentence marker
+
+255 files; 3 passed, 0 failed
+EXIT=0

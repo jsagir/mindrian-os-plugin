@@ -1,0 +1,7 @@
+reward-rule-linter: scanning <home>/dev/MindrianOS-Plugin-401/commands
+  compliant: 113
+  missing:   0
+  invalid:   0
+
+All 113 interactive commands declare their first reward -- the rule holds.
+EXIT=0

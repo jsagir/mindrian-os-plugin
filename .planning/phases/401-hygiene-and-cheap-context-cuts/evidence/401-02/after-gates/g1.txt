@@ -1,0 +1,66 @@
+--- 401: frontmatter split (rule F1, rule B) ---
+ok: T1 no surface file holds a triple dash between its fences
+ok: T2 the host view equals the text between the fences in each file
+ok: T3 gray-matter parses each file; description is a string; key count equals column-0 key lines
+ok: T4 the new-surface generator writes no triple dash inside frontmatter
+ok: T5 rewriteLine and rewriteText unit cases
+ok: T6 rewriteText is idempotent on each of the 255 file texts
+ok: T7 rule B in memory: no transform changes a body byte
+ok: T8 rule B for generated mirrors: the mirror body follows the command body
+test-401-frontmatter-split: 8 passed, 0 failed
+>>> 401: frontmatter split (rule F1, rule B): PASSED
+
+--- 401: tool grants (rules G1, G2) ---
+ok: G1 rule G1: the host-read set of each file equals the fixture
+ok: G2 rule G2: the pending set of each file equals the fixture
+ok: G3 fixture totals equal the pinned constants; no fixture entry matches PB; no pending agent
+ok: G4 no file holds both keys; the pending key is not a host field; the host field list is the documented 20
+ok: G5 idempotence on disk: both codemods leave each command unchanged
+ok: G6 idempotence in memory: f(f(t)) equals f(t) for each command and each codemod
+ok: G7 mutation arms of the CLI
+test-401-tool-grants: 7 passed, 0 failed
+>>> 401: tool grants (rules G1, G2): PASSED
+
+--- 401 no brain preapproval ---
+ok: Q1 no frontmatter line of a command or a skill names a Brain tool (comment lines skipped)
+ok: Q2 no tool list entry of a command, a skill or an agent matches PB1, PB2 or PB3
+ok: Q3 no tool list line under dist/ names a Brain tool
+ok: Q4 settings files hold no Brain tool; no hook or script sets the permission decision to allow
+ok: Q5 the approved pre-approval list is empty
+ok: Q6 mutation arms: each Brain shape fails; ordinary MCP tools pass
+test-401-no-brain-preapproval: 6 passed, 0 failed
+>>> 401 no brain preapproval: PASSED
+
+--- 401: release order (R1 to R4) ---
+ok: R1 the coverage-gate point runs both rule scripts and stays a pre-tag blocker
+ok: R2 scripts/release.sh runs the pre-tag acceptance before the first git tag command
+ok: R3 coupling on the real tree: the comment fix never ships without the grant state
+ok: R4 mutation arm of R3: a clean-split file with an unpinned host-read list is a violation
+test-401-release-order: 4 passed, 0 failed
+>>> 401: release order (R1 to R4): PASSED
+
+--- 401 keep-list ---
+ok: L1 retired literal
+ok: L2 KEEP_A
+ok: L3 KEEP_K
+ok: L4 mutation arms
+test-401-keep-list: 4 passed, 0 failed
+>>> 401 keep-list: PASSED
+
+--- 401 admin tool not shipped ---
+ok: P1 package files exclude tools
+ok: P2 payload excludes operator file paths
+ok: P3 operator file classifier
+ok: P4 operator tool exists in tree
+test-401-admin-tool-not-shipped: 4 passed, 0 failed
+>>> 401 admin tool not shipped: PASSED
+
+--- 401 brain backend retired ---
+ok: R1 admin write refuses and audits
+ok: R2 driver loader refuses with typed error
+ok: R3 retired driver references are absent
+ok: R4 un-injected batch writes refuse
+test-401-brain-backend-retired: 4 passed, 0 failed
+>>> 401 brain backend retired: PASSED
+
+PASSED=7 FAILED=0 SKIPPED=0 KNOWN=0

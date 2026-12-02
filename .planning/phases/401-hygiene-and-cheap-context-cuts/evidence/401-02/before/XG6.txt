@@ -1,0 +1,16 @@
+test-252-guard-census (SWEEP-01 frozen allowlist + seam-liveness)
+  FAIL - census.1: every executable is/ensureAvailable( guard site under lib/bin/scripts/hooks (excl. test files) is classified
+    unclassified guard files: [
+  'lib/core/doctor/research-providers-module.cjs',
+  'lib/lens-engine/source-lens-driver.cjs',
+  'scripts/session-verify-probe.cjs'
+]
+  ok - census.2: every ROUTE seam-claim file requires refusal-messaging.cjs on an executable line
+  ok - census.3: zero executable getTier0Chain(/getFrameworkChain(/source:'tier0' occurrences under lib/bin/scripts/hooks
+  ok - census.4: the two 250-01 doctrine phrases stay dead in skills/commands/agents/dist
+  ok - census.5a: lib/core/navigation-engine-shared.cjs still contains 'tier_0' (resolveTierMode enum canary)
+  FAIL - census.5b: skills/rs-experts/SKILL.md still contains 'Tier 1' (local-mirror-vs-Aura vocabulary canary)
+
+---
+4/6 green
+EXIT=1

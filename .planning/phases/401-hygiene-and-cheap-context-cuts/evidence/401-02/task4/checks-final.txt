@@ -1,0 +1,4 @@
+generator_exit=0
+temp_path_match_files=
+home_path_match_files=dist/generic-claude-dir/.claude/skills/admin/SKILL.md dist/generic-claude-dir/.claude/skills/dogfood-flush/SKILL.md dist/generic-claude-dir/.claude/skills/help/SKILL.md dist/generic-claude-dir/.mcp.json dist/zed/.agents/skills/admin/SKILL.md dist/zed/.agents/skills/dogfood-flush/SKILL.md dist/zed/.agents/skills/help/SKILL.md 
+mcp_status_count=0

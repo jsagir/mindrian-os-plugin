@@ -1,0 +1,3 @@
+render-coverage report: 17 covered, 0 excluded, 0 gap (17 entries)
+render-coverage md-keyspace: 195 wired, 2 excluded, 0 unwired (197 declaring commands)
+EXIT=0

@@ -1,0 +1,122 @@
+--- 310 leg 1: syntax (release.sh + verify-tag-push.sh) ---
+>>> 310 leg 1: syntax (release.sh + verify-tag-push.sh): PASSED
+
+--- 310 leg 2: preamble (lines 1-79) tripwire ---
+>>> 310 leg 2: preamble (lines 1-79) tripwire: PASSED
+
+--- 310 leg 3: exhaustive step-block scope tripwire (33 blocks, uniform hash match against the quick-261002-byh rebaseline) ---
+HASH MISMATCH (block weakened/changed outside an authorized rebaseline): # --- Step 0: Parse bump type + flags ---
+HASH MISMATCH (block weakened/changed outside an authorized rebaseline): # --- Step 0.5: semver preflight ---
+HASH MISMATCH (block weakened/changed outside an authorized rebaseline): # --- Step 1: Get current version + compute NEW_VERSION via semver ---
+block added or renamed (not in fixture): # --- Step 2.3: section-command ledger rebuild (Jev-scored), work item 3 of phase 379.1.1 ---
+HASH MISMATCH (block weakened/changed outside an authorized rebaseline): # --- Step 2.4: coverage gates (Canon Part 11 R2/R9/INV-10 step 3, Phase 172-13) ---
+block added or renamed (not in fixture): # --- Step 2.6: real-room receipt gate (quick 261005-muy, RULE 10) ---
+HASH MISMATCH (block weakened/changed outside an authorized rebaseline): # --- Step 3: Bump plugin.json AND package.json (5-way version consistency) ---
+HASH MISMATCH (block weakened/changed outside an authorized rebaseline): # --- Step 4: Bump marketplace.json (version + npm source pinned to the exact version) ---
+HASH MISMATCH (block weakened/changed outside an authorized rebaseline): # --- Step 5: Validate marketplace ---
+HASH MISMATCH (block weakened/changed outside an authorized rebaseline): # --- Step 6.5: Post-bump re-verification ---
+HASH MISMATCH (block weakened/changed outside an authorized rebaseline): # --- Step 6.6: doctor --acceptance --pre-tag (HARD ABORT, no --allow) ---
+HASH MISMATCH (block weakened/changed outside an authorized rebaseline): # --- Step 6.6a: module-registration verification (Phase 139 Plan 04, S4) ---
+HASH MISMATCH (block weakened/changed outside an authorized rebaseline): # --- Step 6.6b: doctor acceptance-gate SELF-COVERAGE (Phase 126 Plan 03) ---
+HASH MISMATCH (block weakened/changed outside an authorized rebaseline): # --- Step 6.7: Generate npm-shrinkwrap.json (dependency delivery for the npm source) ---
+block added or renamed (not in fixture): # --- Step 6.8: Build the Desktop copy (Phase 369.1, D-13; part of RULE 5 place 5) ---
+HASH MISMATCH (block weakened/changed outside an authorized rebaseline): # --- Step 7: Commit A (release commit) -- finalizes vN, NEVER git add -A ---
+HASH MISMATCH (block weakened/changed outside an authorized rebaseline): # --- Step 9.5: Publish @mindrian_os/cli at NEW_VERSION (BEFORE Commit B) ---
+block added or renamed (not in fixture): # --- Step 9.9: key-holder notice (quick 261007-c6j, owner ruling 2026-10-02; asks on every cut, default No, never unattended, fail open) ---
+HASH MISMATCH (block weakened/changed outside an authorized rebaseline): # --- Step 11: Post-release verification ---
+expected 33 step-block headers, found 37
+>>> 310 leg 3: exhaustive step-block scope tripwire (33 blocks, uniform hash match against the quick-261002-byh rebaseline): FAILED
+
+--- 310 leg 4: gate-count tripwire (non-comment exit 1 >= 59) ---
+baseline=59 actual=73 (>=, OK)
+>>> 310 leg 4: gate-count tripwire (non-comment exit 1 >= 59): PASSED
+
+--- 310 leg 5: literal preservation (constraint C1, 7 literals) ---
+  OK: Step 5.5
+  OK: git ls-remote --tags origin
+  OK: git push origin v
+  OK: RELEASE_TAG_PUSH_RETRIES
+  OK: RELEASE_TAG_PUSH_BACKOFF_S
+  OK: RELEASE_TAG_PUSH_RETRIES:-3
+  OK: SKIP_TAG_VERIFY
+>>> 310 leg 5: literal preservation (constraint C1, 7 literals): PASSED
+
+--- 310 leg 6: verify-tag-push.sh unit suite (9 cases) ---
+PASS: Case 1 (verified attempt 1 -> rc 0, no main-sha marker)
+PASS: Case 2 (verified attempt 2 -> rc 0, one retry line, sleep called once)
+PASS: Case 3 (never visible, main sha matches -> rc 10, warn wording, no red copy)
+PASS: Case 4 (never visible, main sha differs -> rc 1, mismatch named)
+PASS: Case 5 (main sha hook prints empty -> rc 1, fail closed)
+PASS: Case 6 (MOS_TAG_PROBE_HOOK=definitely_not_a_function -> rc 1, not-callable, retry loop never ran)
+PASS: Case 7 (called with 3 arguments -> rc 1, missing arguments)
+PASS: Case 8 (retries=6, never visible -> exactly 5 retry lines and 5 sleep calls)
+PASS: Case 9 (sources cleanly under set -euo pipefail, colors unset, no unbound-variable error)
+
+Total: 9  Passed: 9  Failed: 0
+>>> 310 leg 6: verify-tag-push.sh unit suite (9 cases): PASSED
+
+--- 310 leg 7: Step 5.5 real-block wiring suite (8 cases) ---
+PASS: Case 1 (warn -- tag never found, main sha matches real HEAD -> continues to AFTER_STEP_5_5)
+PASS: Case 2 (abort preserved -- tag never found, main sha does not match -> hard abort, sentinel absent)
+PASS: Case 3 (success unchanged -- tag found on attempt 2 -> AFTER_STEP_5_5, main-sha hook never called)
+PASS: Case 4 (SKIP_TAG_VERIFY=1 unchanged -- bypasses entirely, neither hook called)
+PASS: Case 5 (constraint C1 -- all seven source-text literals still present)
+PASS: Case 6 (ordering -- # --- Step 9.8 comes after # --- Step 5.5)
+PASS: Case 7 (fail-closed preamble -- library source line precedes # --- Step 0:)
+PASS: Case 8 (no real network -- ls-remote marker absent across every prior case)
+
+Total: 8  Passed: 8  Failed: 0
+>>> 310 leg 7: Step 5.5 real-block wiring suite (8 cases): PASSED
+
+--- 310 leg 11: npm propagation poll unit suite (quick 260917-o1y) ---
+PASS: Case 1 (fails twice under set -euo pipefail, succeeds attempt 3 -> rc=0, 2 waiting lines, MOS_NPM_PROP_SEEN set)
+PASS: Case 2 (bug tripwire: the SAME stub kills the OLD unguarded form under set -euo pipefail)
+PASS: Case 3 (budget exhausted: stub always fails, retries=2 backoff=0 -> rc=10, 2 waiting lines, single timeout line, no "abort")
+PASS: Case 4 (bad args: only 2 args -> rc=1, 0 npm calls)
+PASS: Case 5 (non-numeric retries -> rc=1, 0 npm calls, arithmetic guard proven under set -u)
+PASS: Case 6a (release.sh sources npm-propagation-poll.sh behind a missing-file guard)
+PASS: Case 6b (the source line sits BEFORE the first "# --- Step" header)
+PASS: Case 6c (Step 9.7 block calls mos_wait_for_npm_propagation with the package + $NEW_VERSION)
+PASS: Case 6d (Step 9.7 block defaults NPX_PROP_RETRIES to 48)
+PASS: Case 6e (Step 9.7 block defaults NPX_PROP_BACKOFF_S to 15)
+PASS: Case 6f (Step 9.7 block no longer contains the old unguarded "npm view" literal)
+PASS: Case 6g (the dry-run preview literal "npx --yes @mindrian_os/cli@" survives)
+PASS: Case 6h (at least one exit 1 gate remains inside the Step 9.7 block)
+
+Total: 13  Passed: 13  Failed: 0
+>>> 310 leg 11: npm propagation poll unit suite (quick 260917-o1y): PASSED
+
+--- 310 leg 8a: pre-existing release-gates suite (known-state aware) ---
+PASS: Test 1 (tag-push gate -- happy path: dry-run shows Step 5.5)
+PASS: Test 2 (tag-push gate -- push fails: actionable error mentions retry command)
+PASS: Test 3 (tag-push gate -- retry policy honors RELEASE_TAG_PUSH_RETRIES env)
+PASS: Test 4 (install-minisite HARD -- structural: HARD block has live-poll + git push origin main)
+PASS: Test 5 (MINISITE_DIR absent: dry-run emits `gh repo clone` recovery and NOT `git remote add origin`)
+PASS: Test 6 (origin remote missing: `git remote add origin <url>` recovery is emitted on this path only)
+PASS: Test 7 (install-minisite HARD -- rollback on post-sed grep mismatch)
+PASS: Test 8 (install-minisite HARD -- --no-minisite opt-out audit-logged)
+PASS: Test 9 (install-minisite HARD -- live-poll timeout configurable)
+PASS: Test 10 (npx-publish self-test -- structural: Step 9.7 block exists)
+PASS: Test 11 (npx-publish self-test -- failure aborts release)
+PASS: Test 12 (npx-publish self-test -- exit-0-no-scaffold is treated as failure)
+PASS: Test 13 (--dry-run output shows Step 5.5, 9.6, 9.7, 9.8)
+PASS: Test 14 (Step 6.7 slot delegates to release-lib/shrinkwrap-gate.sh and the library round-trips under fake hooks)
+PASS: Test 15 (Step 9.5 blacklist drops node_modules/ + unanchored release.sh, delegates to the ceiling runner, which passes today)
+
+Total: 15  Passed: 15  Failed: 0
+(suite passed cleanly -- the known pre-existing Test 10/11 issue appears to be resolved)
+>>> 310 leg 8a: PASSED
+
+--- 310 leg 8b: pre-existing release-gates suite file has zero diff ---
+>>> 310 leg 8b: pre-existing release-gates suite file has zero diff: PASSED
+
+--- 310 leg 9: scoped working-tree diff ---
+>>> 310 leg 9: SKIPPED (working tree already clean -- executor committed per task)
+
+--- 310 leg 10: em-dash guard ---
+>>> 310 leg 10: PASSED
+
+======================================
+Phase 310: PASS=10 FAIL=1 SKIP=1
+======================================
+EXIT=1

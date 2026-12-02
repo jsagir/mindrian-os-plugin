@@ -1,0 +1,67 @@
+========================================
+  Phase 132 scoped test runner
+========================================
+
+--- Running: lib/memory/curation-batch.test.cjs ---
+  ok test1 provenance stamping
+  ok test2 rollback pairing required
+  ok test3 dry-run touches nothing
+  ok test4 rollback restores by selector
+  ok test5 Part 8 shape
+  ok test6 write-time 130.7-contract guard
+
+curation-batch.test.cjs: 6/6 behaviors green
+>>> lib/memory/curation-batch.test.cjs: PASSED
+
+--- Running: lib/memory/hypergraph-event-schema.test.cjs ---
+  ok test1 five types frozen
+  ok test2 additive contract
+  ok test3 provenance carried
+  ok test4 instance floor exported
+  ok test5 no user content
+
+hypergraph-event-schema.test.cjs: 5/5 behaviors green
+>>> lib/memory/hypergraph-event-schema.test.cjs: PASSED
+
+--- Running: lib/memory/curation-132-03-dedup-held-rename.test.cjs ---
+  ok  1. dedup: pickCanonical returns the most-edged node
+  ok  2. dedup: pickCanonical tiebreaks on primary-label priority when degree ties
+  ok  3. dedup: buildDedupCollapsePass yields a keeper correlation_id + archive + migrate
+  ok  4. dedup: archive is reversible-delete -- NO DETACH DELETE / bare node DELETE
+  ok  5. dedup: snapshot precondition is documented + asserted on the batch
+  ok  6. dedup: routes through makeBatch -- provenance + rollback + Part 8
+  ok  7. held: buildHeldRenamePass recomputes correlation_id via computeCorrelationId
+  ok  8. held: rename clears the held marker + writes the 3-property backfill
+  ok  9. held: NO destructive verbs -- additive SET + REMOVE marker only
+  ok  10. held: routes through makeBatch -- provenance + rollback + Part 8
+  ok  11. held: rollback restores the held marker by created_by selector
+  ok  12. both passes use a valid phase-132-curation-batch-N id
+  ok  13. no re-hash: the module never re-implements a correlation hash
+
+  13 passed, 0 failed
+>>> lib/memory/curation-132-03-dedup-held-rename.test.cjs: PASSED
+
+--- Running: lib/memory/curation-132-05-pseudonymize.test.cjs ---
+  ok  1. PSEUDONYM_HANDLES is exactly 6 opaque { handle, pseudonym } objects
+  ok  2. no real name in repo -- the match is flag-based, never a name literal
+  ok  3. mindrian_internal:true preserved + Aronhime public exception excluded
+  ok  4. provenance + pre-name stored before overwrite + paired rollback
+  ok  5. Canon Part 8 clean -- scanBatchForUserContent returns []
+  ok  6. routes through makeBatch with a valid phase-132-curation-batch-5 id
+  ok  7. verify-phase-132 exports runPhase132ReleaseGate
+  ok  8. verify-phase-132 INVOKES the 130.7 gate (does NOT reimplement the 4 metrics)
+  ok  9. release gate runs on fixtures (fail-closed) + brain-boundary-scan clean
+  ok  10. release gate reports blocked-on-130.7 when the gate is absent (never silent-pass)
+
+  10 passed, 0 failed
+>>> lib/memory/curation-132-05-pseudonymize.test.cjs: PASSED
+
+========================================
+  Summary (132 scoped)
+========================================
+  Total:  4
+  Passed: 4
+  Failed: 0
+  Time:   0s
+========================================
+EXIT=0
