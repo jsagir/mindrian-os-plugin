@@ -103,6 +103,10 @@ run_if "FCM-06 birth human-approval gate (fires BEFORE mkdir; reject -> no folde
   tests/test-195-birth-gate.cjs \
   node tests/test-195-birth-gate.cjs
 
+run_if "D2 sub-room birth fails closed under a held write lock (quick 261202-ijz)" \
+  tests/test-subroom-birth-busy.cjs \
+  node tests/test-subroom-birth-busy.cjs
+
 # Wave 3 -- cross-room relevance + F.8 umbilical fan-out + resume triggers.
 run_if "FCM-09 cross-room relevance emitter (Part-8 fence holds, no prose egress)" \
   tests/test-195-xroom-relevance.cjs \

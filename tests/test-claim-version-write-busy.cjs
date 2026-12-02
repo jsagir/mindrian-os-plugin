@@ -331,6 +331,34 @@ check('c', 'every claim family has exactly one row with invalidated_at IS NULL, 
   eq(bad.join(','), '', 'rooms with a family that has <> 1 open row');
 });
 
+console.log('-- S4 and S2: property storage and connection setup (pins of verified facts, expected green at once) --');
+
+check('d', 'every claim row (bases, versions, closed heads) stores properties as TEXT with json_valid = 1', () => {
+  closeAll();
+  let seen = 0;
+  const bad = [];
+  for (const dir of roomDirs) {
+    const h = new DatabaseSync(path.join(dir, '.mindrian', 'room.db'), { readOnly: true });
+    try {
+      for (const r of h.prepare("SELECT id, typeof(properties) AS t, json_valid(properties) AS v FROM nodes WHERE type = 'claim'").all()) {
+        seen += 1;
+        if (r.t !== 'text' || r.v !== 1) bad.push(path.basename(dir) + ':' + r.id + ':' + r.t + ':' + r.v);
+      }
+    } finally { h.close(); }
+  }
+  ok(seen > 0, 'no claim rows were inspected');
+  eq(bad.join(','), '', 'claim rows that are not text JSON');
+});
+
+check('d-conn', 'an openRoomDb handle has busy_timeout 5000 (busyMs sets it) and foreign_keys ON on one construction', () => {
+  const a = newRoom();
+  eq(a.db.prepare('PRAGMA busy_timeout').get().timeout, 5000, 'default busy_timeout');
+  eq(a.db.prepare('PRAGMA foreign_keys').get().foreign_keys, 1, 'foreign_keys');
+  const b = newRoom(80);
+  eq(b.db.prepare('PRAGMA busy_timeout').get().timeout, 80, 'busy_timeout with busyMs 80');
+  eq(b.db.prepare('PRAGMA foreign_keys').get().foreign_keys, 1, 'foreign_keys with busyMs');
+});
+
 closeAll();
 try { fs.rmSync(HERMETIC, { recursive: true, force: true }); } catch (_e) { /* best effort */ }
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
