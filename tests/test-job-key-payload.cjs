@@ -13,6 +13,7 @@
  *   K5 unknown problem_type or cynefin_domain is omitted; disorder needs an explicit classification.
  *   K6 jobKeyFromMatch ignores reason_tokens: no reason word of the real matcher appears in any payload value.
  *   K7 phase_id and framework_id are never sent until the schema lists exist.
+ *   K9 docs/legal/job-key-fixed-values-annex.md lists exactly the values in the code (the annex counsel signs cannot drift).
  *   K8 the default is off: with the switch unset the matcher yields no job id, so no payload.
  *
  * Node built-ins only. CJS. No framework.
@@ -124,6 +125,19 @@ check('K8 the default is off: with the switch unset the matcher gives no job id 
     assert.equal(matcher.matchEnabled(), false);
     for (const message of MESSAGES) assert.equal(builder.jobKeyFromMatch(matcher.matchJobs(message)), null);
   } finally { if (saved !== undefined) process.env.MINDRIAN_INTENT_MATCH = saved; }
+});
+
+check('K9 the signed annex lists exactly the values in the code', () => {
+  const text = require('node:fs').readFileSync(path.join(ROOT, 'docs/legal/job-key-fixed-values-annex.md'), 'utf8');
+  const section = (n) => {
+    const m = text.split(new RegExp('^## ' + n + '\\. ', 'm'))[1];
+    assert.ok(m, 'annex section ' + n + ' missing');
+    return m.split('\n').slice(1).find((l) => l.trim().length > 0).split(',').map((s) => s.trim());
+  };
+  assert.deepEqual(section(1).sort(), [...builder.JOB_IDS].sort());
+  assert.deepEqual(section(2).sort(), [...builder.PROBLEM_TYPES].sort());
+  assert.deepEqual(section(3).sort(), [...builder.CYNEFIN_DOMAINS].sort());
+  assert.ok(/phase_id.*not sent/i.test(text) && /framework_id.*not sent/i.test(text), 'annex must say phase_id and framework_id are not sent');
 });
 
 console.log('job-key-payload: ' + (failed ? failed + ' FAILED' : 'all passed'));
