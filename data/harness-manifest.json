@@ -32,7 +32,7 @@
     {
       "role": "decide_engine",
       "path": "lib/core/navigation-engine.cjs",
-      "digest": "619a790a03f0196b2966c5a839634d3cc560e0fa7539b795ca79500a25577d54"
+      "digest": "4cd4f52b17087e5efc9c02666f21463072557dc487da3d8078bab4b9e54ba89b"
     },
     {
       "role": "cockpit",
