@@ -39,6 +39,7 @@ START_TIME=$(date +%s)
 # The Wave-0 DIKW substrate drivers (Plan 01). Plans 02/03/04 append here.
 CJS_SUITES=(
   test-typed-claim-writer.cjs
+  test-claim-writer-integrity.cjs
   test-temporal-validity.cjs
   test-segment-aware-filing-guard.cjs
   test-edges-refines-rootcauses-instantiates-floor.cjs

@@ -133,24 +133,35 @@ check('claim text is persisted into properties.text (D15 write-side fix)', () =>
   db.close();
 });
 
-// (6b) The idempotent re-file (check-6 shape) also UPDATES text on UPSERT while
-// still not downgrading a confirmed status -- this is the organic-backfill path
-// that recovers a pre-fix node's text when its transcript is re-filed.
-check('re-file updates properties.text on UPSERT + no status downgrade (organic backfill)', () => {
+// (6b) Claim-writer integrity fix (2026-12-02, owner decision). The earlier
+// expectation here (a confirmed claim's text replaced in place, confirmation
+// kept) is the defect an independent audit confirmed. Now: a re-file with
+// changed text on a CONFIRMED claim keeps the old text and status as a
+// version, and the corrected text becomes a NEW proposed node. A still
+// proposed claim keeps the in-place organic-backfill update.
+check('re-file with changed text: confirmed claim is versioned, proposed claim updates in place', () => {
   const db = freshDb();
   const base = { knowledge_type: 'fact', text: 'first version of the claim', sessionId: 'sBackfill', sourceSegment: 'seg-9' };
   const r1 = writeClaimNode(db, base);
   assert.equal(r1.ok, true);
+  // Proposed: in-place update under the same id.
+  const draft = 'first version of the claim, re-extracted';
+  const r1b = writeClaimNode(db, Object.assign({}, base, { text: draft }));
+  assert.equal(r1b.node_id, r1.node_id, 'a proposed claim keeps its id');
+  assert.equal(JSON.parse(db.prepare('SELECT properties FROM nodes WHERE id = ?').get(r1.node_id).properties).text, draft);
   // Simulate a human confirming the claim.
   db.prepare("UPDATE nodes SET review_status='confirmed' WHERE id = ?").run(r1.node_id);
-  // Re-file the SAME segment with a corrected sentence (same CLAIM_NODE_ID).
   const corrected = 'corrected version of the claim after re-extraction';
   const r2 = writeClaimNode(db, Object.assign({}, base, { text: corrected }));
-  assert.equal(r2.ok, true);
-  assert.equal(r2.node_id, r1.node_id, 'same segment must mint the same id');
-  const row = db.prepare('SELECT review_status, properties FROM nodes WHERE id = ?').get(r1.node_id);
-  assert.equal(row.review_status, 'confirmed', 'ON CONFLICT must NOT downgrade a confirmed claim');
-  assert.equal(JSON.parse(row.properties).text, corrected, 'properties.text must update on re-file');
+  assert.equal(r2.ok, true, JSON.stringify(r2));
+  assert.notEqual(r2.node_id, r1.node_id, 'changed text on a confirmed claim must get a new id');
+  assert.equal(r2.previous_version, r1.node_id, 'the result names the closed version (no SUPERSEDES edge, SUPER-01)');
+  const oldRow = db.prepare('SELECT review_status, properties FROM nodes WHERE id = ?').get(r1.node_id);
+  assert.equal(oldRow.review_status, 'confirmed', 'the old version stays confirmed');
+  assert.equal(JSON.parse(oldRow.properties).text, draft, 'the old version keeps its text');
+  const newRow = db.prepare('SELECT review_status, properties FROM nodes WHERE id = ?').get(r2.node_id);
+  assert.equal(newRow.review_status, 'proposed', 'the new version waits for review');
+  assert.equal(JSON.parse(newRow.properties).text, corrected);
   db.close();
 });
 
