@@ -1,20 +1,20 @@
 {
   "snapshot_note": "The job statements of each :Framework, read from Theo through lib/core/brain-client.cjs query (a fixed bucketed read). Owner ruling 22: only the job statements and their status marks are carried, no other Theo text. Ruling 21: a draft is shown as a draft and does not steer selection. Rulings 27 and 28: each statement carries one pws_backed mark; in this version the mark is shown and does not steer. Refresh with: node scripts/refresh-framework-names.cjs --live",
-  "snapshot_date": "2026-11-28",
+  "snapshot_date": "2026-12-02",
   "source": "theo brain_query (bucketed, fixed Cypher) via lib/core/brain-client.cjs query",
-  "source_sha256": "1cc914d7266cba1a001d549214504ec4af1cfb03fb699eef9f194fbe0aa506c5",
+  "source_sha256": "54834b1c60c1f809cd6a91c17f91e16d9e3a20b39f2ca0253929032eca45493e",
   "counts": {
-    "frameworks": 359,
-    "ruled_main": 184,
+    "frameworks": 361,
+    "ruled_main": 336,
     "with_extra": 12,
     "ruled_extra": 12,
-    "with_drafts": 306,
-    "drafts": 528,
-    "with_basis": 114,
+    "with_drafts": 226,
+    "drafts": 383,
+    "with_basis": 116,
     "aliases": 31,
     "ruled_main_pws_backed": 183,
     "ruled_extra_pws_backed": 7,
-    "drafts_pws_backed": 528
+    "drafts_pws_backed": 383
   },
   "frameworks": [
     {
@@ -96,9 +96,15 @@
       "name": "8-Step Model for Building a Breakthrough",
       "jobs": [
         {
+          "text": "When I face a hard challenge and want a breakthrough and not an increment, I want to get out of my head to reach a new insight and then validate it by getting out of the building, so I can build the breakthrough on purpose and not wait for luck.",
+          "status": "ruled",
+          "main": true,
+          "pws_backed": false
+        },
+        {
           "text": "When I face a hard challenge and want a breakthrough and not an increment, I want to frame it, study it, push through the impasse and let it incubate until a new insight comes, so I can build the breakthrough on purpose and not wait for luck.",
           "status": "draft",
-          "main": true,
+          "main": false,
           "pws_backed": true,
           "confidence": "medium",
           "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
@@ -129,11 +135,9 @@
       "jobs": [
         {
           "text": "When I see a surprising fact that my current story does not explain, I want to infer the best explanation for it, so I can form a hypothesis worth testing.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -223,11 +227,9 @@
       "jobs": [
         {
           "text": "When my research seems to confirm what I already believe, I want to search on purpose for evidence that contradicts it, so I can find the weak points before I commit.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When an AI model agrees with my plan, I want to assign it the opposing role and ask for the strongest case against me, so I can break the loop where my framing and its agreement feed each other.",
@@ -252,11 +254,9 @@
       "jobs": [
         {
           "text": "When I build a product while the needs keep shifting, I want to work in short cycles and show working pieces often, so I can change course before I build too much of the wrong thing.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -265,11 +265,9 @@
       "jobs": [
         {
           "text": "When I see a group start work without a clear purpose, I want to state the aims, goals and objectives first, so I can keep the thinking pointed at what we want to achieve.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -278,11 +276,9 @@
       "jobs": [
         {
           "text": "When I am about to build my idea, I want to fake a cheap version first and see if people really use it, so I can know it is the right thing before I build it well.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -291,11 +287,9 @@
       "jobs": [
         {
           "text": "When I search a research field for an opening, I want to find pairs of papers that share a structure but not the same words, so I can spot a cross-domain opportunity that others miss.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -304,11 +298,9 @@
       "jobs": [
         {
           "text": "When I rely on data or an automated system to decide, I want to audit it for systematic bias, so I can trust its output or correct it.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -317,11 +309,9 @@
       "jobs": [
         {
           "text": "When my field has no answer to a problem, I want to find a domain that solved a similar problem and transfer its solution, so I can solve it without starting from zero.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When an analogy from another field looks promising, I want to check that the far domain produces its effect through the same causal chain as mine, so I can avoid moving a solution that only shares surface words.",
@@ -368,11 +358,9 @@
       "jobs": [
         {
           "text": "When my analysis rests on beliefs nobody has questioned, I want to list those beliefs and test each one, so I can find the one that could break the whole case.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I want new opportunities in a market where everyone competes on the same terms, I want to challenge the assumptions about the product or system, so I can find new jobs to be done that others miss.",
@@ -437,11 +425,9 @@
       "jobs": [
         {
           "text": "When my solution ideas stay too safe, I want to allow magical thinking and build stretch solutions that link the ideas from my user inquiries, so I can take a bold option back to users.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -450,11 +436,9 @@
       "jobs": [
         {
           "text": "When I feel sure my case is special, I want to look up how often similar cases succeed, so I can start my estimate from the real odds and not from my hopes.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I base my odds on a short stretch of past data, I want to reach back far enough to include the rare events, so I can avoid treating uncertainty as priced risk.",
@@ -519,11 +503,9 @@
       "jobs": [
         {
           "text": "When I suspect my questions carry my own bias, I want to check them against known cognitive biases, so I can ask questions that open the problem instead of confirming my view.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I prepare questions for customer interviews, I want to rewrite them to ask for specific past behavior, so I can reduce the bias that polite answers bring.",
@@ -540,11 +522,9 @@
       "jobs": [
         {
           "text": "When I see people not act the way my plan assumes, I want to check my assumptions against known decision biases, so I can design for how people really decide.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I interview customers about my idea, I want to watch for the switch from social norms to market norms, so I can tell polite answers from real behavior.",
@@ -569,11 +549,9 @@
       "jobs": [
         {
           "text": "When an argument for my venture feels convincing, I want to check it against known bias patterns, so I can catch a bias before it drives my decision.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -638,11 +616,9 @@
       "jobs": [
         {
           "text": "When I judge ideas or work, I want to remove the names and identifying details first, so I can judge the content and not the person.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -681,11 +657,9 @@
       "jobs": [
         {
           "text": "When I could raise outside money but want to keep control, I want to fund growth from my own resources and early revenue, so I can grow without giving away the venture too early.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I fund my venture myself, I want to keep it out of the high risk and high uncertainty box, so I can avoid a bet whose total loss I cannot absorb.",
@@ -766,11 +740,9 @@
       "jobs": [
         {
           "text": "When I have a well-defined problem to solve, I want to define it, break it apart, prioritize, plan the work, analyze, synthesize and tell the result as a story, so I can reach an answer others will act on without skipping a step.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I write the statement of the problem I will work on, I want to make its boundaries, success criteria, time frame and needed accuracy clear, so I can start solving the right problem.",
@@ -787,11 +759,9 @@
       "jobs": [
         {
           "text": "When I prepare a business message, I want to check that its logic holds from claim to support, so I can send a message that convinces and does not confuse.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -827,11 +797,9 @@
       "jobs": [
         {
           "text": "When I must judge an idea or make a choice, I want to list every factor that bears on it before I decide, so I can avoid a decision that misses something important.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -888,11 +856,9 @@
       "jobs": [
         {
           "text": "When I face a new situation, I want to ask who can see cause and effect in it, so I can choose between a checklist, an expert, a probe or fast action.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I have placed a candidate problem on the search gradient, I want to read its causal structure next, so I can know what kind of ground I stand on before I start to dig.",
@@ -909,11 +875,9 @@
       "jobs": [
         {
           "text": "When I need people to act despite obstacles, I want to tell a story of someone who overcame long odds, so I can inspire them to push on.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -977,11 +941,9 @@
       "jobs": [
         {
           "text": "When a situation is in chaos and there is no time to find causes, I want to ask questions that help me act first and stabilize things, so I can stop the bleeding before I analyze.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -1010,11 +972,9 @@
       "jobs": [
         {
           "text": "When cause and effect in my problem are plain, I want to ask verification and fact-finding questions, so I can confirm the known answer and apply it.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I feel sure a situation is simple because a past success made me comfortable, I want to distrust the fast answer, so I can avoid sliding from clear ground into chaos.",
@@ -1031,11 +991,9 @@
       "jobs": [
         {
           "text": "When a group debates and each person defends a side, I want everyone to think in the same mode at the same time, so I can explore the idea together instead of fighting over it.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I hold a venture hypothesis I am tempted to skip past, I want to write it as one falsifiable what-if and run the six hats on it, so I can name its real assumption before the numeric gates.",
@@ -1064,11 +1022,9 @@
       "jobs": [
         {
           "text": "When I end a customer conversation with only kind words, I want to ask for a concrete commitment of time, money or effort, so I can tell real validation from politeness.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -1104,11 +1060,9 @@
       "jobs": [
         {
           "text": "When I enter a market, I want to map who competes and on what, so I can spot the openings where I could change the game.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I rank the user needs I could work on, I want to check whether the competitive landscape lets a newcomer in, so I can drop needs I could never enter.",
@@ -1133,11 +1087,9 @@
       "jobs": [
         {
           "text": "When cause and effect in my situation only show after I act, I want to ask exploratory questions and run small probes, so I can learn what works as the pattern appears.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -1158,11 +1110,9 @@
       "jobs": [
         {
           "text": "When a wild provocation seems useless, I want to pull out the principle behind it, so I can turn that principle into a practical idea.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I hear a wild option in a hats session, I want to record it as a provocation and not a commitment, so I can explore it before anyone has to defend it.",
@@ -1211,11 +1161,9 @@
       "jobs": [
         {
           "text": "When I cannot tell what kind of situation I am in because each person gives a different answer, I want to cut the situation into smaller pieces and ask the domain question again for each piece, so I can find the domain of each part before I act.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -1224,11 +1172,9 @@
       "jobs": [
         {
           "text": "When I need people to care about my idea, I want to tell a story about people who bridge a gap between them, so I can move my audience to connect and act.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -1237,11 +1183,9 @@
       "jobs": [
         {
           "text": "When I feel sure about a judgment, I want to argue the opposite case as strongly as I can, so I can catch the bias before it costs me.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -1250,11 +1194,9 @@
       "jobs": [
         {
           "text": "When a constraint makes every solution look impossible, I want to imagine the problem with that limit removed, so I can find ideas that I can then bring back within reach.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -1263,11 +1205,9 @@
       "jobs": [
         {
           "text": "When I need to understand how people really work, I want to watch them in their own place while they do it, so I can see needs they would never think to tell me.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I want to ask a powerful why question about a problem, I want to first understand the situation where it happens, so I can notice what others miss and ask a better question.",
@@ -1319,11 +1259,9 @@
       "jobs": [
         {
           "text": "When I see my thinking keep falling into the same patterns, I want to add a deliberate disruption or random input, so I can break the pattern and see new options.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -1332,11 +1270,9 @@
       "jobs": [
         {
           "text": "When my current product has limited growth, I want to map the capabilities I already own and the jobs they could serve, so I can find credible new uses.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I have not yet decided what to build, I want to read my capabilities beside the system's bottlenecks and life cycles, so I can sharpen the question before I pick a solution.",
@@ -1361,11 +1297,9 @@
       "jobs": [
         {
           "text": "When I judge a decision or a plan, I want to ask what would have happened if one key fact were different, so I can see which factors really drive the outcome.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I want to judge a past decision fairly, I want to ask what someone with only the information available at the time would have advised, so I can separate the decision from hindsight.",
@@ -1428,11 +1362,9 @@
       "jobs": [
         {
           "text": "When my team keeps producing the same safe ideas, I want to break the pattern with provocation and random stimuli, so I can reach ideas that ordinary thinking would not.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -1454,11 +1386,9 @@
       "jobs": [
         {
           "text": "When I need people to accept a new way of thinking, I want to tell a story of someone who solved a problem in a new way, so I can inspire them to try new approaches.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -1467,11 +1397,9 @@
       "jobs": [
         {
           "text": "When I define the boundary of a problem, I want to ask who is in, who is out and who decides, so I can see whose interests my definition leaves out.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -1480,11 +1408,9 @@
       "jobs": [
         {
           "text": "When I am stuck on a problem in my own field, I want to search other industries for one that already solved the same shape of problem, so I can borrow the solution instead of going deeper into what I already know.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I find a solution in another industry that seems to fit my problem, I want to check that it works through the same causal chain and not just the same words, so I can avoid transplanting a false match.",
@@ -1509,11 +1435,9 @@
       "jobs": [
         {
           "text": "When I present an argument to people from another culture, I want to check how they expect reasoning to be ordered, so I can make my case in a form they find convincing.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -1522,11 +1446,9 @@
       "jobs": [
         {
           "text": "When I am stuck looking deeper inside my own field, I want to borrow structure from a distant field that already solved a similar problem, so I can find a breakthrough my peers will not look for.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I want an idea that is new in kind and not just one step further down a known path, I want to bring two fields that never meet into collision, so I can get an intersection idea that no single field would produce.",
@@ -1551,11 +1473,9 @@
       "jobs": [
         {
           "text": "When the answers in my own field run out, I want to combine ideas from other fields with mine, so I can create solutions that no single field would produce.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -1564,11 +1484,9 @@
       "jobs": [
         {
           "text": "When I have built several possible futures, I want to find the patterns that recur across all of them, so I can choose an opportunity that holds up whichever future arrives.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I advise a firm that cannot know which future will come, I want a strategy that prepares it for every scenario I built, so I can help it act without betting on one forecast.",
@@ -1612,11 +1530,9 @@
       "jobs": [
         {
           "text": "When I need money to start a venture, I want to get customers to pay before or while I build, so I can grow without giving away equity too early.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -1625,11 +1541,9 @@
       "jobs": [
         {
           "text": "When I see rival designs in my field rise and settle again and again, I want to find where the field sits in the cycle from era of ferment to dominant design, so I can time my move to the next break.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I see a new technology appear in my field, I want to tell whether it builds on our skills or makes them obsolete, so I can decide early whether to adopt it or prepare to be replaced.",
@@ -1674,11 +1588,9 @@
       "jobs": [
         {
           "text": "When I start to explore a new area, I want to first sort how clear cause and effect are and then ask questions that fit that situation, so I can choose the right way to explore.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I hold many tools and cannot tell which to use first, I want to sort my situation by what kind of cause and effect it has, so I can line the tools up in the right order.",
@@ -1708,11 +1620,9 @@
       "jobs": [
         {
           "text": "When I build the business case for an opportunity that is already well-defined, I want to discount its expected future cash flows to today, so I can compare its value with its cost.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -1761,11 +1671,9 @@
       "jobs": [
         {
           "text": "When I line up the points behind my claim, I want to check that each point follows from the one before it, so I can build a deductive chain that holds up and does not mix logics.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -1774,11 +1682,9 @@
       "jobs": [
         {
           "text": "When my problem is complex and its pattern shows only after I act, I want to ask exploratory questions and run small probes, so I can learn what the situation is before I commit.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -1787,11 +1693,9 @@
       "jobs": [
         {
           "text": "When I start to map the system around a problem, I want to name the one component I study and place it inside each larger system that holds it, so I can see at what level the problem really lives.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I see my fix to the component I study keep failing, I want to look one level up at the system that holds it, so I can see that the real problem lives at a higher level.",
@@ -1827,11 +1731,9 @@
       "jobs": [
         {
           "text": "When I have to design a solution and do not know which method to use, I want to pick from a set of systematic design approaches, so I can move from the problem to a solution in a structured way.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -1851,11 +1753,9 @@
       "jobs": [
         {
           "text": "When my team agrees too fast on a plan, I want someone to argue the opposite side on purpose, so I can find the flaws before the world does.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I ask an AI model about my plan and it tends to agree with me, I want to assign it the role of my toughest critic, so I can get the strongest reasons my plan could fail and the assumptions each one attacks.",
@@ -1907,11 +1807,9 @@
       "jobs": [
         {
           "text": "When every fix I try seems to change the problem, I want to test whether the problem is wicked or tame, so I can stop solving the wrong kind of question.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I see a social problem that people explain in many ways, I want to list the competing explanations, so I can see that each one points to a different fix before I choose.",
@@ -1974,11 +1872,9 @@
       "jobs": [
         {
           "text": "When a new offer enters my market, I want to check step by step whether it can disrupt the leaders, so I can respond to a real threat and ignore the false ones.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I plan to enter a market that strong leaders hold, I want to test my offer against the disruption questions, so I can enter where the leaders will not fight back.",
@@ -2034,11 +1930,9 @@
       "jobs": [
         {
           "text": "When I pick a domain to work in, I want to map its parts and the trends that change it, so I can see where new problems will appear.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I start to build scenarios for a domain, I want to list every force shaping it that I can find, so I can have a wide range of raw material before I choose the critical uncertainties.",
@@ -2063,11 +1957,9 @@
       "jobs": [
         {
           "text": "When I do not know what kind of situation I am in, I want to judge how clear cause and effect are, so I can place it in the right domain and act in the right order.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I cannot tell which kind of situation I am in at all, I want to break it into parts and place each part in its own domain, so I can treat each part the right way.",
@@ -2183,11 +2075,9 @@
       "jobs": [
         {
           "text": "When my technology can serve both a civilian market and a defense market, I want to plan for both buyers and how each adopts, so I can choose a path to market that each buyer can accept.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I plan to prove a technology first in an extreme and expensive setting, I want to see whether it can spill back into a mass market once proven, so I can plan the path to scale.",
@@ -2247,11 +2137,9 @@
       "jobs": [
         {
           "text": "When I see new technologies appear around my domain, I want to scan and map them, so I can see which ones could open or close an opportunity.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -2260,11 +2148,9 @@
       "jobs": [
         {
           "text": "When I lead a team through pressure and conflict, I want to check my self-awareness, self-control, motivation, empathy and social skill, so I can lead the people and not only the tasks.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -2273,11 +2159,9 @@
       "jobs": [
         {
           "text": "When a technical decision can affect public health, safety, or welfare, I want to reason through its ethical effects before I act, so I can lead the team to a decision I can defend.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -2315,11 +2199,9 @@
       "jobs": [
         {
           "text": "When I am building a new venture under real uncertainty, I want to act, learn from customers, and pivot in short loops, so I can find a business that works instead of following a fixed corporate plan.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -2328,11 +2210,9 @@
       "jobs": [
         {
           "text": "When I have several opportunities that all look attractive, I want to evaluate each one against the same criteria, so I can tell which one is worth my time and money.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -2369,11 +2249,9 @@
       "jobs": [
         {
           "text": "When a business case is built and someone is about to invest in it, I want to check its environmental, social and governance risks, so I can find what is wrong with it before the money is committed.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -2394,11 +2272,9 @@
       "jobs": [
         {
           "text": "When I try to see how my product category will change, I want to treat each product as a variant that the market selects or drops, so I can see which designs are likely to survive.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I keep improving the product I already have, I want to ask whether a new species of technology could replace it, so I can see a break that more improvement will never reach.",
@@ -2466,11 +2342,9 @@
       "jobs": [
         {
           "text": "When I start a venture or a project, I want to choose the right people before I choose the direction, so I can adapt when the plan changes.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -2508,11 +2382,9 @@
       "jobs": [
         {
           "text": "When many organizations try to solve one social problem together, I want to set up a common agenda and the other conditions of collective impact, so I can make their separate efforts add up.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -2533,11 +2405,9 @@
       "jobs": [
         {
           "text": "When I first describe a problem, I want to answer who, what, when, where and why, so I can have the basic facts before I analyze it.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I am about to write a well-defined problem statement for an opportunity, I want to gather its story with the five W's first, so I can write a sentence that rests on facts and not on a guess.",
@@ -2554,11 +2424,9 @@
       "jobs": [
         {
           "text": "When I want my organization to ask better questions, I want a step-by-step way to bring the questioning practice into its routines, so I can make it a habit and not a single workshop.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -2663,11 +2531,9 @@
       "jobs": [
         {
           "text": "When the question I am asked is vague or badly framed, I want to clarify the question first and then check that my answer fits it, so I can avoid giving a good answer to the wrong question.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -2703,11 +2569,9 @@
       "jobs": [
         {
           "text": "When I take funding for a new or disruptive venture, I want to tell patient capital from impatient capital, so I can avoid money that forces growth before the venture is ready.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -2716,11 +2580,9 @@
       "jobs": [
         {
           "text": "When my argument is too tangled to follow in text, I want to draw its claims and links as a map, so I can see where the logic breaks.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -2741,11 +2603,9 @@
       "jobs": [
         {
           "text": "When I compete against a much larger player, I want to pick small, fast moves where size does not help them, so I can win ground with fewer resources.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -2754,11 +2614,9 @@
       "jobs": [
         {
           "text": "When people doubt they can do something new, I want to lead them through small steps they can succeed at, so I can build their confidence to act on their own.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -2891,11 +2749,9 @@
       "jobs": [
         {
           "text": "When I work across several domains, I want to find the links between ideas that are far apart in meaning but share structure, so I can spot surprising cross-domain connections that others miss.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I must choose which of several ideas to take forward, I want to prefer the ones whose insight is surprising and not obvious, so I can put my effort on ideas that could change the future.",
@@ -2943,11 +2799,9 @@
       "jobs": [
         {
           "text": "When I show a concept to users, I want to ask what they like and what they wish were different, so I can get honest feedback that I can act on.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -2956,11 +2810,9 @@
       "jobs": [
         {
           "text": "When I see a group discussion on a messy problem go in circles, I want to map the issues, positions, and arguments as a dialogue map, so I can see where we agree, where we differ, and what is still open.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -2969,11 +2821,9 @@
       "jobs": [
         {
           "text": "When I find that the current system limits what I can imagine, I want to design the ideal system from scratch and then work back to today, so I can aim for what should exist and not only patch what does.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -2982,11 +2832,9 @@
       "jobs": [
         {
           "text": "When my team needs new ideas fast, I want to run a structured session that first goes wide and then narrows down, so I can leave with a few strong ideas instead of a pile of notes.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -2995,11 +2843,9 @@
       "jobs": [
         {
           "text": "When I have several separate facts that point the same way, I want to group them under one claim they all support, so I can build a conclusion that holds even if one fact is weak.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I group points at one level of my argument, I want to check that they all follow one logic, either a chain or an inductive group, so I can keep the argument from falling apart under one follow-up question.",
@@ -3027,11 +2873,9 @@
       "jobs": [
         {
           "text": "When innovation in my organization happens by accident, I want to set up a repeatable way to choose, run and review innovation work, so I can make it happen on purpose.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -3040,11 +2884,9 @@
       "jobs": [
         {
           "text": "When I must show whether my innovation work is paying off, I want to pick a balanced set of measures for what goes in, how the work moves and what comes out, so I can judge progress by results and not by activity.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I run a venture that has no revenue or market share yet, I want to measure progress through learning milestones run in order, so I can prove with numbers that we are learning and not only busy.",
@@ -3116,11 +2958,9 @@
       "jobs": [
         {
           "text": "When I start an innovation effort, I want to first ask what type of problem I face and then pick the tools for that type, so I can follow a path that fits the problem instead of one fixed sequence.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I run many ideas through an organization, I want to pass each one through set stages with a check between them, so I can stop weak ideas before they cost too much.",
@@ -3156,11 +2996,9 @@
       "jobs": [
         {
           "text": "When I plan the future of a system with the people in it, I want to design together the system we would build from scratch today, so I can plan toward it instead of only fixing today's problems.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -3169,11 +3007,9 @@
       "jobs": [
         {
           "text": "When I have an invention to record, I want each part of the disclosure to drive a protection decision, so I can decide if and how broadly to protect it.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -3415,11 +3251,9 @@
       "jobs": [
         {
           "text": "When I design a business model, I want to start from the job the customer hires me for, so I can build the model around the progress customers will pay for.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -3428,11 +3262,9 @@
       "jobs": [
         {
           "text": "When I have a vague sense of what my users need, I want to write each need as a job statement with a direction of improvement, a measure and the outcome they want, so I can turn the need into a well-defined problem I can test.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I hear customers say which product they prefer, I want to restate it as the progress they are trying to make, so I can see the opportunity that no current product serves well.",
@@ -3457,11 +3289,9 @@
       "jobs": [
         {
           "text": "When I suspect others see things about me or my team that I do not, I want to sort what is known to me and known to others, so I can find my blind spots.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -3480,11 +3310,9 @@
       "jobs": [
         {
           "text": "When my forecast depends on expert judgment, I want to control for bias with structured methods such as Delphi, so I can trust the forecast more than one person's opinion.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I see a meeting decide by the loudest or most senior voice, I want experts to answer anonymously in several rounds, so I can keep rank from distorting the answer.",
@@ -3541,11 +3369,9 @@
       "jobs": [
         {
           "text": "When my thinking keeps running down the same obvious track, I want to jump sideways on purpose with a provocation, so I can reach ideas that step-by-step logic would not give me.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -3586,11 +3412,9 @@
       "jobs": [
         {
           "text": "When my process wastes time and effort, I want to remove every step that adds no value for the customer, so I can deliver more with less.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -3662,11 +3486,9 @@
       "jobs": [
         {
           "text": "When I prepare my venture for investment or a deal, I want to review its corporate, IP, contract, litigation and regulatory exposure by risk tier, so I can find the legal problems before an investor does.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I have signed a term sheet and the no-shop period starts, I want to have my legal and business records ready for the investor's review, so I can close the round inside that short period.",
@@ -3741,9 +3563,15 @@
       "name": "Logic Assessment",
       "jobs": [
         {
+          "text": "When I have built an argument for my venture, I want to check its structure, relevance, gaps and overlaps, evidence, and clarity, without turning the check into a score, so I can fix the weak links before someone else finds them.",
+          "status": "ruled",
+          "main": true,
+          "pws_backed": false
+        },
+        {
           "text": "When I have built an argument for my venture, I want to score its structure, relevance, gaps and overlaps, evidence, and clarity, so I can fix the weak links before someone else finds them.",
           "status": "draft",
-          "main": true,
+          "main": false,
           "pws_backed": true,
           "confidence": "medium",
           "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
@@ -3850,11 +3678,9 @@
       "jobs": [
         {
           "text": "When I look for where new business opportunities will come from, I want to scan my domain for changes in technology, in political and regulatory rules, in social and demographic factors and in industry structure, so I can find the problems and openings those changes create.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I have picked a domain that is changing, I want to trace what each big change destroys and which dominant designs it breaks, so I can name the next big problems worth solving.",
@@ -3904,11 +3730,9 @@
       "jobs": [
         {
           "text": "When an innovation project has many parallel tasks and deadlines, I want one shared timeline, so I can see what is due and keep the work moving.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -4008,11 +3832,9 @@
       "jobs": [
         {
           "text": "When I study the long-term future of a domain, I want to find the large, slow trends that change whole societies, so I can see the problems and opportunities they will create.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -4180,11 +4002,9 @@
       "jobs": [
         {
           "text": "When I face a large societal challenge, I want to break it into one bold, concrete mission that many actors can work toward, so I can aim innovation at the problem and not at one industry.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -4288,9 +4108,15 @@
       "name": "Neo4j-Powered Pyramid Logic Assessment Framework",
       "jobs": [
         {
+          "text": "When I have built an argument, I want to check its structure, relevance, grouping, evidence and clarity, without turning the check into a score, so I can find the weakest part before someone else does.",
+          "status": "ruled",
+          "main": true,
+          "pws_backed": false
+        },
+        {
           "text": "When I have built an argument, I want to score its structure, relevance, grouping, evidence and clarity, so I can find the weakest part before someone else does.",
           "status": "draft",
-          "main": true,
+          "main": false,
           "pws_backed": true,
           "confidence": "medium",
           "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
@@ -4396,11 +4222,9 @@
       "jobs": [
         {
           "text": "When my team cannot build every idea alone, I want to bring ideas in from outside and send unused ideas out, so I can move faster than my own lab allows.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I want users to help shape my next products, I want to open a program where users design new products, so I can draw on ideas from outside my team.",
@@ -4436,11 +4260,9 @@
       "jobs": [
         {
           "text": "When I see events and trends that seem unrelated, I want to look for the pattern that connects them, so I can spot an opportunity that others walk past.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I study a body of research or a technology field, I want to look for the holes in the pattern as well as the whole, so I can find the missing piece where an opportunity sits.",
@@ -4469,11 +4291,9 @@
       "jobs": [
         {
           "text": "When I know the outcomes customers want but not which ones matter most, I want to score each outcome on importance and current satisfaction, so I can find the underserved outcomes worth building for.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I write down what a customer needs from a step, I want to phrase it as an outcome with a direction of improvement and a unit of measure, so I can score how well that outcome is satisfied today.",
@@ -4490,11 +4310,9 @@
       "jobs": [
         {
           "text": "When I find a good opportunity, I want to check how long the window stays open before the uncertainty falls and better funded players arrive, so I can act while a small team can still win.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I see the old standard in my field cracking and no new design has won yet, I want to treat that stretch as the window to enter, so I can move while incumbents cannot buy their way to safety.",
@@ -4536,11 +4354,9 @@
       "jobs": [
         {
           "text": "When I get a result, good or bad, I want to sort how much came from my decision and how much from luck, so I can learn the right lesson from it.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I hear people call a forecast wrong only because the unlikely outcome happened, I want to ask whether the forecast was sound when it was made, so I can avoid judging the decision by its result.",
@@ -4584,11 +4400,9 @@
       "jobs": [
         {
           "text": "When I study a process or a user's day, I want to mark the steps where people struggle against how well each step works, so I can find the pain worth solving.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I test whether a pain is real, I want to score it by what people did about it, such as time, money or a workaround, so I can trust actions over kind words.",
@@ -4735,11 +4549,9 @@
       "jobs": [
         {
           "text": "When I hold more opportunities in my bank than I can pursue, I want to choose a small set of the best ones to carry forward as well-defined problems, so I can spread my bets and not stake everything on one guess.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I plan growth for a company that already has a core business, I want to split my innovation into now, new and next, so I can keep today's business strong while I seed the future.",
@@ -4776,11 +4588,9 @@
       "jobs": [
         {
           "text": "When I have a problem that is still vague, I want to move it step by step from an open area to a bounded, testable statement, so I can work on a problem I can actually solve.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I write a problem statement that sounds specific, I want to check it for soft words and for success criteria that sit outside the sentence, so I can catch a problem that is still Ill-Defined before I try to solve it.",
@@ -4798,11 +4608,9 @@
       "jobs": [
         {
           "text": "When I start on a vague problem or opportunity, I want to place it in its larger system, state the goal and map the hierarchy, so I can see where the real problem sits before I narrow it.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I have mapped the levels of a system, I want to ask how to improve its elements, their interactions, the whole and its purpose, so I can list innovation opportunities at each level.",
@@ -4888,11 +4696,9 @@
       "jobs": [
         {
           "text": "When I start on a problem or an opportunity, I want to name it, place it in the larger system and state my goal, so I can work on the right problem at the right level.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -4995,11 +4801,9 @@
       "jobs": [
         {
           "text": "When I get ready to pitch my venture, I want to lead with one main problem and state my answer first, so I can make the listener care before I show the solution.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I have drafted my pitch and it sounds good, I want to run it back through is it real, can we win and is it worth it, so I can turn a story into a pitch that holds up.",
@@ -5107,11 +4911,9 @@
       "jobs": [
         {
           "text": "When I have a felt struggle but no clear problem yet, I want to name the job people are trying to get done and test whether it is a problem worth solving, so I can build my opportunities on a real need.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I have found a job that no current product does well, I want to trace the lagging part of the system behind it, so I can tell whether I hold a well-defined problem or am still exploring.",
@@ -5136,11 +4938,9 @@
       "jobs": [
         {
           "text": "When I build scenarios of possible futures, I want to test each opportunity they show with the validation questions, so I can keep only the opportunities that hold up.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I see my scenarios surface a handful of candidate opportunities, I want to deposit them in my bank of opportunities beside what my other tools found, so I can compare them before I choose which to validate.",
@@ -5176,11 +4976,9 @@
       "jobs": [
         {
           "text": "When I must commit to an uncertain opportunity, I want to make small investments that keep my right to expand or stop later, so I can learn before I bet big.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I see my company wave off an early technology that could end its core business, I want to fund it as a real option and protect it, so I can keep the right to grow it if it proves out.",
@@ -5258,11 +5056,9 @@
       "jobs": [
         {
           "text": "When I ask whether an organization can pursue a new or disruptive opportunity, I want to check its resources, processes, and values, so I can see what it can and cannot do.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When a large incumbent is slow to answer a new threat, I want to check its resources, processes and values one by one, so I can find what really blocks it from responding.",
@@ -5354,11 +5150,9 @@
       "jobs": [
         {
           "text": "When I weigh an opportunity in my bank, I want to score its risk as the cost of a first honest test in money, months and reputation, so I can stage the bet small enough to survive a no.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I can find a statistic with a history behind what I do not know, I want to treat it as risk and insure, hedge, diversify or reduce it, so I can save exploration for what has no odds.",
@@ -5429,11 +5223,9 @@
       "jobs": [
         {
           "text": "When I work in a complex situation where cause and effect are unclear, I want to run small experiments that are safe to fail, so I can watch what grows and learn without a big loss.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -5495,15 +5287,25 @@
       ]
     },
     {
+      "name": "Scenario Analysis Framework",
+      "jobs": [
+        {
+          "text": "When I need cross-scenario problems: the problems common to all or most scenarios, each with the scenarios it appears in; the shared inputs, outcomes and uncertainties; what could start today; written as problems, not a strategy. unknowns stay as placeholders, for example [appears in: not checked], I want to use Scenario Planning, so I can examine the result before deciding what to do next.",
+          "status": "ruled",
+          "main": true,
+          "pws_backed": false,
+          "basis": "PWS-Book toolbox methods/scenario-planning/record.json jobs[0], Phase 52"
+        }
+      ]
+    },
+    {
       "name": "Scenario Logic",
       "jobs": [
         {
           "text": "When I build scenarios of the future, I want to check that each one holds together by its own logic, so I can trust it enough to look for opportunities inside it.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -5628,11 +5430,9 @@
       "jobs": [
         {
           "text": "When my first version worked and I plan the next one, I want to resist adding every feature I held back, so I can avoid an overbuilt second system.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -5641,11 +5441,9 @@
       "jobs": [
         {
           "text": "When my market looks stable, I want to watch for weak signals at its edges, so I can see a turning point coming before it hits me.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -5667,11 +5465,9 @@
       "jobs": [
         {
           "text": "When I have many texts about a domain, I want to map the concepts and how they link, so I can find hidden clusters and gaps between ideas.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -5692,11 +5488,9 @@
       "jobs": [
         {
           "text": "When I want to think more creatively in my daily work, I want to practice Leonardo's habits of curiosity, learning from experience, sharp senses, comfort with ambiguity and seeing connections, so I can notice links that others miss.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -5705,11 +5499,9 @@
       "jobs": [
         {
           "text": "When my organization keeps repeating the same mistakes, I want to check it for Senge's learning disabilities, so I can find what stops it from learning and adapting.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -5718,11 +5510,9 @@
       "jobs": [
         {
           "text": "When my organization bets on a single forecast, I want to build a small set of distinct scenarios in the way Shell did, so I can prepare for a shock before it happens.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -5731,11 +5521,9 @@
       "jobs": [
         {
           "text": "When leaders expect one future, I want to tell two contrasting and plausible stories from the same facts, so I can break their single view and prepare for both.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -5803,11 +5591,9 @@
       "jobs": [
         {
           "text": "When I look for where new opportunities come from, I want to map my ties and find the weak ties and bridges to other groups, so I can reach the new information that shows an opportunity.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -5816,11 +5602,9 @@
       "jobs": [
         {
           "text": "When people disagree about what the problem even is, I want to map the messy situation and each group's view of it, so I can agree on changes that are both wanted and possible.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I explore an undefined problem space where nobody owns the question yet, I want to frame the messy situation as a system of views, so I can start the search with a map and not a guess.",
@@ -5865,11 +5649,9 @@
       "jobs": [
         {
           "text": "When I see my venture face hard facts, I want to face them fully and still keep faith that I will succeed, so I can act on reality without losing heart.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -5910,11 +5692,9 @@
       "jobs": [
         {
           "text": "When a force is already moving in my domain, I want to follow its line forward in clear steps, so I can see what it will destroy and what problems it will open.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I choose an axis for a scenario, I want to check whether a plain extrapolation would already have called it, so I can drop settled forces that only look uncertain.",
@@ -6027,11 +5807,9 @@
       "jobs": [
         {
           "text": "When I have found a leverage point in a system that no one controls, I want to help the people in it see the larger system and act on it together, so I can move the whole system and not just my part.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -6096,11 +5874,9 @@
       "jobs": [
         {
           "text": "When my problem is tangled with other problems and every fix changes the system, I want to map how the parts connect and push where the map shows a lever, so I can address the problem without making the system worse.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When my push on a system has worked, I want to ask what the system does back, so I can catch the side effects before they undo the gain.",
@@ -6125,11 +5901,9 @@
       "jobs": [
         {
           "text": "When the market for my opportunity already exists and can be counted, I want to estimate the total, serviceable and obtainable market, so I can see how big the part I can really reach is.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -6179,11 +5953,9 @@
       "jobs": [
         {
           "text": "When a solution already exists in another industry, I want to move it into the domain where the problem is open, so I can solve the problem with proven technology.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -6211,11 +5983,9 @@
       "jobs": [
         {
           "text": "When my work is in progress and I cannot see its problems, I want candid feedback from peers who have no power over it, so I can improve it while I stay in charge.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I set up project teams from different fields, I want them to give feedback on each other's work in progress, so I can combine their views into a better result.",
@@ -6232,11 +6002,9 @@
       "jobs": [
         {
           "text": "When I am offered many options that all sound useful, I want to keep only those that fit my core purpose, so I can make decisions that stay true to why the venture exists.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -6293,11 +6061,9 @@
       "jobs": [
         {
           "text": "When my organization keeps repeating the same mistakes, I want to build personal mastery, mental models, shared vision, team learning and systems thinking, so I can turn it into an organization that learns.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -6306,11 +6072,9 @@
       "jobs": [
         {
           "text": "When I am tempted to change direction after every setback, I want to keep pushing in one consistent direction, so I can build momentum that compounds over time.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -6386,11 +6150,9 @@
       "jobs": [
         {
           "text": "When I run a company that does well by serving its best customers, I want to see how a cheaper, simpler offer could grow from below, so I can act before good management makes me miss it.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I start a new venture against strong incumbents, I want to compete in the emerging and disruptive space they tend to lose and not in their sustaining race, so I can avoid the fight their customers and resources let them win.",
@@ -6434,11 +6196,9 @@
       "jobs": [
         {
           "text": "When I gather a group to generate ideas, I want to design the session with clear rules and a strong question, so I can get many good ideas and not a few safe ones.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -6494,11 +6254,9 @@
       "jobs": [
         {
           "text": "When I notice scattered early signals at the edge of my field, I want to group them into patterns and test them as possible trends, so I can prepare before the trend becomes obvious to everyone.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "low",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I suspect the dominant design in my field is starting to break, I want to watch for user complaints, fringe experiments and voices that say the status quo cannot last, so I can see the break before it is obvious.",
@@ -6515,11 +6273,9 @@
       "jobs": [
         {
           "text": "When my organization must run today's business and build tomorrow's, I want to split the work into managing the present, letting go of the past and creating the future, so I can fund all three without one killing the others.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -6528,11 +6284,9 @@
       "jobs": [
         {
           "text": "When I plan an intervention in a system, I want to lay out the causal path from my activities to the outcome and the assumption behind each step, so I can see which link I must test first.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I work with stakeholders who disagree about which interventions will work, I want to draw each stakeholder's theory of change as an explicit causal map, so I can help them understand each other and check their assumptions.",
@@ -6586,11 +6340,9 @@
       "jobs": [
         {
           "text": "When I must decide without knowing how things will turn out, I want to treat the choice as a bet with odds, so I can judge my decision by its quality and not only by its result.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -6659,11 +6411,9 @@
       "jobs": [
         {
           "text": "When I must judge how innovation will change an industry, I want to read the signals of change, the likely winner of each competitive battle and the strategic choices each firm makes, so I can predict where the industry goes from theory and not from guesswork.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I assume today's way of doing things will last, I want to ask which signals of change I am ignoring, so I can see which future is coming before others do.",
@@ -6680,11 +6430,9 @@
       "jobs": [
         {
           "text": "When my product does one job well and I plan how to grow it, I want to decide whether it should scale as a tool that finds more people with that job or as a platform that lets others do jobs I never planned, so I can choose the right way to scale.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I design a business model, I want to check whether my offer needs two or more groups that need each other, so I can plan which side to bring in first.",
@@ -6708,9 +6456,15 @@
       "name": "Top-Down Approach",
       "jobs": [
         {
+          "text": "When I need to size a market that already exists, I want to start from the total market and cut it down step by step, so I can estimate the share I can reach.",
+          "status": "ruled",
+          "main": true,
+          "pws_backed": false
+        },
+        {
           "text": "When I teach a hard topic, I want to start from the big idea and move down level by level to the details, so I can help learners see how each part fits.",
           "status": "draft",
-          "main": true,
+          "main": false,
           "pws_backed": true,
           "confidence": "medium",
           "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
@@ -6738,6 +6492,18 @@
       ]
     },
     {
+      "name": "Trend Analysis",
+      "jobs": [
+        {
+          "text": "When exploring a domain, help me identify, understand and evaluate emerging patterns of change, so I can anticipate how the domain may evolve and discover new problems worth solving before they become obvious.",
+          "status": "ruled",
+          "main": true,
+          "pws_backed": false,
+          "basis": "owner-authored 2026-11-30 (navigator), Phase 52"
+        }
+      ]
+    },
+    {
       "name": "trend extrapolation framework",
       "alias_of": "Structured Trend Extrapolation Process",
       "jobs": []
@@ -6746,9 +6512,15 @@
       "name": "Trend Line Projection",
       "jobs": [
         {
+          "text": "When I see a change happening out there and have data on how it moved, I want to project its line forward while I remember that a plain projection keeps my thinking incremental, so I can find how to exploit the change before it is obvious to everyone.",
+          "status": "ruled",
+          "main": true,
+          "pws_backed": false
+        },
+        {
           "text": "When I have data on how a trend moved in the past, I want to project its line forward, so I can estimate where it will be and when it will matter.",
           "status": "draft",
-          "main": true,
+          "main": false,
           "pws_backed": true,
           "confidence": "medium",
           "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
@@ -6800,11 +6572,9 @@
       "jobs": [
         {
           "text": "When I want more insights, I want to look for them along more than one path, not only by escaping a fixation, so I can find insights that a single path would miss.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When every option inside my current frame has failed, I want to reverse the assumption I have been holding fixed, so I can break out of the trap and reach an insight.",
@@ -6976,11 +6746,9 @@
       "jobs": [
         {
           "text": "When I want to understand a user's whole experience, I want to map every step and how they feel at each one, so I can find the hidden pains and openings between the touchpoints.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "medium",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         }
       ]
     },
@@ -7101,11 +6869,9 @@
       "jobs": [
         {
           "text": "When I have a product idea, I want to match it to the jobs, pains, and gains of a specific customer, so I can make a product that customers want.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When I look for new jobs to be done by changing my industry's terms of competition, I want to think in terms of pains and gains, so I can find trade-offs that point to jobs nobody serves.",
@@ -7182,11 +6948,9 @@
       "jobs": [
         {
           "text": "When one tool has shown me a gap but not an opportunity, I want to hand that diagnosis to a second tool, so I can turn the gap into an opportunity I can act on.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
-          "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "pws_backed": false
         },
         {
           "text": "When my ideas come by accident from things I happen to see or feel, I want to run them through a planned chain of tools, so I can replace random ideas with structured discovery.",
