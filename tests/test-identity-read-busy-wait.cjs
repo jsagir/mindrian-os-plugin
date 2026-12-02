@@ -5,11 +5,12 @@
  *
  * Found 2026-12-02 while integrating the Phase 367 background catch-up: room_bind right after a write was refused
  * with "room.db is in use by another process" (tests/test-startup-flows.cjs flaked) because the read-only opener
- * sets no busy timeout. readRoomIdentity now sets PRAGMA busy_timeout (IDENTITY_READ_BUSY_MS).
+ * sets no busy timeout. The opener now sets PRAGMA busy_timeout (READ_ONLY_BUSY_MS), capped in hook processes.
  *
  * Arms:
  *   A1 a writer holds an exclusive lock for ~600 ms; the read waits and does NOT answer room_db_unreadable.
  *   A2 the wait is bounded: a lock held far longer than the wait still ends in room_db_unreadable.
+ *   A3 the shared read-only opener (navigation.openRoomDbReadOnlyForCaller) itself waits, so every caller gets it.
  *
  * Node built-ins only. CJS. No framework.
  */
@@ -73,6 +74,19 @@ function holdLock(dbPath, holdMs) {
     child.kill();
     if (res.reason !== 'room_db_unreadable') throw new Error('expected room_db_unreadable, got ' + res.reason);
     if (waited > 4500) throw new Error('waited ' + waited + ' ms, longer than the bound');
+  });
+
+  await check('A3 the shared read-only opener waits out a short lock and then reads', async () => {
+    const { dir, dbPath } = makeRoom();
+    const child = await holdLock(dbPath, 600);
+    const nav = require(path.join(ROOT, 'lib/core/navigation.cjs'));
+    const t0 = Date.now();
+    const ro = nav.openRoomDbReadOnlyForCaller(dir);
+    if (!ro) throw new Error('the opener returned no handle');
+    try {
+      ro.prepare('SELECT count(*) AS n FROM identity').get();
+    } finally { try { ro.close(); } catch (_e) { /* best effort */ } child.kill(); }
+    if (Date.now() - t0 < 300) throw new Error('read in ' + (Date.now() - t0) + ' ms, so the lock was not held');
   });
 
   console.log('identity-read-busy-wait: ' + (failed ? failed + ' FAILED' : 'all passed'));
