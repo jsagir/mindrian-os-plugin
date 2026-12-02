@@ -322,7 +322,27 @@ async function runEgress() {
   console.log(`E4 brain calls: suggest_next off=${suggestOff} on=${suggestOn}; decide off=${decideOff} on=${decideOn}`);
   assert.ok(!JSON.stringify(captured || []).includes(marker), 'marker leaked to chainOfferForReach args');
   const allReasons = rows.flatMap(r => matcher.matchJobs(r.text).reason_tokens);
-  for (const token of allReasons) assert.ok(!JSON.stringify(captured || []).includes(token), `reason token in chain payload: ${token}`);
+  // Entry 45 (counsel-approved with conditions, activation pending): the only thing the matcher may hand a Theo route
+  // is the closed payload of lib/core/intent/job-key-payload.cjs. Check that payload for every row, then check that the
+  // chain offer args hold no reason word. A plain substring test cannot tell a reason word from a field name
+  // ("evidence") or a short word inside another word ("for"), so the offer is read as data: a closed set of keys and
+  // whole words in string values.
+  const jobKey = require('../lib/core/intent/job-key-payload.cjs');
+  const matchOn = { env: { MINDRIAN_INTENT_MATCH: 'on' } };
+  for (const row of rows) {
+    const match = matcher.matchJobs(row.text, matchOn);
+    const payload = jobKey.jobKeyFromMatch(match, {});
+    if (!payload) continue;
+    for (const key of Object.keys(payload)) assert.ok(jobKey.PAYLOAD_KEYS.includes(key), `job key payload carries a key outside the closed set: ${key}`);
+    assert.ok(jobKey.JOB_IDS.includes(payload.job_id), `job key payload carries a job id outside the closed list: ${payload.job_id}`);
+    assert.ok(!JSON.stringify(payload).includes('reason'), 'job key payload carries a reason field');
+  }
+  const OFFER_KEYS = ['companions', 'dispatch', 'evidence', 'posture', 'reach_id', 'signal'];
+  const valueWords = [];
+  const walkValues = (v) => { if (typeof v === 'string') valueWords.push(...v.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)); else if (Array.isArray(v)) v.forEach(walkValues); else if (v && typeof v === 'object') Object.values(v).forEach(walkValues); };
+  walkValues(captured || []);
+  for (const offer of (captured || [])) for (const key of Object.keys(offer || {})) assert.ok(OFFER_KEYS.includes(key), `chain payload carries a key outside the closed set: ${key}`);
+  for (const token of allReasons) assert.ok(!valueWords.includes(String(token).toLowerCase()), `reason token in chain payload: ${token}`);
   const bornHook = require('./helpers/isolated-home-36925.cjs').birthFixtureRoom({ iso, slug: 'hook-room', vname: 'Test Venture', ventureText: 'Test venture onboarding platform' });
   assert.ok(bornHook && bornHook.ok === true, 'E2 fixture birth failed');
   const hookRoom = fs.realpathSync(bornHook.roomDir);

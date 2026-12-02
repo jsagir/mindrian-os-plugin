@@ -8,6 +8,10 @@
 
 - The face panel in the Claude Code terminal opens with Theo and your room goal. It shows where work will be filed, the goal chosen for that room, and a next command when the room selector has a fresh match. Prepare puts the command into an empty draft for review. Open Theo and room details for the full face and room tree, or type `/mos-focus` to return. An ask to Theo can send the framework name, problem type and an optional short excerpt of your words. Turn the excerpt off with `/mos-words`. <!-- quick-261128-mos-face -->
 
+### Known
+
+- **The local job matcher (Phase 406 plan P5) ships switched off, and stays off.** Its held-out gate failed once and it was not retuned. A closed payload builder for the one approved Theo route (canon Appendix D entry 45, counsel-approved with conditions, activation pending) is in, with a test that pins every payload to the job id, problem type and Cynefin domain values; phase and framework ids are not sent until the route's schema lists exist. The matcher sends nothing to the Brain today. Do not switch `MINDRIAN_INTENT_MATCH` on until counsel's activation conditions are met.
+
 ## [2.0.0-beta.97] - 2026-11-28
 
 ### Fixed
