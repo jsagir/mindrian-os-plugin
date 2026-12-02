@@ -240,6 +240,15 @@ function createServer() {
     { instructions: RUNTIME_INSTRUCTIONS }
   );
 
+  // Phase 367 design 5.3: every governed tool call starts one debounced graph catch-up run for its room.
+  // The wrapper forwards each registerTool config untouched, so the wire is unchanged. It is installed
+  // before any tool registration; a load failure writes one stderr line and the server still starts.
+  try {
+    require('../lib/mcp/graph-catchup-spawn.cjs').installCatchupWrapper(s, { roomDir, surface: surface.surface });
+  } catch (e) {
+    try { process.stderr.write('[mindrian-os] graph catch-up wrapper not installed: ' + (e && e.message ? e.message : String(e)) + '\n'); } catch (_w) { /* ignore */ }
+  }
+
   // quick 261026-s8c item 2: one stderr line per connection with the client
   // name and version. oninitialized fires on a legacy-era connection only; the
   // first status_read call is the second hook (lib/mcp/tools/status.cjs).
@@ -353,6 +362,8 @@ function exitAfterTeardown(signal) {
   const backstop = setTimeout(() => process.exit(0), 2000);
   if (typeof backstop.unref === 'function') backstop.unref();
   (async () => {
+    // Phase 367 design 5.3: a pending trailing catch-up run starts before the server exits.
+    try { require('../lib/mcp/graph-catchup-spawn.cjs').flushPending(); } catch (_e) { /* best effort */ }
     if (httpServer) {
       try { httpServer.close(() => {}); } catch (_e) { /* best effort */ }
     }

@@ -448,3 +448,25 @@ memory-and-findings.md.
 - `computeHash` is a 32-bit compare; a collision leaves one file unindexed until its next change.
 - The confidence floor of the section ledger moves between rebuilds (RCA 395-tests-after-beta93);
   not touched here.
+
+## 13. Addendum 2026-11-27: spike S1 result and the merged surface (design change)
+
+Source: `367-S1-RESULT.md` (spike 012) and the owner ruling "Continue the build" (card in jsagi-42,
+2026-11-27). This addendum changes the Desktop and Cowork surface rows only. Sections 1 to 12 stay as
+written; where they say "Cowork", read the rows below.
+
+| Surface | Before (r7) | After (addendum) |
+|---------|-------------|------------------|
+| Desktop | Local stdio MCP server; trigger = every governed tool call (5.3); S1 legs A1 and A2 decide the spawn form | Unchanged trigger. S1 PROVEN for Desktop: a detached child survives the end of the request (A1) and reached `complete` with Desktop quit about 2 s after the spawn (A2; the exact quit time is UNVERIFIED). The spawn form is `detached` (5.3 spawn rule); the `worker_threads` fallback is not built. |
+| Cowork | A separate host (sandbox); S1 legs B1 and B2 decide survival there | On a merged account, Cowork and chat are one Claude (Anthropic help article 16761823). The conversation runs in the cloud and reaches the local MCP server through the Desktop device bridge (tools appear as `mcp__remote-devices__<server>__*`). The merged chat is treated as the Desktop bridge: the local server runs on the Desktop host, so the Desktop row covers it. Local tools, and so the trigger, run only while Desktop is open. Legs B1 and B2 are NOT RUN (no separate Cowork mode). |
+
+Rules that follow:
+- The server code paths named "Cowork" in sections 5.3 and 10 stay: the Streamable HTTP transport
+  and the flag-OFF session-less write to the registry room still exist in `scripts/mindrian-mcp-server.cjs`.
+  The census (`tests/test-367-governed-census.cjs`) keeps its "Cowork HTTP" leg, and AC2 keeps its
+  session-less leg. They test code paths, not a separate product surface.
+- A separate Cowork sandbox (an account without the merge) stays UNVERIFIED. A lost run there shows
+  as `catchup_state` 5 (run_pid_dead) in the doctor counts of section 7; the next trigger recovers
+  (section 12).
+- When Desktop quits during a run, a child that dies loses nothing: the next governed call, or the next
+  CLI Stop or SessionStart, diffs the whole tree again.

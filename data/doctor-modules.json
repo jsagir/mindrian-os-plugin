@@ -194,6 +194,15 @@
       "description": "Room-graph integrity counts (Phase 343): edge rows whose source or target id has no node row, claim nodes with no SOURCED_FROM or DERIVED_FROM out-edge, proposed nodes past the review window, edge rows carrying a type outside the writeEdge allowlist, unresolved CONTRADICTS edges and self-referencing edges. Reads through the read-only navigation door; scopes to the active room by default and every registered room plus fleet totals under --cascade-rooms. Check-only: raw counts only, no claim in either direction, per SEED-074's hard guard."
     },
     {
+      "id": "graph-catchup-health",
+      "introduced_version": "2.0.0-beta.94",
+      "cadence": "always",
+      "flag": null,
+      "fix_supported": false,
+      "runner": "lib/core/doctor/graph-catchup-health-module.cjs",
+      "description": "Graph catch-up health (Phase 367 design section 7): warns when a room's last graph catch-up run failed or died (the status file says running but the runner process is gone), or when a card answer has waited in the room's card spool for more than 24 hours. Reads the numbers of room-graph-integrity's measureCatchup, which stays never-warn (Phase 343, SEED-074); the owner placed the warn in this separate check on 2026-11-27. Scopes to the active room by default and every registered room under --cascade-rooms. Check-only, room names and integers only."
+    },
+    {
       "id": "graph-derive-health",
       "introduced_version": "1.15.3-beta.49",
       "cadence": "always",

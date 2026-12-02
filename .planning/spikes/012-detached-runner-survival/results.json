@@ -1,0 +1,153 @@
+{
+  "spike": "012",
+  "design": "367 S1",
+  "plan": "367-07",
+  "recorded_at": "2026-11-27",
+  "hosts": {
+    "local": {
+      "platform": "linux",
+      "release": "6.18.33.2-microsoft-standard-WSL2",
+      "node": "v22.23.1"
+    },
+    "windows": "owner Windows host, Claude Desktop, merged chat (Cowork and chat are one Claude on this account)"
+  },
+  "surface_fact": "The local stdio server appears in the merged chat as mcp__remote-devices__s1-probe__*. The conversation runs in the cloud and reaches local MCP servers through the Desktop device bridge. Local tools work only while Desktop is open.",
+  "events": [
+    {
+      "ts": "2026-11-27T10:17:44.397Z",
+      "label": "local_runner_fixture_room_birth",
+      "status": "pass",
+      "ms": 2566,
+      "detail": {
+        "ok": true,
+        "reason": null
+      },
+      "leg": "local"
+    },
+    {
+      "ts": "2026-11-27T10:17:44.444Z",
+      "label": "local_runner_spawn_reply",
+      "status": "pass",
+      "ms": 46,
+      "mode": "runner",
+      "child_pid": 509161,
+      "server_pid": 509154,
+      "why_stand_in": null,
+      "leg": "local"
+    },
+    {
+      "ts": "2026-11-27T10:17:52.601Z",
+      "label": "local_runner_survives_server_sigkill",
+      "status": "pass",
+      "ms": 8007,
+      "state_at_kill_plus_150ms": "running",
+      "child_alive_after_kill": true,
+      "final_state": "complete",
+      "final_reason": null,
+      "hold_observed_ms": 5127,
+      "last_run_after_kill_ms": 5255,
+      "status_file": "<temp HOME>/MindrianRooms/s1-fixture-room/.mindrian/graph-catchup.json",
+      "leg": "local"
+    },
+    {
+      "ts": "2026-11-27T10:17:52.646Z",
+      "label": "local_stand_in_spawn_reply",
+      "status": "pass",
+      "ms": 44,
+      "mode": "stand_in",
+      "child_pid": 509448,
+      "server_pid": 509418,
+      "why_stand_in": "S1_PLUGIN_ROOT unset or holds no scripts/graph-catchup.cjs",
+      "leg": "local"
+    },
+    {
+      "ts": "2026-11-27T10:18:00.803Z",
+      "label": "local_stand_in_survives_server_sigkill",
+      "status": "pass",
+      "ms": 8006,
+      "state_at_kill_plus_150ms": "running",
+      "child_alive_after_kill": true,
+      "final_state": "complete",
+      "final_reason": null,
+      "hold_observed_ms": 5005,
+      "last_run_after_kill_ms": 5024,
+      "status_file": "<temp HOME>/.mindrian/spike-367-s1/room/.mindrian/graph-catchup.json",
+      "leg": "local"
+    },
+    {
+      "leg": "A1",
+      "ts": "2026-11-27T10:11:59.098Z",
+      "label": "windows_desktop_A1_spawn_reply",
+      "status": "pass",
+      "host": "owner Windows host, Claude Desktop (merged chat; tool reached as mcp__remote-devices__s1-probe__*)",
+      "mode": "stand_in",
+      "pid": 19768,
+      "spawned_at": "10:11:59.098Z"
+    },
+    {
+      "leg": "A1",
+      "ts": "2026-11-27T10:12:06.808Z",
+      "label": "windows_desktop_A1_request_ends_child_completes",
+      "status": "pass",
+      "host": "owner Windows host, Claude Desktop (merged chat)",
+      "mode": "stand_in",
+      "s1_status": {
+        "state": "complete",
+        "pid": 19768,
+        "started_at": "10:11:59.179Z",
+        "last_run_at": "10:12:04.185Z"
+      },
+      "evidence": "owner report relayed by jsagi-b3: s1_status read at 10:12:06.808Z; last_run_at is 5006 ms after started_at"
+    },
+    {
+      "leg": "A2",
+      "ts": "2026-11-27T10:13:47Z",
+      "label": "windows_desktop_A2_desktop_quit_child_completes",
+      "status": "pass",
+      "host": "owner Windows host, Claude Desktop (merged chat)",
+      "mode": "stand_in",
+      "status_file": {
+        "state": "complete",
+        "pid": 20764,
+        "started_at": "10:13:15.136Z",
+        "last_run_at": "10:13:20.141Z"
+      },
+      "evidence": "owner ran s1_spawn, quit Desktop from the tray within about 2 s; the file was read from WSL at 10:13:47Z; no Claude process was alive at read time",
+      "unverified": "the exact quit time against last_run_at 10:13:20"
+    },
+    {
+      "leg": "B1",
+      "label": "cowork_B1",
+      "status": "not_run",
+      "reason": "Cowork is merged into chat on this account (Anthropic help article 16761823 'Claude Cowork and chat are one Claude'); no separate Cowork mode; the A legs ran in the merged experience"
+    },
+    {
+      "leg": "B2",
+      "label": "cowork_B2",
+      "status": "not_run",
+      "reason": "as B1"
+    },
+    {
+      "leg": "C",
+      "label": "windows_cli_stop_hook",
+      "status": "not_run",
+      "reason": "optional; skipped by the owner"
+    },
+    {
+      "leg": "cleanup",
+      "ts": "2026-11-27",
+      "label": "desktop_config_probe_entry_removed",
+      "status": "done",
+      "evidence": "owner approved; jsagi-42 removed the s1-probe entry from claude_desktop_config.json; backup claude_desktop_config.json.bak-367s1 kept"
+    }
+  ],
+  "legs": {
+    "local": "pass",
+    "A1": "pass",
+    "A2": "pass",
+    "B1": "not_run",
+    "B2": "not_run",
+    "C": "not_run"
+  },
+  "verdict": "detached"
+}

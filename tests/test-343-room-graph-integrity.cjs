@@ -592,6 +592,116 @@ scenario('doctor organ: never requires node:sqlite or room-db.cjs directly', () 
   assert.equal(/require\([^)]*room-db\.cjs['"]\)/.test(src), false);
 });
 
+// ================= Phase 367 plan 10: the five catch-up fields (design 7) =================
+// N1-N4. The spool folder lives under os.homedir(), so each arm points HOME at its scratch dir.
+
+const NEW_367_FIELDS = ['room_files_without_artifact_node', 'card_ledger_pending', 'card_ledger_oldest_age_s', 'catchup_state', 'catchup_age_s'];
+
+function withScratchHome(scratch, fn) {
+  const prior = process.env.HOME;
+  process.env.HOME = scratch;
+  try { return fn(); } finally { if (prior === undefined) delete process.env.HOME; else process.env.HOME = prior; }
+}
+
+function makeContentRoomDir(scratch, name, files) {
+  const roomDir = path.join(scratch, name);
+  for (const rel of files) {
+    const abs = path.join(roomDir, ...rel.split('/'));
+    fs.mkdirSync(path.dirname(abs), { recursive: true });
+    fs.writeFileSync(abs, '# ' + rel + '\n\nA real note about ' + rel + '.\n');
+  }
+  fs.writeFileSync(path.join(roomDir, '.room-root'), '');
+  return roomDir;
+}
+
+scenario('367 N1: 3 listed files and Artifact nodes for 2 give room_files_without_artifact_node 1', () => {
+  const scratch = makeScratchDir('n1');
+  const roomDir = makeContentRoomDir(scratch, 'room-n1', ['problem-definition/a.md', 'problem-definition/b.md', 'problem-definition/c.md']);
+  const listed = require(path.join(REPO, 'lib', 'core', 'content-artifacts.cjs')).listContentArtifacts(roomDir).files.map((f) => f.id);
+  assert.equal(listed.length, 3, 'fixture lists 3 files: ' + JSON.stringify(listed));
+  const db = roomDb.openRoomDb(roomDir);
+  rawInsertNode(db, listed[0], 'Artifact');
+  rawInsertNode(db, listed[1], 'Artifact');
+  roomDb.closeRoomDb(db);
+  makeScratchRegistry(scratch, { 'room-n1': { path: 'room-n1' } }, 'room-n1');
+  withScratchHome(scratch, () => withScratchRoomsHome(scratch, () => {
+    delete require.cache[DOCTOR_MODULE_PATH];
+    const r = require(DOCTOR_MODULE_PATH).check({});
+    assert.equal(r.status, 'ok');
+    assert.equal(r.rooms[0].room_files_without_artifact_node, 1);
+  }));
+  rmrf(scratch);
+});
+
+scenario('367 N2: a legacy three-column room and a room with no room.db give null, never 0', () => {
+  const scratch = makeScratchDir('n2');
+  const legacyDir = makeContentRoomDir(scratch, 'room-legacy', ['problem-definition/a.md']);
+  fs.mkdirSync(path.join(legacyDir, '.mindrian'), { recursive: true });
+  const ldb = new DatabaseSync(path.join(legacyDir, '.mindrian', 'room.db'));
+  ldb.exec('CREATE TABLE nodes (id TEXT PRIMARY KEY, type TEXT NOT NULL, properties TEXT)');
+  ldb.close();
+  makeContentRoomDir(scratch, 'room-nodb', ['problem-definition/a.md']);
+  makeScratchRegistry(scratch, { 'room-legacy': { path: 'room-legacy' }, 'room-nodb': { path: 'room-nodb' } }, 'room-legacy');
+  withScratchHome(scratch, () => withScratchRoomsHome(scratch, () => {
+    delete require.cache[DOCTOR_MODULE_PATH];
+    const r = require(DOCTOR_MODULE_PATH).check({ flags: { cascadeRooms: true } });
+    assert.equal(r.status, 'ok');
+    const legacy = r.rooms.find((x) => x.room === 'room-legacy');
+    const nodb = r.rooms.find((x) => x.room === 'room-nodb');
+    assert.ok(legacy && nodb);
+    assert.equal(nodb.has_db, false);
+    assert.equal(legacy.room_files_without_artifact_node, null);
+    assert.equal(nodb.room_files_without_artifact_node, null);
+  }));
+  rmrf(scratch);
+});
+
+scenario('367 N3: no status file gives catchup_state and catchup_age_s null; no spool gives 0 pending and null age', () => {
+  const scratch = makeScratchDir('n3');
+  makeDefectiveRoomDir(scratch, 'room-a');
+  makeScratchRegistry(scratch, { 'room-a': { path: 'room-a' } }, 'room-a');
+  withScratchHome(scratch, () => withScratchRoomsHome(scratch, () => {
+    delete require.cache[DOCTOR_MODULE_PATH];
+    const r = require(DOCTOR_MODULE_PATH).check({});
+    const room = r.rooms[0];
+    assert.equal(room.catchup_state, null);
+    assert.equal(room.catchup_age_s, null);
+    assert.equal(room.card_ledger_pending, 0);
+    assert.equal(room.card_ledger_oldest_age_s, null);
+  }));
+  rmrf(scratch);
+});
+
+scenario('367 N4: no path or node id leaks, status ok, the new fields are not summed', () => {
+  const scratch = makeScratchDir('n4');
+  const roomDir = makeDefectiveRoomDir(scratch, 'room-a');
+  fs.writeFileSync(path.join(roomDir, '.mindrian', 'graph-catchup.json'),
+    JSON.stringify({ schema: 1, state: 'failed', reason: 'index_failed', run_id: 'x', started_at: new Date().toISOString(), last_run_at: new Date().toISOString() }));
+  makeScratchRegistry(scratch, { 'room-a': { path: 'room-a' } }, 'room-a');
+  withScratchHome(scratch, () => withScratchRoomsHome(scratch, () => {
+    delete require.cache[DOCTOR_MODULE_PATH];
+    const r = require(DOCTOR_MODULE_PATH).check({ flags: { cascadeRooms: true } });
+    assert.equal(r.status, 'ok');
+    assert.equal(r.rooms[0].catchup_state, 3);
+    const strings = [];
+    (function collect(v) {
+      if (typeof v === 'string') { strings.push(v); return; }
+      if (Array.isArray(v)) { v.forEach(collect); return; }
+      if (v && typeof v === 'object') { Object.values(v).forEach(collect); }
+    })(r);
+    for (const s of strings) {
+      assert.equal(path.isAbsolute(s), false, 'payload string looks like an absolute path: ' + s);
+      assert.equal(s.indexOf(scratch) === -1, true, 'payload string leaks the scratch root: ' + s);
+      assert.notEqual(s, 'index_failed', 'payload carries the status reason string');
+    }
+    for (const k of NEW_367_FIELDS) {
+      assert.ok(Object.prototype.hasOwnProperty.call(r.rooms[0], k), 'room record carries ' + k);
+      assert.equal(Object.keys(r.totals).some((t) => t.indexOf(k) === 0), false, 'totals carry ' + k);
+    }
+  }));
+  rmrf(scratch);
+});
+
 // ---------------------------------------------------------------------
 
 if (migratedFixture) roomDb.closeRoomDb(migratedFixture.db);

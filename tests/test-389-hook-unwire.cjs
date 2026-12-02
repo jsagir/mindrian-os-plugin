@@ -92,10 +92,14 @@ check('the census dropped by exactly one command (UserPromptSubmit one less) and
   // the reader search guard of /mos:persona (matcher WebSearch and WebFetch, timeout 5, no onFailure key).
   // Phase 400.5 Path H (plan 13 contract): the six UserPromptSubmit hooks run in one dispatcher process:
   // the six UserPromptSubmit commands became one dispatcher command (6 removed, 1 added).
+  // Phase 367 plan 04 (owner ruling OR-1, design section 6) ADDED one PostToolUse command on purpose:
+  // the host-attested card-answer hook (scripts/card-answer-ledger.cjs, matcher AskUserQuestion, timeout 3).
   const expected = Object.assign({}, BEFORE, {
-    total: BEFORE.total - 1 + 1 + 1 - 6 + 1,
+    total: BEFORE.total - 1 + 1 + 1 - 6 + 1 + 1,
     UserPromptSubmit: BEFORE.UserPromptSubmit - 1 - 6 + 1,
     PreToolUse: BEFORE.PreToolUse + 1 + 1,
+    PostToolUse: BEFORE.PostToolUse + 1,
+    'PostToolUse:AskUserQuestion': BEFORE['PostToolUse:AskUserQuestion'] + 1,
   });
   assert.deepStrictEqual(now, expected);
 });
