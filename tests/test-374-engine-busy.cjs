@@ -78,8 +78,10 @@ const MARK = 'PLANTB-4c19';
 // once, for the forget tool and the description rewrite: 76 tools, 37764 desc bytes, 47835 schema bytes, 85599 total.
 // Re-pinned by quick 261126-ter after Phase 400.4 plans 03 (context_assemble cortex_k parameter and description sentence),
 // 05 (whitespace_scan description sentence) and 06 (eureka_graph_project description sentence) grew the tool descriptions.
-// The five job tools are unchanged (the fingerprint assert in B9 still holds). Now: 38236 desc bytes, 48014 schema bytes, 86250 total.
-const BASELINE_BUDGET_LINE = 'budget: 76 tools, 38236 desc bytes, 48014 schema bytes, 86250 total, ~21563 approx tokens (router 9 / atomic 67)';
+// The five job tools are unchanged (the fingerprint assert in B9 still holds). Was: 38236 desc bytes, 48014 schema bytes, 86250 total.
+// Re-pinned by quick 261202-eu0: the meeting tool gained 5 optional claim-key fields (meeting_id, segment, claim_index,
+// speaker, meeting_date); the five job tools are unchanged. Now: 38236 desc bytes, 48860 schema bytes, 87096 total.
+const BASELINE_BUDGET_LINE = 'budget: 76 tools, 38236 desc bytes, 48860 schema bytes, 87096 total, ~21774 approx tokens (router 9 / atomic 67)';
 
 let failed = 0;
 // The check helper: run one arm, print one line. An arm may throw { skip: reason } to print a skip line.

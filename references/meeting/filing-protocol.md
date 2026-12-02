@@ -61,6 +61,14 @@ the three named here:
   sourced from the claim); the `file-meeting` call itself never asserts
   confirmation, and omitting `knowledge_type`/`claim_text` still returns
   the original reference-only response, unchanged.
+- **Claim key and meeting time (quick 261202-eu0).** A meeting claim write
+  passes `meeting_id` and the 0-based turn number as `segment`. Use
+  `claim_index` to separate 2 or more claims from one turn. The `speaker` and
+  `meeting_date` are written with the claim, and the meeting date becomes the
+  claim's valid-from time. Without `meeting_id` and `segment`, the claim text
+  is the key. The `context` is never the key. A re-file that changes a
+  confirmed claim makes a new proposed version and leaves the confirmed claim
+  as it was.
 - **Gap 3, a direct claim write. CLOSED by plan 276-12.** The `claim_write`
   MCP tool writes one typed DIKW claim through `writeClaimNode`, which
   routes through `lib/core/node-insert.cjs`, the single node-write

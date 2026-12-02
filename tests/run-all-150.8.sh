@@ -40,6 +40,7 @@ START_TIME=$(date +%s)
 CJS_SUITES=(
   test-typed-claim-writer.cjs
   test-claim-writer-integrity.cjs
+  test-claim-writer-meeting-key.cjs
   test-temporal-validity.cjs
   test-segment-aware-filing-guard.cjs
   test-edges-refines-rootcauses-instantiates-floor.cjs

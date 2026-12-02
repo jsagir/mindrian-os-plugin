@@ -1042,6 +1042,36 @@
               "minLength": 1,
               "maxLength": 10000,
               "description": "Optional, file-meeting only. The atomic claim sentence to write when paired with knowledge_type. Omit both to get the reference-only protocol response."
+            },
+            "meeting_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "Optional, file-meeting claim only. Stable meeting id; with segment it keys the claim as <meeting_id>#t<NNNN>."
+            },
+            "segment": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999999,
+              "description": "Optional, file-meeting claim only. 0-based speaker-turn number the claim came from."
+            },
+            "claim_index": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999,
+              "description": "Optional, file-meeting claim only. 0-based claim index inside its turn, for more than one claim per turn."
+            },
+            "speaker": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "Optional, file-meeting claim only. The speaker of that turn."
+            },
+            "meeting_date": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "description": "Optional, file-meeting claim only. Meeting date (ISO, for example 2026-11-30); the claim is valid from it."
             }
           },
           "required": [

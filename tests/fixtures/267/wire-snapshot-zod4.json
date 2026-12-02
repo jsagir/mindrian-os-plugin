@@ -2313,6 +2313,36 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 10000
+            },
+            "meeting_id": {
+              "description": "Optional, file-meeting claim only. Stable meeting id; with segment it keys the claim as <meeting_id>#t<NNNN>.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "segment": {
+              "description": "Optional, file-meeting claim only. 0-based speaker-turn number the claim came from.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999999
+            },
+            "claim_index": {
+              "description": "Optional, file-meeting claim only. 0-based claim index inside its turn, for more than one claim per turn.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999
+            },
+            "speaker": {
+              "description": "Optional, file-meeting claim only. The speaker of that turn.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "meeting_date": {
+              "description": "Optional, file-meeting claim only. Meeting date (ISO, for example 2026-11-30); the claim is valid from it.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
             }
           },
           "required": [
