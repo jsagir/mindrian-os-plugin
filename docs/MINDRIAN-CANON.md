@@ -941,6 +941,6 @@ The navigator always decides.
 
 ---
 
-_Mindrian Canon v1.29 - MindrianOS Plugin_
+_Mindrian Canon v1.30 - MindrianOS Plugin_
 
 _Version history is maintained inline in docs/CANON-PHASE-MAP.md (Version history table)._
