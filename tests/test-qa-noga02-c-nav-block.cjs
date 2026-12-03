@@ -13,9 +13,9 @@
  *   2. the topic (the room purpose when it is the top node) appears in at most one
  *      option row, and no two option rows carry the same label;
  *   3. the topic slot is clipped to a short phrase;
- *   4. room_list attaches the Eureka opt-in card once per version: a second
- *      room_list call in the same version does not re-offer it, whether or not
- *      the card was rendered or answered (a plain-text "no" leaves no gate answer).
+ *   4. the Eureka opt-in instruction tells Larry to route a worded answer through
+ *      gate_answer (a plain-text "no" otherwise leaves no gate answer). room_list
+ *      stays a pure read: it writes no shown marker (owner ruling 2026-12-03).
  */
 const fs = require('node:fs');
 const os = require('node:os');
@@ -89,7 +89,7 @@ function optionRows(text) {
     }
   });
 
-  await arm('room_list offers the Eureka card once per version, even with no gate answer', async () => {
+  await arm('room_list stays read-only and its Eureka instruction covers a worded answer', async () => {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'qa-noga02-c-optin-'));
     const deps = path.join(home, 'eureka-deps');
     fs.mkdirSync(deps, { recursive: true });
@@ -107,8 +107,7 @@ function optionRows(text) {
     const first = JSON.parse((await handlers.get('room_list')({})).content[0].text);
     must(first.eureka_optin && first.eureka_optin.card, 'first room_list did not offer the card');
     must(/in words/i.test(first.eureka_optin.instruction), 'instruction does not cover a plain-text answer: ' + first.eureka_optin.instruction);
-    const second = JSON.parse((await handlers.get('room_list')({})).content[0].text);
-    must(!second.eureka_optin, 'second room_list re-offered the card in the same version');
+    must(vs.readVerifyState().eureka_optin_shown_for_version === undefined, 'room_list wrote a shown marker');
   });
 
   console.log('\nqa-noga02-c nav-block: PASS=' + PASS + ' FAIL=' + FAIL);

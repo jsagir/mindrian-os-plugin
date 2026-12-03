@@ -384,11 +384,8 @@ const OPT = (choice) => vs.EUREKA_OPTIN_OPTIONS.find((o) => vs.EUREKA_OPTIN_CHOI
     must(loud.eureka_optin.card.gate_id === vs.EUREKA_OPTIN_GATE_PREFIX + V, 'card gate id');
     must(loud.eureka_optin.instruction.indexOf('Install now') !== -1, 'instruction lacks the labels');
     must(loud.eureka_optin.instruction.indexOf('eureka-enable.cjs') === -1, 'the mcp instruction promises a shell');
-    // QA NOGA-02 Q-14: room_list marks the card shown when it attaches it (the
-    // CLI router rule), so a plain-text decline cannot bring it back this version.
-    must(stateOf(w.home).eureka_optin_shown_for_version === V, 'room_list did not mark the card shown');
-    const again = JSON.parse((await handlers.get('room_list')({})).content[0].text);
-    must(again.eureka_optin === undefined, 'room_list offered the card twice in one version');
+    // room_list is a pure read: it wrote no shown marker.
+    must(stateOf(w.home).eureka_optin_shown_for_version === undefined, 'room_list wrote a marker');
   });
 
   await arm('zero real install: no @huggingface directory was created under any temp deps root of this run', () => {
