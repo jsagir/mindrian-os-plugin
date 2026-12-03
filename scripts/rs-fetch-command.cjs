@@ -100,10 +100,36 @@ function renderTranscript(bundle) {
   process.stdout.write('  Phase 2 Preprocessing      OK          ' + ((bundle.preprocessed || []).length) + ' items\n');
   process.stdout.write('  Phase 3 Scoring            OK          ' + ((bundle.classified || []).length) + ' classified pairs\n');
   process.stdout.write('  Phase 4 Synthesis          OK          ' + breakthroughs.length + ' breakthroughs / ' + theses.length + ' theses\n');
-  process.stdout.write('  Output Layer               OK          tier=' + tier + ' written.id=' + (written.id || 'n/a') + '\n');
+  if (written.skipped === true) {
+    process.stdout.write('  Output Layer               SKIPPED     nothing written (' + (written.reason || 'no_discovery') + ')\n');
+  } else {
+    process.stdout.write('  Output Layer               OK          tier=' + tier + ' written.id=' + (written.id || 'n/a') + '\n');
+  }
   process.stdout.write('  Chain Downstream           OK          ' + chainMeta.length + ' chain metadata block(s)\n');
 
-  if (chainMeta.length > 0) {
+  // QA noga02 Q-06: say what the search did, and that an empty run wrote nothing.
+  const ss = bundle.search_state || null;
+  if (ss && ss.state !== 'ok') {
+    process.stdout.write('\n');
+    if (ss.state === 'no_query_issued') {
+      process.stdout.write('  No search was issued: ' + (ss.reason === 'no_primary_domain'
+        ? 'domain analysis found no primary domain for this topic, so no query could be formed.'
+        : 'the query matrix produced no query.') + '\n');
+      process.stdout.write('  Try a topic that names a field, or add room content on it first.\n');
+    } else if (ss.state === 'blocked') {
+      process.stdout.write('  The search was blocked: ' + ss.queries_issued + ' queries went out, no document came back, and these sources reported an error: ' + (ss.blocked_sources || []).join(', ') + '.\n');
+      process.stdout.write('  Check the network or the source keys, then run it again.\n');
+    } else if (ss.state === 'no_results') {
+      process.stdout.write('  The search found nothing: ' + ss.queries_issued + ' queries went out and every source answered empty.\n');
+    }
+  }
+  if (written.skipped === true) {
+    process.stdout.write('  Nothing was written to the room: ' + (written.reason === 'no_thesis'
+      ? 'no pair produced a thesis.'
+      : 'there was no discovery to keep.') + '\n');
+  }
+
+  if (chainMeta.length > 0 && written.skipped !== true) {
     const top = chainMeta[0];
     process.stdout.write('\n  Top chain metadata:\n');
     process.stdout.write('    recommended_verb: ' + (top.recommended_verb || 'n/a') + '\n');
