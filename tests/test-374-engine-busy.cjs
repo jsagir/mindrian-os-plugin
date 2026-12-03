@@ -83,7 +83,9 @@ const MARK = 'PLANTB-4c19';
 // speaker, meeting_date); the five job tools are unchanged. Now: 38236 desc bytes, 48860 schema bytes, 87096 total.
 // Re-pinned for the cut after beta.97: the router gained six CLI commands (parity cut 1) and the PWS framework contract v2 runtime
 // grew the input schemas only; the tool descriptions and the five job tools are unchanged. Now: 38236 desc bytes, 52519 schema bytes, 90755 total.
-const BASELINE_BUDGET_LINE = 'budget: 76 tools, 38236 desc bytes, 52519 schema bytes, 90755 total, ~22689 approx tokens (router 9 / atomic 67)';
+// Re-pinned by QA NOGA-02 lane A (Q-01): room_create gained the optional blueprint enum (read from data/room-blueprints.json)
+// and one description sentence on the blueprint choice; the five job tools are unchanged. Now: 38430 desc bytes, 52680 schema bytes, 91110 total.
+const BASELINE_BUDGET_LINE = 'budget: 76 tools, 38430 desc bytes, 52680 schema bytes, 91110 total, ~22778 approx tokens (router 9 / atomic 67)';
 
 let failed = 0;
 // The check helper: run one arm, print one line. An arm may throw { skip: reason } to print a skip line.
