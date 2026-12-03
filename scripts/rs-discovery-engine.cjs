@@ -167,6 +167,10 @@ function applyTestMocks(opts, modules) {
 
 function flattenQueryMatrix(matrix) {
   if (!matrix || typeof matrix !== 'object') return [];
+  // QA noga02 Q-06: rs-query-matrix.generateQueryMatrix returns the four
+  // buckets under `categories`. Reading only the top level dropped every query,
+  // so a good domain analysis still issued none. Both shapes are read.
+  if (matrix.categories && typeof matrix.categories === 'object') matrix = matrix.categories;
   const buckets = ['a_intersect_b', 'a_leads_to_b', 'b_leads_to_a', 'adjacent'];
   const out = [];
   for (let i = 0; i < buckets.length; i += 1) {
@@ -272,6 +276,43 @@ async function fetchAcademicViaCorpus(m, flatQueries, roomDir, opts) {
   };
 }
 
+// ---------- searchState (QA noga02 Q-06) ----------
+//
+// One honest word for what the search phase did, so "no query issued",
+// "blocked" and "nothing found" never look the same:
+//   no_query_issued  the query matrix produced no query (for example, domain
+//                    analysis found no primary domain); nothing left the room.
+//   blocked          queries went out, no document came back, and at least one
+//                    source reported a network, rate, timeout, budget or API error.
+//   no_results       queries went out and every source answered with nothing.
+//   ok               at least one document came back.
+// Part 8: enums, counts and source names only; never a query or a document.
+const BLOCKED_STATUSES = Object.freeze(['api_error', 'network_error', 'rate_limited', 'timeout', 'budget_exhausted', 'error', 'blocked']);
+
+function searchState(flatQueries, domainAnalysis, queryMatrix, fetchedResults, documentCount) {
+  const issued = Array.isArray(flatQueries) ? flatQueries.length : 0;
+  if (issued === 0) {
+    let reason = 'no_queries';
+    if (queryMatrix && typeof queryMatrix.reason === 'string' && queryMatrix.reason) reason = queryMatrix.reason;
+    if (!domainAnalysis || typeof domainAnalysis.primary_domain !== 'string' || !domainAnalysis.primary_domain) reason = 'no_primary_domain';
+    return { state: 'no_query_issued', reason: reason, queries_issued: 0, documents: 0, blocked_sources: [] };
+  }
+  const blocked = [];
+  ['academic', 'patents', 'industry'].forEach(function (key) {
+    const env = fetchedResults ? fetchedResults[key] : null;
+    const tel = (env && Array.isArray(env.telemetry)) ? env.telemetry : [];
+    tel.forEach(function (t) {
+      if (t && BLOCKED_STATUSES.indexOf(t.status) !== -1) {
+        const name = (typeof t.source === 'string' && t.source) ? t.source : key;
+        if (blocked.indexOf(name) === -1) blocked.push(name);
+      }
+    });
+  });
+  if (documentCount > 0) return { state: 'ok', reason: null, queries_issued: issued, documents: documentCount, blocked_sources: blocked };
+  if (blocked.length > 0) return { state: 'blocked', reason: 'source_error', queries_issued: issued, documents: 0, blocked_sources: blocked };
+  return { state: 'no_results', reason: 'empty_answers', queries_issued: issued, documents: 0, blocked_sources: [] };
+}
+
 function aggregateDocuments(fetched_results) {
   // Combine the 3 fetcher outputs into a single document stream for the
   // preprocessor. Each fetcher returns a different shape; we normalize
@@ -333,9 +374,11 @@ function pickDocConcept(preprocessedItem) {
 //     _test_mocks      object   PRIVATE; per-module mock map for tests
 //
 // Output (happy path):
-//   {topic, domain_analysis, query_matrix, fetched_results, preprocessed,
-//    scored, classified, breakthroughs, theses, commercial,
+//   {topic, domain_analysis, query_matrix, search_state, fetched_results,
+//    preprocessed, scored, classified, breakthroughs, theses, commercial,
 //    output: {written, mind_map, experts}, chain_metadata}
+//   output.written is {skipped: true, reason, search_state, ...} when no
+//   discovery carries a real thesis: nothing is written (QA noga02 Q-06).
 //
 // Output (pause):
 //   {state: 'pause', missing_upstream, suggested_action}  // bubbled verbatim
@@ -462,6 +505,7 @@ async function runDiscovery(topic, opts) {
   // ---------- Phase 2: Preprocessing (89.2) ----------
 
   const documents = aggregateDocuments(fetched_results);
+  const search_state = searchState(flat_queries, domain_analysis, query_matrix, fetched_results, documents.length);
   const preprocessed = m.preprocessor.preprocess(documents, { domain_analysis: domain_analysis });
 
   // Defensive: preprocess may return an envelope on Canon Part 8 input
@@ -583,26 +627,29 @@ async function runDiscovery(topic, opts) {
 
   const tier = detectTier(opts);
 
-  const writerPayload = (breakthroughs.length > 0)
-    ? breakthroughs[0]   // first discovery is the canonical write target
-    : {                  // empty discovery -> minimal valid envelope
-        query_concept: (typeof topic === 'string' && topic.length > 0) ? topic : 'topic',
-        doc_concept: 'no_results',
-        // Phase 355 D-04: no discovery means no classifier ran at all, so
-        // 'none' (no directional signal), not a fabricated structural_transfer
-        // default.
-        classification: 'none',
-        // Phase 94-02: rs-sqlite-mirror REQUIRED_FIELDS line 61 declares
-        // thesis mandatory. Empty-discovery branch carries a sentinel
-        // string (not the plan's locked-decision object stub; consumer
-        // validateRequiredFields requires non-empty string per lines
-        // 121-130 of lib/core/rs-sqlite-mirror.cjs). Producer + consumer
-        // agree on string shape.
-        thesis: 'no_thesis',
-      };
+  // QA noga02 Q-06: an empty result is never persisted. The first discovery
+  // that carries a real thesis is the canonical write target. Before this fix
+  // an empty run wrote a stub envelope (doc_concept 'no_results', thesis
+  // 'no_thesis') and the writer minted placeholder nodes in room.db. The
+  // 'no_thesis' sentinel still marks a breakthrough in memory (the bundle and
+  // chain metadata read it); it is never written.
+  let writerPayload = null;
+  for (let i = 0; i < breakthroughs.length; i += 1) {
+    const t = breakthroughs[i] && breakthroughs[i].thesis;
+    if (typeof t === 'string' && t.length > 0 && t !== 'no_thesis') { writerPayload = breakthroughs[i]; break; }
+  }
 
   let written = null;
-  if (tier === 'tier1') {
+  if (writerPayload === null) {
+    written = {
+      skipped: true,
+      tier: null,
+      reason: breakthroughs.length === 0 ? 'no_discovery' : 'no_thesis',
+      search_state: search_state.state,
+      wrote_node_count: 0,
+      wrote_edge_count: 0,
+    };
+  } else if (tier === 'tier1') {
     // Try Aura first; on AuraUnreachableError fall back to SQLite.
     // Mirrors 89.3 graceful degradation pattern. T2 verifies.
     try {
@@ -698,6 +745,7 @@ async function runDiscovery(topic, opts) {
     topic: topic,
     domain_analysis: domain_analysis,
     query_matrix: query_matrix,
+    search_state: search_state,
     fetched_results: fetched_results,
     preprocessed: preprocessedArr,
     scored: scored,
@@ -725,6 +773,7 @@ module.exports = {
     flattenQueryMatrix: flattenQueryMatrix,
     fetchAcademicViaCorpus: fetchAcademicViaCorpus,
     aggregateDocuments: aggregateDocuments,
+    searchState: searchState,
     pickQueryConcept: pickQueryConcept,
     pickDocConcept: pickDocConcept,
   },

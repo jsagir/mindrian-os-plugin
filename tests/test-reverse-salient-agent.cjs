@@ -294,14 +294,18 @@ test('Regression: detectAndSurface forwards string detail on ENOENT-class failur
         topk: 1,
       });
       assert.equal(result.ok, false);
-      assert.equal(result.reason, 'rs_engine_invocation_failed');
+      // QA noga02 Q-11 (2026-12-03): a missing interpreter is now caught by the
+      // preflight BEFORE any spawn, with its own typed reason and a plain
+      // message naming what is missing. Before, this leg expected
+      // rs_engine_invocation_failed with the bare ENOENT string as detail.
+      assert.equal(result.reason, 'rs_engine_preflight_failed');
       assert.ok(
         Object.prototype.hasOwnProperty.call(result, 'detail'),
         'detectAndSurface must forward the detail field from runRsEngine failure path'
       );
       assert.ok(
-        typeof result.detail === 'string' && result.detail.length > 0,
-        'detail must be a non-empty string when the child process has no stderr (ENOENT)'
+        result.detail && typeof result.detail.message === 'string' && /Python 3/.test(result.detail.message),
+        'detail.message must name the missing interpreter'
       );
       assert.deepEqual(result.findings, []);
     });
@@ -315,9 +319,14 @@ test('Regression: detectAndSurface forwards { message, diagnostic } detail objec
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rs-detail-regression-'));
   const fakePython = path.join(tmpDir, 'fake-python3.sh');
   const marker = 'synthetic_rs_engine_failure_marker_for_regression_test';
+  // QA noga02 Q-11: the fake interpreter answers the preflight import probe
+  // ("-c" ...) as healthy, then fails the real engine run, so this leg still
+  // exercises the invocation-failure path and its stderr forwarding.
   fs.writeFileSync(
     fakePython,
-    '#!/bin/sh\n' + 'echo "' + marker + '" 1>&2\n' + 'exit 1\n'
+    '#!/bin/sh\n'
+      + 'if [ "$1" = "-c" ]; then echo \'{"numpy": true, "requests": true, "sentence_transformers": true}\'; exit 0; fi\n'
+      + 'echo "' + marker + '" 1>&2\n' + 'exit 1\n'
   );
   fs.chmodSync(fakePython, 0o755);
   const savedBackend = process.env.MINDRIAN_RS_BACKEND;
