@@ -71,7 +71,7 @@ test('Q-01 room_create takes a blueprint, previews the filing table, and births 
     const bp = tool.inputSchema.properties.blueprint;
     assert(bp, 'room_create declares a blueprint input');
     assert(Array.isArray(bp.enum) && bp.enum.includes('exploration') && bp.enum.includes('venture'), JSON.stringify(bp));
-    assert.match(tool.description, /archive/i, 'the description says how to change a blueprint after birth');
+    assert.match(tool.description, /fixed at birth/i, 'the description says the blueprint is fixed at birth');
 
     // Default: venture, with the other choices listed.
     const plain = unpack(await client.callTool({ name: 'room_create', arguments: { name: 'Plain room', purpose: 'p', slug: 'plain-room' } }));
