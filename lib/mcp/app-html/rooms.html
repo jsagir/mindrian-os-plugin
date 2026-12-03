@@ -36,6 +36,7 @@
 <h2 id="creation-heading" tabindex="-1">Create this room?</h2>
 <strong id="creation-name"></strong><p id="creation-purpose"></p>
 <p>Local folder: <span id="creation-folder" class="machine"></span></p><p class="help">This folder is on the connected MindrianOS server.</p>
+<p>Blueprint: <span id="creation-blueprint"></span></p><ul id="creation-sections"></ul><p id="creation-blueprint-note" class="help"></p>
 <div class="actions" id="creation-actions"></div>
 </section>
 </section>
@@ -149,6 +150,11 @@
     if (!data.preview?.slug || !gate?.gate_id || !Array.isArray(gate.card?.options) || gate.card.gate_id !== gate.gate_id) throw Error('Incomplete room preview');
     creation = data; byId('creation-preview').hidden = false;
     for (const key of ['name', 'purpose', 'folder']) byId('creation-' + key).textContent = data.preview[key];
+    byId('creation-blueprint').textContent = data.preview.blueprint || 'venture';
+    byId('creation-blueprint-note').textContent = data.preview.blueprint_note || '';
+    byId('creation-sections').replaceChildren(...(Array.isArray(data.preview.filing_table) ? data.preview.filing_table : []).map(row => {
+      const item = document.createElement('li'); item.textContent = row.section + (row.holds ? ': ' + row.holds : ''); return item;
+    }));
     const actions = byId('creation-actions'); actions.replaceChildren();
     for (const option of gate.card.options) {
       if (!['approve', 'reject', 'defer'].includes(option.id)) continue;
