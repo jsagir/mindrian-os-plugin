@@ -33,9 +33,125 @@ import math
 import os
 import re
 import sqlite3
+import signal
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
+
+# ---------------------------------------------------------------------------
+# QA NOGA-02 Q-10: progress, a time budget, and an honest stop message.
+#
+# The field report: this script ran past the 120 s Bash tool timeout with no
+# progress line and no word on what it had written. Three facts make the stop
+# message true:
+#   1. the only files this script writes are .hsi-results.json and
+#      .hsi-cache.json, and both are written at the END of the run;
+#   2. each is written through a temp file plus os.replace, so a stop during the
+#      write leaves the old file (or no file), never a torn one;
+#   3. a stop before the end (time budget, SIGTERM from a host timeout, Ctrl-C)
+#      removes any temp file and exits 124 with the step name.
+# The budget runs on SIGALRM where the platform has it (POSIX). Windows has no
+# SIGALRM, so there the budget is checked between steps only.
+# ---------------------------------------------------------------------------
+HSI_STOP_EXIT = 124
+HSI_STEPS = ['dependency check', 'discover', 'cache check', 'lsa', 'embeddings', 'hsi matrix', 'write']
+_HSI_T0 = time.monotonic()
+_HSI_STATE = {'step': 'start', 'deadline': None, 'tmp_paths': set()}
+
+
+class HsiStopped(Exception):
+    pass
+
+
+def _hsi_elapsed():
+    return int(time.monotonic() - _HSI_T0)
+
+
+def _hsi_raise_budget(_signum=None, _frame=None):
+    raise HsiStopped('time budget')
+
+
+def _hsi_raise_signal(_signum=None, _frame=None):
+    raise HsiStopped('signal')
+
+
+def _hsi_progress(step):
+    """One stderr line per step; also the between-steps budget check."""
+    _HSI_STATE['step'] = step
+    idx = HSI_STEPS.index(step) + 1 if step in HSI_STEPS else 0
+    print('HSI: [step %d/%d] %s (%d s elapsed)' % (idx, len(HSI_STEPS), step, _hsi_elapsed()),
+          file=sys.stderr, flush=True)
+    dl = _HSI_STATE['deadline']
+    if dl is not None and time.monotonic() >= dl:
+        raise HsiStopped('time budget')
+    # Test-only stall (repo MOS_TEST precedent): proves the stop path without a slow model.
+    if os.environ.get('MOS_TEST') == '1' and os.environ.get('MOS_HSI_TEST_STALL_STEP') == step:
+        for _ in range(600):
+            time.sleep(0.1)
+            if dl is not None and time.monotonic() >= dl:
+                raise HsiStopped('time budget')
+
+
+def _hsi_stop_and_exit():
+    for tmp in list(_HSI_STATE['tmp_paths']):
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+    print('HSI: stopped at %s after %d s; no HSI file was written '
+          '(.hsi-results.json and .hsi-cache.json keep their previous content). '
+          'Run it again later, for example with /mos:scout hsi.'
+          % (_HSI_STATE['step'], _hsi_elapsed()), file=sys.stderr, flush=True)
+    sys.exit(HSI_STOP_EXIT)
+
+
+def _hsi_install_stop_handlers(argv):
+    """Read --time-budget early (before the dependency check can stall) and arm the handlers."""
+    budget = None
+    for i, a in enumerate(argv):
+        if a == '--time-budget' and i + 1 < len(argv):
+            try:
+                budget = float(argv[i + 1])
+            except ValueError:
+                budget = None
+        elif a.startswith('--time-budget='):
+            try:
+                budget = float(a.split('=', 1)[1])
+            except ValueError:
+                budget = None
+    if budget is not None and budget > 0:
+        _HSI_STATE['deadline'] = _HSI_T0 + budget
+        if hasattr(signal, 'SIGALRM') and hasattr(signal, 'setitimer'):
+            signal.signal(signal.SIGALRM, _hsi_raise_budget)
+            signal.setitimer(signal.ITIMER_REAL, budget)
+    if hasattr(signal, 'SIGTERM'):
+        signal.signal(signal.SIGTERM, _hsi_raise_signal)
+    signal.signal(signal.SIGINT, _hsi_raise_signal)
+
+
+def _hsi_atomic_write_text(path, text):
+    """Write through a temp file in the same folder, then os.replace."""
+    path = str(path)
+    tmp = '%s.tmp.%d' % (path, os.getpid())
+    _HSI_STATE['tmp_paths'].add(tmp)
+    try:
+        with open(tmp, 'w', encoding='utf-8') as fh:
+            fh.write(text)
+        os.replace(tmp, path)
+    finally:
+        _HSI_STATE['tmp_paths'].discard(tmp)
+        if os.path.exists(tmp):
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
+
+
+if __name__ == '__main__':
+    _hsi_install_stop_handlers(sys.argv[1:])
+    print('HSI: writes .hsi-results.json and .hsi-cache.json only at the end; '
+          'a stop before then changes no file.', file=sys.stderr, flush=True)
 
 # Auto-install Python ML deps if missing (v1.10.9, plan 85-10, LAWRENCE-001).
 # compute-hsi.py is the direct entry point for /mos:act and /mos:mos-reason's
@@ -46,7 +162,12 @@ from pathlib import Path
 # hard-fails a few lines later once the Tier 2 Pinecone fallback also misses.
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
 from ensure_ml_deps import ensure
-ensure(["numpy", "scikit-learn", "sentence-transformers"])
+try:
+    if __name__ == '__main__':
+        _hsi_progress('dependency check')
+    ensure(["numpy", "scikit-learn", "sentence-transformers"])
+except HsiStopped:
+    _hsi_stop_and_exit()
 
 # --- Guarded imports ---
 
@@ -319,10 +440,10 @@ def check_cache(room_dir, current_hashes):
 def write_cache(room_dir, hashes):
     """Write content hashes to cache file."""
     cache_path = Path(room_dir) / '.hsi-cache.json'
-    cache_path.write_text(json.dumps({
+    _hsi_atomic_write_text(cache_path, json.dumps({
         'timestamp': datetime.now(timezone.utc).isoformat(),
         'hashes': hashes,
-    }, indent=2), encoding='utf-8')
+    }, indent=2))
 
 
 def compute_lsa_similarity(texts):
@@ -792,6 +913,9 @@ def main():
                         help='Minimum HSI score threshold (default: 0.30)')
     parser.add_argument('--output', default=None,
                         help='Output JSON path (default: {room_dir}/.hsi-results.json)')
+    parser.add_argument('--time-budget', type=float, default=None,
+                        help='Stop after this many seconds with exit 124 and write no file '
+                             '(read before the dependency check; see the header block).')
     parser.add_argument('--scope-to-nodes', action='store_true',
                         help='Score only artifacts that already exist as Artifact '
                              'nodes in <room>/.mindrian/room.db (read-only). '
@@ -807,6 +931,7 @@ def main():
     output_path = args.output or str(room_dir / '.hsi-results.json')
 
     # Step 1: Discover artifacts
+    _hsi_progress('discover')
     artifacts = discover_artifacts(room_dir)
 
     # Step 1b: optional intersection with the graph's own Artifact node set, so
@@ -836,12 +961,14 @@ def main():
             'hsi_pairs': [],
             'reverse_salients': [],
         }
-        Path(output_path).write_text(json.dumps(result, indent=2), encoding='utf-8')
+        _hsi_progress('write')
+        _hsi_atomic_write_text(output_path, json.dumps(result, indent=2))
         print(f"HSI: {len(artifacts)} artifacts found (minimum 2 required), wrote empty results",
               file=sys.stderr)
         sys.exit(0)
 
     # Step 2: Check cache
+    _hsi_progress('cache check')
     content_hashes = compute_content_hashes(artifacts)
     if check_cache(room_dir, content_hashes):
         print("HSI: all artifacts unchanged (cache hit), skipping computation",
@@ -850,11 +977,13 @@ def main():
 
     # Step 3: Compute LSA structural similarity
     texts = [a['text'] for a in artifacts]
+    _hsi_progress('lsa')
     print(f"HSI: computing LSA similarity for {len(artifacts)} artifacts...",
           file=sys.stderr)
     lsa_matrix = compute_lsa_similarity(texts)
 
     # Step 4: Compute semantic similarity
+    _hsi_progress('embeddings')
     tier_used = args.tier
     semantic_matrix = None
 
@@ -880,6 +1009,7 @@ def main():
             sys.exit(1)
 
     # Step 5: Compute HSI matrix and extract top pairs (with spectral profiles)
+    _hsi_progress('hsi matrix')
     pairs, spectral_profiles = compute_hsi_matrix(
         artifacts, lsa_matrix, semantic_matrix, threshold=args.threshold
     )
@@ -933,7 +1063,12 @@ def main():
         'reverse_salients': [],  # Populated by detect-reverse-salients.py
     }
 
-    Path(output_path).write_text(json.dumps(result, indent=2), encoding='utf-8')
+    _hsi_progress('write')
+    # The two writes run with the budget timer off: a stop between them would
+    # leave new results beside an old cache. Each write is temp + os.replace.
+    if hasattr(signal, 'setitimer'):
+        signal.setitimer(signal.ITIMER_REAL, 0)
+    _hsi_atomic_write_text(output_path, json.dumps(result, indent=2))
 
     # Update cache
     write_cache(room_dir, content_hashes)
@@ -948,4 +1083,7 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except HsiStopped:
+        _hsi_stop_and_exit()
