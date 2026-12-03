@@ -19,7 +19,7 @@
  *   D4  run: the sync tool refuses the pair screen and points to eureka_capability_start
  *   D5  scout: the top_k range is 1 to 200, equal to the cap in the schema
  *   D6  forget: confirm true, a finished run only, only after the person asks, cannot be undone, cancel first
- *   D7  no en dash or em dash in a description; 76 tools; net growth of the tools/list bytes at most 7,000
+ *   D7  no en dash or em dash in a description; 76 tools; net growth of the tools/list bytes at most 7,300
  *
  * The sentences are read from the tools as registered (a recording fake server). CJS. Hyphens only.
  */
@@ -38,7 +38,9 @@ const pairScreen = require(path.join(REPO, 'lib', 'mcp', 'eureka-pair-screen.cjs
 const BEFORE_TOTAL = 83855;
 // Raised from 3000 to 7000 for the cut after beta.97: the growth is schema bytes only (the router's six CLI commands and the PWS framework
 // contract v2 runtime); description bytes are unchanged at 38236. Measured growth: 6900.
-const GROWTH_MAX = 7000;
+// Raised from 7000 to 7300 by QA NOGA-02 lane A (Q-01): room_create gained the blueprint enum and one description sentence
+// (+355 bytes). Measured growth: 7255.
+const GROWTH_MAX = 7300;
 
 const tools = new Map();
 const server = { registerTool(name, config) { tools.set(name, config); } };
@@ -134,7 +136,7 @@ async function main() {
     has(d, 'server_restarted', 'forget');
   });
 
-  await chk('D7', 'no en or em dash; 76 tools; net growth of tools/list bytes at most 7,000', async () => {
+  await chk('D7', 'no en or em dash; 76 tools; net growth of tools/list bytes at most 7,300', async () => {
     for (const [name, cfg] of tools) {
       assert.ok(!new RegExp('[' + String.fromCharCode(0x2013) + String.fromCharCode(0x2014) + ']').test(cfg.description), name + ' holds an en or em dash');
       assert.ok(!/[^\x20-\x7e]/.test(cfg.description), name + ' holds a non-ASCII character');

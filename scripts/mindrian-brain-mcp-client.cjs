@@ -172,6 +172,7 @@ function honestRefusal(result, toolName) {
       tool: toolName,
       egress_class: result.egress_class,
       token_class: result.token_class || undefined,
+      tripped_by: result.tripped_by,
       matched_kind: result.matched_kind,
       matched_token_count: result.matched_token_count,
       matched_count: result.matched_count,
