@@ -140,13 +140,44 @@ dispatched in PHASE 1.** This is not a stylistic ordering; it is the mitigation 
 
 If `--regenerate-all` is NOT present, skip step 0a entirely and start at 0b.
 
-#### 0b. Identify the active room and target sections
+#### 0b. Identify the active room and plan the run (one planner, one model, backup first)
 
 The active room is the current working directory unless the user passed a different room path. Use `pwd` via Bash if unsure.
 
-If the user passed `--section <name>`, the target set is exactly that one section. Otherwise, enumerate every subdirectory of the room whose name matches a canonical Data Room section (problem-definition, market-analysis, solution-design, business-model, competitive-analysis, team, team-execution, legal-ip, financial-model, meetings, opportunity-bank) and whose folder contains at least one artifact markdown file nested under a named subfolder per Decision 16.
+Run the one reason planner via the Bash tool. Add `--section <name>` when the user passed it:
 
-Skip empty sections silently (the same enumerate-and-prune rule `grade --full` uses). A section with no artifacts has nothing to reason about.
+```
+node "${MINDRIAN_OS_ROOT:-${CLAUDE_PLUGIN_ROOT:?MindrianOS install root not found. Set MINDRIAN_OS_ROOT (see lib/core/active-plugin-root.cjs) or run from Claude Code.}}/lib/core/dispatch-optimizer.cjs" reason-plan <roomDir>
+```
+
+It returns `{agents, model, resolved_model, downgrade, sections[], skipped_empty[], capped, backup, files_may_change[]}`.
+This plan is the single source for the target set, the model and the backup. Do not compute any
+of the three a second way.
+
+- **Target set: `sections` only.** A section is populated when it holds at least one artifact: a
+  content `.md` file anywhere under the section folder that is not a system file (ROOM.md,
+  STATE.md, MINTO.md and the other faces), not a scaffold file and not a filed-to stub. The file
+  may sit in its own subfolder (Decision 16, the current layout) or flat in the section (older
+  rooms). This is the same rule the generator's `--plan` phase uses, so every planned section
+  has artifacts to reason over. Sections are the canonical Data Room sections (problem-definition,
+  market-analysis, solution-design, business-model, competitive-analysis, team, team-execution,
+  legal-ip, financial-model, meetings, opportunity-bank), in the room and in its sub-rooms.
+- **Empty sections are not dispatched and not hidden.** They are in `skipped_empty`. Dispatch no
+  subagent for them, and list each one in the PHASE 2 report as `skipped (empty)`.
+- **Model: `model`, for every subagent.** `resolved_model` is the model-profiles resolver's answer
+  for `framework-runner`. When `downgrade` is not null, `model` differs from it and
+  `downgrade.reason` states why (the context budget). Print that reason in the status block.
+- **Backup by default.** Before it returns, the planner copies every existing MINTO.md,
+  FEYNMAN.md and BRIEF.md of the target sections to
+  `<roomDir>/.mos-reason-backup/<YYYY-MM-DD-HHMMSS>/<section path>/`. Show `backup.dir` to the
+  user (`backup` is null when no face existed yet). If the planner exits non-zero, STOP: no
+  subagent may start without the backup. Pass `--no-backup` only when the user asks for it.
+
+If `skip` is true, tell the user reasoning is not available at the current venture stage and STOP.
+If `agents` is 0, tell the user no section holds an artifact yet and STOP.
+
+Before PHASE 1, tell the user which files this run may change, from `files_may_change` (the three
+faces per section, the Brain derivation queue, and the two HSI result files of the PHASE 2 cascade).
 
 For each target section, also read its pre-existing `MINTO.md` (if any) NOW and record its
 character-derived token count as `old_tokens` (0 if the file does not yet exist). PHASE 2's
@@ -155,26 +186,16 @@ anything, or the comparison is meaningless.
 
 ### PHASE 1: Parallel Section Fan-Out (one subagent per populated section)
 
-Size the fan through `planDispatch`, not a hardcoded N:
+Size the fan from the PHASE 0b reason plan: N is `agents`, one subagent per entry of `sections`.
+Do not call `dispatch-optimizer.cjs plan`: that is the `/mos:act` planner, and it counts weak
+STATE.md rows (fewer than 5 entries, empty sections included), not populated sections. Do not run
+`model-profiles.cjs resolve` again: the plan already carries the resolver's answer in
+`resolved_model` and the model to use in `model`.
 
-```
-node lib/core/dispatch-optimizer.cjs plan <roomDir>
-```
-
-`planDispatch(roomDir, {remainingContext, maxBudget, preferredModel})` returns
-`{agents, model, sections, cost, budget, downgrade, reasoning}`, including an automatic model
-downgrade when the budget is tight. Resolve the model ONCE in the orchestrator, not once per
-subagent, via:
-
-```
-node lib/core/model-profiles.cjs resolve <roomDir> framework-runner
-```
-
-`framework-runner` is the right `MODEL_PROFILES` entry for this generative reasoning work
-(`{quality: opus, balanced: opus, budget: sonnet}`), the same tier `/mos:act` uses for full
-methodology sessions, distinct from the lighter `grading` and `persona-analyst` tiers `grade`
-and `persona` resolve. If the resolved model is `skip`, tell the user reasoning is not available
-at the current venture stage and STOP rather than dispatching anyway.
+`framework-runner` is the `MODEL_PROFILES` entry the planner resolves for this generative
+reasoning work (`{quality: opus, balanced: opus, budget: sonnet}`, venture-stage hints first),
+the same tier `/mos:act` uses for full methodology sessions, distinct from the lighter `grading`
+and `persona-analyst` tiers `grade` and `persona` resolve.
 
 Name `subagent_type: framework-runner` explicitly in the dispatch instruction (not a file path --
 an Agent tool call that cannot resolve a `subagent_type` is a hard error listing available agents
@@ -187,7 +208,8 @@ the platform removes that kind of parameter from the Agent tool entirely once
 fork mode is on (code.claude.com/docs/en/sub-agents). The platform caps concurrent subagents at 20
 (`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`); clamp N to 20 as the standing rule even though the
 section count here (at most 11) is already well under the cap, so a future author does not
-reintroduce an unbounded fan-out.
+reintroduce an unbounded fan-out. The planner already clamps `agents` to 20 and reports any
+remainder in `capped`; when `capped` is above 0, say so and offer a second run for the rest.
 
 Print a status block before waiting, mirroring `grade --full` and `persona --parallel`:
 
@@ -198,8 +220,9 @@ Print a status block before waiting, mirroring `grade --full` and `persona --par
   Agent 2: market-analysis        [running]
   ...
 
-  Model: {resolved model} (all agents)
-  Sections: {N} populated of {total enumerated}
+  Model: {plan.model} (all agents){, downgraded from {downgrade.from}: {downgrade.reason}}
+  Sections: {N} populated of {N + skipped_empty count} enumerated ({skipped_empty count} empty, skipped)
+  Backup: {backup.dir, or "no existing faces to back up"}
   Waiting for all agents to complete...
 ```
 
@@ -234,8 +257,10 @@ Print a status block before waiting, mirroring `grade --full` and `persona --par
 - **Returns:** `{section, ok, governing_thought, key_claims[], old_tokens, new_tokens, error?}`.
   The subagent returns the governing thought and key claims AS DATA, not just a status line,
   because PHASE 2's coherence check needs them.
-- **Constraint:** a subagent writes only its own section's `MINTO.md` and its own temp file. It
-  never writes another section's output and never edits room state outside its own section.
+- **Constraint:** a subagent writes only its own section's faces (the write phase rewrites
+  `MINTO.md`, then `FEYNMAN.md` and `BRIEF.md` of the same section) and its own temp file, which
+  stays outside the room (Step 6). It never writes another section's output and never edits room
+  state outside its own section.
 - **On per-section failure:** if the plan-phase invocation errors, or the write-phase invocation
   fails schema validation, the subagent surfaces the error in its own return (`ok: false, error:
   "..."`) rather than retrying or touching another section. This mirrors the original loop's own
@@ -266,7 +291,7 @@ Capture stdout. It is a JSON object conforming to the shape:
 }
 ```
 
-Parse the JSON. If the artifacts array is empty, return `{section, ok: false, error: "no artifacts"}` without writing anything. If stderr contains an error, surface it in the returned `error` field.
+Parse the JSON. The orchestrator dispatches only sections the PHASE 0b plan counted as populated, with the same artifact rule, so the artifacts array is not empty in a normal run. If it is empty anyway (the section changed after the plan), return `{section, ok: false, error: "no artifacts"}` without writing anything; the orchestrator reports it as `skipped (empty)`. If stderr contains an error, surface it in the returned `error` field.
 
 ### Step 3: Read the artifacts in full
 
@@ -417,19 +442,23 @@ No em-dashes (U+2014) or en-dashes (U+2013) in any string. Hyphens only for comp
 
 ### Step 6: Write the narrative JSON to a temp file
 
-Primary path:
+Primary path, in the OS temp directory (`node -e "console.log(require('os').tmpdir())"`):
 
 ```
-/tmp/mos-reason-<section-name>-<timestamp>.json
+<os-tmpdir>/mos-reason-<section-name>-<timestamp>.json
 ```
 
-If `/tmp` is not writable (containerized Cowork environments sometimes are not), fall back to:
+If that directory is not writable (containerized environments sometimes are not), fall back to
+the user's home folder, never to a path inside the room:
 
 ```
-<roomDir>/.mos-reason-tmp/<section-name>-<timestamp>.json
+~/.mindrian/mos-reason-tmp/<section-name>-<timestamp>.json
 ```
 
-Create the fallback directory first via `mkdir -p` if needed. `<timestamp>` is a millisecond UNIX epoch or ISO-basic format; anything unique per invocation works.
+Why never inside the room: every Write tool call inside the room fires the post-write hook
+cascade, which can rewrite `STATE.md` and `ROOM.md` and write `.mindrian/last-cascade.json` and
+`.mindrian/.rs-engine-results.json`. A temp file is not an artifact and must not start that
+cascade. Create the fallback directory first via `mkdir -p` if needed. `<timestamp>` is a millisecond UNIX epoch or ISO-basic format; anything unique per invocation works.
 
 Use the Write tool to emit the JSON file. Validate it is parseable by running `node -e "JSON.parse(require('fs').readFileSync('<path>','utf-8'))"` via Bash before proceeding. If parse fails, fix the JSON and try again.
 
@@ -460,8 +489,12 @@ four steps in its own context, in order. Nothing in this phase is delegated to a
 
    Approximate token count from character count divided by 4. Old token count is the `old_tokens`
    captured in PHASE 0b, before any subagent wrote anything. New token count comes from the
-   subagent's returned `new_tokens`. Note sections that were skipped (empty, per PHASE 0b's prune)
-   or errored (per each subagent's `ok: false, error`) on their own lines.
+   subagent's returned `new_tokens`. List every section of `skipped_empty` on its own line as
+   `<section-name>: skipped (empty)`, and every errored section (per each subagent's
+   `ok: false, error`) on its own line with the error.
+
+   Then list the files this run changed: the three faces of each written section, the backup
+   folder (`backup.dir`), and the PHASE 2 cascade files once step 4 has run.
 
    End with a single summary line: `/mos:reason complete -- N sections regenerated, M skipped`.
 
@@ -486,8 +519,17 @@ four steps in its own context, in order. Nothing in this phase is delegated to a
    mirroring `grade.md` step 6 and `persona.md` step 6:
 
    ```bash
-   "${MINDRIAN_OS_ROOT:-${CLAUDE_PLUGIN_ROOT:?MindrianOS install root not found. Set MINDRIAN_OS_ROOT (see lib/core/active-plugin-root.cjs) or run from Claude Code.}}/scripts/compute-hsi.py" room
+   python3 "${MINDRIAN_OS_ROOT:-${CLAUDE_PLUGIN_ROOT:?MindrianOS install root not found. Set MINDRIAN_OS_ROOT (see lib/core/active-plugin-root.cjs) or run from Claude Code.}}/scripts/compute-hsi.py" "<roomDir>" --time-budget 100
    ```
+
+   Pass the room directory, not a literal word. Set the Bash tool timeout to 300000 ms, because
+   the default 120 s can stop the script while the embedding model loads. The script prints one
+   progress line per step on stderr. It writes `.hsi-results.json` and `.hsi-cache.json` only
+   at the end, each through a temp file and a rename, so a stop before then changes no file.
+   When the time budget runs out, or when the script is stopped, it prints
+   `HSI: stopped at <step> after <N> s; no HSI file was written` and exits with code 124. Then
+   tell the user the HSI step did not finish, that no HSI file changed, and that
+   `/mos:scout hsi` runs it again later. The section faces written in PHASE 1 are not affected.
 
 ## Notes
 
