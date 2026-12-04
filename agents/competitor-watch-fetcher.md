@@ -4,8 +4,12 @@ description: Search public sources for ONE tracked competitor's recent developme
 model: inherit
 color: teal
 # 391: host-read tools list; plugin-scoped MCP names per card C1 of 391-DECISION.md. Quick 261108-es3 removed the allowed-tools key: the host does not recognize or apply it for plugin agents (SEED-147).
+# QA NOGA-02 Q-27: list every Tavily search name the plugin recognizes (server keys tavily,
+# tavily-mcp, claude_ai_Tavily); the host grants only listed names, and the plugin ships no Tavily server.
 tools:
   - mcp__tavily__tavily-search
+  - mcp__tavily-mcp__tavily-search
+  - mcp__claude_ai_Tavily__tavily_search
   - WebSearch
   - Read
 omitClaudeMd: true
@@ -67,8 +71,11 @@ never placed in a search query string or forwarded to any external call.
 
 ## Work
 
-1. Run the search: `mcp__tavily__tavily-search` with the supplied query string; on a Tavily
-   error or unavailability, fall back to `WebSearch` with the same query string.
+1. Run the search with the Tavily search tool that resolves on this install, with the supplied
+   query string. The plugin ships no Tavily server, so the name depends on the install:
+   `mcp__tavily__tavily-search`, `mcp__tavily-mcp__tavily-search` or
+   `mcp__claude_ai_Tavily__tavily_search`. Make one Tavily call only. On a Tavily error or
+   unavailability, fall back to `WebSearch` with the same query string.
 2. Extract key developments from the results: funding, launches, pivots, acquisitions,
    partnerships, with `source_url`, `date`, and named `entities` for each.
 3. Check each extracted finding against the supplied existing claims. Where a finding

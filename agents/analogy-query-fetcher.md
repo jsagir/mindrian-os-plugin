@@ -4,8 +4,12 @@ description: Fetch ONE navigator-approved, composer-produced audited query strin
 model: inherit
 color: teal
 # 391: host-read tools list; plugin-scoped MCP names per card C1 of 391-DECISION.md. Quick 261108-es3 removed the allowed-tools key: the host does not recognize or apply it for plugin agents (SEED-147).
+# QA NOGA-02 Q-27: list every Tavily search name the plugin recognizes (server keys tavily,
+# tavily-mcp, claude_ai_Tavily); the host grants only listed names, and the plugin ships no Tavily server.
 tools:
   - mcp__tavily__tavily-search
+  - mcp__tavily-mcp__tavily-search
+  - mcp__claude_ai_Tavily__tavily_search
   - WebSearch
   - Read
 omitClaudeMd: true
@@ -75,9 +79,11 @@ merged result LOCALLY exactly once.
 
 ## Work
 
-1. Fetch via `mcp__tavily__tavily-search` using the literal assigned query string. If Tavily
-   is unavailable (not configured, or an error), fall back to `WebSearch` with the IDENTICAL
-   string.
+1. Fetch with the Tavily search tool that resolves on this install, using the literal assigned
+   query string. The plugin ships no Tavily server, so the name depends on the install:
+   `mcp__tavily__tavily-search`, `mcp__tavily-mcp__tavily-search` or
+   `mcp__claude_ai_Tavily__tavily_search`. Make one Tavily call only. If no Tavily tool is
+   available (not configured, or an error), fall back to `WebSearch` with the IDENTICAL string.
 2. For each fetched result, extract:
    - `title`, `url`, `source_domain`
    - `sapphire`: the full 7-field encoding (`state_change, action, parts, phenomenon, input,

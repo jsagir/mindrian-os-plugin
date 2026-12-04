@@ -43,11 +43,13 @@ const NOTE_MARKER = '391-NOTE-allowed-tools-not-enforced';
 // name form mcp__plugin_mos_mindrian-brain__TOOL was PROVEN on claude 2.1.319
 // (391-probe-plugin-names.json). The Desktop copy mos-desktop prefix is UNVERIFIED.
 // APPLY-ALL: no agent is in NOTE_SET, so arm A11 is not part of this test.
+// QA NOGA-02 Q-27 (cut 2.0.0-beta.100): the two fetch agents list the Tavily search tool under
+// all three install spellings (server keys tavily, tavily-mcp, claude_ai_Tavily); same tool, no widening.
 const APPLIED_TOOLS = {
-  "analogy-query-fetcher": ["mcp__tavily__tavily-search", "WebSearch", "Read"],
+  "analogy-query-fetcher": ["mcp__tavily__tavily-search", "mcp__tavily-mcp__tavily-search", "mcp__claude_ai_Tavily__tavily_search", "WebSearch", "Read"],
   "brain-query": ["mcp__plugin_mos_mindrian-brain__brain_ask", "mcp__plugin_mos_mindrian-brain__brain_search", "mcp__pinecone-brain__search-records", "Read"],
   "chain-step-reviewer": ["Read"],
-  "competitor-watch-fetcher": ["mcp__tavily__tavily-search", "WebSearch", "Read"],
+  "competitor-watch-fetcher": ["mcp__tavily__tavily-search", "mcp__tavily-mcp__tavily-search", "mcp__claude_ai_Tavily__tavily_search", "WebSearch", "Read"],
   "framework-runner": ["Read", "Write", "Bash", "Glob"],
   "grading": ["mcp__plugin_mos_mindrian-brain__brain_ask", "mcp__plugin_mos_mindrian-brain__brain_search", "Read"],
   "grant-reviewer": ["Read", "Glob"],
@@ -327,9 +329,15 @@ function scopedForm(e) {
   const m = /^mcp__(mindrian-brain)__(.+)$/.exec(e);
   return m ? PLUGIN_SCOPE_PREFIX + m[1] + '__' + m[2] : e;
 }
+// QA NOGA-02 Q-27: one Tavily search tool, three install spellings. An agent that was allowed one
+// spelling may list the others; that names the same tool on another install, it does not widen.
+const TAVILY_SEARCH_SPELLINGS = ['mcp__tavily__tavily-search', 'mcp__tavily-mcp__tavily-search', 'mcp__claude_ai_Tavily__tavily_search'];
 function ruleA13(tools, allowed) {
   const okSet = new Set();
-  for (const a of allowed) { okSet.add(a); okSet.add(scopedForm(a)); }
+  for (const a of allowed) {
+    okSet.add(a); okSet.add(scopedForm(a));
+    if (TAVILY_SEARCH_SPELLINGS.includes(a)) for (const t of TAVILY_SEARCH_SPELLINGS) okSet.add(t);
+  }
   return tools.filter((e) => !okSet.has(e)).map((e) => ({ rule: 'A13', token: e, msg: 'tools entry not in allowed-tools: ' + e }));
 }
 (function a10a13() {
@@ -364,6 +372,8 @@ mutation('A14 mutation: agent with both allowed-tools and tools flagged',
 if (ruleA14([{ rel: 'agents/research-lane-analyst.md', text: '', fm: parseFrontmatter('---\nallowed-tools:\n  - Read\ntools:\n  - Read\n---\n') }]).length === 0) ok('A14 the KEEP list agent with both keys is accepted');
 else fail('A14 the KEEP list agent with both keys is accepted', 'was flagged');
 mutation('A13 mutation: widened tools list flagged', ruleA13(['Read', 'Write'], ['Read']));
+mutation('A13 mutation: a Tavily extract tool next to an allowed Tavily search is flagged',
+  ruleA13(['mcp__tavily-mcp__tavily-extract'], ['mcp__tavily__tavily-search']));
 if (ruleA13(['mcp__plugin_mos_mindrian-brain__brain_ask'], ['mcp__mindrian-brain__brain_ask']).length === 0) ok('A13 plugin-scoped rewrite of an allowed entry accepted');
 else fail('A13 plugin-scoped rewrite of an allowed entry accepted', 'was flagged');
 
