@@ -238,6 +238,10 @@
       if (last.active_methodology && last.active_methodology !== 'none') left.append(document.createElement('br'), 'Method: ' + last.active_methodology);
       if (last.next_action) left.append(document.createElement('br'), 'Saved next action: ' + last.next_action);
     } else left.textContent = 'No previous session summary was recorded. Choose what to work on today.';
+    if (data.goal && data.goal.job_id) {
+      left.append(document.createElement('br'), 'Room goal: ' + (data.goal.label || data.goal.job_id));
+      if (data.goal.words) left.append(document.createElement('br'), 'In your words: "' + data.goal.words + '"');
+    }
     const since = byId('changes-since'); since.replaceChildren();
     if (data.previous_at) since.append('Since ', stamp(data.previous_at), data.baseline_basis === 'last_session_end' ? ' (last recorded session)' : ' (previous room startup)');
     else since.textContent = 'There is no previous checkpoint to compare with.';
