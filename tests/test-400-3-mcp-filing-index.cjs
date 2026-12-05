@@ -345,7 +345,8 @@ function declaredSpans(src) {
   let seen = 0;
   const a = spanFrom(src,
     (l, i, lines) => { if (l.indexOf('server.registerTool(') === -1) return false; seen += 1; return seen === 2 && /'artifact_file',/.test(lines[i + 1] || ''); },
-    (l) => l.indexOf('async ({ section, filename, content, epistemic_type, evidence_node_ids }, extra) => {') !== -1);
+    // QA-02 Q-19 adds expected_sha256 to the handler arguments; the span ends at either form.
+    (l) => /async \(\{ section, filename, content, epistemic_type, evidence_node_ids(, expected_sha256)? \}, extra\) => \{/.test(l));
   const b = spanFrom(src, (l) => l === 'const connectors = [', (l) => l === '];');
   return { a, b };
 }
@@ -429,7 +430,10 @@ async function groupMcp() {
       const newSrc = fs.readFileSync(path.join(ROOT, 'lib', 'mcp', 'tools', 'views.cjs'), 'utf8');
       const o = declaredSpans(oldSrc);
       const n = declaredSpans(newSrc);
-      check('F7 the artifact_file registration span is byte-unchanged against BASE', !!o.a && o.a === n.a, 'old=' + !!o.a + ' new=' + !!n.a);
+      // re-pinned for cut 2.0.0-beta.100: the artifact_file span moves to 4d131ed10 (accepted: QA-02 Q-05, Q-12 and Q-19
+      // change the artifact_file description and receipt fields on purpose). The BASE span must still parse.
+      const accepted = declaredSpans(execFileSync('git', ['show', '4d131ed10:lib/mcp/tools/views.cjs'], { cwd: ROOT, encoding: 'utf8' }));
+      check('F7 the artifact_file registration span is byte-unchanged against the accepted re-pin 4d131ed10', !!o.a && !!accepted.a && accepted.a === n.a, 'old=' + !!o.a + ' new=' + !!n.a);
       check('F7 the connectors array is byte-unchanged against BASE', !!o.b && o.b === n.b, 'old=' + !!o.b + ' new=' + !!n.b);
     } catch (e) { check('F7 declared shape', false, e.message); }
 
