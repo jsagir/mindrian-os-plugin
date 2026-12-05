@@ -296,6 +296,32 @@ function main() {
     C.check('E17 renderEntry never throws on junk', typeof renderEntry(null) === 'string' && typeof renderEntry({}) === 'string');
   }
 
+  // E19 QA NOGA-02 Q-08: a purpose claim is not a WHAT; the guard stays and says what it wants and why
+  {
+    const purpose = buildEntryRoom(ROOT_DIR, 'empty', { name: 'empty_with_purpose_claim' });
+    const roomDb = require(path.join(REPO_ROOT, 'lib/core/room-db.cjs'));
+    const navigation = require(path.join(REPO_ROOT, 'lib/core/navigation.cjs'));
+    const db = roomDb.openRoomDb(purpose.roomDir);
+    try {
+      const w = navigation.writeClaimNode(db, { knowledge_type: 'fact', text: 'This room measures intake fouling rates ' + MARKER, sessionId: 'fixture-364' });
+      if (!w || w.ok !== true) throw new Error('E19 writeClaimNode refused ' + JSON.stringify(w));
+    } finally { roomDb.closeRoomDb(db); }
+    const r = resolveEntry(purpose.roomDir, {});
+    C.check('E19 a purpose claim alone keeps the guard: route define_what, counted as other_claims 1',
+      r.route === 'define_what' && r.what.status === 'missing' && r.what.other_claims === 1, JSON.stringify(r.what));
+    const card = renderEntry(r);
+    C.check('E19 guard card says what it looks for (goal, governing question, hypothesis)',
+      /ratified goal/.test(card) && /governing question/.test(card) && /hypothesis claim/.test(card), card);
+    C.check('E19 guard card names the purpose claim it found and why it does not count',
+      /found 1 other claim/.test(card) && /does not count as the WHAT/.test(card), card);
+    C.check('E19 guard card says why the guard exists', /Why: /.test(card), card);
+    C.check('E19 guard card offers both doors: own-words question and /mos:analyze-needs',
+      /governing question in your own words/.test(card) && card.indexOf('/mos:analyze-needs') !== -1, card);
+    C.check('E19 guard card holds no em-dash or en-dash', !NO_DASH.test(card));
+    const bare = renderEntry(R.empty);
+    C.check('E19 an empty room card does not claim other claims', !/other claim/.test(bare), bare);
+  }
+
   // E18 network
   C.check('E18 zero network attempts', net.attempts() === 0, String(net.attempts()));
 
