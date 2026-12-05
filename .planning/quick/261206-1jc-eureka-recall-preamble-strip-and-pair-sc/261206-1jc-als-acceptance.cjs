@@ -20,7 +20,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const REPO = path.resolve(__dirname, '..', '..', '..');
-const ROOM = '~/MindrianRooms/als-decline-what-average-hides-2026-12';
+const ROOM = require('node:path').join(require('node:os').homedir(), 'MindrianRooms', 'als-decline-what-average-hides-2026-12');
 const PREAMBLE_RE = /^\s*(status:|labels[.:])/i;
 const HOUSE = ['status', 'proposed', 'read', 'observed', 'guess', 'labels'];
 
