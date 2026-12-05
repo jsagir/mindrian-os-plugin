@@ -94,6 +94,25 @@ arm('the NAVIGATION block keeps the hint when it matches or when no purpose is o
   must(/^next_move: \/mos:analyze-timing/m.test(none), 'no-purpose hint missing');
 });
 
+arm('the statusline cue follows the same purpose_match rule as the NAVIGATION block', () => {
+  const cache = require(path.join(REPO, 'lib', 'statusline', 'next-move-cache.cjs'));
+  const sel = (extra) => Object.assign({ command: '/mos:analyze-timing', job_when: LAUNCH, nest_source: 'section_fallback' }, extra);
+  // Off purpose, no offer: no off-topic command in the cue.
+  must(cache.persistFromDecision({ decision_trace: { selector_next_move: sel({ purpose_match: false }) }, offer_next_step: null }, { sessionId: 'q14-off' }) === true, 'write failed');
+  const off = cache.readNextMove({ sessionId: 'q14-off' }) || '';
+  must(!/timing|launch/i.test(off), 'off-purpose cue still shown: ' + off);
+  // Off purpose with an offer: the cue names the offer, as the block does.
+  must(cache.persistFromDecision({ decision_trace: { selector_next_move: sel({ purpose_match: false }) }, offer_next_step: { command: '/mos:validate', jtbd: null } }, { sessionId: 'q14-offer' }) === true, 'write failed');
+  const withOffer = cache.readNextMove({ sessionId: 'q14-offer' }) || '';
+  must(/validate/i.test(withOffer) && !/timing/i.test(withOffer), 'cue with offer: ' + withOffer);
+  // Matched, or no purpose on file: the selector cue stays.
+  ['q14-on', 'q14-none'].forEach((sid, i) => {
+    const sm = i === 0 ? sel({ purpose_match: true }) : sel({});
+    cache.persistFromDecision({ decision_trace: { selector_next_move: sm }, offer_next_step: null }, { sessionId: sid });
+    must(/timing/i.test(cache.readNextMove({ sessionId: sid }) || ''), sid + ' lost the selector cue: ' + cache.readNextMove({ sessionId: sid }));
+  });
+});
+
 console.log('--- test-qa-noga02-f-q14-purpose-hint ---');
 console.log('PASS: ' + PASS + ' FAIL: ' + FAIL);
 process.exit(FAIL === 0 ? 0 : 1);
