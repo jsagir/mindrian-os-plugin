@@ -383,7 +383,10 @@ async function handle(cmd, pos, flags) {
       const built = opts.liveStructure ? await planner.buildPlanLive(room, qs, opts) : planner.buildPlan(room, qs, opts);
       if (!built.ok) return { ok: false, reason: built.reason || 'plan_invalid', status: built.status || 'invalid', errors: built.errors || [] };
       const c = planner.cardFor(room, built.plan, {});
-      return {
+      // QA noga02 Q-07: the same refusal path as the MCP door. A refused plan is not kept,
+      // and the reply says what to add in plain words.
+      const notes = planner.refusedPlanNotes(room, built, built.plan, c, { keepRevisable: true });
+      const out = {
         ok: true,
         run_id: built.run_id,
         status: built.status,
@@ -400,6 +403,14 @@ async function handle(cmd, pos, flags) {
         structure_source: built.structure_source,
         saved: built.saved,
       };
+      if (notes) {
+        out.errors = notes.errors;
+        out.problems = notes.problems;
+        out.plan_discarded = notes.plan_discarded;
+        if (notes.plan_discarded) out.saved = null;
+        out.next_step = notes.plan_discarded ? planner.REFUSED_PLAN_LINE : planner.REVISABLE_PLAN_LINE;
+      }
+      return out;
     }
     case 'planners': {
       const res = structure.plannersForRoom({ roomDir: room });
