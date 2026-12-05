@@ -67,6 +67,22 @@ async function main() {
     check(command + ': the answer says that no output file was written', /not filed|no file was written/i.test(text), text.slice(-400));
   }
 
+  // Q-21 follow-up: the suggested-next line never says work was done.
+  const DONE_CLAIM = /(analysis complete|operation complete|grade done|grade complete|scenarios mapped|root causes identified|factors extracted|chains traced|predictions generated)/i;
+  for (const [tool, command] of NAMED) {
+    const res = await server.tools[tool]({ command, context: 'fixture focus' }, {});
+    const text = String((res && res.content && res.content[0] && res.content[0].text) || '');
+    const hit = text.match(DONE_CLAIM);
+    check(command + ': the next-step line claims no finished work', !hit, hit ? hit[0] : '');
+  }
+  // scientific-roadmap computes a read-only entry check, so its first line says which part ran.
+  {
+    const res = await server.tools.methodology({ command: 'scientific-roadmap', context: 'fixture focus' }, {});
+    const first = String((res && res.content && res.content[0] && res.content[0].text) || '').split('\n')[0];
+    check('scientific-roadmap: the first line names the method part and the read-only check',
+      /method text/i.test(first) && /read-only entry check/i.test(first) && !/^Method text only/.test(first), first);
+  }
+
   // When the output file exists, the context says it is filed.
   fs.mkdirSync(path.join(room, 'analysis'), { recursive: true });
   fs.writeFileSync(path.join(room, 'analysis', 'root-cause-output.md'), '# root cause\n');
