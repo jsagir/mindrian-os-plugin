@@ -1,6 +1,6 @@
 {
   "snapshot_note": "The job statements of each :Framework, read from Theo through lib/core/brain-client.cjs query (a fixed bucketed read). Owner ruling 22: only the job statements and their status marks are carried, no other Theo text. Ruling 21: a draft is shown as a draft and does not steer selection. Rulings 27 and 28: each statement carries one pws_backed mark; in this version the mark is shown and does not steer. Refresh with: node scripts/refresh-framework-names.cjs --live",
-  "snapshot_date": "2026-12-02",
+  "snapshot_date": "2026-12-05",
   "source": "theo brain_query (bucketed, fixed Cypher) via lib/core/brain-client.cjs query",
   "source_sha256": "54834b1c60c1f809cd6a91c17f91e16d9e3a20b39f2ca0253929032eca45493e",
   "counts": {
