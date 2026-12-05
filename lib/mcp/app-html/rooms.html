@@ -242,6 +242,13 @@
       left.append(document.createElement('br'), 'Room goal: ' + (data.goal.label || data.goal.job_id));
       if (data.goal.words) left.append(document.createElement('br'), 'In your words: "' + data.goal.words + '"');
     }
+    const gq = data.governing_question;
+    if (gq && gq.text) {
+      left.append(document.createElement('br'), 'Your question now: ' + gq.text);
+      const ch = gq.last_change;
+      if (ch && ch.from_text) left.append(document.createElement('br'), (ch.kind === 'relocates' ? 'It replaced: ' : 'It refined: ') + ch.from_text);
+      if (ch && ch.account_text) left.append(document.createElement('br'), 'Why it changed: ' + ch.account_text);
+    }
     const since = byId('changes-since'); since.replaceChildren();
     if (data.previous_at) since.append('Since ', stamp(data.previous_at), data.baseline_basis === 'last_session_end' ? ' (last recorded session)' : ' (previous room startup)');
     else since.textContent = 'There is no previous checkpoint to compare with.';
