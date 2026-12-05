@@ -2,7 +2,7 @@
 /*
  * tests/test-q20-cross-room-owner-stamp.cjs
  *
- * QA NOGA-02 Q-20 (NOGA-03 QA-8, QA-10, QA-56): one room's navigation block
+ * QA-02 Q-20 (QA-03 QA-8, QA-10, QA-56): one room's navigation block
  * reached other sessions on the same machine.
  *
  * Root cause: the room switch (room_create birth, rooms-open) runs inside the

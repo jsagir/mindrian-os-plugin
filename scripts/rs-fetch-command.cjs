@@ -107,7 +107,7 @@ function renderTranscript(bundle) {
   }
   process.stdout.write('  Chain Downstream           OK          ' + chainMeta.length + ' chain metadata block(s)\n');
 
-  // QA noga02 Q-06: say what the search did, and that an empty run wrote nothing.
+  // QA qa02 Q-06: say what the search did, and that an empty run wrote nothing.
   const ss = bundle.search_state || null;
   if (ss && ss.state !== 'ok') {
     process.stdout.write('\n');

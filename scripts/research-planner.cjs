@@ -383,7 +383,7 @@ async function handle(cmd, pos, flags) {
       const built = opts.liveStructure ? await planner.buildPlanLive(room, qs, opts) : planner.buildPlan(room, qs, opts);
       if (!built.ok) return { ok: false, reason: built.reason || 'plan_invalid', status: built.status || 'invalid', errors: built.errors || [] };
       const c = planner.cardFor(room, built.plan, {});
-      // QA noga02 Q-07: the same refusal path as the MCP door. A refused plan is not kept,
+      // QA qa02 Q-07: the same refusal path as the MCP door. A refused plan is not kept,
       // and the reply says what to add in plain words.
       const notes = planner.refusedPlanNotes(room, built, built.plan, c, { keepRevisable: true });
       const out = {

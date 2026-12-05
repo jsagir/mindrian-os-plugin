@@ -1,5 +1,5 @@
 'use strict';
-// QA NOGA-02 Q-19 (NOGA-03 QA-20): filing a long text through a model dropped words. The artifact_file receipt
+// QA-02 Q-19 (QA-03 QA-20): filing a long text through a model dropped words. The artifact_file receipt
 // states the character count and sha256 of the body it received, and a caller's expected sha256 that does not
 // match is stated plainly. Synthetic temp rooms only. No em-dashes.
 const assert = require('node:assert/strict');

@@ -127,7 +127,7 @@ exact statement the Plan 09 Canon Custodian checkpoint reads back before the pha
 The one hook standing at P3 carries an open, unfixed, high-severity RCA:
 `.planning/debug/part8-egress-guard-blocks-pws-brain-mcp-unconditionally.md`. Its metadata:
 `status: gathering`, `severity: high`, `filed: 2026-08-27`. Three `pws-brain-mcp` calls in a
-real venture room (`noga-mventures`), two distinct argument strings and one different tool, were
+real venture room (name withheld), two distinct argument strings and one different tool, were
 all blocked with an identical "this may leak unknown" F.1 card; reformulating the query text did
 not change the outcome. The file's own `next_action` ("open via `/gsd:debug` in
 MindrianOS-Plugin") has never been performed. **This phase does NOT investigate or fix this

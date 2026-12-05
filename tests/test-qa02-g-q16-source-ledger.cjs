@@ -1,5 +1,5 @@
 'use strict';
-// QA NOGA-02 Q-16: an evidence source ledger visible while working. claim_read shows, for each claim in view,
+// QA-02 Q-16: an evidence source ledger visible while working. claim_read shows, for each claim in view,
 // the plain list of sources behind it: an outside source that was retrieved, a note in this room, a recorded
 // check, or none. Synthetic temp rooms only. No em-dashes.
 process.env.MINDRIAN_MCP_FIRST = 'all';

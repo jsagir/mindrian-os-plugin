@@ -49,6 +49,6 @@ layer_why: "Surfaces one reverse-salient finding per invocation as a persona-fra
 
 Wave-0 stub. Body composition lands in Wave 2 (89-07-02-PLAN.md) per docs/AGENTIC-SURFACING-PATTERN.md.
 
-## Preflight (QA noga02 Q-11)
+## Preflight (QA qa02 Q-11)
 
 Before a run, check what the engine needs: `node lib/core/rs-engine.cjs --preflight` (add `--backend python` for the Python engine). It prints JSON and a plain message that names each missing piece, what the run loses without it, and the fix. It exits 2 when a required piece is missing. `runRsEngine` runs the same check first: a missing Python or Python package stops the run with reason `rs_engine_preflight_failed`; a missing embedding package lets the run start and rides along on the result as `preflight.missing`, because the pairs then reflect word overlap only. No GPU is needed. In Claude Desktop chat there is no local engine and no room: say so instead of running.

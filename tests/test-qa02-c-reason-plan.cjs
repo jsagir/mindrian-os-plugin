@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /**
- * QA NOGA-02 Q-09 (Lane C): /mos:mos-reason sizing, model and backup.
+ * QA-02 Q-09 (Lane C): /mos:mos-reason sizing, model and backup.
  *
  * The field report: the dispatch planner sized 14 agents on a room where the
  * command ran 4 (the planner counted STATE.md rows with fewer than 5 entries,
@@ -35,7 +35,7 @@ function arm(name, fn) {
 function must(c, m) { if (!c) throw new Error(m); }
 
 function fixture() {
-  const room = fs.mkdtempSync(path.join(os.tmpdir(), 'qa-noga02-c-reason-'));
+  const room = fs.mkdtempSync(path.join(os.tmpdir(), 'qa02-c-reason-'));
   const all = ['problem-definition', 'market-analysis', 'solution-design', 'business-model',
     'competitive-analysis', 'team', 'team-execution', 'legal-ip', 'financial-model', 'meetings',
     'opportunity-bank'];
@@ -135,5 +135,5 @@ arm('--section narrows to one section; an empty named section dispatches nothing
   must(empty.agents === 0 && empty.skipped_empty.indexOf('legal-ip') !== -1, JSON.stringify(empty));
 });
 
-process.stdout.write('\nqa-noga02-c reason-plan: PASS=' + pass + ' FAIL=' + fail + '\n');
+process.stdout.write('\nqa02-c reason-plan: PASS=' + pass + ' FAIL=' + fail + '\n');
 process.exit(fail === 0 ? 0 : 1);

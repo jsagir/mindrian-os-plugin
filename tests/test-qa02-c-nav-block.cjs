@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /**
- * QA NOGA-02 Q-14 (Lane C): the per-turn NAVIGATION DECISION block.
+ * QA-02 Q-14 (Lane C): the per-turn NAVIGATION DECISION block.
  *
  * Field report: the router injected long blocks that repeated the room purpose
  * in each option, showed percentages (57, 20, 10), and re-offered the 380 MB
@@ -78,7 +78,7 @@ function optionRows(text) {
         { source: 'engine', activated_skills: ['context_block'] }, null,
         { cortexNodes: [{ id: 'n1', type: 'note', properties: { text: PURPOSE } }],
           roomContext: { relevantNodes: [{ id: 'n1', properties: { text: PURPOSE } }] },
-          roomDir: path.join(os.tmpdir(), 'qa-noga02-c-room') });
+          roomDir: path.join(os.tmpdir(), 'qa02-c-room') });
       must(calls.length > 0, 'renderDial not called');
       const o = calls[calls.length - 1];
       must(o.hideConfidence === true && o.dedupe === true, 'opts=' + JSON.stringify(Object.keys(o)));
@@ -90,7 +90,7 @@ function optionRows(text) {
   });
 
   await arm('room_list stays read-only and its Eureka instruction covers a worded answer', async () => {
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'qa-noga02-c-optin-'));
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'qa02-c-optin-'));
     const deps = path.join(home, 'eureka-deps');
     fs.mkdirSync(deps, { recursive: true });
     process.env.HOME = home;
@@ -110,6 +110,6 @@ function optionRows(text) {
     must(vs.readVerifyState().eureka_optin_shown_for_version === undefined, 'room_list wrote a shown marker');
   });
 
-  console.log('\nqa-noga02-c nav-block: PASS=' + PASS + ' FAIL=' + FAIL);
+  console.log('\nqa02-c nav-block: PASS=' + PASS + ' FAIL=' + FAIL);
   process.exit(FAIL === 0 ? 0 : 1);
 })();

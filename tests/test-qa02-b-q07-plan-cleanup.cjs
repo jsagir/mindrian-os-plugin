@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * QA noga02 Lane B, Q-07: a deep research plan was refused twice (the second
+ * QA qa02 Lane B, Q-07: a deep research plan was refused twice (the second
  * time "wish: no nameable limiter") and both refused plan files stayed in the
  * room under .mindrian/research-runs/.
  *
@@ -26,10 +26,10 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const TMP_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'qa-noga02-q07-home-'));
+const TMP_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'qa02-q07-home-'));
 process.env.HOME = TMP_HOME;
 process.env.USERPROFILE = TMP_HOME;
-process.env.MINDRIAN_ROOMS_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'qa-noga02-q07-roomshome-'));
+process.env.MINDRIAN_ROOMS_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'qa02-q07-roomshome-'));
 delete process.env.CLAUDE_ACTIVE_ROOM;
 delete process.env.CLAUDE_CODE_SESSION_ID;
 
@@ -148,6 +148,6 @@ async function leg(name, fn) {
     process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : ' :: ' + String(res).slice(0, 600)) + '\n');
     if (!ok) failed += 1;
   }
-  process.stdout.write('\nqa-noga02 Q-07 plan cleanup: ' + (results.length - failed) + '/' + results.length + ' passed\n');
+  process.stdout.write('\nqa02 Q-07 plan cleanup: ' + (results.length - failed) + '/' + results.length + ' passed\n');
   process.exit(failed === 0 ? 0 : 1);
 })();

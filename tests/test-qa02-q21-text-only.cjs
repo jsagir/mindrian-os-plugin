@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * QA NOGA-02 Q-21: the 13 named intelligence commands return method text and the room map, and compute nothing.
+ * QA-02 Q-21: the 13 named intelligence commands return method text and the room map, and compute nothing.
  * Each answer must say so in its first line. No answer may claim a filed output file that does not exist.
  *
- * The 13 commands (QA run NOGA-03): root-cause, find-bottlenecks, causal-extract, causal-trace, causal-predict,
+ * The 13 commands (QA run QA-03): root-cause, find-bottlenecks, causal-extract, causal-trace, causal-predict,
  * dominant-designs, macro-trends (analysis); find-connections, grade, deep-grade, compare-ventures, build-thesis
  * (intelligence); explore-domains (methodology).
  *

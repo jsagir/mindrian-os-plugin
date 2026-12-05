@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * QA noga02 Lane B, Q-04: Eureka default recall counted a claim and its file
+ * QA qa02 Lane B, Q-04: Eureka default recall counted a claim and its file
  * as two entries, so one cross-section match came back as a duplicate pair.
  *
  * Root cause: artifact_file writes a claim node 'claim:artifact:<artifact_id>'
@@ -27,7 +27,7 @@ const ROOT = path.resolve(__dirname, '..');
 const RECALL = require(path.join(ROOT, 'lib/core/research-planner/perspectives/eureka-recall.cjs'));
 
 const TMP = [];
-function mkTmp(tag) { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'qa-noga02-q04-' + tag + '-')); TMP.push(d); return d; }
+function mkTmp(tag) { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'qa02-q04-' + tag + '-')); TMP.push(d); return d; }
 function w(dir, name, body) { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, name), body); }
 
 const SHARED = 'Regenerative braking recovers kinetic energy in delivery robots and extends battery range on warehouse routes.';
@@ -109,5 +109,5 @@ for (const [name, ok, res] of results) {
   process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : ' :: ' + res) + '\n');
   if (!ok) failed += 1;
 }
-process.stdout.write('\nqa-noga02 Q-04 recall dedupe: ' + (results.length - failed) + '/' + results.length + ' passed\n');
+process.stdout.write('\nqa02 Q-04 recall dedupe: ' + (results.length - failed) + '/' + results.length + ' passed\n');
 process.exit(failed === 0 ? 0 : 1);

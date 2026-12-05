@@ -626,7 +626,7 @@ async function main() {
         const lines = String(planned.json.card.body_md).split('\n');
         const bad = lines.filter(function (l) { return l.indexOf('[object Object]') !== -1; });
         if (bad.length > 0) return tag + ' card line: ' + bad[0].slice(0, 120);
-        // QA NOGA-02 Q-07: a refused plan (here a wish with no limiter) is not kept by the CLI door.
+        // QA-02 Q-07: a refused plan (here a wish with no limiter) is not kept by the CLI door.
         if (planned.json.plan_discarded === true) {
           if (fs.existsSync(path.join(runDir(room, planned.json.run_id), 'plan.json'))) return tag + ' a discarded plan file is still on disk';
           seenEngines[engines[i][1]] = true; // its card lines were checked above
@@ -674,7 +674,7 @@ async function main() {
         if (planned.code !== 0 || !planned.json || planned.json.mode !== 'deep') return tag + ' plan ' + planned.code + ' ' + planned.stdout.slice(0, 200);
         if (sets[j] === 'map-unknowns') {
           if (planned.json.status !== 'wish') return tag + ' zero-limiter deep plan is ' + planned.json.status + ', expected wish';
-          // QA NOGA-02 Q-07: the CLI door does not keep a refused plan and says what to add.
+          // QA-02 Q-07: the CLI door does not keep a refused plan and says what to add.
           if (planned.json.plan_discarded !== true || fs.existsSync(path.join(runDir(room, planned.json.run_id), 'plan.json'))) return tag + ' a refused wish plan was kept';
           if (!Array.isArray(planned.json.problems) || planned.json.problems.length === 0) return tag + ' a refused wish plan has no problems lines';
           exercised += 1;

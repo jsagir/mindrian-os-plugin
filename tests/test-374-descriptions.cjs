@@ -38,7 +38,7 @@ const pairScreen = require(path.join(REPO, 'lib', 'mcp', 'eureka-pair-screen.cjs
 const BEFORE_TOTAL = 83855;
 // Raised from 3000 to 7000 for the cut after beta.97: the growth is schema bytes only (the router's six CLI commands and the PWS framework
 // contract v2 runtime); description bytes are unchanged at 38236. Measured growth: 6900.
-// Raised from 7000 to 7300 by QA NOGA-02 lane A (Q-01): room_create gained the blueprint enum and one description sentence
+// Raised from 7000 to 7300 by QA-02 lane A (Q-01): room_create gained the blueprint enum and one description sentence
 // (+355 bytes). Measured growth: 7255.
 const GROWTH_MAX = 7300;
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * QA NOGA-02 Q-23: the goal job stored only the nearest listed job id. The person's own words were on the card
+ * QA-02 Q-23: the goal job stored only the nearest listed job id. The person's own words were on the card
  * and nowhere in the room.
  *
  * Contract after the fix (additive, backward compatible):

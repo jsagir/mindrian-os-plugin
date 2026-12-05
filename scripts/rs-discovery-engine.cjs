@@ -167,7 +167,7 @@ function applyTestMocks(opts, modules) {
 
 function flattenQueryMatrix(matrix) {
   if (!matrix || typeof matrix !== 'object') return [];
-  // QA noga02 Q-06: rs-query-matrix.generateQueryMatrix returns the four
+  // QA qa02 Q-06: rs-query-matrix.generateQueryMatrix returns the four
   // buckets under `categories`. Reading only the top level dropped every query,
   // so a good domain analysis still issued none. Both shapes are read.
   if (matrix.categories && typeof matrix.categories === 'object') matrix = matrix.categories;
@@ -276,7 +276,7 @@ async function fetchAcademicViaCorpus(m, flatQueries, roomDir, opts) {
   };
 }
 
-// ---------- searchState (QA noga02 Q-06) ----------
+// ---------- searchState (QA qa02 Q-06) ----------
 //
 // One honest word for what the search phase did, so "no query issued",
 // "blocked" and "nothing found" never look the same:
@@ -378,7 +378,7 @@ function pickDocConcept(preprocessedItem) {
 //    preprocessed, scored, classified, breakthroughs, theses, commercial,
 //    output: {written, mind_map, experts}, chain_metadata}
 //   output.written is {skipped: true, reason, search_state, ...} when no
-//   discovery carries a real thesis: nothing is written (QA noga02 Q-06).
+//   discovery carries a real thesis: nothing is written (QA qa02 Q-06).
 //
 // Output (pause):
 //   {state: 'pause', missing_upstream, suggested_action}  // bubbled verbatim
@@ -627,7 +627,7 @@ async function runDiscovery(topic, opts) {
 
   const tier = detectTier(opts);
 
-  // QA noga02 Q-06: an empty result is never persisted. The first discovery
+  // QA qa02 Q-06: an empty result is never persisted. The first discovery
   // that carries a real thesis is the canonical write target. Before this fix
   // an empty run wrote a stub envelope (doc_concept 'no_results', thesis
   // 'no_thesis') and the writer minted placeholder nodes in room.db. The

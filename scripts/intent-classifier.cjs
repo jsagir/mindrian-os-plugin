@@ -1341,7 +1341,7 @@ function formatEngineDecisionBlock(decision, routing, offerLine) {
   try {
     const sm = trace.selector_next_move;
     if (sm && typeof sm === 'object') {
-      // QA NOGA-02 Q-14: a hint shows only when it matches the person's stated purpose. The engine marks a move
+      // QA-02 Q-14: a hint shows only when it matches the person's stated purpose. The engine marks a move
       // from a section guess that does not match the goal or the governing question as purpose_match false.
       if (sm.purpose_match === false) {
         // no line: an off-purpose hint is noise the model repeats to the navigator
@@ -1575,7 +1575,7 @@ function resolveCrossRoomTargetSlug(roomContext, currentRoomName) {
 //                  display-name; the key is OMITTED entirely when neither resolves.
 // The {framework} slot is deliberately NOT set here (Part 8: the egress-audited
 // slot stays owned by dial-label-composer's auditFrameworkSlot chokepoint).
-// QA NOGA-02 Q-14: the {topic} slot is a short handle, not a paragraph. The top
+// QA-02 Q-14: the {topic} slot is a short handle, not a paragraph. The top
 // node is often the room purpose claim (a full sentence), which made each dial
 // row restate the purpose. Clip to DIAL_TOPIC_MAX chars on a word boundary,
 // drop a trailing period, and mark the cut with three ASCII dots.
@@ -1867,7 +1867,7 @@ function renderEngineDecisionWithDial(decision, routing, offerLine, ctx) {
           suppressedReachIds: composed.suppressedReachIds,
         });
 
-        // QA NOGA-02 Q-14: this render is injected into the model's context every
+        // QA-02 Q-14: this render is injected into the model's context every
         // turn. hideConfidence drops the percent column (the model repeated the
         // scores to the navigator; Canon Part 12), and dedupe keeps the topic to
         // one row and skips rows with a label already shown.

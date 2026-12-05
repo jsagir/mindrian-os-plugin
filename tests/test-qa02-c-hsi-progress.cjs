@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /**
- * QA NOGA-02 Q-10 (Lane C): scripts/compute-hsi.py ran past the 120 s Bash
+ * QA-02 Q-10 (Lane C): scripts/compute-hsi.py ran past the 120 s Bash
  * timeout with no progress line and no word on partial writes.
  *
  * Checks:
@@ -32,7 +32,7 @@ function arm(name, fn) {
 function must(c, m) { if (!c) throw new Error(m); }
 
 function fixture(n) {
-  const room = fs.mkdtempSync(path.join(os.tmpdir(), 'qa-noga02-c-hsi-'));
+  const room = fs.mkdtempSync(path.join(os.tmpdir(), 'qa02-c-hsi-'));
   fs.mkdirSync(path.join(room, 'problem-definition'), { recursive: true });
   for (let i = 0; i < n; i++) {
     const d = path.join(room, 'problem-definition', 'note-' + i);
@@ -95,6 +95,6 @@ arm('a run with fewer than 2 artifacts still writes results atomically and says 
 });
 
 Promise.all(pending).then(() => {
-  process.stdout.write('\nqa-noga02-c hsi-progress: PASS=' + pass + ' FAIL=' + fail + '\n');
+  process.stdout.write('\nqa02-c hsi-progress: PASS=' + pass + ' FAIL=' + fail + '\n');
   process.exit(fail === 0 ? 0 : 1);
 });

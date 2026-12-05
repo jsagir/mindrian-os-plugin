@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 'use strict';
-// QA sweep NOGA-02, lane A (2026-12-03). One test per field finding:
+// QA sweep QA-02, lane A (2026-12-03). One test per field finding:
 //   Q-01 room_create offers a blueprint choice, shows the filing table, and
 //        says that the blueprint is fixed at birth (archive and create again).
 //   Q-05 a "Status:" style metadata line is never the claim text of a filed note.
 //   Q-12 the artifact_file receipt says whether any written link leaves the room.
 //   Q-03 a Part 8 egress refusal names the category that tripped it, never the content.
-// Run: node --test tests/test-qa-noga02-lane-a.cjs
+// Run: node --test tests/test-qa02-lane-a.cjs
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -17,7 +17,7 @@ const REPO = path.resolve(__dirname, '..');
 
 // ---------------------------------------------------------------- helpers
 function bornRoom(blueprintFamily) {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'qa-noga02-a-'));
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'qa02-a-'));
   const prior = process.env.MINDRIAN_ROOMS_HOME;
   process.env.MINDRIAN_ROOMS_HOME = home;
   const { birthRoom } = require(path.join(REPO, 'lib/core/navigation/room-birth.cjs'));

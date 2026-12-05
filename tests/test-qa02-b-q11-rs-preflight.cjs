@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * QA noga02 Lane B, Q-11: the reverse-salient run had no preflight. A missing
+ * QA qa02 Lane B, Q-11: the reverse-salient run had no preflight. A missing
  * Python, a missing Python package or a missing embedding package showed up
  * only as a crash tail (python backend) or as a silent identity fallback (cjs
  * backend, where the "semantic" leg then measures nothing).
@@ -32,7 +32,7 @@ const ROOT = path.resolve(__dirname, '..');
 const rsEngine = require(path.join(ROOT, 'lib/core/rs-engine.cjs'));
 const agent = require(path.join(ROOT, 'lib/agents/reverse-salient-agent.cjs'));
 
-const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'qa-noga02-q11-'));
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'qa02-q11-'));
 function stubPython(report) {
   // A fake interpreter that answers the import probe with a fixed report.
   const p = path.join(TMP, 'python-stub-' + Object.keys(report).filter(function (k) { return !report[k]; }).join('-'));
@@ -127,6 +127,6 @@ const allText = [];
     process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : ' :: ' + String(res).slice(0, 600)) + '\n');
     if (!ok) failed += 1;
   }
-  process.stdout.write('\nqa-noga02 Q-11 rs preflight: ' + (results.length - failed) + '/' + results.length + ' passed\n');
+  process.stdout.write('\nqa02 Q-11 rs preflight: ' + (results.length - failed) + '/' + results.length + ' passed\n');
   process.exit(failed === 0 ? 0 : 1);
 })();

@@ -1,5 +1,5 @@
 'use strict';
-// QA NOGA-02 Q-25: a measurement room gets no venture-shaped brief lines such as "Missing: TAM sizing".
+// QA-02 Q-25: a measurement room gets no venture-shaped brief lines such as "Missing: TAM sizing".
 // A venture room keeps them. Synthetic temp rooms only. No em-dashes.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');

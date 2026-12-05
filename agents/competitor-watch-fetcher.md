@@ -4,7 +4,7 @@ description: Search public sources for ONE tracked competitor's recent developme
 model: inherit
 color: teal
 # 391: host-read tools list; plugin-scoped MCP names per card C1 of 391-DECISION.md. Quick 261108-es3 removed the allowed-tools key: the host does not recognize or apply it for plugin agents (SEED-147).
-# QA NOGA-02 Q-27: list every Tavily search name the plugin recognizes (server keys tavily,
+# QA-02 Q-27: list every Tavily search name the plugin recognizes (server keys tavily,
 # tavily-mcp, claude_ai_Tavily); the host grants only listed names, and the plugin ships no Tavily server.
 tools:
   - mcp__tavily__tavily-search

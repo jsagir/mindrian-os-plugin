@@ -2,7 +2,7 @@
 /*
  * tests/test-q24-structure-null-statement.cjs
  *
- * QA NOGA-02 Q-24 (NOGA-03 QA-55, QA-61): the Eureka graph and structure tools
+ * QA-02 Q-24 (QA-03 QA-55, QA-61): the Eureka graph and structure tools
  * returned z values (for example 4.213) with no stated null, on a 24 node,
  * 32 link graph wired by filing in one session. The researcher could not
  * interpret them, and the top pair was circular (linked by the act of filing).

@@ -296,7 +296,7 @@ function main() {
     C.check('E17 renderEntry never throws on junk', typeof renderEntry(null) === 'string' && typeof renderEntry({}) === 'string');
   }
 
-  // E19 QA NOGA-02 Q-08: a purpose claim is not a WHAT; the guard stays and says what it wants and why
+  // E19 QA-02 Q-08: a purpose claim is not a WHAT; the guard stays and says what it wants and why
   {
     const purpose = buildEntryRoom(ROOT_DIR, 'empty', { name: 'empty_with_purpose_claim' });
     const roomDb = require(path.join(REPO_ROOT, 'lib/core/room-db.cjs'));

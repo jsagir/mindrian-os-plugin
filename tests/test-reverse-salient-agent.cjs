@@ -294,7 +294,7 @@ test('Regression: detectAndSurface forwards string detail on ENOENT-class failur
         topk: 1,
       });
       assert.equal(result.ok, false);
-      // QA noga02 Q-11 (2026-12-03): a missing interpreter is now caught by the
+      // QA qa02 Q-11 (2026-12-03): a missing interpreter is now caught by the
       // preflight BEFORE any spawn, with its own typed reason and a plain
       // message naming what is missing. Before, this leg expected
       // rs_engine_invocation_failed with the bare ENOENT string as detail.
@@ -319,7 +319,7 @@ test('Regression: detectAndSurface forwards { message, diagnostic } detail objec
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rs-detail-regression-'));
   const fakePython = path.join(tmpDir, 'fake-python3.sh');
   const marker = 'synthetic_rs_engine_failure_marker_for_regression_test';
-  // QA noga02 Q-11: the fake interpreter answers the preflight import probe
+  // QA qa02 Q-11: the fake interpreter answers the preflight import probe
   // ("-c" ...) as healthy, then fails the real engine run, so this leg still
   // exercises the invocation-failure path and its stderr forwarding.
   fs.writeFileSync(

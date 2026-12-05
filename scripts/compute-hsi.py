@@ -40,7 +40,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
-# QA NOGA-02 Q-10: progress, a time budget, and an honest stop message.
+# QA-02 Q-10: progress, a time budget, and an honest stop message.
 #
 # The field report: this script ran past the 120 s Bash tool timeout with no
 # progress line and no word on what it had written. Three facts make the stop

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * QA NOGA-02 Q-07 follow-up (Lane F1): the CLI door and the ambient planner
+ * QA-02 Q-07 follow-up (Lane F1): the CLI door and the ambient planner
  * discard refused research plans and give the same plain error as the MCP door.
  *
  * The MCP door (lib/mcp/tools/research.cjs op plan and op deep_plan) already
@@ -109,7 +109,7 @@ async function leg(name, fn) {
 
   let fails = 0;
   results.forEach(function (r) { console.log((r[1] ? 'PASS: ' : 'FAIL: ') + r[0] + (r[1] ? '' : '\n  ' + String(r[2]).slice(0, 600))); if (!r[1]) fails += 1; });
-  console.log('--- test-qa-noga02-f-q07-cli-ambient-cleanup ---');
+  console.log('--- test-qa02-f-q07-cli-ambient-cleanup ---');
   console.log('PASS: ' + (results.length - fails) + ' FAIL: ' + fails);
   process.exit(fails === 0 ? 0 : 1);
 })();

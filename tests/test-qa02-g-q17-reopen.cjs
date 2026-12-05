@@ -1,6 +1,6 @@
 'use strict';
 
-// QA NOGA-02 Q-17: when the navigator reopens a room, the workday briefing
+// QA-02 Q-17: when the navigator reopens a room, the workday briefing
 // (room_startup) keeps the governing question, how it shifted, and the open
 // questions (the open confound) as readable text. Synthetic temp rooms only.
 // No em-dashes in this file.

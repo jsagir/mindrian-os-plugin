@@ -43,7 +43,7 @@ const NOTE_MARKER = '391-NOTE-allowed-tools-not-enforced';
 // name form mcp__plugin_mos_mindrian-brain__TOOL was PROVEN on claude 2.1.319
 // (391-probe-plugin-names.json). The Desktop copy mos-desktop prefix is UNVERIFIED.
 // APPLY-ALL: no agent is in NOTE_SET, so arm A11 is not part of this test.
-// QA NOGA-02 Q-27 (cut 2.0.0-beta.100): the two fetch agents list the Tavily search tool under
+// QA-02 Q-27 (cut 2.0.0-beta.100): the two fetch agents list the Tavily search tool under
 // all three install spellings (server keys tavily, tavily-mcp, claude_ai_Tavily); same tool, no widening.
 const APPLIED_TOOLS = {
   "analogy-query-fetcher": ["mcp__tavily__tavily-search", "mcp__tavily-mcp__tavily-search", "mcp__claude_ai_Tavily__tavily_search", "WebSearch", "Read"],
@@ -329,7 +329,7 @@ function scopedForm(e) {
   const m = /^mcp__(mindrian-brain)__(.+)$/.exec(e);
   return m ? PLUGIN_SCOPE_PREFIX + m[1] + '__' + m[2] : e;
 }
-// QA NOGA-02 Q-27: one Tavily search tool, three install spellings. An agent that was allowed one
+// QA-02 Q-27: one Tavily search tool, three install spellings. An agent that was allowed one
 // spelling may list the others; that names the same tool on another install, it does not widen.
 const TAVILY_SEARCH_SPELLINGS = ['mcp__tavily__tavily-search', 'mcp__tavily-mcp__tavily-search', 'mcp__claude_ai_Tavily__tavily_search'];
 function ruleA13(tools, allowed) {

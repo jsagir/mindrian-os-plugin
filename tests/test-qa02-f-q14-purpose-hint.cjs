@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /**
- * QA NOGA-02 Q-14 (Lane F1): irrelevant next-move hints.
+ * QA-02 Q-14 (Lane F1): irrelevant next-move hints.
  *
  * Field report: the engine's next_move line pointed at off-topic steps across
  * the whole run, for example /mos:analyze-timing "I am about to pick a launch"
@@ -113,6 +113,6 @@ arm('the statusline cue follows the same purpose_match rule as the NAVIGATION bl
   });
 });
 
-console.log('--- test-qa-noga02-f-q14-purpose-hint ---');
+console.log('--- test-qa02-f-q14-purpose-hint ---');
 console.log('PASS: ' + PASS + ' FAIL: ' + FAIL);
 process.exit(FAIL === 0 ? 0 : 1);

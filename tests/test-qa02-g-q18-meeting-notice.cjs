@@ -1,5 +1,5 @@
 'use strict';
-// QA NOGA-02 Q-18: the meeting tool says plainly that it files one claim, not a transcript, and a transcript
+// QA-02 Q-18: the meeting tool says plainly that it files one claim, not a transcript, and a transcript
 // section with no declared job says how to declare one. Synthetic temp rooms only. No em-dashes.
 process.env.MINDRIAN_MCP_FIRST = 'all';
 const assert = require('node:assert/strict');

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * QA NOGA-02 Q-22: a filing into a section with no declared job wrote 0 links and said only section_job_unresolved.
+ * QA-02 Q-22: a filing into a section with no declared job wrote 0 links and said only section_job_unresolved.
  *
  * Contract after the fix:
  *   C1  artifact_file into an undeclared section (analysis), no goal job: no link, and the receipt states plainly

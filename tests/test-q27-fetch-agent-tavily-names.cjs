@@ -2,7 +2,7 @@
 /*
  * tests/test-q27-fetch-agent-tavily-names.cjs
  *
- * QA NOGA-02 Q-27: agents/analogy-query-fetcher.md listed only
+ * QA-02 Q-27: agents/analogy-query-fetcher.md listed only
  * mcp__tavily__tavily-search. The plugin ships no Tavily server, so that name
  * exists only on a machine whose Tavily server key is exactly "tavily". On a
  * machine with the "tavily-mcp" server or the claude.ai Tavily connector the

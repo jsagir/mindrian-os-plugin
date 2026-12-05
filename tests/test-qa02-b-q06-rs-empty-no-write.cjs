@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * QA noga02 Lane B, Q-06: scripts/rs-discovery-engine.cjs wrote 3 'no_thesis'
+ * QA qa02 Lane B, Q-06: scripts/rs-discovery-engine.cjs wrote 3 'no_thesis'
  * placeholder nodes when domain analysis found no primary domain.
  *
  * Root cause (two parts):
@@ -36,7 +36,7 @@ const engine = require(path.join(ROOT, 'scripts', 'rs-discovery-engine.cjs'));
 const rsFetch = require(path.join(ROOT, 'scripts', 'rs-fetch-command.cjs'));
 
 const TMP = [];
-function mkTmp(tag) { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'qa-noga02-q06-' + tag + '-')); TMP.push(d); return d; }
+function mkTmp(tag) { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'qa02-q06-' + tag + '-')); TMP.push(d); return d; }
 
 function rsNodeCount(roomDir) {
   const dbPath = path.join(roomDir, '.mindrian', 'room.db');
@@ -160,6 +160,6 @@ async function leg(name, fn) {
     process.stdout.write((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : ' :: ' + String(res).slice(0, 800)) + '\n');
     if (!ok) failed += 1;
   }
-  process.stdout.write('\nqa-noga02 Q-06 rs empty no write: ' + (results.length - failed) + '/' + results.length + ' passed\n');
+  process.stdout.write('\nqa02 Q-06 rs empty no write: ' + (results.length - failed) + '/' + results.length + ' passed\n');
   process.exit(failed === 0 ? 0 : 1);
 })();

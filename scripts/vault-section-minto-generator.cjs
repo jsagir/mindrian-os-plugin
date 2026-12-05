@@ -525,7 +525,7 @@ function deriveMeceTree(section, artifacts, sectionDir) {
   return lines.join('\n');
 }
 
-// QA NOGA-02 Q-25: these sections carry venture-shaped gap lines (TAM sizing, unit economics, founder bios).
+// QA-02 Q-25: these sections carry venture-shaped gap lines (TAM sizing, unit economics, founder bios).
 // A room whose own words are not about a venture (a measurement or research room) gets plain evidence lines
 // instead. lib/core/room-frame.cjs decides the frame from the governing question, the birth purpose, then the
 // blueprint; a room with none of these keeps the venture lines as before.

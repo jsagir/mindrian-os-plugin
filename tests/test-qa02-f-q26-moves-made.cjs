@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /**
- * QA NOGA-02 Q-26 (Lane F1): the next move repeats moves already made and does
+ * QA-02 Q-26 (Lane F1): the next move repeats moves already made and does
  * not know the main limiter.
  *
  * Field report: the engine kept suggesting /mos:find-bottlenecks after it ran,
@@ -141,6 +141,6 @@ arm('a room with nothing made keeps the old order', () => {
   must(nm.main_limiter === undefined && nm.made_in_room === undefined, 'a fresh room must carry neither key (byte-unchanged reply)');
 });
 
-console.log('--- test-qa-noga02-f-q26-moves-made ---');
+console.log('--- test-qa02-f-q26-moves-made ---');
 console.log('PASS: ' + PASS + ' FAIL: ' + FAIL);
 process.exit(FAIL === 0 ? 0 : 1);
