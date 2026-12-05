@@ -1,4 +1,4 @@
-## [Unreleased] -- v2.0.0-beta.100 (in progress)
+## [2.0.0-beta.101] - 2026-12-05
 
 This release fixes what a researcher's two field QA sessions found (QA-02 and QA-03, items Q-01 to Q-27).
 
