@@ -145,18 +145,143 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "properties": {
      "chain": {
+      "description": "Ordered list of framework names (the same names lib/workflow/command-resolver.cjs's registry indexes).",
       "minItems": 1,
       "type": "array",
       "items": {
        "type": "string",
        "minLength": 1
+      }
+     },
+     "contract_request": {
+      "description": "Framework Contract v2 sequencing request. Mutually exclusive with chain; read-only and never starts research or execution.",
+      "type": "object",
+      "properties": {
+       "mode": {
+        "type": "string",
+        "enum": [
+         "sequence",
+         "direct_review"
+        ]
+       },
+       "representation": {
+        "anyOf": [
+         {
+          "type": "string",
+          "minLength": 1
+         },
+         {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": {}
+         }
+        ]
+       },
+       "gap": {
+        "type": "object",
+        "properties": {
+         "statement": {
+          "type": "string",
+          "minLength": 1
+         }
+        },
+        "required": [
+         "statement"
+        ],
+        "additionalProperties": {}
+       },
+       "needs": {
+        "type": "string",
+        "minLength": 1
+       },
+       "has": {
+        "type": "array",
+        "items": {
+         "anyOf": [
+          {
+           "type": "string",
+           "minLength": 1
+          },
+          {
+           "type": "object",
+           "properties": {},
+           "additionalProperties": {}
+          }
+         ]
+        }
+       },
+       "return_to": {
+        "anyOf": [
+         {
+          "type": "string",
+          "minLength": 1
+         },
+         {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": {}
+         }
+        ]
+       },
+       "evidence_available": {
+        "type": "boolean"
+       },
+       "evidence_status": {
+        "type": "string",
+        "minLength": 1
+       },
+       "missing_capabilities": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "minLength": 1
+        }
+       },
+       "pilot": {
+        "type": "boolean"
+       },
+       "contract_ref": {
+        "type": "string",
+        "minLength": 1
+       },
+       "artifact": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": {}
+       },
+       "before_artifact": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": {}
+       },
+       "expected_return": {},
+       "review_context": {
+        "type": "string",
+        "enum": [
+         "fixture",
+         "pilot"
+        ]
+       },
+       "include_proposed": {
+        "type": "boolean"
+       },
+       "review_goal": {
+        "anyOf": [
+         {
+          "type": "string",
+          "minLength": 1
+         },
+         {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": {}
+         }
+        ]
+       }
       },
-      "description": "Ordered list of framework names (the same names lib/workflow/command-resolver.cjs's registry indexes)."
+      "additionalProperties": {}
      }
-    },
-    "required": [
-     "chain"
-    ]
+    }
    },
    "outputSchema": null,
    "annotations": null
@@ -221,6 +346,172 @@
        "type": "string",
        "minLength": 1
       }
+     },
+     "contract_selection": {
+      "description": "Framework Contract v2 selection and normalized handoff. Mutually exclusive with chain and gate_answer.",
+      "type": "object",
+      "properties": {
+       "recommendation": {
+        "type": "object",
+        "properties": {
+         "contract_ref": {
+          "type": "string",
+          "minLength": 1
+         },
+         "surface": {
+          "type": "string",
+          "minLength": 1
+         },
+         "sub_mode": {
+          "type": "string",
+          "minLength": 1
+         }
+        },
+        "required": [
+         "contract_ref"
+        ],
+        "additionalProperties": {}
+       },
+       "handoff": {
+        "type": "object",
+        "properties": {
+         "contract_input": {},
+         "expected_return": {},
+         "capability_plan": {
+          "type": "object",
+          "properties": {
+           "version": {
+            "type": "string",
+            "minLength": 1
+           },
+           "grants": {
+            "type": "array",
+            "items": {}
+           }
+          },
+          "required": [
+           "version",
+           "grants"
+          ],
+          "additionalProperties": {}
+         },
+         "principal": {
+          "type": "string",
+          "minLength": 1
+         },
+         "session": {
+          "type": "string",
+          "minLength": 1
+         },
+         "idempotency_key": {
+          "type": "string",
+          "minLength": 1
+         },
+         "custody": {
+          "type": "object",
+          "properties": {
+           "evidence": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {},
+             "additionalProperties": {}
+            }
+           },
+           "assumptions": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {},
+             "additionalProperties": {}
+            }
+           },
+           "unknowns": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {},
+             "additionalProperties": {}
+            }
+           },
+           "counterevidence": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {},
+             "additionalProperties": {}
+            }
+           }
+          },
+          "required": [
+           "evidence",
+           "assumptions",
+           "unknowns",
+           "counterevidence"
+          ],
+          "additionalProperties": {}
+         }
+        },
+        "required": [
+         "contract_input",
+         "expected_return",
+         "capability_plan",
+         "idempotency_key",
+         "custody"
+        ],
+        "additionalProperties": {}
+       },
+       "capability_requests": {
+        "type": "array",
+        "items": {}
+       }
+      },
+      "required": [
+       "recommendation",
+       "handoff"
+      ],
+      "additionalProperties": {}
+     },
+     "contract_approval": {
+      "description": "Approval bound to the exact contract selection, handoff hash, identity, and idempotency key.",
+      "type": "object",
+      "properties": {
+       "approved": {
+        "type": "boolean"
+       },
+       "approval_ref": {
+        "type": "string",
+        "minLength": 1
+       },
+       "contract_ref": {
+        "type": "string",
+        "minLength": 1
+       },
+       "handoff_hash": {
+        "type": "string",
+        "minLength": 1
+       },
+       "principal": {
+        "type": "string",
+        "minLength": 1
+       },
+       "session": {
+        "type": "string",
+        "minLength": 1
+       },
+       "idempotency_key": {
+        "type": "string",
+        "minLength": 1
+       }
+      },
+      "required": [
+       "approved",
+       "approval_ref",
+       "contract_ref",
+       "handoff_hash",
+       "idempotency_key"
+      ],
+      "additionalProperties": {}
      }
     }
    },
@@ -423,7 +714,7 @@
   {
    "name": "context_assemble",
    "title": "Context Assemble",
-   "description": "Assembles this session's room context from four local legs: the room state summary, recent session fragments, a ranked graph neighborhood around the conversation, and projected cortex nodes. Every leg reads locally through the navigation.cjs chokepoint, with zero Brain calls. The four numeric parameters are your budget dial. Beside the budget dial, focus_node_id centers the graph-neighborhood leg on a specific node instead of the one derived from the conversation, so a node can be given its own scoped context. Set estimate_only to see the projected cost per leg WITHOUT the bodies, so you can price a context pull before paying for it. Every successful result also carries _meta.omitted, a list of what was left out and why: each entry names the leg, a reason and a count, and the count is null when it is not known. Never returns raw file contents.",
+   "description": "Assembles this session's room context from four local legs: the room state summary, recent session fragments, a ranked graph neighborhood around the conversation, and projected cortex nodes. Every leg reads locally through the navigation.cjs chokepoint, with zero Brain calls. The four numeric parameters are your budget dial. Beside the budget dial, focus_node_id centers the graph-neighborhood leg on a specific node instead of the one derived from the conversation, so a node can be given its own scoped context. Set estimate_only to see the projected cost per leg WITHOUT the bodies, so you can price a context pull before paying for it. Every successful result also carries _meta.omitted, a list of what was left out and why: each entry names the leg, a reason and a count, and the count is null when it is not known. Read _meta.reply_bytes_estimate for the size of the full reply before you pay for it; cortex_k caps the cortex leg (default 40). Never returns raw file contents.",
    "inputSchema": {
     "type": "object",
     "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -458,6 +749,12 @@
       "minLength": 1,
       "maxLength": 200,
       "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$"
+     },
+     "cortex_k": {
+      "description": "Max cortex nodes in the cortex leg, most recent first (default 40). _meta.cortexTotal says how many exist.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 500
      },
      "estimate_only": {
       "description": "When true, returns the projected per-leg cost with all leg bodies nulled, so you can see the price before paying it (default false).",
@@ -3600,7 +3897,7 @@
   {
    "name": "eureka_graph_project",
    "title": "Prepare MindrianOS Graph Projection for Eureka",
-   "description": "Read a bounded, explicit selection from the active MindrianOS room graph through the navigation boundary. Requires a bound room and verified room identity. Returns selected node text, stable graph references, induced edges, a content-derived snapshot ID, and omission metadata. Does not accept room paths, expand beyond selected IDs, call an engine, or write graph state. Pass the returned snapshot, scope_id, and snapshot_id to the separately configured Eureka MCP.",
+   "description": "Read a bounded, explicit selection from the active MindrianOS room graph through the navigation boundary. Requires a bound room and verified room identity. Returns selected node text, stable graph references, induced edges, a content-derived snapshot ID, and omission metadata. A note whose text lives in its file gets a bounded excerpt of that file (local read, inside the bound room only). Does not accept room paths, expand beyond selected IDs, call an engine, or write graph state. Pass the returned snapshot, scope_id, and snapshot_id to the separately configured Eureka MCP.",
    "inputSchema": {
     "type": "object",
     "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -5085,6 +5382,8 @@
        "grade",
        "leadership",
        "whitespace",
+       "grade-grant",
+       "eureka",
        "eureka-run",
        "eureka-status",
        "eureka-report",
@@ -5294,7 +5593,10 @@
        "models",
        "admin",
        "hat-briefing",
-       "scheduled-tasks"
+       "scheduled-tasks",
+       "doctor",
+       "ignite",
+       "vault"
       ],
       "description": "Orchestration operation"
      },
@@ -5690,6 +5992,7 @@
        "list-funding",
        "create-funding",
        "update-funding-stage",
+       "funding",
        "generate-personas",
        "list-personas",
        "invoke-persona",
@@ -5717,7 +6020,7 @@
   {
    "name": "room_create",
    "title": "Prepare a new local room",
-   "description": "Prepare the first-room name, purpose and local-folder preview. Returns an F.0 approval gate; no room folder is created until the navigator answers that gate with gate_answer. Approved creation uses the existing room birth operation. Reject/defer creates nothing. Use only for a user requesting a new room; open existing rooms through room_list and room_bind. The returned receipt distinguishes creation from effective binding.",
+   "description": "Prepare the first-room name, purpose, blueprint and local-folder preview. Returns an F.0 approval gate; no room folder is created until the navigator answers that gate with gate_answer. Approved creation uses the existing room birth operation. Reject/defer creates nothing. Use only for a user requesting a new room; open existing rooms through room_list and room_bind. The returned receipt distinguishes creation from effective binding. Ask which blueprint fits: venture (default, 11 sections); exploration or hypothesis suit research. The preview shows each blueprint and its sections. The blueprint is fixed at birth.",
    "inputSchema": {
     "type": "object",
     "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -5735,6 +6038,20 @@
      "slug": {
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+     },
+     "blueprint": {
+      "type": "string",
+      "enum": [
+       "exploration",
+       "solution-first",
+       "problem-first",
+       "business-first",
+       "portfolio",
+       "venture",
+       "program",
+       "case-study",
+       "hypothesis"
+      ]
      }
     },
     "required": [
@@ -6332,7 +6649,7 @@
   {
    "name": "whitespace_scan",
    "title": "Whitespace Scan",
-   "description": "Returns open questions and unsupported claims. This is NOT the `/mos:whitespace` HSI engine; run it in Claude Code. Gap scan for this session's bound room, through the navigation.cjs chokepoint: unanswered open_question nodes (findOpenQuestions) and claims with no SUPPORTS/EVIDENCES edge (findUnsupportedClaims), the two shipped Phase 109-05 insight primitives this tool actually calls. This module mints no third query.",
+   "description": "Returns open questions and unsupported claims. This is NOT the `/mos:whitespace` HSI engine; run it in Claude Code. Gap scan for this session's bound room, through the navigation.cjs chokepoint: unanswered open_question nodes (findOpenQuestions) and claims with no SUPPORTS/EVIDENCES edge (findUnsupportedClaims), the two shipped Phase 109-05 insight primitives this tool actually calls. This module mints no third query. It also counts, apart and never in gap_count, proposed claims with no SUPPORTS or EVIDENCES edge (unratified_unsupported) and notes with no INFORMS, CONVERGES, SUPPORTS or EVIDENCES edge in either direction (isolated_artifacts).",
    "inputSchema": {
     "type": "object",
     "$schema": "https://json-schema.org/draft/2020-12/schema",

@@ -385,7 +385,7 @@
       },
       {
         "name": "context_assemble",
-        "description": "Assembles this session's room context from four local legs: the room state summary, recent session fragments, a ranked graph neighborhood around the conversation, and projected cortex nodes. Every leg reads locally through the navigation.cjs chokepoint, with zero Brain calls. The four numeric parameters are your budget dial. Beside the budget dial, focus_node_id centers the graph-neighborhood leg on a specific node instead of the one derived from the conversation, so a node can be given its own scoped context. Set estimate_only to see the projected cost per leg WITHOUT the bodies, so you can price a context pull before paying for it. Every successful result also carries _meta.omitted, a list of what was left out and why: each entry names the leg, a reason and a count, and the count is null when it is not known. Never returns raw file contents.",
+        "description": "Assembles this session's room context from four local legs: the room state summary, recent session fragments, a ranked graph neighborhood around the conversation, and projected cortex nodes. Every leg reads locally through the navigation.cjs chokepoint, with zero Brain calls. The four numeric parameters are your budget dial. Beside the budget dial, focus_node_id centers the graph-neighborhood leg on a specific node instead of the one derived from the conversation, so a node can be given its own scoped context. Set estimate_only to see the projected cost per leg WITHOUT the bodies, so you can price a context pull before paying for it. Every successful result also carries _meta.omitted, a list of what was left out and why: each entry names the leg, a reason and a count, and the count is null when it is not known. Read _meta.reply_bytes_estimate for the size of the full reply before you pay for it; cortex_k caps the cortex leg (default 40). Never returns raw file contents.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -1604,7 +1604,7 @@
       },
       {
         "name": "whitespace_scan",
-        "description": "Returns open questions and unsupported claims. This is NOT the `/mos:whitespace` HSI engine; run it in Claude Code. Gap scan for this session's bound room, through the navigation.cjs chokepoint: unanswered open_question nodes (findOpenQuestions) and claims with no SUPPORTS/EVIDENCES edge (findUnsupportedClaims), the two shipped Phase 109-05 insight primitives this tool actually calls. This module mints no third query.",
+        "description": "Returns open questions and unsupported claims. This is NOT the `/mos:whitespace` HSI engine; run it in Claude Code. Gap scan for this session's bound room, through the navigation.cjs chokepoint: unanswered open_question nodes (findOpenQuestions) and claims with no SUPPORTS/EVIDENCES edge (findUnsupportedClaims), the two shipped Phase 109-05 insight primitives this tool actually calls. This module mints no third query. It also counts, apart and never in gap_count, proposed claims with no SUPPORTS or EVIDENCES edge (unratified_unsupported) and notes with no INFORMS, CONVERGES, SUPPORTS or EVIDENCES edge in either direction (isolated_artifacts).",
         "inputSchema": {
           "$schema": "http://json-schema.org/draft-07/schema#",
           "type": "object",
@@ -1790,13 +1790,98 @@
     "tools": [
       {
         "name": "brain_ask",
-        "description": "Ask the remote teaching graph a natural-language methodology question. Routing happens server-side. Returns a DirectiveEnvelope whose directive and next_gate are composed from the graph-grounded rows behind the answer plus a recommended framework chain; grounding.rows names the rows the answer stands on, and an empty grounding.rows means thin footing, not a clean answer. Reach for this first for an open methodology question; use brain_search when you already know the topic and want matching nodes directly.",
+        "description": "Ask the remote teaching graph a natural-language methodology question. Routing happens server-side. Returns a DirectiveEnvelope whose directive and next_gate are composed from the graph-grounded rows behind the answer plus a recommended framework chain; grounding.rows names the rows the answer stands on, and an empty grounding.rows means thin footing, not a clean answer. Reach for this first for an open methodology question; use brain_search when you already know the topic and want matching nodes directly. The optional shape argument is a closed-vocabulary problem shape; the value you pass is ignored: the shape that leaves this machine is built from the room bound to this session, never from the model, and no shape leaves when no session owns a room (Canon Part 8).",
         "inputSchema": {
           "type": "object",
           "properties": {
             "question": {
               "type": "string",
               "description": "A methodology question (generic framework handles only -- never user artifacts or personal data per Canon Part 8)."
+            },
+            "shape": {
+              "description": "Optional closed-vocabulary problem shape (schema_version 1). Ignored: the shape on the wire is built from the room bound to this session, never from the model.",
+              "type": "object",
+              "properties": {
+                "schema_version": {
+                  "type": "number",
+                  "const": 1
+                },
+                "problem_type": {
+                  "type": "string",
+                  "enum": [
+                    "UnDefined",
+                    "IllDefined",
+                    "WellDefined",
+                    "Wicked"
+                  ]
+                },
+                "stage": {
+                  "type": "string",
+                  "enum": [
+                    "Phase0",
+                    "Phase1",
+                    "Phase2",
+                    "Phase3",
+                    "Phase4",
+                    "Phase5"
+                  ]
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "founder",
+                    "researcher",
+                    "operator",
+                    "investor",
+                    "mentor",
+                    "domain_expert",
+                    "student"
+                  ]
+                },
+                "domain_tag": {
+                  "type": "string",
+                  "enum": [
+                    "engineering",
+                    "biology",
+                    "medicine",
+                    "computing",
+                    "materials",
+                    "energy",
+                    "mathematics",
+                    "finance",
+                    "social",
+                    "food",
+                    "unknown"
+                  ]
+                },
+                "constraint_categories": {
+                  "maxItems": 5,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "regulatory",
+                      "capital",
+                      "technical",
+                      "market_access",
+                      "talent",
+                      "time",
+                      "data",
+                      "partner",
+                      "ethical"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "schema_version",
+                "problem_type",
+                "stage",
+                "role",
+                "domain_tag",
+                "constraint_categories"
+              ],
+              "additionalProperties": false
             }
           },
           "required": [
