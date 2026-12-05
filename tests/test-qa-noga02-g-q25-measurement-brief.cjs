@@ -71,5 +71,15 @@ check('the written MINTO.md of a measurement room has no TAM line (regenerated b
   assert.ok(!/TAM sizing/.test(minto), 'MINTO.md still says TAM sizing');
 });
 
+check('a question set later in the same process changes the frame (no stale cache)', () => {
+  const roomFrame = require('../lib/core/room-frame.cjs');
+  const dir = makeRoom(null, null);
+  assert.equal(roomFrame.resolveRoomFrame(dir).frame, 'venture');
+  const db = navigation.openRoomDbForCaller(dir);
+  try { frameProvenance.setGoverningQuestion(db, dir, { text: 'Can symptom order be told apart from scoring and visit timing?', origin: 'chosen' }); }
+  finally { navigation.closeRoomDbForCaller(db); }
+  assert.equal(roomFrame.resolveRoomFrame(dir).frame, 'research');
+});
+
 process.stdout.write('\n' + passed + ' passed, ' + failed + ' failed\n');
 process.exit(failed === 0 ? 0 : 1);
