@@ -164,12 +164,18 @@ check('A8 Brain wire vocabulary, Part 8 guard and brain-router are untouched', (
     'data/brain-shape-vocabulary.json', 'lib/mcp/brain-router.cjs', 'lib/core/brain-shape-packet.cjs'], { cwd: ROOT, encoding: 'utf8' });
   assert.equal(base.trim(), '');
   // re-pinned by quick 261128-a8, 2026-11-28: the guard base moves from 24d5ccb6a to 1a7d6ad46 (accepted: 1a7d6ad46 404-03 Part 8 guard arm for the recipe walk tool, 15 added lines, 0 removed); the vocabulary, brain-router and brain-shape-packet pins stay on 24d5ccb6a.
-  const guard = execFileSync('git', ['diff', '--stat', '1a7d6ad46', '--',
+  // re-pinned for cut 2.0.0-beta.100: the guard base moves from 1a7d6ad46 to c26c5f24b (accepted: a824e4700 QA-02 Q-03,
+  // a refusal names the closed category that tripped it: TRIP_CATEGORIES and trippedBy, 72 added lines, 0 removed, no
+  // verdict logic changed; c26c5f24b changes one comment label only).
+  const guard = execFileSync('git', ['diff', '--stat', 'c26c5f24b', '--',
     'lib/core/part8-egress-guard.cjs'], { cwd: ROOT, encoding: 'utf8' });
   assert.equal(guard.trim(), '');
   const accepted = execFileSync('git', ['diff', '--numstat', '24d5ccb6a', '1a7d6ad46', '--',
     'lib/core/part8-egress-guard.cjs'], { cwd: ROOT, encoding: 'utf8' });
   assert.equal(accepted.trim(), '15\t0\tlib/core/part8-egress-guard.cjs');
+  const accepted2 = execFileSync('git', ['diff', '--numstat', '1a7d6ad46', 'c26c5f24b', '--',
+    'lib/core/part8-egress-guard.cjs'], { cwd: ROOT, encoding: 'utf8' });
+  assert.equal(accepted2.trim(), '72\t0\tlib/core/part8-egress-guard.cjs');
 });
 
 if (failed > 0) {
