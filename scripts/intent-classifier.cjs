@@ -1341,7 +1341,11 @@ function formatEngineDecisionBlock(decision, routing, offerLine) {
   try {
     const sm = trace.selector_next_move;
     if (sm && typeof sm === 'object') {
-      if (typeof sm.command === 'string' && sm.command) {
+      // QA NOGA-02 Q-14: a hint shows only when it matches the person's stated purpose. The engine marks a move
+      // from a section guess that does not match the goal or the governing question as purpose_match false.
+      if (sm.purpose_match === false) {
+        // no line: an off-purpose hint is noise the model repeats to the navigator
+      } else if (typeof sm.command === 'string' && sm.command) {
         const cue = require(path.join(__dirname, '..', 'lib', 'statusline', 'next-move-cache.cjs'));
         const phrase = cue.shortJobPhrase(sm.command, sm.job_when);
         lines.push('next_move: ' + sm.command + (phrase ? ' | ' + phrase : ''));
