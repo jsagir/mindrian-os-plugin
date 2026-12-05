@@ -71,7 +71,7 @@ function born(tag) {
   const roomDir = fs.realpathSync(b.roomDir);
   const preload = path.join(iso.home, 'capture-preload.cjs');
   fs.writeFileSync(preload, PRELOAD_SOURCE, 'utf8');
-  return { iso, roomDir, preload, captureFile: path.join(iso.home, 'capture.json') };
+  return { iso, roomDir, slug: 'hook-' + tag, preload, captureFile: path.join(iso.home, 'capture.json') };
 }
 
 function setActiveSection(room, value) {
@@ -91,6 +91,10 @@ function runHook(room, sessionId) {
     T395_ENGINE_PATH: ENGINE,
     T395_CAPTURE_FILE: room.captureFile,
   });
+  // QA-02 Q-20: the birth session owns the active room, so an unbound session no longer inherits it. Bind the hook session.
+  const bind = require(path.join(ROOT, 'lib', 'core', 'session-binding.cjs')).writeSessionBinding(sessionId,
+    { bound: [room.slug], primary: room.slug, sticky: false }, { home: room.iso.roomsHome });
+  if (!bind || bind.ok !== true) throw new Error('session binding failed: ' + JSON.stringify(bind));
   try { fs.unlinkSync(room.captureFile); } catch (_e) { /* no earlier capture */ }
   const t0 = Date.now();
   const res = spawnSync(process.execPath, [HOOK], {

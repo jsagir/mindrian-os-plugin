@@ -82,7 +82,7 @@ function born(tag) {
   const roomDir = fs.realpathSync(b.roomDir);
   const preload = path.join(iso.home, 'capture-preload.cjs');
   fs.writeFileSync(preload, PRELOAD_SOURCE, 'utf8');
-  return { iso, roomDir, preload, captureFile: path.join(iso.home, 'capture.json'), saved: path.join(iso.home, 'saved-state') };
+  return { iso, roomDir, slug: 'carried-' + tag, preload, captureFile: path.join(iso.home, 'capture.json'), saved: path.join(iso.home, 'saved-state') };
 }
 
 function freshMinto(room, section, thought) {
@@ -126,6 +126,10 @@ function restoreState(room) {
 // Runs the hook once on the room, from the saved state. Returns what the user's model got and what decide() saw.
 function runHook(room, switchOff) {
   restoreState(room);
+  // QA-02 Q-20: the birth session owns the active room, so an unbound session no longer inherits it. Bind the hook session.
+  const bind = require(path.join(ROOT, 'lib', 'core', 'session-binding.cjs')).writeSessionBinding(SESSION,
+    { bound: [room.slug], primary: room.slug, sticky: false }, { home: room.iso.roomsHome });
+  if (!bind || bind.ok !== true) throw new Error('session binding failed: ' + JSON.stringify(bind));
   try { fs.unlinkSync(room.captureFile); } catch (_e) { /* no earlier capture */ }
   const env = Object.assign({}, room.iso.env, {
     MINDRIAN_ROOMS_ROOT: room.iso.roomsHome,
