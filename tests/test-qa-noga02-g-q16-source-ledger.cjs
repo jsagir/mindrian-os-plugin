@@ -37,6 +37,8 @@ const ids = {};
     ids.ownNote = claim('Our notes pair visit timing with decline.', 'q16-b');
     ids.bare = claim('The order looks stable.', 'q16-c');
     ids.note = claim('A filed note in this room about visit timing.', 'q16-d');
+    ids.supported = claim('Visit timing predicts decline in the cohort.', 'q16-e');
+    ids.supporter = claim('A cohort note that backs the timing claim.', 'q16-f');
     const ev = navigation.writeEvidenceClaim(db, { topic: 'registry', source: 'fixture', url: 'https://example.org/registry-paper',
       retrieved_at: '2026-12-03', evidence_tier: 'Academic', summary: 'registry paper', sessionId: 'q16-src' });
     ids.evidence = ev.node_id || ev.id;
@@ -44,6 +46,8 @@ const ids = {};
     assert.equal(navigation.writeEdge(db, { source_id: ids.ownNote, target_id: ids.note, edge_type: 'SOURCED_FROM', properties: {} }).ok, true);
     assert.equal(navigation.recordClaimVerification(db, { claim_id: ids.ownNote, against_id: 'person:study-lead', against_kind: 'person',
       method: 'ask', result: 'inconclusive', rung: 5, checked_by: 'user', checked_at: '2026-12-04T00:00:00.000Z' }).ok, true);
+    // SUPPORTS points from the evidence to the claim it backs (the direction findUnsupportedClaims reads).
+    assert.equal(navigation.writeEdge(db, { source_id: ids.supporter, target_id: ids.supported, edge_type: 'SUPPORTS', properties: {} }).ok, true);
   } finally { navigation.closeRoomDbForCaller(db); }
 }
 
@@ -84,6 +88,16 @@ function payloadOf(raw) { return JSON.parse((raw && raw.content && raw.content[0
     const c = byId.get(ids.bare);
     assert.deepEqual(c.sources, []);
     assert.match(c.sources_plain, /No source recorded/);
+  });
+
+  await check('a note that SUPPORTS a claim is listed as a source of that claim (inbound edge)', async () => {
+    const c = byId.get(ids.supported);
+    assert.ok(c.sources.some((x) => x.kind === 'room_note' && x.node_id === ids.supporter && x.via === 'SUPPORTS'), JSON.stringify(c.sources));
+  });
+
+  await check('a claim that SUPPORTS another claim does not list the claim it backs as its own source', async () => {
+    const c = byId.get(ids.supporter);
+    assert.ok(!c.sources.some((x) => x.node_id === ids.supported), JSON.stringify(c.sources));
   });
 
   await check('the rendered list shows a plain sources line under each claim', async () => {
