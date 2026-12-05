@@ -98,6 +98,23 @@ arm('suggest_next carries made_in_room and main_limiter in its next_move', () =>
   must(/main limiter on file: Brine outfall lags the plant/.test(out.next_move.primary.why), 'why does not name the limiter: ' + out.next_move.primary.why);
 });
 
+arm('a file that does not prove the command ran does not mark it as made', () => {
+  const d = room('false-made-room');
+  // A whole room section is not one command's output folder.
+  write(path.join(d, 'solution-design', 'data-stays-in-enclave.md'), '# A note\n');
+  // A folder two commands share does not say which one ran.
+  write(path.join(d, 'analogies', 'two-structures.md'), '# Analogies\n');
+  // An export is a copy, and a sub-room is another room.
+  write(path.join(d, 'exports', 'demo-2026', 'thesis', 'index.html'), '<p>x</p>\n');
+  write(path.join(d, 'sub-rooms', 'child', 'research', 'deep-brief.md'), '# Brief\n');
+  write(path.join(d, 'sub-rooms', 'child', 'competitive-analysis', 'reverse-salients', 'rs.md'), '# Child limiter\n');
+  const made = MM.movesMadeInRoom(d);
+  ['bono', 'find-analogies', 'find-connections', 'build-thesis', 'research', 'find-bottlenecks'].forEach((n) => {
+    must(made.commands.indexOf(n) === -1, n + ' marked as made: ' + JSON.stringify(made.evidence));
+  });
+  must(MM.mainLimiter(d) === null, 'a sub-room finding named as this room limiter: ' + JSON.stringify(MM.mainLimiter(d)));
+});
+
 arm('a room with nothing made keeps the old order', () => {
   const d = room('fresh-room');
   fs.mkdirSync(path.join(d, 'problem-definition'), { recursive: true });
