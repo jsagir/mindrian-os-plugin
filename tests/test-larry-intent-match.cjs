@@ -346,6 +346,10 @@ async function runEgress() {
   const bornHook = require('./helpers/isolated-home-36925.cjs').birthFixtureRoom({ iso, slug: 'hook-room', vname: 'Test Venture', ventureText: 'Test venture onboarding platform' });
   assert.ok(bornHook && bornHook.ok === true, 'E2 fixture birth failed');
   const hookRoom = fs.realpathSync(bornHook.roomDir);
+  // QA-02 Q-20: the birth session owns the active room, so an unbound session no longer inherits it. Bind the hook session.
+  const hookBind = require('../lib/core/session-binding.cjs').writeSessionBinding('egress-hook-session',
+    { bound: ['hook-room'], primary: 'hook-room', sticky: false }, { home: iso.roomsHome });
+  assert.ok(hookBind && hookBind.ok === true, 'E2 session binding failed: ' + JSON.stringify(hookBind));
   const hookEnv = Object.assign({}, iso.env, {
     HOME: iso.home,
     MINDRIAN_HOME: path.join(iso.home, 'mindrian'),

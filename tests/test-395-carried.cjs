@@ -473,6 +473,12 @@ async function main() {
     const room2 = fs.realpathSync(b2.roomDir);
     fs.mkdirSync(path.join(room2, '.mindrian'), { recursive: true });
     fs.writeFileSync(path.join(room2, '.mindrian', 'active-section.json'), JSON.stringify({ section: SEC }), 'utf8');
+    // QA-02 Q-20: the birth session owns the active room, so an unbound session no longer inherits it. Bind the hook sessions.
+    const bindMod = require(path.join(ROOT, 'lib', 'core', 'session-binding.cjs'));
+    for (const sid of ['t395c-normal', 't395c-late']) {
+      const bd = bindMod.writeSessionBinding(sid, { bound: ['carried-hook'], primary: 'carried-hook', sticky: false }, { home: iso2.roomsHome });
+      assert.ok(bd && bd.ok === true, 'session binding: ' + JSON.stringify(bd));
+    }
     const normal = runHook(iso2, room2, 't395c-normal', 0);
     assert.strictEqual(normal.status, 0, 'hook exit code, normal clock');
     assert.ok(normal.capture, 'decide() was called, normal clock');
