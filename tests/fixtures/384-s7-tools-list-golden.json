@@ -120,6 +120,11 @@
        "type": "string",
        "minLength": 1
       }
+     },
+     "expected_sha256": {
+      "description": "Optional sha256 of the source text; the receipt says if the filed body differs.",
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{64}$"
      }
     },
     "required": [
