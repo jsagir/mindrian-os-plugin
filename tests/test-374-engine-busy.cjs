@@ -85,7 +85,10 @@ const MARK = 'PLANTB-4c19';
 // grew the input schemas only; the tool descriptions and the five job tools are unchanged. Now: 38236 desc bytes, 52519 schema bytes, 90755 total.
 // Re-pinned by QA-02 lane A (Q-01): room_create gained the optional blueprint enum (read from data/room-blueprints.json)
 // and one description sentence on the blueprint choice; the five job tools are unchanged. Now: 38430 desc bytes, 52680 schema bytes, 91110 total.
-const BASELINE_BUDGET_LINE = 'budget: 76 tools, 38430 desc bytes, 52680 schema bytes, 91110 total, ~22778 approx tokens (router 9 / atomic 67)';
+// Re-pinned for cut 2.0.0-beta.100 after the QA-02 lanes D, E, F and G merged (meeting, artifact_file and text-only command
+// descriptions; artifact_file gained expected_sha256); the five job tools are unchanged. Now: 38136 desc bytes, 52842 schema
+// bytes, 90978 total, under the 374 D7 ceiling of 91155.
+const BASELINE_BUDGET_LINE = 'budget: 76 tools, 38136 desc bytes, 52842 schema bytes, 90978 total, ~22745 approx tokens (router 9 / atomic 67)';
 
 let failed = 0;
 // The check helper: run one arm, print one line. An arm may throw { skip: reason } to print a skip line.
