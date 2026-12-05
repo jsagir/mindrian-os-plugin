@@ -417,7 +417,7 @@ async function main() {
       assert.ok(text.indexOf('n1') !== -1, 'the card does not name n1');
       assert.ok(text.indexOf('4,096') !== -1, 'the card does not say 4,096');
       for (const m of MARKERS) assert.ok(text.indexOf(m) === -1, 'the card holds ' + m);
-      assert.ok(!/[–—]/.test(text), 'a dash character on the card');
+      assert.ok(!/[\u2013\u2014]/.test(text), 'a dash character on the card');
     } finally { dropGates(before); }
   });
 
@@ -474,7 +474,7 @@ async function main() {
     // (f) no whitespace near the cap: a hard cut at 4096; a cut never splits a surrogate pair
     const f1 = ps.buildPairScreenRequest(args, prep([{ id: 'nf1', text: 'q'.repeat(5000) }]));
     assert.equal(f1.request.artifacts[0].text.length, 4096);
-    const textF2 = 'y'.repeat(4095) + '😀' + 'z'.repeat(100);
+    const textF2 = 'y'.repeat(4095) + '\ud83d\ude00' + 'z'.repeat(100);
     const f2 = ps.buildPairScreenRequest(args, prep([{ id: 'nf2', text: textF2 }]));
     const sf2 = f2.request.artifacts[0].text;
     assert.equal(sf2.length, 4095, 'surrogate cut length ' + sf2.length);
