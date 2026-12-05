@@ -1,7 +1,39 @@
 ## [Unreleased] -- v2.0.0-beta.100 (in progress)
 
+This release fixes what a researcher's two field QA sessions found (QA-02 and QA-03, items Q-01 to Q-27).
+
 ### Added
-- 
+- **Each claim shows the sources behind it (Q-16).** Listing or reopening a claim now shows one sources line: an outside source with its link, a note in this room, or a recorded check. A claim with none says "No source recorded." It follows one step only; the sources of a source are not followed yet.
+- **A filing receipt says whether the filed text matches its source (Q-19).** The receipt gives the character count, byte count and sha256 fingerprint of the text that was filed. Pass `expected_sha256` and the receipt says plainly "match" or "does not match". A mismatch is reported, not refused.
+- **Room creation offers a blueprint choice (Q-01).** A new room is no longer born venture-shaped; the preview shows where filings go.
+
+### Fixed
+- **Thirteen intelligence commands say that they computed nothing (Q-21).** Commands such as root-cause, find-bottlenecks and grade return method text and the room state, and now say so on the first line. find-bottlenecks no longer claims a file it never wrote. scientific-roadmap says which part is method text and which part was read from the room.
+- **Filing into a section with no declared job is linked (Q-22).** The filing links to the room's goal job and says how to declare the section's own job.
+- **The goal keeps your own words (Q-23).** Your words are stored beside the job id and shown back on the card, in the next move and in the startup briefing.
+- **One room's navigation no longer reaches other sessions (Q-20).** The room owner is stamped with a live process when the switch runs in the MCP server, so other sessions do not inherit the room.
+- **The next move skips moves you already made and names the main limiter (Q-26).** An artifact filed in its own folder counts as made. Notes, shared folders, exports and sub-rooms do not.
+- **Hints show only when they match your stated purpose (Q-14),** in the navigation block and the status line. Percentages and repeated rows are gone, and a declined Eureka offer is remembered.
+- **A reopened room shows its question, how it changed and the open questions (Q-17).** Open questions were shown blank before.
+- **The meeting tool says it files one claim, not a transcript (Q-18),** and tells you how to declare a job for a new section.
+- **A research or measurement room no longer says "Missing: TAM sizing" (Q-25).** The brief uses the room's own question and purpose to choose plain evidence lines.
+- **The roadmap guard explains itself (Q-08).** It names what it looks for, what it found and why that does not count, and offers your own words as the governing question. The guard itself is kept.
+- **Refused research plans are removed through every door (Q-07),** with a plain message that says what to add.
+- **An egress refusal names the category that tripped it (Q-03).**
+- **A note's title is never taken from a metadata line (Q-05),** and the filing receipt says whether any written link leaves the room (Q-12).
+- **Eureka recall no longer pairs a claim with its own file (Q-04).** Eureka graph tools state node and link counts, the null result and a warning when the node set comes from one sitting (Q-24).
+- **A reverse-salient run never stores an empty result (Q-06),** and a preflight names missing packages (Q-11).
+- **/mos:mos-reason plans count, model and backup in one place (Q-09).** compute-hsi.py shows progress, has a time budget and stops with an honest message (Q-10).
+- **Fetch agents list the Tavily search tool under all three install names (Q-27).**
+
+### Changed
+- On Claude Desktop, a second window no longer inherits the room picked in the first window while the first is open (part of Q-20).
+
+### Known
+- Theo still returns the same slate of frameworks for different questions (Q-02); the fix is in Theo, not this plugin.
+- The roadmap guard does not yet accept a confirmed purpose in your own words as the WHAT (seeded for a later release).
+- A reverse-salient fetch can now send up to 60 real queries per run.
+- Some phase suites fail in the same way on the previous main; they are listed in the cut gate record and are not caused by this release.
 
 ## [2.0.0-beta.99] - 2026-12-02
 
