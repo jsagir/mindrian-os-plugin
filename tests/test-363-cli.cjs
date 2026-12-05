@@ -626,6 +626,12 @@ async function main() {
         const lines = String(planned.json.card.body_md).split('\n');
         const bad = lines.filter(function (l) { return l.indexOf('[object Object]') !== -1; });
         if (bad.length > 0) return tag + ' card line: ' + bad[0].slice(0, 120);
+        // QA NOGA-02 Q-07: a refused plan (here a wish with no limiter) is not kept by the CLI door.
+        if (planned.json.plan_discarded === true) {
+          if (fs.existsSync(path.join(runDir(room, planned.json.run_id), 'plan.json'))) return tag + ' a discarded plan file is still on disk';
+          seenEngines[engines[i][1]] = true; // its card lines were checked above
+          continue;
+        }
         const saved = readJson(path.join(runDir(room, planned.json.run_id), 'plan.json'));
         seenEngines[saved.perspective.engine] = true;
         const ranked = lines.filter(function (l) { return l.indexOf('Ranked by what each one unlocks downstream: ') === 0; });
@@ -666,14 +672,16 @@ async function main() {
         const planned = cli(['plan', qsPath, '--room', room.roomDir, '--mode', 'deep'], { preload: PRELOAD_DEEP });
         const tag = engines[i][1] + '/' + sets[j];
         if (planned.code !== 0 || !planned.json || planned.json.mode !== 'deep') return tag + ' plan ' + planned.code + ' ' + planned.stdout.slice(0, 200);
-        const before = readJson(path.join(runDir(room, planned.json.run_id), 'plan.json')).perspective;
-        if (!Array.isArray(before.ranking)) return tag + ' ranking is not an array';
         if (sets[j] === 'map-unknowns') {
           if (planned.json.status !== 'wish') return tag + ' zero-limiter deep plan is ' + planned.json.status + ', expected wish';
-          if (before.ranking.length !== 0 || before.limiters.length !== 0) return tag + ' zero-limiter fixture has limiters or a ranking';
+          // QA NOGA-02 Q-07: the CLI door does not keep a refused plan and says what to add.
+          if (planned.json.plan_discarded !== true || fs.existsSync(path.join(runDir(room, planned.json.run_id), 'plan.json'))) return tag + ' a refused wish plan was kept';
+          if (!Array.isArray(planned.json.problems) || planned.json.problems.length === 0) return tag + ' a refused wish plan has no problems lines';
           exercised += 1;
           continue;
         }
+        const before = readJson(path.join(runDir(room, planned.json.run_id), 'plan.json')).perspective;
+        if (!Array.isArray(before.ranking)) return tag + ' ranking is not an array';
         if (before.ranking.length === 0) return tag + ' limiter-bearing fixture has an empty ranking';
         if (typeof before.ranking[0] !== 'object') return tag + ' fixture is not a fresh object ranking: ' + JSON.stringify(before.ranking).slice(0, 120);
         const victim = before.limiters.find(function (l) { return l && l.path_id; });
