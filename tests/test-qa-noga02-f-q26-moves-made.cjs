@@ -115,6 +115,24 @@ arm('a file that does not prove the command ran does not mark it as made', () =>
   must(MM.mainLimiter(d) === null, 'a sub-room finding named as this room limiter: ' + JSON.stringify(MM.mainLimiter(d)));
 });
 
+arm('a vault-nested artifact (section/<name>/<name>.md, decision 16) counts as a move made and names the limiter', () => {
+  const d = room('vault-room');
+  write(path.join(d, 'problem-definition', 'root-cause', 'rc-vault', 'rc-vault.md'), '# Root cause\n');
+  write(path.join(d, 'competitive-analysis', 'reverse-salients', 'rs-vault', 'rs-vault.md'),
+    '---\ntitle: "Pump seals wear before the sensors do"\n---\n# Reverse salient\n');
+  write(path.join(d, 'competitive-analysis', 'reverse-salients', 'rs-vault', 'diagram.png'), 'x');
+  const made = MM.movesMadeInRoom(d);
+  must(made.commands.indexOf('root-cause') !== -1, 'vault-nested root-cause not seen: ' + JSON.stringify(made));
+  must(made.commands.indexOf('find-bottlenecks') !== -1, 'vault-nested find-bottlenecks not seen: ' + JSON.stringify(made));
+  must(made.evidence['root-cause'] === 'problem-definition/root-cause/rc-vault/rc-vault.md', 'evidence path: ' + JSON.stringify(made.evidence));
+  const lim = MM.mainLimiter(d);
+  must(lim && lim.text === 'Pump seals wear before the sensors do', 'vault-nested limiter: ' + JSON.stringify(lim));
+  // A file in a sub-folder whose name is not the folder name is an attachment, not an artifact.
+  const d2 = room('vault-attachment-room');
+  write(path.join(d2, 'problem-definition', 'root-cause', 'rc-x', 'notes.md'), '# Notes\n');
+  must(MM.movesMadeInRoom(d2).commands.indexOf('root-cause') === -1, 'a stray nested file marked root-cause as made');
+});
+
 arm('a room with nothing made keeps the old order', () => {
   const d = room('fresh-room');
   fs.mkdirSync(path.join(d, 'problem-definition'), { recursive: true });
