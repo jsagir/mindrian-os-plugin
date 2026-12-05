@@ -525,8 +525,33 @@ function deriveMeceTree(section, artifacts, sectionDir) {
   return lines.join('\n');
 }
 
+// QA NOGA-02 Q-25: these sections carry venture-shaped gap lines (TAM sizing, unit economics, founder bios).
+// A room whose own words are not about a venture (a measurement or research room) gets plain evidence lines
+// instead. lib/core/room-frame.cjs decides the frame from the governing question, the birth purpose, then the
+// blueprint; a room with none of these keeps the venture lines as before.
+const VENTURE_ONLY_GAP_SECTIONS = new Set([
+  'market-analysis', 'business-model', 'competitive-analysis', 'financial-model', 'legal-ip', 'team-execution', 'team',
+]);
+const RESEARCH_GAP_LINES = [
+  'a named source for each claim',
+  'a check of the main claim against a second source',
+  'what result would change the conclusion',
+];
+
+function sectionGapHeuristics(section) {
+  const base = GAP_HEURISTICS[section.name] || null;
+  if (!base || !VENTURE_ONLY_GAP_SECTIONS.has(section.name) || !section.parentRoomDir) return base;
+  let frame = null;
+  try {
+    frame = require('../lib/core/room-frame.cjs').resolveRoomFrame(section.parentRoomDir);
+  } catch (_e) {
+    frame = null;
+  }
+  return frame && frame.frame === 'research' ? RESEARCH_GAP_LINES : base;
+}
+
 function deriveGaps(section, artifacts) {
-  const heuristics = GAP_HEURISTICS[section.name] || [
+  const heuristics = sectionGapHeuristics(section) || [
     'additional artifacts for MECE coverage',
   ];
   const count = artifacts.length;
