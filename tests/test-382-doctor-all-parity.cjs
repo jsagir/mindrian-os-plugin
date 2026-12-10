@@ -5,7 +5,7 @@
  *
  * Phase 382 Plan 02 (NS382-3, T-382-13): parity of "doctor.cjs --all" between the base tree and HEAD.
  *
- * The OLD side is a full git archive of BASE_SHA_382 (788d63b0e). The NEW side is this working tree
+ * The OLD side is a full git archive of BASE_SHA_382 (main just before the 382-02 fix landed). The NEW side is this working tree
  * (set DOCTOR_PARITY_NEW_TREE to a path to compare another tree). Each side runs on its own fresh copy of the
  * same fixture (HOME copy plus rooms home copy), so a write of one side cannot change the other.
  *
@@ -33,7 +33,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const REPO = path.resolve(__dirname, '..');
-const BASE_SHA_382 = '788d63b0e1b3a262ed5c9221dfd8cc7d49ecafa1';
+const BASE_SHA_382 = 'd56d36937af20deb28dfb6291abf946a6f3dd62f';
 const bench = require(path.join(REPO, 'tests', 'helpers', 'doctor-bench-382.cjs'));
 
 let pass = 0;
