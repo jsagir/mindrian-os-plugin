@@ -7,11 +7,26 @@ room/exports/.
 
 Usage:
     python3 scripts/render-pdf <doc-type> [--room DIR] [--output PATH] [--no-open]
+                               [--commitment <cmt_id> ...]
 
 Document types: thesis, summary, report, profile
+
+Commitment licence (Phase 407, design 4.7, owner ruling R-E):
+    Every run prints one stamp line first on stdout: `commitment-licence: exploration` or
+    `commitment-licence: <ids>`. A run without --commitment is never refused, keeps its exit
+    code and output path, and the PDF carries the exploration footer. A run that names a
+    commitment reads room.db read-only (a sqlite3 read-only URI) and is licensed only when each id
+    is a door commitment with commit_status committed and an audit_record_id under
+    audit:decision: or the override no_audit (the predicate of
+    lib/core/navigation/decision-audit.cjs isLicensedCommitment). A licensed run writes
+    <room>/exports/commitment/<key>/<doc-type>-<date>.pdf and ignores --output. A refused run
+    exits 3 with one stderr line and writes no PDF.
 """
 
 import argparse
+import json
+import re
+import sqlite3
 import subprocess
 import sys
 from datetime import datetime
@@ -78,6 +93,109 @@ DOC_TITLES = {
 }
 
 SKIP_FILES = {"ROOM.md", "STATE.md"}
+
+# ── Commitment licence (Phase 407, design 4.7) ───────────────────────
+# Same constants as lib/core/commitment-licence.cjs and the door core.
+
+COMMIT_ID_RE = re.compile(r"^cmt_[0-9a-f]{16}$")
+STAMP_PREFIX = "commitment-licence: "
+EXPLORATION_LABEL = "exploration: no commitment behind this"
+REFUSAL_EXIT_CODE = 3
+DRAFT_PREFIX = "decision:commit:"
+AUDIT_PREFIX = "audit:decision:"
+OVERRIDE_REASON = "no_audit"
+
+
+def refusal_line(cid) -> str:
+    """The one stderr line of a refused flagged export (design 4.7)."""
+    return (
+        f"Commitment {cid} is not a recorded door commitment. Record it with the "
+        "commit step, or export without --commitment as exploration."
+    )
+
+
+def _unique_in_order(ids) -> list:
+    seen = set()
+    out = []
+    for cid in ids or []:
+        s = str(cid)
+        if s in seen:
+            continue
+        seen.add(s)
+        out.append(s)
+    return out
+
+
+def commitment_key(ids) -> str:
+    """The commitment folder key: unique ids, sorted, joined by '+'."""
+    return "+".join(sorted(_unique_in_order(ids)))
+
+
+def _is_licensed(props) -> bool:
+    """The door predicate (isLicensedCommitment over a readCommitment view).
+
+    commit_status is 'committed' and either audit_record_id is a string under
+    audit:decision: with a non-empty tail, or override is 'no_audit'.
+    review_status is not read.
+    """
+    if not isinstance(props, dict):
+        return False
+    if props.get("commit_status") != "committed":
+        return False
+    audit_id = props.get("audit_record_id")
+    audited = (
+        isinstance(audit_id, str)
+        and audit_id.startswith(AUDIT_PREFIX)
+        and len(audit_id) > len(AUDIT_PREFIX)
+    )
+    return audited or props.get("override") == OVERRIDE_REASON
+
+
+def licence_check(room: Path, ids: list) -> tuple:
+    """Check every named id against the door transition props. Read only.
+
+    Returns (True, modes) or (False, refused_id). A malformed id refuses before any
+    open. Any open or read failure refuses the first id (design 4.10).
+    """
+    ids = _unique_in_order(ids)
+    if not ids:
+        return (True, {})
+    for cid in ids:
+        if not COMMIT_ID_RE.match(cid):
+            return (False, cid)
+    db_path = room / ".mindrian" / "room.db"
+    if not db_path.is_file():
+        return (False, ids[0])
+    conn = None
+    try:
+        uri = db_path.resolve().as_uri() + "?mode=ro"
+        conn = sqlite3.connect(uri, uri=True)
+    except Exception:
+        return (False, ids[0])
+    try:
+        modes = {}
+        for cid in ids:
+            try:
+                row = conn.execute(
+                    "SELECT properties FROM nodes WHERE id = ?", (DRAFT_PREFIX + cid,)
+                ).fetchone()
+            except Exception:
+                return (False, cid)
+            if row is None:
+                return (False, cid)
+            try:
+                props = json.loads(row[0])
+            except Exception:
+                return (False, cid)
+            if not _is_licensed(props):
+                return (False, cid)
+            modes[cid] = "override" if props.get("override") == OVERRIDE_REASON else "audited"
+        return (True, modes)
+    finally:
+        try:
+            conn.close()
+        except Exception:
+            pass
 
 
 # ── Functions ────────────────────────────────────────────────────────
@@ -418,6 +536,8 @@ def render_document(doc_type: str, room_data: dict, output_path: Path) -> None:
             colors=room_data.get("colors", list(SECTION_COLORS.values())),
             metadata=room_data["metadata"],
             doc_title=DOC_TITLES.get(doc_type, doc_type.title()),
+            licence_stamp=room_data.get("licence_stamp", "exploration"),
+            licence_kind=room_data.get("licence_kind", "exploration"),
         )
     else:
         html_string = template.render(
@@ -427,6 +547,8 @@ def render_document(doc_type: str, room_data: dict, output_path: Path) -> None:
             labels=SECTION_LABELS,
             section_order=SECTIONS,
             doc_title=DOC_TITLES.get(doc_type, doc_type.title()),
+            licence_stamp=room_data.get("licence_stamp", "exploration"),
+            licence_kind=room_data.get("licence_kind", "exploration"),
         )
 
     font_config = FontConfiguration()
@@ -536,8 +658,35 @@ def main():
         action="store_true",
         help="Skip opening PDF after generation",
     )
+    parser.add_argument(
+        "--commitment",
+        action="append",
+        default=[],
+        metavar="CMT_ID",
+        help=(
+            "Name a door commitment behind this PDF (repeatable). The run is licensed "
+            "only for a recorded door commitment, else it exits 3. Without it the PDF "
+            "is exploration."
+        ),
+    )
 
     args = parser.parse_args()
+
+    # Commitment licence (design 4.7, R-E): a flagged run is checked before any stdout.
+    commit_ids = _unique_in_order(args.commitment)
+    if commit_ids:
+        ok, detail = licence_check(args.room, commit_ids)
+        if not ok:
+            sys.stderr.write(refusal_line(detail) + "\n")
+            sys.stderr.flush()
+            sys.exit(REFUSAL_EXIT_CODE)
+        licence_stamp = ",".join(commit_ids)
+        licence_kind = "commitment"
+    else:
+        licence_stamp = "exploration"
+        licence_kind = "exploration"
+    # The version check: the stamp is the first stdout line of every other run.
+    print(STAMP_PREFIX + licence_stamp, flush=True)
 
     # Validate room directory
     if not args.room.is_dir():
@@ -556,8 +705,17 @@ def main():
             print("Data Room is empty. Run some methodologies first.")
             sys.exit(1)
 
+    room_data["licence_stamp"] = licence_stamp
+    room_data["licence_kind"] = licence_kind
+
     # Set output path
-    if args.output:
+    if commit_ids:
+        # A licensed run writes only the commitment folder; --output is ignored.
+        date_str = datetime.now().strftime("%Y-%m-%d")
+        commit_dir = args.room / "exports" / "commitment" / commitment_key(commit_ids)
+        commit_dir.mkdir(parents=True, exist_ok=True)
+        output_path = commit_dir / f"{args.doc_type}-{date_str}.pdf"
+    elif args.output:
         output_path = args.output
     else:
         date_str = datetime.now().strftime("%Y-%m-%d")
