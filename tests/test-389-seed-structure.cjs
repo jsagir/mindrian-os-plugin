@@ -25,7 +25,8 @@ const EXPECTED_AUTONOMOUS_SAFE = true;
 
 // The pinned teaching and help_jtbd text of HEAD before this plan (irreversibility ledger).
 const PIN_TEACHING = 'When an argument is muddled and you cannot say why, /mos:structure-argument restructures it with Minto pyramid, SCQA, and MECE. The right structure usually surfaces the missing premise.';
-const PIN_JTBD = 'Build a Minto-Pyramid argument from your room\'s evidence.';
+// Phase 408 plan 08: help_jtbd moved to the owner-ruled OR-4 words (57 to 106 bytes, measured).
+const PIN_JTBD = 'Build a Minto-Pyramid argument from your room\'s evidence, or map the opportunities around a stuck problem.';
 
 // First 5 words of the summary of each of the 12 questions of QUESTION_REGISTRY in
 // lib/agents/mva/six-hats-red-black.cjs, held as text so the list survives that file.
@@ -174,7 +175,8 @@ check('Test 1.3: the two blocks are byte equal', cmdBlock !== null && cmdBlock =
     const label = path.basename(path.dirname(pair[0])) + '/' + path.basename(pair[0]);
     const fm = shape.parseFrontmatter(pair[1]);
     const st = Array.isArray(fm.hitl_stages) ? fm.hitl_stages : [];
-    check('Test 5.1: hitl_stages has three stages in ' + label, st.length === 3, JSON.stringify(st));
+    // Phase 408 plan 08: the opportunity mode adds two stages (design 3.2); measured 5.
+    check('Test 5.1: hitl_stages has five stages in ' + label, st.length === 5, JSON.stringify(st));
     const by = {};
     st.forEach(function (s) { by[s.stage] = s; });
     const pb = by['pyramid build'];
