@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.1.0
 milestone_name: milestone
 status: executing
-stopped_at: "Completed 407-03-PLAN.md (the commit door core: lib/core/navigation/decision-audit.cjs, 34 exports, 12 lazy navigation wrappers; test-407-decision-audit-core 24 ok)"
-last_updated: "2026-12-11T06:16:22.397Z"
-last_activity: "2026-12-11 - Completed 407-03 (the door core, the commit door phase plan 3 of 11)"
+stopped_at: "Completed 407-04-PLAN.md (commit_decision tool with five ops, door cards with elicitation off, gate_render commit_door_only, override_mode mirror carrier, all tool and wire pins moved; test-407-commit-door 19 ok)"
+last_updated: "2026-12-11T06:32:45.648Z"
+last_activity: "2026-12-11 - Completed 407-04 (the commit door tool, the commit door phase plan 4 of 11)"
 progress:
   total_phases: 175
   completed_phases: 84
   total_plans: 1109
-  completed_plans: 1047
+  completed_plans: 1048
   percent: 94
 ---
 
@@ -5424,8 +5424,9 @@ See: .planning/PROJECT.md (updated 2026-04-09)
 ## Current Position
 
 Phase: 407 (decision audit v1, the commit door) - EXECUTING
-Plan: 3 of 11 complete (407-01, 407-02, 407-03); 407-04 next
-Status: In progress (2026-12-11, hand-edited after 407-03; state.update-progress again set percent 48, stopped_at to the 407-02 line and last_activity to a 2026-11-08 line, all corrected by hand; roadmap.update-plan-progress stripped the 407 wave line, restored by hand)
+Plan: 4 of 11 complete (407-01, 407-02, 407-03, 407-04); 407-05 next
+Status: In progress (2026-12-11, hand-edited after 407-04 the same way as after 407-03; state.update-progress again set percent 48, stopped_at to the 407-02 line and last_activity to a 2026-11-08 line, all corrected by hand; roadmap.update-plan-progress stripped the 407 wave line, restored by hand)
+Phase 407-04 (2026-12-11): MCP tool commit_decision in lib/mcp/tools/gate.cjs (open, file_audit, draw_findings, draw_commit, list; glue over navigation.cjs), _drawDoorCard with elicitation off, gate_render commit_door_only for a caller kind commit or commit_reason, override_mode on the ledger entry, raised record, contract and mirror; navigation.readDoorNodeRow. Finding and reason cards leave the draft revision out of the stale check (else every approve was stale_subject). Pins: test-270 AFTER 77 tools 92983 bytes, test-374 D7 and budget line, 267 snapshot, 384 golden and P1 count 74, test-400 MCP tools 64 (F1, M1), review-lists 64; registry and manifest regenerated. tests/test-407-commit-door.cjs 19 ok. Commits a55a93080, e36bf8e08, 1c28e7568, 5f99f41e0, 34ddeb06c, 33ee5ae5c.
 Phase 407-03 (2026-12-11): lib/core/navigation/decision-audit.cjs, the door core: CONSTANTS tied to the auditor contract lines, dar_ and cmt_ ids, canonical JSON and packetHash, nodeDigest without door props, writeDraft, updateDoorProps (door props only, review_status kept), buildAuditPacketFrom (INFORMS, SOURCED_FROM, SUPPORTS, cap 40), the request store over readDoorEvent, validateRecord, fileAuditRecord, commitReadiness in the fixed code order, findingsToDraw, prepareCommitDraw (2-attempt cap), listCommitments and isLicensedCommitment; 12 lazy wrappers in lib/core/navigation.cjs. tests/test-407-decision-audit-core.cjs 24 ok. Finding answers ride two cards (host limit 2 to 4 options). Commits 49a4152cc, ae142797c, f9c1a938c, 9d653e90d, 732811cd9, 49185fe0e.
 Phase 407-02 (2026-12-11): EVENT_TYPES gains decision_audit_requested and decision_audit_override (size 108; pins moved in test-4002-rulings G8 and test-353-filing-gate); lib/mcp/tools/graph.cjs memoryEvent refuses gate_answer:, decision_audit:, decision_audit_override: with reserved_dedupe_key on both input routes (RESERVED_DEDUPE_PREFIXES exported); room-projection readDoorEvent(handle, eventType, key) re-exported as navigation.readDoorEvent. tests/test-407-door-events.cjs 14 ok. Commits cc8056633, cef0662e7, b463ebd12, 5f56d025f, 5e006eac2, 35c796540.
 Phase 407-01 (2026-12-11): agents/decision-auditor.md (Read only, omitClaudeMd, Part 11 excluded, frozen RECORD_KEYS and REFUSAL_CODES lines), tests/test-407-auditor-agent.cjs 9/9, agent pins at 18, tests/fixtures/400/description-bytes-additions.json, Part 11 data regenerated; T5: packet problem_type = jtbd-state goal.rung (isTheoRung) else STATE.md explicit field (extractExplicitProblemType) else null. Commits 78fceff0b, dd1b2e8b0, 6a138fe94, 7fa7d539f. Open: test-400-job-sentence-lib L6 red at base (framework statements 336 vs 184), not fixed by ruling; owner decides a quick task. Rollback checkpoint decision-audit-v1 stays open.
@@ -7459,6 +7460,7 @@ Progress: [█████████░] 86%
 | Phase 407 P01 | 45min | 3 tasks | 11 files |
 | Phase 407 P02 | 15 min | 3 tasks | 7 files |
 | Phase 407 P03 | 45min | 3 tasks | 3 files |
+| Phase 407 P04 | 75min | 3 tasks | 18 files |
 
 ## Accumulated Context
 
@@ -9235,6 +9237,8 @@ Progress: [█████████░] 86%
 - [Phase 407]: 407-03: prepareCommitDraw re-returns a stored unfiled request with an equal packet hash (audit_required, no new row); any other new request costs one attempt, cap 2
 - [Phase 407]: 407-03: finding answers ride two cards (approve, reject, defer; then a reason card) because AskUserQuestion allows 2 to 4 options
 - [Phase 407]: 407-03: fileAuditRecord refuses a different record for a filed run with audit_already_filed
+- [Phase 407]: 407-04: finding and reason cards cite the draft as evidence but leave its revision out of the stale check; the door writes finding_gates after the mint, so otherwise every approve was stale_subject
+- [Phase 407]: 407-04: the commit card header reads the about node through navigation.readDoorNodeRow; commit_decision carries gateApp.TOOL_META like gate_render
 
 ### Pending Todos
 
@@ -9486,8 +9490,8 @@ Progress: [█████████░] 86%
 **Phase 399 plan 10 (2026-11-24, hand-written):** three commits, a2a2b4bc5 (scripts/bench-decision-routing.cjs, tests/test-399-bench.cjs: top-3 recall, AUC, ECE, Brier, 5 folds by command, a view without the 26 circular D-07 labels, 4 shuffled option orders for Jev and 1 for Gemini, provider mode refuses with egress_line_off), 49a7982a7 (runner runs 5 phase-owned checks) and dda98c8f1 (dash check in the vocabulary test as escapes). Decision: the advisor stays opt-in; the numbers (73.6% per-command top-3 recall excluding the 26 labels, 31.9% random; ECE 0.027) are internal and partly circular. Gates: doctor acceptance 25/25, drift 0 findings, connector OK, shape 55 WARN, 395/36925/3696 failures match base. NEXT: owner README refresh and release-ceremony wiring of the table check.
 
 Last activity: 2026-10-19 - beta.71 cut in progress: Theo command-layer sync applied and verified by the navigator; quicks gct, k22, kl4, ksf landed; Codex's Phase 371 reviewed (371-CLAUDE-RELEASE-REVIEW.md, BLOCK then fixed by ksf); Codex's eureka-adapter wave held in stash@{0} until the cut; SEED-134 (Holonic Focus and Discovery Architecture) planted as critical next with ICM and Neo4j consults and a four-seat council on mindrian-eureka. Earlier: 2026-10-13 - RELEASED v2.0.0-beta.67 (tag at origin, npm latest and next, marketplace synced, website version pushed; post-release doctor --acceptance 24/24 after the eval refresh); placeholder now 2.0.0-beta.68; the cut needed four runs, each stop a real gate: Theo command-layer sync, registry-drift deprecation door (quick 261013-60k), section-command-ledger rebuild, then the post-publish eval refresh
-Last session: 2026-12-11T06:16:13.439Z
-Stopped at: Completed 407-02-PLAN.md
+Last session: 2026-12-11T06:32:42.155Z
+Stopped at: Completed 407-04-PLAN.md
 
 **Quick 261108-asx (2026-11-08, hand-written; no gsd-tools state write used):** Phase 391 has 8 plans, summaries 01 to 06 (391-04 ended at owner cards C1 to C6, PENDING; 391-07 and 391-08 wait for owner tokens). Phase 389 has 14 plans, summaries 01 to 05 (389-02 ended at owner cards D1 to D11, PENDING; 389-06 to 389-13 are gated on owner tokens). Phase 390 has 5 plans, all with summaries (Wave 0 complete; 390-05 ended at group answers G1 to G6, PENDING; no cut executed). Release: v2.0.0-beta.81 is cut (tag 8455416a5 on origin, npm latest); repo is 2.0.0-beta.82 in progress; Phase 383 shipped partial, plan 383-11 (Windows retest) pending the owner; website step skipped on purpose. The frontmatter `stopped_at` above is the newer pointer.
 
