@@ -261,7 +261,328 @@ leg('C9 revisionOrNull is null with no change feed and a number with one', () =>
   });
 });
 
-// <<TASK2>>
+// ================================================================================
+// Task 2: C10 to C18
+// ================================================================================
+
+function edge(db, source, target, type) {
+  const res = navigation.writeEdge(db, { source_id: source, target_id: target, edge_type: type, properties: { origin: 'test-407-03' } });
+  if (!res || res.ok !== true) throw new Error('edge seed failed: ' + JSON.stringify(res));
+}
+
+function writeSource(db, tag) {
+  const res = navigation.writeEvidenceClaim(db, {
+    topic: 'fixture source ' + tag,
+    source: 'fixture-407-03',
+    url: 'https://example.org/fixture-407-03/' + tag,
+    retrieved_at: '2026-12-11',
+    evidence_tier: 'Academic',
+    summary: 'fixture source ' + tag,
+    sessionId: 'fixture-407-03-src-' + tag,
+  });
+  if (!res || res.ok !== true) throw new Error('source seed failed: ' + JSON.stringify(res));
+  return res.node_id || res.id;
+}
+
+function countRequests(db) {
+  return db.prepare(
+    "SELECT COUNT(*) AS c FROM nodes WHERE type = 'memory_event' AND json_extract(properties, '$.event_type') = 'decision_audit_requested'"
+  ).get().c;
+}
+
+function countLike(db, like) {
+  return db.prepare('SELECT COUNT(*) AS c FROM nodes WHERE id LIKE ?').get(like).c;
+}
+
+function openDraft(db, roomDir, about, verb) {
+  const res = da.openCommitDraft(db, roomDir, { aboutNodeId: about, commitVerb: verb || 'pursue', statement: 'We pursue the fixture opportunity.' });
+  if (!res || res.ok !== true) throw new Error('openCommitDraft failed: ' + JSON.stringify(res));
+  return res;
+}
+
+function validRecord(runId, hash, over) {
+  const rec = {
+    run_id: runId,
+    packet_hash: hash,
+    fresh_context_claimed: true,
+    constraints: { items: [{ text: 'Budget is fixed', source_node_id: 'claim:x', gap: null }, { text: 'Lead time', source_node_id: null, gap: 'supplier quote; ask procurement' }] },
+    headline: { low: 1, base: 2, high: '3 units' },
+    alternative: { text: 'Do nothing', tested_on: 'the same budget' },
+    failure: { driver: 'adoption rate', threshold: 'below 10 percent' },
+    consistency: { holds: true, fix: null },
+    gates: [
+      { metric: 'pilot users', threshold: 20, when: 'week 4', action: 'stop' },
+      { metric: 'cost per unit', threshold: 'under 5', when: 'month 2', action: 'rescope' },
+    ],
+    findings: [
+      { text: 'The budget source is one estimate', kind: 'objection', triage: 'body', severity: 'blocker', reason: 'it decides the scale' },
+      { text: 'No competitor data', kind: 'gap', triage: 'backup', severity: 'minor', reason: null },
+      { text: 'Logo colour', kind: 'objection', triage: 'drop', severity: 'minor', reason: 'does not bear on the commitment' },
+    ],
+  };
+  return Object.assign(rec, over || {});
+}
+
+leg('C10 buildAuditPacketFrom: about node, depth-1 neighbours over three edge types, ledger, cap', () => {
+  const r = newRoom(4);
+  withDb(r.roomDir, (db) => {
+    const [about, c1, c2, c3] = r.claims;
+    const src = writeSource(db, 'c10');
+    edge(db, c1, about, 'SUPPORTS');
+    edge(db, about, c2, 'INFORMS');
+    edge(db, about, src, 'SOURCED_FROM');
+    edge(db, c1, src, 'SOURCED_FROM');
+    edge(db, c3, about, 'CONTRADICTS');
+    const ev = navigation.logMemoryEvent(db, 'decision_audit_requested', { run_id: 'dar_c10', dedupe_key: 'decision_audit:dar_c10' });
+    assert.equal(ev.ok, true);
+    edge(db, about, ev.eventId, 'INFORMS');
+    const packet = da.buildAuditPacketFrom(db, { aboutNodeId: about, statement: 'We pursue X.', commitVerb: 'pursue', problemType: null });
+    assert.equal(packet.schema, 'mos.decision-audit-packet/1');
+    assert.equal(packet.statement, 'We pursue X.');
+    assert.equal(packet.commit_verb, 'pursue');
+    assert.equal(packet.about.id, about);
+    assert.equal(packet.about.type, 'claim');
+    assert.equal(packet.about.review_status, 'proposed');
+    assert.equal(typeof packet.about.text, 'string');
+    assert.equal(packet.problem_type, null);
+    const got = packet.neighbours.map((n) => n.edge_type + '|' + n.direction + '|' + n.id);
+    const want = ['INFORMS|out|' + c2, 'SOURCED_FROM|out|' + src, 'SUPPORTS|in|' + c1];
+    assert.deepEqual(got, want);
+    const nc1 = packet.neighbours.find((n) => n.id === c1);
+    assert.ok(Array.isArray(nc1.source_ledger), 'claim neighbour carries source_ledger');
+    assert.ok(nc1.source_ledger.some((s) => s.node_id === src), 'ledger names the source');
+    assert.equal(nc1.has_sourced_from, undefined);
+    const nsrc = packet.neighbours.find((n) => n.id === src);
+    assert.equal(nsrc.has_sourced_from, false);
+    assert.equal(nsrc.source_ledger, undefined);
+    assert.equal(packet.neighbours_omitted, 0);
+    // Stable across calls.
+    assert.equal(da.packetHash(packet), da.packetHash(da.buildAuditPacketFrom(db, { aboutNodeId: about, statement: 'We pursue X.', commitVerb: 'pursue', problemType: null })));
+  });
+  const big = newRoom(1);
+  withDb(big.roomDir, (db) => {
+    const about = big.claims[0];
+    for (let i = 0; i < 45; i += 1) {
+      const id = 'assumption:c10-cap-' + String(i).padStart(2, '0');
+      nodeInsert.insertNode(db, id, 'assumption', JSON.stringify({ text: 'cap ' + i }), { epistemic_type: 'assumption' });
+      edge(db, about, id, 'INFORMS');
+    }
+    const packet = da.buildAuditPacketFrom(db, { aboutNodeId: about, statement: 'S', commitVerb: 'adopt' });
+    assert.equal(packet.neighbours.length, 40);
+    assert.equal(packet.neighbours_omitted, 5);
+    assert.equal(packet.neighbours[0].id, 'assumption:c10-cap-00');
+  });
+});
+
+leg('C11 readProblemType: jtbd goal rung first, then an explicit STATE.md field, else null', () => {
+  const a = newRoom(0);
+  fs.mkdirSync(path.join(a.roomDir, '.mindrian'), { recursive: true });
+  fs.writeFileSync(path.join(a.roomDir, '.mindrian', 'jtbd-state.json'), JSON.stringify({ goal: { rung: 'IllDefined' } }));
+  fs.writeFileSync(path.join(a.roomDir, 'STATE.md'), '# a\n\ncomplexity: wicked\n');
+  assert.deepEqual(da.readProblemType(a.roomDir), { value: 'IllDefined', source: 'jtbd_goal' });
+  const b = newRoom(0);
+  fs.writeFileSync(path.join(b.roomDir, 'STATE.md'), '---\ncomplexity: wicked\n---\n# b\n');
+  assert.deepEqual(da.readProblemType(b.roomDir), { definition: null, complexity: 'wicked', source: 'state_md' });
+  const c = newRoom(0);
+  fs.writeFileSync(path.join(c.roomDir, '.mindrian', 'jtbd-state.json'), JSON.stringify({ goal: { rung: 'not-a-rung' } }));
+  assert.equal(da.readProblemType(c.roomDir), null);
+  assert.equal(da.readProblemType(path.join(TMP, 'no-such-room')), null);
+});
+
+leg('C12 openCommitDraft writes one draft and one request and returns the audit request and dispatch', () => {
+  const r = newRoom(1);
+  withDb(r.roomDir, (db) => {
+    const res = openDraft(db, r.roomDir, r.claims[0]);
+    assert.equal(res.existing, false);
+    assert.match(res.commit_id, /^cmt_[0-9a-f]{16}$/);
+    assert.equal(res.draft_id, 'decision:commit:' + res.commit_id);
+    assert.ok(rawRow(db, res.draft_id), 'draft written');
+    assert.equal(countRequests(db), 1);
+    const ar = res.audit_request;
+    assert.match(ar.run_id, /^dar_[0-9a-f]{16}$/);
+    assert.equal(ar.packet_hash, da.packetHash(ar.packet));
+    assert.deepEqual(res.dispatch, { requires_host_dispatch: true, agent: 'decision-auditor', run_id: ar.run_id, verdict: null });
+    const req = da.readAuditRequest(db, ar.run_id);
+    assert.ok(req, 'request stored');
+    assert.equal(req.commit_id, res.commit_id);
+    assert.equal(req.about_node_id, r.claims[0]);
+    assert.equal(req.packet_hash, ar.packet_hash);
+    assert.equal(req.dedupe_key, 'decision_audit:' + ar.run_id);
+    assert.equal(typeof req.subject_revision.draft, 'number');
+    assert.equal(typeof req.subject_revision.about, 'number');
+    assert.match(req.subject_digest.draft, /^[0-9a-f]{64}$/);
+    assert.match(req.subject_digest.about, /^[0-9a-f]{64}$/);
+    assert.equal(typeof req.requested_at, 'string');
+    assert.equal(da.readLatestRequestForCommit(db, res.commit_id).run_id, ar.run_id);
+  });
+});
+
+leg('C13 a second open for the same about node and verb is idempotent', () => {
+  const r = newRoom(1);
+  withDb(r.roomDir, (db) => {
+    const first = openDraft(db, r.roomDir, r.claims[0]);
+    const second = openDraft(db, r.roomDir, r.claims[0]);
+    assert.equal(second.existing, true);
+    assert.equal(second.commit_id, first.commit_id);
+    assert.equal(second.audit_request.run_id, first.audit_request.run_id);
+    assert.equal(second.audit_request.packet_hash, first.audit_request.packet_hash);
+    assert.equal(countRequests(db), 1, 'no second request row');
+    assert.equal(countLike(db, 'decision:commit:%'), 1);
+  });
+});
+
+leg('C14 openCommitDraft refuses an unknown about node, a bad verb and a draft as about node', () => {
+  const r = newRoom(1);
+  withDb(r.roomDir, (db) => {
+    assert.equal(da.openCommitDraft(db, r.roomDir, { aboutNodeId: 'claim:nope', commitVerb: 'pursue', statement: 'S' }).reason, 'about_node_unknown');
+    assert.equal(da.openCommitDraft(db, r.roomDir, { aboutNodeId: r.claims[0], commitVerb: 'decide', statement: 'S' }).reason, 'bad_verb');
+    assert.equal(da.openCommitDraft(db, r.roomDir, { aboutNodeId: r.claims[0], commitVerb: 'pursue', statement: '  ' }).reason, 'bad_statement');
+    const first = openDraft(db, r.roomDir, r.claims[0]);
+    const refused = da.openCommitDraft(db, r.roomDir, { aboutNodeId: first.draft_id, commitVerb: 'adopt', statement: 'S' });
+    assert.equal(refused.ok, false);
+    assert.equal(refused.reason, 'about_node_is_draft');
+    assert.equal(countRequests(db), 1);
+  });
+});
+
+leg('C15 validateRecord refuses each broken rule with its code and accepts a complete record', () => {
+  const req = { run_id: 'dar_00000000000000c1', packet_hash: 'a'.repeat(64) };
+  const ok = validRecord(req.run_id, req.packet_hash);
+  assert.deepEqual(da.validateRecord(ok, req), { ok: true });
+  const inc = (mut, label) => {
+    const rec = JSON.parse(JSON.stringify(ok));
+    mut(rec);
+    const res = da.validateRecord(rec, req);
+    assert.equal(res.ok, false, label);
+    assert.equal(res.reason, 'audit_incomplete', label + ': ' + JSON.stringify(res));
+    assert.equal(typeof res.detail, 'string', label + ' names the rule');
+  };
+  inc((r) => { delete r.headline; }, 'missing section');
+  inc((r) => { r.alternative = { na_reason: '' }; }, 'empty na_reason');
+  inc((r) => { r.consistency = { holds: false, fix: null }; }, 'holds false without fix');
+  inc((r) => { r.gates = r.gates.slice(0, 1); }, 'one gate');
+  inc((r) => { r.gates = [0, 1, 2, 3, 4, 5].map((i) => ({ metric: 'm' + i, threshold: i, when: 'w', action: 'a' })); }, 'six gates');
+  inc((r) => { delete r.gates[1].when; }, 'gate missing a field');
+  inc((r) => { r.findings[0].reason = null; }, 'body finding without reason');
+  inc((r) => { r.findings[2].reason = ''; }, 'drop finding without reason');
+  inc((r) => { r.extra = 1; }, 'unknown top-level key');
+  inc((r) => { r.constraints.items[1].gap = null; }, 'constraint with neither source nor gap');
+  assert.equal(da.validateRecord(ok, null).reason, 'audit_run_unknown');
+  assert.equal(da.validateRecord(validRecord('dar_00000000000000c2', req.packet_hash), req).reason, 'audit_run_unknown');
+  assert.equal(da.validateRecord(validRecord(req.run_id, 'b'.repeat(64)), req).reason, 'audit_packet_mismatch');
+  // The na forms are accepted.
+  const na = validRecord(req.run_id, req.packet_hash, {
+    constraints: { na_reason: 'no constraints recorded' },
+    headline: { na_reason: 'no number' },
+    failure: { tensions: ['speed against cost'] },
+    findings: [],
+  });
+  assert.deepEqual(da.validateRecord(na, req), { ok: true });
+});
+
+leg('C16 fileAuditRecord writes the audit, finding and watch nodes and sets current_run_id', () => {
+  const r = newRoom(1);
+  withDb(r.roomDir, (db) => {
+    const o = openDraft(db, r.roomDir, r.claims[0]);
+    const ar = o.audit_request;
+    const rec = validRecord(ar.run_id, ar.packet_hash);
+    const res = da.fileAuditRecord(db, { runId: ar.run_id, record: rec });
+    assert.equal(res.ok, true, JSON.stringify(res));
+    assert.equal(res.replayed, false);
+    const auditId = 'audit:decision:' + ar.run_id;
+    const audit = rawRow(db, auditId);
+    assert.ok(audit, 'audit node');
+    assert.equal(audit.type, 'audit');
+    assert.equal(audit.review_status, 'confirmed');
+    const ap = JSON.parse(audit.properties);
+    assert.equal(ap.commit_id, o.commit_id);
+    assert.equal(ap.run_id, ar.run_id);
+    assert.equal(ap.packet_hash, ar.packet_hash);
+    assert.equal(ap.record_hash, da.packetHash(rec));
+    assert.equal(ap.record_valid, true);
+    assert.equal(ap.fresh_context_claimed, true);
+    assert.equal(ap.counts.findings, 3);
+    assert.equal(ap.counts.gates, 2);
+    assert.equal(ap.counts.body, 1);
+    assert.equal(db.prepare('SELECT COUNT(*) AS c FROM edges WHERE source = ? OR target = ?').get(auditId, auditId).c, 0, 'no edge on the audit node');
+    for (let n = 1; n <= 3; n += 1) {
+      const fid = 'finding:' + ar.run_id + ':' + n;
+      const f = rawRow(db, fid);
+      assert.ok(f, fid);
+      assert.equal(f.type, 'claim');
+      assert.equal(f.review_status, 'proposed');
+      const fp = JSON.parse(f.properties);
+      assert.equal(fp.epistemic_type, 'model_derived_assertion');
+      assert.equal(fp.text, rec.findings[n - 1].text);
+      assert.equal(fp.triage, rec.findings[n - 1].triage);
+      const e = db.prepare("SELECT properties FROM edges WHERE source = ? AND target = ? AND type = 'INFORMS'").get(fid, o.draft_id);
+      assert.ok(e, 'INFORMS edge for ' + fid);
+      assert.equal(JSON.parse(e.properties).audit_stance, rec.findings[n - 1].kind);
+    }
+    for (let n = 1; n <= 2; n += 1) {
+      const wid = 'watch:' + ar.run_id + ':' + n;
+      const w = rawRow(db, wid);
+      assert.ok(w, wid);
+      assert.equal(w.type, 'assumption');
+      const e = db.prepare("SELECT properties FROM edges WHERE source = ? AND target = ? AND type = 'INFORMS'").get(wid, o.draft_id);
+      assert.ok(e, 'INFORMS edge for ' + wid);
+      assert.equal(JSON.parse(e.properties).audit_stance, 'watch');
+    }
+    assert.equal(propsOf(db, o.draft_id).current_run_id, ar.run_id);
+    assert.equal(rawRow(db, o.draft_id).review_status, 'proposed');
+  });
+});
+
+leg('C17 filing writes no verification record on the about node', () => {
+  const r = newRoom(1);
+  withDb(r.roomDir, (db) => {
+    const o = openDraft(db, r.roomDir, r.claims[0]);
+    const before = rawRow(db, r.claims[0]);
+    const res = da.fileAuditRecord(db, { runId: o.audit_request.run_id, record: validRecord(o.audit_request.run_id, o.audit_request.packet_hash) });
+    assert.equal(res.ok, true, JSON.stringify(res));
+    const after = rawRow(db, r.claims[0]);
+    assert.equal(after.properties, before.properties);
+    assert.equal(after.review_status, before.review_status);
+  });
+});
+
+leg('C18 only the newest request of a commit can be filed; a same-record refile replays', () => {
+  const r = newRoom(1);
+  withDb(r.roomDir, (db) => {
+    const o = openDraft(db, r.roomDir, r.claims[0]);
+    const run1 = o.audit_request;
+    sleepMs(3);
+    const run2 = da.newRunId();
+    da.recordAuditRequest(db, {
+      run_id: run2,
+      commit_id: o.commit_id,
+      about_node_id: r.claims[0],
+      subject_revision: { draft: null, about: null },
+      subject_digest: { draft: da.nodeDigest(db, o.draft_id), about: da.nodeDigest(db, r.claims[0]) },
+      packet_hash: run1.packet_hash,
+      requested_at: new Date().toISOString(),
+    });
+    assert.equal(da.readLatestRequestForCommit(db, o.commit_id).run_id, run2);
+    const stale = da.fileAuditRecord(db, { runId: run1.run_id, record: validRecord(run1.run_id, run1.packet_hash) });
+    assert.equal(stale.ok, false);
+    assert.equal(stale.reason, 'audit_run_unknown');
+    assert.equal(countLike(db, 'audit:decision:%'), 0);
+    const unknown = da.fileAuditRecord(db, { runId: 'dar_ffffffffffffffff', record: validRecord('dar_ffffffffffffffff', run1.packet_hash) });
+    assert.equal(unknown.reason, 'audit_run_unknown');
+    const rec = validRecord(run2, run1.packet_hash);
+    const first = da.fileAuditRecord(db, { runId: run2, record: rec });
+    assert.equal(first.ok, true, JSON.stringify(first));
+    const nodes = db.prepare('SELECT COUNT(*) AS c FROM nodes').get().c;
+    const edges = db.prepare('SELECT COUNT(*) AS c FROM edges').get().c;
+    const again = da.fileAuditRecord(db, { runId: run2, record: JSON.parse(JSON.stringify(rec)) });
+    assert.equal(again.ok, true, JSON.stringify(again));
+    assert.equal(again.replayed, true);
+    assert.equal(db.prepare('SELECT COUNT(*) AS c FROM nodes').get().c, nodes);
+    assert.equal(db.prepare('SELECT COUNT(*) AS c FROM edges').get().c, edges);
+  });
+});
+
+// <<TASK3>>
 
 console.log('passed=' + passed + ' failed=' + failed);
 try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (_e) { /* best effort */ }
