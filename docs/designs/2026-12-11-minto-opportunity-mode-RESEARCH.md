@@ -1,6 +1,6 @@
-# SEED-174 research: the opportunity mode of /mos:structure-argument
+# SEED-174 research: the opportunity mode of /mos:structure-argument (revision 2)
 
-Elephant step of the EGM method (CLAUDE.md, "GSD with EGM"). Date 2026-12-11. Branch main. Design only: no code, command or skill changed.
+This file is the Elephant step of the EGM method (CLAUDE.md, "GSD with EGM"). Revision 1 is dated 2026-12-11. Revision 2 is also dated 2026-12-11. It corrects every wrong fact that the four Goldfish reviews found (see section 13) and adds the facts the revised design needs. Branch main. No code, command or skill changed.
 
 Marks used in this file:
 - **PROVEN**: read in the named file at the named line, or seen in a command result in this session.
@@ -8,7 +8,7 @@ Marks used in this file:
 - **UNVERIFIED**: a check that was possible but did not run.
 
 Short names used below:
-- "Owner text" = `.planning/seeds/source/2026-12-11-minto-pyramid-pure-logic-framework.md` (1392 lines, verbatim).
+- "Owner text" = `.planning/seeds/source/2026-12-11-minto-pyramid-pure-logic-framework.md` (1392 lines, verbatim; gitignored folder).
 - "Seed" = `.planning/seeds/SEED-174-opportunity-mode-of-structure-argument-minto-pure-logic.md`.
 - "The command" = `commands/structure-argument.md`. "The skill" = `skills/structure-argument/SKILL.md`. "The reference" = `references/methodology/structure-argument.md`.
 - "Hand run" = `<a test room>/opportunity-bank/<hand-run pyramid>.md` and its rows in that room's `.mindrian/room.db` (read only, opened with `mode=ro`).
@@ -20,211 +20,241 @@ Short names used below:
 | # | Fact | Where | Mark |
 |---|------|-------|------|
 | 1.1 | The owner chose a MODE of `/mos:structure-argument`, not a new command. The card named the cost: two jobs share one command. | Seed lines 18-20 | PROVEN |
-| 1.2 | Trigger: plan 407-11 finished. `.planning/STATE.md` line 9524 says "Stopped at: Completed 407-11-PLAN.md", and `407-11-SUMMARY.md` exists. The trigger is met. | STATE.md 9524; `.planning/phases/407-*/407-11-SUMMARY.md` | PROVEN |
-| 1.3 | The seed already proposes five adaptations (evidence posture, isolation by surface, house output style, candidate-only filing, Theo variant). The seed marks them "proposed; to confirm at planning". | Seed lines 29-35 | PROVEN |
-| 1.4 | Owner ruling of 2026-12-11 (seed line 35): the method enters Theo as a variant of The Pyramid Principle, not as a duplicate framework. | Seed line 35 | PROVEN |
+| 1.2 | Trigger: plan 407-11 finished. `.planning/STATE.md` line 9524 says "Stopped at: Completed 407-11-PLAN.md", and `407-11-SUMMARY.md` exists. | STATE.md 9524 | PROVEN |
+| 1.3 | The seed proposes five adaptations and marks them "proposed; to confirm at planning". | Seed lines 29-35 | PROVEN |
+| 1.4 | Owner ruling of 2026-12-11: the method enters Theo as a variant of The Pyramid Principle, not as a duplicate framework. | Seed line 35 | PROVEN |
+| 1.5 | Owner rulings OR-1 to OR-4 (card, 2026-12-11) are recorded in the design, section "Owner rulings". | coordinator message, this session | PROVEN |
 
-## 2. The owner's method text: what it requires
+## 2. The owner's method text
 
 | # | Requirement | Owner text lines | Mark |
 |---|-------------|------------------|------|
 | 2.1 | Identity: a pure reasoning engine that turns a challenge into an opportunity landscape. | 6-8, 23 | PROVEN |
 | 2.2 | It never uses web search, tool calls, MCP, external databases or knowledge graphs, or file system operations "during analysis". | 17-21, 1391 | PROVEN |
 | 2.3 | Five phases in fixed order: 0 pre-analysis, 1 context discovery, 2 SCQA, 3 MECE, 4 pyramid assembly. | 27-68 | PROVEN |
-| 2.4 | Phase 0: query decomposition (explicit, implicit, success state), domain map with confidence, complexity class (simple 2-3 categories, moderate 3-4, complex 4-5), 2-3 candidate MECE frameworks, constraints with reframe signals, reasoning strategy. | 73-200 | PROVEN |
-| 2.5 | Phase 1: stated and unstated elements, assumption surfacing (valid, what if opposite), direct, indirect and hidden stakeholders, knowledge baseline by confidence plus gaps, synthesis for SCQA. | 204-357 | PROVEN |
-| 2.6 | Phase 2: Situation chain with a 4-item quality check; Complication by a 7-thought ISOLATED chain with five paradox types; Question by a 5-step chain with a transformation test and a MECE productivity test; two rejected alternative questions recorded. | 361-570 | PROVEN |
+| 2.4 | Phase 0: query decomposition, domain map with confidence, complexity class (simple 2-3 categories, moderate 3-4, complex 4-5), 2-3 candidate MECE frameworks, constraints with reframe signals, reasoning strategy. | 73-200 | PROVEN |
+| 2.5 | Phase 1: stated and unstated elements, assumptions, direct, indirect and hidden stakeholders, knowledge baseline by confidence plus gaps, synthesis for SCQA. | 204-357 | PROVEN |
+| 2.6 | Phase 2: Situation chain with a 4-item check; Complication by a 7-thought ISOLATED chain with five paradox types; Question by a 5-step chain; two rejected alternatives. | 361-570 | PROVEN |
 | 2.7 | ANSWER is skipped: "We reveal POSSIBILITIES, not PRESCRIPTIONS". | 494-506, 1350-1351 | PROVEN |
-| 2.8 | Phase 3: the MECE step gets ONLY the strategic question as input (isolation), picks a framework type (time, structure, stakeholder, process, impact), runs an 8-thought chain, validates ME, CE and same abstraction level after generation. | 573-725 | PROVEN |
-| 2.9 | Revision protocol: a failed validation starts a NEW isolated chain ("Do not patch, regenerate"); at most 3 cycles; after 3, "Document limitation, proceed with best attempt". | 726-748 | PROVEN |
-| 2.10 | Phase 4: bottom up. L3 supporting points (2-4 per category), L2 one key insight per category ("[Category] reveals that [insight], which suggests [opportunity]"), L1 one main message. | 848-981 | PROVEN |
-| 2.11 | Pyramid validation: vertical (summary), horizontal (same type), ordering (time, structure, importance, process); SCQA alignment check ("reveal opportunity, not prescribe solution"). | 983-1063 | PROVEN |
-| 2.12 | Opportunity framing: eliminate, reduce, raise, create per constraint; opportunity type, value dimension, competitive position. | 1065-1083 | PROVEN |
-| 2.13 | Output: executive summary, the five phase outputs, a visual, a reasoning transparency block (isolation points, key decisions, assumptions, limits), a quality checklist. | 1210-1344 | PROVEN |
-| 2.14 | Eight core principles: no answers; isolation sacred; transparency; validation before output; opportunity framing always; assumptions acknowledged; reasoning traced; revision expected. | 1348-1373 | PROVEN |
-| 2.15 | Isolation applies to exactly two steps: Complication and MECE. | 1376-1388 | PROVEN |
-| 2.16 | The owner text uses emoji headings, box-drawing ASCII templates and an "em dash" in many lines (for example line 80 "Step 1" followed by an em dash). House rules forbid emoji, ASCII decision boxes and em dashes in output. | 1, 6, 29-68, 80 | PROVEN |
-| 2.17 | The owner text has no human step. It assumes one reasoning pass from the user's message to the full output. | whole text; no "ask the user" step between 27 and 1388 | PROVEN |
-| 2.18 | The owner text has no filing, no room, no claim and no evidence source. L3 "evidence gathering" draws on "Domain knowledge" and "Logical inference" (lines 893-897). | 893-897 | PROVEN |
+| 2.8 | Complication isolation protocol: "CLEAR all prior reasoning about the situation", "FORGET the obvious interpretation". | 399-412 | PROVEN |
+| 2.9 | Phase 3: the MECE step gets ONLY the strategic question, picks a framework type (time, structure, stakeholder, process, impact), runs 8 thoughts, validates ME, CE and same level after generation. | 573-725 | PROVEN |
+| 2.10 | Revision protocol: regenerate, do not patch; at most 3 cycles; then "Document limitation, proceed with best attempt". | 726-748 | PROVEN |
+| 2.11 | Phase 4: L3 2-4 points per category, L2 one insight per category, L1 one main message, bottom up. | 848-981 | PROVEN |
+| 2.12 | Pyramid validation: vertical, horizontal, ordering; SCQA alignment. | 983-1063 | PROVEN |
+| 2.13 | Opportunity framing: eliminate, reduce, raise, create; type, value, position. | 1065-1083 | PROVEN |
+| 2.14 | Output: executive summary, five phase outputs, a visual, reasoning transparency, quality checklist. | 1210-1344 | PROVEN |
+| 2.15 | Eight core principles. | 1348-1373 | PROVEN |
+| 2.16 | Isolation applies to exactly two steps: Complication and MECE. | 1376-1388 | PROVEN |
+| 2.17 | The owner text uses emoji headings, box-drawing templates and em dashes (for example line 80). House rules forbid all three in output. | 1, 6, 29-68, 80 | PROVEN |
+| 2.18 | The owner text has no human step. | 27-1388 | PROVEN |
+| 2.19 | The owner text has no filing, no room and no evidence source. L3 draws on "Domain knowledge" and "Logical inference". | 893-897 | PROVEN |
 
 ## 3. What /mos:structure-argument does today
 
 | # | Fact | Where | Mark |
 |---|------|-------|------|
-| 3.1 | Description "Structure an argument with Minto + SCQA + MECE"; help_jtbd "Build a Minto-Pyramid argument from your room's evidence."; job "my argument feels muddled", "find the missing premise and make the case hold". | command 3-4, 19-21 | PROVEN |
-| 3.2 | Declared HITL: stage "pyramid build" F.9 ordered; "seed evidence card" F.0 gate; "decide" F.1 gate. | command 7-17 | PROVEN |
-| 3.3 | `autonomous_safe: true`; `produces: "room/**/argument/*"`; connector `sub_mode: pyramid-argument`, `filing: fileEvidenceWithReadback`, `posture: hold`, `sensor_triggers: [SENS-06]` (the skill has `[]`). | command 39-59; skill diff line 52 | PROVEN |
-| 3.4 | The fork question is text: "Quick pass, deep dive, or seed?" | command 89 | PROVEN |
-| 3.5 | Quick and deep follow the reference phases: SCQA, MECE tree, 80/20, root cause, workplan. | command 91-93; reference 34-94 | PROVEN |
-| 3.6 | The reference's SCQA row "Answer: Your recommendation"; voice "Lead with the answer. Then prove it."; Phase 5 workplan "Lead with the answer". | reference 23, 45, 88-94 | PROVEN |
-| 3.7 | The artifact template files to `problem-definition` and holds Answer, issue tree, root causes and a workplan with owners and deadlines. | reference 96-146 | PROVEN |
-| 3.8 | The Seed precedent: a third fork value, offered only when no room is bound and a person is present; "never taken inside a chain run, because a chain has no person at the card". | command 95-100 | PROVEN |
-| 3.9 | The Seed draft pyramid puts "the answer on top". | command 106, 112 | PROVEN |
-| 3.10 | Filing today: "Ask: File this to problem-definition? before writing." | command 125-126 | PROVEN |
-| 3.11 | Desktop and Cowork note: without a shell the pyramid steps run from the conversation alone. | command 120 | PROVEN |
-| 3.12 | The skill mirrors the command. Differences: license line, `sensor_triggers`, and the root path expression. | `diff` of the two files (this session) | PROVEN |
-| 3.13 | Pins: `tests/test-389-seed-structure.cjs` pins teaching and help_jtbd text (lines 27-28, 156-157) and the regex `/Quick pass, deep dive, or seed\?/` in the command and the skill (lines 136, 138). | test-389-seed-structure.cjs 27-28, 136-138, 156-157 | PROVEN |
-| 3.14 | `tests/test-389-full-pyramid.cjs` line 120 pins the door `/mos:structure-argument full`, so an argument word already selects a depth. | test-389-full-pyramid.cjs 120-121 | PROVEN |
-| 3.15 | `tests/fixtures/400/description-bytes-baseline.json` pins the description byte count 47 for the command (line 121) and the skill (line 245). | fixture 121, 245 | PROVEN |
-| 3.16 | The command is stage 1 of `pipelines/thesis` (input: the user's thesis; output: "Core argument (Minto answer-first statement)"). | `pipelines/thesis/01-structure-argument.md` 1-30 | PROVEN |
-| 3.17 | `data/connector-registry.json` carries `pyramid-argument` at lines 1264 and 2599. | registry grep | PROVEN |
+| 3.1 | Description "Structure an argument with Minto + SCQA + MECE" (46 bytes of text); help_jtbd "Build a Minto-Pyramid argument from your room's evidence." (57 bytes); job_when "my argument feels muddled and I cannot say why" (46 bytes); job_want 63 bytes; job_so 47 bytes. | command 3-4, 19-21; byte count by `node` this session | PROVEN |
+| 3.2 | HITL: "pyramid build" F.9 ordered; "seed evidence card" F.0 gate; "decide" F.1 gate. | command 7-17 | PROVEN |
+| 3.3 | `autonomous_safe: true`; `produces: "room/**/argument/*"`; connector `sub_mode: pyramid-argument`, `filing: fileEvidenceWithReadback`, `posture: hold`; `sensor_triggers: [SENS-06]` (the skill has `[]`). | command 39-59; skill line 52 | PROVEN |
+| 3.4 | The fork is a text question: "Quick pass, deep dive, or seed?" | command 89 | PROVEN |
+| 3.5 | Quick and deep follow the reference phases: SCQA, MECE tree, 80/20, root cause, workplan. "Apply 80/20 ruthlessly" has no mode condition. | command 91-93; reference 34-94 | PROVEN |
+| 3.6 | Answer first: reference "Answer: Your recommendation" (45), voice "Lead with the answer" (23), workplan "Lead with the answer" (91). | reference 23, 45, 91 | PROVEN |
+| 3.7 | Reference line 11: the pyramid "works in two directions: top-down ... and bottom-up". | reference 11 | PROVEN (corrected in revision 2) |
+| 3.8 | The artifact template files to `problem-definition` and holds Answer, issue tree, root causes and a workplan. | reference 96-146 | PROVEN |
+| 3.9 | Setup step 1 reads the base reference on every run, before the fork. | command 82, 89 | PROVEN |
+| 3.10 | Seed precedent: a fork value, offered only with no room bound and a person present; "never taken inside a chain run". The fence is text only: `scripts/pyramid-seed-run.cjs` has no chain check. Its one outside action is gated in code by the card hash (`--confirm HASH`, `card_required`). | command 95-110; test-389-seed-structure 102, 208 | PROVEN |
+| 3.11 | The Seed block says "The Seed is the third value of the fork: quick pass, deep dive, seed". | command 98 | PROVEN |
+| 3.12 | "When Complete ... Ask: File this to problem-definition?" has no mode condition. | command 123-126 | PROVEN |
+| 3.13 | The skill mirrors the command, with three known differences (license line, `sensor_triggers`, root path). | `diff`, this session | PROVEN |
+| 3.14 | Pins in `tests/test-389-seed-structure.cjs`: PIN_TEACHING and PIN_JTBD (27-28, checked at 156-157); fork regex (136, 138); Seed block byte equality (Test 1.3, 89); exactly three hitl stages (Test 5.1, 176) and each stage (182-185); `autonomous_safe` equals the D11 constant and the chain gate returns `run` (Test 6.1-6.4, 195-207); the Seed fence text (Test 6.5). | test file lines named | PROVEN |
+| 3.15 | `tests/test-389-full-pyramid.cjs` 115-122 pins the research-planner question template `pyramid-argument` with doors `['/mos:structure-argument full']`. `full` is a planner template door, not a command-body depth word. | test 115-122; `lib/core/research-planner/question-templates.cjs` | PROVEN (corrected in revision 2) |
+| 3.16 | `tests/fixtures/400/description-bytes-baseline.json` pins 47 for the command (121) and the skill (245). | fixture | PROVEN |
+| 3.17 | Thesis pipeline stage 1 runs `/mos:structure-argument` with no argument. | `pipelines/thesis/01-structure-argument.md` 20 | PROVEN |
+| 3.18 | The irreversibility ledger entry for the command is `text_hash 56cfb268...1a47` (line 636). The hash covers the command name, `teaching` and the registry `jtbd_summary` ("Test if an idea / hypothesis / claim holds up under scrutiny.", the JTBD label summary). It does NOT cover help_jtbd or the job slots. A recompute with `commandTextHash` gives the same hash. | `data/command-irreversibility-ledger.json` 633-636; `scripts/build-command-irreversibility-ledger.cjs` 239; `lib/core/irreversibility-ledger.cjs` 50; recompute this session | PROVEN |
+| 3.19 | The job slots are copied to `data/command-registry.json` and `ui/mindrian-workspace-mod/assets/command-registry.json`; `tests/test-400-job-sentences.cjs` S2 (81-86) asserts registry equals frontmatter. A slot has at most 160 characters. | grep this session; `lib/core/job-sentence.cjs` 25, 68 | PROVEN |
+| 3.20 | The help_jtbd text also appears in `dist/generic-claude-dir/.claude/skills/structure-argument/SKILL.md` and `dist/zed/.agents/skills/structure-argument/SKILL.md` (built by `scripts/build-dist-bundles.cjs`). | grep this session | PROVEN |
+| 3.21 | `data/hitl-shape-backfill.json` line 130 holds the command's three stages. | backfill | PROVEN |
+| 3.22 | The MCP `methodology` tool loads `references/methodology/<command>.md` by command name (`loadReference`). For `structure-argument` it serves the base, answer-first reference and never a mode reference. | `lib/mcp/tool-router.cjs` 777-785, 382 | PROVEN |
 
 ## 4. Theo canon for The Pyramid Principle (generic handle only)
 
 | # | Fact | Where | Mark |
 |---|------|-------|------|
-| 4.1 | `framework_steps("The Pyramid Principle")` returned 5 steps, all `orchestrationStatus: draft`, flow `ordered-dependency`: (1) Say what you actually believe; (2) Set the situation and the complication; (3) Name the question and land the answer; (4) Group the reasons under the answer; (5) Test the page on a stranger. | theo-context call, this session | PROVEN |
-| 4.2 | Step 1 expected output: "A one-sentence answer: the conclusion stated as a claim". Step 3: "the answer word for word the sentence from the first step". | same call | PROVEN |
-| 4.3 | "Minto Pyramid" is a stored alias of The Pyramid Principle (`frameworkIdentities.resolved[0].aliases`). | same call | PROVEN |
-| 4.4 | A call to `normalize_framework_name` with the generic text "Minto Pyramid" was stopped by a plugin PreToolUse Part 8 hook ("part 8 -- this may leak unknown"). The text was a framework name, not room content. | hook reply, this session | PROVEN (the block); ASSUMED (that it is a false positive of the hook's word match) |
-| 4.5 | Theo has no recipe `minto-opportunity-pyramid` and no `method_recipe` read tool today (brief). No call was made to check it. | brief | UNVERIFIED |
+| 4.1 | `framework_steps("The Pyramid Principle")` returned 5 draft steps in ordered dependency: say what you believe; situation and complication; name the question and land the answer; group the reasons under the answer; test the page on a stranger. | theo-context call, this session | PROVEN |
+| 4.2 | Step 1 output is "A one-sentence answer". Step 3 lands "the answer word for word". | same call | PROVEN |
+| 4.3 | "Minto Pyramid" is a stored alias in Theo. | same call | PROVEN |
+| 4.4 | The plugin Part 8 hook stopped `normalize_framework_name("Minto Pyramid")`. This is not a false positive: that tool has a typed arm that accepts only a known handle, `data/framework-names.json` holds "The Pyramid Principle" (390) and no "Minto Pyramid", so the call fell to the ambiguous verdict "may leak unknown". | `lib/core/part8-egress-guard.cjs` 806, 999-1000, 2509 (design review F9); framework-names.json grep this session | PROVEN (corrected in revision 2) |
+| 4.5 | Theo has no recipe `minto-opportunity-pyramid` and no `method_recipe` tool yet. | brief | UNVERIFIED |
 
-## 5. Phase 407 commit door and the qualify step
-
-| # | Fact | Where | Mark |
-|---|------|-------|------|
-| 5.1 | The commit door records pursue, adopt or recommend about one existing room node, after a fresh read-only auditor (`decision-auditor`, tools Read only). | `commands/commit.md` 61-116; `agents/decision-auditor.md` 1-25 | PROVEN |
-| 5.2 | The door refuses only `about_node_unknown` (missing or a `memory_event`) and `about_node_is_draft`. Any other node type, including a proposed `opportunity`, can be the about node. | `lib/core/navigation/decision-audit.cjs` 669-679 | PROVEN |
-| 5.3 | In the Desktop chat the door offers only the override card (`no_audit`). | `commands/commit.md` 118-127 | PROVEN |
-| 5.4 | R-B: the opportunity audit fires at qualify; deferred by R-D. R-E: a room can start from anything; only an export that names a commitment needs the licence. | `docs/designs/2026-12-10-decision-audit-from-hire-your-mck.md` section 8, lines 221-237 | PROVEN |
-| 5.5 | Section 9: "first a real qualify step"; "`qualifyCandidate` has no production caller today". | same doc, section 9 line 240 | PROVEN |
-| 5.6 | `qualifyCandidate` is defined at `lib/core/eureka/qualify-opportunity.cjs:190` and exported at 626. A grep of `lib`, `scripts` and `mcp-server` found no caller outside that file. | grep this session | PROVEN |
-| 5.7 | `qualifyCandidate` mints or finds an `opportunity` node, confirms it, advances lifecycle to `qualified`, and banks a file through `bankOpportunity`. It is "the ONLY path that files into opportunity-bank/" by its own comment. | qualify-opportunity.cjs 175-255 | PROVEN |
-| 5.8 | The qualify surface reads candidates from `<room>/.mindrian/last-opportunity-harvest.json`. | `commands/qualify-opportunity.md` 63-66; qualify-opportunity.cjs 12-16 | PROVEN |
-| 5.9 | The harvest producer scans five lanes. Lane `eureka_proposal` takes every node of type `opportunity` with `lifecycle: candidate`. It does not scan `claim` nodes. | `lib/core/eureka/opportunity-harvest.cjs` 138, 544-553 | PROVEN |
-| 5.10 | The harvest hard gate is connection count at least 1 (node degree for a one-node lane). | opportunity-harvest.cjs 662-670 | PROVEN |
-| 5.11 | The harvest runs from `scripts/scout-cadence-runner.cjs:518`. How often it runs in a navigator session is not checked. | grep this session | PROVEN (caller); UNVERIFIED (cadence) |
-| 5.12 | A general `gate_render` card whose `subject_node_id` is a proposed `opportunity` confirms that node on approve, with no floor check (claims get the floor; opportunities do not, D-21). | `lib/mcp/tools/gate.cjs` 245-262 | PROVEN |
-
-## 6. Opportunity filing paths that exist
+## 5. Commit door, general card and qualify
 
 | # | Fact | Where | Mark |
 |---|------|-------|------|
-| 6.1 | `room_content file-opportunity` validates a funding-shaped schema (title, program, funder, source_url, amounts, deadline) and writes `methodology: opportunity-scan` with `funder`, `amount_floor`, `amount_ceiling`. It writes no graph node. | `lib/mcp/tool-router.cjs` 325-340, 1216-1240; `lib/core/opportunity-ops.cjs` 678-715 | PROVEN |
-| 6.2 | `/mos:opportunities` is the grants pipeline ("Discover and manage grants"); its `file` subcommand is "after scan confirmation". | `commands/opportunities.md` 3, 63-72, 131-137 | PROVEN |
-| 6.3 | `writeOpportunityNode(db, params)` upserts a typed `opportunity` node, born `proposed`, lifecycle default `candidate`, with an initial `stage_history` entry and `evidence_ids`. | `lib/core/navigation/typed-opportunity.cjs` 181-201 | PROVEN |
-| 6.4 | Precedent: the research planner files a navigator-approved candidate as `writeOpportunityNode(... lifecycle: 'candidate', evidence_ids ...)` plus a card file `opportunity-bank/<date>-research-<slug>.md` with `status: proposed`. | `lib/core/research-planner/filing.cjs` 791-820 | PROVEN |
-| 6.5 | `/mos:explore-opportunity` runs four legs on a QUALIFIED opportunity and refuses a candidate with `not_qualified`. Its output is a "Minto-shaped explored artifact" with cited sources. | `commands/explore-opportunity.md` 1-30, 70-86, 165-173 | PROVEN |
-| 6.6 | `pipelines/discovery/CHAIN.md` runs explore-domains, think-hats, analyze-needs for "Pre-Opportunity, Discovery" ventures. | CHAIN.md 1-20 | PROVEN |
+| 5.1 | The commit door records pursue, adopt or recommend about one room node, after the read-only `decision-auditor`. | `commands/commit.md` 61-116; `agents/decision-auditor.md` 1-25 | PROVEN |
+| 5.2 | `openCommitDraft` refuses `about_node_unknown` (empty, missing or `memory_event`), `about_node_is_draft`, `bad_verb`, `bad_statement`. A proposed opportunity at lifecycle `candidate` is accepted. | `lib/core/navigation/decision-audit.cjs` 669-679 | PROVEN |
+| 5.3 | The 9 REFUSAL_CODES (audit codes at commit) are pinned against the frozen agent file and `commands/commit.md` table. The `about_node_*` input refusals are not in that list. | decision-audit.cjs 46-51; `tests/test-407-decision-audit-core.cjs` 117-119; `tests/test-407-commit-command.cjs` 106-116 | PROVEN |
+| 5.4 | The 407 freeze pin hashes `agents/decision-auditor.md` only. | `tests/test-407-freeze-pin.cjs` 6-51 | PROVEN |
+| 5.5 | The 407 commit-door fixtures use claim nodes as about nodes. | test-407-commit-door.cjs 196, 528; test-407-decision-audit-core.cjs 201, 408 | PROVEN |
+| 5.6 | R-B: the opportunity audit fires at qualify, deferred by R-D. R-E: a room can start from anything. | `docs/designs/2026-12-10-decision-audit-from-hire-your-mck.md` section 8 | PROVEN |
+| 5.7 | `qualifyCandidate` has no production caller (definition 190, export 626 only). | grep of lib, scripts, mcp-server, bin, commands, skills, agents, pipelines, hooks | PROVEN |
+| 5.8 | The comment "This is the ONLY path that files into opportunity-bank/" in qualify-opportunity.cjs is stale. Other writers: `fileOpportunity`, close-loop (417), research-planner filing.cjs (803-831), intelligence-cascade (724), futures orchestrator (868), scratchpad-ops (155), domain-insight-sweep (193). | qualify-opportunity.cjs 186; codebase review item 15 | PROVEN (corrected in revision 2) |
+| 5.9 | Harvest lane `eureka_proposal` reads every `opportunity` node at lifecycle `candidate`; it reads no `claim` node. | `lib/core/eureka/opportunity-harvest.cjs` 138, 544-553 | PROVEN |
+| 5.10 | The harvest hard gate is connection count at least 1. `degreeOf` counts every edge of every type, both directions. | opportunity-harvest.cjs 288-303, 662-670 | PROVEN (resolved in revision 2) |
+| 5.11 | The harvest reads DERIVED_FROM for lens and pair dedup; a `lens` outside the LENSES set is classed `leveraging_resources`. Lane `eureka_proposal` weights Q1 and Q3 at 0.9. | opportunity-harvest.cjs 130-157, 330-351, 576-581, 644-651 | PROVEN |
+| 5.12 | The harvest runs from `scripts/scout-cadence-runner.cjs` line 519. | scout-cadence-runner.cjs 518-519 | PROVEN (line corrected) |
+| 5.13 | General-card confirm: `_promoteCardSubject` confirms a proposed `opportunity` subject on approve; the floor applies to claims only (D-21). This was added on purpose (Phase 355 D-39) and it does not move lifecycle off `candidate`. | `lib/mcp/tools/gate.cjs` 208-264; `355-CONTEXT.md` 98 | PROVEN (reworded in revision 2) |
+| 5.14 | No command, skill or lib file renders a card with an opportunity subject (grep for `subject_node_id` together with opportunity, eureka or candidate found nothing). | grep this session | PROVEN |
+| 5.15 | Tests that seed a default-lifecycle (`candidate`) opportunity and expect a card approve to confirm it: `tests/test-355-gate-opportunity-promotion.cjs` Case A (139-160, seed at 93) and `tests/test-365-floor-gate.cjs` G6 (292-302). | test files | PROVEN |
+| 5.16 | `gate_render` accepts a caller-chosen `gate_id` (schema 1759), `select_mode` multi, and `approving` with at most 6 ids (1832). A raised card is recorded in the bound room; `readGateState` (exported by navigation) returns `answered` with `verdict` and `chosen`, and the raised contract carries `kind`, `select_mode`, `options[].id` and `subject_node_id`. | gate.cjs 1759, 1832; `lib/core/navigation/room-projection.cjs` 385-415, 456-473; navigation.cjs 733 | PROVEN |
+
+## 6. Opportunity writers and listing
+
+| # | Fact | Where | Mark |
+|---|------|-------|------|
+| 6.1 | `room_content file-opportunity` parses JSON from `section`, whose schema is `^[a-z0-9-]+$`; every field of its payload schema is optional, extra keys pass through, and it needs `title` or `program`. It writes a bank file only. Over MCP this op is unreachable with a JSON payload. | tool-router.cjs 171-173, 325-343, 1216-1240; opportunity-ops.cjs 678-733; `.planning/debug/resolved/desktop-session-binding-fallback.md` 161 | PROVEN (corrected in revision 2) |
+| 6.2 | `/mos:opportunities` is the grants pipeline. Its `bank` subcommand has no backend (the CLI switch has scan, list, file). | `commands/opportunities.md` 3, 131-158; `scripts/mindrian-tools.cjs` 207-240 | PROVEN |
+| 6.3 | `writeOpportunityNode` (comment 181-200, function 201-287) upserts an `opportunity` node keyed on `(sessionId, name)`, born `proposed`, lifecycle default `candidate`; a merge keeps lifecycle, axes and history. It always writes `epistemic_type: 'recommendation'` and has no parameter for it. The `evidence_ids` parameter lands only in `stage_history`. `section` defaults to `unknown`. It opens no transaction. | `lib/core/navigation/typed-opportunity.cjs` 58-75, 133-141, 201-287 | PROVEN (corrected in revision 2) |
+| 6.4 | `linkOpportunityEvidence` writes only DERIVED_FROM, SUPPORTS or INFORMS, source = opportunity, target = evidence (D-04). | typed-opportunity.cjs 29-36, 97-99, 370-406 | PROVEN |
+| 6.5 | `writeCloseLoop` is the spine `/mos:bono` and `/mos:intel-pipeline` end in. For each opportunity it banks a funding-shaped `.md` FIRST with `status: 'banked'` (D-01, locked in Phase 223), then writes an `opportunity` node at `candidate` with `extraProps {artifact_id, pipeline, run_id}`, then SUPPORTS edges to claims through `writeEdge`. A payload may hold only `opportunities[]`. | `lib/core/close-loop-writer.cjs` 1-40, 158-200, 401-471 | PROVEN |
+| 6.6 | `scripts/close-loop.cjs close` wraps `writeCloseLoop` in `navigation.withRoomTx`; any failure rolls back room.db (the bank `.md` cannot roll back). Its surfaces are `bono` and `intel-pipeline`. | close-loop.cjs 9-48, 165-245 | PROVEN |
+| 6.7 | `/mos:bono` applies "the Pyramid + MECE discipline of /mos:structure-argument" and documents a stated Desktop skip for the close. | `commands/bono.md` 115-127 | PROVEN |
+| 6.8 | Other candidate producers: `/mos:eureka` F.8 filing (eureka.md 87, 191); `fileStampedOpportunity` (filing-stamped.cjs 106, used by ambient-run 569-577); research-planner `opportunity_rules` (question-templates.cjs 172-351) and filing.cjs 791-841 (DERIVED_FROM at 833, SUPPORTS at 839). | codebase review resolved item 4 | PROVEN by the reviewer; spot-checked filing.cjs this session |
+| 6.9 | `listOpportunities` lists every top-level file in `opportunity-bank/` that ends in `.md`, except STATE.md (non-recursive `readdirSync`). A sub-folder is not listed. `computeOpportunityBankState` and the harvest name dedup read this list. The hand-run file is listed today. | opportunity-ops.cjs 158-188, 1080-1095; opportunity-harvest.cjs 635-642 | PROVEN (corrected in revision 2) |
+| 6.10 | MCP `artifact_file` cannot nest: `section` must match `^[a-z0-9-]+$` and `filename` is cut to its basename. The core `fileArtifact` behind it resolves `section` through `safeResolveSection`, which accepts any path contained in the room, so a call with `section: "opportunity-bank/<slug>"` writes `opportunity-bank/<slug>/<slug>.md`. | views.cjs 130-134, 329-391, 659-676; tool-router.cjs 195-204 | PROVEN (code read); UNVERIFIED (not run) |
+| 6.11 | `artifact_file` sets the `claim:artifact:<id>` node's type from `epistemic_type`; default `conclusion`. `hypothesis` is allowed. | views.cjs 444-452, 670 | PROVEN |
+| 6.12 | The Artifact node is typed `observation` on purpose (bookkeeping that a file was indexed). `system:hsi-to-graph` is only the default `source_path` of `insertNode`. | `lib/core/lazygraph-ops.cjs` 632-635; node-insert.cjs 95 | PROVEN (corrected in revision 2) |
+| 6.13 | `fileArtifact` is exported only as `views._internal.fileArtifact`, used today by tests. Five scripts already require `lib/mcp` modules (for example `scripts/graph-catchup.cjs`). | views.cjs 752-756; grep this session | PROVEN |
+| 6.14 | `lib/core/navigation.cjs` itself loads `lib/core/brain-client.cjs` at require time. Any script that uses the navigation chokepoint (close-loop.cjs included) loads that module. Loading is not a call. | `node` require-cache probe, this session | PROVEN |
 
 ## 7. Claim provenance API
 
 | # | Fact | Where | Mark |
 |---|------|-------|------|
-| 7.1 | The provenance edge is `SOURCED_FROM`. `writeClaimNode` writes it in the same write unit when `sourceNodeId` is given, or, with `inferSource`, when it finds a source (a source-segment node id, a meeting artifact, or a 12-character artifact id). An edge failure rolls the node back. | `lib/core/navigation/CONTEXT.md` 19-25 | PROVEN |
-| 7.2 | `artifact_file` links its `claim:artifact:<id>` node to its own Artifact node (`reasoning-write.cjs:259`). | CONTEXT.md 25 | PROVEN |
-| 7.3 | The repo's `claim_write` accepts `source_node_id` and sets `inferSource: true`, origin `claim_write`. | `lib/mcp/tools/claim.cjs` 109-110, 186-199 | PROVEN |
-| 7.4 | The `claim_write` schema loaded in THIS session has `source_segment` but no `source_node_id`. The installed plugin is older than the repo for this tool. | tool list of this session | PROVEN |
-| 7.5 | Callers that do not opt in (scripts, close-loop, graph derivation) write no provenance edge. | CONTEXT.md 27 | PROVEN |
+| 7.1 | `SOURCED_FROM` is the claim provenance edge; `writeClaimNode` writes it in the same write unit. | `lib/core/navigation/CONTEXT.md` 19-25 | PROVEN |
+| 7.2 | `writeProvenanceEdge` accepts a non-claim source; it checks ids and `via` (one of five values) and an origin `^[a-z][a-z0-9_]{0,39}$`; it opens no write unit. | `lib/core/navigation/typed-claim.cjs` 235-239, 646-669 | PROVEN (resolved in revision 2) |
+| 7.3 | Write-unit helpers exist: `write-unit.cjs` `openWriteUnit`, `commitWriteUnit`, `abortWriteUnit`, and `navigation.withRoomTx`. | write-unit.cjs; close-loop.cjs 191 | PROVEN |
+| 7.4 | The `claim_write` schema in this session has no `source_node_id`; the repo has it (claim.cjs 109). The installed plugin is older than the repo. | tool list; claim.cjs | PROVEN |
 
-## 8. The hand run (a test room, 2026-12-11)
-
-| # | Fact | Where | Mark |
-|---|------|-------|------|
-| 8.1 | Artifact `<artifact-id>`, `type: opportunity-pyramid`, filed in `opportunity-bank/`. Frontmatter: method = owner text, opportunity mode; Complication and MECE each by a fresh-context agent that saw only its input; "every line is a hypothesis; no answer is prescribed"; evidence basis = the room's record. | artifact lines 1-9 | PROVEN |
-| 8.2 | It shows S, C (paradox type inverse), strategic question, L1, four L2 categories (Design, Measure, Sell, Reallocate) with L3 points, ERRC, validation, method note, limits. Phases 0 and 1 and the reasoning trace are NOT in the artifact. | artifact 11-61 | PROVEN |
-| 8.3 | L3 points cite the room's own record, including numbers marked "declared distributions, not plant data". This is not pure logic: it reads room evidence. | artifact 29, 44-46 | PROVEN |
-| 8.4 | Validation recorded CE "partial" and same-abstraction "partial" (Reallocate is a consequence phrased as an activity), and an anchoring risk (the question's three verbs steered the split). No regeneration cycle count is recorded. | artifact 52-55 | PROVEN |
-| 8.5 | The "Method note" cites a Theo chain (Four Lenses of Innovation, then Jobs to Be Done) with tier words. | artifact 57-58 | PROVEN |
-| 8.6 | Graph: 4 `claim` nodes, `knowledge_type: assumption`, `review_status: proposed`, text "Opportunity candidate (<category>): ...", each with `SOURCED_FROM` to `claim:artifact:<artifact-id>`. That node has `SOURCED_FROM` to the Artifact node and to `jtbd:explore`. L1 was not filed as a candidate. | room.db `edges`, `nodes` (read only) | PROVEN |
-| 8.7 | The 4 claim nodes carry `source_path` `meeting:<session>:opportunity-pyramid:<artifact-id>:<category>`. The `meeting:` prefix comes from the source-segment key, not from a meeting. | room.db `nodes.source_path` | PROVEN (the value); ASSUMED (the cause) |
-| 8.8 | No `opportunity` node was written. By 5.9, the 4 candidates are invisible to the harvest and so to `/mos:qualify-opportunity`. | 5.9 and 8.6 | PROVEN |
-| 8.9 | The Artifact node has `epistemic_type: observation`, created by `system:hsi-to-graph`. A pyramid of hypotheses is labelled as an observation. | room.db node `opportunity-bank/<hand-run pyramid>.md` | PROVEN |
-
-## 9. Decision 18, sidecar pattern, surfaces, HITL contract
+## 8. The hand run (a test room)
 
 | # | Fact | Where | Mark |
 |---|------|-------|------|
-| 9.1 | Decision 18 (OR-30): a methodology skill with its own method text runs from that text when Theo gives no usable steps, cannot be reached, or differs from the PWS source, and says: "These steps come from the MindrianOS method text, not from Theo this time." | `.claude/includes/decisions.md` line 22 | PROVEN |
-| 9.2 | Sidecar pattern: `data/decision-audit-theo-recipe.json` holds `recipe_id`, `recipe_version`, `read_at`, `status` ("none (no Theo recipe yet)"). The recipe is read once at authoring time with no room content; the agent never calls Theo at run time. | `data/decision-audit-theo-recipe.json`; `docs/THEO-CONSUMPTION.md` 76-80 | PROVEN |
-| 9.3 | THEO-CONSUMPTION rules: named keys only; never invent a value; tier said in four fixed phrases; a chain is only as strong as its weakest step. | THEO-CONSUMPTION.md 33-48 | PROVEN |
-| 9.4 | HITL shapes are a closed set F.0 to F.9. F.0 = single approve, reject, defer on one item; F.1 = next move; F.8 = unordered basket; F.9 = ordered walk. `hitl_stages` records stage, shapes, mode (parallel, ordered, gate). | `docs/HITL-SHAPE-DECLARATION-CONTRACT.md` 39-81 | PROVEN |
-| 9.5 | Surfaces: chat and Cowork are one Desktop chat in the cloud; local MCP only through the device bridge; full MindrianOS only in local Claude Code (CLI and local Desktop Code tab). Agents run in the chat only in Cowork-type sessions (ASSUMED in that doc, item 1). | `docs/CLAUDE-SURFACE-MODEL.md` 7-28, 92-96 | PROVEN (doc text) |
-| 9.6 | The commit door treats the Desktop chat as "no agent here". | `commands/commit.md` 118-120 | PROVEN |
+| 8.1 | Artifact `<artifact-id>`, `type: opportunity-pyramid`, at the top level of `opportunity-bank/`; "every line is a hypothesis; no answer is prescribed". | artifact 1-9 | PROVEN |
+| 8.2 | It shows S, C (with a paradox type), question, L1, four L2 categories with L3, ERRC, validation, method note, limits. Phases 0 and 1 and the trace are absent. | artifact 11-61 | PROVEN |
+| 8.3 | L3 points cite room evidence, including numbers. | artifact 29, 44-46 | PROVEN |
+| 8.4 | Validation: CE partial, same level partial, an anchoring risk from the question's verbs; no cycle count. | artifact 52-55 | PROVEN |
+| 8.5 | The method note cites a Theo chain with tier words. | artifact 57-58 | PROVEN |
+| 8.6 | Graph: 4 `claim` nodes, `assumption`, `proposed`, each SOURCED_FROM `claim:artifact:<artifact-id>`; L1 not filed. | room.db, read only | PROVEN |
+| 8.7 | The 4 claims carry `source_path` `meeting:<session>:opportunity-pyramid:<artifact-id>:<category>`. | room.db | PROVEN (value); ASSUMED (cause) |
+| 8.8 | No `opportunity` node exists, so the harvest never sees the 4 candidates. | 5.9, 8.6 | PROVEN |
+| 8.9 | The Artifact node reads `observation`. This is the indexer's normal label (6.12), not a defect. | room.db; 6.12 | PROVEN (reframed in revision 2) |
+| 8.10 | The hand run used the installed plugin, which is older than the repo (7.4). Its tool behaviour is not evidence for the repo. | 7.4 | PROVEN |
 
-## 10. Fit facts (owner addition, 2026-12-11)
+## 9. Decision 18, sidecar, surfaces, HITL contract
 
-### 10.1 Method: owner text against the command, step by step
+| # | Fact | Where | Mark |
+|---|------|-------|------|
+| 9.1 | Decision 18 line: "These steps come from the MindrianOS method text, not from Theo this time." | `.claude/includes/decisions.md` 22 | PROVEN |
+| 9.2 | Sidecar `data/decision-audit-theo-recipe.json`: `_comment`, `agent`, `recipe_id` null, `recipe_version` null, `read_at` null, `status` "none (no Theo recipe yet)", `note`. Read at authoring time only; never at run time. | the JSON 1-9; `docs/THEO-CONSUMPTION.md` 76-80 | PROVEN |
+| 9.3 | The decision-auditor freeze is stated in THEO-CONSUMPTION.md 80 and the sidecar note. | THEO-CONSUMPTION.md 80 | PROVEN (citation corrected) |
+| 9.4 | HITL shapes are F.0 to F.9; `hitl_stages` records stage, shapes, mode. `gate_render` has no shape field; the shape is a declaration. | HITL contract 39-81; gate.cjs 1817-1834 | PROVEN |
+| 9.5 | Surfaces: full MindrianOS only in local Claude Code; the Desktop chat loads skills, not hooks or agents (agents only in Cowork-type sessions, itself ASSUMED in that doc). | `docs/CLAUDE-SURFACE-MODEL.md` 7-28, 92-96 | PROVEN (doc text) |
 
-| Owner step | What the command does today | Agree or conflict | Mark |
-|------------|-----------------------------|-------------------|------|
-| Phase 0 pre-analysis (2.4) | No pre-analysis. The Seed decides the problem type silently (command 104). | Gap: new for the command. | PROVEN |
-| Phase 1 context (2.5) | Reads `room/STATE.md` (command 84). No assumption, stakeholder or baseline step. | Partial agree (room read); the rest is new. | PROVEN |
-| Situation (2.6) | SCQA Situation "stable context everyone agrees on" (reference 42). | Agree. | PROVEN |
-| Complication isolated (2.6) | Complication "what changed"; "state it in one sentence" (reference 43, 47). No isolation. | Agree on role; isolation is new. | PROVEN |
-| Question (2.6) | "The question the audience now has" (reference 44). | Conflict in purpose: the owner's question must OPEN possibility, the command's question leads to an answer. | PROVEN |
-| No answer (2.7) | "Answer: your recommendation"; "Lead with the answer" (reference 23, 45, 91); Seed "the answer on top" (command 106). Theo step 1 and 3 demand an answer (4.2). | Direct conflict. | PROVEN |
-| MECE isolated, validated (2.8, 2.9) | MECE tree with challenge questions (reference 51-60). No isolation, no regenerate rule, no cycle cap. | Agree on MECE; isolation and the revision protocol are new. | PROVEN |
-| 80/20, root cause, workplan | Reference phases 3-5 (62-94): kill the trivial many, 5 Whys, owners and deadlines. | Not in the owner text. A workplan is a prescription: it conflicts with 2.7. | PROVEN |
-| Pyramid bottom up, three rules (2.10, 2.11) | Pyramid top down ("start with the answer, then prove it", reference 11); MECE only. | Partial: the owner adds horizontal and ordering rules and builds bottom up. | PROVEN |
-| ERRC and characterization (2.12) | None. | New. | PROVEN |
-| Filing | `problem-definition`, answer plus workplan template (reference 96-146). | Conflict: the owner output is an opportunity landscape, which belongs with opportunities. | PROVEN |
+## 10. Fit facts
 
-Count: of 11 rows, 1 agrees, 3 agree in part, 4 are new to the command, 3 conflict. PROVEN (by the table above).
+### 10.1 Owner text against the command
 
-What the command gains if it carries the mode: a reasoning-first opener for "I do not know what the answer is yet" (the Seed covers only "I have a venture sentence"). ASSUMED.
+| Owner step | Command today | Relation | Mark |
+|------------|---------------|----------|------|
+| Phase 0 | none; the Seed classifies the problem silently (104) | new | PROVEN |
+| Phase 1 | reads STATE.md (84) | partial | PROVEN |
+| Situation | "stable context" (reference 42) | agree | PROVEN |
+| Complication isolated | "what changed", one sentence (43, 47) | role agrees; isolation new | PROVEN |
+| Question | "the question the audience now has" (44) | conflict in purpose | PROVEN |
+| No answer | answer first (3.6), Seed answer on top (106), Theo steps 1 and 3 (4.2) | conflict | PROVEN |
+| MECE isolated, regenerate | MECE tree with challenges (51-60) | partial | PROVEN |
+| 80/20, root cause, workplan | reference 62-94 | conflict (prescription) | PROVEN |
+| Pyramid, three rules | both directions named (11); MECE only | partial | PROVEN (corrected) |
+| ERRC, characterization | none | new | PROVEN |
+| Filing | problem-definition (96-146) | conflict | PROVEN |
 
-What the command loses: a single teaching line ("Lead with the answer") now has an exception; the fork question pin changes (3.13); the thesis pipeline stage 1 (3.16) and `autonomous_safe: true` (3.3) can reach a mode that files candidates unless the mode is fenced like the Seed (3.8). PROVEN for the pins and flags; ASSUMED for the teaching cost.
+Count: 1 agree, 3 partial, 4 new, 3 conflict. The count is unchanged by the line 11 correction. PROVEN.
 
-### 10.2 Alternative homes, with evidence
+### 10.2 Alternative homes
 
 | Home | For | Against | Mark |
 |------|-----|---------|------|
-| Mode of structure-argument (owner choice) | Same three tools (Minto, SCQA, MECE); the Seed proves the command already carries a second job with its own fork value and its own filing (3.8, 3.10). Theo alias "Minto Pyramid" points to the same framework (4.3). | The core rule of the base method and of Theo's steps is "answer first" (3.6, 4.2); the owner's core rule is "no answer". Default filing section differs. | PROVEN |
-| `/mos:explore-opportunity` | Already produces a "Minto-shaped" opportunity artifact (6.5). | It starts from a QUALIFIED node and refuses candidates (6.5); it researches with web legs; the owner text forbids tools and produces candidates. Wrong stage. | PROVEN |
-| `/mos:qualify-opportunity` | It is the place a candidate should go next (5.7, 5.8). | It is a gate over existing candidates, not a producer; `layer: loop` with one F.1 card. | PROVEN |
-| `/mos:opportunities` | Owns the opportunity bank listing. | It is the grants pipeline; its filer is funding-shaped (6.1, 6.2). | PROVEN |
-| A pipeline CHAIN.md (for example a stage in `pipelines/discovery`) | The discovery chain targets Pre-Opportunity ventures (6.6), the same navigator. | A chain stage needs a command to run; the pyramid would still live in some command. A chain runs stages with less human presence, and filing is material. | PROVEN (chain facts); ASSUMED (cost) |
-| A separate command | Clean job, no shared pins. | Rejected by the owner on the card (1.1). | PROVEN |
-
-Strongest alternative: none of the existing surfaces is a better producer. The closest competitor is a separate command, which the owner ruled out. The mode holds IF it carries its own reference, its own filing section and its own fence. ASSUMED (judgement on the table above).
+| Mode (owner choice) | Same tools; Seed precedent (3.10); Theo alias (4.3). | Answer-first rule (3.6, 4.2); base reference loaded on every run (3.9) and over MCP (3.22). | PROVEN |
+| `/mos:bono` | Already applies the structure-argument pyramid and writes candidates through close-loop (6.7). | A debate surface with a conclusion; the owner method gives no conclusion. | PROVEN |
+| `/mos:explore-opportunity` | Minto-shaped opportunity artifact. | Needs a qualified node; refuses candidates. | PROVEN |
+| `/mos:qualify-opportunity` | Next stop for candidates. | A gate, not a producer. | PROVEN |
+| `/mos:opportunities` | Owns the bank listing. | Grants pipeline (6.1, 6.2). | PROVEN |
+| Pipeline CHAIN.md | Same stage (discovery chain). | Needs a command per stage; chains run with less human presence. | ASSUMED |
+| Separate command | Clean job. | Ruled out by the owner. | PROVEN |
 
 ### 10.3 Product fit
 
 | # | Fact | Mark |
 |---|------|------|
-| 10.3.1 | No existing surface produces opportunity candidates from pure reasoning. The harvest produces candidates from graph events (5.9); the research planner from literature rows (6.4). | PROVEN (for the surfaces read); UNVERIFIED (a full scan of all 249+ surfaces did not run) |
-| 10.3.2 | The bank path for a candidate today is: `opportunity` node `candidate` -> harvest -> qualify card -> `qualifyCandidate` -> bank file -> explore -> commit. The middle link (`qualifyCandidate`) has no production caller (5.5, 5.6). | PROVEN |
-| 10.3.3 | The hand run's claim nodes skip that path (8.8). | PROVEN |
-| 10.3.4 | A general card with an opportunity subject confirms it with no floor (5.12): a filing card built that way would qualify a candidate by the back door. | PROVEN |
-| 10.3.5 | The commit door accepts a proposed candidate as its about node (5.2): a navigator can commit to a candidate that was never qualified. R-B puts that audit at qualify, deferred. | PROVEN |
+| 10.3.1 | Candidate producers from reasoning already exist: bono and intel-pipeline through close-loop (6.5, 6.7). Others from data: eureka F.8, `fileStampedOpportunity`, the research planner (6.8). Revision 1 said "no existing surface"; that was wrong. | PROVEN (corrected) |
+| 10.3.2 | The governed path: candidate node, harvest, qualify card, `qualifyCandidate`, bank, explore, commit. `qualifyCandidate` has no caller (5.7). | PROVEN |
+| 10.3.3 | Two doors move a candidate forward today without qualify: the general card (5.13) and the commit door (5.2). | PROVEN |
 
 ### 10.4 User fit
 
 | # | Fact | Mark |
 |---|------|------|
-| 10.4.1 | The existing job is "my argument feels muddled" (3.1). The mode's job is different: "I have a stuck problem and want to see where the opportunity could be, not be told what to do". | PROVEN (existing); ASSUMED (the new sentence) |
-| 10.4.2 | The navigator: a founder or a translational scientist at Pre-Opportunity or Discovery stage (same stages as 6.6). | ASSUMED |
-| 10.4.3 | What worked in the hand run: a clear inverse paradox; a strategic question that opens; four candidates each linked at birth to the pyramid; an honest limits section (8.1-8.6). | PROVEN (present in the artifact); ASSUMED (that it "worked" for the navigator) |
-| 10.4.4 | What did not: candidates invisible to qualify (8.8); validation partials with no regeneration record (8.4); room evidence used against the pure-logic posture with no label per line (8.3); phases 0 and 1 and the trace missing from the artifact (8.2); the artifact node typed as an observation (8.9); a misleading `meeting:` source path (8.7). | PROVEN |
+| 10.4.1 | Existing job: "my argument feels muddled". Mode job: "my problem is stuck and every idea I have is a fix". | PROVEN (existing); ASSUMED (new) |
+| 10.4.2 | Navigator: founder or translational scientist at Pre-Opportunity or Discovery. | ASSUMED |
+| 10.4.3 | Hand run worked: a clear paradox, an opening question, linked candidates, honest limits. | PROVEN (present) |
+| 10.4.4 | Hand run did not: candidates invisible to the harvest (8.8); partial validation with no cycles (8.4); unlabeled mixed basis (8.3); missing phases and trace (8.2); a `meeting:` source path (8.7); the file listed as a grant row (6.9). | PROVEN |
 
 ### 10.5 Fit risks
 
-| # | Risk | What holds it back today | Mark |
-|---|------|--------------------------|------|
-| 10.5.1 | Fluent, confident opportunities from model knowledge with no source. Owner text L3 uses "domain knowledge" (2.18). | Proposed status (Part 9); provenance edge to the pyramid; the commit door audit. Nothing marks each line as reasoning in the graph. | PROVEN (holds); ASSUMED (the risk size) |
-| 10.5.2 | Same-model "isolation" is not independent review (the hand run says so, artifact line 61). | A fresh-context agent; the label. | PROVEN |
-| 10.5.3 | Numbers in L3 that look like facts (8.3). | Part 12 sourced-claims rule; the hand run's inline label. | PROVEN |
-| 10.5.4 | Back-door qualify through a general card (5.12) or commit without qualify (5.2). | Nothing in code for candidates of this mode. | PROVEN |
-| 10.5.5 | Running inside the thesis chain with no person (3.16, 3.3). | The Seed fence exists only for the Seed (3.8). | PROVEN |
+| # | Risk | Mark |
+|---|------|------|
+| 10.5.1 | Fluent unsourced opportunities; the harvest scores this lane high and classes an unknown lens as `leveraging_resources` (5.11). | PROVEN (scoring); ASSUMED (size) |
+| 10.5.2 | Same-model isolation is not independent review. | PROVEN (hand run line 61) |
+| 10.5.3 | Numbers that look like facts on reasoning lines (8.3). | PROVEN |
+| 10.5.4 | Back doors (10.3.3). | PROVEN |
+| 10.5.5 | A run with no person: `autonomous_safe: true` lets a chain step run with no stop (chain-executor.cjs 901-927). | PROVEN |
 
 ## 11. Reuse inventory (Part 7)
 
 | Need | Reuse | Mark |
 |------|-------|------|
-| File the pyramid artifact | `artifact_file` (MCP) and its `claim:artifact:<id>` link (7.2) | PROVEN |
-| Candidate node | `writeOpportunityNode` lifecycle `candidate` (6.3), research-planner precedent (6.4) | PROVEN |
-| Provenance edge for a node that is not a claim | `writeProvenanceEdge` in typed-claim.cjs (CONTEXT.md 29); or `evidence_ids` plus a `SOURCED_FROM` edge through `writeEdge` | PROVEN (exists); UNVERIFIED (accepts an opportunity source) |
-| Qualify | `/mos:qualify-opportunity`, harvest lane `eureka_proposal` (5.8, 5.9) | PROVEN |
-| Commit | `/mos:commit` (5.1) | PROVEN |
-| Fresh-context isolation | The `decision-auditor` pattern: Read-only tools, `omitClaudeMd`, CIRS excluded (5.1) | PROVEN |
-| Theo citation | Sidecar JSON (9.2); decision 18 line (9.1) | PROVEN |
-| Gate cards | `gate_render` / `gate_answer`, `approving` ids | PROVEN (tool schema) |
+| Candidate writer | `writeCloseLoop` with a new candidate-only option (no bank `.md`), on the bono and intel-pipeline spine; inside `navigation.withRoomTx` as close-loop.cjs does. | PROVEN (exists); option is new |
+| Candidate node | `writeOpportunityNode` (called by `writeCloseLoop`). | PROVEN |
+| Candidate edges | `linkOpportunityEvidence`: DERIVED_FROM to `claim:artifact:<id>`, SUPPORTS to room evidence nodes. Precedent filing.cjs 833-839. | PROVEN |
+| Pyramid artifact | core `fileArtifact` with `epistemic_type: hypothesis`, nested section (6.10, 6.11). | PROVEN (code read) |
+| Card receipt | `gate_render` with a caller-chosen `gate_id` plus `readGateState`; precedents: Seed `--confirm HASH`, web-path-gate approval token (opportunity-ops.cjs 554-606). | PROVEN |
+| Fresh-context reasoner | House precedent: a new sibling agent, never a repurposed one (meeting-perspective-extractor.md, chain-step-reviewer.md headers). `meeting-perspective-extractor` (claims from a transcript through one lens) and `research-lane-analyst` (rows from one fetched file) have fixed input types and output schemas for other jobs. | PROVEN |
+| Script door | `scripts/pyramid-seed-run.cjs` (card hash) and `scripts/close-loop.cjs` (transaction, Rollback, typed refusals). | PROVEN |
+| Theo citation | Static sidecar (9.2) and the decision 18 line (9.1). | PROVEN |
 
 ## 12. Checks that did not run
 
-- No Goldfish review yet (next EGM step).
-- No full `ls commands agents skills pipelines` scan for every opportunity producer (10.3.1).
-- No check of how `/mos:opportunities bank` lists a non-bank file such as a pyramid in `opportunity-bank/`. ASSUMED risk: it could list the pyramid as an opportunity.
-- No check that `degreeOf` in the harvest counts a `SOURCED_FROM` edge. ASSUMED yes.
-- No Theo call for the recipe (not live).
+- `fileArtifact` with a nested section was read, not run (6.10).
+- Whether an agent can declare an empty `tools` list (the host doc says omitting `tools` inherits every tool).
+- Whether `tests/test-359-prose-budget.cjs` pins gate.cjs prose that the door change touches.
+- The exact `EXPECT` totals that move in `tests/test-401-tool-grants.cjs` G3 with one new agent.
+- Whether `runCascade` after `file-opportunity` writes nodes (not used by this design).
+
+## 13. Corrections made in revision 2
+
+| Revision 1 claim | Correction | Source |
+|------------------|------------|--------|
+| R4.4: hook block "ASSUMED false positive" | Not a false positive; the name is not a known handle. | design review F9 |
+| R5.7: qualify is the ONLY bank writer | The comment is stale; at least 7 other writers. | codebase 15 |
+| R5.11: line 518 | Line 519. | codebase 21 |
+| R5.12: "back door" | Deliberate since Phase 355 D-39; confirms without moving lifecycle. | codebase 14 |
+| R6.1: "validates a funding-shaped schema" | All fields optional, passthrough, needs title or program; JSON in `section` fails the regex over MCP. | codebase 19; readiness B1 |
+| R6.3: lines 181-201 | Comment 181-200, function 201-287; plus the fixed `recommendation` label and `evidence_ids` behaviour. | codebase 20, 6, 12 |
+| R3.14: `full` is a depth precedent | `full` is a research-planner template door. | codebase 16; readiness M6 |
+| R10.1 pyramid row: top down only | Reference line 11 names both directions. | codebase 18 |
+| R8.9: Artifact node "labelled as an observation" is a defect | Bookkeeping by design; the lever is the `artifact_file` `epistemic_type`. | codebase 1; design F10; zoom-out 8 |
+| R10.3.1: no surface produces candidates from reasoning | bono and intel-pipeline do, through close-loop. | codebase 3; zoom-out 6 |
+| R12: bank listing UNVERIFIED | PROVEN listed; `bank` has no backend. | codebase 2; zoom-out 7; design F6; readiness M3 |
+| R11: `writeProvenanceEdge` accepts a non-claim source UNVERIFIED | Accepts it (7.2). | codebase resolved 1 |
+| R12: `degreeOf` counts the edge ASSUMED | Counts every edge (5.10). | codebase resolved 2 |
+| Design: decision-auditor freeze cited as R9.2 | Cited as THEO-CONSUMPTION.md 80 (9.3). | codebase 22 |
