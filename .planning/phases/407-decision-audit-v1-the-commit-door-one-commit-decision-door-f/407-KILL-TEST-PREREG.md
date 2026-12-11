@@ -245,3 +245,26 @@ Findings (PROVEN 2026-12-11):
 - 0 opportunities are at lifecycle `qualified` in any room. 0 `decision:commit:*` drafts exist in any room.
 - 3 rooms have a `nodes` table without a `review_status` column (an older schema), and 5 room folders have no room.db.
 - Consequence under the Decision rule: the retro corpus gives 0 failed and 0 held items, so the retro replay is NOT RUN for any positive N_failed_min or N_held_min. The prospective corpus is the only corpus that can give a result.
+
+## Run record
+
+Written by plan 407-07 on 2026-12-11 with `node kill-test/run-arms.cjs run`. Counts and
+SHA-256 values only. No room text. PROVEN by the run.
+
+- Retro replay: **NOT RUN**. Reason, from the Decision rule: the labelled sample is 0 failed
+  items (below N_failed_min 10) and 0 held items (below N_held_min 20). A NOT RUN result is
+  never reported as passed.
+- Freeze gate at run time: frozen_by Codex present; slot table SHA-256 recomputed
+  `553b9ee35470e024216ae5f25a9fb3723eb63ea2d391075df45d6972d2b4c00a` (equal); arm 1 blob
+  `87d6a6b9c2434c4e9351d29d4e5c6c030601b988` and body sha256
+  `7beff95d6497f9be26a86eef29691cd073ad7d0f32e55c0920f404f1c44c39e7` (equal); arm 2 and
+  triage prompt sha256 equal to the values above.
+- Sample: labelled 0, commitment failed 0, commitment held 0, open 0.
+- Arm runs: arm 1 0, arm 2 0. failed_run: arm 1 0, arm 2 0. Triage runs: 0.
+- arm-key sha256: none (no arm ran, so no arm key exists).
+- score-sheet sha256: none (no score sheet exists).
+- run-report.json sha256: `486bb77cd8900d9c640117818d8dc6d9a5201187c332bcfcb0a8d7025d6a6d01`
+- Key gate: not reached (the sample gate stops first). `ANTHROPIC_API_KEY` was not set on
+  2026-12-11; the runner refuses with `missing_key` before any process starts (proven on a
+  synthetic fixture outside the corpus).
+- Owner blind-scoring gate (Q4): deferred to the prospective replay on 2027-06-18.
