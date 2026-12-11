@@ -30,6 +30,7 @@
     "!scripts/build-ui-shell.cjs",
     "!scripts/build-mos-face.cjs",
     "!scripts/release-lib",
+    "!scripts/rollback-checkpoint",
     "bin",
     "data",
     "references",
