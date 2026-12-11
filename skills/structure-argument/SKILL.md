@@ -2,7 +2,7 @@
 name: structure-argument
 description: Structure an argument with Minto + SCQA + MECE
 license: BSL-1.1. See LICENSE for complete terms (Business Source License 1.1, Change Date 2030-04-16 to Apache License 2.0).
-help_jtbd: "Build a Minto-Pyramid argument from your room's evidence."
+help_jtbd: "Build a Minto-Pyramid argument from your room's evidence, or map the opportunities around a stuck problem."
 body_shape: "methodology"
 layer: "loop"
 hitl_stages:
@@ -15,9 +15,15 @@ hitl_stages:
   - stage: "decide"
     shapes: ["F.1"]
     mode: "gate"
-hitl_why: "The Minto pyramid is built top-down in a fixed order where each level needs the last, the Seed looks outside only after the person says yes on an F.0 evidence card, and the person picks the next move on an F.1 card."
+  - stage: "opportunity question"
+    shapes: ["F.1"]
+    mode: "gate"
+  - stage: "opportunity filing"
+    shapes: ["F.8"]
+    mode: "gate"
+hitl_why: "The Minto pyramid is built top-down in a fixed order where each level needs the last, the Seed looks outside only after the person says yes on an F.0 evidence card, the opportunity mode asks the person to confirm its question on an F.1 card and to choose what to file on an F.8 card, and the person picks the next move on an F.1 card."
 serves_jtbd: ["validate-idea", "explore", "prepare-pitch"]
-job_when: "my argument feels muddled and I cannot say why"
+job_when: "my argument feels muddled or my stuck problem has only fixes"
 job_want: "to restructure it into a clear pyramid with no gaps or overlaps"
 job_so: "find the missing premise and make the case hold"
 job_sentence_status: "provisional"

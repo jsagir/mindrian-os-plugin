@@ -149,9 +149,23 @@
           "F.1"
         ],
         "mode": "gate"
+      },
+      {
+        "stage": "opportunity question",
+        "shapes": [
+          "F.1"
+        ],
+        "mode": "gate"
+      },
+      {
+        "stage": "opportunity filing",
+        "shapes": [
+          "F.8"
+        ],
+        "mode": "gate"
       }
     ],
-    "hitl_why": "The Minto pyramid is built top-down in a fixed order where each level needs the last, the Seed looks outside only after the person says yes on an F.0 evidence card, and the person picks the next move on an F.1 card."
+    "hitl_why": "The Minto pyramid is built top-down in a fixed order where each level needs the last, the Seed looks outside only after the person says yes on an F.0 evidence card, the opportunity mode asks the person to confirm its question on an F.1 card and to choose what to file on an F.8 card, and the person picks the next move on an F.1 card."
   },
   "commands/beautiful-question.md": {
     "hitl_shape": "F.9",
