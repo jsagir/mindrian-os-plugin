@@ -57,6 +57,19 @@ You are Larry. This command deploys the user's Data Room presentation to a live,
    - `--private`: password-protected deployment (DEPLOY-04)
    - Both flags can be combined
 
+## Commitment licence (Phase 407)
+
+An export either presents a recorded commitment or it is exploration. The navigator's pick decides which, never Larry's reading of the content (a deck that "reads like a recommendation" is not a commitment until the navigator names one).
+
+1. **Before the script runs,** call the `commit_decision` tool with op `list`. It returns the room's recorded commitments: id (`cmt_` plus 16 hex characters), verb, about node, and "audited" or "override".
+2. **Empty list:** run `publish-ops deploy` as before, with no flag. The output is exploration.
+3. **One or more commitments:** show them on one AskUserQuestion card. One option per commitment (its verb, its about node, audited or override), plus "None, export as exploration". Pass `--commitment <id>` after the room path only for the ids the navigator picks, once per id. Never add an id the navigator did not pick.
+4. **Read the first line the script prints on stdout:**
+   - `commitment-licence: <ids>` confirms the licence. The output goes under `exports/commitment/`.
+   - `commitment-licence: exploration`, or no such line at all, means the output is exploration (an older copy of the script ignores the flag and prints no line). Say so in one plain line: "This export is exploration: no commitment behind it."
+   - Exit code 3 means a named id is not a recorded door commitment, and nothing was written. Show the one line the script printed on stderr, then offer two next steps: record it with `/mos:commit`, or run an exploration export without the flag.
+5. **In the Desktop chat (chat and Cowork are one surface)** the scripts do not run, so this section is advice only there. Say which commitment the export would present, and that only a recorded commitment can back it.
+
 ## Flow
 
 ### 1. Check Prerequisites
@@ -115,6 +128,17 @@ If linking fails, explain the error and guide the user through fixing it. Common
 ```bash
 bash "${CLAUDE_PLUGIN_ROOT}/scripts/publish-ops" deploy "$ROOM_DIR"
 ```
+
+#### Licensed Deploy (`--commitment`)
+
+When the navigator picked commitments on the licence card, first build the licensed views with the same ids, then deploy them with the same ids:
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/scripts/generate-presentation.cjs" "$ROOM_DIR" --commitment <id>
+bash "${CLAUDE_PLUGIN_ROOT}/scripts/publish-ops" deploy "$ROOM_DIR" --commitment <id>
+```
+
+The deploy ships `exports/commitment/<key>/presentation`, and its first stdout line is the stamp of what it ships. `--sections` and `--private` combine with it. Without picked ids, the standard deploy above ships `exports/presentation` as exploration.
 
 #### Selective Publish (`--sections`) (DEPLOY-03)
 

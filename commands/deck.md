@@ -109,6 +109,30 @@ The render binds four rules by default. This phase enforces them WARN-first: a s
 
 The render reuses scripts/generate-deck.cjs and scripts/generate-presentation.cjs plus the palette.json / logo.svg / destijl-base.css design system; it never emits ad-hoc HTML.
 
+## Commitment licence (Phase 407)
+
+An export either presents a recorded commitment or it is exploration. The navigator's pick decides which, never Larry's reading of the content (a deck that "reads like a recommendation" is not a commitment until the navigator names one).
+
+1. **Before the script runs,** call the `commit_decision` tool with op `list`. It returns the room's recorded commitments: id (`cmt_` plus 16 hex characters), verb, about node, and "audited" or "override".
+2. **Empty list:** run `generate-deck.cjs` (and `generate-presentation.cjs` when the views are rendered) as before, with no flag. The output is exploration.
+3. **One or more commitments:** show them on one AskUserQuestion card. One option per commitment (its verb, its about node, audited or override), plus "None, export as exploration". Pass `--commitment <id>` after the room path only for the ids the navigator picks, once per id. Never add an id the navigator did not pick.
+4. **Read the first line the script prints on stdout:**
+   - `commitment-licence: <ids>` confirms the licence. The output goes under `exports/commitment/`.
+   - `commitment-licence: exploration`, or no such line at all, means the output is exploration (an older copy of the script ignores the flag and prints no line). Say so in one plain line: "This export is exploration: no commitment behind it."
+   - Exit code 3 means a named id is not a recorded door commitment, and nothing was written. Show the one line the script printed on stderr, then offer two next steps: record it with `/mos:commit`, or run an exploration export without the flag.
+5. **In the Desktop chat (chat and Cowork are one surface)** the scripts do not run, so this section is advice only there. Say which commitment the export would present, and that only a recorded commitment can back it.
+
+For the render, the two calls are:
+
+```bash
+# exploration: no commitment picked
+node "${CLAUDE_PLUGIN_ROOT}/scripts/generate-deck.cjs" "$ROOM_DIR"
+# the navigator picked commitments: one flag per picked id, after the room path
+node "${CLAUDE_PLUGIN_ROOT}/scripts/generate-deck.cjs" "$ROOM_DIR" --commitment <id>
+```
+
+A licensed deck is written to `$ROOM_DIR/exports/commitment/<key>/deck.html`. When the deck also renders the presentation views, pass the same ids to `generate-presentation.cjs` in the same way.
+
 ## Resolving and running
 
 On style selection, resolve the chosen path's chain through `lib/workflow/command-resolver.cjs` (the registry door, Phase 122). Never name a command from memory; the resolved object MUST come from the resolver (D-03). Hand the resolved chain to `runChain` in `lib/core/chain-executor.cjs` (Phase 166): it auto-runs the autonomous_safe prefix and halts at the first material step at the Decision Gate (Canon Part 3). One governed path, no second selection brain (Canon Part 11 R4).

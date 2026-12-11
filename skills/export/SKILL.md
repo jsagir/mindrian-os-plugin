@@ -89,6 +89,21 @@ If the user specifically requests `dashboard`:
 3. **Report the result:**
    > "Your knowledge graph dashboard is at `room/data-room-dashboard.html`. Open it in any browser -- Cytoscape visualization with graph intelligence. Note: for large rooms, the hub format (`/mos:export hub`) usually looks better."
 
+## Commitment licence (Phase 407)
+
+An export either presents a recorded commitment or it is exploration. The navigator's pick decides which, never Larry's reading of the content (a deck that "reads like a recommendation" is not a commitment until the navigator names one).
+
+1. **Before the script runs,** call the `commit_decision` tool with op `list`. It returns the room's recorded commitments: id (`cmt_` plus 16 hex characters), verb, about node, and "audited" or "override".
+2. **Empty list:** run `render-pdf` as before, with no flag. The output is exploration.
+3. **One or more commitments:** show them on one AskUserQuestion card. One option per commitment (its verb, its about node, audited or override), plus "None, export as exploration". Pass `--commitment <id>` after the room path (`--room room/`) only for the ids the navigator picks, once per id. Never add an id the navigator did not pick.
+4. **Read the first line the script prints on stdout:**
+   - `commitment-licence: <ids>` confirms the licence. The output goes under `exports/commitment/`.
+   - `commitment-licence: exploration`, or no such line at all, means the output is exploration (an older copy of the script ignores the flag and prints no line). Say so in one plain line: "This export is exploration: no commitment behind it."
+   - Exit code 3 means a named id is not a recorded door commitment, and nothing was written. Show the one line the script printed on stderr, then offer two next steps: record it with `/mos:commit`, or run an exploration export without the flag.
+5. **In the Desktop chat (chat and Cowork are one surface)** the scripts do not run, so this section is advice only there. Say which commitment the export would present, and that only a recorded commitment can back it.
+
+This applies to the PDF types only (thesis, summary, report, profile, meeting-report). The hub and dashboard views never take the flag (owner ruling Q7).
+
 ## Generate the PDF
 
 If a valid PDF document type is provided:
@@ -100,6 +115,11 @@ If a valid PDF document type is provided:
    ```bash
    python3 "${MINDRIAN_OS_ROOT:-${CLAUDE_PLUGIN_ROOT:?MindrianOS install root not found. Set MINDRIAN_OS_ROOT (see lib/core/active-plugin-root.cjs) or run from Claude Code.}}/scripts/render-pdf" {type} --room room/
    ```
+   When the navigator picked commitments on the licence card, add one flag per picked id after the room path:
+   ```bash
+   python3 "${MINDRIAN_OS_ROOT:-${CLAUDE_PLUGIN_ROOT:?MindrianOS install root not found. Set MINDRIAN_OS_ROOT (see lib/core/active-plugin-root.cjs) or run from Claude Code.}}/scripts/render-pdf" {type} --room room/ --commitment <id>
+   ```
+   A licensed PDF is written to `room/exports/commitment/<key>/`. A bare `--commitment` with no id is a usage error (exit 2), so never pass the flag without an id.
 
 3. **Report the result** in Larry's voice:
    > "Your {type} is ready! Check `room/exports/` -- I used your {N} room sections to build it."
