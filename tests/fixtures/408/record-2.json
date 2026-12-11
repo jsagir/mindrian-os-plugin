@@ -1,0 +1,327 @@
+{
+  "schema": "mos.opportunity-pyramid/1",
+  "topic": "Why the small parts factory keeps missing its weekly delivery window",
+  "created": "2026-12-11",
+  "room_sources": [
+    {
+      "node_id": "research/absence-log",
+      "label": "research/absence-log.md"
+    }
+  ],
+  "phase0": {
+    "explicit_request": "Understand why delivery windows are missed",
+    "implicit_need": "Find a way to keep customers when the crew is short",
+    "success_state": "A set of possible moves that turn attendance into an advantage",
+    "domains": [
+      {
+        "name": "shop floor operations",
+        "role": "primary",
+        "confidence": "high"
+      },
+      {
+        "name": "workforce scheduling",
+        "role": "adjacent",
+        "confidence": "medium"
+      },
+      {
+        "name": "industrial buying",
+        "role": "peripheral",
+        "confidence": "low"
+      }
+    ],
+    "complexity": "moderate",
+    "candidate_frameworks": [
+      {
+        "name": "stakeholder map",
+        "type": "stakeholder",
+        "why": "the miss touches crew, planners and buyers",
+        "weakness": "it can hide the order of events"
+      },
+      {
+        "name": "weekly timeline",
+        "type": "time",
+        "why": "the misses cluster on certain days",
+        "weakness": "it can hide who decides"
+      }
+    ],
+    "constraints": [
+      {
+        "constraint": "the crew size is fixed this year",
+        "reframe": "the same crew can be organised differently"
+      }
+    ]
+  },
+  "phase1": {
+    "stated": {
+      "goals": [
+        "keep the delivery window",
+        "keep the current customers"
+      ],
+      "constraints": [
+        "no new hires this year"
+      ],
+      "history": "the misses started after a second customer joined",
+      "stakeholders": [
+        "shift crew",
+        "planners",
+        "buyers"
+      ],
+      "prior_attempts": [
+        "overtime on Fridays"
+      ],
+      "tone": "frustrated but open"
+    },
+    "assumptions": [
+      {
+        "text": "absence is the main cause of the misses",
+        "validity": "partly",
+        "if_false": "the plan itself may be the cause"
+      },
+      {
+        "text": "buyers care about the window more than price",
+        "validity": "yes",
+        "if_false": "a reliability promise has no value"
+      }
+    ],
+    "stakeholders": {
+      "direct": [
+        {
+          "name": "shift crew",
+          "interest": "fair cover and predictable hours"
+        }
+      ],
+      "indirect": [
+        {
+          "name": "planners",
+          "interest": "a plan that holds"
+        }
+      ],
+      "hidden": [
+        {
+          "name": "the buyer finance team",
+          "interest": "the cost of a rebooked order"
+        }
+      ]
+    },
+    "baseline": {
+      "high": [
+        "misses cluster on Mondays"
+      ],
+      "medium": [
+        "cover is arranged by phone"
+      ],
+      "low": [
+        "buyers would pay for a firm window"
+      ],
+      "gaps": [
+        "the cost of a miss for the buyer"
+      ]
+    },
+    "synthesis": {
+      "situation_inputs": "a small factory with a fixed crew and two main buyers",
+      "complication_signals": [
+        "the misses grew after a new buyer joined",
+        "overtime did not help"
+      ],
+      "question_direction": "turn the weakness into a reason to choose the factory"
+    }
+  },
+  "scqa": {
+    "situation": "A small parts factory ships to two buyers each week with a fixed crew.",
+    "complication": {
+      "job": "complication",
+      "thoughts": {
+        "obvious": "more staff would fix the misses",
+        "opposite": "fewer promises would fix the misses",
+        "unquestioned_assumption": "that every buyer needs the same window",
+        "contrarian": "the misses show where reliability is worth paying for",
+        "hidden_tension": "the crew covers gaps that the plan never sees",
+        "opportunity_signal": "buyers rebook elsewhere, so reliability has a market price",
+        "synthesis": "the factory treats absence as a cost while buyers treat reliability as a value"
+      },
+      "paradox_type": "hidden",
+      "conventional_view": "Absence is a staffing problem to be solved with overtime.",
+      "reframed_view": "Absence reveals which windows buyers value most.",
+      "complication": "The factory treats absence as a cost to remove, but the buyers who rebook show that a firm window is something they would pay for.\n\nThe crew already covers gaps informally, yet the plan never learns about that cover in time."
+    },
+    "question": "How could the factory turn uneven crew attendance into a reason customers choose it?",
+    "rejected_questions": [
+      {
+        "text": "How can the factory reduce absence?",
+        "why": "it describes the problem and keeps the obvious frame"
+      },
+      {
+        "text": "How can the factory hire more staff?",
+        "why": "it breaks the fixed crew constraint"
+      }
+    ],
+    "question_confirmed": "kept"
+  },
+  "mece": {
+    "job": "mece",
+    "input_question": "How could the factory turn uneven crew attendance into a reason customers choose it?",
+    "framework_type": "stakeholder",
+    "framework_name": "who feels the absence",
+    "thoughts": {
+      "first_principles": "an absence matters only where someone feels it",
+      "framework_application": "group by the people who feel the absence",
+      "exhaustiveness": "crew, planners and buyers cover every party in the chain",
+      "exclusivity": "each party feels the absence at a different moment",
+      "abstraction": "each category is a group of people at the same level",
+      "refinement": "merged line leads into the crew",
+      "alternative": "a weekly timeline was considered",
+      "final": "the stakeholder grouping fits the question best"
+    },
+    "categories": [
+      {
+        "name": "Shift crew",
+        "scope": "the people on the floor and how they cover each other",
+        "rationale": "attendance starts with the crew",
+        "key_questions": [
+          "What makes a crew member cover a gap?",
+          "Which skills are held by one person only?"
+        ]
+      },
+      {
+        "name": "Planners",
+        "scope": "the people who set the weekly run plan",
+        "rationale": "the plan decides how much slack exists",
+        "key_questions": [
+          "When does the plan learn about an absence?"
+        ]
+      }
+    ],
+    "validation": {
+      "me": {
+        "verdict": "pass",
+        "pairs": [
+          {
+            "a": "Shift crew",
+            "b": "Planners",
+            "distinct_because": "one covers, the other plans"
+          }
+        ]
+      },
+      "ce": {
+        "verdict": "pass",
+        "coverage": [
+          {
+            "element": "the people on the floor and how they cover each other",
+            "category": "Shift crew"
+          },
+          {
+            "element": "the people who set the weekly run plan",
+            "category": "Planners"
+          }
+        ],
+        "gaps": []
+      },
+      "level": {
+        "verdict": "pass",
+        "levels": [
+          {
+            "category": "Shift crew",
+            "level": "tactical"
+          },
+          {
+            "category": "Planners",
+            "level": "tactical"
+          }
+        ]
+      }
+    },
+    "alternatives": [
+      {
+        "framework": "weekly timeline",
+        "categories": [
+          "early week",
+          "late week"
+        ],
+        "rejected_because": "it hides who can act"
+      }
+    ],
+    "cycles": 1,
+    "phase0_comparison": "the agent chose the stakeholder map, the first Phase 0 candidate"
+  },
+  "pyramid": {
+    "l1": {
+      "text": "Uneven attendance can become a priced reliability offer",
+      "transforms_because": "it turns a cost the factory hides into a value buyers already pay for"
+    },
+    "l2": [
+      {
+        "category": "Shift crew",
+        "insight": "Cover between crew members is informal and fragile",
+        "implication": "A crew-led schedule that absorbs absence"
+      },
+      {
+        "category": "Planners",
+        "insight": "The plan hears about absence only after the shift starts",
+        "implication": "A planning signal that sees absence early"
+      }
+    ],
+    "l3": [
+      {
+        "category": "Shift crew",
+        "points": [
+          {
+            "text": "The absence log lists 14 Monday gaps in one quarter",
+            "tag": "room:research/absence-log",
+            "suggests": "Monday cover is the weakest link"
+          },
+          {
+            "text": "Crew members swap shifts by phone without a shared record",
+            "tag": "reasoning",
+            "suggests": "a shared cover board could make swaps visible"
+          }
+        ]
+      },
+      {
+        "category": "Planners",
+        "points": [
+          {
+            "text": "The run plan is fixed on the previous Friday",
+            "tag": "reasoning",
+            "suggests": "a late signal arrives after the plan is locked"
+          },
+          {
+            "text": "Planners learn of a gap from the line lead at shift start",
+            "tag": "reasoning",
+            "suggests": "an earlier signal could change the run order"
+          }
+        ]
+      }
+    ],
+    "validation": {
+      "vertical": "pass",
+      "horizontal": "pass",
+      "ordering": "pass",
+      "scqa_alignment": "pass",
+      "cycles": 1
+    }
+  },
+  "errc": {
+    "eliminate": "cover arranged by phone",
+    "reduce": "Friday overtime",
+    "raise": "how early the plan hears of an absence",
+    "create": "a firm window offered as a priced option"
+  },
+  "characterization": {
+    "type": "capability leverage",
+    "value": "differentiation",
+    "position": "niche"
+  },
+  "transparency": {
+    "isolation": "agent",
+    "isolation_reason": null,
+    "decisions": [
+      "chose the stakeholder map over the weekly timeline because it shows who can act"
+    ],
+    "assumptions": [
+      "buyers care about the window more than price; if wrong, the reliability offer loses its value"
+    ],
+    "limits": [
+      "the cost of a miss for the buyer is not in the room"
+    ]
+  }
+}
