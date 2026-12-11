@@ -4568,7 +4568,7 @@ Plans:
 **canon_parts:** [3, 8, 9, 11, 12]
 **Rollback:** checkpoint decision-audit-v1 (tag rollback/decision-audit-v1-start, docs/rollback/LEDGER.md); close it when the phase ends.
 **Depends on:** none (design reviewed through four Goldfish rounds; owner rulings Q1 to Q9, R-A to R-E)
-**Plans:** 9/11 plans executed. 11 plans in 6 waves (wave 1: 01, 02; wave 2: 03; wave 3: 04, 05; wave 4: 06, 07; wave 5: 08, 09, 10; wave 6: 11). Plans 05 and 07 (kill test) stop at owner gates: Codex freezes the slots; the owner scores blind.
+**Plans:** 10/11 plans executed. 11 plans in 6 waves (wave 1: 01, 02; wave 2: 03; wave 3: 04, 05; wave 4: 06, 07; wave 5: 08, 09, 10; wave 6: 11). Plans 05 and 07 (kill test) stop at owner gates: Codex freezes the slots; the owner scores blind.
 
 Plans:
 
@@ -4581,5 +4581,5 @@ Plans:
 - [x] 407-07-PLAN.md - T14 arms 1 and 2, blind triage, owner blind scoring gate, verdict per Q9 and Q3 counts (DA407-14) (retro replay NOT RUN, 0 failed and 0 held; owner gate deferred to the prospective replay 2027-06-18)
 - [x] 407-08-PLAN.md - T10 --commitment licence in generate-deck, generate-presentation and publish-ops (DA407-10) (X1 to X14 green; DA407-10 closes with 407-09)
 - [x] 407-09-PLAN.md - T10 --commitment licence in render-pdf with a read-only sqlite3 check and the PDF footer (DA407-10) (P1 to P8 green; DA407-10 closed with 407-08)
-- [ ] 407-10-PLAN.md - T11 /mos:commit and its mirror, the four export commands, T12 surface behaviour, command pins and registries (DA407-11, DA407-12)
+- [x] 407-10-PLAN.md - T11 /mos:commit and its mirror, the four export commands, T12 surface behaviour, command pins and registries (DA407-11, DA407-12) (K1 to K12 green; commands 114)
 - [ ] 407-11-PLAN.md - T13 Part 8 canary, tests/run-all-407.sh, full run with a differential check against the rollback tag (DA407-13)
