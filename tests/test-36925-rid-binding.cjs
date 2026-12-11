@@ -216,7 +216,9 @@ async function main() {
   const tdb = navigation.openRoomDbForCaller(targetDir);
   try {
     const nodeId = navigation.REASONING_NODE_ID('claim:artifact', filed && filed.artifact_id);
-    const edge = tdb.prepare("SELECT properties FROM edges WHERE source = ? AND type = 'SOURCED_FROM'").get(nodeId);
+    // Quick 261211-j90: the filed node now has a second SOURCED_FROM edge (via filed_artifact, to its own Artifact
+    // node), so the read names the anchor edge by its jtbd: target instead of taking the first SOURCED_FROM row.
+    const edge = tdb.prepare("SELECT properties FROM edges WHERE source = ? AND type = 'SOURCED_FROM' AND target LIKE 'jtbd:%'").get(nodeId);
     let props = {};
     try { props = JSON.parse((edge && edge.properties) || '{}'); } catch (_e) { props = {}; }
     check('P3 the SOURCED_FROM anchor edge properties include room_id', !!edge && props.room_id === fbIdentity.room_id, JSON.stringify(edge));

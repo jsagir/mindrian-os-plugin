@@ -148,8 +148,17 @@ function typeCounts(db) {
     } finally { navigation.linkThingToFramework = realLink; }
     C.check('K4b a not-ok writer is reported, filing ok', r4b && r4b.ok === true && r4b.canon_edge && r4b.canon_edge.ok === false && r4b.canon_edge.reason === 'write_failed');
 
-    // K5: no dangling edge endpoints
-    C.check('K5 edge_rows_missing_endpoint stays 0', danglingEdges(db) === 0, String(danglingEdges(db)));
+    // K5: no dangling edge endpoints, except the filed_artifact links. Quick 261211-j90: each filing now links its
+    // claim:artifact node SOURCED_FROM (via filed_artifact) to its own Artifact node. The artifact_file handler indexes
+    // that node right after fileArtifact; this harness calls fileArtifact directly and never indexes, so each of the
+    // 7 filings above leaves exactly 1 such link to a node not yet indexed (legal per lib/core/navigation/CONTEXT.md,
+    // D-169-11). Measured: 7 dangling rows, all 7 of them filed_artifact links; every other edge still has both ends.
+    const filedDangling = db.prepare(
+      "SELECT COUNT(*) AS n FROM edges e WHERE e.type = 'SOURCED_FROM' AND json_extract(e.properties, '$.via') = 'filed_artifact' " +
+      'AND EXISTS (SELECT 1 FROM nodes WHERE id = e.source) AND NOT EXISTS (SELECT 1 FROM nodes WHERE id = e.target)'
+    ).get().n;
+    C.check('K5 edge_rows_missing_endpoint is 7, and all 7 are filed_artifact links to an Artifact node not yet indexed',
+      danglingEdges(db) === 7 && filedDangling === 7, JSON.stringify({ dangling: danglingEdges(db), filedDangling: filedDangling }));
   } finally {
     try { roomDb.closeRoomDb(db); } catch (_e) { /* tmp */ }
   }
