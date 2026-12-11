@@ -162,6 +162,69 @@ check('F9 no emoji', ref.length > 0 && !EMOJI_RE.test(ref));
 check('F9 no box-drawing character', ref.length > 0 && !hasBox(ref));
 check('F9 no ${CLAUDE_PLUGIN_ROOT}', ref.length > 0 && !ref.includes('${CLAUDE_PLUGIN_ROOT}'));
 
+// ---------------------------------------------------------------- F10 the methodology tool route (T24)
+// tool-router loadReference reads references/methodology/<command>.md for the methodology tool.
+const router = require(path.join(ROOT, 'lib', 'mcp', 'tool-router.cjs'));
+const baseServed = router._test.loadReference(ROOT, 'structure-argument') || '';
+const baseSecs = sections(baseServed);
+const last = baseSecs.length ? baseSecs[baseSecs.length - 1] : null;
+const lastText = last ? flat(last.body) : '';
+check('F10 the methodology tool serves the base reference with "## Opportunity mode" as its last section', !!last && last.title === 'Opportunity mode', last ? last.title : null);
+check('F10 the closing section says the answer-first rules do not apply to the opportunity mode', lastText.includes('The answer-first rules of this file do not apply to the opportunity mode'));
+check('F10 the closing section says the methodology tool does not run the mode in v1', lastText.includes('In v1 the methodology tool does not run the opportunity mode'));
+check('F10 the closing section names the run-methodology prompt route by name', lastText.includes('the run-methodology prompt can load `structure-argument-opportunity` by name'));
+check('F10 the closing section says that route shows the pyramid and files nothing', lastText.includes('shows the pyramid and files nothing'));
+check('F10 the closing section names the method file', lastText.includes('`references/methodology/structure-argument-opportunity.md`'));
+check('F10 the closing section holds no "Answer:" and no "Why, in order:"', !!last && !last.body.includes('Answer:') && !last.body.includes('Why, in order:'));
+
+// ---------------------------------------------------------------- F12 the prompt name list (wire)
+const prompts = require(path.join(ROOT, 'lib', 'mcp', 'prompts.cjs'));
+check('F12 METHODOLOGY_NAMES has 25 entries', prompts.METHODOLOGY_NAMES.length === 25, prompts.METHODOLOGY_NAMES.length);
+check('F12 METHODOLOGY_NAMES does not hold structure-argument-opportunity', !prompts.METHODOLOGY_NAMES.includes('structure-argument-opportunity'));
+
+// ---------------------------------------------------------------- F13 research-planner doors (T15)
+// Measured before plan 408-05 (at dabcabafb): PLANNER_TEMPLATE_IDS.length is 12.
+const PLANNER_TEMPLATE_COUNT = 12;
+const qt = require(path.join(ROOT, 'lib', 'core', 'research-planner', 'question-templates.cjs'));
+const templates = Array.isArray(qt.TEMPLATES) ? qt.TEMPLATES : Object.values(qt.TEMPLATES);
+const doorHits = templates.filter((t) => Array.isArray(t.doors) && t.doors.some((d) => String(d).includes('/mos:structure-argument opportunity')));
+check('F13 no research-planner template door names /mos:structure-argument opportunity', doorHits.length === 0, doorHits.map((t) => t.id));
+check('F13 the planner template count is unchanged', qt.PLANNER_TEMPLATE_IDS.length === PLANNER_TEMPLATE_COUNT, qt.PLANNER_TEMPLATE_IDS.length);
+
+// ---------------------------------------------------------------- F14 the base reference legs of plan 389
+function runChild(rel) {
+  const r = cp.spawnSync(process.execPath, [path.join(ROOT, rel)], { cwd: ROOT, encoding: 'utf8', timeout: 240000 });
+  return String(r.stdout || '') + String(r.stderr || '');
+}
+const seedOut = runChild('tests/test-389-seed-structure.cjs').split('\n');
+const t7 = seedOut.filter((l) => /Test 7\./.test(l));
+check('F14 test-389-seed-structure Test 7 lines all pass', t7.length >= 17 && t7.every((l) => l.startsWith('ok ')), t7.filter((l) => !l.startsWith('ok ')));
+const retireOut = runChild('tests/test-389-retire-core.cjs').split('\n');
+const t5 = retireOut.filter((l) => /Test 5[:.]/.test(l));
+check('F14 test-389-retire-core Test 5 lines all pass', t5.length >= 1 && t5.every((l) => l.startsWith('ok ')), t5.filter((l) => !l.startsWith('ok ')));
+
+// ---------------------------------------------------------------- F11 the run-methodology prompt over the real stdio server (T24)
+async function f11() {
+  const { hermeticEnv, rpcOverStdio, LOCAL_SERVER } = require('./helpers/mcp-wire-267.cjs');
+  const { env, cleanup } = hermeticEnv({});
+  try {
+    const requests = [{ method: 'prompts/get', params: { name: 'run-methodology', arguments: { methodology: 'structure-argument-opportunity' } } }];
+    const { responses } = await rpcOverStdio(LOCAL_SERVER, requests, { env, timeoutMs: 45000 });
+    const resp = responses.get(2);
+    const msg = resp && resp.result && Array.isArray(resp.result.messages) ? resp.result.messages[0] : null;
+    const textOut = msg && msg.content && typeof msg.content.text === 'string' ? msg.content.text : '';
+    check('F11 prompts/get run-methodology structure-argument-opportunity succeeds', !!textOut && !(resp && resp.error), resp && resp.error ? resp.error : undefined);
+    check('F11 the prompt message holds the no-filing sentence verbatim', flat(textOut).includes(F1_SENTENCE));
+    check('F11 the prompt message holds the decision 18 line', textOut.includes(METHOD_LINE));
+  } finally {
+    cleanup();
+  }
+}
+
 // ---------------------------------------------------------------- end
-console.log('passed=' + passed + ' failed=' + failed);
-process.exit(failed === 0 ? 0 : 1);
+f11()
+  .catch((e) => check('F11 the stdio run completed', false, String(e && e.message)))
+  .then(() => {
+    console.log('passed=' + passed + ' failed=' + failed);
+    process.exit(failed === 0 ? 0 : 1);
+  });
