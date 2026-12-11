@@ -295,7 +295,7 @@ leg('S6', 'watchers reach only the option of the step that carries them', async 
   same(c.envelope.grounding, exp.old_build_envelope.grounding, 'grounding');
 });
 
-leg('S7', 'Phase 53 announced keys reach the options and the grounding; the canary reaches no output', async () => {
+leg('S7', 'Phase 53 announced keys reach the options and the grounding; the canary reaches no output outside the verbatim chain and route arrays', async () => {
   const c = await runCompose('phase53');
   const byName = new Map(c.reply.chain.map((s) => [s.framework, s]));
   for (const o of c.envelope.next_gate.options) {
@@ -313,12 +313,22 @@ leg('S7', 'Phase 53 announced keys reach the options and the grounding; the cana
   assert.equal(c.envelope.grounding.chain_tier_words, PHRASE.general);
   const o = await runOffer('phase53');
   const a = await runAskAndFace('phase53');
+  // Owner ruling 2026-12-11 (option A): offer.chain and results.route are Theo's reply arrays verbatim (pre-plan
+  // behaviour, pinned by S10 and tests/test-c8j-chain-consumer.cjs line 260), so the offer and the theo-ask result
+  // are checked outside those two arrays. The envelope and the face are checked whole.
+  const offerOutside = clone(o.offer);
+  delete offerOutside.chain;
+  const askOutside = clone(a.ask);
+  if (askOutside.results) delete askOutside.results.route;
   const where = [];
   if (JSON.stringify(c.envelope).includes(CANARY)) where.push('envelope');
-  if (JSON.stringify(o.offer).includes(CANARY)) where.push('offer');
-  if (JSON.stringify(a.ask).includes(CANARY)) where.push('theo-ask result');
+  if (JSON.stringify(offerOutside).includes(CANARY)) where.push('offer outside chain');
+  if (JSON.stringify(askOutside).includes(CANARY)) where.push('theo-ask result outside route');
   if (JSON.stringify(a.face).includes(CANARY)) where.push('face');
   assert.deepStrictEqual(where, [], 'canary ' + CANARY + ' reached: ' + where.join(', '));
+  // Control: the step canary is really planted; only the two verbatim arrays hold it.
+  assert.ok(JSON.stringify(o.offer.chain).includes(CANARY), 'control: the step canary is not in offer.chain');
+  assert.ok(JSON.stringify(a.ask.results.route).includes(CANARY), 'control: the step canary is not in results.route');
 });
 
 leg('S8', 'partial and unknown tiers say "source not stated"; a conflict says the weakest step', async () => {

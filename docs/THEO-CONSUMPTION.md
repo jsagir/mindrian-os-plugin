@@ -34,6 +34,7 @@ One source: `lib/core/theo-additive-keys.cjs`. Every read site above takes its n
 
 1. Named keys only. The plugin copies a Theo key only when its name is in one of the tables. A blind copy would let an unnamed key reach the model; Arm 8 of `tests/test-396-compose-envelope.cjs` is the Part 8 tripwire for that.
 2. Never invent a value. Absent stays absent: a key Theo did not send is not on the output, and an old-build answer comes out byte for byte as before.
+   The two route arrays are the one exception to named keys, kept from before this plan: the chain offer `chain` and the theo-ask `results.route` are Theo's reply steps verbatim. `results.route` is read only by `renderTheoFace`, through named fields. The offer `chain` travels in the `suggest_next` tool result (`chain_offer`) as data for the model and for local chain resolution (`chain_run` takes the framework names only); no plugin code renders it as text for the navigator.
 3. A plugin key is never overwritten. No table name equals a plugin option, grounding or offer key (leg S1 checks it).
 4. The tier is said in one of four phrases, never as a score:
    - `owner`: "straight from the PwS method"
