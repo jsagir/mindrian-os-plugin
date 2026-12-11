@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.1.0
 milestone_name: milestone
 status: executing
-stopped_at: "Completed 407-05-PLAN.md (kill-test pre-registration frozen by Codex, slot hash 553b9ee3 verified; retro corpus empty so the retro replay is NOT RUN; prospective verdict waits for 10 failed and 20 held by 2027-06-11)"
-last_updated: "2026-12-11T06:50:00.000Z"
-last_activity: "2026-12-11 - Completed 407-05 (kill-test pre-registration frozen, the commit door phase plan 5 of 11)"
+stopped_at: "Completed 407-06-PLAN.md (CommitRefused at approve before any write, the commit branch outside _softStep writes the commitment; test-407-commit-door 38 ok)"
+last_updated: "2026-12-11T07:10:00.000Z"
+last_activity: "2026-12-11 - Completed 407-06 (the commit refusal and the commit branch, the commit door phase plan 6 of 11)"
 progress:
   total_phases: 175
   completed_phases: 84
   total_plans: 1109
-  completed_plans: 1049
+  completed_plans: 1050
   percent: 94
 ---
 
@@ -5424,8 +5424,9 @@ See: .planning/PROJECT.md (updated 2026-04-09)
 ## Current Position
 
 Phase: 407 (decision audit v1, the commit door) - EXECUTING
-Plan: 5 of 11 complete (407-01 to 407-05); 407-06 and 407-07 next (wave 4)
+Plan: 6 of 11 complete (407-01 to 407-06); 407-07 next (wave 4), then wave 5 (08, 09, 10)
 Status: In progress (2026-12-11, hand-edited after 407-04 the same way as after 407-03; state.update-progress again set percent 48, stopped_at to the 407-02 line and last_activity to a 2026-11-08 line, all corrected by hand; roadmap.update-plan-progress stripped the 407 wave line, restored by hand)
+Phase 407-06 (2026-12-11, COMPLETE): gate_answer approve of a kind commit card runs the door readiness before the transaction (_commitCheckAt, read-only, fails closed) and inside it (_commitCheck throws CommitRefused beside StaleSubject, mapped after rollback; gate stays answerable). On pass, _applyRatification calls navigation.applyCommit outside _softStep: confirmNode on the draft, commit_status committed, audit_record_id or override, subject revision and digest at commit, conditions, open_conditions, REJECTED_BECAUSE per rejected finding (reason enum), one decision_audit_override event per override commit; any fault rolls the whole answer back. No off switch (Q5). tests/test-407-commit-door.cjs 38 ok (U1 to U12, W1 to W7). Gap rule: an override commit writes no answer-derived props or edges. Deferred: test-400-domain-gate G9 red since 407-04 (tool-name pin missed); test-369-gate-recovery and test-369-human-only flake with database is locked (base too). Commits 3fa381cb9, 427957f4e, 93251ba84, a4cc1c109.
 Phase 407-05 (2026-12-11, COMPLETE): 407-KILL-TEST-PREREG.md (slots and freeze record empty, rooms by opaque id R01 to R45, map sealed outside git), kill-test/build-corpus.cjs, arm 2, triage and labeller prompts. No room tracks room.db; retro corpus 14 items found, 0 packets (11 no file at source_path, 3 no filing commit), labeller ran 0 times, so the retro replay is NOT RUN for any positive minimum. --bare needs ANTHROPIC_API_KEY (not set) for 407-07. Codex froze the slots at 2026-12-11T06:45:19Z (N_failed_min 10, N_held_min 20, R 3, M 3, H 0.5, V 0.70, L 60 s, T 12000, window_end 2027-06-11, replay 2027-06-18, model claude-opus-5-5, Q3 0.10 per class); slot hash 553b9ee35470e024216ae5f25a9fb3723eb63ea2d391075df45d6972d2b4c00a recomputed equal. Retro replay NOT RUN; prospective verdict pending. DA407-14 not marked complete: its arm half is plan 407-07. Commits 9ba2c6591, 74a055a7e, 048c287a8, 1b54e73c3.
 Phase 407-04 (2026-12-11): MCP tool commit_decision in lib/mcp/tools/gate.cjs (open, file_audit, draw_findings, draw_commit, list; glue over navigation.cjs), _drawDoorCard with elicitation off, gate_render commit_door_only for a caller kind commit or commit_reason, override_mode on the ledger entry, raised record, contract and mirror; navigation.readDoorNodeRow. Finding and reason cards leave the draft revision out of the stale check (else every approve was stale_subject). Pins: test-270 AFTER 77 tools 92983 bytes, test-374 D7 and budget line, 267 snapshot, 384 golden and P1 count 74, test-400 MCP tools 64 (F1, M1), review-lists 64; registry and manifest regenerated. tests/test-407-commit-door.cjs 19 ok. Commits a55a93080, e36bf8e08, 1c28e7568, 5f99f41e0, 34ddeb06c, 33ee5ae5c.
 Phase 407-03 (2026-12-11): lib/core/navigation/decision-audit.cjs, the door core: CONSTANTS tied to the auditor contract lines, dar_ and cmt_ ids, canonical JSON and packetHash, nodeDigest without door props, writeDraft, updateDoorProps (door props only, review_status kept), buildAuditPacketFrom (INFORMS, SOURCED_FROM, SUPPORTS, cap 40), the request store over readDoorEvent, validateRecord, fileAuditRecord, commitReadiness in the fixed code order, findingsToDraw, prepareCommitDraw (2-attempt cap), listCommitments and isLicensedCommitment; 12 lazy wrappers in lib/core/navigation.cjs. tests/test-407-decision-audit-core.cjs 24 ok. Finding answers ride two cards (host limit 2 to 4 options). Commits 49a4152cc, ae142797c, f9c1a938c, 9d653e90d, 732811cd9, 49185fe0e.
@@ -7462,6 +7463,7 @@ Progress: [█████████░] 86%
 | Phase 407 P02 | 15 min | 3 tasks | 7 files |
 | Phase 407 P03 | 45min | 3 tasks | 3 files |
 | Phase 407 P04 | 75min | 3 tasks | 18 files |
+| Phase 407 P06 | 40min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -9240,6 +9242,8 @@ Progress: [█████████░] 86%
 - [Phase 407]: 407-03: fileAuditRecord refuses a different record for a filed run with audit_already_filed
 - [Phase 407]: 407-04: finding and reason cards cite the draft as evidence but leave its revision out of the stale check; the door writes finding_gates after the mint, so otherwise every approve was stale_subject
 - [Phase 407]: 407-04: the commit card header reads the about node through navigation.readDoorNodeRow; commit_decision carries gateApp.TOOL_META like gate_render
+- [Phase 407]: 407-06: an override commitment writes no conditions, open_conditions or REJECTED_BECAUSE edges; only an audited commit carries answer-derived writes
+- [Phase 407]: 407-06: the commit branch runs outside _softStep and throws; a commit refusal returns a next field per code
 
 ### Pending Todos
 
@@ -9491,8 +9495,8 @@ Progress: [█████████░] 86%
 **Phase 399 plan 10 (2026-11-24, hand-written):** three commits, a2a2b4bc5 (scripts/bench-decision-routing.cjs, tests/test-399-bench.cjs: top-3 recall, AUC, ECE, Brier, 5 folds by command, a view without the 26 circular D-07 labels, 4 shuffled option orders for Jev and 1 for Gemini, provider mode refuses with egress_line_off), 49a7982a7 (runner runs 5 phase-owned checks) and dda98c8f1 (dash check in the vocabulary test as escapes). Decision: the advisor stays opt-in; the numbers (73.6% per-command top-3 recall excluding the 26 labels, 31.9% random; ECE 0.027) are internal and partly circular. Gates: doctor acceptance 25/25, drift 0 findings, connector OK, shape 55 WARN, 395/36925/3696 failures match base. NEXT: owner README refresh and release-ceremony wiring of the table check.
 
 Last activity: 2026-10-19 - beta.71 cut in progress: Theo command-layer sync applied and verified by the navigator; quicks gct, k22, kl4, ksf landed; Codex's Phase 371 reviewed (371-CLAUDE-RELEASE-REVIEW.md, BLOCK then fixed by ksf); Codex's eureka-adapter wave held in stash@{0} until the cut; SEED-134 (Holonic Focus and Discovery Architecture) planted as critical next with ICM and Neo4j consults and a four-seat council on mindrian-eureka. Earlier: 2026-10-13 - RELEASED v2.0.0-beta.67 (tag at origin, npm latest and next, marketplace synced, website version pushed; post-release doctor --acceptance 24/24 after the eval refresh); placeholder now 2.0.0-beta.68; the cut needed four runs, each stop a real gate: Theo command-layer sync, registry-drift deprecation door (quick 261013-60k), section-command-ledger rebuild, then the post-publish eval refresh
-Last session: 2026-12-11T06:50:00.000Z
-Stopped at: Completed 407-05-PLAN.md
+Last session: 2026-12-11T07:10:00.000Z
+Stopped at: Completed 407-06-PLAN.md
 
 **Quick 261108-asx (2026-11-08, hand-written; no gsd-tools state write used):** Phase 391 has 8 plans, summaries 01 to 06 (391-04 ended at owner cards C1 to C6, PENDING; 391-07 and 391-08 wait for owner tokens). Phase 389 has 14 plans, summaries 01 to 05 (389-02 ended at owner cards D1 to D11, PENDING; 389-06 to 389-13 are gated on owner tokens). Phase 390 has 5 plans, all with summaries (Wave 0 complete; 390-05 ended at group answers G1 to G6, PENDING; no cut executed). Release: v2.0.0-beta.81 is cut (tag 8455416a5 on origin, npm latest); repo is 2.0.0-beta.82 in progress; Phase 383 shipped partial, plan 383-11 (Windows retest) pending the owner; website step skipped on purpose. The frontmatter `stopped_at` above is the newer pointer.
 
