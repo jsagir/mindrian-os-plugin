@@ -110,12 +110,19 @@ run "test-366-canon-at-filing" node tests/test-366-canon-at-filing.cjs
 # Healed 2026-12-11 (quick 261211-n4v added task): the 3 sites are inventory rows U10 and D5; the KNOWN wrapper is gone.
 run "test-369-writer-inventory" node tests/test-369-writer-inventory.cjs
 
-# The decision audit stays untouched (Phase 407 owns it).
+# The decision audit stays untouched by this quick task (Phase 407 owns it).
+# decision-audit.cjs: checked only over this quick task's own commit range (M7Q_BASE to M7Q_LAST, its last
+# commit). Phase 408 plan 02 edits the file legitimately (commit ab17768b7, door 2, owner ruling OR-1); that
+# edit is outside this quick task. CTO decision 2026-12-11.
+# agents/decision-auditor.md: frozen forever, so it is checked against HEAD and the working tree.
+M7Q_LAST=$(git rev-parse --verify --quiet "b0effbb51^{commit}")
 decision_audit_unchanged() {
-  git diff --quiet "$M7Q_BASE" HEAD -- lib/core/navigation/decision-audit.cjs agents/decision-auditor.md \
-    && git diff --quiet -- lib/core/navigation/decision-audit.cjs agents/decision-auditor.md
+  [ -n "$M7Q_LAST" ] \
+    && git diff --quiet "$M7Q_BASE" "$M7Q_LAST" -- lib/core/navigation/decision-audit.cjs \
+    && git diff --quiet "$M7Q_BASE" HEAD -- agents/decision-auditor.md \
+    && git diff --quiet -- agents/decision-auditor.md
 }
-run "decision-audit.cjs and agents/decision-auditor.md unchanged since M7Q_BASE" decision_audit_unchanged
+run "decision-audit.cjs unchanged in M7Q_BASE..M7Q_LAST and agents/decision-auditor.md unchanged since M7Q_BASE" decision_audit_unchanged
 
 # Dash gate: no U+2013 or U+2014 in any file of this quick task (the plan's files_modified that exist).
 M7Q_FILES=(

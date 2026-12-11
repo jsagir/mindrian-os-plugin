@@ -94,12 +94,19 @@ run "test-384-s7-mcp-start" node tests/test-384-s7-mcp-start.cjs
 # The m7q aggregator (it nests k2m, j90, 407, the freeze pin and the skill mirror check).
 run "run-all-261211-m7q" bash tests/run-all-261211-m7q.sh
 
-# The decision audit stays untouched (Phase 407 owns it).
+# The decision audit stays untouched by this quick task (Phase 407 owns it).
+# decision-audit.cjs: checked only over this quick task's own commit range (N4V_BASE to N4V_LAST, its last
+# commit). Phase 408 plan 02 edits the file legitimately (commit ab17768b7, door 2, owner ruling OR-1); that
+# edit is outside this quick task. CTO decision 2026-12-11.
+# agents/decision-auditor.md: frozen forever, so it is checked against HEAD and the working tree.
+N4V_LAST=$(git rev-parse --verify --quiet "c36ab9f9b^{commit}")
 decision_audit_unchanged() {
-  git diff --quiet "$N4V_BASE" HEAD -- lib/core/navigation/decision-audit.cjs agents/decision-auditor.md \
-    && git diff --quiet -- lib/core/navigation/decision-audit.cjs agents/decision-auditor.md
+  [ -n "$N4V_LAST" ] \
+    && git diff --quiet "$N4V_BASE" "$N4V_LAST" -- lib/core/navigation/decision-audit.cjs \
+    && git diff --quiet "$N4V_BASE" HEAD -- agents/decision-auditor.md \
+    && git diff --quiet -- agents/decision-auditor.md
 }
-run "decision-audit.cjs and agents/decision-auditor.md unchanged since N4V_BASE" decision_audit_unchanged
+run "decision-audit.cjs unchanged in N4V_BASE..N4V_LAST and agents/decision-auditor.md unchanged since N4V_BASE" decision_audit_unchanged
 
 # Dash gate: no U+2013 or U+2014 in any file changed since N4V_BASE (files that still exist). .planning/STATE.md
 # holds the history of every session, so only the lines added since N4V_BASE are checked there.
