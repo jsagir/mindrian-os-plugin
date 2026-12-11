@@ -126,6 +126,7 @@ The cost is real. Leg C2 of tests/test-261211-n4v-zone-stamp-cli.cjs measures it
 
 1. [Owner ruling] PD-6 replaced. The plan said a zone-less time stays UTC and the text says "read as UTC". The owner ruling 2026-12-11 overrides it: the code (Task 1) reads the machine zone and the text (Task 3) says "the time zone of this machine". F1 now checks "time zone of this machine" and checks that "read as UTC" is absent in the command, the mirror and the protocol.
 2. [Rule 3 - pre-existing red] tests/test-234-plugin-root-migrated.cjs exits 1 at N4V_BASE (18 passed, 1 failed: the skip-listed skills/trending-to-absurd mirror differs from the generator EXPECTED content). It is not an n4v file and is already KNOWN in run-all-369.1.sh and run-all-261127-bnd.sh. The plan verify line `node tests/test-234-plugin-root-migrated.cjs` therefore does not exit 0; the aggregator wraps it in run_known with 2 signatures. Every leg of test-234 that checks the plugin-root wrapper passes.
+4. [Rule 1 - Bug] 51803b705: the aggregator dash gate read the whole of .planning/STATE.md after the docs commit 0d15cfada and failed on 5 old lines of other sessions. The gate now checks only the STATE.md lines added since N4V_BASE; the other changed files are read in full (32 files, PASSED).
 3. [Instruction] The plan said "do not commit the SUMMARY"; the orchestrator brief for this run said to write and commit the SUMMARY and the STATE.md row. The brief was followed.
 
 ## Recorded, not fixed
@@ -140,6 +141,10 @@ The cost is real. Leg C2 of tests/test-261211-n4v-zone-stamp-cli.cjs measures it
 - A relative day plus a clock time ("yesterday 10:00") is counted in the zone of the machine.
 - A range such as "10:00-11:00" keeps the start time from chrono.
 - Tests that read a zone-less time must set TZ.
+
+## Added task (369-inventory, own commits)
+
+test(369-inventory) 3f296f3cc and fix(369-inventory) 4d5b4a268. The 3 unlisted write sites are inventory rows U10 (typed-claim.cjs:621, the claim version close UPDATE, a node UPDATE in the navigation spine like U1 to U4) and D5 (eureka-portfolio-calibrate.cjs:283 and 284, raw DELETEs outside the chokepoints on a scratch copy only, allow-listed by scripts/check-substrate.cjs). Both are driven in the test. test-369-writer-inventory PASS=31 FAIL=0. The KNOWN wrappers are removed from the j90, k2m and m7q runners (run-all-407.sh carried none). Final run: n4v 18/0/1 KNOWN (test-234 only), m7q 37/0/0, k2m 24/0/1, j90 22/0/1, 407 44/0/4.
 
 ## Known Stubs
 
