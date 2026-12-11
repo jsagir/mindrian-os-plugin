@@ -248,24 +248,24 @@ If the user corrects any inference, use their version. Store confirmed metadata 
 Before moving to speaker identification, ask the navigator ONE question: when did this
 meeting happen? Accept an absolute date, a relative phrase ("last Tuesday", "yesterday
 morning"), or a time of day alongside either. State plainly that the phrase is resolved by
-chrono-node against `getReferenceNow()` -- the SAME resolver Step 4's `requireValidAt` gate
+chrono-node against `getReferenceNow()` -- the SAME resolver Step 2b's `requireValidAt` gate
 uses -- so the two never disagree.
 
 **When the ingest path already carries a trustworthy timestamp** (the `--latest` provider
 tables above and the `--audio` file mtime both do): do NOT ask blind. State the date you
 found and ask the navigator to confirm or correct it. One question either way.
 
-Carry the confirmed or corrected answer forward as `whenAnswer` and pass it into Step 4's
+Carry the confirmed or corrected answer forward as `whenAnswer` and pass it into Step 2b's
 `requireValidAt` call (`{whenAnswer: process.env.WHEN_ANSWER||undefined}`) so the gate
 resolves and returns `GATE_PASS` on the first attempt instead of blocking.
 
-**Why the ask moved here:** an undated meeting BLOCKS at Step 4's date-sync gate, and
+**Why the ask moved here:** an undated meeting BLOCKS at Step 2b's date-sync gate, and
 blocking after the navigator has watched the whole extraction assemble is a worse experience
 than answering one question at ingest.
 
-**This does not replace the Step 4 gate.** `requireValidAt` remains the ONE enforcement
+**This does not replace the Step 2b gate.** `requireValidAt` remains the ONE enforcement
 chokepoint (D-02); this section only PRE-POPULATES `whenAnswer` so that gate resolves
-cleanly the first time. If no answer was captured here for any reason, Step 4 still blocks
+cleanly the first time. If no answer was captured here for any reason, Step 2b still blocks
 and asks -- the enforcement point is unchanged.
 
 ---
@@ -325,6 +325,81 @@ If the input was `--audio` and Velma data includes emotion scores, surface ONLY 
 > "Sarah showed high enthusiasm about the enterprise pivot."
 
 Do not surface routine or weak emotions. Only notable emotional signals that provide insight.
+
+---
+
+## Step 2b: Name the meeting and file its transcript
+
+Settle the meeting before any claim exists, so every claim Step 3b writes can link to its
+meeting at birth. Three blocks run here, in this order: the name, the date+sync gate, and the
+transcript write with its index.
+
+### Infer Meeting Name + Confirm
+
+Before extraction starts, confirm the meeting name with the user:
+
+1. **Larry proposes** a meeting name from the dominant topic and purpose of the transcript (extraction has not run yet, so read the transcript itself):
+   > "This looks like a mentoring session focused on market validation. I'd call it 'Market Validation Mentoring'. Sound right?"
+
+2. **User confirms or changes** the name. Use their version if they provide one.
+
+3. The confirmed meeting name becomes the **meeting_id** used in all attribution blocks, archive paths and claim keys (Step 3b):
+   - meeting_id: `YYYY-MM-DD-{confirmed-slug}` (e.g., `2026-03-15-market-validation-mentoring`)
+   - Slugify: lowercase, hyphens, no special characters, max 50 characters
+
+### Date+Sync Gate (R11, D-02) -- runs BEFORE any artifact write
+
+The human owns `valid_at`. `created_at` = when we filed it; `valid_at` = when it
+actually happened. A meeting is ALWAYS a real-world event, so before writing the
+meeting artifact you MUST clear the shared date+sync gate -- the ONE enforcement
+chokepoint that both this CLI path and the MCP filing tool call (D-02, tri-polar;
+the rule lives in `lib/core/temporal/date-sync-gate.cjs` `requireValidAt`, never
+re-implemented per surface).
+
+A meeting node is flagged `has_event_date=true` at write time by node type (D-04 --
+meeting always; a decision/claim is flagged ONLY when this filing path detects an
+explicit event date). The flag is set at write, never inferred at read.
+
+Call the gate before the transcript write below. `MEETING_ID` is the meeting_id confirmed
+above, `MEETING_PATH` is `meetings/<meeting_id>/transcript.md`, and `WHEN_ANSWER` is the
+Step 1c answer, so the gate asks nothing new when Step 1c captured the date:
+
+```bash
+node -e "const {requireValidAt}=require('./lib/core/temporal/date-sync-gate.cjs'); \
+  const r=requireValidAt({type:'meeting',id:process.env.MEETING_ID,source_path:process.env.MEETING_PATH}, \
+  {whenAnswer:process.env.WHEN_ANSWER||undefined}); \
+  console.log(JSON.stringify(r));"
+```
+
+- If the gate returns `GATE_BLOCK`, render its Shape F.1 selector spec via
+  **AskUserQuestion** (the CLI render surface): a "when?" question that sets
+  `valid_at` (it accepts a free-typed relative phrase like "last Tuesday", which
+  the gate resolves via chrono-node against `getReferenceNow()`) AND a
+  multi-select "relates to?" question. You MUST NOT write the meeting artifact
+  until the gate returns `GATE_PASS` -- an undated meeting BLOCKS here.
+- When the human answers "relates to?", the gate writes a sync edge per relation
+  and emits `f_selector_sync_confirmed` (the existing Shape F sync machinery).
+- `created_at` stays the filing moment; `valid_at` is the human's answer. Both
+  ride the meeting node's `properties` JSON (additive, no DDL), Part 8 LOCAL only.
+
+### Store Processed Transcript
+
+Create the folder `room/meetings/YYYY-MM-DD-{meeting-name}/` first. Write the processed transcript (with speaker labels and format metadata) to:
+`room/meetings/YYYY-MM-DD-{meeting-name}/transcript.md`
+
+**Index the transcript now.** `$ROOM_DIR` is the room root, the folder that holds
+`.mindrian/room.db`. Run the same index-only command the post-write hook runs:
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/scripts/mindrian-tools.cjs" cascade "$ROOM_DIR" "$ROOM_DIR/meetings/<meeting_id>/transcript.md" --index-only
+```
+
+It upserts the Artifact node `meetings/<meeting_id>/transcript`, the node every claim of
+this meeting links to at birth (Step 3b). Read the printed JSON: `graphIndex.status` must be
+`ok` and `graphIndex.id` must equal `meetings/<meeting_id>/transcript`. When it is not, run
+the command once more. When it still is not, stop before Step 3: write no claim, and tell the
+navigator in one line what the JSON said (for example `room_db_missing`) and that claims
+written now could not link to their meeting.
 
 ---
 
@@ -592,11 +667,10 @@ navigation.writeChainStateRecord(db, {
 `subject_node_id` anchors to the room root node (`room:` + roomId, the same
 node `room-birth.cjs` mints at the room's own creation, and the same
 fallback the chain executor's own per-step writer resolves to when no more
-specific subject is declared). No meeting-specific graph node exists yet at
-this point in the pipeline: the `meeting` node the Step 4 date-sync gate
-reasons about is a filing-time construct keyed by `MEETING_ID`, and the
-confirmed `meeting_id` itself is not settled until Step 5's naming step. The
-room root is the one anchor that is already real before any of that exists.
+specific subject is declared). The meeting_id is settled at Step 2b, and its
+transcript node `meetings/<meeting_id>/transcript` exists from Step 2b on. The
+five records still keep the room root anchor, because that anchor is real even
+when the transcript index failed.
 
 Three constraints, stated here in the command's own voice:
 
@@ -626,7 +700,7 @@ the same `run_id`).
 A worker structurally cannot own any of the following: Step 3 requires
 showing reasoning for EVERY classified atomic claim across the WHOLE meeting;
 Step 4 is confirm-then-file per batch with structured rejection capture;
-Step 4's date-sync gate can return `GATE_BLOCK`. None of that is visible to,
+Step 2b's date-sync gate can return `GATE_BLOCK`. None of that is visible to,
 or ownable by, a single perspective worker holding only its own output. The
 orchestrator (the main conversation thread) owns every one of these seven
 ordered sub-steps:
@@ -690,11 +764,24 @@ ordered sub-steps:
      valid_from,            // ISO date or '' (TV-01)
      valid_until,           // ISO date or '' (TV-01)
      sourceSpeaker,         // the Step 2 roster speaker id
-     sourceSegment,         // the segment id (idempotency key)
+     sourceSegment,         // the key <meeting_id>#t<segment_id>, plus #c<NN> (two digits, 0-based) when one segment yields 2 or more atomic claims
      sessionId,             // the meeting session id
+     meetingId,             // the Step 2b meeting_id
+     inferSource: true,     // find the meeting transcript node and link to it
+     provenanceOrigin: 'file_meeting', // the origin on the SOURCED_FROM edge
+     eventTime,             // the Step 1c meeting date, ISO
+     extraProps: { meeting_id, meeting_date }, // the meeting id and date, kept in the claim properties
      disambiguation         // 'ambiguous' ONLY for unresolved claims (Pass 2), else omitted
    }
    ```
+   These are the options the MCP meeting tool passes, so a CLI claim and a
+   Desktop claim link the same way: one `SOURCED_FROM` edge to
+   `meetings/<meeting_id>/transcript`, written in the claim's own write unit.
+   Read `provenance` on each result and report one line: "{L} of {N} claims
+   link to meetings/<meeting_id>/transcript". Name a result whose provenance is
+   not linked with `navigation.provenancePlain(provenance)` and with the repair
+   command, a dry run: `node "${CLAUDE_PLUGIN_ROOT}/scripts/repair-claim-provenance.cjs" "$ROOM_DIR"`.
+   A result with `ok` false names its reason; that claim was not written.
    `lib/core/room-db.cjs` folds a 5-second busy timeout into `DatabaseSync`
    precisely because a background worker and a live conversation can
    contend on the same WAL file; five agents writing would multiply that for
@@ -809,40 +896,9 @@ During filing, if any open action items remain (not cleared in Step 0), compare 
 
 Use Larry's judgment -- not exact text matching. Only surface when confidence is high. If user confirms, update the source meeting's action-items.md.
 
-### Date+Sync Gate (R11, D-02) -- runs BEFORE any artifact write
-
-The human owns `valid_at`. `created_at` = when we filed it; `valid_at` = when it
-actually happened. A meeting is ALWAYS a real-world event, so before writing the
-meeting artifact you MUST clear the shared date+sync gate -- the ONE enforcement
-chokepoint that both this CLI path and the MCP filing tool call (D-02, tri-polar;
-the rule lives in `lib/core/temporal/date-sync-gate.cjs` `requireValidAt`, never
-re-implemented per surface).
-
-A meeting node is flagged `has_event_date=true` at write time by node type (D-04 --
-meeting always; a decision/claim is flagged ONLY when this filing path detects an
-explicit event date). The flag is set at write, never inferred at read.
-
-Call the gate before the artifact write:
-
-```bash
-node -e "const {requireValidAt}=require('./lib/core/temporal/date-sync-gate.cjs'); \
-  const r=requireValidAt({type:'meeting',id:process.env.MEETING_ID,source_path:process.env.MEETING_PATH}, \
-  {whenAnswer:process.env.WHEN_ANSWER||undefined}); \
-  console.log(JSON.stringify(r));"
-```
-
-- If the gate returns `GATE_BLOCK`, render its Shape F.1 selector spec via
-  **AskUserQuestion** (the CLI render surface): a "when?" question that sets
-  `valid_at` (it accepts a free-typed relative phrase like "last Tuesday", which
-  the gate resolves via chrono-node against `getReferenceNow()`) AND a
-  multi-select "relates to?" question. You MUST NOT write the meeting artifact
-  until the gate returns `GATE_PASS` -- an undated meeting BLOCKS here.
-- When the human answers "relates to?", the gate writes a sync edge per relation
-  and emits `f_selector_sync_confirmed` (the existing Shape F sync machinery).
-- `created_at` stays the filing moment; `valid_at` is the human's answer. Both
-  ride the meeting node's `properties` JSON (additive, no DDL), Part 8 LOCAL only.
-
 ### Create Filed Artifacts
+
+The date+sync gate cleared at Step 2b, before the transcript write; do not run it again.
 
 For each filed segment, create a markdown file in the target room section using the frontmatter from `${CLAUDE_PLUGIN_ROOT}/references/meeting/artifact-template.md`:
 
@@ -883,18 +939,7 @@ Track: total segments filed, total rejected, sections touched.
 
 ## Step 5: Create Meeting Summary + Archive
 
-### Infer Meeting Name + Confirm
-
-Before creating the archive, confirm the meeting name with the user:
-
-1. **Larry proposes** a meeting name from the dominant topic/purpose of classified segments:
-   > "This looks like a mentoring session focused on market validation. I'd call it 'Market Validation Mentoring'. Sound right?"
-
-2. **User confirms or changes** the name. Use their version if they provide one.
-
-3. The confirmed meeting name becomes the **meeting_id** used in all attribution blocks and archive paths:
-   - meeting_id: `YYYY-MM-DD-{confirmed-slug}` (e.g., `2026-03-15-market-validation-mentoring`)
-   - Slugify: lowercase, hyphens, no special characters, max 50 characters
+The meeting_id was confirmed at Step 2b, and every path below uses it.
 
 ### Meeting Archive Package
 
@@ -920,10 +965,7 @@ Each meeting is a self-contained knowledge artifact. The entire folder can be br
 mkdir -p room/meetings/YYYY-MM-DD-{meeting-name}/filed-to/
 ```
 
-### Store Processed Transcript
-
-Write the processed transcript (with speaker labels and format metadata) to:
-`room/meetings/YYYY-MM-DD-{meeting-name}/transcript.md`
+The processed transcript was written and indexed at Step 2b; do not write it again.
 
 ### Create Speakers Roster
 

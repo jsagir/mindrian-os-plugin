@@ -78,8 +78,9 @@ function textLegs(text, label) {
   const missing = region ? want.filter((w) => region.body.indexOf(w) === -1) : want;
   check('L1 ' + label + ': the Step 2b region names meeting_id, requireValidAt, transcript.md, --index-only and stop',
     missing.length === 0, JSON.stringify(missing));
+  // The mirror carries the portable plugin-root form that build-skill-mirrors.cjs writes.
   check('L1 ' + label + ': Step 2b names the index-only cascade command in the house form',
-    !!region && /node "\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/mindrian-tools\.cjs" cascade .*--index-only/.test(region.body));
+    !!region && /node "\$\{(CLAUDE_PLUGIN_ROOT\}|MINDRIAN_OS_ROOT:-\$\{CLAUDE_PLUGIN_ROOT:\?[^}]*\}\})\/scripts\/mindrian-tools\.cjs" cascade .*--index-only/.test(region.body));
 
   const step1c = text.indexOf('Step 1c');
   const probe = text.indexOf('Transcript size probe');

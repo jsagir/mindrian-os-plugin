@@ -75,6 +75,11 @@ the three named here:
   quick 261211-j90). Otherwise the reply says provenance none. To link, file
   the transcript first with `artifact_file` (section `meetings`, filename the
   meeting id).
+  The CLI `/mos:file-meeting` now names the meeting and files and indexes its
+  transcript at Step 2b, before the first claim (quick 261211-k2m). It writes
+  each claim with the same meeting id, key shape and link options as this
+  tool, so claims from both surfaces link to the meeting transcript the same
+  way.
 - **Gap 3, a direct claim write. CLOSED by plan 276-12.** The `claim_write`
   MCP tool writes one typed DIKW claim through `writeClaimNode`, which
   routes through `lib/core/node-insert.cjs`, the single node-write
