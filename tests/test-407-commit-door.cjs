@@ -997,6 +997,145 @@ async function main() {
     assert.equal(rejectedEdges(fR).length, 1);
   });
 
+  // ==============================================================================
+  // Live run fixes (2026-12-11): L1 to L6. The live end-to-end run of the door found
+  // that finding cards showed the verification-floor label and notice, that every
+  // door card contract said shape F.8, and that op list returned no conditions.
+  // This room runs on the card rung (surface cli), the rung the live run used.
+  // ==============================================================================
+
+  const L = newRoom(6);
+  const SID_L = 'sess-407-live-l';
+  bindSession(SID_L, L.slug);
+  const LH = boot(L.roomDir, { surface: 'cli' });
+  let lCursor = 0;
+  const FINDING_LABELS = ['Accept as a condition', 'Reject', 'Defer, leave open'];
+
+  async function openL(verb) {
+    const aboutL = L.claims[lCursor];
+    lCursor += 1;
+    const res = await LH.door({ op: 'open', about_node_id: aboutL, commit_verb: verb || 'pursue', statement: 'We commit on live fixture claim ' + lCursor + '.' }, SID_L);
+    assert.equal(res.ok, true, JSON.stringify(res));
+    return { commitId: res.commit_id, runId: res.audit_request.run_id, hash: res.audit_request.packet_hash, about: aboutL };
+  }
+
+  async function fileL(d, bodyCount) {
+    const res = await LH.door({ op: 'file_audit', run_id: d.runId, record: recordWith(d.runId, d.hash, bodyCount) }, SID_L);
+    assert.equal(res.ok, true, JSON.stringify(res));
+    return res.body_finding_ids.slice();
+  }
+
+  function assertNoFloorNotice(c) {
+    assert.equal(c.card.notice, undefined, 'card notice: ' + c.card.notice);
+    assert.equal(c.rendered.contract.notice, undefined, 'contract notice: ' + c.rendered.contract.notice);
+    assert.ok(!/needs evidence|source document|floor/.test(JSON.stringify(c.rendered)), 'no floor words in the rendered card');
+    assert.equal(entryOf(c.gate_id).floor_prediction, undefined, 'no floor prediction on the ledger entry');
+  }
+
+  const LS = {};
+
+  await leg('L1 a door finding card shows the door labels (Accept as a condition) and no floor notice on the card rung', async () => {
+    const d = await openL('pursue');
+    const ids = await fileL(d, 3);
+    const drawn = await LH.door({ op: 'draw_findings', commit_id: d.commitId }, SID_L);
+    assert.equal(drawn.ok, true, JSON.stringify(drawn));
+    assert.equal(drawn.cards.length, 3);
+    // The later legs reuse this draft and these cards, so they are kept before the label checks.
+    LS.d = d;
+    LS.ids = ids;
+    LS.cards = {};
+    for (const c of drawn.cards) LS.cards[c.finding_id] = c;
+    for (const c of drawn.cards) {
+      assert.equal(c.renderer, 'askuserquestion');
+      assert.deepEqual(c.card.options.map((o) => o.label), FINDING_LABELS);
+      assert.deepEqual(c.rendered.contract.verbs, FINDING_LABELS);
+      assertNoFloorNotice(c);
+    }
+  });
+
+  await leg('L2 the floor notice and its approve label still show on a gate_render general card about a claim', async () => {
+    const res = await LH.render({ header: 'Is this claim true?', kind: 'general', subject_node_id: L.claims[5], options: [{ id: 'approve', label: 'Approve' }, { id: 'reject', label: 'Reject' }] }, SID_L);
+    assert.equal(res.ok, true, JSON.stringify(res));
+    const text = JSON.stringify(res);
+    assert.match(text, /This room asks for at least a source document, so approving files it as needs evidence\./);
+    assert.match(text, /Approve, mark as needs evidence/);
+    assert.equal(entryOf(res.gate_id).floor_prediction, 'needs_evidence');
+  });
+
+  await leg('L3 the finding card contract declares shape F.9 (commands/commit.md hitl_stages); a gate_render card keeps F.8', async () => {
+    assert.ok(LS.cards, 'L1 ran');
+    for (const fid of Object.keys(LS.cards)) {
+      const c = LS.cards[fid];
+      assert.equal(c.rendered.contract.shape, 'F.9', JSON.stringify(c.rendered.contract.shape));
+      assert.match(c.rendered.askuserquestion_marker, /^\[AskUserQuestion contract: shape=F\.9 verbs=3\]$/);
+      assert.match(c.rendered.zones.footer, /^\[AskUserQuestion contract: shape=F\.9 verbs=3\]/);
+    }
+    const plain = await LH.render({ header: 'A plain general card', kind: 'general', options: [{ id: 'yes', label: 'Yes' }, { id: 'no', label: 'No' }] }, SID_L);
+    assert.equal(plain.ok, true, JSON.stringify(plain));
+    assert.match(JSON.stringify(plain), /\[AskUserQuestion contract: shape=F\.8 verbs=2\]/);
+  });
+
+  await leg('L4 the reason card declares F.9 and the commit card declares F.0, with the door labels and no floor notice', async () => {
+    const [fR, fA, fD] = LS.ids;
+    const a1 = await LH.answer(LS.cards[fR].gate_id, ['reject'], 'reject', SID_L);
+    assert.equal(a1.ok, true, JSON.stringify(a1));
+    const a2 = await LH.answer(LS.cards[fA].gate_id, ['approve'], 'approve', SID_L);
+    assert.equal(a2.ok, true, JSON.stringify(a2));
+    const a3 = await LH.answer(LS.cards[fD].gate_id, ['defer'], 'defer', SID_L);
+    assert.equal(a3.ok, true, JSON.stringify(a3));
+    const rd = await LH.door({ op: 'draw_findings', commit_id: LS.d.commitId }, SID_L);
+    assert.equal(rd.ok, true, JSON.stringify(rd));
+    assert.equal(rd.cards.length, 1);
+    const rc = rd.cards[0];
+    assert.equal(rc.role, 'reason');
+    assert.equal(rc.rendered.contract.shape, 'F.9');
+    assert.deepEqual(rc.card.options.map((o) => o.label), ['Not true', 'Not material', 'Already answered']);
+    assertNoFloorNotice(rc);
+    const ra = await LH.answer(rc.gate_id, ['reject_already_answered'], 'approve', SID_L);
+    assert.equal(ra.ok, true, JSON.stringify(ra));
+    const cc = await LH.door({ op: 'draw_commit', commit_id: LS.d.commitId }, SID_L);
+    assert.equal(cc.ok, true, JSON.stringify(cc));
+    assert.equal(cc.renderer, 'askuserquestion');
+    assert.equal(cc.rendered.contract.shape, 'F.0');
+    assert.match(cc.rendered.askuserquestion_marker, /^\[AskUserQuestion contract: shape=F\.0 verbs=3\]$/);
+    assert.deepEqual(cc.card.options.map((o) => o.label), ['Approve', 'Reject', 'Defer']);
+    assertNoFloorNotice(cc);
+    LS.commitGate = cc.gate_id;
+  });
+
+  await leg('L5 op list returns conditions, open_conditions and rejected finding ids of an audited commitment', async () => {
+    const [fR, fA, fD] = LS.ids;
+    const ans = await LH.answer(LS.commitGate, ['approve'], 'approve', SID_L);
+    assert.equal(ans.ok, true, JSON.stringify(ans));
+    const listed = await LH.door({ op: 'list' }, SID_L);
+    assert.equal(listed.ok, true, JSON.stringify(listed));
+    const mine = listed.commitments.filter((c) => c.commit_id === LS.d.commitId);
+    assert.equal(mine.length, 1, JSON.stringify(listed));
+    assert.equal(mine[0].mode, 'audited');
+    assert.deepEqual(mine[0].conditions, [fA]);
+    assert.deepEqual(mine[0].open_conditions, [fD]);
+    assert.deepEqual(mine[0].rejected, [fR]);
+    assert.deepEqual(mine[0].conditions, ans.commitment.conditions);
+    assert.deepEqual(mine[0].open_conditions, ans.commitment.open_conditions);
+    assert.deepEqual(mine[0].rejected, ans.commitment.rejected);
+  });
+
+  await leg('L6 op list gives an override commitment empty conditions, open_conditions and rejected lists', async () => {
+    const d = await openL('adopt');
+    const cc = await LH.door({ op: 'draw_commit', commit_id: d.commitId, override: 'no_audit' }, SID_L);
+    assert.equal(cc.ok, true, JSON.stringify(cc));
+    assert.equal(cc.rendered.contract.shape, 'F.0');
+    const ans = await LH.answer(cc.gate_id, ['approve'], 'approve', SID_L);
+    assert.equal(ans.ok, true, JSON.stringify(ans));
+    const listed = await LH.door({ op: 'list' }, SID_L);
+    const mine = listed.commitments.filter((c) => c.commit_id === d.commitId);
+    assert.equal(mine.length, 1, JSON.stringify(listed));
+    assert.equal(mine[0].mode, 'override');
+    assert.deepEqual(mine[0].conditions, []);
+    assert.deepEqual(mine[0].open_conditions, []);
+    assert.deepEqual(mine[0].rejected, []);
+  });
+
   console.log('\npassed=' + passed + ' failed=' + failed);
   process.exit(failed === 0 ? 0 : 1);
 }
