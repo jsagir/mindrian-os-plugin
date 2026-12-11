@@ -4,6 +4,16 @@
   <meta charset="utf-8">
   <title>{{ doc_title }}</title>
   <style>
+    /* Commitment licence footer (Phase 407, design 4.7, R-E): once per document. */
+    .licence-footer {
+      margin-top: 24px;
+      padding-top: 6px;
+      border-top: 1px solid var(--ds-elevated);
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
+      color: var(--ds-muted);
+      break-inside: avoid;
+    }
     {% block extra_css %}{% endblock %}
   </style>
 </head>
@@ -16,5 +26,8 @@
     <p class="generated-date">{{ metadata.generated }}</p>
   </div>
   {% block content %}{% endblock %}
+  {% if licence_kind is defined %}
+  <div class="licence-footer" data-mos-licence="{{ licence_kind }}">{% if licence_kind == 'commitment' %}commitment: {{ licence_stamp }}{% else %}exploration: no commitment behind this{% endif %}</div>
+  {% endif %}
 </body>
 </html>
