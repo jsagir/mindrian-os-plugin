@@ -20,7 +20,7 @@ Two named exclusions bypass the node chokepoint entirely, cited at `node-insert.
 
 The provenance edge is `SOURCED_FROM` (`edges.cjs:854`; design commentary at `edges.cjs:818-847`). Quick 261211-j90 (handoff item 4, "claims born unconnected") gave both claim writers a provenance link.
 
-`typed-claim.cjs:385` `writeClaimNode` writes one `SOURCED_FROM` edge in its own write unit when a source is named (`sourceNodeId`) or, only with `inferSource`, found by `resolveClaimSource`: a source-segment node id, a meeting artifact (`meetings/<id>/transcript`, `meetings/<id>`, `meetings/<id>/summary`), or one 12-character artifact id. An edge failure rolls the node back; every result carries `provenance`, linked or none with a typed reason. `claim_write` and the `meeting` tool opt in.
+`typed-claim.cjs:391` `writeClaimNode` writes one `SOURCED_FROM` edge in its own write unit when a source is named (`sourceNodeId`) or, only with `inferSource`, found by `resolveClaimSource`: a source-segment node id, a meeting artifact (`meetings/<id>/transcript`, `meetings/<id>`, `meetings/<id>/summary`), or one 12-character artifact id. An edge failure rolls the node back; every result carries `provenance`, linked or none with a typed reason. `claim_write` and the `meeting` tool opt in.
 
 `reasoning-write.cjs:259` writes the filed-artifact link when `provenanceNodeId` is given: `artifact_file` links its `claim:artifact:<id>` node to its own Artifact node in one write unit. The subject and evidence edges keep the never-fabricate floor: an empty evidence list writes no edge.
 

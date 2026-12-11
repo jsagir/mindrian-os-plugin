@@ -60,7 +60,7 @@ const REQUIRED_ANCHORS = [
   'rs-sqlite-mirror.cjs',
   // Quick 261211-j90: the provenance section was rewritten to match the code; the two anchors moved to the
   // measured lines it now cites (function writeClaimNode, and the filed-artifact writeEdge call).
-  'typed-claim.cjs:385',
+  'typed-claim.cjs:391',
   'reasoning-write.cjs:259',
   'SOURCED_FROM',
   'D-169-11',
