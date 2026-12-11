@@ -5,7 +5,7 @@
  * Phase 407 plan 04 (tasks T7 and T8) -- the commit door tool commit_decision, the
  * gate_render door-only guard and the override_mode mirror carrier.
  * ==========================================================================
- * Legs T1 to T19 of 407-04-PLAN.md (plan 407-06 adds more). The gate tools run in this
+ * Legs T1 to T19 of 407-04-PLAN.md; U1 to U12 and W1 to W7 of 407-06-PLAN.md. The gate tools run in this
  * process on a capture server (the tests/test-369-gate-hardening.cjs house style): a
  * temp HOME, a hermetic rooms home, fixture rooms from tests/helpers/fixture-room-369.cjs,
  * sessions bound with writeSessionBinding. Cards are answered with the captured
