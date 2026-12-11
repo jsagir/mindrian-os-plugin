@@ -138,8 +138,8 @@ function block(text, name) {
 }
 const SECTION_K = {
   'record-skeleton': ['schema', 'topic', 'created', 'room_sources', 'phase0', 'phase1', 'scqa', 'mece', 'pyramid', 'errc', 'characterization', 'transparency'],
-  'agent-complication': ['job', 'thoughts', 'paradox_type', 'conventional_view', 'reframed_view', 'complication'],
-  'agent-mece': ['job', 'input_question', 'framework_type', 'framework_name', 'thoughts', 'categories', 'validation', 'alternatives'],
+  'agent-complication': ['job', 'worksheet', 'paradox_type', 'conventional_view', 'reframed_view', 'complication'],
+  'agent-mece': ['job', 'input_question', 'framework_type', 'framework_name', 'worksheet', 'categories', 'validation', 'alternatives'],
 };
 for (const name of Object.keys(SECTION_K)) {
   const b = block(ref, name);

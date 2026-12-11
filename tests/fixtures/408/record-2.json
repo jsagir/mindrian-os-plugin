@@ -130,7 +130,7 @@
     "situation": "A small parts factory ships to two buyers each week with a fixed crew.",
     "complication": {
       "job": "complication",
-      "thoughts": {
+      "worksheet": {
         "obvious": "more staff would fix the misses",
         "opposite": "fewer promises would fix the misses",
         "unquestioned_assumption": "that every buyer needs the same window",
@@ -162,7 +162,7 @@
     "input_question": "How could the factory turn uneven crew attendance into a reason customers choose it?",
     "framework_type": "stakeholder",
     "framework_name": "who feels the absence",
-    "thoughts": {
+    "worksheet": {
       "first_principles": "an absence matters only where someone feels it",
       "framework_application": "group by the people who feel the absence",
       "exhaustiveness": "crew, planners and buyers cover every party in the chain",

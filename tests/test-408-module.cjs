@@ -186,7 +186,7 @@ passes('M1 record-2 passes every check', r2());
   const comp = () => copy(REC3.scqa.complication);
   const mece = () => { const x = copy(REC3.mece); delete x.cycles; delete x.phase0_comparison; return x; };
   check('M12 complication of record-3 passes', vok('complication', comp()), m.validateAgentRecord('complication', comp()).failures);
-  let x = comp(); delete x.thoughts.contrarian; check('M12 complication: a missing thought key fails', !vok('complication', x));
+  let x = comp(); delete x.worksheet.contrarian; check('M12 complication: a missing worksheet row fails', !vok('complication', x));
   x = comp(); x.paradox_type = 'surprise'; check('M12 complication: paradox_type surprise fails', !vok('complication', x));
   x = comp(); x.job = 'mece'; check('M12 complication: job value mece fails', !vok('complication', x));
   x = comp(); x.complication = 'one\n\ntwo\n\nthree'; check('M12 complication: three paragraphs fail', !vok('complication', x));
@@ -214,9 +214,9 @@ passes('M1 record-2 passes every check', r2());
   check('skeleton: RECORD_SKELETON top-level keys are section K', JSON.stringify(Object.keys(m.RECORD_SKELETON)) === JSON.stringify(
     ['schema', 'topic', 'created', 'room_sources', 'phase0', 'phase1', 'scqa', 'mece', 'pyramid', 'errc', 'characterization', 'transparency']));
   check('skeleton: AGENT_SKELETONS complication and mece', !!m.AGENT_SKELETONS && JSON.stringify(Object.keys(m.AGENT_SKELETONS.complication)) === JSON.stringify(
-    ['job', 'thoughts', 'paradox_type', 'conventional_view', 'reframed_view', 'complication'])
+    ['job', 'worksheet', 'paradox_type', 'conventional_view', 'reframed_view', 'complication'])
     && JSON.stringify(Object.keys(m.AGENT_SKELETONS.mece)) === JSON.stringify(
-      ['job', 'input_question', 'framework_type', 'framework_name', 'thoughts', 'categories', 'validation', 'alternatives']));
+      ['job', 'input_question', 'framework_type', 'framework_name', 'worksheet', 'categories', 'validation', 'alternatives']));
   check('skeleton: frozen', Object.isFrozen(m.RECORD_SKELETON) && Object.isFrozen(m.AGENT_SKELETONS));
   check('canonicalJson sorts keys and drops whitespace', m.canonicalJson({ b: 1, a: [2, { d: 1, c: 'x' }] }) === '{"a":[2,{"c":"x","d":1}],"b":1}');
   check('recordSha256 is 64 hex', /^[0-9a-f]{64}$/.test(m.recordSha256(r3())));
@@ -540,6 +540,23 @@ for (const [label, rec] of [['record-3', r3()], ['record-2', r2()], ['same-conte
   check('M30 without frontmatter starts with the H1', body.startsWith(m.identity(r).h1 + '\n'));
   check('M30 the body is the same text without the frontmatter block', full.endsWith(body) && /^---\n[\s\S]*?\n---\n\n?$/.test(full.slice(0, full.length - body.length)));
   check('M30 the body holds no frontmatter key line', !/^record_sha256:/m.test(body));
+}
+
+// M31 (plan 408-10) the rendered pyramid shows both worksheets in full (owner ruling 2026-12-11)
+{
+  const r = r3();
+  const t = m.renderArtifact(r, { frontmatter: true });
+  const ci = t.indexOf('Complication worksheet:');
+  const si = t.indexOf('### Structure worksheet');
+  check('M31 the complication worksheet heading appears once', ci !== -1 && t.split('Complication worksheet:').length === 2);
+  check('M31 the structure worksheet heading appears once', si !== -1 && t.split('### Structure worksheet').length === 2);
+  check('M31 the render holds no "Reasoning steps" heading', !/Reasoning steps/.test(t));
+  const ws = r.scqa.complication.worksheet;
+  const cRows = ['obvious', 'opposite', 'unquestioned_assumption', 'contrarian', 'hidden_tension', 'opportunity_signal', 'synthesis'];
+  check('M31 every complication row is shown after its heading', cRows.every((k) => t.indexOf(ws[k]) > ci), cRows.filter((k) => !(t.indexOf(ws[k]) > ci)));
+  const mw = r.mece.worksheet;
+  const mRows = ['first_principles', 'framework_application', 'exhaustiveness', 'exclusivity', 'abstraction', 'refinement', 'alternative', 'final'];
+  check('M31 every structure row is shown after its heading', mRows.every((k) => t.indexOf(mw[k], si) > si), mRows.filter((k) => !(t.indexOf(mw[k], si) > si)));
 }
 
 // ---------------------------------------------------------------- end
