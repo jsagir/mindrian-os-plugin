@@ -405,6 +405,143 @@ const sha = (s) => crypto.createHash('sha256').update(s, 'utf8').digest('hex');
   check('M23 an empty choice is gate_mismatch', m.answerMeaning(1, 'approve', [], a1).reason === 'gate_mismatch');
 }
 
+// ---------------------------------------------------------------- Task 3: T20 (render half)
+
+const FM_KEYS = ['type', 'methodology', 'mode', 'status', 'created', 'record_sha256', 'isolation', 'mece_cycles',
+  'pyramid_cycles', 'evidence_basis', 'method_source', 'theo_recipe', 'owner_text_sha256'];
+function frontmatterOf(text) {
+  const mt = /^---\n([\s\S]*?)\n---\n/.exec(text);
+  if (!mt) return null;
+  return mt[1].split('\n').map((line) => {
+    const i = line.indexOf(':');
+    return [line.slice(0, i), line.slice(i + 1).trim()];
+  });
+}
+const unq = (v) => v.replace(/^"(.*)"$/, '$1');
+const sameContext = () => {
+  const r = r3();
+  r.transparency.isolation = 'same-context';
+  r.transparency.isolation_reason = 'the agent dispatch was not available in this session';
+  return r;
+};
+
+// M24
+{
+  const r = r3();
+  const t = m.renderArtifact(r, { frontmatter: true });
+  check('M24 starts with ---', typeof t === 'string' && t.startsWith('---\n'));
+  const fm = frontmatterOf(t) || [];
+  check('M24 frontmatter keys in order', JSON.stringify(fm.map((x) => x[0])) === JSON.stringify(FM_KEYS), fm.map((x) => x[0]));
+  const v = Object.fromEntries(fm.map(([k, x]) => [k, unq(x)]));
+  check('M24 fixed values', v.type === 'opportunity-pyramid' && v.methodology === 'structure-argument' && v.mode === 'opportunity'
+    && v.status === 'hypothesis' && v.method_source === 'method-text', v);
+  check('M24 created and record_sha256', v.created === '2026-12-11' && v.record_sha256 === m.recordSha256(r) && /^[0-9a-f]{64}$/.test(v.record_sha256));
+  check('M24 isolation and cycles', v.isolation === 'agent' && v.mece_cycles === '1' && v.pyramid_cycles === '1', v);
+  check('M24 theo_recipe and owner_text_sha256', v.theo_recipe === m.THEO_RECIPE && v.owner_text_sha256 === m.OWNER_TEXT_SHA256, v);
+  check('M24 theo_recipe is quoted (colon, parenthesis or at sign)', fm.find((x) => x[0] === 'theo_recipe')[1].startsWith('"'));
+  check('M24 no artifact_id key and no date key', !/^artifact_id:/m.test(t) && !/^date:/m.test(t));
+}
+
+// M25
+{
+  const t3 = m.renderArtifact(r3(), { frontmatter: true });
+  check('M25 evidence_basis reasoning+room for record-3', /^evidence_basis: reasoning\+room$/m.test(t3));
+  const r = r3(); r.pyramid.l3[0].points[0].tag = 'reasoning'; r.pyramid.l3[0].points[0].text = 'The absence log lists Monday gaps';
+  const t = m.renderArtifact(r, { frontmatter: true });
+  check('M25 evidence_basis reasoning when every tag is reasoning', /^evidence_basis: reasoning$/m.test(t));
+}
+
+// M26
+{
+  const r = r3();
+  const t = m.renderArtifact(r, { frontmatter: true });
+  const first = t.split('\n').find((line) => line.startsWith('# '));
+  check('M26 the first # line is identity(record).h1', first === m.identity(r).h1, first);
+  const re = /^# (.+)$/m.exec(t);
+  check('M26 artifact-id title extraction reads the topic line', !!re && re[1].trim() === 'Opportunity pyramid: ' + r.topic);
+}
+
+// M27 body order and contents
+{
+  const r = r3();
+  const t = m.renderArtifact(r, { frontmatter: true });
+  const heads = ['## Summary', '## Phase 0', '## Phase 1', '## Phase 2', '## Phase 3', '## Phase 4',
+    '## Opportunity framing', '## Reasoning transparency', '## Quality checklist', '## Method'];
+  const pos = heads.map((h) => t.indexOf('\n' + h));
+  check('M27 sections in owner order', pos.every((p) => p > 0) && pos.every((p, i) => i === 0 || p > pos[i - 1]), pos);
+  const section = (h) => { const a = t.indexOf('\n' + h); const b = t.indexOf('\n## ', a + 1); return t.slice(a, b === -1 ? t.length : b); };
+  const p2 = section('## Phase 2');
+  check('M27 Phase 2 holds situation, complication, question and the two rejected questions',
+    p2.includes(r.scqa.situation) && p2.includes(r.scqa.complication.complication.split('\n\n')[0]) && p2.includes(r.scqa.question)
+    && r.scqa.rejected_questions.every((q) => p2.includes(q.text)));
+  check('M27 no answer section', !/^#+ .*answer/im.test(t));
+  const p3 = section('## Phase 3');
+  check('M27 Phase 3 holds the categories, validation, cycles, the Phase 0 comparison and the alternatives',
+    r.mece.categories.every((c) => p3.includes(c.name) && p3.includes(c.scope)) && p3.includes(r.mece.phase0_comparison)
+    && p3.includes(r.mece.alternatives[0].framework) && /cycles?:? *1/i.test(p3) && /mutually exclusive/i.test(p3));
+  const p4 = section('## Phase 4');
+  const lines4 = p4.split('\n');
+  const l1Line = lines4.findIndex((x) => x.includes(r.pyramid.l1.text));
+  check('M27 Phase 4 holds L1 as the top list item', l1Line > 0 && /^- /.test(lines4[l1Line]));
+  check('M27 Phase 4 holds each L2 with insight and implication, nested', r.pyramid.l2.every((x) => {
+    const i = lines4.findIndex((line) => line.includes(x.insight));
+    return i > l1Line && /^ {2,}- /.test(lines4[i]) && p4.includes(x.implication);
+  }));
+  check('M27 Phase 4 holds each L3 point with its tag in brackets and its suggests line, nested deeper', r.pyramid.l3.every((g) => g.points.every((pt) => {
+    const i = lines4.findIndex((line) => line.includes(pt.text));
+    return i > 0 && /^ {4,}- /.test(lines4[i]) && lines4[i].includes('[' + pt.tag + ']') && p4.includes(pt.suggests);
+  })));
+  const of = section('## Opportunity framing');
+  check('M27 Opportunity framing holds ERRC and the characterization', ['eliminate', 'reduce', 'raise', 'create'].every((k) => of.includes(r.errc[k]))
+    && of.includes(r.characterization.type) && of.includes(r.characterization.value) && of.includes(r.characterization.position));
+  const p0 = section('## Phase 0');
+  const p1 = section('## Phase 1');
+  check('M27 Phase 0 and Phase 1 hold their record fields', p0.includes(r.phase0.explicit_request) && p0.includes(r.phase0.candidate_frameworks[1].name)
+    && p1.includes(r.phase1.assumptions[0].text) && p1.includes(r.phase1.synthesis.question_direction) && p1.includes(r.phase1.stakeholders.hidden[0].name));
+  const rt = section('## Reasoning transparency');
+  check('M27 Reasoning transparency holds decisions, assumptions and limits', rt.includes(r.transparency.decisions[0])
+    && rt.includes(r.transparency.assumptions[0]) && rt.includes(r.transparency.limits[0]));
+  const sm = section('## Summary');
+  check('M27 Summary holds L1, why it transforms, the question and the hypothesis line', sm.includes(r.pyramid.l1.text)
+    && sm.includes(r.pyramid.l1.transforms_because) && sm.includes(r.scqa.question)
+    && sm.includes('Every line is a hypothesis. The pyramid shows possibilities; it chooses no action.'));
+  const qc = section('## Quality checklist');
+  check('M27 Quality checklist records the model verdicts and cycle counts', /vertical: pass/i.test(qc) && /scqa alignment: pass/i.test(qc) && /cycles: 1/i.test(qc));
+}
+
+// M28 method line and isolation label
+{
+  const t = m.renderArtifact(r3(), { frontmatter: true });
+  check('M28 METHOD_LINE exactly once', t.split(m.METHOD_LINE).length === 2);
+  const method = t.slice(t.indexOf('\n## Method'));
+  check('M28 Method names the owner text sha256 and THEO_RECIPE', method.includes(m.METHOD_LINE) && method.includes(m.OWNER_TEXT_SHA256)
+    && method.includes(m.THEO_RECIPE) && method.includes('read at authoring time; no Theo call at run time'));
+  check('M28 agent isolation line', t.includes('The Complication and the categories were reasoned by a separate fresh-context reader of the same model.'));
+  const s = m.renderArtifact(sameContext(), { frontmatter: true });
+  const line = 'The Complication and the categories were reasoned in this conversation, not by a separate fresh reader.';
+  check('M28 same-context isolation line followed by the reason', s.includes(line)
+    && s.indexOf('the agent dispatch was not available in this session') > s.indexOf(line));
+  check('M28 same-context frontmatter isolation', /^isolation: same-context$/m.test(s));
+  check('M28 the word independent does not appear', !/independent/i.test(t) && !/independent/i.test(s));
+}
+
+// M29 house style of the rendered text
+for (const [label, rec] of [['record-3', r3()], ['record-2', r2()], ['same-context', sameContext()]]) {
+  const t = m.renderArtifact(rec, { frontmatter: true }).toLowerCase();
+  check('M29 ' + label + ': no lexicon phrase', m.NO_ANSWER_LEXICON.every((p) => !t.includes(p)), m.NO_ANSWER_LEXICON.filter((p) => t.includes(p)));
+  check('M29 ' + label + ': no em dash, en dash, box drawing or emoji', !/[\u2013\u2014\u2500-\u257F]|\p{Extended_Pictographic}/u.test(t));
+}
+
+// M30 the show form
+{
+  const r = r3();
+  const full = m.renderArtifact(r, { frontmatter: true });
+  const body = m.renderArtifact(r, { frontmatter: false });
+  check('M30 without frontmatter starts with the H1', body.startsWith(m.identity(r).h1 + '\n'));
+  check('M30 the body is the same text without the frontmatter block', full.endsWith(body) && /^---\n[\s\S]*?\n---\n\n?$/.test(full.slice(0, full.length - body.length)));
+  check('M30 the body holds no frontmatter key line', !/^record_sha256:/m.test(body));
+}
+
 // ---------------------------------------------------------------- end
 console.log('passed=' + passed + ' failed=' + failed);
 process.exit(failed === 0 ? 0 : 1);
