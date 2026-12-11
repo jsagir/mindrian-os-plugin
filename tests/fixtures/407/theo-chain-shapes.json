@@ -3,100 +3,565 @@
   "ask_payload": {
     "answer_mode": "structured_rows",
     "rows": [
-      { "chapterId": "ch03", "section": "FRAMEWORK", "score": 2.1, "snippet": "row one", "shape_match": true },
-      { "chapterId": "ch05", "section": "CONCEPT", "score": 1.7, "snippet": "row two", "shape_match": true },
-      { "chapterId": "ch01", "section": "HOOK", "score": 1.2, "snippet": "row three", "shape_match": false }
+      {
+        "chapterId": "ch03",
+        "section": "FRAMEWORK",
+        "score": 2.1,
+        "snippet": "row one",
+        "shape_match": true
+      },
+      {
+        "chapterId": "ch05",
+        "section": "CONCEPT",
+        "score": 1.7,
+        "snippet": "row two",
+        "shape_match": true
+      },
+      {
+        "chapterId": "ch01",
+        "section": "HOOK",
+        "score": 1.2,
+        "snippet": "row three",
+        "shape_match": false
+      }
     ],
     "search_mode": "lexical",
     "grounding_order": "shape_boosted",
     "problem_type_source": "signal",
     "rung_source": "signal",
-    "query_terms": ["which", "framework", "sequence"],
+    "query_terms": [
+      "which",
+      "framework",
+      "sequence"
+    ],
     "effective_top_k": 3,
-    "diagnostics": { "tool": "brain_ask" }
+    "diagnostics": {
+      "tool": "brain_ask"
+    }
   },
   "query_records": {
     "records": [
-      { "framework": "Four Lenses", "commands": ["/mos:four-lenses"] },
-      { "framework": "Jobs to Be Done (JTBD)", "commands": ["/mos:jtbd"] },
-      { "framework": "Red Teaming", "commands": [] }
+      {
+        "framework": "Four Lenses",
+        "commands": [
+          "/mos:four-lenses"
+        ]
+      },
+      {
+        "framework": "Jobs to Be Done (JTBD)",
+        "commands": [
+          "/mos:jtbd"
+        ]
+      },
+      {
+        "framework": "Red Teaming",
+        "commands": []
+      }
     ]
   },
   "replies": {
     "old_build": {
       "problem_type": "IllDefined",
       "chain": [
-        { "step": 1, "rank": 1, "framework": "Four Lenses", "degree": 159 },
-        { "step": 2, "rank": 2, "framework": "Jobs to Be Done (JTBD)", "degree": 631 },
-        { "step": 3, "rank": 3, "framework": "Red Teaming", "degree": 40 }
+        {
+          "step": 1,
+          "rank": 1,
+          "framework": "Four Lenses",
+          "degree": 159
+        },
+        {
+          "step": 2,
+          "rank": 2,
+          "framework": "Jobs to Be Done (JTBD)",
+          "degree": 631
+        },
+        {
+          "step": 3,
+          "rank": 3,
+          "framework": "Red Teaming",
+          "degree": 40
+        }
       ],
       "ranking": "pedagogical",
-      "evidence": { "linked_frameworks_for_type": 46 },
-      "coverage": { "matched": 1, "total": 4, "status": "partial" },
-      "diagnostics": { "tool": "recommend_chain" }
+      "evidence": {
+        "linked_frameworks_for_type": 46
+      },
+      "coverage": {
+        "matched": 1,
+        "total": 4,
+        "status": "partial"
+      },
+      "diagnostics": {
+        "tool": "recommend_chain"
+      }
     },
     "old_build_watchers": {
       "problem_type": "IllDefined",
       "chain": [
-        { "step": 1, "rank": 1, "framework": "Four Lenses", "degree": 159 },
-        { "step": 2, "rank": 2, "framework": "Jobs to Be Done (JTBD)", "degree": 631, "watchers": [{ "framework": "Red Teaming", "relation": "watches" }] },
-        { "step": 3, "rank": 3, "framework": "Red Teaming", "degree": 40 }
+        {
+          "step": 1,
+          "rank": 1,
+          "framework": "Four Lenses",
+          "degree": 159
+        },
+        {
+          "step": 2,
+          "rank": 2,
+          "framework": "Jobs to Be Done (JTBD)",
+          "degree": 631,
+          "watchers": [
+            {
+              "framework": "Red Teaming",
+              "relation": "watches"
+            }
+          ]
+        },
+        {
+          "step": 3,
+          "rank": 3,
+          "framework": "Red Teaming",
+          "degree": 40
+        }
       ],
       "ranking": "pedagogical",
-      "evidence": { "linked_frameworks_for_type": 46 },
-      "coverage": { "matched": 1, "total": 4, "status": "partial" },
-      "diagnostics": { "tool": "recommend_chain" }
+      "evidence": {
+        "linked_frameworks_for_type": 46
+      },
+      "coverage": {
+        "matched": 1,
+        "total": 4,
+        "status": "partial"
+      },
+      "diagnostics": {
+        "tool": "recommend_chain"
+      }
     },
     "phase53": {
       "problem_type": "IllDefined",
       "chain": [
-        { "step": 1, "rank": 1, "framework": "Four Lenses", "degree": 159, "provenance_tier": "owner", "zz_unannounced": "CANARY407SYNC" },
-        { "step": 2, "rank": 2, "framework": "Jobs to Be Done (JTBD)", "degree": 631, "provenance_tier": "corpus", "tier_n_chunks": 12, "tier_n_sources": 3 },
-        { "step": 3, "rank": 3, "framework": "Red Teaming", "degree": 40, "provenance_tier": "general" }
+        {
+          "step": 1,
+          "rank": 1,
+          "framework": "Four Lenses",
+          "degree": 159,
+          "provenance_tier": "owner",
+          "zz_unannounced": "CANARY407SYNC"
+        },
+        {
+          "step": 2,
+          "rank": 2,
+          "framework": "Jobs to Be Done (JTBD)",
+          "degree": 631,
+          "provenance_tier": "corpus",
+          "tier_n_chunks": 12,
+          "tier_n_sources": 3
+        },
+        {
+          "step": 3,
+          "rank": 3,
+          "framework": "Red Teaming",
+          "degree": 40,
+          "provenance_tier": "general"
+        }
       ],
       "ranking": "pedagogical",
-      "evidence": { "linked_frameworks_for_type": 46 },
-      "coverage": { "matched": 1, "total": 4, "status": "partial" },
-      "diagnostics": { "tool": "recommend_chain" },
+      "evidence": {
+        "linked_frameworks_for_type": 46
+      },
+      "coverage": {
+        "matched": 1,
+        "total": 4,
+        "status": "partial"
+      },
+      "diagnostics": {
+        "tool": "recommend_chain"
+      },
       "chain_tier": "general",
       "zz_unannounced": "CANARY407SYNC"
     },
     "partial": {
       "problem_type": "IllDefined",
       "chain": [
-        { "step": 1, "rank": 1, "framework": "Four Lenses", "degree": 159, "provenance_tier": "owner" },
-        { "step": 2, "rank": 2, "framework": "Jobs to Be Done (JTBD)", "degree": 631, "provenance_tier": "owner" },
-        { "step": 3, "rank": 3, "framework": "Red Teaming", "degree": 40 }
+        {
+          "step": 1,
+          "rank": 1,
+          "framework": "Four Lenses",
+          "degree": 159,
+          "provenance_tier": "owner"
+        },
+        {
+          "step": 2,
+          "rank": 2,
+          "framework": "Jobs to Be Done (JTBD)",
+          "degree": 631,
+          "provenance_tier": "owner"
+        },
+        {
+          "step": 3,
+          "rank": 3,
+          "framework": "Red Teaming",
+          "degree": 40
+        }
       ],
       "ranking": "pedagogical",
-      "evidence": { "linked_frameworks_for_type": 46 },
-      "coverage": { "matched": 1, "total": 4, "status": "partial" },
-      "diagnostics": { "tool": "recommend_chain" }
+      "evidence": {
+        "linked_frameworks_for_type": 46
+      },
+      "coverage": {
+        "matched": 1,
+        "total": 4,
+        "status": "partial"
+      },
+      "diagnostics": {
+        "tool": "recommend_chain"
+      }
     },
     "conflict": {
       "problem_type": "IllDefined",
       "chain": [
-        { "step": 1, "rank": 1, "framework": "Four Lenses", "degree": 159, "provenance_tier": "owner" },
-        { "step": 2, "rank": 2, "framework": "Jobs to Be Done (JTBD)", "degree": 631, "provenance_tier": "owner" },
-        { "step": 3, "rank": 3, "framework": "Red Teaming", "degree": 40, "provenance_tier": "general" }
+        {
+          "step": 1,
+          "rank": 1,
+          "framework": "Four Lenses",
+          "degree": 159,
+          "provenance_tier": "owner"
+        },
+        {
+          "step": 2,
+          "rank": 2,
+          "framework": "Jobs to Be Done (JTBD)",
+          "degree": 631,
+          "provenance_tier": "owner"
+        },
+        {
+          "step": 3,
+          "rank": 3,
+          "framework": "Red Teaming",
+          "degree": 40,
+          "provenance_tier": "general"
+        }
       ],
       "ranking": "pedagogical",
-      "evidence": { "linked_frameworks_for_type": 46 },
-      "coverage": { "matched": 1, "total": 4, "status": "partial" },
-      "diagnostics": { "tool": "recommend_chain" },
+      "evidence": {
+        "linked_frameworks_for_type": 46
+      },
+      "coverage": {
+        "matched": 1,
+        "total": 4,
+        "status": "partial"
+      },
+      "diagnostics": {
+        "tool": "recommend_chain"
+      },
       "chain_tier": "owner"
     },
     "unknown_tier": {
       "problem_type": "IllDefined",
       "chain": [
-        { "step": 1, "rank": 1, "framework": "Four Lenses", "degree": 159, "provenance_tier": "owner" },
-        { "step": 2, "rank": 2, "framework": "Jobs to Be Done (JTBD)", "degree": 631, "provenance_tier": "community" },
-        { "step": 3, "rank": 3, "framework": "Red Teaming", "degree": 40, "provenance_tier": "owner" }
+        {
+          "step": 1,
+          "rank": 1,
+          "framework": "Four Lenses",
+          "degree": 159,
+          "provenance_tier": "owner"
+        },
+        {
+          "step": 2,
+          "rank": 2,
+          "framework": "Jobs to Be Done (JTBD)",
+          "degree": 631,
+          "provenance_tier": "community"
+        },
+        {
+          "step": 3,
+          "rank": 3,
+          "framework": "Red Teaming",
+          "degree": 40,
+          "provenance_tier": "owner"
+        }
       ],
       "ranking": "pedagogical",
-      "evidence": { "linked_frameworks_for_type": 46 },
-      "coverage": { "matched": 1, "total": 4, "status": "partial" },
-      "diagnostics": { "tool": "recommend_chain" }
+      "evidence": {
+        "linked_frameworks_for_type": 46
+      },
+      "coverage": {
+        "matched": 1,
+        "total": 4,
+        "status": "partial"
+      },
+      "diagnostics": {
+        "tool": "recommend_chain"
+      }
     }
+  },
+  "expected": {
+    "_note": "Captured from the code at HEAD before plan 407-12 Task 2 (unchanged brain-client.cjs, chain-recommender.cjs, theo-ask.cjs, theo-face.cjs). Never regenerate after Task 2 starts.",
+    "old_build_envelope": {
+      "answer_mode": "structured_rows",
+      "rows": [
+        {
+          "chapterId": "ch03",
+          "section": "FRAMEWORK",
+          "score": 2.1,
+          "snippet": "row one",
+          "shape_match": true
+        },
+        {
+          "chapterId": "ch05",
+          "section": "CONCEPT",
+          "score": 1.7,
+          "snippet": "row two",
+          "shape_match": true
+        },
+        {
+          "chapterId": "ch01",
+          "section": "HOOK",
+          "score": 1.2,
+          "snippet": "row three",
+          "shape_match": false
+        }
+      ],
+      "search_mode": "lexical",
+      "grounding_order": "shape_boosted",
+      "problem_type_source": "signal",
+      "rung_source": "signal",
+      "effective_top_k": 3,
+      "diagnostics": {
+        "tool": "brain_ask"
+      },
+      "directive": {
+        "guided": {
+          "questions": [],
+          "framework": "Four Lenses",
+          "stage": "IllDefined"
+        }
+      },
+      "next_gate": {
+        "sub_shape": "F.1",
+        "options": [
+          {
+            "framework": "Four Lenses",
+            "confidence": 0.9,
+            "commands": [
+              "four-lenses"
+            ],
+            "theo_rank": 1,
+            "has_command": true
+          },
+          {
+            "framework": "Jobs to Be Done (JTBD)",
+            "confidence": 0.8,
+            "commands": [
+              "jtbd"
+            ],
+            "theo_rank": 2,
+            "has_command": true
+          },
+          {
+            "framework": "Red Teaming",
+            "confidence": 0.7,
+            "commands": [],
+            "theo_rank": 3,
+            "has_command": false
+          }
+        ]
+      },
+      "grounding": {
+        "source": "theo",
+        "answer_mode": "structured_rows",
+        "rows": [
+          {
+            "chapterId": "ch03",
+            "section": "FRAMEWORK",
+            "score": 2.1,
+            "snippet": "row one"
+          },
+          {
+            "chapterId": "ch05",
+            "section": "CONCEPT",
+            "score": 1.7,
+            "snippet": "row two"
+          },
+          {
+            "chapterId": "ch01",
+            "section": "HOOK",
+            "score": 1.2,
+            "snippet": "row three"
+          }
+        ],
+        "problem_type": "IllDefined",
+        "problem_type_source": "signal",
+        "rung_source": "structured",
+        "coverage": {
+          "matched": 1,
+          "total": 4,
+          "status": "partial"
+        },
+        "chain_coverage": null,
+        "coverage_label": "unknown",
+        "evidence": {
+          "linked_frameworks_for_type": 46
+        },
+        "grounding_order": "shape_boosted",
+        "chain_status": "ok",
+        "confidence_source": "theo_rank_blend",
+        "option_order": "theo_rank"
+      }
+    },
+    "old_build_offer": {
+      "problem_type": "IllDefined",
+      "chain": [
+        {
+          "step": 1,
+          "rank": 1,
+          "framework": "Four Lenses",
+          "degree": 159
+        },
+        {
+          "step": 2,
+          "rank": 2,
+          "framework": "Jobs to Be Done (JTBD)",
+          "degree": 631
+        },
+        {
+          "step": 3,
+          "rank": 3,
+          "framework": "Red Teaming",
+          "degree": 40
+        }
+      ],
+      "grounded": true,
+      "unmapped_count": 1,
+      "chain_input": [
+        "Four Lenses",
+        "Jobs to Be Done (JTBD)",
+        "Red Teaming"
+      ],
+      "note": null
+    },
+    "old_build_ask_result": {
+      "asked": true,
+      "origin": "http://127.0.0.1:1",
+      "handles_sent": {
+        "problem_type": "IllDefined",
+        "frameworks": []
+      },
+      "handles_on_wire": [
+        "problem_type"
+      ],
+      "handles_fingerprint": "sha256:d00a6055ecd0a983fd40236e0c41d30d143658562c5943cb14c24d1778e5724b",
+      "queries_sent": 3,
+      "rows_returned": {
+        "find_frameworks": 0,
+        "commands": 0,
+        "route": 3,
+        "neighborhood": 0
+      },
+      "refusals": [],
+      "asked_at": "2026-12-11T00:00:00.000Z",
+      "results": {
+        "chapters": [],
+        "commands": [],
+        "route": [
+          {
+            "step": 1,
+            "rank": 1,
+            "framework": "Four Lenses",
+            "degree": 159
+          },
+          {
+            "step": 2,
+            "rank": 2,
+            "framework": "Jobs to Be Done (JTBD)",
+            "degree": 631
+          },
+          {
+            "step": 3,
+            "rank": 3,
+            "framework": "Red Teaming",
+            "degree": 40
+          }
+        ],
+        "neighborhoods": []
+      }
+    },
+    "old_build_face_body": "## Provenance\n\nAsked Theo (http://127.0.0.1:1) at 2026-12-11T00:00:00.000Z with these handles: lens IllDefined. 3 queries, 3 rows, refusals: none.\n\n## FeyMinto: what Theo suggests for this nest\n\nFrameworks (the route in order, then any neighborhood framework not in the route):\n- Step 1: Four Lenses - capability stub (framework) (source: theo recommend_chain)\n- Step 2: Jobs to Be Done (JTBD) - capability stub (framework) (source: theo recommend_chain)\n- Step 3: Red Teaming - capability stub (framework) (source: theo recommend_chain)\nOperations: Theo returned none.\nCommands: Theo returned none.\n\n## Command sources for this nest\n\nLedger sequence: see [CONTEXT.md section 2](CONTEXT.md) (2 names; 1 agree with another source; stamp fixture-stamp) (source: ledger, see CONTEXT.md section 2)\nListed by two or more sources:\n- /mos:diagnose - capability stub (command) (source: contract; navigator table; ledger, see CONTEXT.md section 2)\n1 more name is only in the ledger sequence; see CONTEXT.md section 2 (source: ledger, see CONTEXT.md section 2)\n\n## Why it fits the unresolved question\n\nFour Lenses: Theo lists it for the IllDefined lens; the open question this nest is working on is in [BRIEF.md](BRIEF.md#the-question-that-matters-now).\nJobs to Be Done (JTBD): Theo lists it for the IllDefined lens; the open question this nest is working on is in [BRIEF.md](BRIEF.md#the-question-that-matters-now).\nRed Teaming: Theo lists it for the IllDefined lens; the open question this nest is working on is in [BRIEF.md](BRIEF.md#the-question-that-matters-now).\n\n## Limitations\n\nTheo answered for the lens, not for this nest: its problem-type reads take no section or job (THEO-PREP item 1).\nrecommend_chain does not know which frameworks this nest already used (THEO-PREP item 2).\nTheo listed 0 chapters for this lens; the total chapter count was not returned to this face.\nA suggestion here has not run. Runnable here means a command exists on this install, not that it was used.\n",
+    "old_build_face_frontmatter_keys": [
+      "asked",
+      "asked_at",
+      "edit_recorded_in",
+      "edit_surface",
+      "face",
+      "handles_fingerprint",
+      "handles_frameworks",
+      "handles_job_id",
+      "handles_on_wire",
+      "handles_problem_type",
+      "handles_section_kind",
+      "not_asked_reason",
+      "queries_sent",
+      "refusals",
+      "room_id",
+      "rows_commands",
+      "rows_find_frameworks",
+      "rows_neighborhood",
+      "rows_route",
+      "suggested_commands",
+      "suggested_frameworks",
+      "theo_origin"
+    ],
+    "old_build_face_frontmatter": {
+      "face": "feyminto-theo",
+      "room_id": "room-fixture",
+      "asked": true,
+      "not_asked_reason": null,
+      "theo_origin": "http://127.0.0.1:1",
+      "handles_problem_type": "IllDefined",
+      "handles_section_kind": null,
+      "handles_job_id": null,
+      "handles_frameworks": "none",
+      "handles_on_wire": "problem_type",
+      "handles_fingerprint": "sha256:d00a6055ecd0a983fd40236e0c41d30d143658562c5943cb14c24d1778e5724b",
+      "queries_sent": 3,
+      "rows_find_frameworks": 0,
+      "rows_commands": 0,
+      "rows_route": 3,
+      "rows_neighborhood": 0,
+      "refusals": "none",
+      "asked_at": "2026-12-11T00:00:00.000Z",
+      "edit_surface": "none: every field on this face is generated",
+      "edit_recorded_in": "none (generated face)",
+      "suggested_commands": "",
+      "suggested_frameworks": "Four Lenses,Jobs to Be Done (JTBD),Red Teaming"
+    },
+    "old_build_face_recommendations": [
+      {
+        "kind": "framework",
+        "name": "Four Lenses",
+        "capability": "capability stub (framework)",
+        "capability_cli": "runnable",
+        "capability_mcp": "runnable",
+        "source": "theo recommend_chain",
+        "rank": 1
+      },
+      {
+        "kind": "framework",
+        "name": "Jobs to Be Done (JTBD)",
+        "capability": "capability stub (framework)",
+        "capability_cli": "runnable",
+        "capability_mcp": "runnable",
+        "source": "theo recommend_chain",
+        "rank": 2
+      },
+      {
+        "kind": "framework",
+        "name": "Red Teaming",
+        "capability": "capability stub (framework)",
+        "capability_cli": "runnable",
+        "capability_mcp": "runnable",
+        "source": "theo recommend_chain",
+        "rank": 3
+      }
+    ]
   }
 }

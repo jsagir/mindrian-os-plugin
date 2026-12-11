@@ -42,13 +42,12 @@ const BRAIN_CLIENT = path.join(ROOT, 'lib', 'core', 'brain-client.cjs');
 const CHAIN_RECOMMENDER = path.join(ROOT, 'lib', 'brain', 'chain-recommender.cjs');
 const THEO_ASK = path.join(ROOT, 'lib', 'core', 'feyminto', 'theo-ask.cjs');
 const THEO_FACE = path.join(ROOT, 'lib', 'core', 'feyminto', 'theo-face.cjs');
-const CAPABILITY = path.join(ROOT, 'lib', 'core', 'feyminto', 'capability.cjs');
-const COMMAND_SOURCES = path.join(ROOT, 'lib', 'core', 'feyminto', 'command-sources.cjs');
 const DOC = path.join(ROOT, 'docs', 'THEO-CONSUMPTION.md');
 const QUERY_PATTERNS = path.join(ROOT, 'references', 'brain', 'query-patterns.md');
 const AGENT = path.join(ROOT, 'agents', 'decision-auditor.md');
 
 const CANARY = 'CANARY407SYNC';
+const DASH_RE = new RegExp('[' + String.fromCharCode(0x2013) + String.fromCharCode(0x2014) + ']');
 const FIXED_NOW = '2026-12-11T00:00:00.000Z';
 const FACE_SECTION = 'problem-definition';
 const H_SUGG = '## FeyMinto: what Theo suggests for this nest';
@@ -128,16 +127,31 @@ async function runOffer(name) {
   }
 }
 
+// The face input has the shape of the input builder of tests/test-36925-theo-face.cjs, with fixed local inputs in
+// place of the live capability marker and command sources: those read repo data (the command registry, the ledger
+// and its release stamp) that changes on every cut, and the S5 snapshot must change only when the Theo read
+// changes. The capability stub has the capability.cjs capabilityFor contract.
+function capabilityStub(name, opts) {
+  const kind = opts && opts.kind;
+  return { known: true, cli: 'runnable', mcp: 'runnable', label: 'capability stub (' + (kind || 'unknown') + ')' };
+}
+const SOURCES_STUB = Object.freeze({
+  contract: { names: ['diagnose'] },
+  navigator_table: { names: ['diagnose'] },
+  ledger: { names: ['diagnose', 'root-cause'], provenance: { stamp: 'fixture-stamp' } },
+  agreement: ['diagnose'],
+  contract_only: [],
+  table_only: [],
+  ledger_only: ['root-cause'],
+});
 function faceInput(askRes) {
-  const cap = require(CAPABILITY);
-  const cs = require(COMMAND_SOURCES);
   return {
     identity: { ok: true, room_id: 'room-fixture', repaired: false },
     section: FACE_SECTION,
     ask: askRes,
-    capabilityFor: cap.capabilityFor,
-    sources: cs.sourcesForSection(FACE_SECTION),
-    sectionMarker: cap.sectionMarker,
+    capabilityFor: capabilityStub,
+    sources: clone(SOURCES_STUB),
+    sectionMarker: null,
     now: () => FIXED_NOW,
   };
 }
@@ -388,7 +402,7 @@ leg('S12', 'docs: the usage note and the response-reading lines', async () => {
     Object.values(PHRASE));
   const missing = names.filter((n) => doc.indexOf(n) === -1);
   assert.deepStrictEqual(missing, [], 'the doc lacks');
-  assert.ok(!/[–—]/.test(doc), 'the doc holds an em or en dash');
+  assert.ok(!DASH_RE.test(doc), 'the doc holds an em or en dash');
   const qp = fs.readFileSync(QUERY_PATTERNS, 'utf8');
   const qpMissing = ['tier_words', 'chain_tier_words'].concat(Object.values(PHRASE)).filter((n) => qp.indexOf(n) === -1);
   assert.deepStrictEqual(qpMissing, [], 'query-patterns.md lacks');
@@ -401,7 +415,7 @@ leg('S13', 'the decision auditor has exactly one THEO_RECIPE line in a valid for
   const ok = lines[0] === 'THEO_RECIPE: none (no Theo recipe yet)'
     || /^THEO_RECIPE: id=\S+ version=\S+ read_at=\d{4}-\d{2}-\d{2}$/.test(lines[0]);
   assert.ok(ok, 'THEO_RECIPE line form: ' + lines[0]);
-  assert.ok(!/[–—]/.test(text), 'em or en dash in the agent');
+  assert.ok(!DASH_RE.test(text), 'em or en dash in the agent');
   assert.ok(text.indexOf('brain_') === -1 && text.indexOf('mcp__') === -1, 'tool name in the agent');
 });
 
