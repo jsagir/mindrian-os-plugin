@@ -162,10 +162,10 @@ passes('M1 record-2 passes every check', r2());
 
 // M9 rule 8
 {
-  let r = r3(); r.errc.reduce = 'Friday overtime — mostly'; failsRule('M9 rule 8: an em dash', r, 8);
-  r = r3(); r.phase1.stated.history = 'from spring – summer'; failsRule('M9 rule 8: an en dash', r, 8);
+  let r = r3(); r.errc.reduce = 'Friday overtime \u2014 mostly'; failsRule('M9 rule 8: an em dash', r, 8);
+  r = r3(); r.phase1.stated.history = 'from spring \u2013 summer'; failsRule('M9 rule 8: an en dash', r, 8);
   r = r3(); r.transparency.decisions = ['chose the map \u{1F680}']; failsRule('M9 rule 8: an emoji', r, 8);
-  r = r3(); r.scqa.situation = 'A factory │ two buyers'; failsRule('M9 rule 8: a box-drawing character', r, 8);
+  r = r3(); r.scqa.situation = 'A factory \u2502 two buyers'; failsRule('M9 rule 8: a box-drawing character', r, 8);
 }
 
 // M10 rule 9
