@@ -484,6 +484,303 @@ async function main() {
     assert.deepEqual(changed, []);
   });
 
+  // ================================================================== L legs: the writes
+  const { computeArtifactId } = require(path.join(REPO, 'lib', 'core', 'artifact-id.cjs'));
+  const { getArtifactId } = require(path.join(REPO, 'lib', 'core', 'content-artifacts.cjs'));
+  const oppOps = require(path.join(REPO, 'lib', 'core', 'opportunity-ops.cjs'));
+  const harvest = require(path.join(REPO, 'lib', 'core', 'eureka', 'opportunity-harvest.cjs'));
+
+  function nodeOf(room, id) {
+    return withRo(room, (db) => {
+      const row = db.prepare('SELECT id, type, review_status, properties FROM nodes WHERE id = ?').get(id);
+      if (!row) return null;
+      let props = {};
+      try { props = JSON.parse(row.properties || '{}'); } catch (_e) { props = {}; }
+      return { id: row.id, type: row.type, review_status: row.review_status, props };
+    });
+  }
+  function edgesFrom(room, id) {
+    return withRo(room, (db) => db.prepare('SELECT source, target, type, review_status FROM edges WHERE source = ? ORDER BY type, target').all(id)
+      .map((e) => ({ source: e.source, target: e.target, type: e.type, review_status: e.review_status })));
+  }
+  function oppIds(room) {
+    return withRo(room, (db) => db.prepare("SELECT id FROM nodes WHERE type = 'opportunity' ORDER BY id").all().map((r) => r.id));
+  }
+  function markerOf(room, sha) {
+    return withRo(room, (db) => navigation.readDoorEvent(db, 'mcp_client_event_logged', 'opportunity_pyramid_filed:' + sha));
+  }
+  function expectedArtifactId(room, r) {
+    const id = op.identity(r);
+    return computeArtifactId(room, id.slug, id.h1.replace(/^# /, ''), r.created);
+  }
+  function claimIdOf(room, r) {
+    return navigation.REASONING_NODE_ID('claim:artifact', expectedArtifactId(room, r));
+  }
+  function candNodeId(r, n) {
+    return navigation.OPPORTUNITY_NODE_ID(op.identity(r).session_id, op.candidates(r)[n - 1].name);
+  }
+  function ok0(res) {
+    assert.equal(res.code, 0, 'exit code: ' + JSON.stringify(res.json).slice(0, 600));
+    assert.equal(res.json.ok, true);
+    assert.equal(res.json.subcommand, 'file');
+  }
+  const failSupports = (db, e) => (e.edge_type === 'SUPPORTS' ? { ok: false, reason: 'injected_edge_failure' } : navigation.writeEdge(db, e));
+
+  // L1 shared state for L11, L12 and L13.
+  const L1 = {};
+  await leg('L1 record-3, card 1 [cand-1, pyramid-only], card 2 [cand-3]: the pyramid, its nodes, two candidates with per-category SUPPORTS, the marker (T8)', async () => {
+    const ctx = await freshRoom();
+    const r = variant(REC3);
+    const id = op.identity(r);
+    L1.bankBefore = oppOps.computeOpportunityBankState(ctx.room);
+    L1.listBefore = oppOps.listOpportunities(ctx.room);
+    const gates = await approvedFlow(ctx, r, [candId(r, 1), 'pyramid-only'], { chosen: [candId(r, 3)], verdict: 'approve' });
+    const f = writeRecord(r);
+    const res = await fileRun(ctx, f, gates);
+    ok0(res);
+    Object.assign(L1, { ctx, r, f, gates, res });
+    const abs = path.join(ctx.room, id.rel_path);
+    assert.ok(fs.existsSync(abs), 'pyramid at ' + id.rel_path);
+    const text = fs.readFileSync(abs, 'utf8');
+    const artifactId = expectedArtifactId(ctx.room, r);
+    assert.match(text, new RegExp('^---\\nartifact_id: ' + artifactId + '\\n'));
+    assert.ok(text.indexOf('record_sha256: ' + id.record_sha256) !== -1);
+    const claimId = navigation.REASONING_NODE_ID('claim:artifact', artifactId);
+    const claim = nodeOf(ctx.room, claimId);
+    assert.ok(claim, 'claim node ' + claimId);
+    assert.equal(claim.props.epistemic_type, 'hypothesis');
+    const claimEdges = edgesFrom(ctx.room, claimId).filter((e) => e.type === 'SOURCED_FROM').map((e) => e.target);
+    assert.ok(claimEdges.includes(ROOM_SOURCE), 'claim SOURCED_FROM the room source: ' + JSON.stringify(claimEdges));
+    const artifactNodeId = getArtifactId(abs, ctx.room);
+    assert.equal(artifactNodeId, 'opportunity-bank/' + id.slug + '/' + id.slug);
+    assert.ok(nodeOf(ctx.room, artifactNodeId), 'Artifact node ' + artifactNodeId);
+    const want = { 1: [ROOM_SOURCE], 3: [] };
+    for (const n of [1, 3]) {
+      const node = nodeOf(ctx.room, candNodeId(r, n));
+      assert.ok(node, 'cand-' + n + ' node');
+      assert.equal(node.type, 'opportunity');
+      assert.equal(node.review_status, 'proposed');
+      assert.equal(node.props.lifecycle, 'candidate');
+      assert.equal(node.props.epistemic_type, 'hypothesis');
+      for (const k of ['pipeline', 'run_id', 'pyramid_artifact_id', 'record_sha256', 'mece_category', 'evidence_ids', 'engine_mode', 'posture', 'isolation', 'gate_answered_via']) {
+        assert.ok(Object.prototype.hasOwnProperty.call(node.props, k), 'cand-' + n + ' holds ' + k);
+      }
+      assert.equal(Object.prototype.hasOwnProperty.call(node.props, 'artifact_id'), false, 'no artifact_id key');
+      assert.equal(node.props.pipeline, 'structure-argument');
+      assert.equal(node.props.run_id, 'opp-pyramid-' + id.record12);
+      assert.equal(node.props.pyramid_artifact_id, artifactId);
+      assert.equal(node.props.record_sha256, id.record_sha256);
+      assert.equal(node.props.mece_category, op.candidates(r)[n - 1].category);
+      assert.equal(node.props.engine_mode, 'navigator');
+      assert.equal(node.props.posture, 'hypothesis');
+      assert.equal(node.props.isolation, r.transparency.isolation);
+      assert.equal(node.props.gate_answered_via, 'mcp_relayed');
+      assert.deepEqual(node.props.evidence_ids, want[n]);
+      const edges = edgesFrom(ctx.room, node.id);
+      const derived = edges.filter((e) => e.type === 'DERIVED_FROM');
+      const supports = edges.filter((e) => e.type === 'SUPPORTS');
+      assert.deepEqual(derived.map((e) => e.target), [claimId]);
+      assert.deepEqual(supports.map((e) => e.target), want[n]);
+      assert.ok(edges.every((e) => e.review_status === 'proposed'), 'every candidate edge proposed: ' + JSON.stringify(edges));
+    }
+    assert.equal(nodeOf(ctx.room, candNodeId(r, 2)), null, 'cand-2 has no node');
+    assert.deepEqual(oppIds(ctx.room), [candNodeId(r, 1), candNodeId(r, 3)].sort());
+    const marker = markerOf(ctx.room, id.record_sha256);
+    assert.ok(marker, 'marker row');
+    assert.equal(marker.label, 'opportunity_pyramid_filed');
+  });
+
+  await leg('L13 the receipt: artifact path and id, candidates read back, edges, gates with answered_via, resumed false', async () => {
+    const { ctx, r, gates, res } = L1;
+    assert.ok(res, 'L1 ran');
+    const j = res.json;
+    const id = op.identity(r);
+    assert.equal(j.resumed, false);
+    assert.equal(j.record_sha256, id.record_sha256);
+    assert.equal(j.pyramid.rel_path, id.rel_path);
+    assert.equal(j.pyramid.artifact_id, expectedArtifactId(ctx.room, r));
+    assert.equal(j.pyramid.claim_node_id, claimIdOf(ctx.room, r));
+    assert.equal(j.pyramid.artifact_node_id, 'opportunity-bank/' + id.slug + '/' + id.slug);
+    assert.deepEqual(j.candidates.map((c) => [c.node_id, c.option_id, c.review_status, c.lifecycle]),
+      [[candNodeId(r, 1), candId(r, 1), 'proposed', 'candidate'], [candNodeId(r, 3), candId(r, 3), 'proposed', 'candidate']]);
+    const edgeKeys = j.edges.map((e) => e.source_id + ' ' + e.edge_type + ' ' + e.target_id + ' ' + e.review_status).sort();
+    assert.deepEqual(edgeKeys, [
+      candNodeId(r, 1) + ' DERIVED_FROM ' + claimIdOf(ctx.room, r) + ' proposed',
+      candNodeId(r, 1) + ' SUPPORTS ' + ROOM_SOURCE + ' proposed',
+      candNodeId(r, 3) + ' DERIVED_FROM ' + claimIdOf(ctx.room, r) + ' proposed',
+    ].sort());
+    assert.deepEqual(j.gates.map((g) => [g.gate_id, g.card, g.attempt, g.answered_via]), [[gates[0], 1, 1, 'mcp_relayed'], [gates[1], 2, 1, 'mcp_relayed']]);
+    assert.equal(j.marker.dedupe_key, 'opportunity_pyramid_filed:' + id.record_sha256);
+  });
+
+  await leg('L11 the pyramid folder is not listed by listOpportunities, and computeOpportunityBankState counts are unchanged (T10)', async () => {
+    const { ctx, r } = L1;
+    const id = op.identity(r);
+    const listed = oppOps.listOpportunities(ctx.room);
+    assert.equal(listed.count, L1.listBefore.count);
+    assert.ok(listed.opportunities.every((o) => String(o.filename || '').indexOf(id.slug) === -1), JSON.stringify(listed.opportunities));
+    const after = oppOps.computeOpportunityBankState(ctx.room);
+    assert.equal(after.total, L1.bankBefore.total);
+    assert.deepEqual(after.by_status, L1.bankBefore.by_status);
+  });
+
+  await leg('L12 harvestCandidates surfaces the cand-1 and cand-3 nodes (T14)', async () => {
+    const { ctx, r } = L1;
+    const h = harvest.harvestCandidates(ctx.room, {});
+    assert.equal(h.ok, true, JSON.stringify(h).slice(0, 300));
+    const handles = h.candidates.map((c) => c.node_handle).filter(Boolean);
+    for (const n of [1, 3]) assert.ok(handles.includes(candNodeId(r, n)), 'harvest holds cand-' + n + ': ' + JSON.stringify(handles));
+  });
+
+  await leg('L3 a rerun of L1 gives gate_already_used and writes nothing (CTO-13)', async () => {
+    const { ctx, f, gates } = L1;
+    const before = snapshot(ctx.room);
+    const res = await fileRun(ctx, f, gates);
+    refused(res, 'gate_already_used');
+    assert.deepEqual(snapshot(ctx.room), before);
+  });
+
+  await leg('L2 record-2, card 1 [pyramid-only]: the pyramid is filed, no opportunity node, the marker exists', async () => {
+    const ctx = await freshRoom();
+    const r = variant(REC2);
+    const gates = await approvedFlow(ctx, r, ['pyramid-only']);
+    const res = await fileRun(ctx, writeRecord(r), gates);
+    ok0(res);
+    assert.ok(fs.existsSync(path.join(ctx.room, op.identity(r).rel_path)));
+    assert.ok(nodeOf(ctx.room, claimIdOf(ctx.room, r)));
+    assert.deepEqual(oppIds(ctx.room), []);
+    assert.deepEqual(res.json.candidates, []);
+    assert.ok(markerOf(ctx.room, op.identity(r).record_sha256));
+  });
+
+  await leg('L4 card 1 attempt 1 rejected gives gate_not_approved; attempt 2 drawn and approved files', async () => {
+    const ctx = await freshRoom();
+    const r = variant(REC3);
+    const f = writeRecord(r);
+    const a1 = await draw(ctx, r, 1, 1);
+    await answer(ctx, a1, ['file-nothing'], 'reject');
+    refused(await fileRun(ctx, f, [a1]), 'gate_not_approved');
+    const a2 = await draw(ctx, r, 1, 2);
+    await answer(ctx, a2, [candId(r, 2)], 'approve');
+    const c2 = await draw(ctx, r, 2, 1);
+    await answer(ctx, c2, ['skip-these'], 'defer');
+    const res = await fileRun(ctx, f, [a2, c2]);
+    ok0(res);
+    assert.deepEqual(oppIds(ctx.room), [candNodeId(r, 2)]);
+  });
+
+  await leg('L5 an injected SUPPORTS failure rolls the transaction back (candidates_rolled_back, pyramid_filed); a rerun writes each candidate once (CTO-27)', async () => {
+    const ctx = await freshRoom();
+    const r = variant(REC3);
+    const f = writeRecord(r);
+    const gates = await approvedFlow(ctx, r, [candId(r, 1), candId(r, 2)], { chosen: [candId(r, 3)], verdict: 'approve' });
+    const res = await fileRun(ctx, f, gates, { edgeWriter: failSupports });
+    refused(res, 'candidates_rolled_back');
+    assert.equal(res.json.pyramid_filed, true);
+    assert.ok(Array.isArray(res.json.failures) && res.json.failures.some((x) => x.reason === 'injected_edge_failure'), JSON.stringify(res.json.failures));
+    assert.deepEqual(oppIds(ctx.room), []);
+    assert.equal(markerOf(ctx.room, op.identity(r).record_sha256), null);
+    assert.ok(fs.existsSync(path.join(ctx.room, op.identity(r).rel_path)), 'the pyramid file stays');
+    assert.ok(nodeOf(ctx.room, claimIdOf(ctx.room, r)), 'the claim node stays');
+    const again = await fileRun(ctx, f, gates);
+    ok0(again);
+    assert.equal(again.json.resumed, true);
+    assert.deepEqual(oppIds(ctx.room), [1, 2, 3].map((n) => candNodeId(r, n)).sort());
+    assert.ok(markerOf(ctx.room, op.identity(r).record_sha256));
+  });
+
+  await leg('L6 an injected marker failure rolls the whole transaction back; a rerun succeeds (CTO-27)', async () => {
+    const ctx = await freshRoom();
+    const r = variant(REC3);
+    const f = writeRecord(r);
+    const gates = await approvedFlow(ctx, r, [candId(r, 1)], { chosen: ['skip-these'], verdict: 'reject' });
+    const res = await fileRun(ctx, f, gates, { logMemoryEvent: () => ({ ok: false, reason: 'injected_marker_failure' }) });
+    refused(res, 'candidates_rolled_back');
+    assert.deepEqual(oppIds(ctx.room), []);
+    assert.equal(markerOf(ctx.room, op.identity(r).record_sha256), null);
+    const again = await fileRun(ctx, f, gates);
+    ok0(again);
+    assert.deepEqual(oppIds(ctx.room), [candNodeId(r, 1)]);
+  });
+
+  await leg('L7 a marker written after the preflight is caught inside the transaction: gate_already_used and no candidate (CTO-33)', async () => {
+    const ctx = await freshRoom();
+    const r = variant(REC3);
+    const sha = op.identity(r).record_sha256;
+    const gates = await approvedFlow(ctx, r, [candId(r, 1)], { chosen: ['skip-these'], verdict: 'reject' });
+    const beforeTx = () => {
+      const w = withDb(ctx.room, (db) => navigation.logMemoryEvent(db, 'mcp_client_event_logged', { label: 'opportunity_pyramid_filed', dedupe_key: 'opportunity_pyramid_filed:' + sha }));
+      assert.equal(w.ok, true);
+    };
+    const res = await fileRun(ctx, writeRecord(r), gates, { beforeTx });
+    refused(res, 'gate_already_used');
+    assert.deepEqual(oppIds(ctx.room), []);
+  });
+
+  await leg('L8 an index failure gives pyramid_index_failed and keeps the file; a rerun runs the index and writes the candidates once (CTO-26)', async () => {
+    const ctx = await freshRoom();
+    const r = variant(REC3);
+    const f = writeRecord(r);
+    const id = op.identity(r);
+    const gates = await approvedFlow(ctx, r, [candId(r, 1)], { chosen: ['skip-these'], verdict: 'reject' });
+    const res = await fileRun(ctx, f, gates, { indexFiledArtifact: async () => ({ ok: false, reason: 'injected_index_failure' }) });
+    refused(res, 'pyramid_index_failed');
+    assert.ok(fs.existsSync(path.join(ctx.room, id.rel_path)));
+    assert.equal(nodeOf(ctx.room, 'opportunity-bank/' + id.slug + '/' + id.slug), null, 'no Artifact node yet');
+    assert.deepEqual(oppIds(ctx.room), []);
+    const again = await fileRun(ctx, f, gates);
+    ok0(again);
+    assert.equal(again.json.resumed, true);
+    assert.ok(nodeOf(ctx.room, 'opportunity-bank/' + id.slug + '/' + id.slug), 'the Artifact node after the resume');
+    assert.deepEqual(oppIds(ctx.room), [candNodeId(r, 1)]);
+  });
+
+  await leg('L9 after a rollback and a deleted claim node, a rerun rebuilds the claim with the same artifact id and writes the candidates once (CTO-26)', async () => {
+    const ctx = await freshRoom();
+    const r = variant(REC3);
+    const f = writeRecord(r);
+    const gates = await approvedFlow(ctx, r, [candId(r, 1)], { chosen: ['skip-these'], verdict: 'reject' });
+    refused(await fileRun(ctx, f, gates, { edgeWriter: failSupports }), 'candidates_rolled_back');
+    const claimId = claimIdOf(ctx.room, r);
+    assert.ok(nodeOf(ctx.room, claimId));
+    // A raw statement in this test only, to simulate a lost claim node.
+    withDb(ctx.room, (db) => db.prepare('DELETE FROM nodes WHERE id = ?').run(claimId));
+    assert.equal(nodeOf(ctx.room, claimId), null);
+    const again = await fileRun(ctx, f, gates);
+    ok0(again);
+    assert.equal(again.json.resumed, true);
+    assert.equal(again.json.pyramid.artifact_id, expectedArtifactId(ctx.room, r));
+    assert.ok(nodeOf(ctx.room, claimId), 'the claim node is rebuilt');
+    assert.deepEqual(oppIds(ctx.room), [candNodeId(r, 1)]);
+  });
+
+  await leg('L10 a changed artifact id from fileArtifact gives artifact_id_mismatch and no candidate', async () => {
+    const ctx = await freshRoom();
+    const r = variant(REC3);
+    const gates = await approvedFlow(ctx, r, [candId(r, 1)], { chosen: ['skip-these'], verdict: 'reject' });
+    const fileArtifact = (db, room, params) => Object.assign({}, views.fileArtifact(db, room, params), { artifact_id: 'ffffffffffff' });
+    const res = await fileRun(ctx, writeRecord(r), gates, { fileArtifact });
+    refused(res, 'artifact_id_mismatch');
+    assert.deepEqual(oppIds(ctx.room), []);
+  });
+
+  await leg('L14 record-3, card 1 [cand-1, cand-2], card 2 rejected: cand-1 SUPPORTS its own category source only; cand-2 has none and is still harvested (B.4)', async () => {
+    const ctx = await freshRoom();
+    const r = variant(REC3);
+    const gates = await approvedFlow(ctx, r, [candId(r, 1), candId(r, 2)], { chosen: ['skip-these'], verdict: 'reject' });
+    const res = await fileRun(ctx, writeRecord(r), gates);
+    ok0(res);
+    const claimId = claimIdOf(ctx.room, r);
+    const e1 = edgesFrom(ctx.room, candNodeId(r, 1));
+    const e2 = edgesFrom(ctx.room, candNodeId(r, 2));
+    assert.deepEqual(e1.filter((e) => e.type === 'SUPPORTS').map((e) => e.target), [ROOM_SOURCE]);
+    assert.deepEqual(e2.filter((e) => e.type === 'SUPPORTS'), []);
+    assert.deepEqual(nodeOf(ctx.room, candNodeId(r, 2)).props.evidence_ids, []);
+    assert.deepEqual(e2.filter((e) => e.type === 'DERIVED_FROM').map((e) => [e.target, e.review_status]), [[claimId, 'proposed']]);
+    const h = harvest.harvestCandidates(ctx.room, {});
+    assert.ok(h.ok && h.candidates.some((c) => c.node_handle === candNodeId(r, 2)), 'harvest holds cand-2');
+  });
+
   try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (_e) { /* best effort */ }
   console.log('passed=' + passed + ' failed=' + failed);
   process.exit(failed === 0 ? 0 : 1);
