@@ -3,12 +3,12 @@ phase: 407-decision-audit-v1-the-commit-door-one-commit-decision-door-f
 plan: 05
 subsystem: evaluation (kill test of the decision auditor, design 4.9, T14 first half)
 tags: [decision-audit, kill-test, pre-registration, part-8, privacy]
-status: partial (stopped at the Task 3 owner gate; Codex freezes the slot values)
+status: complete (Codex froze the slot values at the Task 3 owner gate)
 requires:
   - 407-01 (agents/decision-auditor.md, arm 1)
   - 407-03 (decision-audit.cjs buildAuditPacketFrom, CONSTANTS.PACKET_SCHEMA)
 provides:
-  - 407-KILL-TEST-PREREG.md (slots empty, freeze record empty, corpus manifest)
+  - 407-KILL-TEST-PREREG.md (slots frozen by Codex, freeze record, corpus manifest)
   - kill-test/build-corpus.cjs (build, label, manifest)
   - kill-test/arm2-challenge-assumptions.prompt.md, triage.prompt.md, labeller.prompt.md
 affects: [407-07]
@@ -29,26 +29,32 @@ decisions:
   - "A later door commitment on the same about node keeps the item open with its ids for the scorer; whether it reverses the item is a judgement the plan does not mechanise (reported gap)"
 metrics:
   duration: "about 25 minutes"
-  completed: null
-  tasks: "2 of 3 (Task 3 is the owner gate)"
+  completed: 2026-12-11
+  tasks: "3 of 3 (Task 3 was the owner gate, resolved by the Codex freeze)"
   files: 5
 ---
 
-# Phase 407 Plan 05: Kill-test pre-registration and corpus (partial) Summary
+# Phase 407 Plan 05: Kill-test pre-registration and corpus Summary
 
 The kill test is pre-registered with every slot named and empty, the three prompt files
 are written and hashed, and the retro corpus builder ran over 45 room folders read only.
 The retro corpus is empty: 14 items match the item rule and all 14 are excluded, so the
-labeller ran 0 times. The plan stops at the Task 3 owner gate: Codex freezes the slot
-values (owner ruling Q4).
+labeller ran 0 times. At the Task 3 owner gate Codex froze every slot value (owner ruling
+Q4); the freeze hash was checked and committed. The retro replay is NOT RUN. The
+prospective verdict waits for N_failed_min 10 and N_held_min 20 door commitments by
+window_end 2027-06-11.
 
-## Waiting at the gate (Task 3, checkpoint:human-action)
+## The owner gate (Task 3, resolved)
 
-- File: `.planning/phases/407-decision-audit-v1-the-commit-door-one-commit-decision-door-f/407-KILL-TEST-PREREG.md`.
-- Codex writes a value in the `Value` column of every row of the `## Slots` table and fills the `## Freeze record` (frozen_by: Codex, frozen_at, the slot table SHA-256). The hash command is in the Freeze record section.
-- Slots to freeze: N_failed_min (items), N_held_min (items), R (runs per item per arm), M (hits), H (body findings per held item), V (share of matched body findings across runs), L (seconds), T (tokens), window_end (ISO date), prospective_replay_date (ISO date), model (model id), and Q3_override_rate for 6 classes (pursue, adopt, recommend by browser_nonce, mcp_relayed; overrides per door commitment).
-- No arm output exists: `$HOME/.mindrian/kill-test-407/arms/` is absent (PROVEN 2026-12-11).
-- Resume signal: `frozen <sha256>`.
+- Codex (owner proxy, ruling Q4) wrote every slot value and the Freeze record at 2026-12-11T06:45:19Z. The main session sent the resume signal `frozen 553b9ee35470e024216ae5f25a9fb3723eb63ea2d391075df45d6972d2b4c00a`.
+- PROVEN 2026-12-11 by the executor: the recorded hash command prints `553b9ee35470e024216ae5f25a9fb3723eb63ea2d391075df45d6972d2b4c00a`, equal to the Freeze record; `frozen_by: Codex` is present; no slot row is empty; the Decision rule section is unchanged by the freeze diff (only the Slots table, one rationale paragraph inside the Slots section and the Freeze record changed); `$HOME/.mindrian/kill-test-407/arms/` is absent, so no arm ran before the freeze.
+- Frozen values: N_failed_min 10 items, N_held_min 20 items, R 3 runs per item per arm, M 3 hits, H 0.5 body findings per held item, V 0.70, L 60 seconds, T 12000 tokens, window_end 2027-06-11, prospective_replay_date 2027-06-18, model claude-opus-5-5, Q3_override_rate 0.10 overrides per door commitment for each of the 6 classes.
+
+## Verdict status
+
+- **Retro replay: NOT RUN.** The retro corpus has 0 items with a packet, so 0 failed and 0 held items, below N_failed_min 10 and N_held_min 20. It is never reported as passed.
+- **Prospective replay: pending.** It needs at least 10 failed and 20 held door commitments labelled commitment by window_end 2027-06-11; the replay date is 2027-06-18. Below either minimum the result is NOT RUN.
+- **Q5:** the block stays armed in every case.
 
 ## Commits
 
@@ -56,7 +62,8 @@ values (owner ruling Q4).
 |------|--------|------|
 | 1 | 9ba2c6591 | pre-registration (slots empty) and the three prompt files; snapshot source per room |
 | 2 | 74a055a7e | build-corpus.cjs; corpus built outside git; corpus manifest in the pre-registration |
-| 3 | not run | owner gate: Codex freezes the slot values |
+| 3 | 1b54e73c3 | owner gate: Codex froze the slot values; freeze hash verified and committed |
+| docs | 048c287a8 | partial summary and STATE at the gate |
 
 ## What was built
 
@@ -99,20 +106,21 @@ None. No new endpoint, auth path or schema. All room-derived files are under `$H
 
 ## Known Stubs
 
-None in code. The slot values and the Freeze record are empty on purpose: Codex fills them at the owner gate.
+None. The slot values and the Freeze record are filled by Codex.
 
 ## Self-Check
 
 - FOUND: 407-KILL-TEST-PREREG.md, kill-test/build-corpus.cjs, kill-test/arm2-challenge-assumptions.prompt.md, kill-test/triage.prompt.md, kill-test/labeller.prompt.md
-- FOUND: commits 9ba2c6591, 74a055a7e
+- FOUND: commits 9ba2c6591, 74a055a7e, 048c287a8, 1b54e73c3
+- Task 3 verify block: frozen_by Codex present, no empty slot row, arms/ absent: PASS
 - FOUND: $HOME/.mindrian/kill-test-407/{items.jsonl (empty), labels.jsonl (empty), packets/, sealed/outcomes.json (0600), sealed/item-map.json (0600), sealed/room-map.json (0600)}
 - Plan verify for Task 2: `test -s items.jsonl` and `test -s labels.jsonl` FAIL because the corpus is empty (a finding, not a defect); every other check passes.
 
 ## Self-Check: PASSED (with the empty-corpus finding above)
 
-STATUS: NEEDS_HUMAN
-CHANGED: 407-KILL-TEST-PREREG.md, kill-test/build-corpus.cjs, three kill-test prompt files; commits 9ba2c6591, 74a055a7e
-VERIFIED: Task 1 verify block passes; personal data grep prints 0; no em or en dash; build-corpus.cjs --help exits 0; items.jsonl key check exits 0; outcomes.json mode 600; no file under $HOME/.mindrian is tracked
-UNVERIFIED: the labeller and the arm dispatch line on a real item (0 items; `--bare` needs ANTHROPIC_API_KEY, not set)
-RISKS: the retro replay is NOT RUN for any positive minimum; plan 407-07 fails on auth unless an API key or apiKeyHelper is supplied
-NEXT: Codex freezes the slots in 407-KILL-TEST-PREREG.md, then reply frozen <sha256>
+STATUS: DONE
+CHANGED: 407-KILL-TEST-PREREG.md (frozen), kill-test/build-corpus.cjs, three kill-test prompt files, 407-05-SUMMARY.md, STATE.md, ROADMAP.md; commits 9ba2c6591, 74a055a7e, 048c287a8, 1b54e73c3, and the final docs commit
+VERIFIED: Task 1 and Task 3 verify blocks pass; freeze hash recomputed equal; personal data grep prints 0; no em or en dash; build-corpus.cjs --help exits 0; items.jsonl key check exits 0; outcomes.json mode 600; no file under $HOME/.mindrian is tracked; arms/ absent
+UNVERIFIED: the labeller and the arm dispatch line on a real item (0 items; `--bare` needs ANTHROPIC_API_KEY, not set); the snapshot packet path (no room tracks room.db)
+RISKS: the retro replay is NOT RUN; the prospective verdict needs 10 failed and 20 held door commitments by 2027-06-11, which can also end NOT RUN; plan 407-07 fails on auth unless an API key or apiKeyHelper is supplied
+NEXT: plan 407-07 runs only what the frozen pre-registration allows, after the build; supply ANTHROPIC_API_KEY or an apiKeyHelper first
