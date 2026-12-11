@@ -5,12 +5,20 @@
 # Subcommands:
 #   check-vercel              -- Check Vercel CLI install + login status
 #   link <room_path>          -- Link room presentation to Vercel project
-#   deploy <room_path> [flags] -- Deploy presentation (--sections sec1,sec2 --private)
+#   deploy <room_path> [flags] -- Deploy presentation (--sections sec1,sec2 --private
+#                                 --commitment <commit_id> [--commitment <commit_id> ...])
 #   domain <room_path> <domain> -- Add custom domain
 #   log-deploy <room_path> <url> [flags] -- Log deployment to .exports-log.json
 #
 # First positional argument (before subcommand) can be workspace dir.
 # Defaults to $PWD.
+#
+# Commitment licence (Phase 407, design 4.7, owner ruling R-E): deploy prints the stamp of
+# what it ships as its first stdout line. Without --commitment it ships exports/presentation
+# as exploration (`commitment-licence: exploration`) and is never refused for that. With
+# --commitment it checks the licence through scripts/commitment-licence.cjs first: a refused
+# id exits 3 with the one stderr line and nothing is deployed; a licensed set ships
+# exports/commitment/<key>/presentation (`commitment-licence: <ids>`).
 
 set -euo pipefail
 
@@ -91,7 +99,7 @@ case "$SUBCMD" in
   deploy)
     ROOM_PATH="${1:-}"
     if [ -z "$ROOM_PATH" ]; then
-      echo "Usage: publish-ops deploy <room_path> [--sections sec1,sec2] [--private]" >&2
+      echo "Usage: publish-ops deploy <room_path> [--sections sec1,sec2] [--private] [--commitment <commit_id> ...]" >&2
       exit 1
     fi
     shift
@@ -99,6 +107,10 @@ case "$SUBCMD" in
     SECTIONS=""
     PRIVATE="false"
     PASSWORD=""
+    # Phase 407 T10: the named commitments. COMMIT_ARGS holds "--commitment <id>" pairs;
+    # COMMIT_COUNT guards every expansion (bash 3.2 and set -u reject an empty array).
+    COMMIT_ARGS=()
+    COMMIT_COUNT=0
 
     # Parse flags
     while [ $# -gt 0 ]; do
@@ -111,20 +123,50 @@ case "$SUBCMD" in
           PRIVATE="true"
           shift
           ;;
+        --commitment)
+          # A flag with no value is the id '' so the licence check refuses it.
+          if [ $# -ge 2 ] && [ "${2#--}" = "$2" ]; then
+            COMMIT_ARGS+=("--commitment" "$2")
+            shift 2
+          else
+            COMMIT_ARGS+=("--commitment" "")
+            shift
+          fi
+          COMMIT_COUNT=$((COMMIT_COUNT + 1))
+          ;;
         *)
           shift
           ;;
       esac
     done
 
-    PRES_DIR="${ROOM_PATH}/exports/presentation"
+    if [ "$COMMIT_COUNT" -gt 0 ]; then
+      # Licence first: a refused id exits 3 with the one stderr line; nothing is deployed.
+      LICENCE_CLI="${PLUGIN_DIR}/scripts/commitment-licence.cjs"
+      LICENCE_RC=0
+      STAMP=$(node "$LICENCE_CLI" check "$ROOM_PATH" "${COMMIT_ARGS[@]}") || LICENCE_RC=$?
+      if [ "$LICENCE_RC" -ne 0 ]; then
+        exit "$LICENCE_RC"
+      fi
+      COMMIT_KEY=$(node "$LICENCE_CLI" key "${COMMIT_ARGS[@]}")
+      PRES_DIR="${ROOM_PATH}/exports/commitment/${COMMIT_KEY}/presentation"
+      if [ ! -d "$PRES_DIR" ]; then
+        echo "No exports/commitment/${COMMIT_KEY}/presentation directory found at ${ROOM_PATH}. Run generate-presentation.cjs with the same --commitment ids first." >&2
+        exit 1
+      fi
+    else
+      STAMP="commitment-licence: exploration"
+      PRES_DIR="${ROOM_PATH}/exports/presentation"
+      if [ ! -d "$PRES_DIR" ]; then
+        echo "No exports/presentation/ directory found at ${ROOM_PATH}." >&2
+        exit 1
+      fi
+    fi
     DEPLOY_DIR="$PRES_DIR"
     CLEANUP_TEMP=""
 
-    if [ ! -d "$PRES_DIR" ]; then
-      echo "No exports/presentation/ directory found at ${ROOM_PATH}." >&2
-      exit 1
-    fi
+    # The stamp of what this deploy ships is the first stdout line.
+    echo "$STAMP"
 
     # -- Section filtering --
     if [ -n "$SECTIONS" ]; then
@@ -283,7 +325,7 @@ console.log('logged');
 "
 
     # Git commit + push for auto-deploy (SYNC-03)
-    "${SCRIPT_DIR}/git-ops" commit "$ROOM_PATH" "${ROOM_PATH}/exports/presentation/" "deploy: publish presentation" 2>/dev/null || true
+    "${SCRIPT_DIR}/git-ops" commit "$ROOM_PATH" "${PRES_DIR}/" "deploy: publish presentation" 2>/dev/null || true
     "${SCRIPT_DIR}/git-ops" push "$ROOM_PATH" 2>/dev/null || true
 
     # Cleanup temp dir
