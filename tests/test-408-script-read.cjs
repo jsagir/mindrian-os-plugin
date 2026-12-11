@@ -204,9 +204,142 @@ async function main() {
       && u.json.reason === 'usage', u);
   }
 
+  await sourcesLegs();
+
   try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (_e) { /* best effort */ }
   console.log('passed=' + passed + ' failed=' + failed);
   process.exit(failed === 0 ? 0 : 1);
+}
+
+// ---------------------------------------------------------------- S8 to S11 sources (S0, CTO-18)
+
+function listTree(dir) {
+  const outList = [];
+  (function walk(d) {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else outList.push(path.relative(dir, p) + ':' + fs.statSync(p).size);
+    }
+  })(dir);
+  return outList.sort();
+}
+
+function counts(navigation, roomDir) {
+  const db = navigation.openRoomDbReadOnlyForCaller(roomDir);
+  if (!db) return null;
+  try {
+    return {
+      nodes: db.prepare('SELECT COUNT(*) AS n FROM nodes').get().n,
+      edges: db.prepare('SELECT COUNT(*) AS n FROM edges').get().n,
+    };
+  } finally {
+    navigation.closeRoomDbForCaller(db);
+  }
+}
+
+async function sourcesLegs() {
+  const navigation = require(path.join(ROOT, 'lib', 'core', 'navigation.cjs'));
+  const { getArtifactId } = require(path.join(ROOT, 'lib', 'core', 'content-artifacts.cjs'));
+  const views = require(path.join(ROOT, 'lib', 'mcp', 'tools', 'views.cjs'));
+  const { buildRoom369 } = require(path.join(__dirname, 'helpers', 'fixture-room-369.cjs'));
+
+  const built = buildRoom369({ tmpDir: path.join(TMP, 'rooms'), slug: 'opp-room-408', variant: 'wide', migrate: true });
+  const room = fs.realpathSync(built.roomDir);
+  fs.mkdirSync(path.join(room, 'research'), { recursive: true });
+  const files = {
+    absence: path.join(room, 'research', 'absence-log.md'),
+    pilot: path.join(room, 'research', 'pilot-notes.md'),
+    unindexed: path.join(room, 'research', 'unindexed.md'),
+  };
+  fs.writeFileSync(files.absence, '# Absence log\n\nFixture text: Monday gaps in the crew roster.\n');
+  fs.writeFileSync(files.pilot, '# Pilot notes\n\nFixture text: a short pilot of a shared cover board.\n');
+  fs.writeFileSync(files.unindexed, '# Unindexed\n\nFixture text: no node for this file.\n');
+  const ia = await views._internal.indexFiledArtifact(room, files.absence);
+  const ip = await views._internal.indexFiledArtifact(room, files.pilot);
+  check('S8 setup: two room files are indexed', ia && ia.ok === true && ip && ip.ok === true, { ia, ip });
+
+  // S8
+  {
+    const args = ['sources', '--room', room, '--files', 'research/absence-log.md', 'research/pilot-notes.md', 'research/unindexed.md'];
+    const r = cli(args);
+    const want = [
+      { node_id: getArtifactId(files.absence, room), label: 'research/absence-log.md' },
+      { node_id: getArtifactId(files.pilot, room), label: 'research/pilot-notes.md' },
+    ];
+    check('S8 sources exits 0 with ok and subcommand sources', r.code === 0 && r.json && r.json.ok === true
+      && r.json.subcommand === 'sources', r);
+    check('S8 room_sources holds the two indexed files in input order with getArtifactId ids', r.json
+      && JSON.stringify(r.json.room_sources) === JSON.stringify(want), r.json && r.json.room_sources);
+    check('S8 the node ids match the index result', want[0].node_id === ia.node_id && want[1].node_id === ip.node_id,
+      { want, ia: ia.node_id, ip: ip.node_id });
+    check('S8 left_out names research/unindexed.md with no_node', r.json
+      && JSON.stringify(r.json.left_out) === JSON.stringify([{ file: 'research/unindexed.md', reason: 'no_node' }]), r.json && r.json.left_out);
+    const p = await inproc(args);
+    check('S8 run(argv) in process returns the same code and json as the child', p.code === r.code
+      && JSON.stringify(p.json) + '\n' === r.stdout);
+  }
+
+  // S9
+  {
+    const outside = path.join(TMP, 'outside.md');
+    fs.writeFileSync(outside, '# Outside\n');
+    const sibling = path.join(path.dirname(room), 'sibling.md');
+    fs.writeFileSync(sibling, '# Sibling\n');
+    const link = path.join(room, 'research', 'link-out.md');
+    let linked = false;
+    try { fs.symlinkSync(outside, link); linked = true; } catch (_e) { linked = false; }
+    const args = ['sources', '--room', room, '--files', outside, '../sibling.md', 'research/missing.md', files.absence];
+    if (linked) args.push('research/link-out.md');
+    const r = cli(args);
+    const lo = r.json && Array.isArray(r.json.left_out) ? r.json.left_out : [];
+    const reasonOf = (f) => (lo.find((x) => x.file === f) || {}).reason;
+    check('S9 sources with bad paths still exits 0', r.code === 0 && r.json && r.json.ok === true, r.json);
+    check('S9 an absolute path outside the room is left out with outside_room', reasonOf(outside) === 'outside_room', lo);
+    check('S9 a ../ path is left out with outside_room', reasonOf('../sibling.md') === 'outside_room', lo);
+    check('S9 a path that does not exist is left out with not_found', reasonOf('research/missing.md') === 'not_found', lo);
+    check('S9 an absolute path inside the room is accepted', r.json && JSON.stringify(r.json.room_sources)
+      === JSON.stringify([{ node_id: getArtifactId(files.absence, room), label: 'research/absence-log.md' }]), r.json && r.json.room_sources);
+    if (linked) check('S9 a symlink inside the room that points outside is left out with outside_room', reasonOf('research/link-out.md') === 'outside_room', lo);
+    try { fs.unlinkSync(link); } catch (_e) { /* best effort */ }
+  }
+
+  // S10
+  {
+    const bare = path.join(TMP, 'bare-room');
+    fs.mkdirSync(path.join(bare, 'research'), { recursive: true });
+    fs.writeFileSync(path.join(bare, 'research', 'a.md'), '# A\n');
+    const r = cli(['sources', '--room', bare, '--files', 'research/a.md']);
+    check('S10 a room with no room.db exits 2 with room_db_open_failed', r.code === 2 && r.json && r.json.ok === false
+      && r.json.reason === 'room_db_open_failed', r.json);
+    check('S10 no room.db is created', !fs.existsSync(path.join(bare, '.mindrian', 'room.db'))
+      && !fs.existsSync(path.join(bare, '.mindrian')));
+    const n = cli(['sources', '--room', path.join(TMP, 'no-such-room'), '--files', 'research/a.md']);
+    check('S10 a --room that does not exist exits 2 with room_not_found', n.code === 2 && n.json
+      && n.json.reason === 'room_not_found', n.json);
+    const f = cli(['sources', '--room', path.join(bare, 'research', 'a.md'), '--files', 'x.md']);
+    check('S10 a --room that is a file exits 2 with room_not_found', f.code === 2 && f.json
+      && f.json.reason === 'room_not_found', f.json);
+    const e = cli(['sources', '--room', room, '--files']);
+    check('S10 --files with no value is a usage error', e.code === 1 && e.stdout === '', e);
+  }
+
+  // S11
+  {
+    const beforeCounts = counts(navigation, room);
+    const beforeTree = listTree(room);
+    const args = ['sources', '--room', room, '--files', 'research/absence-log.md', 'research/pilot-notes.md', 'research/unindexed.md', 'research/missing.md'];
+    const r = cli(args);
+    await inproc(args);
+    const afterCounts = counts(navigation, room);
+    const afterTree = listTree(room);
+    check('S11 sources ran', r.code === 0, r.json);
+    check('S11 the node count and the edge count are equal before and after', beforeCounts && afterCounts
+      && beforeCounts.nodes === afterCounts.nodes && beforeCounts.edges === afterCounts.edges && beforeCounts.nodes > 0,
+      { beforeCounts, afterCounts });
+    check('S11 the file list of the room is equal before and after', JSON.stringify(beforeTree) === JSON.stringify(afterTree),
+      { only_before: beforeTree.filter((x) => !afterTree.includes(x)), only_after: afterTree.filter((x) => !beforeTree.includes(x)) });
+  }
 }
 
 main().catch((e) => {
