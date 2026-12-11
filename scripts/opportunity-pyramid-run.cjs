@@ -160,6 +160,68 @@ function doRender(flags) {
   return out(0, { ok: true, subcommand: 'render', markdown: op.renderArtifact(c.record, { frontmatter: false }) });
 }
 
+function isInside(child, parent) {
+  const rel = path.relative(parent, child);
+  return rel === '' ? false : !rel.startsWith('..') && !path.isAbsolute(rel);
+}
+
+// S0 (CTO-18). Reads only the existence of files and of node rows; never file content.
+function doSources(flags) {
+  let room;
+  try {
+    room = fs.realpathSync(path.resolve(flags['--room']));
+    if (!fs.statSync(room).isDirectory()) return refuse('room_not_found', { subcommand: 'sources' });
+  } catch (_e) {
+    return refuse('room_not_found', { subcommand: 'sources' });
+  }
+  const navigation = require('../lib/core/navigation.cjs');
+  const { getArtifactId } = require('../lib/core/content-artifacts.cjs');
+  let db = null;
+  try {
+    db = navigation.openRoomDbReadOnlyForCaller(room);
+  } catch (_e) {
+    db = null;
+  }
+  if (!db) return refuse('room_db_open_failed', { subcommand: 'sources' });
+  const givenRoom = path.resolve(flags['--room']);
+  const roomSources = [];
+  const leftOut = [];
+  const seen = new Set();
+  try {
+    const stmt = db.prepare('SELECT id FROM nodes WHERE id = ?');
+    for (const file of flags['--files']) {
+      const abs = path.isAbsolute(file) ? path.resolve(file) : path.resolve(room, file);
+      if (!isInside(abs, room) && !isInside(abs, givenRoom)) {
+        leftOut.push({ file, reason: 'outside_room' });
+        continue;
+      }
+      let real;
+      try {
+        real = fs.realpathSync(abs);
+        if (!fs.statSync(real).isFile()) throw new Error('not a file');
+      } catch (_e) {
+        leftOut.push({ file, reason: 'not_found' });
+        continue;
+      }
+      if (!isInside(real, room)) {
+        leftOut.push({ file, reason: 'outside_room' });
+        continue;
+      }
+      const nodeId = getArtifactId(real, room);
+      if (!stmt.get(nodeId)) {
+        leftOut.push({ file, reason: 'no_node' });
+        continue;
+      }
+      if (seen.has(nodeId)) continue; // one entry per node; the first named file wins
+      seen.add(nodeId);
+      roomSources.push({ node_id: nodeId, label: path.relative(room, real).replace(/\\/g, '/') });
+    }
+  } finally {
+    navigation.closeRoomDbForCaller(db);
+  }
+  return out(0, { ok: true, subcommand: 'sources', room_sources: roomSources, left_out: leftOut });
+}
+
 async function run(argv, deps) {
   void deps; // plan 408-06 uses no key of the seam object
   const parsed = parseArgs(argv);
@@ -167,6 +229,8 @@ async function run(argv, deps) {
   const { cmd, flags } = parsed;
   try {
     switch (cmd) {
+      case 'sources':
+        return doSources(flags);
       case 'check':
         return doCheck(flags);
       case 'card':
