@@ -342,6 +342,155 @@ leg('X9b the CLI key subcommand sorts and joins the ids', () => {
 });
 
 // ================================================================================
+// Task 2: X10 to X14
+// ================================================================================
+
+const STUB_BIN = path.join(TMP, 'stub-bin');
+const VERCEL_LOG = path.join(TMP, 'vercel-calls.log');
+fs.mkdirSync(STUB_BIN, { recursive: true });
+fs.writeFileSync(path.join(STUB_BIN, 'vercel'), [
+  '#!/usr/bin/env bash',
+  'printf "ARGS=%s\\n" "$*" >> "$VERCEL_LOG"',
+  'printf "PWD=%s\\n" "$PWD" >> "$VERCEL_LOG"',
+  'echo "Deployed https://stub-407-08.vercel.app"',
+  '',
+].join('\n'), { mode: 0o755 });
+
+function runDeploy(script, args) {
+  return spawnSync('bash', [script, 'deploy'].concat(args), {
+    encoding: 'utf8', timeout: 120000, cwd: TMP,
+    env: childEnv({ PATH: STUB_BIN + path.delimiter + process.env.PATH, VERCEL_LOG: VERCEL_LOG }),
+  });
+}
+
+function vercelCalls() {
+  return fs.existsSync(VERCEL_LOG) ? fs.readFileSync(VERCEL_LOG, 'utf8') : '';
+}
+
+function resetVercelLog() {
+  try { fs.rmSync(VERCEL_LOG, { force: true }); } catch (_e) { /* ignore */ }
+}
+
+/**
+ * The publish-ops of BASE_SHA, rebuilt in a temp plugin folder whose lib and git-ops point at
+ * this checkout, so the BEFORE exit code is measured on the same fixture. Null when git or the
+ * base commit is not available.
+ */
+function baseDeployScript() {
+  const show = spawnSync('git', ['-C', REPO, 'show', BASE_SHA + ':scripts/publish-ops'], { encoding: 'utf8' });
+  if (show.status !== 0 || !show.stdout) return null;
+  const root = path.join(TMP, 'base-plugin');
+  fs.mkdirSync(path.join(root, 'scripts'), { recursive: true });
+  const script = path.join(root, 'scripts', 'publish-ops');
+  fs.writeFileSync(script, show.stdout, { mode: 0o755 });
+  try {
+    fs.symlinkSync(path.join(REPO, 'lib'), path.join(root, 'lib'), 'dir');
+    fs.symlinkSync(path.join(REPO, 'scripts', 'git-ops'), path.join(root, 'scripts', 'git-ops'));
+  } catch (_e) {
+    return null;
+  }
+  return script;
+}
+
+leg('X10 publish-ops deploy --commitment A ships exports/commitment/A/presentation and prints its stamp first', () => {
+  const gen = runNode(PRES, [R.roomDir, '--commitment', R.cmtA]);
+  assert.equal(gen.status, 0, 'licensed presentation for A: ' + ownStderr(gen.stderr).slice(0, 200));
+  resetVercelLog();
+  const r = runDeploy(PUBLISH_OPS, [R.roomDir, '--commitment', R.cmtA]);
+  assert.equal(r.status, 0, 'deploy exits 0: ' + ownStderr(r.stderr).slice(0, 300));
+  assert.equal(firstLine(r.stdout), 'commitment-licence: ' + R.cmtA);
+  const want = path.join(R.roomDir, 'exports', 'commitment', R.cmtA, 'presentation');
+  assert.ok(vercelCalls().indexOf('--cwd ' + want) !== -1, 'the stub saw the commitment folder: ' + vercelCalls());
+  assert.ok(/DEPLOY_COMPLETE/.test(r.stdout), 'deploy completed');
+});
+
+leg('X11 publish-ops deploy without a flag ships exports/presentation as exploration with the BEFORE exit code', () => {
+  const base = baseDeployScript();
+  let beforeStatus = 0;
+  if (base) {
+    resetVercelLog();
+    const b = runDeploy(base, [R.roomDir]);
+    beforeStatus = b.status;
+    assert.equal(b.stdout.split('\n').some((l) => l.startsWith('commitment-licence:')), false, 'the BEFORE copy prints no stamp');
+  } else {
+    console.log('    note: base copy of publish-ops not available; BEFORE exit code taken as 0');
+  }
+  resetVercelLog();
+  const r = runDeploy(PUBLISH_OPS, [R.roomDir]);
+  assert.equal(r.status, beforeStatus, 'exit code equals BEFORE (' + beforeStatus + '): ' + ownStderr(r.stderr).slice(0, 300));
+  assert.equal(firstLine(r.stdout), 'commitment-licence: exploration');
+  const want = path.join(R.roomDir, 'exports', 'presentation');
+  assert.ok(vercelCalls().indexOf('--cwd ' + want + '\n') !== -1, 'the stub saw exports/presentation: ' + vercelCalls());
+  // --sections still works on the chosen folder.
+  resetVercelLog();
+  const s = runDeploy(PUBLISH_OPS, [R.roomDir, '--sections', 'problem-definition']);
+  assert.equal(s.status, beforeStatus);
+  assert.equal(firstLine(s.stdout), 'commitment-licence: exploration');
+  assert.ok(/ARGS=--yes --cwd /.test(vercelCalls()), 'the stub was called with --sections');
+});
+
+leg('X12 publish-ops deploy refuses an unlicensed id (exit 3, no deploy) and a licensed id with no folder (exit 1)', () => {
+  resetVercelLog();
+  const r = runDeploy(PUBLISH_OPS, [R.roomDir, '--commitment', R.cmtC]);
+  assert.equal(r.status, 3, 'exit 3: ' + r.stdout.slice(0, 200));
+  assert.equal(r.stdout, '', 'nothing on stdout');
+  assert.equal(ownStderr(r.stderr), refusal(R.cmtC));
+  assert.equal(vercelCalls(), '', 'the stub was never called');
+  const bare = runDeploy(PUBLISH_OPS, [R.roomDir, '--commitment']);
+  assert.equal(bare.status, 3, 'a bare flag refuses');
+  assert.equal(ownStderr(bare.stderr), refusal(''));
+  assert.equal(vercelCalls(), '', 'the stub was never called');
+  // B is licensed, but no presentation was generated for B alone.
+  const m = runDeploy(PUBLISH_OPS, [R.roomDir, '--commitment', R.cmtB]);
+  assert.equal(m.status, 1, 'exit 1 for a missing folder');
+  assert.ok(ownStderr(m.stderr).indexOf('No exports/commitment/' + R.cmtB + '/presentation directory found') !== -1, ownStderr(m.stderr));
+  assert.equal(vercelCalls(), '', 'the stub was never called');
+});
+
+const REGENERATORS = [
+  'lib/core/intelligence-cascade.cjs',
+  'lib/presentation/presentation-watcher.cjs',
+  'scripts/serve-presentation',
+  'scripts/serve-dashboard-live',
+];
+const Q7_VIEWS = ['scripts/generate-hub.cjs', 'scripts/generate-standalone'];
+
+function unchangedSinceBase(files) {
+  const d = spawnSync('git', ['-C', REPO, 'diff', '--quiet', BASE_SHA, '--'].concat(files), { encoding: 'utf8' });
+  return d.status;
+}
+
+leg('X13 the regenerators never name the commitment path, and an unflagged regeneration leaves it byte-identical', () => {
+  for (const rel of REGENERATORS) {
+    const text = fs.readFileSync(path.join(REPO, rel), 'utf8');
+    assert.equal(text.indexOf('exports/commitment'), -1, rel + ' names exports/commitment');
+    assert.equal(text.indexOf('--commitment'), -1, rel + ' names --commitment');
+  }
+  const st = unchangedSinceBase(REGENERATORS);
+  if (st !== 128) assert.equal(st, 0, 'the regenerators are unchanged since ' + BASE_SHA);
+  const commitDir = path.join(R.roomDir, 'exports', 'commitment');
+  const before = hashTree(commitDir);
+  assert.ok(Object.keys(before).length >= 12, 'licensed exports exist before the regeneration');
+  const r = runNode(PRES, [R.roomDir, '--output', path.join(R.roomDir, 'exports', 'presentation')]);
+  assert.equal(r.status, 0);
+  assert.equal(firstLine(r.stdout), 'commitment-licence: exploration');
+  assert.deepEqual(hashTree(commitDir), before, 'every licensed export is byte-identical');
+});
+
+leg('X14 the hub and standalone views are unchanged since the base and hold no licence string (Q7)', () => {
+  for (const rel of Q7_VIEWS) {
+    const text = fs.readFileSync(path.join(REPO, rel), 'utf8');
+    assert.equal(text.indexOf('commitment-licence'), -1, rel + ' holds commitment-licence');
+  }
+  const st = unchangedSinceBase(Q7_VIEWS);
+  if (st === 128) {
+    console.log('    note: base commit ' + BASE_SHA + ' not available; byte check skipped');
+  } else {
+    assert.equal(st, 0, 'the hub and standalone views are unchanged since ' + BASE_SHA);
+  }
+});
+
+// ================================================================================
 
 console.log('');
 console.log(passed + ' passed, ' + failed + ' failed');
