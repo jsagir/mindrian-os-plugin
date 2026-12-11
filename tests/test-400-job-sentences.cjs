@@ -2,7 +2,8 @@
 'use strict';
 // Phase 400-02 Task 2: job sentences on every run-step command (JS-02, O-01, O-11, O-12).
 // Legs S1 to S4 (plan 400-02); legs S5 to S7 (plan 400-03: the other 40 commands, the 12
-// standalone skills and the 18 agents, JS-03; 17 at plan 400-03, 18 since Phase 407 plan 01);
+// standalone skills and the 18 agents, JS-03; 17 at plan 400-03, 18 since Phase 407 plan 01;
+// the command total is 114 since Phase 407 plan 10, which added /mos:commit);
 // legs M1 to M4 and F1 to F3 (plan 400-04: the 64 MCP tools, JS-04, and the one drift test
 // over every surface, JS-06).
 // The 73 names come from data/run-step-capabilities.json. A registry name maps to its file
@@ -77,7 +78,7 @@ check('S1 every run-step command has the 4 job keys, status provisional, and val
   assert.deepEqual(miss, [], miss.length + ' of 73 run-step commands fail: ' + miss.slice(0, 8).join(', '));
 });
 
-check('S2 the registry job_sentence equals the frontmatter slots for all 113 commands (plan 400-03)', () => {
+check('S2 the registry job_sentence equals the frontmatter slots for all 114 commands (plan 400-03)', () => {
   let labelled = 0;
   for (const row of registry.commands) {
     const fm = commandFm(row.command.replace(/^\/mos:/, ''));
@@ -88,7 +89,7 @@ check('S2 the registry job_sentence equals the frontmatter slots for all 113 com
     );
     labelled++;
   }
-  assert.equal(labelled, 113);
+  assert.equal(labelled, 114);
 });
 
 check('S3 each generated mirror holds the same 4 job lines as its command file', () => {
@@ -145,14 +146,14 @@ function labelErrors(label, fm) {
   return out;
 }
 
-check('S5 all 113 commands have the 4 job keys, valid slots and distinct sentences; the registry has 113 non-null rows', () => {
+check('S5 all 114 commands have the 4 job keys, valid slots and distinct sentences; the registry has 114 non-null rows', () => {
   const miss = [];
   const names = [...fileByName.keys()];
-  assert.equal(names.length, 113, 'command file count');
+  assert.equal(names.length, 114, 'command file count');
   for (const n of names) miss.push(...labelErrors('command ' + n, commandFm(n)));
   assert.deepEqual(miss, [], miss.length + ' commands fail: ' + miss.slice(0, 8).join(', '));
-  assert.equal(registry.commands.length, 113);
-  assert.equal(registry.commands.filter((r) => r.job_sentence).length, 113);
+  assert.equal(registry.commands.length, 114);
+  assert.equal(registry.commands.filter((r) => r.job_sentence).length, 114);
 });
 
 // Standalone skills: skills/<dir>/SKILL.md with no commands/<dir>.md and no command whose
@@ -321,7 +322,7 @@ function mcpFileErrors(absFile) {
   return out;
 }
 
-check('F1 every surface is labelled: vocabulary 20, commands 113, skills 12, agents 18, MCP tools 64, framework statements 184; all slots valid and round-trip', () => {
+check('F1 every surface is labelled: vocabulary 20, commands 114, skills 12, agents 18, MCP tools 64, framework statements 184; all slots valid and round-trip', () => {
   const vocab = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/job-vocabulary.json'), 'utf8'));
   const commandFiles = fs.readdirSync(path.join(ROOT, 'commands')).filter((f) => f.endsWith('.md')).sort();
   const agentFiles = fs.readdirSync(path.join(ROOT, 'agents')).filter((f) => f.endsWith('.md')).sort();
@@ -335,7 +336,7 @@ check('F1 every surface is labelled: vocabulary 20, commands 113, skills 12, age
     mcp_tools: Object.keys(mcp.tools).length,
     framework_statements: frameworks.length,
   };
-  assert.deepEqual(totals, { vocabulary: 20, commands: 113, skills: 12, agents: 18, mcp_tools: 64, framework_statements: 184 });
+  assert.deepEqual(totals, { vocabulary: 20, commands: 114, skills: 12, agents: 18, mcp_tools: 64, framework_statements: 184 });
   assert.equal(totals.mcp_tools, MCP_SURFACES.length, 'MCP total differs from the connector registry');
   const miss = [];
   for (const id of vocab.ids) {
@@ -396,7 +397,7 @@ check('F3 apply-job-sentences --check --require-all exits 0 with full counts', (
     encoding: 'utf8',
     env,
   });
-  assert.match(out, /commands 113\/113, skills 12\/12, agents 18\/18/);
+  assert.match(out, /commands 114\/114, skills 12\/12, agents 18\/18/);
 });
 
 console.log(passed + ' passed, ' + failed + ' failed');

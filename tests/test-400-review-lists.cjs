@@ -261,7 +261,7 @@ function compareCounts(parsed, computed) {
 
 const PINNED_COUNTS = {
   'sentences-vocabulary': 20,
-  'sentences-commands': 113,
+  'sentences-commands': 114,
   'sentences-standalone-skills': 12,
   'sentences-agents': 18,
   'sentences-mcp-tools': 64,

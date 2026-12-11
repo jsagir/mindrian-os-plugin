@@ -276,7 +276,7 @@ try {
     const real = spawnSync(process.execPath, [SCRIPT, '--check', '--require-all'], { cwd: ROOT, encoding: 'utf8', env: Object.assign({}, process.env, { MINDRIAN_APPLY_ROOT: '' }) });
     // Plan 400-03 labelled every command, standalone skill and agent: the real repo is at its totals.
     assert.equal(real.status, 0, 'the repo is at its totals after plan 400-03: ' + real.stdout + real.stderr);
-    assert.ok(real.stdout.includes('commands 113/113, skills 12/12, agents 18/18'), real.stdout);
+    assert.ok(real.stdout.includes('commands 114/114, skills 12/12, agents 18/18'), real.stdout);
   });
 } finally {
   if (scratch) fs.rmSync(scratch, { recursive: true, force: true });
@@ -284,7 +284,7 @@ try {
 
 check('R1 every registry entry has job_sentence right after jtbd_summary; null in plan 01', () => {
   const reg = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/command-registry.json'), 'utf8'));
-  assert.equal(reg.commands.length, 113);
+  assert.equal(reg.commands.length, 114);
   for (const c of reg.commands) {
     const keys = Object.keys(c);
     const i = keys.indexOf('jtbd_summary');

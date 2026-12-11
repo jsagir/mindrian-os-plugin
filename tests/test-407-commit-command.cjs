@@ -280,7 +280,10 @@ async function main() {
     const reg = JSON.parse(read('data/command-registry.json'));
     const row = reg.commands.find((x) => x.command === 'commit' || x.command === '/mos:commit');
     assert.ok(row, 'no commit row');
-    assert.ok(typeof row.job_sentence === 'string' && row.job_sentence.length > 0, 'job_sentence is null');
+    assert.ok(row.job_sentence && typeof row.job_sentence === 'object', 'job_sentence is null');
+    const { status, ...slots } = row.job_sentence;
+    assert.equal(status, 'provisional');
+    assert.deepEqual(js.slotErrors(slots), []);
   });
 
   await leg('K8 the command and its mirror hold no em or en dash, no Theo or brain_ tool call, no grade or praise word, no test-250 doctrine phrase', async () => {
