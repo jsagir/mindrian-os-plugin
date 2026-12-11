@@ -137,6 +137,8 @@ function printRoom(r, apply) {
   }
   if (plan) {
     console.log('Other provenance: ' + plan.other_provenance);
+    // Quick 261211-m7q (D17): the room birth claim has no source by design; it is counted, not a failure.
+    console.log('Room birth claims (no source by design): ' + (Array.isArray(plan.room_birth) ? plan.room_birth.length : 0));
     printUnresolved(plan.unresolved);
   }
   if (!apply) {

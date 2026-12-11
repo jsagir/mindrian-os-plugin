@@ -73,8 +73,23 @@ the three named here:
   in the room graph (`meetings/<meeting_id>/transcript`,
   `meetings/<meeting_id>`, `meetings/<meeting_id>/summary`, in that order;
   quick 261211-j90). Otherwise the reply says provenance none. To link, file
-  the transcript first with `artifact_file` (section `meetings`, filename the
-  meeting id).
+  the transcript first with `artifact_file`, section `meetings`,
+  filename <meeting_id>/transcript (quick 261211-m7q). That writes
+  `meetings/<meeting_id>/transcript.md`, the same file and node the CLI
+  writes. Start the content with a frontmatter block that holds
+  `meeting_id`, `meeting_date`, `valid_at` (the meeting time, ISO) and
+  `has_event_date: true`, so the meeting node carries the meeting date.
+  Give `claim_index` to every claim of a turn with 2 or more claims,
+  counting from 0, and give none to a lone claim. Filing a claim again with
+  the same `meeting_id`, `segment` and `claim_index` from any session
+  updates that claim and adds the link; it does not make a second claim.
+- **The meetings folder and the anchor answer (quick 261211-m7q).**
+  `meetings` is a structural room folder that every room can hold,
+  not a blueprint section. No section job anchors it, so `artifact_file` answers
+  `anchor_edge` `section_job_unresolved` with the step to declare a job for
+  the section. That answer is expected here. Tell the navigator in one line;
+  the claim link is not affected. To give the folder a job, follow the
+  declare step the answer names.
   The CLI `/mos:file-meeting` now names the meeting and files and indexes its
   transcript at Step 2b, before the first claim (quick 261211-k2m). It writes
   each claim with the same meeting id, key shape and link options as this
