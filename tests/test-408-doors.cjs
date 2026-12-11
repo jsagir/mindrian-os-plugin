@@ -45,6 +45,7 @@ const nodeInsert = require(path.join(REPO, 'lib', 'core', 'node-insert.cjs'));
 const gateModule = require(path.join(REPO, 'lib', 'mcp', 'tools', 'gate.cjs'));
 const da = require(path.join(REPO, 'lib', 'core', 'navigation', 'decision-audit.cjs'));
 const gateLedger = require(path.join(REPO, 'lib', 'mcp', 'gate-ledger.cjs'));
+const graphTools = require(path.join(REPO, 'lib', 'mcp', 'tools', 'graph.cjs'));
 const { buildRoom369, writeRegistry } = require(path.join(__dirname, 'helpers', 'fixture-room-369.cjs'));
 const { writeSessionBinding } = require(path.join(REPO, 'lib', 'core', 'session-binding.cjs'));
 
@@ -203,6 +204,79 @@ function openDraft(roomDir, aboutId) {
   return withDb(roomDir, (db) => navigation.openCommitDraft(db, roomDir, {
     aboutNodeId: aboutId, commitVerb: 'pursue', statement: 'We pursue fixture item ' + verbSeq + '.',
   }));
+}
+
+async function withDbAsync(roomDir, fn) {
+  const db = roomDbMod.openRoomDb(roomDir);
+  try { return await fn(db); } finally { roomDbMod.closeRoomDb(db); }
+}
+
+function memoryEventCount(db) {
+  return db.prepare("SELECT COUNT(*) AS n FROM nodes WHERE type = 'memory_event'").get().n;
+}
+
+// -- T22: the confirm call sites in lib/ ---------------------------------------------
+// The scanner of design 7.3: every *.cjs and *.ts file under lib/, except files that end
+// in .test.cjs; a line whose trimmed text starts with //, * or /* is a comment and is not
+// counted. Matches of /\b(confirmNode|promoteNodeStatus)\s*\(/ are counted per file.
+function scanConfirmCallSites() {
+  const out = {};
+  const re = /\b(confirmNode|promoteNodeStatus)\s*\(/g;
+  const walk = (rel) => {
+    let entries = [];
+    try { entries = fs.readdirSync(path.join(REPO, rel), { withFileTypes: true }); } catch (_e) { return; }
+    for (const e of entries) {
+      const child = rel + '/' + e.name;
+      if (e.isDirectory()) { walk(child); continue; }
+      if (!(child.endsWith('.cjs') || child.endsWith('.ts')) || child.endsWith('.test.cjs')) continue;
+      let n = 0;
+      for (const line of fs.readFileSync(path.join(REPO, child), 'utf8').split('\n')) {
+        const t = line.trim();
+        if (t.startsWith('//') || t.startsWith('*') || t.startsWith('/*')) continue;
+        const m = line.match(re);
+        if (m) n += m.length;
+      }
+      if (n > 0) out[child] = n;
+    }
+  };
+  walk('lib');
+  return out;
+}
+
+// Measured with scanConfirmCallSites at the start of Phase 408 plan 02 Task 3 (HEAD ab17768b7).
+// A new or removed call site fails D3-6 with the file name: review the new route first.
+const PINNED_CONFIRM_CALL_SITES = Object.freeze({
+  'lib/core/eureka/qualify-opportunity.cjs': 1,
+  'lib/core/futures/orchestrator.cjs': 1,
+  'lib/core/lens-engine.cjs': 1,
+  'lib/core/navigation/confirm-node.cjs': 3,
+  'lib/core/navigation/decision-audit.cjs': 1,
+  'lib/core/navigation/room-birth.cjs': 1,
+  'lib/core/navigation/transitions.cjs': 1,
+  'lib/core/sensors/sensor-expert-skill.cjs': 1,
+  'lib/core/strategy/goal-gate.cjs': 1,
+  'lib/core/temporal/supersession.cjs': 1,
+  'lib/mcp/tools/gate.cjs': 3,
+  'lib/workflow/memory-governance-closer.cjs': 1,
+  'lib/workflow/selector-decisions.cjs': 1,
+});
+
+// stated residual, design 7.3, not closed in Phase 408
+const RESIDUAL = Object.freeze([
+  'lib/workflow/selector-decisions.cjs',
+  'lib/core/sensors/sensor-expert-skill.cjs',
+  'lib/core/lens-engine.cjs',
+  'lib/core/futures/orchestrator.cjs',
+  'lib/workflow/memory-governance-closer.cjs',
+]);
+
+function functionBody(relFile, name) {
+  const text = fs.readFileSync(path.join(REPO, relFile), 'utf8');
+  const start = text.indexOf('function ' + name + '(');
+  assert.ok(start !== -1, name + ' found in ' + relFile);
+  const end = text.indexOf('\n}\n', start);
+  assert.ok(end !== -1, name + ' body end found in ' + relFile);
+  return text.slice(start, end + 2);
 }
 
 function readiness(roomDir, commitId, opts) {
@@ -441,6 +515,83 @@ async function main() {
     const draft = withDb(R2.roomDir, (db) => da.readDraft(db, open.commit_id));
     assert.equal(draft.review_status, 'proposed');
     assert.equal(Object.prototype.hasOwnProperty.call(draft.properties, 'commit_status'), false, 'no commitment recorded');
+  });
+
+  // ==============================================================================
+  // Task 3: the reserved prefixes (CTO-12, CTO-13) and the pinned confirm call sites (T22)
+  // ==============================================================================
+  await leg('D3-1 memory_event refuses dedupeKey gate_raised: (reserved_dedupe_key) and writes no row', () => withDbAsync(R1.roomDir, async (db) => {
+    const n0 = memoryEventCount(db);
+    const r = await graphTools.memoryEvent(db, { label: 'x', dedupeKey: 'gate_raised:opp-pyramid-0123456789ab-c1-a2' });
+    assert.equal(r.ok, false, JSON.stringify(r));
+    assert.equal(r.reason, 'reserved_dedupe_key');
+    assert.equal(r.prefix, 'gate_raised:');
+    assert.equal(memoryEventCount(db), n0);
+  }));
+
+  await leg('D3-2 the same key inside payload.dedupe_key is refused the same way', () => withDbAsync(R1.roomDir, async (db) => {
+    const n0 = memoryEventCount(db);
+    const r = await graphTools.memoryEvent(db, { label: 'x', payload: { dedupe_key: 'gate_raised:opp-pyramid-0123456789ab-c1-a2' } });
+    assert.equal(r.ok, false, JSON.stringify(r));
+    assert.equal(r.reason, 'reserved_dedupe_key');
+    assert.equal(r.prefix, 'gate_raised:');
+    assert.equal(memoryEventCount(db), n0);
+  }));
+
+  await leg('D3-3 dedupeKey opportunity_pyramid_filed: plus 64 hex is refused with that prefix', () => withDbAsync(R1.roomDir, async (db) => {
+    const n0 = memoryEventCount(db);
+    const r = await graphTools.memoryEvent(db, { label: 'x', dedupeKey: 'opportunity_pyramid_filed:' + 'ab'.repeat(32) });
+    assert.equal(r.ok, false, JSON.stringify(r));
+    assert.equal(r.reason, 'reserved_dedupe_key');
+    assert.equal(r.prefix, 'opportunity_pyramid_filed:');
+    assert.equal(memoryEventCount(db), n0);
+  }));
+
+  await leg('D3-4 an in-process gate_render of a general card still writes its raise row', async () => {
+    const drawn = await H1.render({
+      header: 'D3-4 raise row check',
+      kind: 'general',
+      select_mode: 'single',
+      options: [{ id: 'approve', label: 'Approve' }, { id: 'reject', label: 'Reject' }],
+    }, SID_D1);
+    assert.equal(drawn.ok, true, JSON.stringify(drawn));
+    const raised = withDb(R1.roomDir, (db) => navigation.readRaisedGate(db, drawn.gate_id));
+    assert.ok(raised, 'the raise row is readable');
+    assert.equal(raised.gate_id, drawn.gate_id);
+  });
+
+  await leg('D3-5 dedupeKey gate_closed:g1 is still accepted (stated residual of CTO-3)', () => withDbAsync(R1.roomDir, async (db) => {
+    const n0 = memoryEventCount(db);
+    const r = await graphTools.memoryEvent(db, { label: 'x', dedupeKey: 'gate_closed:g1' });
+    assert.equal(r.ok, true, JSON.stringify(r));
+    assert.equal(memoryEventCount(db), n0 + 1);
+  }));
+
+  await leg('D3-6 the confirmNode and promoteNodeStatus call sites in lib/ equal the pinned map (T22)', async () => {
+    const measured = scanConfirmCallSites();
+    const files = Array.from(new Set(Object.keys(measured).concat(Object.keys(PINNED_CONFIRM_CALL_SITES)))).sort();
+    const diffs = [];
+    for (const f of files) {
+      if (measured[f] !== PINNED_CONFIRM_CALL_SITES[f]) {
+        diffs.push(f + ': pinned ' + (PINNED_CONFIRM_CALL_SITES[f] || 0) + ', measured ' + (measured[f] || 0));
+      }
+    }
+    assert.deepEqual(diffs, [], 'confirm call sites moved; review the route, then update the pin:\n' + diffs.join('\n'));
+  });
+
+  await leg('D3-7 the pinned map holds the five residual callers of design 7.3', async () => {
+    assert.equal(RESIDUAL.length, 5);
+    for (const f of RESIDUAL) {
+      assert.ok(PINNED_CONFIRM_CALL_SITES[f] >= 1, f + ' is in the pinned map');
+    }
+  });
+
+  await leg('D3-8 the two routes that name an opportunity: _promoteCardSubject and qualifyCandidate', async () => {
+    const card = functionBody('lib/mcp/tools/gate.cjs', '_promoteCardSubject');
+    assert.ok(card.indexOf("'opportunity'") !== -1, "_promoteCardSubject names 'opportunity'");
+    assert.ok(card.indexOf('navigation.confirmNode') !== -1, '_promoteCardSubject calls navigation.confirmNode');
+    const qualify = functionBody('lib/core/eureka/qualify-opportunity.cjs', 'qualifyCandidate');
+    assert.ok(/\bconfirmNode\s*\(/.test(qualify), 'qualifyCandidate calls confirmNode');
   });
 
   console.log('test-408-doors: passed=' + passed + ' failed=' + failed);
