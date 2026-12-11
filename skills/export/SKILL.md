@@ -93,7 +93,7 @@ If the user specifically requests `dashboard`:
 
 An export either presents a recorded commitment or it is exploration. The navigator's pick decides which, never Larry's reading of the content (a deck that "reads like a recommendation" is not a commitment until the navigator names one).
 
-1. **Before the script runs,** call the `commit_decision` tool with op `list`. It returns the room's recorded commitments: id (`cmt_` plus 16 hex characters), verb, about node, and "audited" or "override".
+1. **Before the script runs,** call the `commit_decision` tool with op `list`. It returns the room's recorded commitments: id (`cmt_` plus 16 hex characters), verb, about node, "audited" or "override", and the finding ids in `conditions` (accepted), `open_conditions` (deferred) and `rejected`.
 2. **Empty list:** run `render-pdf` as before, with no flag. The output is exploration.
 3. **One or more commitments:** show them on one AskUserQuestion card. One option per commitment (its verb, its about node, audited or override), plus "None, export as exploration". Pass `--commitment <id>` after the room path (`--room room/`) only for the ids the navigator picks, once per id. Never add an id the navigator did not pick.
 4. **Read the first line the script prints on stdout:**

@@ -144,7 +144,7 @@ Each refusal writes nothing and keeps the card answerable. Say the reason in one
 
 ## What a commitment unlocks
 
-Only a recorded commitment can back an export that names it. `/mos:deck`, `/mos:present`, `/mos:publish` and `/mos:export` call `commit_decision` op `list` and offer the recorded commitments on a card; the scripts receive `--commitment <id>` only for the ids the navigator picks. Every other export runs as before and is labelled exploration (owner ruling R-E). A room can start from anything; no export is refused for lacking a commitment.
+Only a recorded commitment can back an export that names it. `/mos:deck`, `/mos:present`, `/mos:publish` and `/mos:export` call `commit_decision` op `list` and offer the recorded commitments on a card (each entry names its mode and the finding ids in `conditions`, `open_conditions` and `rejected`); the scripts receive `--commitment <id>` only for the ids the navigator picks. Every other export runs as before and is labelled exploration (owner ruling R-E). A room can start from anything; no export is refused for lacking a commitment.
 
 ## Three surfaces
 
