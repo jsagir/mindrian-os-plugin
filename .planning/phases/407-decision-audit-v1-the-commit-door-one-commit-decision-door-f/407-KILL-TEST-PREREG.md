@@ -268,3 +268,4 @@ SHA-256 values only. No room text. PROVEN by the run.
   2026-12-11; the runner refuses with `missing_key` before any process starts (proven on a
   synthetic fixture outside the corpus).
 - Owner blind-scoring gate (Q4): deferred to the prospective replay on 2027-06-18.
+- 407-KILL-TEST-RESULT.md sha256 (as committed by plan 407-07): `1df8b105261210a66f74d2abe56798b087f19558a0c53535a67c204bbbe51116`
