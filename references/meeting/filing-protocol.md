@@ -69,12 +69,20 @@ the three named here:
   is the key. The `context` is never the key. A re-file that changes a
   confirmed claim makes a new proposed version and leaves the confirmed claim
   as it was.
+  A meeting claim links `SOURCED_FROM` to the meeting artifact when one is
+  in the room graph (`meetings/<meeting_id>/transcript`,
+  `meetings/<meeting_id>`, `meetings/<meeting_id>/summary`, in that order;
+  quick 261211-j90). Otherwise the reply says provenance none. To link, file
+  the transcript first with `artifact_file` (section `meetings`, filename the
+  meeting id).
 - **Gap 3, a direct claim write. CLOSED by plan 276-12.** The `claim_write`
   MCP tool writes one typed DIKW claim through `writeClaimNode`, which
   routes through `lib/core/node-insert.cjs`, the single node-write
   chokepoint every writer in this repo shares. An invalid `knowledge_type`
   is refused at the schema boundary and again by `writeClaimNode` itself,
-  never silently coerced to a nearby value.
+  never silently coerced to a nearby value. `claim_write` names its source
+  with `source_node_id` or `source_segment`; a named or found source gets
+  one `SOURCED_FROM` provenance edge in the same write (quick 261211-j90).
 
 What an MCP caller CAN do today: walk the Four Claimify Passes below
 itself, in one context, over the transcript it already holds; persist each
