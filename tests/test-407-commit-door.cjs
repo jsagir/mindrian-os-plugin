@@ -448,6 +448,67 @@ async function main() {
     assert.ok(Buffer.byteLength(d, 'utf8') <= 900, 'bytes ' + Buffer.byteLength(d, 'utf8'));
   });
 
+  // ==============================================================================
+  // Task 2: T15 to T19
+  // ==============================================================================
+
+  const B = boot(R.roomDir);
+  const doorOptions = [{ id: 'approve', label: 'Approve' }, { id: 'reject', label: 'Reject' }, { id: 'defer', label: 'Defer' }];
+
+  await leg('T15 gate_render with caller kind commit and no mirror_of is commit_door_only and mints nothing', async () => {
+    const before = gateLedger.liveCountFor(SID_A);
+    const res = await A.render({ header: 'Forged commit', kind: 'commit', options: doorOptions, subject_node_id: 'decision:commit:' + S.commitId }, SID_A);
+    assert.equal(res.ok, false);
+    assert.equal(res.reason, 'commit_door_only', JSON.stringify(res));
+    assert.equal(gateLedger.liveCountFor(SID_A), before);
+  });
+
+  await leg('T16 gate_render with caller kind commit_reason is commit_door_only too', async () => {
+    const before = gateLedger.liveCountFor(SID_A);
+    const res = await A.render({ header: 'Forged reason', kind: 'commit_reason', options: [{ id: 'reject_not_true', label: 'Not true' }, { id: 'reject_not_material', label: 'Not material' }] }, SID_A);
+    assert.equal(res.ok, false);
+    assert.equal(res.reason, 'commit_door_only', JSON.stringify(res));
+    assert.equal(gateLedger.liveCountFor(SID_A), before);
+  });
+
+  await leg('T17 a mirror of an override commit card keeps override_mode (contract, then the mirror ledger entry)', async () => {
+    const listed = await B.list({ gate_id: S.overrideCommitGate }, SID_B);
+    assert.equal(listed.ok, true, JSON.stringify(listed));
+    assert.equal(listed.gate.state, 'open', JSON.stringify(listed.gate));
+    assert.equal(listed.gate.contract.override_mode, true);
+    assert.equal(listed.gate.contract.kind, 'commit');
+    const res = await B.render({ mirror_of: S.overrideCommitGate, options: doorOptions }, SID_B);
+    assert.equal(res.ok, true, JSON.stringify(res));
+    const e = entryOf(res.gate_id);
+    assert.ok(e, 'mirror ledger entry');
+    assert.equal(e.kind, 'commit');
+    assert.equal(e.override_mode, true);
+    assert.equal(e.mirrorOf, S.overrideCommitGate);
+  });
+
+  await leg('T18 a mirror of an audited commit card has override_mode not true', async () => {
+    const listed = await B.list({ gate_id: S.auditedCommitGate }, SID_B);
+    assert.equal(listed.ok, true, JSON.stringify(listed));
+    assert.equal(listed.gate.contract.override_mode, false);
+    const res = await B.render({ mirror_of: S.auditedCommitGate, options: doorOptions }, SID_B);
+    assert.equal(res.ok, true, JSON.stringify(res));
+    const e = entryOf(res.gate_id);
+    assert.equal(e.kind, 'commit');
+    assert.notEqual(e.override_mode, true);
+  });
+
+  await leg('T19 gate_render with kind general, strategy_goal or no kind behaves as before', async () => {
+    const general = await A.render({ header: 'A general card', kind: 'general', options: [{ id: 'yes', label: 'Yes' }, { id: 'no', label: 'No' }] }, SID_A);
+    assert.equal(general.ok, true, JSON.stringify(general));
+    assert.equal(entryOf(general.gate_id).kind, 'general');
+    const none = await A.render({ header: 'A card with no kind', options: [{ id: 'yes', label: 'Yes' }, { id: 'no', label: 'No' }] }, SID_A);
+    assert.equal(none.ok, true, JSON.stringify(none));
+    const goal = await A.render({ header: 'Pick the job', kind: 'strategy_goal', options: [{ id: 'a', label: 'Option A' }, { id: 'b', label: 'Option B' }] }, SID_A);
+    assert.equal(goal.ok, true, JSON.stringify(goal));
+    assert.equal(entryOf(goal.gate_id).kind, 'strategy_goal');
+    assert.equal(entryOf(goal.gate_id).override_mode, undefined);
+  });
+
   console.log('\npassed=' + passed + ' failed=' + failed);
   process.exit(failed === 0 ? 0 : 1);
 }
