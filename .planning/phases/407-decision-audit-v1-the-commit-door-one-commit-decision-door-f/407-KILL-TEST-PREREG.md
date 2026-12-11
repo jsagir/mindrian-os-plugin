@@ -207,6 +207,12 @@ changes automatically (Q3).
 
 Nothing in the Slots and Decision rule sections changes after the freeze.
 
+The slot table SHA-256 is the SHA-256 of the lines from `## Slots` up to the line before
+`## Scoring`, followed by the lines from `## Decision rule` up to the line before
+`## Q9 handling`, after the values are written. From the repository root:
+
+    awk '/^## Slots$/{p=1} /^## Scoring$/{p=0} /^## Decision rule$/{p=1} /^## Q9 handling$/{p=0} p' .planning/phases/407-decision-audit-v1-the-commit-door-one-commit-decision-door-f/407-KILL-TEST-PREREG.md | sha256sum
+
 ## Corpus manifest
 
 Written by plan 407-05 task 2 on 2026-12-11 with `node kill-test/build-corpus.cjs build`, `label` and `manifest`. Counts and SHA-256 values only. PROVEN by the run.
