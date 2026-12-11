@@ -11,3 +11,7 @@ Out-of-scope findings recorded during plan execution. They are not fixed by the 
 ## Found during 407-09 (2026-12-11)
 
 1. **scripts/render-pdf meeting-report exits 1 with KeyError 'sections' after it writes the PDF.** main() reports `len(room_data["sections"])`, and collect_meeting_data returns no "sections" key. PROVEN at fc2192ec1 (the base copy of the script and templates gives the same traceback and exit 1). The PDF is written before the crash. 407-09 keeps this exit code unchanged (R-E). Fix: report the meeting count for meeting-report. Owner of the fix: a quick task.
+
+## Found during the 407 gap closure (2026-12-11)
+
+1. **tests/test-369-gate-raised.cjs leg 4 flakes with "database is locked".** Seen in 1 of 3 runs of `bash tests/run-all-407.sh` at eb1f6b2ed; 5 of 5 isolated runs at HEAD pass. Root cause (from code, ASSUMED to be the failing call): the test reader opens room.db at line 101 with `new DatabaseSync(..., { readOnly: true })` and no busy timeout, so a concurrent writer gives SQLITE_BUSY at once. Same class as item 2 of 407-06. Pre-existence at the rollback tag is UNVERIFIED. Fix: add a busy timeout to the test readers of test-369-gate-raised, test-369-gate-recovery and test-369-human-only, or wrap gate-raised as a lock-only run_known leg. Owner of the fix: a quick task.

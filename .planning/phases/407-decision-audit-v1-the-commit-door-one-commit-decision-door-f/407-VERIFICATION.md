@@ -1,12 +1,14 @@
 ---
 phase: 407-decision-audit-v1-the-commit-door-one-commit-decision-door-f
 verified: 2026-12-11T08:40:05Z
-status: gaps_found
-score: 12/13 must-haves verified
+status: human_needed
+score: 13/13 must-haves verified
+gap_closure: 2026-12-11T08:52:14Z (gap 1 closed by ac1575020, 382f5a87c; runner warning by eb1f6b2ed)
 overrides_applied: 0
 gaps:
   - truth: "The kill test arm 1 is the frozen agents/decision-auditor.md, and the replay uses this exact file (DA407-14; design 4.4 and 4.9; 407-KILL-TEST-PREREG.md Arms)"
-    status: failed
+    status: closed
+    closed_by: "ac1575020 (frozen agent restored, recipe citation moved to data/decision-audit-theo-recipe.json), 382f5a87c (freeze pin legs F1 to F4)"
     reason: "Plan 407-12 (commit ee58c4b26, 07:50Z) added the section '## Theo Recipe Citation' to agents/decision-auditor.md after the Codex freeze (06:45:19Z). The file no longer matches the frozen identity. kill-test/run-arms.cjs freezeGate compares agent_blob and agent_body_sha256 with the frozen values, so the prospective replay on 2027-06-18 fails its freeze gate (agent_blob_differs, agent_body_sha256_differs). No test pins the agent file against the pre-registration. DA407-15 also asks to fill the THEO_RECIPE line later, which changes the file again."
     artifacts:
       - path: "agents/decision-auditor.md"
@@ -22,7 +24,7 @@ deferred:
     evidence: "407-KILL-TEST-RESULT.md: 'Verdict: NOT RUN'; Q4 owner blind scoring deferred to the prospective replay"
   - truth: "Theo P2 decision-audit recipe cited by id and version"
     addressed_in: "Outside dependency: Theo dev"
-    evidence: "agents/decision-auditor.md line 133 'THEO_RECIPE: none (no Theo recipe yet)'; 407-12-SUMMARY.md deferred"
+    evidence: "data/decision-audit-theo-recipe.json status 'none (no Theo recipe yet)' (moved out of the frozen agent by ac1575020); 407-12-SUMMARY.md deferred"
   - truth: "Shared probe against the hosted Theo"
     addressed_in: "Owner push gate"
     evidence: "docs/THEO-CONSUMPTION.md 'Last probe run' records the local stdio Theo only"
@@ -51,7 +53,7 @@ human_verification:
 
 **Phase Goal:** One commit door (`commit_decision`, `/mos:commit`) is the only way to record pursue, adopt or recommend. A fresh-context read-only auditor argues against each draft; every body finding is answered on its own card or the navigator overrides knowingly (`no_audit`, recorded). An export that names a commitment (`--commitment <id>`) needs its licence; every other export runs as before, never refused, stamped exploration. No room is ever blocked at its start (R-E). Added: DA407-15 Theo sync.
 **Verified:** 2026-12-11T08:40:05Z at HEAD e6517d534
-**Status:** gaps_found (1 gap, in the kill-test evidence chain; the door, the audit and the licence are VERIFIED)
+**Status:** human_needed (gap 1 closed 2026-12-11T08:52:14Z, see Gap closure; the live /mos:commit checks and the deferred owner gates remain)
 **Re-verification:** No, initial verification
 
 ## Goal Achievement
@@ -72,16 +74,16 @@ human_verification:
 | 10 | An export that names `--commitment <id>` needs a licence: exit 3 with the one stderr line, nothing written; a licensed run writes `exports/commitment/<key>/` | VERIFIED | `lib/core/commitment-licence.cjs`; generate-deck 81-109, generate-presentation 693-710, publish-ops 143-156, render-pdf 134-200 and 675-689. Legs X3 to X7, X10, X12, P2 to P7 |
 | 11 | Every unflagged export runs as before, is never refused, keeps its exit code and carries the exploration stamp and footer; regenerators never touch the commitment path; hub and standalone views are exempt (Q7) | VERIFIED | Legs X1, X2, X8, X11, X13, X14, P1, P8. A flagged run with no room.db refuses; an unflagged run never loads node:sqlite (X8) |
 | 12 | Theo sync (DA407-15): named additive keys carried end to end, tier said honestly (weakest step), shared probe passed locally, usage note present | VERIFIED | `lib/core/theo-additive-keys.cjs` used in brain-client 1911-1931 and 1984-1985, chain-recommender 638-640, theo-ask 313-314, theo-face 260-266; `docs/THEO-CONSUMPTION.md`. Legs S1 to S14 (S14 replays the real local probe reply) |
-| 13 | The kill-test arm 1 is the frozen auditor file and the replay uses this exact file (DA407-14) | FAILED | Frozen blob 87d6a6b9c, current blob b5c75daa4; 407-12 added '## Theo Recipe Citation' after the freeze. `kill-test/run-arms.cjs` freezeGate will refuse the 2027-06-18 replay |
+| 13 | The kill-test arm 1 is the frozen auditor file and the replay uses this exact file (DA407-14) | VERIFIED (gap closure) | Initial run FAILED (blob b5c75daa4). ac1575020 restored blob 87d6a6b9c; `run-arms.cjs check` freeze_gate ok true, fails []; leg F1 of tests/test-407-freeze-pin.cjs pins it |
 
-**Score:** 12/13 truths verified
+**Score:** 13/13 truths verified (12/13 at the initial run; truth 13 closed by the gap closure)
 
 ### Deferred Items
 
 | # | Item | Addressed In | Evidence |
 |---|------|-------------|----------|
 | 1 | Kill-test verdict (retro NOT RUN) and owner blind scoring | Prospective replay 2027-06-18 (owner gate Q4) | 407-KILL-TEST-RESULT.md |
-| 2 | Theo P2 recipe id and version | Theo dev | THEO_RECIPE line reads "none (no Theo recipe yet)" |
+| 2 | Theo P2 recipe id and version | Theo dev | data/decision-audit-theo-recipe.json status reads "none (no Theo recipe yet)" |
 | 3 | Hosted Theo probe | Owner push | THEO-CONSUMPTION.md records local stdio Theo 60aaf801 only |
 | 4 | /mos:commit tool-grant owner record | Owner ruling O8 | commit bf8376556 |
 | 5 | Live end-to-end /mos:commit in Claude Code and Desktop | Human test | listed under Human Verification |
@@ -159,7 +161,7 @@ DA407 ids are defined in ROADMAP.md and 407-CONTEXT.md (one per design task), no
 | DA407-11 | 407-10 | T11 commands and skills | SATISFIED | K1 to K12 |
 | DA407-12 | 407-10 | T12 surface behaviour | SATISFIED (code) / NEEDS HUMAN (live surface) | K3, K5 |
 | DA407-13 | 407-11 | T13 Part 8 canary and full run | SATISFIED | Z0 to Z6 with egress spies |
-| DA407-14 | 407-05, 407-07 | T14 kill test | BLOCKED (arm 1 freeze broken, truth 13); verdict DEFERRED | prereg frozen 06:45:19Z, retro NOT RUN |
+| DA407-14 | 407-05, 407-07, gap closure | T14 kill test | SATISFIED (arm 1 freeze restored and pinned); verdict DEFERRED | prereg frozen 06:45:19Z, retro NOT RUN; freeze gate ok at ac1575020 |
 | DA407-15 | 407-12 | Theo sync | SATISFIED (recipe id deferred) | S1 to S14 |
 
 No orphaned requirement.
@@ -174,7 +176,7 @@ No orphaned requirement.
 | R-E (no room blocked; only a named commitment needs the licence) | HONORED | X1, X2, X11, P1: unflagged never refused, exit code unchanged |
 | Q2 (Desktop chat blocked until override) | HONORED in code (no audit gives audit_required unless override_mode); Desktop flow is prose | U1, T9, W2; K3 |
 | Q3 (override class past rate becomes an owner item; nothing automatic) | HONORED | `kill-test/score.cjs q3`, read only; result file table, 0 overrides |
-| Q4 (Codex freezes, owner scores blind) | PARTIAL | frozen 06:45:19Z by Codex; freeze later broken by 407-12 (gap) |
+| Q4 (Codex freezes, owner scores blind) | HONORED (scoring deferred) | frozen 06:45:19Z by Codex; broken by 407-12, restored by ac1575020 with the pre-registration unchanged |
 | Q5 (block arms on first build) | HONORED | no flag, setting or env var in `_commitCheck` (comment and code 1036-1049) |
 | Q7 (hub and standalone exempt) | HONORED | X14 |
 | Q9 (fail opens owner item, one revise-and-replay) | NOT APPLICABLE yet | NOT RUN is neither pass nor fail |
@@ -195,8 +197,9 @@ No orphaned requirement.
 
 | File | Line | Pattern | Severity | Impact |
 |------|------|---------|----------|--------|
-| agents/decision-auditor.md | 128-136 | Edit after the Codex freeze | BLOCKER for DA407-14 only | Prospective replay freeze gate fails |
-| tests/run-all-407.sh | NEIGHBOURS | Known flaky neighbour not wrapped | WARNING | Runner exits 1 on load; SUMMARY total not reproducible |
+| agents/decision-auditor.md | 128-136 | Edit after the Codex freeze | RESOLVED (ac1575020) | Was a blocker for DA407-14 |
+| tests/run-all-407.sh | NEIGHBOURS | Known flaky neighbour not wrapped | RESOLVED (eb1f6b2ed) | test-369-gate-recovery is now a run_known leg |
+| tests/test-369-gate-raised.cjs | 101 | Test reader opens room.db with no busy timeout | WARNING (new, see Gap closure) | Leg 4 "database is locked" in 1 of 3 runner runs |
 
 No TBD, FIXME or XXX marker found in the door, licence or Theo key modules.
 
@@ -215,7 +218,44 @@ One gap: plan 407-12 edited `agents/decision-auditor.md` after Codex froze it as
 
 Warning: `tests/run-all-407.sh` is red on this machine (PASSED=42 FAILED=1 KNOWN=4) through the pre-existing flake of test-369-gate-recovery leg 5, proven red at the rollback tag (3 of 4 runs).
 
+## Gap closure
+
+**Date:** 2026-12-11T08:52:14Z. **Ruling:** main session technical ruling. The frozen pre-registration does not change; the Codex freeze stands.
+
+### Gap 1: CLOSED
+
+The ruling chose option (c) of the gap: move the THEO_RECIPE citation out of the agent file.
+
+| Step | What | Commit | Evidence (PROVEN) |
+|------|------|--------|-------------------|
+| 1 | `agents/decision-auditor.md` restored from git blob 87d6a6b9c | ac1575020 | `git hash-object` gives 87d6a6b9c2434c4e9351d29d4e5c6c030601b988; whole-file sha256 10451e32...; body sha256 7beff95d...; all equal 407-KILL-TEST-PREREG.md |
+| 2 | Recipe citation moved to `data/decision-audit-theo-recipe.json` (recipe_id null, recipe_version null, read_at null, status "none (no Theo recipe yet)", note on the freeze) | ac1575020 | `docs/THEO-CONSUMPTION.md` points at the sidecar; leg S13 reads the sidecar and asserts 0 THEO_RECIPE lines in the agent. Connector registry, orchestration projection, harness manifest, command registry and skill mirror checks exit 0; no generated data changed (the agent frontmatter did not change) |
+| 3 | Pin leg: `tests/test-407-freeze-pin.cjs` F1 to F4, listed in `tests/run-all-407.sh` | 382f5a87c | One byte appended to the agent: F1 and F2 FAIL with "needs a Codex re-freeze", exit 1. File restored: blob 87d6a6b9c, all passed, exit 0 |
+| 4 | `node kill-test/run-arms.cjs check` | none (read only) | freeze_gate ok true, fails [], agent_blob and agent_body_sha256 equal FROZEN; verdict NOT RUN (sample below minimums, unchanged). run-report.json sha256 still 486bb77c... (check writes no file) |
+
+Steps 1 and 2 are one commit: either step alone leaves leg S13 red.
+
+### Runner warning: CLOSED
+
+`tests/test-369-gate-recovery.cjs` left the NEIGHBOURS list (eb1f6b2ed). A run_known leg runs it through `recovery_lock_only`. The wrapper prints the signature only when every FAIL line is followed by "database is locked". A pass counts PASSED, a lock-only red counts KNOWN, and any other FAIL stays FAILED. The test file did not change.
+
+### Runner totals after the closure (`bash tests/run-all-407.sh`, 3 runs at eb1f6b2ed)
+
+| Run | Result | Exit |
+|-----|--------|------|
+| 1 | PASSED=43 FAILED=0 SKIPPED=0 KNOWN=5 (gate recovery lock red matched) | 0 |
+| 2 | PASSED=44 FAILED=0 SKIPPED=0 KNOWN=4 | 0 |
+| 3 | PASSED=43 FAILED=1 SKIPPED=0 KNOWN=4 | 1 |
+
+Run 3 FAILED leg: `tests/test-369-gate-raised.cjs` leg 4 "database is locked". It is the same class as the gate recovery flake: the test reader opens room.db at line 101 with no busy timeout. It passed 5 of 5 isolated runs at HEAD. Pre-existence at the tag rollback/decision-audit-v1-start is UNVERIFIED (parallel runs gave exit 77, not a reproduction). It is not wrapped, because the ruling named only the gate recovery test. Recorded in deferred-items.md.
+
+### Remaining (status human_needed)
+
+- The 4 human verification items above (live /mos:commit in the CLI, the Desktop chat override path, the export card and footer, the rollback checkpoint close).
+- The deferred owner gates: the prospective replay on 2027-06-18 and blind scoring (Q4), the Theo P2 recipe id (fill the sidecar, not the agent), the hosted Theo probe, the O8 tool-grant record.
+
 ---
 
 _Verified: 2026-12-11T08:40:05Z_
-_Verifier: Claude (gsd-verifier)_
+_Gap closure: 2026-12-11T08:52:14Z_
+_Verifier: Claude (gsd-verifier); gap closure: Claude (gsd-executor)_
