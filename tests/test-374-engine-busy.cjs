@@ -89,7 +89,8 @@ const MARK = 'PLANTB-4c19';
 // descriptions; artifact_file gained expected_sha256); the five job tools are unchanged. Now: 38136 desc bytes, 52842 schema
 // bytes, 90978 total, under the 374 D7 ceiling of 91155.
 // Re-pinned by Phase 407 plan 04: the commit door tool commit_decision was added (76 -> 77 tools); the five job tools are unchanged. Now: 39026 desc bytes, 53957 schema bytes, 92983 total, under the 374 D7 ceiling of 93160.
-const BASELINE_BUDGET_LINE = 'budget: 77 tools, 39026 desc bytes, 53957 schema bytes, 92983 total, ~23246 approx tokens (router 9 / atomic 68)';
+// Re-pinned by quick 261211-j90: claim_write gained the optional source_node_id field and one description sentence; the five job tools are unchanged. Now: 39157 desc bytes, 54430 schema bytes, 93587 total, under the 374 D7 ceiling of 93764.
+const BASELINE_BUDGET_LINE = 'budget: 77 tools, 39157 desc bytes, 54430 schema bytes, 93587 total, ~23397 approx tokens (router 9 / atomic 68)';
 
 let failed = 0;
 // The check helper: run one arm, print one line. An arm may throw { skip: reason } to print a skip line.

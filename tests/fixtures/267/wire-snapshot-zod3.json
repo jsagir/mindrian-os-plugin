@@ -317,7 +317,7 @@
       },
       {
         "name": "claim_write",
-        "description": "Write one typed DIKW claim node (knowledge_type: fact, causal, heuristic, anomaly_cue, mental_model, or assumption) through typed-claim.cjs's writeClaimNode, the single lib/core/node-insert.cjs write chokepoint, never a second write path. The claim lands at review_status 'proposed', never 'confirmed': this tool renders no gate and ratifies nothing itself. Promotion to 'confirmed' happens only through a separate gate_render / gate_answer approve cycle (unchanged by this tool). This writes exactly one claim you give it, not the five-perspective meeting subagent fan-out and not the F.8 filing gate, both of which are CLI-only and structurally unreachable from MCP.",
+        "description": "Write one typed DIKW claim node (knowledge_type: fact, causal, heuristic, anomaly_cue, mental_model, or assumption) through typed-claim.cjs's writeClaimNode, the single lib/core/node-insert.cjs write chokepoint, never a second write path. The claim lands at review_status 'proposed', never 'confirmed': this tool renders no gate and ratifies nothing itself. Promotion to 'confirmed' happens only through a separate gate_render / gate_answer approve cycle (unchanged by this tool). This writes exactly one claim you give it, not the five-perspective meeting subagent fan-out and not the F.8 filing gate, both of which are CLI-only and structurally unreachable from MCP. A named or found source gets one SOURCED_FROM provenance edge in the same write; otherwise the reply says provenance none and why.",
         "inputSchema": {
           "type": "object",
           "properties": {
@@ -342,7 +342,13 @@
             "source_segment": {
               "type": "string",
               "maxLength": 2000,
-              "description": "Optional transcript segment id or excerpt this claim was drawn from. Also doubles as the idempotency key: re-filing the same segment upserts rather than duplicates."
+              "description": "Optional transcript segment id or excerpt this claim was drawn from. Also doubles as the idempotency key: re-filing the same segment upserts rather than duplicates. It also names the source when it is a node id in this room, a meeting key <meeting_id>#t..., or carries a 12-character artifact id."
+            },
+            "source_node_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "description": "Optional opaque LOCAL room-graph node id this claim came from, for example reasoning_node.node_id or graph_index.node_id from an artifact_file receipt. Linked by one SOURCED_FROM edge in the same write. Never a Brain identifier or room content (Canon Part 8)."
             },
             "source_speaker": {
               "type": "string",

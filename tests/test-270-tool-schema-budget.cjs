@@ -545,14 +545,30 @@ const AFTER_270_12 = {
  *   AFTER moves because toolCount changed 76 -> 77, which this file's first
  *     check requires to be exact. The BASELINE block is not edited.
  */
+/*
+ * Quick 261211-j90 (2026-12-11) -- the AFTER re-baseline for the claim_write
+ * provenance field. Same protocol as the blocks above: measured live with this
+ * file's own listToolsOverStdio + measure() pair, numbers recorded as printed.
+ *
+ * Measured live (node tests/test-270-tool-schema-budget.cjs):
+ *   before quick 261211-j90 (after plan 407-04): 77 tools, 39026 desc bytes,
+ *     53957 schema bytes, 92983 total bytes (router 9 / atomic 68).
+ *   after quick 261211-j90: 77 tools, 39157 desc bytes, 54430 schema bytes,
+ *     93587 total bytes, ~23397 approx tokens (router 9 / atomic 68).
+ *   the delta is the claim_write schema only (the optional source_node_id
+ *     field, one source_segment sentence, one tool description sentence):
+ *     +131 desc bytes, +473 schema bytes, +604 total bytes, a signed 0.65
+ *     percent change against the 92983 line. 77 tools unchanged.
+ *   The BASELINE block is not edited.
+ */
 const AFTER = {
   measuredAt: '2026-12-11',
-  plan: '407-04',
+  plan: 'quick-261211-j90',
   toolCount: 77,
-  totalDescBytes: 39026,
-  totalSchemaBytes: 53957,
-  totalBytes: 92983,
-  approxTokens: 23246,
+  totalDescBytes: 39157,
+  totalSchemaBytes: 54430,
+  totalBytes: 93587,
+  approxTokens: 23397,
   routerCount: 9,
   atomicCount: 68,
 };
