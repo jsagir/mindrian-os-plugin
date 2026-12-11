@@ -87,10 +87,13 @@ function readGateOutcomeEvents(roomDir) {
   }
 }
 
-function mintOpportunity(roomDir, name, sessionId, extraProps) {
+// Phase 408 plan 02 (door 1): an optional lifecycle; left out, the writer's default (candidate) holds.
+function mintOpportunity(roomDir, name, sessionId, extraProps, lifecycle) {
   const db = openRoomDb(roomDir);
   try {
-    const res = navigation.writeOpportunityNode(db, { name: name, sessionId: sessionId, extraProps: extraProps });
+    const params = { name: name, sessionId: sessionId, extraProps: extraProps };
+    if (lifecycle !== undefined) params.lifecycle = lifecycle;
+    const res = navigation.writeOpportunityNode(db, params);
     if (!res || res.ok !== true) throw new Error('mintOpportunity failed: ' + JSON.stringify(res));
     return res.node_id;
   } finally {
@@ -318,6 +321,42 @@ async function caseNoOutcomeEventForPlainClaim() {
   }
 }
 
+// -------------------------------------------------------------------
+// Case F -- Phase 408 plan 02 (door 1, OR-1, CTO-20, CTO-31): an approve on a
+// candidate opportunity (the writer's default lifecycle) confirms nothing:
+// the subject stays proposed with subject_skip_reason opportunity_not_qualified
+// and no outcome event is logged, although the fixture carries a verification
+// prop (so the no-event result is not the missing-stamp skip).
+// -------------------------------------------------------------------
+async function caseCandidateOpportunityNotConfirmed() {
+  process.stdout.write('\n-- F: approve on a candidate opportunity confirms nothing (door 1) --\n');
+  const { scratch, handlers } = makeHarness('gop-f');
+  const extra = { sessionId: 'test-355-gop-f' };
+  try {
+    const oppId = mintOpportunity(scratch.room, 'Opportunity F', 'gop-f-session', {
+      verification: 'strong', backend: 'theo', direction: 'structural_transfer', judge: 'none',
+    });
+    const rendered = await renderCard(handlers, extra, oppId);
+    check('gate_render minted a gate_id', !!rendered && !!rendered.gate_id, JSON.stringify(rendered));
+    if (!rendered || !rendered.gate_id) return;
+
+    const answered = await answerGate(handlers, extra, rendered.gate_id, 'approve');
+    check('gate_answer response is ok', !!answered && answered.ok === true, JSON.stringify(answered));
+
+    const after = readNode(scratch.room, oppId);
+    check('the candidate opportunity stays proposed after approve', !!after && after.review_status === 'proposed', JSON.stringify(after));
+
+    const rn = answered && answered.reasoning_node;
+    check('reasoning_node.subject_confirmed is false', !!rn && rn.subject_confirmed === false, JSON.stringify(rn));
+    check("reasoning_node.subject_skip_reason equals 'opportunity_not_qualified'", !!rn && rn.subject_skip_reason === 'opportunity_not_qualified', JSON.stringify(rn));
+
+    const events = readGateOutcomeEvents(scratch.room);
+    check('no cross_connection_gate_outcome memory_event for the candidate approve', events.length === 0, JSON.stringify(events));
+  } finally {
+    scratch.cleanup();
+  }
+}
+
 async function run() {
   process.stdout.write('Plan 355-22 Task 1 (D-39, HIPS-06): gate_answer promotes an opportunity subject; outcome recorded locally\n');
 
@@ -326,6 +365,7 @@ async function run() {
   await caseDecisionSubjectSkipsUnchanged();
   await caseAgentAttributionForbidden();
   await caseNoOutcomeEventForPlainClaim();
+  await caseCandidateOpportunityNotConfirmed();
 
   check('installNetGuard: zero fetch attempts', netGuard.attempts() === 0);
   netGuard.restore();
