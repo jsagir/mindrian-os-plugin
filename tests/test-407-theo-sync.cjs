@@ -232,6 +232,18 @@ leg('S3', 'tierWords gives the four plain phrases and null for absent', async ()
     assert.equal(tierWords(other), PHRASE.unstated, 'value ' + JSON.stringify(other));
   }
   assert.equal(tierWords(undefined), null);
+  // Counts (face only). tier_n_sources counts direct framework-level source links only, so 0 is never printed.
+  assert.equal(tierWords('corpus', { tier_n_chunks: 12, tier_n_sources: 3 }), 'backed by 12 PwS passages from 3 sources');
+  assert.equal(tierWords('corpus', { tier_n_chunks: 17, tier_n_sources: 0 }), 'backed by 17 PwS passages');
+  assert.equal(tierWords('corpus', { tier_n_chunks: 1, tier_n_sources: 1 }), 'backed by 1 PwS passage from 1 source');
+  assert.equal(tierWords('corpus', { tier_n_chunks: 5 }), 'backed by 5 PwS passages');
+  for (const bad of [undefined, null, {}, { tier_n_chunks: 0, tier_n_sources: 2 }, { tier_n_chunks: 2.5 }, { tier_n_chunks: -1 }, { tier_n_chunks: NaN }]) {
+    assert.equal(tierWords('corpus', bad), PHRASE.corpus, 'corpus counts ' + JSON.stringify(bad));
+  }
+  assert.equal(tierWords('owner', { tier_n_chunks: 4, tier_n_sources: 2 }), PHRASE.owner, 'counts only change corpus');
+  assert.equal(tierWords('general', { tier_n_chunks: 4 }), PHRASE.general, 'counts only change corpus');
+  assert.equal(tierWords('community', { tier_n_chunks: 4 }), PHRASE.unstated, 'counts never rescue an unknown tier');
+  assert.ok(!/\b0 source/.test(tierWords('corpus', { tier_n_chunks: 3, tier_n_sources: 0 })), '0 sources printed');
   for (const p of Object.values(PHRASE)) {
     assert.ok(!/[0-9]/.test(p), 'digit in ' + p);
     assert.ok(!/theo|graph|brain|database|score|grounded/i.test(p), 'engine word in ' + p);
@@ -384,8 +396,8 @@ leg('S11', 'theo-ask carries route_chain; the face says each step tier and the w
   for (const s of a.reply.chain) {
     const line = lines.find((l) => /^- Step \d+: /.test(l) && l.indexOf(': ' + s.framework + ' - ') !== -1);
     assert.ok(line, 'no route line for ' + s.framework);
-    assert.ok(line.indexOf(PHRASE[s.provenance_tier]) !== -1, s.framework + ' line lacks its tier words: ' + line);
-    if (s.provenance_tier === 'corpus') assert.ok(line.indexOf('(12 passages, 3 sources)') !== -1, 'corpus counts: ' + line);
+    const words = s.provenance_tier === 'corpus' ? 'backed by 12 PwS passages from 3 sources' : PHRASE[s.provenance_tier];
+    assert.ok(line.indexOf(words) !== -1, s.framework + ' line lacks its tier words: ' + line);
     if (s.provenance_tier === 'general') assert.ok(line.indexOf(PHRASE.owner) === -1, 'general step called owner: ' + line);
   }
   assert.ok(lines.indexOf('The route is only as strong as its weakest step: ' + PHRASE.general + '.') !== -1, 'weakest-step line');
@@ -397,7 +409,17 @@ leg('S11', 'theo-ask carries route_chain; the face says each step tier and the w
   single.results.route[1].tier_n_chunks = 1;
   single.results.route[1].tier_n_sources = 1;
   const r1 = require(THEO_FACE).renderTheoFace(faceInput(single));
-  assert.ok(sectionText(r1.body, H_SUGG).indexOf('(1 passage, 1 source)') !== -1, 'singular counts');
+  assert.ok(sectionText(r1.body, H_SUGG).indexOf('backed by 1 PwS passage from 1 source') !== -1, 'singular counts');
+  // Zero sources: the passage count only, never "0 sources".
+  const zero = clone(a.ask);
+  zero.results.route[1].tier_n_sources = 0;
+  const r0 = sectionText(require(THEO_FACE).renderTheoFace(faceInput(zero)).body, H_SUGG);
+  assert.ok(r0.indexOf('backed by 12 PwS passages - ') !== -1, 'zero sources line: ' + r0);
+  assert.ok(!/\b0 sources?\b/.test(r0), '0 sources printed');
+  // Larry's tier_words stays count-free (Part 12): the corpus option says the plain phrase.
+  const c53 = await runCompose('phase53');
+  const corpusOption = c53.envelope.next_gate.options.find((x) => x.provenance_tier === 'corpus');
+  assert.equal(corpusOption.tier_words, PHRASE.corpus);
   // The old build face has no tier words and no weakest-step line.
   const oldSugg = sectionText(old.face.body, H_SUGG);
   for (const p of Object.values(PHRASE)) assert.ok(oldSugg.indexOf(p) === -1, 'old build face shows ' + p);
@@ -453,6 +475,13 @@ leg('S14', 'probe_live: every table key in a real Theo reply reaches the options
   const a = await runAskAndFace('probe_live');
   for (const name of chainKeys) assert.deepStrictEqual(a.ask.results.route_chain[name], r[name], 'route_chain ' + name);
   assert.equal(JSON.stringify(c.envelope.grounding).includes('Real recommend_chain reply'), false, 'the fixture note reached the grounding');
+  // The real corpus steps carry tier_n_sources 0: the face says the passage count and never "0 sources".
+  const faceSugg = sectionText(a.face.body, H_SUGG);
+  for (const s of r.chain.filter((x) => x.provenance_tier === 'corpus')) {
+    const want = 'backed by ' + s.tier_n_chunks + ' PwS ' + (s.tier_n_chunks === 1 ? 'passage' : 'passages');
+    assert.ok(faceSugg.indexOf(s.framework + ' - ' + want) !== -1, 'probe_live corpus line for ' + s.framework);
+  }
+  assert.ok(!/\b0 sources?\b/.test(faceSugg), 'probe_live face printed 0 sources');
 });
 
 // ---- main ---------------------------------------------------------------------------------------------------

@@ -8,7 +8,7 @@ Theo answers with more keys over time. This note is the plugin side of the deal:
 
 ## Theo's side of the contract
 
-Theo's own usage contract for MindrianOS is `docs/THEO-FOR-MINDRIANOS.md` in the Theo repository, written by Theo dev. On 2026-12-11 that file was not yet in the Theo repository (checked at Theo commit 990390d7); the key list below came from Theo dev's Phase 53 delivery note of the same day. Read Theo's file first when it lands; this note follows it.
+Theo's own usage contract for MindrianOS is `docs/THEO-FOR-MINDRIANOS.md` in the Theo repository, written by Theo dev. On 2026-12-11 that file was not yet in the Theo repository (checked at Theo commit 990390d7): it is pending in Theo dev's queue. The key list below came from Theo dev's Phase 53 delivery note of the same day. Read Theo's file first when it lands; this note follows it.
 
 ## Where the plugin reads a Theo answer
 
@@ -43,7 +43,7 @@ One source: `lib/core/theo-additive-keys.cjs`. Every read site above takes its n
    - any other present value, including null: "source not stated"
 5. A chain is only as strong as its weakest step. When some steps carry a tier and some do not, or a tier value is unknown, the chain words are "source not stated".
 6. A general, unknown or missing tier is never shown as coming from the PwS method. A missing tier means "unknown" (Theo's rule): it is never shown as general and gets no words of its own.
-7. Larry gets words and no scores (Part 12). The passage and source counts (`tier_n_chunks`, `tier_n_sources`) appear only on the side panel face, for corpus steps.
+7. Larry gets words and no scores (Part 12). The passage and source counts (`tier_n_chunks`, `tier_n_sources`) appear only on the side panel face, for corpus steps: "backed by N PwS passages", plus "from M sources" only when `tier_n_sources` is more than 0. Never print "0 sources": Theo dev (2026-12-11) says `tier_n_sources` counts only direct framework-level source links today, so 0 means "no direct framework-level source link", not "no source". Theo will correct the values later with the same keys and types.
 8. `decidedBy` on a `method_claims` claim is not evidence. Theo dev: it reads "owner" on every claim, including unreviewed imports. Never show it as an owner ruling.
 
 ## Part 8
@@ -67,7 +67,7 @@ This is response handling only. Nothing new is sent to Theo, and no argument of 
 - `method_claims` claim keys received: `claimId`, `claimType`, `reviewStatus`, `basis`, `strength`, `decidedBy`, `role`, `others`, `scope`, `anchors`, `materialisedEdge`, `provenance_tier`, `holds_by`. The plugin has no `method_claims` reader; this is the record of what Theo sends.
 - Keys absent: none of the table keys. The final key names equal the three tables, so no table line changed.
 - One real reply from this run is the `probe_live` fixture; leg S14 of `tests/test-407-theo-sync.cjs` checks that every table key in it reaches the options, the grounding, the offer and `results.route_chain`.
-- Open question for Theo dev: both corpus steps arrived with `tier_n_sources` 0 (17 and 26 passages). The face then shows "backed by PwS source passages (17 passages, 0 sources)".
+- Both corpus steps arrived with `tier_n_sources` 0 (17 and 26 passages). Theo dev's answer: the count covers direct framework-level source links only. The face now shows "backed by 17 PwS passages" (rule 7).
 - Not yet run: the hosted probe. The hosted Theo runs the old build until the owner approves the Theo push and Render redeploys.
 
 Theo's rules from the same delivery, which the plugin follows: `chain_tier` is present only when the chain is not empty and every step has a tier, and an absent `chain_tier` means the strength is unknown (the plugin never shows it as general); an absent `provenance_tier` means unknown; `method_claims` `provenance_tier` and `holds_by` can be null (a null tier reads "source not stated").
