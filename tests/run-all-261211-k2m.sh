@@ -86,11 +86,8 @@ run "test-274-script-invocation-anchoring" node tests/test-274-script-invocation
 run "reward-rule-linter.test" node lib/core/reward-rule-linter.test.cjs
 # Pre-existing red at c715b7f4d (recorded by quick 261211-j90): the same three unlisted sites. This task adds no
 # mutation statement: the new repair module and script name none.
-run_known "test-369-writer-inventory" 3 \
-  "PASS=28 FAIL=1" \
-  "lib/core/navigation/typed-claim.cjs: 1 unlisted mutation site(s)" \
-  "scripts/eureka-portfolio-calibrate.cjs: 2 unlisted mutation site(s)" \
-  node tests/test-369-writer-inventory.cjs
+# Healed 2026-12-11 (quick 261211-n4v added task): the 3 sites are inventory rows U10 and D5; the KNOWN wrapper is gone.
+run "test-369-writer-inventory" node tests/test-369-writer-inventory.cjs
 run "test-343-path-hygiene" node tests/test-343-path-hygiene.cjs
 run "test-380-status-parity" node tests/test-380-status-parity.cjs
 run "test-claim-writer-integrity" node tests/test-claim-writer-integrity.cjs

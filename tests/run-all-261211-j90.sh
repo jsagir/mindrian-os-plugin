@@ -75,11 +75,8 @@ run_known "test-i2x-t2-node-write-back" 1 \
 # Pre-existing red at c715b7f4d (before this task): the version-path UPDATE in typed-claim.cjs (claim-writer
 # integrity fix, 2026-12-02) and two eureka-portfolio-calibrate.cjs statements are not in the inventory. This task
 # adds no mutation statement: the scan count for typed-claim.cjs stays 1 and reasoning-write.cjs stays 0.
-run_known "test-369-writer-inventory" 3 \
-  "PASS=28 FAIL=1" \
-  "lib/core/navigation/typed-claim.cjs: 1 unlisted mutation site(s)" \
-  "scripts/eureka-portfolio-calibrate.cjs: 2 unlisted mutation site(s)" \
-  node tests/test-369-writer-inventory.cjs
+# Healed 2026-12-11 (quick 261211-n4v added task): the 3 sites are inventory rows U10 and D5; the KNOWN wrapper is gone.
+run "test-369-writer-inventory" node tests/test-369-writer-inventory.cjs
 run "test-grade-grant" node tests/test-grade-grant.cjs
 run "test-qa02-lane-a" node tests/test-qa02-lane-a.cjs
 run "test-qa02-q22-undeclared-section" node tests/test-qa02-q22-undeclared-section.cjs

@@ -566,7 +566,8 @@ module.exports = {
   main: main,
   measureRoom: measureRoom,
   RULE: RULE,
-  _test: { randomHoldout: randomHoldout, newestHoldout: newestHoldout, mulberry32: mulberry32, percentile90: percentile90, median: median },
+  // deleteThings is exported for tests/test-369-writer-inventory.cjs row D5 (the change log records its DELETEs).
+  _test: { randomHoldout: randomHoldout, newestHoldout: newestHoldout, mulberry32: mulberry32, percentile90: percentile90, median: median, deleteThings: deleteThings },
 };
 
 if (require.main === module) {

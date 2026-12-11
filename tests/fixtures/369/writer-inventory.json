@@ -218,6 +218,19 @@
       "covered_by": "test-369-change-log-cross-process.cjs#arm2 (U9 SessionStart hook script, separate process)"
     },
     {
+      "id": "U10",
+      "class": "node update (claim version close), inside the navigation spine",
+      "file": "lib/core/navigation/typed-claim.cjs",
+      "function": "writeClaimNode (version path: a changed re-file of a confirmed claim closes the old version)",
+      "statement_lines": [
+        621
+      ],
+      "tx_owner": "writeClaimNode write unit (openWriteUnit: BEGIN IMMEDIATE, or a savepoint inside the caller transaction)",
+      "exercise": "call",
+      "how": "Write a claim, confirm it with navigation.confirmNode, then call navigation.writeClaimNode with the same key and new text; the UPDATE sets valid_to and invalidated_at on the old version (quick 261202-eu0, commit e6a3dc6a5). Same class as U1 to U4: a node UPDATE in a navigation helper that navigation.cjs re-exports; insertNode is the INSERT chokepoint and owns no UPDATE of this kind.",
+      "covered_by": "test-369-writer-inventory.cjs#U10"
+    },
+    {
       "id": "E1",
       "class": "edge insert (THE chokepoint)",
       "file": "lib/core/navigation/edges.cjs",
@@ -376,6 +389,20 @@
       "covered_by": "test-369-writer-inventory.cjs#D4"
     },
     {
+      "id": "D5",
+      "class": "HARD DELETE on a scratch copy (measurement harness; raw statements outside the write chokepoints, allow-listed by scripts/check-substrate.cjs for Phase 314-07)",
+      "file": "scripts/eureka-portfolio-calibrate.cjs",
+      "function": "deleteThings (called only by measureRoom on the copied room)",
+      "statement_lines": [
+        283,
+        284
+      ],
+      "tx_owner": "own handle through the room-db.cjs write door, own BEGIN",
+      "exercise": "call",
+      "how": "Call _test.deleteThings(roomDir, [id]) on a fixture room with an edge on the id; delete rows for the node and the edge must appear. In the product the statements run only on a copy of the room in the OS temp folder (copyRoom, then the scratch folder is removed); measureRoom refuses a room in the plugin cache or sealed by a GUARDRAIL.md (commit 223d05fba). They never write a real room.",
+      "covered_by": "test-369-writer-inventory.cjs#D5"
+    },
+    {
       "id": "P1",
       "class": "PYTHON writer",
       "file": "scripts/rs-engine.py",
@@ -438,6 +465,7 @@
     "lib/core/navigation/room-birth.cjs": 3,
     "lib/core/navigation/spine-events.cjs": 1,
     "lib/core/navigation/transitions.cjs": 3,
+    "lib/core/navigation/typed-claim.cjs": 1,
     "lib/core/navigation/typed-domain.cjs": 1,
     "lib/core/navigation/typed-entity.cjs": 2,
     "lib/core/navigation/typed-frame.cjs": 1,
@@ -446,6 +474,7 @@
     "lib/core/rs-sqlite-mirror.cjs": 7,
     "scripts/build-ecosystem-graph.cjs": 6,
     "scripts/check-pending-ambiguous.cjs": 1,
+    "scripts/eureka-portfolio-calibrate.cjs": 2,
     "scripts/hsi-to-graph.cjs": 3,
     "scripts/rs-engine.py": 4
   },
@@ -469,6 +498,7 @@
     "N2 statement line is 898 (RESEARCH said 895): the INSERT is a concatenated string and the match starts on its first line.",
     "scripts/check-substrate.cjs RE_RAW_WRITE misses INSERT OR IGNORE INTO (rows N4, N5, E2); this inventory scan does not.",
     "Comment-only hits (close-loop-writer, graph-backfill, navigation.cjs, node-insert header, reified-claim, sensor-graph-integrity, supersession-gate, check-substrate, graph-heal-pipeline, lazygraph-ops comments) are not writers and are filtered out of the counts.",
-    "Raw string-built or templated table names were searched for and none exist."
+    "Raw string-built or templated table names were searched for and none exist.",
+    "2026-12-11 (quick 261211-n4v added task): the live scan found 3 sites not in this inventory. lib/core/navigation/typed-claim.cjs:621 (the claim version close UPDATE, commit e6a3dc6a5) is row U10, a node UPDATE in the navigation spine like U1 to U4. scripts/eureka-portfolio-calibrate.cjs:283 and 284 (commit 223d05fba) are row D5: raw DELETE statements outside the write chokepoints that run only on a scratch copy of a room, allow-listed by scripts/check-substrate.cjs with that reason. Both rows are driven in this test and the change log records their writes."
   ]
 }
