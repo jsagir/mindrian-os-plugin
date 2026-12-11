@@ -12,5 +12,6 @@ module.exports = {
     'investor',
     'grading',
     'persona-analyst',
+    'decision-auditor',
   ],
 };

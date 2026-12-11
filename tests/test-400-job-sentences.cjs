@@ -2,8 +2,9 @@
 'use strict';
 // Phase 400-02 Task 2: job sentences on every run-step command (JS-02, O-01, O-11, O-12).
 // Legs S1 to S4 (plan 400-02); legs S5 to S7 (plan 400-03: the other 40 commands, the 12
-// standalone skills and the 17 agents, JS-03); legs M1 to M4 and F1 to F3 (plan 400-04: the 63
-// MCP tools, JS-04, and the one drift test over every surface, JS-06).
+// standalone skills and the 18 agents, JS-03; 17 at plan 400-03, 18 since Phase 407 plan 01);
+// legs M1 to M4 and F1 to F3 (plan 400-04: the 63 MCP tools, JS-04, and the one drift test
+// over every surface, JS-06).
 // The 73 names come from data/run-step-capabilities.json. A registry name maps to its file
 // through the frontmatter name: field (commands/value-proposition.md holds validate-proposition).
 // Frontmatter is parsed with the registry parser, so the test reads what the registry reads.
@@ -173,9 +174,21 @@ check('S6 the 12 standalone skills have the 4 job keys and valid slots', () => {
   assert.deepEqual(miss, [], miss.length + ' skills fail: ' + miss.slice(0, 8).join(', '));
 });
 
-check('S7 the 17 agents have the 4 job keys; each differs from base ' + BASE + ' only by those 4 lines (T-400-06)', () => {
+// Phase 407 plan 01: agents added after base c1e496ae8. A listed agent gets the label check and
+// the 4 job line count only; it has no base copy to compare against.
+const NEW_AGENTS = ['decision-auditor.md'];
+function absentAtBase(rel) {
+  try {
+    execFileSync('git', ['cat-file', '-e', BASE + ':' + rel], { cwd: ROOT, stdio: 'ignore' });
+    return false;
+  } catch (_e) {
+    return true;
+  }
+}
+
+check('S7 the 18 agents have the 4 job keys; each differs from base ' + BASE + ' only by those 4 lines (T-400-06)', () => {
   const agents = fs.readdirSync(path.join(ROOT, 'agents')).filter((f) => f.endsWith('.md')).sort();
-  assert.equal(agents.length, 17, 'agent count');
+  assert.equal(agents.length, 18, 'agent count');
   const miss = [];
   const re = new RegExp('^(' + KEY_ORDER.join('|') + '):');
   for (const f of agents) {
@@ -194,6 +207,11 @@ check('S7 the 17 agents have the 4 job keys; each differs from base ' + BASE + '
     }
     const kept = s7Lines.filter((l) => !re.test(l.replace(/\r$/, '')));
     if (s7Lines.length - kept.length !== 4) miss.push('agent ' + f + ' (' + (s7Lines.length - kept.length) + ' job lines)');
+    if (NEW_AGENTS.includes(f)) continue;
+    if (absentAtBase(rel)) {
+      miss.push('agent ' + f + ' (absent at base and not listed in NEW_AGENTS)');
+      continue;
+    }
     // Phase 401 plan F1 (quick 261127-f1a), cause (c): the plan rewrote the triple-dash comment lines inside
     // frontmatter, because the host ends frontmatter at the first triple dash. The same rewrite is applied to
     // the base side before the compare. No key changed.
@@ -303,7 +321,7 @@ function mcpFileErrors(absFile) {
   return out;
 }
 
-check('F1 every surface is labelled: vocabulary 20, commands 113, skills 12, agents 17, MCP tools 63, framework statements 184; all slots valid and round-trip', () => {
+check('F1 every surface is labelled: vocabulary 20, commands 113, skills 12, agents 18, MCP tools 63, framework statements 184; all slots valid and round-trip', () => {
   const vocab = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/job-vocabulary.json'), 'utf8'));
   const commandFiles = fs.readdirSync(path.join(ROOT, 'commands')).filter((f) => f.endsWith('.md')).sort();
   const agentFiles = fs.readdirSync(path.join(ROOT, 'agents')).filter((f) => f.endsWith('.md')).sort();
@@ -317,7 +335,7 @@ check('F1 every surface is labelled: vocabulary 20, commands 113, skills 12, age
     mcp_tools: Object.keys(mcp.tools).length,
     framework_statements: frameworks.length,
   };
-  assert.deepEqual(totals, { vocabulary: 20, commands: 113, skills: 12, agents: 17, mcp_tools: 63, framework_statements: 184 });
+  assert.deepEqual(totals, { vocabulary: 20, commands: 113, skills: 12, agents: 18, mcp_tools: 63, framework_statements: 184 });
   assert.equal(totals.mcp_tools, MCP_SURFACES.length, 'MCP total differs from the connector registry');
   const miss = [];
   for (const id of vocab.ids) {
@@ -378,7 +396,7 @@ check('F3 apply-job-sentences --check --require-all exits 0 with full counts', (
     encoding: 'utf8',
     env,
   });
-  assert.match(out, /commands 113\/113, skills 12\/12, agents 17\/17/);
+  assert.match(out, /commands 113\/113, skills 12\/12, agents 18\/18/);
 });
 
 console.log(passed + ' passed, ' + failed + ' failed');
