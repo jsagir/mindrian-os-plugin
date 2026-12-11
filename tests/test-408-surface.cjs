@@ -238,6 +238,153 @@ function stepPara(s) { return flat(paraStarting(blk, '**' + s + '.')); }
   check('U9 the block does not hold the word "independent"', cmdBlock !== null && !/independent/i.test(blk));
 })();
 
+// ---------------------------------------------------------------- Task 2 constants (design 3.2, OR-4)
+const STAGES = [
+  { stage: 'pyramid build', shapes: ['F.9'], mode: 'ordered' },
+  { stage: 'seed evidence card', shapes: ['F.0'], mode: 'gate' },
+  { stage: 'decide', shapes: ['F.1'], mode: 'gate' },
+  { stage: 'opportunity question', shapes: ['F.1'], mode: 'gate' },
+  { stage: 'opportunity filing', shapes: ['F.8'], mode: 'gate' },
+];
+const HITL_WHY = 'The Minto pyramid is built top-down in a fixed order where each level needs the last, the Seed looks outside only after the person says yes on an F.0 evidence card, the opportunity mode asks the person to confirm its question on an F.1 card and to choose what to file on an F.8 card, and the person picks the next move on an F.1 card.';
+const OR4_JTBD = 'Build a Minto-Pyramid argument from your room\'s evidence, or map the opportunities around a stuck problem.';
+const OR4_WHEN = 'my argument feels muddled or my stuck problem has only fixes';
+const DESIGN_COMMIT = '36f860108';
+function deepEq(a, b) {
+  try { require('node:assert/strict').deepStrictEqual(a, b); return true; } catch (_e) { return false; }
+}
+function fmBlock(text) {
+  const m = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
+  return m ? m[1] : '';
+}
+
+// ---------------------------------------------------------------- U10 (T21): 5 stages in the command and the skill
+(function u10() {
+  const shape = require(path.join(ROOT, 'scripts/check-shape-declaration.cjs'));
+  [[CMD_REL, cmdText], [SKILL_REL, skillText]].forEach(([rel, text]) => {
+    const fm = shape.parseFrontmatter(text);
+    check('U10 ' + rel + ' declares the 5 hitl_stages of design 3.2 in order', deepEq(fm.hitl_stages, STAGES), fm.hitl_stages);
+    check('U10 ' + rel + ' holds the hitl_why of design 3.2', fm.hitl_why === HITL_WHY, fm.hitl_why);
+    check('U10 ' + rel + ' holds one hitl_why line and no hitl_shape', (fmBlock(text).match(/^hitl_why:/gm) || []).length === 1 && fm.hitl_shape === undefined);
+  });
+  const r = run([path.join(ROOT, 'scripts/check-shape-declaration.cjs'), '--check']);
+  const lines = (r.stdout + r.stderr).split('\n').filter((l) => /structure-argument/.test(l));
+  check('U10 check-shape-declaration --check exits 0 and names no structure-argument violation', r.status === 0 && lines.length === 0, lines.slice(0, 3));
+})();
+
+// ---------------------------------------------------------------- U11 (T21): the backfill entry
+(function u11() {
+  const back = JSON.parse(read(path.join(ROOT, 'data/hitl-shape-backfill.json')));
+  const e = back['commands/structure-argument.md'] || {};
+  check('U11 the backfill entry holds the same 5 stages as the command', deepEq(e.hitl_stages, STAGES), e.hitl_stages);
+  check('U11 the backfill entry holds the same hitl_why as the command', e.hitl_why === HITL_WHY, e.hitl_why);
+})();
+
+// ---------------------------------------------------------------- U12 (OR-4): the owner-ruled words
+(function u12() {
+  const js = require(path.join(ROOT, 'lib/core/job-sentence.cjs'));
+  [[CMD_REL, cmdText], [SKILL_REL, skillText]].forEach(([rel, text]) => {
+    const fm = fmBlock(text);
+    check('U12 ' + rel + ' help_jtbd holds the OR-4 words', fm.includes('help_jtbd: "' + OR4_JTBD + '"'));
+    check('U12 ' + rel + ' job_when holds the OR-4 words', fm.includes('job_when: "' + OR4_WHEN + '"'));
+  });
+  const pick = (k) => { const m = new RegExp('^' + k + ': "([^"]*)"$', 'm').exec(fmBlock(cmdText)); return m ? m[1] : null; };
+  const slots = { when: pick('job_when'), want: pick('job_want'), so: pick('job_so') };
+  const sentence = js.renderJob(slots);
+  const words = sentence.split(/\s+/).filter(Boolean).length;
+  const bytes = Buffer.byteLength(OR4_JTBD, 'utf8');
+  console.log('     measured: help_jtbd ' + bytes + ' bytes; job_when ' + Buffer.byteLength(OR4_WHEN, 'utf8') + ' bytes; rendered sentence ' + words + ' words');
+  check('U12 the 4 job slots are valid', js.slotErrors(slots).length === 0 && pick('job_sentence_status') === 'provisional', js.slotErrors(slots));
+  check('U12 the rendered job sentence has at most 40 words', words <= 40, words);
+  check('U12 the rendered job sentence holds no digit, quote or product name', !/larry|theo|mindrian|\/mos:|[0-9"]/i.test(sentence), sentence);
+  check('U12 help_jtbd measures 106 bytes and the sentence 38 words (design 11.3)', bytes === 106 && words === 38, { bytes, words });
+})();
+
+// ---------------------------------------------------------------- U13: the registry, its UI copy, the manifest
+(function u13() {
+  const regText = read(path.join(ROOT, 'data/command-registry.json'));
+  const reg = JSON.parse(regText);
+  const row = (reg.commands || []).find((r) => r.command === '/mos:structure-argument');
+  check('U13 the registry row job_sentence.when equals the OR-4 job_when', !!row && row.job_sentence && row.job_sentence.when === OR4_WHEN, row && row.job_sentence);
+  const ui = read(path.join(ROOT, 'ui/mindrian-workspace-mod/assets/command-registry.json'));
+  check('U13 the UI copy is byte-equal to data/command-registry.json', ui === regText);
+  const a = run([path.join(ROOT, 'scripts/build-command-registry.cjs'), '--check']);
+  check('U13 build-command-registry --check exits 0', a.status === 0, (a.stdout + a.stderr).slice(-300));
+  const b = run([path.join(ROOT, 'scripts/build-harness-manifest.cjs'), '--check']);
+  check('U13 build-harness-manifest --check exits 0', b.status === 0, (b.stdout + b.stderr).slice(-300));
+})();
+
+// ---------------------------------------------------------------- U14: skeleton cross-check
+function keyTree(v) {
+  if (Array.isArray(v)) return v.length ? keyTree(v[0]) : null;
+  if (v && typeof v === 'object') {
+    const out = {};
+    Object.keys(v).sort().forEach((k) => { out[k] = keyTree(v[k]); });
+    return out;
+  }
+  return null;
+}
+function markedJson(text, name) {
+  const b = cut(text, '<!-- ' + name + ':start -->', '<!-- ' + name + ':end -->');
+  if (!b) return null;
+  const m = /```json\s*\n([\s\S]*?)\n```/.exec(b);
+  if (!m) return null;
+  try { return JSON.parse(m[1]); } catch (_e) { return null; }
+}
+(function u14() {
+  const op = require(path.join(ROOT, 'lib/core/opportunity-pyramid.cjs'));
+  const refText = read(path.join(ROOT, 'references/methodology/structure-argument-opportunity.md'));
+  const agentText = read(path.join(ROOT, 'agents/opportunity-pyramid-reasoner.md'));
+  const refRecord = markedJson(refText, 'record-skeleton');
+  check('U14 the reference record skeleton parses', refRecord !== null);
+  check('U14 keyTree(module RECORD_SKELETON) equals keyTree(reference record skeleton)', refRecord !== null && deepEq(keyTree(op.RECORD_SKELETON), keyTree(refRecord)));
+  ['complication', 'mece'].forEach((job) => {
+    const inRef = markedJson(refText, 'agent-' + job);
+    const inAgent = markedJson(agentText, 'agent-' + job);
+    const mod = keyTree(op.AGENT_SKELETONS[job]);
+    check('U14 the ' + job + ' skeleton parses in the reference and in the agent body', inRef !== null && inAgent !== null);
+    check('U14 keyTree(module AGENT_SKELETONS.' + job + ') equals the reference skeleton', inRef !== null && deepEq(mod, keyTree(inRef)));
+    check('U14 keyTree(module AGENT_SKELETONS.' + job + ') equals the agent body skeleton', inAgent !== null && deepEq(mod, keyTree(inAgent)));
+  });
+})();
+
+// ---------------------------------------------------------------- U15: the five subcommands
+(function u15() {
+  const src = read(path.join(ROOT, 'scripts/opportunity-pyramid-run.cjs'));
+  const i = src.indexOf('switch (cmd)');
+  const sw = i === -1 ? '' : src.slice(i, src.indexOf('default:', i));
+  const cases = (sw.match(/case '([a-z]+)':/g) || []).map((c) => c.slice(6, -2)).sort();
+  const named = new Set();
+  const re = /opportunity-pyramid-run\.cjs ([a-z]+)/g;
+  let m;
+  while ((m = re.exec(blk)) !== null) named.add(m[1]);
+  check('U15 the router has five case labels', cases.length === 5, cases);
+  check('U15 the subcommands named in the block equal the router case labels', deepEq(Array.from(named).sort(), cases), { named: Array.from(named).sort(), cases });
+})();
+
+// ---------------------------------------------------------------- U16: unchanged frontmatter lines (design 11.2)
+(function u16() {
+  const r = spawnSync('git', ['show', DESIGN_COMMIT + ':' + CMD_REL], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  check('U16 the design commit copy is readable', r.status === 0);
+  const old = fmBlock(r.stdout || '');
+  const now = fmBlock(cmdText);
+  const line = (fm, k) => { const mm = new RegExp('^' + k + ':.*$', 'm').exec(fm); return mm ? mm[0] : null; };
+  const section = (fm, k) => {
+    const lines = fm.split('\n');
+    const at = lines.findIndex((l) => l.startsWith(k + ':'));
+    if (at === -1) return null;
+    const outl = [lines[at]];
+    for (let j = at + 1; j < lines.length && /^\s/.test(lines[j]); j++) outl.push(lines[j]);
+    return outl.join('\n');
+  };
+  ['description', 'teaching', 'produces', 'frameworks', 'autonomous_safe'].forEach((k) => {
+    check('U16 the ' + k + ' line equals the design commit', line(old, k) !== null && line(old, k) === line(now, k));
+  });
+  ['connector', 'pending_tool_grants'].forEach((k) => {
+    check('U16 the ' + k + ' block equals the design commit', section(old, k) !== null && section(old, k) === section(now, k));
+  });
+})();
+
 // ---------------------------------------------------------------- end
 console.log('passed=' + passed + ' failed=' + failed);
 process.exit(failed === 0 ? 0 : 1);
