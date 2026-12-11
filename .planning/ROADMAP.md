@@ -4564,11 +4564,11 @@ Plans:
 ### Phase 407: Decision audit v1: the commit door (one commit_decision door for pursue, adopt and recommend, with a fresh-context audit inside it; exports that name a commitment need its licence, every other export runs as before stamped exploration)
 
 **Goal:** One commit door (`commit_decision`, `/mos:commit`) is the only way to record pursue, adopt or recommend. A fresh-context read-only auditor argues against each draft (constraints and known costs, strongest alternative, failure threshold, base and stress case, watch gates; findings triaged body, backup, drop); every body finding is answered on its own card or the navigator overrides knowingly (`no_audit`, recorded). An export that names a commitment (`--commitment <id>`) needs its licence; every other export runs as before, never refused, stamped exploration. No room is ever blocked at its start (R-E). Reviewed design: docs/designs/2026-12-10-decision-audit-from-hire-your-mck.md (revision 5) with plan T1 to T14; review trail docs/designs/2026-12-10-decision-audit-EGM-review.md.
-**Requirements**: DA407-01 to DA407-14 (one per design task T1 to T14)
+**Requirements**: DA407-01 to DA407-15 (DA407-01 to DA407-14 one per design task T1 to T14; DA407-15 Theo sync, owner addition 2026-12-11, plan 407-12)
 **canon_parts:** [3, 8, 9, 11, 12]
 **Rollback:** checkpoint decision-audit-v1 (tag rollback/decision-audit-v1-start, docs/rollback/LEDGER.md); close it when the phase ends.
 **Depends on:** none (design reviewed through four Goldfish rounds; owner rulings Q1 to Q9, R-A to R-E)
-**Plans:** 10/11 plans executed. 11 plans in 6 waves (wave 1: 01, 02; wave 2: 03; wave 3: 04, 05; wave 4: 06, 07; wave 5: 08, 09, 10; wave 6: 11). Plans 05 and 07 (kill test) stop at owner gates: Codex freezes the slots; the owner scores blind.
+**Plans:** 10/12 plans executed; 407-12 partial (checkpoint). 12 plans in 6 waves (wave 1: 01, 02; wave 2: 03; wave 3: 04, 05; wave 4: 06, 07; wave 5: 08, 09, 10; wave 6: 12, then 11, which depends on 12). Plans 05 and 07 (kill test) stop at owner gates: Codex freezes the slots; the owner scores blind.
 
 Plans:
 
@@ -4583,3 +4583,4 @@ Plans:
 - [x] 407-09-PLAN.md - T10 --commitment licence in render-pdf with a read-only sqlite3 check and the PDF footer (DA407-10) (P1 to P8 green; DA407-10 closed with 407-08)
 - [x] 407-10-PLAN.md - T11 /mos:commit and its mirror, the four export commands, T12 surface behaviour, command pins and registries (DA407-11, DA407-12) (K1 to K12 green; commands 114)
 - [ ] 407-11-PLAN.md - T13 Part 8 canary, tests/run-all-407.sh, full run with a differential check against the rollback tag (DA407-13)
+- [ ] 407-12-PLAN.md - Theo sync: named Theo additive keys carried to the envelope, the chain offer, theo-ask and the Theo face; tier words, weakest-step rule; docs/THEO-CONSUMPTION.md; THEO_RECIPE slot (DA407-15) (PARTIAL 2026-12-11: Tasks 1 to 3 done, local probe 5/5 on Theo 60aaf801, S1 to S6 and S8 to S14 ok; waits on the owner ruling on the S7 and S10 canary conflict and on the Theo P2 recipe id)
