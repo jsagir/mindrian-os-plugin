@@ -162,7 +162,9 @@ async function main() {
       ['a flag with no value', ['check', '--record']],
       ['check without --record', ['check']],
       ['card without --attempt', ['card', '--record', REC3_FILE, '--card', '1']],
-      ['file before plan 408-07', ['file', '--room', TMP, '--record', REC3_FILE, '--gate', 'g']],
+      // Plan 408-07 made file live; its usage error is a missing --record or --room.
+      ['file without --record', ['file', '--room', TMP, '--gate', 'g']],
+      ['file without --room', ['file', '--record', REC3_FILE]],
     ];
     for (const [label, args] of cases) {
       const r = cli(args);

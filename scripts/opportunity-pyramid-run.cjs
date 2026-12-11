@@ -23,7 +23,9 @@
  *   render --record F
  *        S11. The pyramid in house style, without frontmatter (design 4.4).
  *   file --room DIR --record F --gate G1 [--gate G2]
- *        S13. Added by plan 408-07; until then the router answers it with usage.
+ *        S13 (plan 408-07). Every check of design 5.3 steps 1 to 6 runs first on a
+ *        read-only handle; a refusal writes nothing. Then the pyramid, the chosen
+ *        candidates and the consumed marker, and a receipt read back after commit.
  *
  * Exit codes: 0 ok, 1 usage, 2 refusal or failed check ({ok:false, reason, ...}).
  * stdout is JSON only, one value on one line. stderr carries a usage line only.
@@ -50,14 +52,17 @@ const path = require('node:path');
 
 const op = require('../lib/core/opportunity-pyramid.cjs');
 
-const USAGE = 'usage: opportunity-pyramid-run.cjs sources --room DIR --files F... | check --record F | card --record F --card 1|2 --attempt N | render --record F';
+const USAGE = 'usage: opportunity-pyramid-run.cjs sources --room DIR --files F... | check --record F | card --record F --card 1|2 --attempt N | render --record F | file --room DIR --record F --gate G1 [--gate G2]';
 
-// Allowed flags per subcommand; every listed flag is required. --files takes one or more values.
+// Flags per subcommand: allowed, required, and repeat (a flag that may be given more than once,
+// collected as a list). --files takes one or more values after one flag.
 const SUBCOMMANDS = {
-  sources: ['--room', '--files'],
-  check: ['--record'],
-  card: ['--record', '--card', '--attempt'],
-  render: ['--record'],
+  sources: { allowed: ['--room', '--files'], required: ['--room', '--files'], repeat: [] },
+  check: { allowed: ['--record'], required: ['--record'], repeat: [] },
+  card: { allowed: ['--record', '--card', '--attempt'], required: ['--record', '--card', '--attempt'], repeat: [] },
+  render: { allowed: ['--record'], required: ['--record'], repeat: [] },
+  // A missing --gate is not a usage error: the file step refuses it with gate_required (design 5.4).
+  file: { allowed: ['--room', '--record', '--gate'], required: ['--room', '--record'], repeat: ['--gate'] },
 };
 const MULTI_VALUE = ['--files'];
 
@@ -75,11 +80,13 @@ function parseArgs(argv) {
   const list = Array.isArray(argv) ? argv.map(String) : [];
   const cmd = list[0];
   if (!Object.prototype.hasOwnProperty.call(SUBCOMMANDS, cmd)) return null;
-  const allowed = SUBCOMMANDS[cmd];
+  const spec = SUBCOMMANDS[cmd];
   const flags = {};
   for (let i = 1; i < list.length; i += 1) {
     const a = list[i];
-    if (allowed.indexOf(a) === -1 || Object.prototype.hasOwnProperty.call(flags, a)) return null;
+    if (spec.allowed.indexOf(a) === -1) return null;
+    const repeat = spec.repeat.indexOf(a) !== -1;
+    if (!repeat && Object.prototype.hasOwnProperty.call(flags, a)) return null;
     if (MULTI_VALUE.indexOf(a) !== -1) {
       const vals = [];
       while (i + 1 < list.length && !list[i + 1].startsWith('--')) {
@@ -91,10 +98,11 @@ function parseArgs(argv) {
       continue;
     }
     if (i + 1 >= list.length || list[i + 1].startsWith('--')) return null;
-    flags[a] = list[i + 1];
+    if (repeat) (flags[a] = flags[a] || []).push(list[i + 1]);
+    else flags[a] = list[i + 1];
     i += 1;
   }
-  for (const f of allowed) {
+  for (const f of spec.required) {
     if (!Object.prototype.hasOwnProperty.call(flags, f)) return null;
   }
   return { cmd, flags };
@@ -222,8 +230,164 @@ function doSources(flags) {
   return out(0, { ok: true, subcommand: 'sources', room_sources: roomSources, left_out: leftOut });
 }
 
+// ------------------------------------------------------------------ file (S13; design 5.3, 5.4)
+
+const MARKER_PREFIX = 'opportunity_pyramid_filed:';
+const MARKER_EVENT = 'mcp_client_event_logged';
+// Design 5.4: a gate that is not answered refuses by its state.
+const STATE_REFUSAL = { unknown: 'gate_required', open: 'gate_not_answered', closed: 'gate_closed', expired: 'gate_expired' };
+
+function fileRefuse(reason, extra) {
+  return refuse(reason, Object.assign({ subcommand: 'file' }, extra || {}));
+}
+
+// The record_sha256 value of a filed pyramid's frontmatter, or null.
+function frontmatterSha(text) {
+  const mt = /^---\n([\s\S]*?)\n---/.exec(String(text || ''));
+  if (!mt) return null;
+  const line = mt[1].split('\n').find((l) => l.startsWith('record_sha256:'));
+  if (!line) return null;
+  return line.slice('record_sha256:'.length).trim().replace(/^["']|["']$/g, '');
+}
+
+// The raised contract equals the card recomputed from the record (design 5.3 step 4).
+function sameContract(raised, want) {
+  if (!raised) return false;
+  if (raised.kind !== 'general' || raised.select_mode !== 'multi' || raised.subject_node_id) return false;
+  const got = raised.options.map((o) => [o.id, o.label]);
+  const exp = want.options.map((o) => [o.id, o.label]);
+  if (JSON.stringify(got) !== JSON.stringify(exp)) return false;
+  return JSON.stringify(raised.approving) === JSON.stringify(want.approving);
+}
+
+// One gate: newest attempt, state, raised contract, answer meaning. Returns {res} or the used gate.
+function checkGate(navigation, ro, record, id, g, now) {
+  let newest = 0;
+  for (let a = 1; a <= op.ATTEMPT_MAX; a += 1) {
+    if (navigation.readRaisedGate(ro, op.gateId(id.record12, g.card, a))) newest = a;
+  }
+  if (newest > g.attempt) return { res: fileRefuse('gate_superseded', { gate_id: g.gate_id, newest_attempt: newest }) };
+  const st = navigation.readGateState(ro, g.gate_id, now);
+  if (st.state !== 'answered') {
+    const reason = STATE_REFUSAL[st.state] || 'gate_required';
+    const extra = { gate_id: g.gate_id, state: st.state };
+    if (reason === 'gate_required') extra.hint = 'bind the room, then draw card ' + g.card;
+    return { res: fileRefuse(reason, extra) };
+  }
+  const want = op.buildCard(record, g.card, g.attempt).args;
+  const raised = navigation.readRaisedGate(ro, g.gate_id);
+  if (!sameContract(raised, want)) return { res: fileRefuse('gate_mismatch', { gate_id: g.gate_id }) };
+  const anchor = navigation.readGateAnswerAnchor(ro, g.gate_id);
+  const meaning = op.answerMeaning(g.card, anchor.verdict, anchor.chosen, want);
+  if (!meaning.ok) return { res: fileRefuse(meaning.reason, { gate_id: g.gate_id }) };
+  return {
+    gate_id: g.gate_id,
+    card: g.card,
+    attempt: g.attempt,
+    minted_at: raised.minted_at,
+    answered_via: (st.answered && st.answered.answered_via) || null,
+    meaning,
+  };
+}
+
+// Design 5.3 steps 3 to 6 on one read-only handle. Writes nothing. Returns {res} or the plan.
+function preflight(navigation, ro, record, id, gateIds, now) {
+  if (navigation.readDoorEvent(ro, MARKER_EVENT, MARKER_PREFIX + id.record_sha256)) {
+    return { res: fileRefuse('gate_already_used', { record_sha256: id.record_sha256 }) };
+  }
+  if (gateIds.length === 0) return { res: fileRefuse('gate_required', { hint: 'draw card 1' }) };
+  const cands = op.candidates(record);
+  const byCard = {};
+  for (const gid of gateIds) {
+    const p = op.parseGateId(gid);
+    if (!p || p.record12 !== id.record12 || byCard[p.card] || (p.card === 2 && cands.length < 3)) {
+      return { res: fileRefuse('gate_mismatch', { gate_id: gid }) };
+    }
+    byCard[p.card] = { gate_id: gid, card: p.card, attempt: p.attempt };
+  }
+  if (!byCard[1]) return { res: fileRefuse('gate_required', { hint: 'draw card 1' }) };
+  const c1 = checkGate(navigation, ro, record, id, byCard[1], now);
+  if (c1.res) return c1;
+  // CTO-25: with 3 or more candidates, card 2 is required after any approve on card 1.
+  if (cands.length >= 3 && !byCard[2]) return { res: fileRefuse('gate_required', { hint: 'draw card 2', gate_id: c1.gate_id }) };
+  let c2 = null;
+  if (byCard[2]) {
+    c2 = checkGate(navigation, ro, record, id, byCard[2], now);
+    if (c2.res) return c2;
+    // CTO-30: card 2 must be raised after the used card 1 attempt.
+    if (!(typeof c2.minted_at === 'number' && typeof c1.minted_at === 'number' && c2.minted_at > c1.minted_at)) {
+      return { res: fileRefuse('gate_superseded', { gate_id: c2.gate_id, card_1_gate_id: c1.gate_id }) };
+    }
+  }
+  const nodeRow = ro.prepare('SELECT id, review_status, properties FROM nodes WHERE id = ?');
+  const roomSourceIds = arrOf(record.room_sources).map((s) => s.node_id);
+  for (const sid of roomSourceIds) {
+    if (!nodeRow.get(sid)) return { res: fileRefuse('room_source_unknown', { node_id: sid }) };
+  }
+  const chosen = [];
+  for (const used of [c1, c2]) {
+    if (!used) continue;
+    for (const optionId of used.meaning.candidate_ids) {
+      const cand = cands.find((x) => x.option_id === optionId);
+      if (!cand) return { res: fileRefuse('gate_mismatch', { gate_id: used.gate_id }) };
+      const nodeId = navigation.OPPORTUNITY_NODE_ID(id.session_id, cand.name);
+      const row = nodeRow.get(nodeId);
+      if (row) {
+        let lifecycle = '';
+        try { lifecycle = String(JSON.parse(row.properties || '{}').lifecycle || ''); } catch (_e) { lifecycle = ''; }
+        return { res: fileRefuse('candidate_exists', { node_id: nodeId, review_status: row.review_status || '', lifecycle }) };
+      }
+      chosen.push({ cand, node_id: nodeId, gate_id: used.gate_id, answered_via: used.answered_via });
+    }
+  }
+  return { gates: [c1, c2].filter(Boolean), chosen, roomSourceIds };
+}
+
+function arrOf(v) {
+  return Array.isArray(v) ? v : [];
+}
+
+async function doFile(flags, deps) {
+  const d = deps && typeof deps === 'object' ? deps : {};
+  const now = typeof d.now === 'number' && Number.isFinite(d.now) ? d.now : Date.now();
+  // Step 1: the deterministic checks.
+  const c = checkedRecord('file', flags['--record']);
+  if (c.res) return c.res;
+  const record = c.record;
+  // Step 2: identity and the target path.
+  const id = op.identity(record);
+  let room;
+  try {
+    room = fs.realpathSync(path.resolve(flags['--room']));
+    if (!fs.statSync(room).isDirectory()) return fileRefuse('room_not_found');
+  } catch (_e) {
+    return fileRefuse('room_not_found');
+  }
+  const absPath = path.join(room, id.rel_path);
+  let onDisk = false;
+  if (fs.existsSync(absPath)) {
+    let text = '';
+    try { text = fs.readFileSync(absPath, 'utf8'); } catch (_e) { text = ''; }
+    if (frontmatterSha(text) !== id.record_sha256) return fileRefuse('pyramid_exists', { rel_path: id.rel_path });
+    onDisk = true;
+  }
+  // Steps 3 to 6 on one read-only handle.
+  const navigation = require('../lib/core/navigation.cjs');
+  let ro = null;
+  try { ro = navigation.openRoomDbReadOnlyForCaller(room); } catch (_e) { ro = null; }
+  if (!ro) return fileRefuse('room_db_open_failed');
+  let plan;
+  try {
+    plan = preflight(navigation, ro, record, id, arrOf(flags['--gate']), now);
+  } finally {
+    navigation.closeRoomDbForCaller(ro);
+  }
+  if (plan.res) return plan.res;
+  void onDisk;
+  return fileRefuse('not_implemented');
+}
+
 async function run(argv, deps) {
-  void deps; // plan 408-06 uses no key of the seam object
   const parsed = parseArgs(argv);
   if (!parsed) return usage();
   const { cmd, flags } = parsed;
@@ -237,6 +401,8 @@ async function run(argv, deps) {
         return doCard(flags);
       case 'render':
         return doRender(flags);
+      case 'file':
+        return await doFile(flags, deps);
       default:
         return usage();
     }

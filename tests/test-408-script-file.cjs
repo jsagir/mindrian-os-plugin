@@ -201,6 +201,9 @@ function listTree(dir) {
       const p = path.join(d, e.name);
       const rel = path.relative(dir, p);
       if (e.isDirectory()) { out.push(rel + '/'); walk(p); continue; }
+      // SQLite keeps room.db-wal and room.db-shm after a read-only connection (it may not delete them); they are
+      // journal files of the reader, not room content, so they are left out. The node and edge counts cover room.db.
+      if (/room\.db-(wal|shm)$/.test(rel)) continue;
       if (rel.startsWith('.mindrian' + path.sep)) out.push(rel); // db pages: names only
       else out.push(rel + ':' + fs.statSync(p).size);
     }
@@ -477,7 +480,7 @@ async function main() {
 
   await leg('K18 after every refusal of K1 to K16 the room file list, the node count and the edge count are unchanged', async () => {
     assert.ok(refusalSnaps.length >= 18, 'refusals recorded: ' + refusalSnaps.length);
-    const changed = refusalSnaps.filter((s) => JSON.stringify(s.before) !== JSON.stringify(s.after)).map((s) => s.label);
+    const changed = refusalSnaps.filter((s) => JSON.stringify(s.before) !== JSON.stringify(s.after)).map((s) => s.label + JSON.stringify({ c: [s.before.counts, s.after.counts], b: s.before.tree.filter((x) => !s.after.tree.includes(x)), a: s.after.tree.filter((x) => !s.before.tree.includes(x)) }));
     assert.deepEqual(changed, []);
   });
 
