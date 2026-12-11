@@ -9,7 +9,7 @@
  * functions. Capture is structural (six triggers on nodes and edges), but
  * "structural" is a claim until each row of the inventory has been watched
  * writing a log row. This test drives every in-process row (N1-N5, U1-U8,
- * E1-E4, D1-D4) through its REAL function on a fixture room and asserts at
+ * U10, E1-E4, D1-D5) through its REAL function on a fixture room and asserts at
  * least one room_change_log row of the expected entity_type and operation whose
  * entity_id is the entity the function wrote.
  *
@@ -72,6 +72,7 @@ const scanner = require(path.join(REPO, 'lib', 'core', 'breakthrough', 'scanner.
 const rsEngine = require(path.join(REPO, 'lib', 'core', 'rs-engine.cjs'));
 const rsMirror = require(path.join(REPO, 'lib', 'core', 'rs-sqlite-mirror.cjs'));
 const memoryOps = require(path.join(REPO, 'lib', 'core', 'memory-ops.cjs'));
+const calibrate = require(path.join(REPO, 'scripts', 'eureka-portfolio-calibrate.cjs'));
 const { buildRoom369 } = require('./helpers/fixture-room-369.cjs');
 
 const INVENTORY_PATH = path.join(__dirname, 'fixtures', '369', 'writer-inventory.json');
@@ -500,6 +501,34 @@ async function updateRowsMatrix() {
       note('U8', { fn: 'surfaceBreakthrough', rows: rows.length, rollback: 'rows inside tx: ' + inside + ', after: 0', result: 'ok' });
     });
   });
+
+  await scenario('U10 writeClaimNode version close: a changed re-file of a confirmed claim closes the old version (UPDATE logged); rollback logs nothing', async () => {
+    const room = freshRoom('wide');
+    await withDb(room, async (db) => {
+      const base = { knowledge_type: 'fact', sessionId: 'inv-u10', sourceSegment: 'inv-u10-meeting#t0001' };
+      const r1 = navigation.writeClaimNode(db, Object.assign({}, base, { text: 'inventory version one' }));
+      assert.ok(r1 && r1.ok === true, JSON.stringify(r1));
+      assert.equal(navigation.confirmNode(db, r1.node_id, 'navigator', 'inventory U10').ok, true);
+      const { rows, result } = await logDelta(db, () => navigation.writeClaimNode(db, Object.assign({}, base, { text: 'inventory version two' })));
+      assert.equal(result.ok, true, JSON.stringify(result));
+      assert.equal(result.previous_version, r1.node_id, 'the version path ran');
+      expectUpsert(rows, 'node', result.node_id, 1, 'new version insert');
+      expectUpsert(rows, 'node', r1.node_id, 1, 'old version close UPDATE');
+      const closed = db.prepare('SELECT valid_to, invalidated_at FROM nodes WHERE id = ?').get(r1.node_id);
+      assert.ok(closed.valid_to !== null && closed.invalidated_at !== null, 'the old version is closed');
+      // Rollback arm: a second confirmed claim, re-filed with new text inside an outer transaction.
+      const rb = Object.assign({}, base, { sourceSegment: 'inv-u10-meeting#t0002' });
+      const r3 = navigation.writeClaimNode(db, Object.assign({}, rb, { text: 'rollback version one' }));
+      assert.equal(navigation.confirmNode(db, r3.node_id, 'navigator', 'inventory U10 rollback').ok, true);
+      const inside = await rollbackArm(db, () => {
+        const res = navigation.writeClaimNode(db, Object.assign({}, rb, { text: 'rollback version two' }));
+        assert.equal(res.ok, true, JSON.stringify(res));
+        assert.equal(res.previous_version, r3.node_id);
+      });
+      assert.equal(db.prepare('SELECT invalidated_at FROM nodes WHERE id = ?').get(r3.node_id).invalidated_at, null, 'close UPDATE rolled back');
+      note('U10', { fn: 'writeClaimNode (version close)', rows: rows.length, rollback: 'rows inside tx: ' + inside + ', after: 0', result: 'ok' });
+    });
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -758,6 +787,25 @@ async function deleteRowsMatrix() {
       assert.equal(db.prepare('SELECT COUNT(*) AS n FROM nodes WHERE id IN (?, ?, ?)').get(ids.discovery_id, ids.rs_id, ids.innovation_id).n, 0);
       note('D4', { fn: 'buildRollbackSql (via writeDiscovery)', rows: rows.length, rollback: 'n/a: returned SQL, run on the test handle', result: 'ok' });
     });
+  });
+
+  await scenario('D5 eureka-portfolio-calibrate deleteThings: the hold-out DELETEs on nodes and edges are logged', async () => {
+    const room = freshRoom('wide');
+    let a;
+    let b;
+    await withDb(room, async (db) => {
+      [a, b] = seedClaims(db, 2, 'd5');
+      const er = navigation.writeEdge(db, { source_id: a, target_id: b, edge_type: 'INFORMS', properties: { origin: 'inventory' } });
+      assert.equal(er.ok, true, JSON.stringify(er));
+    });
+    const { rows } = await logDeltaOwn(room, () => calibrate._test.deleteThings(room.roomDir, [a]));
+    expectDelete(rows, 'node', a);
+    expectDelete(rows, 'edge', edgeKey(a, b, 'INFORMS'));
+    observe(room, (obs) => {
+      assert.equal(obs.prepare('SELECT COUNT(*) AS n FROM nodes WHERE id = ?').get(a).n, 0, 'the held-out node is gone');
+      assert.equal(obs.prepare('SELECT COUNT(*) AS n FROM nodes WHERE id = ?').get(b).n, 1, 'the other node stays');
+    });
+    note('D5', { fn: 'deleteThings (scratch copy only)', rows: rows.length, rollback: 'n/a: opens its own handle and owns its BEGIN', result: 'ok' });
   });
 }
 
