@@ -133,9 +133,10 @@ check('Test 1.3: the two blocks are byte equal', cmdBlock !== null && cmdBlock =
   const rest = outside(cmdText);
   check('Test 3.1: Setup still reads room/STATE.md only if it exists', /Read `room\/STATE\.md` for venture context \(if exists\)/.test(rest));
   check('Test 3.2: the filing question stays outside the Seed block', /Ask: "File this to problem-definition\?" before writing\./.test(rest));
-  check('Test 3.3: the fork question mentions seed', /Quick pass, deep dive, or seed\?/.test(rest));
+  // Phase 408 plan 08: the fork gains the opportunity value (design section 1).
+  check('Test 3.3: the fork question mentions seed', /Quick pass, deep dive, seed, or opportunity\?/.test(rest));
   const restSkill = outside(skillText);
-  check('Test 3.4: the skill keeps the filing question and the fork', /Ask: "File this to problem-definition\?" before writing\./.test(restSkill) && /Quick pass, deep dive, or seed\?/.test(restSkill));
+  check('Test 3.4: the skill keeps the filing question and the fork', /Ask: "File this to problem-definition\?" before writing\./.test(restSkill) && /Quick pass, deep dive, seed, or opportunity\?/.test(restSkill));
 })();
 
 // ---------------------------------------------------------------------------
