@@ -55,6 +55,10 @@ Design section A, labels verbatim:
 | CTO-32 | No elicitation for these cards. | B.3, 5.1 |
 | CTO-33 | Marker race. | B.3, 5.3 step 8 |
 
+### B.4 CTO note added at planning (main session, 2026-12-11, after the plan check)
+
+- **CTO-6 reading: SUPPORTS edges are per category.** CTO-6 says "SUPPORTS to each room source node"; it is read as "each room source that supports this candidate". For a candidate, `supports_node_ids` and `extraProps.evidence_ids` are the distinct `room:<node_id>` tags of that candidate's own L3 category, in first-seen order; the list is empty when the category has no room tag (the candidate then has its DERIVED_FROM edge only). Reason: a source cited under category A is not evidence for candidate B, and the harvest already ranks this lane high (R5.11). The pyramid's own `claim:artifact` node keeps SOURCED_FROM to every room source of the record (CTO-17, T10). Plan 408-07 implements it (leg L14); plan 408-03 fixes the fixture so record-3 tags its room source in category 1 only.
+
 ## C. Requirement ids
 
 | Id | Requirement | Design | Tests | Plan |
@@ -69,7 +73,7 @@ Design section A, labels verbatim:
 | MOM-08 | Theo at authoring time only: the sidecar `data/minto-opportunity-theo-recipe.json`, the `docs/THEO-CONSUMPTION.md` paragraph, the decision 18 method line in the reference and in the rendered artifact. | CTO-1, 8.2, 8.3 | T20 | 408-03, 408-04, 408-05 |
 | MOM-09 | References: the new restyled reference `references/methodology/structure-argument-opportunity.md` and the closing section "Opportunity mode" of the base reference; both prompt routes pinned. | CTO-7, 8.3, 9 | T11 (reference half), T15, T24 | 408-05 |
 | MOM-10 | Script `scripts/opportunity-pyramid-run.cjs` subcommands `sources`, `check`, `card`, `render`. | CTO-2, CTO-18, 5.1 | T6 (CLI), T13 (part), T23 (part) | 408-06 |
-| MOM-11 | Script subcommand `file`: all checks first, the state-to-refusal map, attempt order, the writes, the resume path, the transaction with rollback and the marker race, the receipt; named exports in `views.cjs`. | CTO-3, CTO-11 to CTO-17, CTO-25 to CTO-27, CTO-30, CTO-33, 5.3, 5.4 | T2 (script half), T7, T8, T9, T10, T14 | 408-07 |
+| MOM-11 | Script subcommand `file`: all checks first, the state-to-refusal map, attempt order, the writes (SUPPORTS per category, B.4), the resume path, the transaction with rollback and the marker race, the receipt; named exports in `views.cjs`. | CTO-3, CTO-6 (B.4), CTO-11 to CTO-17, CTO-25 to CTO-27, CTO-30, CTO-33, 5.3, 5.4 | T2 (script half), T7, T8, T9, T10, T14 | 408-07 |
 | MOM-12 | Part 8 proof: zero run-time Theo or Brain calls in the mode; a network canary over all five subcommands; no third writer. | CTO-1, 10 | T11, T13, T23 | 408-06, 408-07, 408-08 |
 | MOM-13 | Command surface: fork text, argument, Setup conditions and step 5, the fenced opportunity block (S0 to S14, tool rule, chain-run fence, cards, fixed lines, Desktop chat labels), the Seed line, the generated skill mirror. | CTO-7, CTO-8, CTO-9, CTO-22, OR-2, OR-3, 1, 2, 9 | T1, T2 (block half), T3, T11 (block half) | 408-08 |
 | MOM-14 | HITL declaration: 5 stages and the new `hitl_why` in the command, the skill and `data/hitl-shape-backfill.json`. | CTO-22, 3.2 | T21 | 408-08 |
@@ -105,16 +109,17 @@ Phase: [3, 7, 8, 9, 11, 12].
 Reasons for the change from the design's 7 plans in 4 waves:
 1. The design's P05 (the whole script) is split into 408-06 and 408-07. Reason: context cost. The `file` step alone carries 9 refusal classes, the attempt order, the resume path, the transaction and about 30 test legs (T7 to T10, T14). One plan with all five subcommands exceeds the 50 percent context target.
 2. The new reference moves out of the design's P06 (surface) into its own wave 1 plan 408-05. Reason: context cost (a restyled method text of several hundred lines) and it has no code dependency. The surface plan 408-08 runs the cross-check legs that tie the reference, the agent and the module together.
-3. The writer legs live in a new file `tests/test-408-writers.cjs`, not in `tests/test-223-close-loop.cjs`. Reason: an unchanged `test-223-close-loop.cjs` that stays green is the T19 proof that the bono path is unchanged, and `run-all-408.sh` discovers 408 legs by the `tests/test-408-*.cjs` list. For the same reason the door 2 legs (T17) live in `tests/test-408-doors.cjs`, and `tests/test-407-decision-audit-core.cjs` stays unchanged and green.
+3. Deliberate deviation from design 11.4 (which says "new legs" in test-223-close-loop and test-407-decision-audit-core): the writer legs live in a new file `tests/test-408-writers.cjs`, not in `tests/test-223-close-loop.cjs`. Reason: an unchanged `test-223-close-loop.cjs` that stays green is the T19 proof that the bono path is unchanged, and `run-all-408.sh` discovers 408 legs by the `tests/test-408-*.cjs` list. For the same reason the door 2 legs (T17) live in `tests/test-408-doors.cjs`, and `tests/test-407-decision-audit-core.cjs` stays unchanged and green. `tests/run-all-408.sh` (plan 408-09) lists both `tests/test-408-writers.cjs` and `tests/test-408-doors.cjs`.
 4. CTO-32 (elicitation off) is built in 408-02, because `lib/mcp/tools/gate.cjs` is that plan's file; 408-07 proves it end to end.
 
 ## F. Rollback
 
 The orchestrator marks the checkpoint before wave 1. No plan marks or closes it.
+- Preconditions before the mark (the orchestrator checks them; plan 408-01 Task 1 checks them again; any miss is STATUS BLOCKED): (a) the quick 261211-m7q commits have landed (`.planning/quick/261211-m7q-meeting-flow-live-run-defects/261211-m7q-SUMMARY.md` exists and its commits are on main); (b) `git status --short -- lib commands tests scripts data` prints nothing; (c) `bash scripts/rollback-checkpoint list` shows meeting-flow-live-fixes closed. Reason: no commit of another session may land inside the minto-opportunity-mode range, and no plan may start on a tree with another session's uncommitted edits.
 - Mark (orchestrator): `bash scripts/rollback-checkpoint mark minto-opportunity-mode "Phase 408 Minto opportunity mode (SEED-174)" --note "design docs/designs/2026-12-11-minto-opportunity-mode-DESIGN.md revision 4 (design commit 36f860108)"`.
 - Plan 408-01 Task 1 checks that `bash scripts/rollback-checkpoint list` shows `minto-opportunity-mode` open. It marks nothing.
 - Close (orchestrator, after verification): `bash scripts/rollback-checkpoint close minto-opportunity-mode`.
-- Risk: another session (quick 261211-m7q) commits on main during this phase. Its commits land inside the checkpoint range, so a rollback reverts them too. The dry run lists every commit; revert by hand per commit when only this phase must go.
+- Residual risk: a session other than 261211-m7q that commits on main during this phase lands inside the checkpoint range, and a rollback reverts its commits too. The dry run lists every commit; revert by hand per commit when only this phase must go.
 
 ## G. Stated limits (they hold in v1 and are said, not hidden)
 
@@ -144,7 +149,7 @@ UNVERIFIED and carried into tests (design 17): whether an empty agent `tools` li
 11. Skill mirrors are generated by `node scripts/build-skill-mirrors.cjs`, never hand-edited. Do not run `scripts/build-dist-bundles.cjs`.
 12. No text in lib, scripts, bin or hooks matches the writer-inventory regex `(INSERT( OR [A-Z]+)? INTO|UPDATE|DELETE FROM|REPLACE INTO)\s+"?(nodes|edges)\b` (case-insensitive; `tests/test-369-writer-inventory.cjs` scan arm), also not in a comment.
 13. Scripts open room.db through `navigation.openRoomDbForCaller` or `navigation.openRoomDbReadOnlyForCaller` and close with `navigation.closeRoomDbForCaller`, never `room-db.cjs` directly.
-14. Quick 261211-m7q edits `lib/core/navigation/typed-claim.cjs`, `lib/mcp/tools/views.cjs`, `lib/mcp/tool-router.cjs`, `lib/core/lazygraph-ops.cjs` and `commands/file-meeting.md` on main now. A plan that touches or depends on `views.cjs` or `typed-claim.cjs` reads the file at HEAD first (`git show HEAD:<path>`), because 261211-m7q changed it.
+14. Quick 261211-m7q changed `lib/core/navigation/typed-claim.cjs`, `lib/mcp/tools/views.cjs`, `lib/mcp/tool-router.cjs`, `lib/core/lazygraph-ops.cjs` and `commands/file-meeting.md`; its commits must land before the phase starts (section F preconditions). A plan that touches or depends on `views.cjs` or `typed-claim.cjs` reads the file at HEAD first (`git show HEAD:<path>`), because 261211-m7q changed it.
 15. Line numbers in plans are hints from 4f9c666a7. Anchor on quoted text.
 
 ## J. Baseline facts (planner, 2026-12-11, HEAD 4f9c666a7, working tree with uncommitted 261211-m7q edits)
