@@ -75,4 +75,6 @@ Theo's rules from the same delivery, which the plugin follows: `chain_tier` is p
 
 ## The decision-audit recipe
 
-The decision auditor cites Theo's decision-audit recipe on the `THEO_RECIPE` line of `agents/decision-auditor.md`. The line says there is no Theo recipe yet until Theo dev sends its id and version.
+The decision auditor cites Theo's decision-audit recipe in the sidecar `data/decision-audit-theo-recipe.json`, not in `agents/decision-auditor.md`. The sidecar holds `recipe_id`, `recipe_version`, `read_at` and `status`. Until Theo dev sends the recipe id and version, `recipe_id` and `recipe_version` are null and `status` is "none (no Theo recipe yet)".
+
+Why a sidecar: the agent file is arm 1 of the Phase 407 kill test. Codex froze it in `407-KILL-TEST-PREREG.md` (git blob 87d6a6b9c), and leg F1 of `tests/test-407-freeze-pin.cjs` fails when the file differs from that blob. A recipe citation in the sidecar does not change the agent file. A change to the agent's method steps changes the agent file and needs a new Codex freeze of the pre-registration.

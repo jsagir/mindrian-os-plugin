@@ -14,7 +14,7 @@
  *   S1 the key tables          S2 pickNamedKeys             S3 tierWords                 S4 chainTierWords
  *   S5 old build unchanged     S6 watchers                  S7 Phase 53 announced        S8 partial, conflict, unknown
  *   S9 Part 8 wire             S10 chain offer              S11 theo-ask and face        S12 docs
- *   S13 recipe slot           S14 probe_live (a real reply from the local stdio Theo, plan 407-12 Task 4)
+ *   S13 recipe sidecar           S14 probe_live (a real reply from the local stdio Theo, plan 407-12 Task 4)
  *
  * Every Theo reply is an injected fixture (tests/fixtures/407/theo-chain-shapes.json). No network, no room, no
  * write outside a temp folder. `--only S1,S5` runs a subset. When this file is required, it exports the runners
@@ -45,6 +45,7 @@ const THEO_FACE = path.join(ROOT, 'lib', 'core', 'feyminto', 'theo-face.cjs');
 const DOC = path.join(ROOT, 'docs', 'THEO-CONSUMPTION.md');
 const QUERY_PATTERNS = path.join(ROOT, 'references', 'brain', 'query-patterns.md');
 const AGENT = path.join(ROOT, 'agents', 'decision-auditor.md');
+const RECIPE_SIDECAR = path.join(ROOT, 'data', 'decision-audit-theo-recipe.json');
 
 const CANARY = 'CANARY407SYNC';
 const DASH_RE = new RegExp('[' + String.fromCharCode(0x2013) + String.fromCharCode(0x2014) + ']');
@@ -440,15 +441,27 @@ leg('S12', 'docs: the usage note and the response-reading lines', async () => {
   assert.deepStrictEqual(qpMissing, [], 'query-patterns.md lacks');
 });
 
-leg('S13', 'the decision auditor has exactly one THEO_RECIPE line in a valid form', async () => {
+leg('S13', 'the Theo recipe citation is in the sidecar in a valid form, and the frozen agent holds no THEO_RECIPE line', async () => {
+  // Gap closure 407: the citation moved out of agents/decision-auditor.md so the agent stays byte-identical
+  // to the kill-test freeze (407-KILL-TEST-PREREG.md). tests/test-407-freeze-pin.cjs pins the agent blob.
+  const side = JSON.parse(fs.readFileSync(RECIPE_SIDECAR, 'utf8'));
+  assert.equal(side.agent, 'agents/decision-auditor.md', 'sidecar agent');
+  const none = side.recipe_id === null && side.recipe_version === null && side.read_at === null
+    && side.status === 'none (no Theo recipe yet)';
+  const cited = typeof side.recipe_id === 'string' && /^\S+$/.test(side.recipe_id)
+    && typeof side.recipe_version === 'string' && /^\S+$/.test(side.recipe_version)
+    && typeof side.read_at === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(side.read_at)
+    && side.status === 'cited';
+  assert.ok(none || cited, 'sidecar form: ' + JSON.stringify(side));
+  assert.ok(typeof side.note === 'string' && side.note.indexOf('freeze') !== -1, 'sidecar note names the freeze');
+  const sideText = fs.readFileSync(RECIPE_SIDECAR, 'utf8');
+  assert.ok(!DASH_RE.test(sideText), 'em or en dash in the sidecar');
   const text = fs.readFileSync(AGENT, 'utf8');
-  const lines = text.split('\n').filter((l) => l.startsWith('THEO_RECIPE: '));
-  assert.equal(lines.length, 1, 'THEO_RECIPE line count');
-  const ok = lines[0] === 'THEO_RECIPE: none (no Theo recipe yet)'
-    || /^THEO_RECIPE: id=\S+ version=\S+ read_at=\d{4}-\d{2}-\d{2}$/.test(lines[0]);
-  assert.ok(ok, 'THEO_RECIPE line form: ' + lines[0]);
+  assert.equal(text.split('\n').filter((l) => l.startsWith('THEO_RECIPE')).length, 0, 'THEO_RECIPE line in the frozen agent');
   assert.ok(!DASH_RE.test(text), 'em or en dash in the agent');
   assert.ok(text.indexOf('brain_') === -1 && text.indexOf('mcp__') === -1, 'tool name in the agent');
+  const doc = fs.readFileSync(DOC, 'utf8');
+  assert.ok(doc.indexOf('data/decision-audit-theo-recipe.json') !== -1, 'the doc does not point at the sidecar');
 });
 
 leg('S14', 'probe_live: every table key in a real Theo reply reaches the options, the grounding and the offer', async () => {

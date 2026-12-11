@@ -128,14 +128,6 @@ Validity rules:
 - `run_id` and `packet_hash` are copied unchanged from the dispatch prompt.
 - `fresh_context_claimed` is true only when this run saw nothing but the dispatch prompt.
 
-## Theo Recipe Citation
-
-THEO_RECIPE: none (no Theo recipe yet)
-
-The line above cites the Theo decision-audit recipe by id and version when Theo dev sends them.
-The recipe is read once at authoring time, with no room content (Canon Part 8).
-This agent never calls Theo at run time, and its method steps stay fixed in this file.
-
 ## What This Agent Never Does
 
 - **Never writes.** No node, no edge, no file. It has no write tool, so it cannot write

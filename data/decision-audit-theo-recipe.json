@@ -1,0 +1,9 @@
+{
+  "_comment": "Phase 407 gap closure (DA407-14, DA407-15). The Theo decision-audit recipe citation for agents/decision-auditor.md lives here, not in the agent file.",
+  "agent": "agents/decision-auditor.md",
+  "recipe_id": null,
+  "recipe_version": null,
+  "read_at": null,
+  "status": "none (no Theo recipe yet)",
+  "note": "A Theo recipe is cited here so the agent file stays byte-identical to the kill-test freeze (407-KILL-TEST-PREREG.md, agent blob 87d6a6b9c). Fill recipe_id, recipe_version and read_at when Theo dev sends them, and set status to cited. The recipe is read once at authoring time, with no room content (Canon Part 8). The agent never calls Theo at run time. A change to the agent's method steps changes the agent file and needs a new Codex freeze of the pre-registration."
+}
