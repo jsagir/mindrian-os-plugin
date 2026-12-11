@@ -80,7 +80,7 @@ const load = (rel) => import(pathToFileURL(path.join(REPO, rel)).href);
 // Read-only look at a room.db: no write door, no mutation.
 function readNodes(roomDir, like) {
   const { DatabaseSync } = require('node:sqlite');
-  const db = new DatabaseSync(path.join(roomDir, '.mindrian', 'room.db'), { readOnly: true });
+  const db = new DatabaseSync(path.join(roomDir, '.mindrian', 'room.db'), { readOnly: true, timeout: 5000 });
   try {
     return db.prepare('SELECT id, type FROM nodes WHERE id LIKE ?').all(like);
   } finally {
@@ -90,7 +90,7 @@ function readNodes(roomDir, like) {
 
 function claimIds(roomDir) {
   const { DatabaseSync } = require('node:sqlite');
-  const db = new DatabaseSync(path.join(roomDir, '.mindrian', 'room.db'), { readOnly: true });
+  const db = new DatabaseSync(path.join(roomDir, '.mindrian', 'room.db'), { readOnly: true, timeout: 5000 });
   try {
     return db.prepare("SELECT id FROM nodes WHERE id LIKE 'claim:%' ORDER BY rowid").all().map((r) => r.id);
   } finally {

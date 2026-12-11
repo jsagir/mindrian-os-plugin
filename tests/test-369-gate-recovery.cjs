@@ -89,7 +89,7 @@ async function bind(client, room) {
 // Read-only looks at a room.db: no write door.
 function withDb(roomDir, fn) {
   const { DatabaseSync } = require('node:sqlite');
-  const db = new DatabaseSync(path.join(roomDir, '.mindrian', 'room.db'), { readOnly: true });
+  const db = new DatabaseSync(path.join(roomDir, '.mindrian', 'room.db'), { readOnly: true, timeout: 5000 });
   try {
     return fn(db);
   } finally {
