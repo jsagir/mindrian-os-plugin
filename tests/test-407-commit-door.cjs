@@ -767,6 +767,236 @@ async function main() {
     assert.equal(spy.count(), 0);
   });
 
+  // ==============================================================================
+  // Plan 407-06 Task 2: W1 to W7 (the commit branch)
+  // ==============================================================================
+
+  const confirmMod = require(path.join(REPO, 'lib', 'core', 'navigation', 'confirm-node.cjs'));
+  const edgesMod = require(path.join(REPO, 'lib', 'core', 'navigation', 'edges.cjs'));
+
+  // Drive one audited draft to a minted commit card. plan[i] is the answer to body
+  // finding i: 'approve', 'defer' or a reject reason id (reject, then the reason card).
+  async function auditedToCommitCard(verb, plan) {
+    const d = await openQ(verb);
+    const filed = await fileQ(d, plan.length);
+    const ids = filed.body_finding_ids.slice();
+    assert.equal(ids.length, plan.length);
+    const drawn = await QH.door({ op: 'draw_findings', commit_id: d.commitId }, SID_D);
+    assert.equal(drawn.ok, true, JSON.stringify(drawn));
+    const cardOf = {};
+    for (const c of drawn.cards) cardOf[c.finding_id] = c.gate_id;
+    const reasonFor = {};
+    for (let i = 0; i < ids.length; i += 1) {
+      const p = plan[i];
+      const gid = cardOf[ids[i]];
+      let a;
+      if (p === 'approve') a = await QH.answer(gid, ['approve'], 'approve', SID_D);
+      else if (p === 'defer') a = await QH.answer(gid, ['defer'], 'defer', SID_D);
+      else { a = await QH.answer(gid, ['reject'], 'reject', SID_D); reasonFor[ids[i]] = p; }
+      assert.equal(a.ok, true, JSON.stringify(a));
+    }
+    const reasonGates = {};
+    if (Object.keys(reasonFor).length > 0) {
+      const rd = await QH.door({ op: 'draw_findings', commit_id: d.commitId }, SID_D);
+      assert.equal(rd.ok, true, JSON.stringify(rd));
+      for (const c of rd.cards) {
+        assert.equal(c.role, 'reason');
+        const ra = await QH.answer(c.gate_id, [reasonFor[c.finding_id]], 'approve', SID_D);
+        assert.equal(ra.ok, true, JSON.stringify(ra));
+        reasonGates[c.finding_id] = c.gate_id;
+      }
+    }
+    const commit = await QH.door({ op: 'draw_commit', commit_id: d.commitId }, SID_D);
+    assert.equal(commit.ok, true, JSON.stringify(commit));
+    return Object.assign(d, { findingIds: ids, reasonGates: reasonGates, gateId: commit.gate_id });
+  }
+
+  async function overrideCommitCard(verb) {
+    const d = await openQ(verb);
+    const commit = await QH.door({ op: 'draw_commit', commit_id: d.commitId, override: 'no_audit' }, SID_D);
+    assert.equal(commit.ok, true, JSON.stringify(commit));
+    return Object.assign(d, { gateId: commit.gate_id });
+  }
+
+  function overrideEvents(commitId) {
+    return withDb(Q.roomDir, (db) => db.prepare(
+      "SELECT properties FROM nodes WHERE type = 'memory_event' AND json_extract(properties, '$.event_type') = 'decision_audit_override' " +
+      "AND json_extract(properties, '$.commit_id') = ?"
+    ).all(commitId).map((r) => JSON.parse(r.properties)));
+  }
+
+  function rejectedEdges(findingId) {
+    return withDb(Q.roomDir, (db) => db.prepare("SELECT target, properties FROM edges WHERE source = ? AND type = 'REJECTED_BECAUSE'").all(findingId)
+      .map((r) => ({ target: r.target, properties: JSON.parse(r.properties || '{}') })));
+  }
+
+  function assertNothingCommitted(d) {
+    const live = gateModule._internal._peekLiveGate(d.gateId, SID_D);
+    assert.ok(live && live.ok !== false, 'the gate is still answerable');
+    withDb(Q.roomDir, (db) => {
+      assert.equal(navigation.readGateAnswerAnchor(db, d.gateId).found, false, 'no anchor');
+      assert.equal(da.readNodeRow(db, 'decision:gate:' + d.gateId), null, 'no decision node');
+    });
+    assertDraftUntouched(d);
+  }
+
+  const W = {};
+
+  await leg('W1 audited commit: confirmed draft, commit props, conditions, open_conditions and one REJECTED_BECAUSE edge', async () => {
+    const d = await auditedToCommitCard('recommend', ['approve', 'reject_not_material', 'defer']);
+    const [fA, fR, fD] = d.findingIds;
+    const res = await QH.answer(d.gateId, ['approve'], 'approve', SID_D);
+    assert.equal(res.ok, true, JSON.stringify(res));
+    assert.equal(res.ratified, true);
+    assert.ok(res.commitment, 'commitment field');
+    assert.equal(res.commitment.commit_id, d.commitId);
+    assert.equal(res.commitment.mode, 'audited');
+    assert.deepEqual(res.commitment.conditions, [fA]);
+    assert.deepEqual(res.commitment.open_conditions, [fD]);
+    assert.deepEqual(res.commitment.rejected, [fR]);
+    const draft = draftOf(Q.roomDir, d.commitId);
+    assert.equal(draft.review_status, 'confirmed');
+    const p = draft.properties;
+    assert.equal(p.commit_status, 'committed');
+    assert.equal(p.audit_record_id, 'audit:decision:' + d.runId);
+    assert.equal(Object.prototype.hasOwnProperty.call(p, 'override'), false, 'no override key');
+    for (const k of ['subject_revision_at_commit', 'subject_digest_at_commit']) {
+      assert.ok(p[k] && typeof p[k] === 'object', k);
+      assert.ok(Object.prototype.hasOwnProperty.call(p[k], 'draft') && Object.prototype.hasOwnProperty.call(p[k], 'about'), k + ' has draft and about');
+    }
+    assert.match(p.subject_digest_at_commit.draft, /^[0-9a-f]{64}$/);
+    assert.match(p.subject_digest_at_commit.about, /^[0-9a-f]{64}$/);
+    assert.deepEqual(p.conditions, [fA]);
+    assert.deepEqual(p.open_conditions, [fD]);
+    const edgesR = rejectedEdges(fR);
+    assert.equal(edgesR.length, 1, JSON.stringify(edgesR));
+    assert.equal(edgesR[0].target, 'decision:gate:' + d.reasonGates[fR]);
+    assert.equal(edgesR[0].properties.reason, 'not_material');
+    assert.equal(rejectedEdges(fA).length, 0);
+    assert.equal(rejectedEdges(fD).length, 0);
+    assert.equal(overrideEvents(d.commitId).length, 0, 'no override event for an audited commit');
+    const listed = await QH.door({ op: 'list' }, SID_D);
+    assert.equal(listed.ok, true, JSON.stringify(listed));
+    const mine = listed.commitments.filter((c) => c.commit_id === d.commitId);
+    assert.equal(mine.length, 1);
+    assert.equal(mine[0].mode, 'audited');
+    W.audited = d;
+  });
+
+  await leg('W2 override commit: override no_audit, empty conditions, exactly one decision_audit_override event', async () => {
+    const d = await overrideCommitCard('adopt');
+    const res = await QH.answer(d.gateId, ['approve'], 'approve', SID_D);
+    assert.equal(res.ok, true, JSON.stringify(res));
+    assert.equal(res.commitment.mode, 'override');
+    const draft = draftOf(Q.roomDir, d.commitId);
+    assert.equal(draft.review_status, 'confirmed');
+    const p = draft.properties;
+    assert.equal(p.commit_status, 'committed');
+    assert.equal(p.override, 'no_audit');
+    assert.equal(Object.prototype.hasOwnProperty.call(p, 'audit_record_id'), false, 'no audit_record_id key');
+    assert.deepEqual(p.conditions, []);
+    assert.deepEqual(p.open_conditions, []);
+    const ev = overrideEvents(d.commitId);
+    assert.equal(ev.length, 1, JSON.stringify(ev));
+    assert.equal(ev[0].commit_id, d.commitId);
+    assert.equal(ev[0].commit_verb, 'adopt');
+    assert.equal(ev[0].answered_via, 'mcp_relayed');
+    assert.equal(ev[0].dedupe_key, 'decision_audit_override:' + d.commitId);
+    W.override = d;
+  });
+
+  await leg('W3 a confirm fault in the commit branch rolls the whole answer back (not swallowed); the same answer then succeeds', async () => {
+    const d = await overrideCommitCard('pursue');
+    const orig = confirmMod.confirmNode;
+    confirmMod.confirmNode = function (db, id, ...rest) {
+      if (typeof id === 'string' && id.startsWith('decision:commit:')) throw new Error('test fault: confirm refused (407-06 W3)');
+      return orig.call(this, db, id, ...rest);
+    };
+    let res;
+    try {
+      res = await QH.answer(d.gateId, ['approve'], 'approve', SID_D);
+    } finally {
+      confirmMod.confirmNode = orig;
+    }
+    assert.equal(res.ok, false, JSON.stringify(res));
+    assert.equal(res.reason, 'persistence_failed', JSON.stringify(res));
+    assertNothingCommitted(d);
+    assert.equal(overrideEvents(d.commitId).length, 0);
+    const again = await QH.answer(d.gateId, ['approve'], 'approve', SID_D);
+    assert.equal(again.ok, true, JSON.stringify(again));
+    assert.equal(draftOf(Q.roomDir, d.commitId).properties.commit_status, 'committed');
+  });
+
+  await leg('W4 a REJECTED_BECAUSE write fault gives persistence_failed with nothing written', async () => {
+    const d = await auditedToCommitCard('pursue', ['reject_not_true']);
+    const fR = d.findingIds[0];
+    const orig = edgesMod.writeEdge;
+    edgesMod.writeEdge = function (db, params) {
+      if (params && params.edge_type === 'REJECTED_BECAUSE') return { ok: false, reason: 'test_fault' };
+      return orig.call(this, db, params);
+    };
+    let res;
+    try {
+      res = await QH.answer(d.gateId, ['approve'], 'approve', SID_D);
+    } finally {
+      edgesMod.writeEdge = orig;
+    }
+    assert.equal(res.ok, false, JSON.stringify(res));
+    assert.equal(res.reason, 'persistence_failed', JSON.stringify(res));
+    assertNothingCommitted(d);
+    assert.equal(rejectedEdges(fR).length, 0);
+    const again = await QH.answer(d.gateId, ['approve'], 'approve', SID_D);
+    assert.equal(again.ok, true, JSON.stringify(again));
+    assert.equal(rejectedEdges(fR).length, 1);
+    assert.equal(rejectedEdges(fR)[0].properties.reason, 'not_true');
+  });
+
+  await leg('W5 the routine decision:gate node is written for the commit approve and is not listed as a commitment', async () => {
+    const d = W.audited;
+    assert.ok(d, 'W1 ran');
+    const row = withDb(Q.roomDir, (db) => da.readNodeRow(db, 'decision:gate:' + d.gateId));
+    assert.ok(row, 'decision:gate node written');
+    assert.equal(row.type, 'decision');
+    const listed = await QH.door({ op: 'list' }, SID_D);
+    assert.equal(listed.ok, true, JSON.stringify(listed));
+    for (const c of listed.commitments) {
+      assert.match(c.commit_id, /^cmt_[0-9a-f]{16}$/, JSON.stringify(c));
+      assert.notEqual(c.commit_id, d.gateId);
+    }
+  });
+
+  await leg('W6 a decision node of the terminal-card catch-up shape is not listed as a commitment', async () => {
+    const before = (await QH.door({ op: 'list' }, SID_D)).commitments.length;
+    const nodeId = navigation.REASONING_NODE_ID('decision:card', 'toolu-407-06:0');
+    withDb(Q.roomDir, (db) => {
+      navigation.withRoomTx(db, () => {
+        const w = navigation.writeReasoningNode(db, {
+          nodeId: nodeId, nodeType: 'decision', epistemicType: 'decision',
+          text: 'Do we pursue it? -> pursue', sourcePath: 'card:toolu-407-06', origin: 'card_answered',
+        });
+        assert.equal(w.ok, true, JSON.stringify(w));
+        const c = navigation.confirmNode(db, nodeId, 'navigator', 'card_answered:toolu-407-06');
+        assert.equal(c.ok, true, JSON.stringify(c));
+      });
+    });
+    const after = await QH.door({ op: 'list' }, SID_D);
+    assert.equal(after.commitments.length, before);
+    assert.equal(after.commitments.filter((c) => String(c.commit_id).indexOf('toolu') !== -1).length, 0);
+  });
+
+  await leg('W7 a replay of a committed gate writes no second override event and no second edge', async () => {
+    assert.ok(W.override && W.audited, 'W1 and W2 ran');
+    const r1 = await QH.answer(W.override.gateId, ['approve'], 'approve', SID_D);
+    assert.equal(r1.ok, true, JSON.stringify(r1));
+    assert.ok(r1.replayed === true || r1.answered_elsewhere === true, JSON.stringify(r1));
+    assert.equal(overrideEvents(W.override.commitId).length, 1);
+    const fR = W.audited.findingIds[1];
+    const r2 = await QH.answer(W.audited.gateId, ['approve'], 'approve', SID_D);
+    assert.equal(r2.ok, true, JSON.stringify(r2));
+    assert.ok(r2.replayed === true || r2.answered_elsewhere === true, JSON.stringify(r2));
+    assert.equal(rejectedEdges(fR).length, 1);
+  });
+
   console.log('\npassed=' + passed + ' failed=' + failed);
   process.exit(failed === 0 ? 0 : 1);
 }
