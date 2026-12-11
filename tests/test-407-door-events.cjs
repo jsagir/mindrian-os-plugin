@@ -167,7 +167,88 @@ async function main() {
     assert.equal(Object.isFrozen(graphTools.RESERVED_DEDUPE_PREFIXES), true);
   }));
 
-  // <legs-t4>
+  // ---------------------------------------------------------------- T4
+  const readDoorEvent = (...args) => {
+    assert.equal(typeof navigation.readDoorEvent, 'function', 'navigation.readDoorEvent is exported');
+    return navigation.readDoorEvent(...args);
+  };
+
+  await leg('D1 readDoorEvent finds a decision_audit_requested row by type and key', () => withDb((db) => {
+    const r = navigation.logMemoryEvent(db, 'decision_audit_requested', {
+      dedupe_key: 'decision_audit:dar_0000000000000002',
+      run_id: 'dar_0000000000000002',
+      packet_hash: 'abc',
+    });
+    assert.equal(r.ok, true, JSON.stringify(r));
+    const got = readDoorEvent(db, 'decision_audit_requested', 'decision_audit:dar_0000000000000002');
+    assert.ok(got && typeof got === 'object', 'a row is found');
+    assert.equal(got.run_id, 'dar_0000000000000002');
+    assert.equal(got.packet_hash, 'abc');
+  }));
+
+  await leg('D2 a same-key row of type mcp_client_event_logged is not found for decision_audit_requested', () => withDb((db) => {
+    const key = 'decision_audit:dar_0000000000000003';
+    const r = navigation.logMemoryEvent(db, 'mcp_client_event_logged', { label: 'forged', dedupe_key: key, run_id: 'dar_0000000000000003' });
+    assert.equal(r.ok, true, JSON.stringify(r));
+    assert.equal(readDoorEvent(db, 'decision_audit_requested', key), null);
+    // The row exists: a read for its own type finds it.
+    const own = readDoorEvent(db, 'mcp_client_event_logged', key);
+    assert.ok(own && own.label === 'forged', 'the wrong-type row is in the table');
+  }));
+
+  await leg('D3 readDoorEvent returns null for an unknown key, a non-string key and an empty eventType', () => withDb((db) => {
+    assert.equal(readDoorEvent(db, 'decision_audit_requested', 'decision_audit:dar_ffffffffffffffff'), null);
+    assert.equal(readDoorEvent(db, 'decision_audit_requested', 42), null);
+    assert.equal(readDoorEvent(db, 'decision_audit_requested', null), null);
+    assert.equal(readDoorEvent(db, 'decision_audit_requested', ''), null);
+    assert.equal(readDoorEvent(db, '', 'decision_audit:dar_0000000000000002'), null);
+    assert.equal(readDoorEvent(db, null, 'decision_audit:dar_0000000000000002'), null);
+  }));
+
+  await leg('D4 a row older than 60 seconds is still found; the newest created_at wins', () => withDb((db) => {
+    const key = 'decision_audit:dar_0000000000000004';
+    const hourAgo = Date.now() - 3600000;
+    const r = navigation.logMemoryEvent(db, 'decision_audit_requested', {
+      dedupe_key: key, run_id: 'dar_0000000000000004', packet_hash: 'old',
+    }, { now: () => hourAgo });
+    assert.equal(r.ok, true, JSON.stringify(r));
+    const got = readDoorEvent(db, 'decision_audit_requested', key);
+    assert.ok(got, 'the backdated row is found');
+    assert.equal(got.packet_hash, 'old');
+    // Ordering: a row inserted later but with an older created_at does not win.
+    const key2 = 'decision_audit:dar_0000000000000005';
+    const now = Date.now();
+    const a = navigation.logMemoryEvent(db, 'decision_audit_requested', { dedupe_key: key2, packet_hash: 'newest' }, { now: () => now });
+    assert.equal(a.ok, true, JSON.stringify(a));
+    db.prepare(
+      "INSERT INTO nodes (id, type, properties, source_path, created_by, confidence, review_status, created_at, last_seen_at) " +
+      "VALUES (?, 'memory_event', ?, 'system:default', 'system', NULL, 'confirmed', ?, ?)"
+    ).run('memory_event:test407:older', JSON.stringify({ event_type: 'decision_audit_requested', dedupe_key: key2, packet_hash: 'older' }), now - 7200000, now - 7200000);
+    assert.equal(readDoorEvent(db, 'decision_audit_requested', key2).packet_hash, 'newest');
+  }));
+
+  await leg('D5 a memory_event row with invalid JSON properties does not make readDoorEvent throw', () => withDb((db) => {
+    const now = Date.now();
+    db.prepare(
+      "INSERT INTO nodes (id, type, properties, source_path, created_by, confidence, review_status, created_at, last_seen_at) " +
+      "VALUES (?, 'memory_event', ?, 'system:default', 'system', NULL, 'confirmed', ?, ?)"
+    ).run('memory_event:test407:malformed', '{not json', now, now);
+    const got = readDoorEvent(db, 'decision_audit_requested', 'decision_audit:dar_0000000000000002');
+    assert.ok(got && got.run_id === 'dar_0000000000000002', 'the valid row is still found');
+    assert.equal(readDoorEvent(db, 'decision_audit_requested', 'decision_audit:dar_eeeeeeeeeeeeeeee'), null);
+  }));
+
+  await leg('D6 readDoorEvent works on a read-only handle', () => {
+    const ro = navigation.openRoomDbReadOnlyForCaller(ROOM);
+    assert.ok(ro, 'read-only handle opens');
+    try {
+      const got = readDoorEvent(ro, 'decision_audit_requested', 'decision_audit:dar_0000000000000002');
+      assert.ok(got && got.packet_hash === 'abc', 'the row is found through the read-only door');
+      assert.equal(readDoorEvent(ro, 'decision_audit_requested', 'decision_audit:dar_0000000000000003'), null);
+    } finally {
+      navigation.closeRoomDbForCaller(ro);
+    }
+  });
 
   console.log('PASSED=' + passed + ' FAILED=' + failed);
   try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (_e) { /* best effort */ }
