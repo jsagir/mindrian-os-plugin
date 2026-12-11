@@ -42,6 +42,9 @@ const gateModule = require(path.join(REPO, 'lib', 'mcp', 'tools', 'gate.cjs'));
 const { resolveMcpWriteRoom } = require(path.join(REPO, 'lib', 'mcp', 'session-room.cjs'));
 const { buildRoom369, writeRegistry } = require(path.join(__dirname, 'helpers', 'fixture-room-369.cjs'));
 const { writeSessionBinding } = require(path.join(REPO, 'lib', 'core', 'session-binding.cjs'));
+// Plan 407-06: direct card mints and test-process fault wraps (the test-369 house style).
+const gateRender = require(path.join(REPO, 'lib', 'mcp', 'gate-render.cjs'));
+const nodeInsert = require(path.join(REPO, 'lib', 'core', 'node-insert.cjs'));
 
 let passed = 0;
 let failed = 0;
@@ -507,6 +510,261 @@ async function main() {
     assert.equal(goal.ok, true, JSON.stringify(goal));
     assert.equal(entryOf(goal.gate_id).kind, 'strategy_goal');
     assert.equal(entryOf(goal.gate_id).override_mode, undefined);
+  });
+
+  // ==============================================================================
+  // Plan 407-06 Task 1: U1 to U12 (the commit refusal at approve)
+  // ==============================================================================
+
+  const Q = newRoom(20);
+  const SID_D = 'sess-407-06-d';
+  bindSession(SID_D, Q.slug);
+  const QH = boot(Q.roomDir);
+  let claimCursor = 0;
+  let mintSeq = 0;
+
+  // A fresh draft on the next unused fixture claim, opened through the tool.
+  async function openQ(verb) {
+    const about = Q.claims[claimCursor];
+    claimCursor += 1;
+    const res = await QH.door({ op: 'open', about_node_id: about, commit_verb: verb || 'pursue', statement: 'We commit on fixture claim ' + claimCursor + '.' }, SID_D);
+    assert.equal(res.ok, true, JSON.stringify(res));
+    return { commitId: res.commit_id, draftId: 'decision:commit:' + res.commit_id, runId: res.audit_request.run_id, hash: res.audit_request.packet_hash, about: about };
+  }
+
+  // A valid record with bodyCount body findings plus one backup and one drop finding.
+  function recordWith(runId, hash, bodyCount) {
+    const r = validRecord(runId, hash);
+    const backupAndDrop = r.findings.filter((f) => f.triage !== 'body');
+    const body = [];
+    for (let i = 0; i < bodyCount; i += 1) {
+      body.push({ text: 'Body finding ' + (i + 1) + ' of the 407-06 fixture', kind: i % 2 === 0 ? 'objection' : 'gap', triage: 'body', severity: 'major', reason: 'it conditions the commitment' });
+    }
+    r.findings = body.concat(backupAndDrop);
+    return r;
+  }
+
+  async function fileQ(d, bodyCount) {
+    const res = await QH.door({ op: 'file_audit', run_id: d.runId, record: recordWith(d.runId, d.hash, bodyCount) }, SID_D);
+    assert.equal(res.ok, true, JSON.stringify(res));
+    return res;
+  }
+
+  // Mint a card directly in the ledger (the plan's direct mint): subject the draft,
+  // no evidence ids, approving ['approve'], override_mode only when asked.
+  function mintCard(kind, subjectId, opts) {
+    const o = opts || {};
+    mintSeq += 1;
+    const gateId = 'gate-407-06-' + kind + '-' + mintSeq;
+    const card = gateRender.normalizeCard({
+      gate_id: gateId,
+      header: o.header || ('407-06 ' + kind + ' card ' + mintSeq),
+      kind: kind,
+      options: o.options || doorOptions,
+      subject_node_id: subjectId || undefined,
+    });
+    const extra = { approving: o.approving || ['approve'] };
+    if (o.override === true) extra.override_mode = true;
+    assert.notEqual(gateModule._internal._mintLiveGate(gateId, card, SID_D, extra), false, 'minted');
+    return gateId;
+  }
+
+  function rewriteNodeProps(id, patch) {
+    withDb(Q.roomDir, (db) => {
+      const row = da.readNodeRow(db, id);
+      assert.ok(row, 'row ' + id);
+      nodeInsert.insertNode(db, id, row.type, JSON.stringify(Object.assign({}, row.properties, patch)), { epistemic_type: row.properties.epistemic_type });
+    });
+  }
+
+  function spyReadiness(impl) {
+    const orig = navigation.commitReadiness;
+    let calls = 0;
+    navigation.commitReadiness = function (...args) {
+      calls += 1;
+      return impl ? impl(calls, orig, args) : orig(...args);
+    };
+    return { count: () => calls, restore: () => { navigation.commitReadiness = orig; } };
+  }
+
+  function assertRefused(res, code, gateId, d, opts) {
+    const o = opts || {};
+    assert.equal(res.ok, false, JSON.stringify(res));
+    assert.equal(res.reason, code, JSON.stringify(res));
+    const live = gateModule._internal._peekLiveGate(gateId, SID_D);
+    assert.ok(live && live.ok !== false, 'the gate is still answerable');
+    withDb(Q.roomDir, (db) => {
+      assert.equal(navigation.readGateAnswerAnchor(db, gateId).found, false, 'no anchor written');
+      assert.equal(da.readNodeRow(db, 'decision:gate:' + gateId), null, 'no decision node');
+      const draft = da.readDraft(db, d.commitId);
+      if (o.confirmedElsewhere !== true) assert.equal(draft.review_status, 'proposed');
+      assert.equal(Object.prototype.hasOwnProperty.call(draft.properties, 'commit_status'), false, 'no commit_status');
+    });
+  }
+
+  function assertDraftUntouched(d) {
+    const draft = draftOf(Q.roomDir, d.commitId);
+    assert.equal(draft.review_status, 'proposed');
+    assert.equal(Object.prototype.hasOwnProperty.call(draft.properties, 'commit_status'), false);
+  }
+
+  await leg('U1 audit_required: a draft with no audit refuses the approve and writes nothing', async () => {
+    const d = await openQ();
+    const gateId = mintCard('commit', d.draftId);
+    const res = await QH.answer(gateId, ['approve'], 'approve', SID_D);
+    assertRefused(res, 'audit_required', gateId, d);
+    assert.ok(typeof res.message === 'string' && res.message.length > 0, 'plain message');
+  });
+
+  await leg('U2 audit_run_unknown: current_run_id names a dar id with no request row', async () => {
+    const d = await openQ();
+    const fake = 'dar_0123456789abcdef';
+    withDb(Q.roomDir, (db) => {
+      nodeInsert.insertNode(db, 'audit:decision:' + fake, 'audit', JSON.stringify({ commit_id: d.commitId, run_id: fake, packet_hash: d.hash, record_valid: true }), { epistemic_type: 'observation', review_status: 'confirmed', created_by: 'system' });
+      da.updateDoorProps(db, d.draftId, { current_run_id: fake });
+    });
+    const gateId = mintCard('commit', d.draftId);
+    const res = await QH.answer(gateId, ['approve'], 'approve', SID_D);
+    assertRefused(res, 'audit_run_unknown', gateId, d);
+  });
+
+  await leg('U3 audit_packet_mismatch: the audit node packet_hash differs from the request', async () => {
+    const d = await openQ();
+    await fileQ(d, 0);
+    rewriteNodeProps('audit:decision:' + d.runId, { packet_hash: '0'.repeat(64) });
+    const gateId = mintCard('commit', d.draftId);
+    const res = await QH.answer(gateId, ['approve'], 'approve', SID_D);
+    assertRefused(res, 'audit_packet_mismatch', gateId, d);
+  });
+
+  await leg('U4 audit_incomplete: the audit node record_valid is false', async () => {
+    const d = await openQ();
+    await fileQ(d, 0);
+    rewriteNodeProps('audit:decision:' + d.runId, { record_valid: false });
+    const gateId = mintCard('commit', d.draftId);
+    const res = await QH.answer(gateId, ['approve'], 'approve', SID_D);
+    assertRefused(res, 'audit_incomplete', gateId, d);
+  });
+
+  await leg('U5 audit_stale: the about node text changed after the audit, audit_attempts 1', async () => {
+    const d = await openQ();
+    await fileQ(d, 0);
+    rewriteNodeProps(d.about, { text: 'The about node was rewritten after the audit (407-06 U5).' });
+    assert.equal(draftOf(Q.roomDir, d.commitId).properties.audit_attempts, 1);
+    const gateId = mintCard('commit', d.draftId);
+    const res = await QH.answer(gateId, ['approve'], 'approve', SID_D);
+    assertRefused(res, 'audit_stale', gateId, d);
+  });
+
+  await leg('U6 audit_attempts_exhausted: the same with audit_attempts 2', async () => {
+    const d = await openQ();
+    await fileQ(d, 0);
+    rewriteNodeProps(d.about, { text: 'The about node was rewritten after the audit (407-06 U6).' });
+    withDb(Q.roomDir, (db) => { da.updateDoorProps(db, d.draftId, { audit_attempts: 2 }); });
+    const gateId = mintCard('commit', d.draftId);
+    const res = await QH.answer(gateId, ['approve'], 'approve', SID_D);
+    assertRefused(res, 'audit_attempts_exhausted', gateId, d);
+  });
+
+  await leg('U7 audit_unanswered: one body finding has no answer', async () => {
+    const d = await openQ();
+    await fileQ(d, 1);
+    const gateId = mintCard('commit', d.draftId);
+    const res = await QH.answer(gateId, ['approve'], 'approve', SID_D);
+    assertRefused(res, 'audit_unanswered', gateId, d);
+    assert.match(res.message, /draw_findings/);
+  });
+
+  await leg('U8 commit_confirmed_elsewhere: another caller confirmed the draft; open then mints a new draft', async () => {
+    const d = await openQ('adopt');
+    withDb(Q.roomDir, (db) => {
+      const c = navigation.confirmNode(db, d.draftId, 'navigator', 'confirmed by another caller (407-06 U8)');
+      assert.equal(c.ok, true, JSON.stringify(c));
+    });
+    const gateId = mintCard('commit', d.draftId, { override: true });
+    const res = await QH.answer(gateId, ['approve'], 'approve', SID_D);
+    assertRefused(res, 'commit_confirmed_elsewhere', gateId, d, { confirmedElsewhere: true });
+    const again = await QH.door({ op: 'open', about_node_id: d.about, commit_verb: 'adopt', statement: 'We adopt it again.' }, SID_D);
+    assert.equal(again.ok, true, JSON.stringify(again));
+    assert.equal(again.existing, false);
+    assert.notEqual(again.commit_id, d.commitId);
+  });
+
+  await leg('U9 in-transaction refusal: readiness passes before the transaction and fails inside it', async () => {
+    const d = await openQ();
+    const gateId = mintCard('commit', d.draftId);
+    const spy = spyReadiness((n) => (n === 1 ? { ok: true, mode: 'override', run_id: null, answers: {} } : { ok: false, reason: 'audit_unanswered' }));
+    let res;
+    try {
+      res = await QH.answer(gateId, ['approve'], 'approve', SID_D);
+    } finally {
+      spy.restore();
+    }
+    assert.equal(spy.count(), 2, 'one pre-transaction and one in-transaction check');
+    assertRefused(res, 'audit_unanswered', gateId, d);
+  });
+
+  await leg('U10 reject and defer verdicts on a commit card are not checked and write their anchor as before', async () => {
+    const d = await openQ();
+    const g1 = mintCard('commit', d.draftId);
+    const g2 = mintCard('commit', d.draftId);
+    const spy = spyReadiness(null);
+    let rj;
+    let df;
+    try {
+      rj = await QH.answer(g1, ['reject'], 'reject', SID_D);
+      df = await QH.answer(g2, ['defer'], 'defer', SID_D);
+    } finally {
+      spy.restore();
+    }
+    assert.equal(rj.ok, true, JSON.stringify(rj));
+    assert.equal(df.ok, true, JSON.stringify(df));
+    assert.equal(spy.count(), 0, 'commitReadiness not called');
+    withDb(Q.roomDir, (db) => {
+      assert.equal(navigation.readGateAnswerAnchor(db, g1).found, true);
+      assert.equal(navigation.readGateAnswerAnchor(db, g1).verdict, 'reject');
+      assert.equal(navigation.readGateAnswerAnchor(db, g2).found, true);
+      assert.equal(navigation.readGateAnswerAnchor(db, g2).verdict, 'defer');
+    });
+    assertDraftUntouched(d);
+  });
+
+  await leg('U11 a general card whose subject is the draft cannot confirm it (subject_not_claim)', async () => {
+    const d = await openQ();
+    const gateId = mintCard('general', d.draftId, { options: [{ id: 'approve', label: 'Approve' }, { id: 'reject', label: 'Reject' }] });
+    const spy = spyReadiness(null);
+    let res;
+    try {
+      res = await QH.answer(gateId, ['approve'], 'approve', SID_D);
+    } finally {
+      spy.restore();
+    }
+    assert.equal(res.ok, true, JSON.stringify(res));
+    assert.equal(res.reasoning_node.subject_skip_reason, 'subject_not_claim', JSON.stringify(res.reasoning_node));
+    assert.equal(res.commitment, undefined);
+    assert.equal(spy.count(), 0);
+    assertDraftUntouched(d);
+  });
+
+  await leg('U12 a kind general and a kind strategy_goal card approve as before; commitReadiness is never called', async () => {
+    const spy = spyReadiness(null);
+    let gen;
+    let goal;
+    try {
+      const g1 = mintCard('general', null, { options: [{ id: 'yes', label: 'Yes' }, { id: 'no', label: 'No' }], approving: ['yes'] });
+      gen = await QH.answer(g1, ['yes'], 'approve', SID_D);
+      const g2 = mintCard('strategy_goal', null, { options: [{ id: 'keep', label: 'Keep the job' }, { id: 'change', label: 'Change it' }], approving: ['keep'] });
+      goal = await QH.answer(g2, ['keep'], 'approve', SID_D);
+    } finally {
+      spy.restore();
+    }
+    assert.equal(gen.ok, true, JSON.stringify(gen));
+    assert.equal(gen.ratified, true);
+    assert.equal(gen.commitment, undefined);
+    assert.equal(goal.ok, true, JSON.stringify(goal));
+    assert.equal(goal.ratified, true);
+    assert.ok(goal.strategy_ratification, 'the strategy card keeps its own ratification key');
+    assert.equal(spy.count(), 0);
   });
 
   console.log('\npassed=' + passed + ' failed=' + failed);
