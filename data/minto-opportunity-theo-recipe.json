@@ -1,0 +1,9 @@
+{
+  "_comment": "Phase 408 (SEED-174, design 8.2). The Theo recipe the opportunity mode of /mos:structure-argument was checked against at authoring time.",
+  "surface": "structure-argument opportunity mode",
+  "recipe_id": "minto-opportunity-pyramid",
+  "recipe_version": 1,
+  "read_at": "2026-12-11T13:35:56.423Z",
+  "status": "cited",
+  "note": "recipe_id, recipe_version and read_at are the values of one read of Theo's method_recipe tool (recipe minto-opportunity-pyramid, version 1, status approved), made against the local Theo build over stdio on 2026-12-11, with no room content (Canon Part 8). Hosted Theo did not serve this recipe at the design read; as of 2026-12-11 a later probe shows that hosted Theo serves it (build 098bae8a). The read_at stays the local authoring read. The owner method text is the authority: where it differs from the recipe, the owner text decides (design 8.3), and the recipe bias_countered lines are not added in v1. The mode makes no Theo call at run time; it shows the decision 18 line on every run."
+}
