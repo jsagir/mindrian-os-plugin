@@ -222,6 +222,189 @@ passes('M1 record-2 passes every check', r2());
   check('recordSha256 is 64 hex', /^[0-9a-f]{64}$/.test(m.recordSha256(r3())));
 }
 
+// ---------------------------------------------------------------- Task 2: T6, T9 (module half)
+
+const sha = (s) => crypto.createHash('sha256').update(s, 'utf8').digest('hex');
+
+// M13
+{
+  const a = r3();
+  const b = {};
+  for (const k of Object.keys(a).reverse()) b[k] = a[k];
+  b.characterization = { position: a.characterization.position, value: a.characterization.value, type: a.characterization.type };
+  check('M13 recordSha256 ignores key insertion order', m.recordSha256(a) === m.recordSha256(b));
+  const c = r3(); c.errc.raise = c.errc.raise + 's';
+  check('M13 recordSha256 changes with one character', m.recordSha256(c) !== m.recordSha256(a));
+  const d = r3(); d.pyramid.l3[2].points[1].suggests = d.pyramid.l3[2].points[1].suggests.replace('a', 'A');
+  check('M13 recordSha256 changes with one character deep in the tree', m.recordSha256(d) !== m.recordSha256(a));
+}
+
+// M14
+{
+  const r = r3();
+  const h = m.recordSha256(r);
+  const id = m.identity(r);
+  const stem = 'why-the-small-parts-factory-keeps-missin';
+  check('M14 record_sha256 and record12', id.record_sha256 === h && id.record12 === h.slice(0, 12));
+  check('M14 slug is stem plus record12', id.slug === stem + '-' + h.slice(0, 12), id.slug);
+  check('M14 section, filename and rel_path', id.section === 'opportunity-bank/' + id.slug && id.filename === id.slug + '.md'
+    && id.rel_path === 'opportunity-bank/' + id.slug + '/' + id.slug + '.md', id);
+  check('M14 h1', id.h1 === '# Opportunity pyramid: ' + r.topic);
+  check('M14 session_id', id.session_id === 'pyramid-' + h.slice(0, 16));
+}
+
+// M15 slug rules
+{
+  const slugOf = (topic) => { const r = r3(); r.topic = topic; const id = m.identity(r); return id.slug.slice(0, id.slug.length - 13); };
+  check('M15 an all-non-ASCII topic gives stem pyramid', slugOf('\u05D1\u05E2\u05D9\u05D4 \u05D1\u05DE\u05E4\u05E2\u05DC') === 'pyramid');
+  const cut = slugOf('a'.repeat(39) + ' bcd');
+  check('M15 a 40-character cut that ends in a hyphen leaves no trailing hyphen', cut === 'a'.repeat(39), cut);
+  const full = (() => { const r = r3(); r.topic = 'a'.repeat(39) + ' bcd'; return m.identity(r).slug; })();
+  check('M15 no double hyphen in the slug', !full.includes('--'), full);
+  check('M15 runs of punctuation collapse to one hyphen', slugOf('Cost?!  & Speed...  (now)') === 'cost-speed-now', slugOf('Cost?!  & Speed...  (now)'));
+  check('M15 upper case becomes lower case', slugOf('ABC Factory') === 'abc-factory');
+}
+
+// M16 (T6)
+{
+  const r = r3();
+  const c1 = m.candidates(r);
+  const c2 = m.candidates(r3());
+  check('M16 3 candidates in L2 order', c1.length === 3 && c1.map((c) => c.n).join() === '1,2,3'
+    && c1.every((c, i) => c.name === REC3.pyramid.l2[i].implication.trim() && c.category === REC3.pyramid.l2[i].category), c1);
+  check('M16 option ids are cand-<n>- plus 8 hex of sha256(name)', c1.every((c) => c.option_id === 'cand-' + c.n + '-' + sha(c.name).slice(0, 8)));
+  check('M16 optionId matches candidates', c1.every((c) => m.optionId(c.n, c.name) === c.option_id));
+  check('M16 ids are stable across two calls', JSON.stringify(c1) === JSON.stringify(c2));
+  check('M16 the gate id is stable across two calls', m.buildCard(r, 1, 1).args.gate_id === m.buildCard(r3(), 1, 1).args.gate_id);
+  const t = r3(); t.pyramid.l2[1].implication = 'A planning signal that hears absence early';
+  const ct = m.candidates(t);
+  check('M16 changing one implication changes that option id only', ct[1].option_id !== c1[1].option_id
+    && ct[0].option_id === c1[0].option_id && ct[2].option_id === c1[2].option_id);
+  const g1 = m.buildCard(r, 1, 1).args.gate_id;
+  const g2 = m.buildCard(t, 1, 1).args.gate_id;
+  const g3 = m.buildCard(r, 2, 1).args.gate_id;
+  const g4 = m.buildCard(t, 2, 1).args.gate_id;
+  check('M16 changing one implication changes record12 of every gate id', m.parseGateId(g1).record12 !== m.parseGateId(g2).record12
+    && m.parseGateId(g3).record12 !== m.parseGateId(g4).record12);
+  // A trimmed name: the label, the hash and the name are one string.
+  const w = r3(); w.pyramid.l2[0].implication = '  ' + w.pyramid.l2[0].implication + '  ';
+  check('M16 the name is the trimmed implication', m.candidates(w)[0].name === REC3.pyramid.l2[0].implication
+    && m.candidates(w)[0].option_id === c1[0].option_id);
+}
+
+// M17 card 1
+{
+  const r = r3();
+  const id = m.identity(r);
+  const c = m.candidates(r);
+  const res = m.buildCard(r, 1, 1);
+  const a = res.args || {};
+  check('M17 card 1 ok', res.ok === true);
+  check('M17 gate_id', a.gate_id === 'opp-pyramid-' + id.record12 + '-c1-a1', a.gate_id);
+  check('M17 header, kind, select_mode', a.header === m.CARD_HEADER && a.header === 'Choose what to file from this opportunity pyramid'
+    && a.kind === 'general' && a.select_mode === 'multi');
+  check('M17 no subject_node_id key', !('subject_node_id' in a));
+  check('M17 options', JSON.stringify(a.options) === JSON.stringify([
+    { id: c[0].option_id, label: c[0].name }, { id: c[1].option_id, label: c[1].name },
+    { id: 'pyramid-only', label: 'File the pyramid' }, { id: 'file-nothing', label: 'File nothing' }]), a.options);
+  check('M17 approving', JSON.stringify(a.approving) === JSON.stringify([c[0].option_id, c[1].option_id, 'pyramid-only']), a.approving);
+  check('M17 args keys are exactly the interface keys', JSON.stringify(Object.keys(a)) === JSON.stringify(
+    ['gate_id', 'header', 'kind', 'select_mode', 'options', 'approving']));
+  check('M17 attempt 99 is allowed', m.buildCard(r, 1, 99).ok === true && /-c1-a99$/.test(m.buildCard(r, 1, 99).args.gate_id));
+}
+
+// M18 card 2
+{
+  const r = r3();
+  const c = m.candidates(r);
+  const res = m.buildCard(r, 2, 1);
+  check('M18 card 2 for record-3', res.ok === true && JSON.stringify(res.args.options) === JSON.stringify([
+    { id: c[2].option_id, label: c[2].name }, { id: 'skip-these', label: 'Skip these' }])
+    && JSON.stringify(res.args.approving) === JSON.stringify([c[2].option_id]), res);
+  const r5 = withCategories(5);
+  check('M18 setup: the 5-category record passes', m.checkRecord(r5).ok === true, m.checkRecord(r5).failures);
+  const c5 = m.candidates(r5);
+  const res5 = m.buildCard(r5, 2, 1);
+  check('M18 card 2 for 5 categories holds cand-3, cand-4, cand-5 and skip-these', res5.ok === true && res5.args.options.length === 4
+    && JSON.stringify(res5.args.options.map((o) => o.id)) === JSON.stringify([c5[2].option_id, c5[3].option_id, c5[4].option_id, 'skip-these'])
+    && JSON.stringify(res5.args.approving) === JSON.stringify([c5[2].option_id, c5[3].option_id, c5[4].option_id]), res5);
+  const res5c1 = m.buildCard(r5, 1, 1);
+  check('M18 card 1 for 5 categories still holds 4 options', res5c1.ok === true && res5c1.args.options.length === 4);
+  const nn = m.buildCard(r2(), 2, 1);
+  check('M18 card 2 for record-2 is card_not_needed', nn.ok === false && nn.reason === 'card_not_needed', nn);
+  for (const n of [2, 3, 4, 5]) {
+    const rr = withCategories(n);
+    for (const card of [1, 2]) {
+      const b = m.buildCard(rr, card, 1);
+      if (b.ok) check('M18 no card holds more than 4 options (' + n + ' categories, card ' + card + ')', b.args.options.length <= 4);
+    }
+  }
+}
+
+// M19
+{
+  const r = r3();
+  check('M19 card 3 is invalid_card', m.buildCard(r, 3, 1).reason === 'invalid_card');
+  check('M19 card 0 is invalid_card', m.buildCard(r, 0, 1).reason === 'invalid_card');
+  check('M19 attempt 0 is invalid_attempt', m.buildCard(r, 1, 0).reason === 'invalid_attempt');
+  check('M19 attempt 100 is invalid_attempt', m.buildCard(r, 1, 100).reason === 'invalid_attempt');
+  check('M19 attempt 1.5 is invalid_attempt', m.buildCard(r, 1, 1.5).reason === 'invalid_attempt');
+}
+
+// M20
+{
+  const g = m.gateId('0123456789ab', 2, 17);
+  check('M20 gateId pattern', g === 'opp-pyramid-0123456789ab-c2-a17');
+  check('M20 parseGateId round-trips', JSON.stringify(m.parseGateId(g)) === JSON.stringify({ record12: '0123456789ab', card: 2, attempt: 17 }));
+  check('M20 parseGateId of a built card', (() => { const b = m.buildCard(r3(), 1, 4).args.gate_id; const p = m.parseGateId(b); return p && m.gateId(p.record12, p.card, p.attempt) === b; })());
+  check('M20 null for opp-pyramid-xyz-c1-a1', m.parseGateId('opp-pyramid-xyz-c1-a1') === null);
+  check('M20 null for card 3', m.parseGateId('opp-pyramid-0123456789ab-c3-a1') === null);
+  check('M20 null for a missing attempt', m.parseGateId('opp-pyramid-0123456789ab-c1') === null && m.parseGateId('opp-pyramid-0123456789ab-c1-a') === null);
+  check('M20 null for attempt 0 and 100', m.parseGateId('opp-pyramid-0123456789ab-c1-a0') === null && m.parseGateId('opp-pyramid-0123456789ab-c1-a100') === null);
+  check('M20 null for a non-string', m.parseGateId(null) === null && m.parseGateId(42) === null);
+}
+
+// M21 card 1 answers (design 5.2)
+{
+  const r = r3();
+  const a = m.buildCard(r, 1, 1).args;
+  const [c1, c2] = m.candidates(r).map((c) => c.option_id);
+  const eq = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+  check('M21 approve [cand-1]', eq(m.answerMeaning(1, 'approve', [c1], a), { ok: true, files_pyramid: true, candidate_ids: [c1] }), m.answerMeaning(1, 'approve', [c1], a));
+  check('M21 approve [pyramid-only]', eq(m.answerMeaning(1, 'approve', ['pyramid-only'], a), { ok: true, files_pyramid: true, candidate_ids: [] }));
+  check('M21 approve [cand-1, pyramid-only]', eq(m.answerMeaning(1, 'approve', [c1, 'pyramid-only'], a), { ok: true, files_pyramid: true, candidate_ids: [c1] }));
+  check('M21 approve [cand-2, cand-1] keeps card order', eq(m.answerMeaning(1, 'approve', [c2, c1], a), { ok: true, files_pyramid: true, candidate_ids: [c1, c2] }));
+  check('M21 reject [file-nothing] is gate_not_approved', eq(m.answerMeaning(1, 'reject', ['file-nothing'], a), { ok: false, reason: 'gate_not_approved' }));
+  check('M21 defer [file-nothing] is gate_not_approved', eq(m.answerMeaning(1, 'defer', ['file-nothing'], a), { ok: false, reason: 'gate_not_approved' }));
+  check('M21 approve [cand-1, file-nothing] is gate_mixed_answer', eq(m.answerMeaning(1, 'approve', [c1, 'file-nothing'], a), { ok: false, reason: 'gate_mixed_answer' }));
+  check('M21 approve [pyramid-only, file-nothing] is gate_mixed_answer', eq(m.answerMeaning(1, 'approve', ['pyramid-only', 'file-nothing'], a), { ok: false, reason: 'gate_mixed_answer' }));
+}
+
+// M22 card 2 answers
+{
+  const r = r3();
+  const a = m.buildCard(r, 2, 1).args;
+  const c3 = m.candidates(r)[2].option_id;
+  const eq = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+  check('M22 approve [cand-3]', eq(m.answerMeaning(2, 'approve', [c3], a), { ok: true, files_pyramid: false, candidate_ids: [c3] }));
+  check('M22 reject [skip-these]', eq(m.answerMeaning(2, 'reject', ['skip-these'], a), { ok: true, files_pyramid: false, candidate_ids: [] }));
+  check('M22 defer [skip-these]', eq(m.answerMeaning(2, 'defer', ['skip-these'], a), { ok: true, files_pyramid: false, candidate_ids: [] }));
+  check('M22 approve [cand-3, skip-these] is gate_mixed_answer', eq(m.answerMeaning(2, 'approve', [c3, 'skip-these'], a), { ok: false, reason: 'gate_mixed_answer' }));
+}
+
+// M23
+{
+  const r = r3();
+  const a1 = m.buildCard(r, 1, 1).args;
+  const a2 = m.buildCard(r, 2, 1).args;
+  const c3 = m.candidates(r)[2].option_id;
+  check('M23 an id that is not an option of card 1 is gate_mismatch', m.answerMeaning(1, 'approve', [c3], a1).reason === 'gate_mismatch');
+  check('M23 skip-these on card 1 is gate_mismatch', m.answerMeaning(1, 'reject', ['skip-these'], a1).reason === 'gate_mismatch');
+  check('M23 pyramid-only on card 2 is gate_mismatch', m.answerMeaning(2, 'approve', ['pyramid-only'], a2).reason === 'gate_mismatch');
+  check('M23 a card number that differs from the gate id is gate_mismatch', m.answerMeaning(2, 'approve', [c3], a1).reason === 'gate_mismatch');
+  check('M23 an empty choice is gate_mismatch', m.answerMeaning(1, 'approve', [], a1).reason === 'gate_mismatch');
+}
+
 // ---------------------------------------------------------------- end
 console.log('passed=' + passed + ' failed=' + failed);
 process.exit(failed === 0 ? 0 : 1);
