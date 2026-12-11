@@ -3,7 +3,7 @@
   "_note": "Surfaces added after base c1e496ae8, each with its description bytes measured at the commit that added it (node tests/test-400-description-budget.cjs --measure <rel>). Phase 407 plan 01 first.",
   "files": {
     "agents/decision-auditor.md": 171,
-    "commands/commit.md": 65,
-    "skills/commit/SKILL.md": 65
+    "commands/commit.md": 47,
+    "skills/commit/SKILL.md": 47
   }
 }

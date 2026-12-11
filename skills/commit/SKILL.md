@@ -1,6 +1,6 @@
 ---
 name: commit
-description: Record a commitment through one door, after an independent audit
+description: Record a commitment after an independent audit
 license: BSL-1.1. See LICENSE for complete terms (Business Source License 1.1, Change Date 2030-04-16 to Apache License 2.0).
 compatibility: Requires Claude Code (or a host implementing disable-model-invocation semantics); Tier-1 hook mechanics referenced in this skill.
 help_jtbd: "Record that you pursue, adopt or recommend one thing, after a fresh reader has argued against it."

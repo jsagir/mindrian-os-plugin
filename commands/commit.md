@@ -1,6 +1,6 @@
 ---
 name: commit
-description: Record a commitment through one door, after an independent audit
+description: Record a commitment after an independent audit
 help_jtbd: "Record that you pursue, adopt or recommend one thing, after a fresh reader has argued against it."
 body_shape: F.0
 layer: "harness"
