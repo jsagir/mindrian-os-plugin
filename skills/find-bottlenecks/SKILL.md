@@ -73,7 +73,7 @@ Before entering the standard methodology dialogue below, invoke ReverseSalientAg
 Procedure (CLI / Desktop / Cowork):
 
 1. Resolve the active room directory (use `scripts/resolve-room` or the active STATE.md path).
-2. Call `node -e "(async () => { const agent = require('./lib/agents/reverse-salient-agent.cjs'); const r = await agent.detectAndSurface({ roomDir, sessionId, mode: 'internal', topk: 1 }); console.log(JSON.stringify(r)); })()"` -- the agent runs whichever backend the active flag selects (rs-engine.py or rs-engine.cjs) and returns the top finding.
+2. Call `node -e "(async () => { const agent = require('${MINDRIAN_OS_ROOT:-${CLAUDE_PLUGIN_ROOT:?MindrianOS install root not found. Set MINDRIAN_OS_ROOT (see lib/core/active-plugin-root.cjs) or run from Claude Code.}}/lib/agents/reverse-salient-agent.cjs'); const r = await agent.detectAndSurface({ roomDir, sessionId, mode: 'internal', topk: 1 }); console.log(JSON.stringify(r)); })()"` -- the agent runs whichever backend the active flag selects (rs-engine.py or rs-engine.cjs) and returns the top finding.
 3. If the agent returns `{ ok: true, findings: [<finding>] }`:
    - Present the F.0 surface (header carries the persona suffix from USER.md role_blend; body carries the finding text + Brain framework chain).
    - On APPROVE: cascade edge writes via the existing typed-edge primitive; `reverse_salient_acted_on` memory_event records the response.

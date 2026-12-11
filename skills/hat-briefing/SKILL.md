@@ -81,7 +81,7 @@ Run the following to load all 6 hat states:
 
 ```bash
 node -e "
-  const { loadAllHatStates, getRecentLogs, HAT_LABELS } = require('./lib/core/hat-persistence.cjs');
+  const { loadAllHatStates, getRecentLogs, HAT_LABELS } = require('${MINDRIAN_OS_ROOT:-${CLAUDE_PLUGIN_ROOT:?MindrianOS install root not found. Set MINDRIAN_OS_ROOT (see lib/core/active-plugin-root.cjs) or run from Claude Code.}}/lib/core/hat-persistence.cjs');
   const roomDir = process.argv[1] || './room';
   const states = loadAllHatStates(roomDir);
   const logs = {};
@@ -144,7 +144,7 @@ If Brain is connected, run hat-aware framework recommendation:
 
 ```bash
 node -e "
-  const brain = require('./lib/core/brain-client.cjs');
+  const brain = require('${MINDRIAN_OS_ROOT:-${CLAUDE_PLUGIN_ROOT:?MindrianOS install root not found. Set MINDRIAN_OS_ROOT (see lib/core/active-plugin-root.cjs) or run from Claude Code.}}/lib/core/brain-client.cjs');
   const roomDir = process.argv[1] || './room';
   brain.hatAwareRecommend(roomDir, 'general').then(r => console.log(JSON.stringify(r, null, 2)));
 " ./room

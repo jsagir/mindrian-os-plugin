@@ -237,7 +237,7 @@ Print a status block before waiting, mirroring `grade --full` and `persona --par
   reads the four prompt bodies at dispatch time directly from the library source of truth:
 
   ```
-  node -e "const p = require('./lib/memory/feynman-prompts.cjs'); console.log(JSON.stringify(p));"
+  node -e "const p = require('${CLAUDE_PLUGIN_ROOT}/lib/memory/feynman-prompts.cjs'); console.log(JSON.stringify(p));"
   ```
 
   and passes `STAGE_1_ESSENCE`, `STAGE_2_PLAIN_LANGUAGE`, `STAGE_4_MENTAL_MODEL`, and

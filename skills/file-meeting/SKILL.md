@@ -246,6 +246,15 @@ morning"), or a time of day alongside either. State plainly that the phrase is r
 chrono-node against `getReferenceNow()` -- the SAME resolver Step 2b's `requireValidAt` gate
 uses -- so the two never disagree.
 
+**Time zone (owner ruling 2026-12-11).** A time of day with no zone is read in the
+time zone of this machine, the machine that files the meeting. Say the resolved time back with its zone
+inside the one confirm question (for example "2026-12-09 10:00 Asia/Jerusalem, +02:00"). When
+the navigator names a zone, put it in the `when` value as an offset (`+02:00`) or a zone name
+(`Asia/Jerusalem`). An abbreviation such as IST can name more than one zone (the resolver reads
+IST as India, +05:30), so prefer the offset. A date with no time of day keeps a 12:00 UTC
+placeholder, and the output says that the time part is not the meeting time. Dates already
+stored in a room do not change.
+
 **When the ingest path already carries a trustworthy timestamp** (the `--latest` provider
 tables above and the `--audio` file mtime both do): do NOT ask blind. State the date you
 found and ask the navigator to confirm or correct it. One question either way.
@@ -348,10 +357,14 @@ Before extraction starts, confirm the meeting name with the user:
 The human owns `valid_at`. `created_at` = when we filed it; `valid_at` = when it
 actually happened. A meeting is ALWAYS a real-world event, so before the meeting
 transcript is written it MUST clear the shared date+sync gate -- the ONE enforcement
-chokepoint that both this CLI path and the MCP filing tool call (D-02, tri-polar;
-the rule lives in `lib/core/temporal/date-sync-gate.cjs` `requireValidAt`, never
-re-implemented per surface). The `meeting file-transcript` command below runs
-`requireValidAt` first and writes nothing until the gate returns `GATE_PASS`.
+chokepoint (D-02, tri-polar; the rule lives in `lib/core/temporal/date-sync-gate.cjs`
+`requireValidAt`, never re-implemented per surface). The `meeting file-transcript` command
+below runs `requireValidAt` first and writes nothing until the gate returns `GATE_PASS`.
+On MCP, `artifact_file` runs the same `requireValidAt` for a transcript filed at
+`meetings/<meeting_id>/transcript` (the date text comes from the frontmatter `valid_at` or
+`meeting_date`, else from a `YYYY-MM-DD` prefix of the meeting id), so the same date text
+gives the same instant on both surfaces. When it finds no date it still files the transcript
+and answers `meeting_date none` with the reason and the step to add the date.
 
 A meeting node is flagged `has_event_date=true` at write time by node type (D-04 --
 meeting always; a decision/claim is flagged ONLY when this filing path detects an
@@ -386,7 +399,8 @@ Then remove that directory, also when the command fails. Read the printed JSON:
   one `INFORMS` sync edge per `relates_to` id (`sync_edges`; `sync_event` is true when the
   gate emitted `f_selector_sync_confirmed`). `created_at` stays the filing moment; `valid_at`
   is the human's answer; both stay LOCAL (Part 8). Every claim of this meeting links to this
-  node at birth (Step 3b).
+  node at birth (Step 3b). Read `time_zone_note` (and `time_zone`: `source` is `stated`,
+  `assumed` or `relative`) and tell the navigator in one line which zone the time was read in.
 - **exit 3** (`GATE_BLOCK`): the meeting has no date. Render the returned Shape F.1 selector
   via **AskUserQuestion** (the CLI render surface): a "when?" question that sets `valid_at`
   (it accepts a free-typed relative phrase like "last Tuesday", which the gate resolves via

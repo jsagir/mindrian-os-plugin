@@ -83,6 +83,26 @@ the three named here:
   counting from 0, and give none to a lone claim. Filing a claim again with
   the same `meeting_id`, `segment` and `claim_index` from any session
   updates that claim and adds the link; it does not make a second claim.
+- **The meeting date on `artifact_file` (quick 261211-n4v).** Use the
+  meeting id form `YYYY-MM-DD-<slug>` (the CLI form), so `artifact_file`
+  can date the meeting even when the content has no frontmatter. The
+  frontmatter needs only `meeting_date`: the meeting time in ISO with its
+  offset, for example `2026-12-09T10:00:00+02:00`. `artifact_file` runs the
+  same `requireValidAt` gate as the CLI and adds `valid_at` and
+  `has_event_date: true`. A time of day with no zone is read in the
+  time zone of the machine that files it (owner ruling 2026-12-11); an offset,
+  `Z` or a zone name such as `Asia/Jerusalem` is read as given, and the
+  reply names the zone it used. A date with no time of day gets a 12:00 UTC
+  placeholder. Dates already stored in a room do not change. The reply
+  carries `meeting_date` (ISO) and `meeting_date_detail` (`source`,
+  `stamped`, `on_node` read back from the graph, and one `plain`
+  sentence). `meeting_date none` means the meeting node has no date; the
+  `plain` sentence names the reason and the step to add `meeting_date`. A
+  re-file over a meeting node first filed without a date adds the date to
+  its properties but keeps its `valid_from`. The receipt field
+  `reasoning_node.provenance.target_checked` is `after_index` (read back
+  after the index step), `pending_index` (the index failed) or `not_read`
+  (the read back failed).
 - **The meetings folder and the anchor answer (quick 261211-m7q).**
   `meetings` is a structural room folder that every room can hold,
   not a blueprint section. No section job anchors it, so `artifact_file` answers

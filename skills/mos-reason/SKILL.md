@@ -238,7 +238,7 @@ Print a status block before waiting, mirroring `grade --full` and `persona --par
   reads the four prompt bodies at dispatch time directly from the library source of truth:
 
   ```
-  node -e "const p = require('./lib/memory/feynman-prompts.cjs'); console.log(JSON.stringify(p));"
+  node -e "const p = require('${MINDRIAN_OS_ROOT:-${CLAUDE_PLUGIN_ROOT:?MindrianOS install root not found. Set MINDRIAN_OS_ROOT (see lib/core/active-plugin-root.cjs) or run from Claude Code.}}/lib/memory/feynman-prompts.cjs'); console.log(JSON.stringify(p));"
   ```
 
   and passes `STAGE_1_ESSENCE`, `STAGE_2_PLAIN_LANGUAGE`, `STAGE_4_MENTAL_MODEL`, and
