@@ -34,10 +34,9 @@ usage: /mos:commit [WHAT YOU COMMIT TO]
 category: decision
 surface: cli, desktop, cowork
 requires: room
-allowed-tools:
-  - Read
-  - AskUserQuestion
-  - Agent
+# No allowed-tools key: a new host grant set needs an owner record in data/tool-grants.json
+# (owner ruling O8, scripts/check-tool-grants.cjs). Without the key the command still uses
+# Read, AskUserQuestion and the Agent tool; the host asks for permission where it normally does.
 # == Phase 407 plan 10 CIRS R1 exclude (Canon Part 11) ==
 connector:
   excluded: true
