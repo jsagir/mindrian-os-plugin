@@ -32,3 +32,11 @@ Checkpoint `decision-audit-v1` is open (`docs/rollback/LEDGER.md`, tag `rollback
 
 ## Constraints
 Work on main only; no new branches; no em or en dashes; Part 8 (no room content to Theo); Part 11 (every new surface born wired and declared); tests per task as listed in the design.
+
+## Owner addition (2026-12-11): Theo sync is part of this phase and of the goal
+"make syncing with theo for perfect work together part of the goal and part of this phase." Scope added as requirement DA407-15 (plan 407-12):
+- The plugin carries Theo's additive answer keys end to end instead of dropping them: per-step `watchers`, `provenance_tier`, `tier_n_chunks`, `tier_n_sources`, chain-level `chain_tier`, and `method_claims` `provenance_tier` and `holds_by` (exact wire keys come from Theo dev, Phase 53). Today `lib/core/brain-client.cjs` (about lines 1898-1924) rebuilds each option with a fixed key set and drops them.
+- Larry and the side panel show the tier honestly (a chain is only as strong as its weakest step) and never present a general-tier step as owner-grounded.
+- The decision auditor cites Theo's decision-audit recipe (Theo P2) by id and version when it lands, read at authoring time with no room content (Part 8).
+- A shared probe (from Theo dev) runs on the plugin side and proves the plugin reads the new keys; a plugin-side usage note points to Theo's docs/THEO-FOR-MINDRIANOS.md.
+- Dependency: Theo dev's final wire keys and probe script. Until they arrive, the plan builds key pass-through generically (copy additive keys by name, never invent values) with tests on fixtures.
