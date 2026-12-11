@@ -8,7 +8,7 @@ Theo answers with more keys over time. This note is the plugin side of the deal:
 
 ## Theo's side of the contract
 
-Theo's own usage contract for MindrianOS is `docs/THEO-FOR-MINDRIANOS.md` in the Theo repository, written by Theo dev. On 2026-12-11 that file was not yet in the Theo repository (checked at Theo commit 990390d7): it is pending in Theo dev's queue. The key list below came from Theo dev's Phase 53 delivery note of the same day. Read Theo's file first when it lands; this note follows it.
+Theo's own usage contract for MindrianOS is `docs/THEO-FOR-MINDRIANOS.md` in the Theo repository, written by Theo dev and committed at Theo commit 886ef56d (2026-12-11). Read Theo's file first; this note follows it. The key list below came from Theo dev's Phase 53 delivery note of the same day.
 
 ## Where the plugin reads a Theo answer
 
@@ -45,6 +45,7 @@ One source: `lib/core/theo-additive-keys.cjs`. Every read site above takes its n
 6. A general, unknown or missing tier is never shown as coming from the PwS method. A missing tier means "unknown" (Theo's rule): it is never shown as general and gets no words of its own.
 7. Larry gets words and no scores (Part 12). The passage and source counts (`tier_n_chunks`, `tier_n_sources`) appear only on the side panel face, for corpus steps: "backed by N PwS passages", plus "from M sources" only when `tier_n_sources` is more than 0. Never print "0 sources": Theo dev (2026-12-11) says `tier_n_sources` counts only direct framework-level source links today, so 0 means "no direct framework-level source link", not "no source". Theo will correct the values later with the same keys and types.
 8. `decidedBy` on a `method_claims` claim is not evidence. Theo dev: it reads "owner" on every claim, including unreviewed imports. Never show it as an owner ruling.
+9. Partial `coverage` is normal, not thin grounding. On a matched call `recommend_chain` always reports `coverage` as 1 of 4 problem types with status `partial`, because one call names one problem type (Theo dev, 2026-12-11). Larry never describes it as a weak or thin answer. The strength of a chain comes from `chain_tier`, `evidence` and `chain_coverage` (with its derived `coverage_label`).
 
 ## Part 8
 

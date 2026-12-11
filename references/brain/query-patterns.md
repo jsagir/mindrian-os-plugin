@@ -55,6 +55,9 @@ recommend a framework for a wicked problem venture that has already applied
   weakest step. Say `chain_tier_words` when you name the chain as a whole.
 - Rule: say a step's tier in its `tier_words`. Never call a general or unstated step PwS-grounded.
   Give no score.
+- `grounding.coverage` with status `partial` (1 of 4 problem types) is normal on every matched
+  call: one call names one problem type. Do not describe partial coverage as thin grounding. The
+  strength of a chain comes from `chain_tier`, `evidence` and `chain_coverage`.
 - `directive.guided.framework` -- the matched anchor framework Brain selected
 
 **Graceful degradation:** if `brain_ask` is unavailable, use the local routing table at
