@@ -46,6 +46,15 @@ recommend a framework for a wicked problem venture that has already applied
 - `next_gate.options[].framework` -- ranked list of recommended next frameworks
 - `next_gate.options[].confidence` -- confidence score per framework (0..1)
 - `next_gate.options[].verb` -- canonical Canon Part 3 verb associated with this option
+- `next_gate.options[].provenance_tier` -- where Theo says this step comes from: `owner`, `corpus`
+  or `general`. Present only when Theo sends it.
+- `next_gate.options[].tier_words` -- the words to say for that tier. One of exactly four phrases:
+  "straight from the PwS method" (owner), "backed by PwS source passages" (corpus),
+  "general method knowledge, not from a PwS source" (general), "source not stated" (any other value).
+- `grounding.chain_tier` with `grounding.chain_tier_words` -- a chain is only as strong as its
+  weakest step. Say `chain_tier_words` when you name the chain as a whole.
+- Rule: say a step's tier in its `tier_words`. Never call a general or unstated step PwS-grounded.
+  Give no score.
 - `directive.guided.framework` -- the matched anchor framework Brain selected
 
 **Graceful degradation:** if `brain_ask` is unavailable, use the local routing table at

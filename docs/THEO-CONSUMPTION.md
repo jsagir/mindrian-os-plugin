@@ -1,0 +1,64 @@
+# How the plugin reads Theo answers
+
+Phase 407 plan 12 (requirement DA407-15, owner addition 2026-12-11).
+
+## What this note is for
+
+Theo answers with more keys over time. This note is the plugin side of the deal: it lists every place in the plugin that reads a Theo answer, which Theo keys each place carries onward, and the rules for saying where a route step comes from. When Theo adds a key, this note tells you the one line to change and the test to run. It changes nothing that the plugin sends to Theo.
+
+## Theo's side of the contract
+
+Theo's own usage contract for MindrianOS is `docs/THEO-FOR-MINDRIANOS.md` in the Theo repository, written by Theo dev. On 2026-12-11 that file was not yet in the Theo repository (checked at Theo commit 990390d7); the key list below came from Theo dev's Phase 53 delivery note of the same day. Read Theo's file first when it lands; this note follows it.
+
+## Where the plugin reads a Theo answer
+
+| File and function | Theo tool | Keys read | Carried onward to |
+|---|---|---|---|
+| `lib/core/brain-client.cjs` `_composeTheoAsk` | `brain_ask`, `recommend_chain`, `query` | the `brain_ask` rows; per step `framework`, `rank`, `step`, `degree` and the step table below; on the chain `coverage`, `chain_coverage`, `evidence`, `grounding_order` and the chain table below | Larry's envelope: `next_gate.options[]` (with `tier_words`) and `grounding` (with `chain_tier_words`) |
+| `lib/brain/chain-recommender.cjs` `chainOfferForReach` | `recommend_chain` | `chain` (kept as the reply array), `note`, the chain table | the `suggest_next` chain offer (with `chain_tier_words`) |
+| `lib/brain/chain-recommender.cjs` `adaptChainToRunInput` | `recommend_chain` | the framework name of each step only | the `chain_run` start contract (framework names only) |
+| `lib/core/feyminto/theo-ask.cjs` `askTheoForNest` | `find_frameworks_for_problem_type`, `commands_for_problem_type`, `recommend_chain`, `framework_neighborhood` | chapters and coverage, command rows, route steps (verbatim), neighborhoods, the chain table | the theo-ask result: `results.route` and `results.route_chain` |
+| `lib/core/feyminto/theo-face.cjs` `renderTheoFace` | none (reads the theo-ask result) | named fields of each route step, including `provenance_tier`, `tier_n_chunks`, `tier_n_sources`; `results.route_chain.chain_tier` | the side panel Theo face body (tier words per step, the weakest-step line, one limitation line) |
+| `lib/mcp/brain-router.cjs` `brainRoute` | `brain_ask` (through the composed envelope) | `options[].framework`, `options[].commands`, `options[0].confidence` | framework labels and commands only; it makes no grounding claim, so it shows no tier |
+| `method_claims` | `method_claims` | none | no plugin reader on 2026-12-11; any future `method_claims` reader must copy `THEO_CLAIM_ADDITIVE_KEYS` through `pickNamedKeys` |
+
+## The keys the plugin carries
+
+One source: `lib/core/theo-additive-keys.cjs`. Every read site above takes its names from there.
+
+- `THEO_STEP_ADDITIVE_KEYS` (per `recommend_chain` step): `watchers`, `provenance_tier`, `tier_n_chunks`, `tier_n_sources`
+- `THEO_CHAIN_ADDITIVE_KEYS` (on the `recommend_chain` reply): `chain_tier`
+- `THEO_CLAIM_ADDITIVE_KEYS` (per `method_claims` claim): `provenance_tier`, `holds_by`
+
+## The rules
+
+1. Named keys only. The plugin copies a Theo key only when its name is in one of the tables. A blind copy would let an unnamed key reach the model; Arm 8 of `tests/test-396-compose-envelope.cjs` is the Part 8 tripwire for that.
+2. Never invent a value. Absent stays absent: a key Theo did not send is not on the output, and an old-build answer comes out byte for byte as before.
+3. A plugin key is never overwritten. No table name equals a plugin option, grounding or offer key (leg S1 checks it).
+4. The tier is said in one of four phrases, never as a score:
+   - `owner`: "straight from the PwS method"
+   - `corpus`: "backed by PwS source passages"
+   - `general`: "general method knowledge, not from a PwS source"
+   - any other present value, including null: "source not stated"
+5. A chain is only as strong as its weakest step. When some steps carry a tier and some do not, or a tier value is unknown, the chain words are "source not stated".
+6. A general, unknown or missing tier is never shown as coming from the PwS method. A missing tier means "unknown" (Theo's rule): it is never shown as general and gets no words of its own.
+7. Larry gets words and no scores (Part 12). The passage and source counts (`tier_n_chunks`, `tier_n_sources`) appear only on the side panel face, for corpus steps.
+8. `decidedBy` on a `method_claims` claim is not evidence. Theo dev: it reads "owner" on every claim, including unreviewed imports. Never show it as an owner ruling.
+
+## Part 8
+
+This is response handling only. Nothing new is sent to Theo, and no argument of any Theo call changed. Leg S9 records the wire for every fixture and checks that it is the same.
+
+## How to add a final key
+
+1. Add the name to one table line in `lib/core/theo-additive-keys.cjs`.
+2. Add it to the S1 expectation and to the `phase53` reply in `tests/fixtures/407/theo-chain-shapes.json`.
+3. Run `node tests/test-407-theo-sync.cjs`.
+
+## Last probe run
+
+not run yet: waits for Theo dev's probe script (plan 407-12 Task 4).
+
+## The decision-audit recipe
+
+The decision auditor cites Theo's decision-audit recipe on the `THEO_RECIPE` line of `agents/decision-auditor.md`. The line says there is no Theo recipe yet until Theo dev sends its id and version.
