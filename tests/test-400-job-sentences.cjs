@@ -2,7 +2,8 @@
 'use strict';
 // Phase 400-02 Task 2: job sentences on every run-step command (JS-02, O-01, O-11, O-12).
 // Legs S1 to S4 (plan 400-02); legs S5 to S7 (plan 400-03: the other 40 commands, the 12
-// standalone skills and the 18 agents, JS-03; 17 at plan 400-03, 18 since Phase 407 plan 01;
+// standalone skills and the 19 agents, JS-03; 17 at plan 400-03, 18 since Phase 407 plan 01,
+// 19 since Phase 408 plan 04;
 // the command total is 114 since Phase 407 plan 10, which added /mos:commit);
 // legs M1 to M4 and F1 to F3 (plan 400-04: the 64 MCP tools, JS-04, and the one drift test
 // over every surface, JS-06).
@@ -177,7 +178,8 @@ check('S6 the 12 standalone skills have the 4 job keys and valid slots', () => {
 
 // Phase 407 plan 01: agents added after base c1e496ae8. A listed agent gets the label check and
 // the 4 job line count only; it has no base copy to compare against.
-const NEW_AGENTS = ['decision-auditor.md'];
+// Phase 408 plan 04: opportunity-pyramid-reasoner.md.
+const NEW_AGENTS = ['decision-auditor.md', 'opportunity-pyramid-reasoner.md'];
 function absentAtBase(rel) {
   try {
     execFileSync('git', ['cat-file', '-e', BASE + ':' + rel], { cwd: ROOT, stdio: 'ignore' });
@@ -187,9 +189,9 @@ function absentAtBase(rel) {
   }
 }
 
-check('S7 the 18 agents have the 4 job keys; each differs from base ' + BASE + ' only by those 4 lines (T-400-06)', () => {
+check('S7 the 19 agents have the 4 job keys; each differs from base ' + BASE + ' only by those 4 lines (T-400-06)', () => {
   const agents = fs.readdirSync(path.join(ROOT, 'agents')).filter((f) => f.endsWith('.md')).sort();
-  assert.equal(agents.length, 18, 'agent count');
+  assert.equal(agents.length, 19, 'agent count');
   const miss = [];
   const re = new RegExp('^(' + KEY_ORDER.join('|') + '):');
   for (const f of agents) {
@@ -322,7 +324,7 @@ function mcpFileErrors(absFile) {
   return out;
 }
 
-check('F1 every surface is labelled: vocabulary 20, commands 114, skills 12, agents 18, MCP tools 64, framework statements 184; all slots valid and round-trip', () => {
+check('F1 every surface is labelled: vocabulary 20, commands 114, skills 12, agents 19, MCP tools 64, framework statements 184; all slots valid and round-trip', () => {
   const vocab = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/job-vocabulary.json'), 'utf8'));
   const commandFiles = fs.readdirSync(path.join(ROOT, 'commands')).filter((f) => f.endsWith('.md')).sort();
   const agentFiles = fs.readdirSync(path.join(ROOT, 'agents')).filter((f) => f.endsWith('.md')).sort();
@@ -336,7 +338,7 @@ check('F1 every surface is labelled: vocabulary 20, commands 114, skills 12, age
     mcp_tools: Object.keys(mcp.tools).length,
     framework_statements: frameworks.length,
   };
-  assert.deepEqual(totals, { vocabulary: 20, commands: 114, skills: 12, agents: 18, mcp_tools: 64, framework_statements: 184 });
+  assert.deepEqual(totals, { vocabulary: 20, commands: 114, skills: 12, agents: 19, mcp_tools: 64, framework_statements: 184 });
   assert.equal(totals.mcp_tools, MCP_SURFACES.length, 'MCP total differs from the connector registry');
   const miss = [];
   for (const id of vocab.ids) {
@@ -397,7 +399,7 @@ check('F3 apply-job-sentences --check --require-all exits 0 with full counts', (
     encoding: 'utf8',
     env,
   });
-  assert.match(out, /commands 114\/114, skills 12\/12, agents 18\/18/);
+  assert.match(out, /commands 114\/114, skills 12\/12, agents 19\/19/);
 });
 
 console.log(passed + ' passed, ' + failed + ' failed');

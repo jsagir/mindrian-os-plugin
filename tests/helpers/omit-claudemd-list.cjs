@@ -13,5 +13,6 @@ module.exports = {
     'grading',
     'persona-analyst',
     'decision-auditor',
+    'opportunity-pyramid-reasoner',
   ],
 };

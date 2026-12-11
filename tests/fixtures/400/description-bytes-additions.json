@@ -4,6 +4,7 @@
   "files": {
     "agents/decision-auditor.md": 171,
     "commands/commit.md": 47,
-    "skills/commit/SKILL.md": 47
+    "skills/commit/SKILL.md": 47,
+    "agents/opportunity-pyramid-reasoner.md": 162
   }
 }

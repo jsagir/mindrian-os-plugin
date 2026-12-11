@@ -263,7 +263,7 @@ const PINNED_COUNTS = {
   'sentences-vocabulary': 20,
   'sentences-commands': 114,
   'sentences-standalone-skills': 12,
-  'sentences-agents': 18,
+  'sentences-agents': 19,
   'sentences-mcp-tools': 64,
   'framework-statements': 184,
   'band-0.70-0.89': 134,
