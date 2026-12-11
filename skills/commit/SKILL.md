@@ -75,6 +75,7 @@ Very simply: a commitment is a claim that you will stand behind something. The d
 Ask for, or confirm from the conversation, three things:
 
 1. **The about node.** The existing room node the commitment is about, for example an opportunity or a claim. Use its node id.
+   An opportunity that is still a candidate cannot be committed to; qualify it first.
 2. **The verb.** `pursue`, `adopt` or `recommend`.
 3. **The statement.** One sentence, in the navigator's own words.
 
