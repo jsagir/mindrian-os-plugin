@@ -28,6 +28,8 @@ An explicit source may point at a node not yet filed (the legal dangling endpoin
 
 Quick 261211-k2m closed the CLI gap: `/mos:file-meeting` names the meeting and indexes its transcript at Step 2b, then writes each claim with the meeting tool's options, so its claims link at birth too. `writeProvenanceEdge` in `typed-claim.cjs` is the one provenance edge writer (properties relation, origin, via).
 
+Quick 261211-m7q: a meeting key (`<meeting_id>#t<NNNN>[#c<NN>]`) filed again from any session updates the same claim: `writeClaimNode` with `inferSource` and that key shape reuses the earliest base row of the key, and a new node still takes the session prefix. The `meeting` tool claim write obeys the same write-path gate as `claim_write` (`isWritePathEnabled`) and builds its params with `meetingClaimParams`.
+
 Existing rooms are repaired by `lib/core/claim-provenance-repair.cjs` through `scripts/repair-claim-provenance.cjs`: a dry run by default, `--apply` in one write unit per room, edges only, certainty only (an absent or ambiguous source is listed, never guessed). Cross-claim edges stay Phase 273 territory; see `docs/343-ROOM-GRAPH-CENSUS-DECISIONS.md` section 5 for the blast radius.
 
 ## Why a dangling endpoint is legal

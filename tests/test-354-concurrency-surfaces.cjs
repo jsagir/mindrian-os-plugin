@@ -310,6 +310,10 @@ async function runK3() {
 
   const scratch = makeScratchRoom('k3-bypass');
   const { server, handlers } = captureToolServer();
+  // Quick 261211-m7q (D14): the meeting claim write now has the claim_write write-path gate. K3 relied on the
+  // ungated write on an unknown host, so it declares the claude-code host (isWritePathEnabled case 2) and runs
+  // the same with MINDRIAN_MCP_FIRST set or unset.
+  server.server = { getClientVersion() { return { name: 'claude-code', version: '2.1.0' }; }, getClientCapabilities() { return {}; } };
   registerRouterTools(server, scratch.room, REPO_ROOT, { full: '' }, 'cli');
   gateTool.register(server, { fallbackRoomDir: scratch.room, pluginRoot: REPO_ROOT, surface: 'cli' });
 

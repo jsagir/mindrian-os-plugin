@@ -127,13 +127,16 @@ async function main() {
   }
 
   // [2] router file-meeting branch.
+  // Quick 261211-m7q (D14): the meeting claim write now has the claim_write write-path gate. This leg relied on
+  // the ungated write on an unknown host, so this one call declares the claude-code host in the request
+  // envelope (isWritePathEnabled case 2); the claim_write leg below keeps its own harness unchanged.
   {
     let raw = null;
     let threw = null;
     try {
       raw = await tools.get('meeting').handler(
         { command: 'file-meeting', knowledge_type: 'fact', claim_text: 'claim ' + SECRET },
-        { sessionId: SESSION }
+        { sessionId: SESSION, mcpReq: { envelope: { 'io.modelcontextprotocol/clientInfo': { name: 'claude-code', version: '2.1.0' } } } }
       );
     } catch (e) { threw = e; }
     check('[file-meeting] does not throw on a busy room', threw === null, threw && threw.message);
