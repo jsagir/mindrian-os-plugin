@@ -116,6 +116,25 @@
       "layer_why": "Writes a proposed DIKW claim node through the node-insert.cjs chokepoint; a graph/memory infrastructure write, the rubric's own step 3 signal."
     },
     {
+      "surface": "mcp:commit_decision",
+      "source": "mcp_tool",
+      "connects_to_spine": true,
+      "sensor_triggers": [],
+      "reach_id": null,
+      "sub_mode": null,
+      "framework": null,
+      "posture": null,
+      "hierarchy_rank": null,
+      "filing": null,
+      "plan_gated": false,
+      "web_scope": null,
+      "decision_surface": null,
+      "hitl_shape": "F.0",
+      "hitl_why": "The commit door draws the F.0 commit card and the F.9 per-item finding cards; a commitment is recorded only by the navigator's approve through gate_answer.",
+      "layer": "harness",
+      "layer_why": "A gate-ledger tool that mints the door cards and writes the draft and the audit record through navigation.cjs (Part 9)."
+    },
+    {
       "surface": "mcp:context_assemble",
       "source": "mcp_tool",
       "connects_to_spine": true,

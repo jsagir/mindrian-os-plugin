@@ -38,6 +38,12 @@
       "so": "keep it apart from what I confirmed",
       "status": "provisional"
     },
+    "mcp:commit_decision": {
+      "when": "I am ready to stand behind one move in my room",
+      "want": "to record that commitment only after a critic has argued against it",
+      "so": "show that each commitment I export was audited or knowingly overridden",
+      "status": "provisional"
+    },
     "mcp:context_assemble": {
       "when": "I open a session in a room I worked in before",
       "want": "to gather the room state, my recent notes and the nearby graph in one place",
