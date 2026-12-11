@@ -4568,8 +4568,18 @@ Plans:
 **canon_parts:** [3, 8, 9, 11, 12]
 **Rollback:** checkpoint decision-audit-v1 (tag rollback/decision-audit-v1-start, docs/rollback/LEDGER.md); close it when the phase ends.
 **Depends on:** none (design reviewed through four Goldfish rounds; owner rulings Q1 to Q9, R-A to R-E)
-**Plans:** 0 plans
+**Plans:** 11 plans in 6 waves (wave 1: 01, 02; wave 2: 03; wave 3: 04, 05; wave 4: 06, 07; wave 5: 08, 09, 10; wave 6: 11). Plans 05 and 07 (kill test) stop at owner gates: Codex freezes the slots; the owner scores blind.
 
 Plans:
 
-- [ ] TBD (run /gsd-plan-phase 407 to break down)
+- [ ] 407-01-PLAN.md - T1 the decision-auditor agent with the frozen record shape and refusal codes; agent count pins 17 to 18; T5 problem-type source verified (DA407-01, DA407-05)
+- [ ] 407-02-PLAN.md - T2 door event types, T3 reserved dedupe prefixes on memory_event, T4 readDoorEvent (DA407-02 to DA407-04)
+- [ ] 407-03-PLAN.md - T6 door core lib/core/navigation/decision-audit.cjs (packet, digest, request store, validator, readiness, licence predicate) (DA407-06)
+- [ ] 407-04-PLAN.md - T7 commit_decision tool with five ops and elicitation-off cards, T8 gate_render guard and override_mode carrier, all tool and wire pins moved (DA407-07, DA407-08)
+- [ ] 407-05-PLAN.md - T14 kill-test pre-registration, room.db tracking check, retro corpus and blind labels; stops for the Codex freeze (DA407-14)
+- [ ] 407-06-PLAN.md - T9 CommitRefused at approve and the commit branch outside _softStep (DA407-09)
+- [ ] 407-07-PLAN.md - T14 arms 1 and 2, blind triage, owner blind scoring gate, verdict per Q9 and Q3 counts (DA407-14)
+- [ ] 407-08-PLAN.md - T10 --commitment licence in generate-deck, generate-presentation and publish-ops (DA407-10)
+- [ ] 407-09-PLAN.md - T10 --commitment licence in render-pdf with a read-only sqlite3 check and the PDF footer (DA407-10)
+- [ ] 407-10-PLAN.md - T11 /mos:commit and its mirror, the four export commands, T12 surface behaviour, command pins and registries (DA407-11, DA407-12)
+- [ ] 407-11-PLAN.md - T13 Part 8 canary, tests/run-all-407.sh, full run with a differential check against the rollback tag (DA407-13)
