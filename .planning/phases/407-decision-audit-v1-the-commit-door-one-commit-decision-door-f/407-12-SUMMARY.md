@@ -3,7 +3,8 @@ phase: 407-decision-audit-v1-the-commit-door-one-commit-decision-door-f
 plan: 12
 subsystem: Theo read sites (brain-client, chain-recommender, feyminto theo-ask and theo-face), docs, decision-auditor agent
 tags: [theo-sync, DA407-15, part-8, part-12, provenance-tier, additive-keys]
-status: partial
+status: complete
+deferred: ["Theo P2 decision-audit recipe id and version (owner: Theo dev); THEO_RECIPE stays none (no Theo recipe yet)"]
 requires: [407-01, 407-10]
 provides:
   - lib/core/theo-additive-keys.cjs (THEO_STEP/CHAIN/CLAIM_ADDITIVE_KEYS, TIER_ORDER, TIER_WORDS, pickNamedKeys, tierWords, chainTierWords)
@@ -32,17 +33,18 @@ key-files:
 decisions:
   - "Theo Phase 53 final wire keys equal the three plugin tables; no table line changed (probe 2026-12-11, Theo build 60aaf801)"
   - "The S5 face snapshot uses fixed capability and command-source stubs, not the live registry and ledger, so a release stamp change cannot turn S5 red"
-  - "S7 (no canary in any output) and S10 (offer.chain equals the reply chain) conflict for the step-level canary; left open for the owner, not weakened"
+  - "S7 and S10 conflicted for the step-level canary; main session ruling option A: S7 checks the offer and the theo-ask result outside the verbatim chain and route arrays"
+  - "Corpus steps show \"backed by N PwS passages\" on the face, with \"from M sources\" only when tier_n_sources is more than 0; Larry's tier_words stays count-free"
 metrics:
-  duration: "about 25 minutes"
+  duration: "about 40 minutes"
   completed: 2026-12-11
-  tasks: "3 of 4 complete; Task 4 complete except the P2 recipe id"
+  tasks: "4 of 4 complete; one deferred item (the P2 recipe id, owned by Theo dev)"
   files: 10
 ---
 
 # Phase 407 Plan 12: Theo sync (DA407-15) Summary
 
-The plugin now carries Theo's named additive keys (watchers, provenance_tier, tier_n_chunks, tier_n_sources, chain_tier) to Larry's envelope, the suggest_next chain offer, the theo-ask result and the side panel Theo face. It says the source tier in 4 plain phrases, and a chain is never shown stronger than its weakest step. An old-build answer composes byte for byte as before, and nothing new goes to Theo. The local probe against Theo build 60aaf801 passed 5 of 5 checks. The final key names equal the tables. Two items are open: the plan's S7 and S10 legs contradict each other for one canary, and the P2 recipe id has not been delivered.
+The plugin now carries Theo's named additive keys (watchers, provenance_tier, tier_n_chunks, tier_n_sources, chain_tier) to Larry's envelope, the suggest_next chain offer, the theo-ask result and the side panel Theo face. It says the source tier in 4 plain phrases, and a chain is never shown stronger than its weakest step. An old-build answer composes byte for byte as before, and nothing new goes to Theo. The local probe against Theo build 60aaf801 passed 5 of 5 checks. The final key names equal the tables. Legs S1 to S14 pass. One item is deferred: the P2 recipe id, owned by Theo dev. Until it arrives, the slot reads `THEO_RECIPE: none (no Theo recipe yet)`.
 
 ## Commits
 
@@ -53,6 +55,9 @@ The plugin now carries Theo's named additive keys (watchers, provenance_tier, ti
 | 2 | 08ba64dbe | feat | carry and tier display at brain-client, chain-recommender, theo-ask, theo-face |
 | 3 | ee58c4b26 | docs | docs/THEO-CONSUMPTION.md, query-patterns tier lines, THEO_RECIPE slot |
 | 4 | 117449676 | feat | probe record, probe_live fixture, leg S14 |
+| ruling 1 | 7c76e8024 | test | S7 scoped outside the verbatim chain and route arrays (option A); doc sentence |
+| ruling 2 | 2ad257a18 | fix | corpus passage count on the face, never "0 sources"; doc rule 7 |
+| ruling 3 | 00cc079c4 | docs | Theo usage contract cited at 886ef56d; partial coverage is not thin grounding (doc rule 9, query-patterns line) |
 
 The snapshot commit ef24a0847 is older than 08ba64dbe, the first commit of this plan that touches the 4 read-site files (PROVEN, git log).
 
@@ -92,7 +97,7 @@ Neighbour suites after Task 2 (PROVEN):
 - `agents/decision-auditor.md`: section "## Theo Recipe Citation" before "## What This Agent Never Does", with `THEO_RECIPE: none (no Theo recipe yet)` and 3 STE sentences. Frontmatter and Method did not change.
 - Verify (PROVEN): test-407-auditor-agent all passed; test-386-sprout-guidance ALL PASS; build-connector-registry, build-orchestration-projection and build-harness-manifest `--check` exit 0; THEO_RECIPE grep counts 1 and 1; THEO-FOR-MINDRIANOS.md count 1; em and en dash count 0 in all 3 files.
 
-## Task 4: the probe (done except the recipe id)
+## Task 4: the probe (complete; the recipe id is deferred)
 
 - Theo dev's delivery reached this executor through the main session (the Phase 53 final key note and the probe path).
 - Step 1: the probe script `scripts/plugin-sync-probe.mjs` (Theo commit 990390d7, 73 lines) was read before it ran. It sends only generic handles: `theo_health {}`, `recommend_chain {problem_type: 'WellDefined', max_steps: 3}`, `method_claims {method: 'Scientific Roadmapping', limit: 5}`. No room content.
@@ -103,26 +108,42 @@ Neighbour suites after Task 2 (PROVEN):
 - Step 4: one more call with the same generic arguments (`recommend_chain` WellDefined, 3 steps) to the local stdio Theo through a scratchpad script stored the full reply as `replies.probe_live` with a `_note`. Leg S14 passes: every table key in the real reply reaches the options, the grounding, the offer and `results.route_chain`.
 - Step 5: no recipe yet. The line stays `THEO_RECIPE: none (no Theo recipe yet)`. This is the only remaining Task 4 wait.
 - Step 6: "Last probe run" in docs/THEO-CONSUMPTION.md is filled and no longer says "not run yet". It also records Theo's rules: absent chain_tier or provenance_tier means unknown and is never shown as general; method_claims tiers can be null; decidedBy is not evidence.
-- Step 7: test-407-auditor-agent all passed; test-396-compose-envelope pass 8 fail 0; test-407-theo-sync: S1 to S6 and S8 to S14 ok, S7 FAIL (see below).
+- Step 7: test-407-auditor-agent all passed; test-396-compose-envelope pass 8 fail 0; test-407-theo-sync S1 to S14 ok (after the two rulings below).
 
-## Open item 1 (NEEDS_HUMAN): S7 and S10 contradict each other
+## Ruling 1 (main session, option A): S7 and S10
 
-- S7 requires that the canary CANARY407SYNC, planted in the unnamed step key `zz_unannounced` on step 1 and in an unnamed top key, reaches none of the envelope, the offer, the theo-ask result or the face.
-- S10 requires that `offer.chain` deepStrictEqual the reply chain. Task 2 requires `chain` to stay the reply array by identity, and theo-ask to change nothing else (`results.route` is `res.chain` verbatim). `tests/test-c8j-chain-consumer.cjs` line 260 also pins `offer.chain` to the reply chain, and its fixture steps carry `pagerank`, `edge_confidence` and `commands`.
-- Result (PROVEN): the top-level canary reaches no output. The envelope and the face are clean. The step-level canary appears only inside `offer.chain` and `results.route`, the verbatim arrays. This is the behaviour before this plan.
-- The test is not weakened. S7 stays as the plan wrote it and fails with "canary CANARY407SYNC reached: offer, theo-ask result".
-- Recommendation: option A. Keep the verbatim chain and route. Change S7 to check the offer and the theo-ask result outside `chain` and `route`, and add one sentence to docs/THEO-CONSUMPTION.md: the suggest_next offer and the theo-ask route keep Theo's step objects verbatim, so an unnamed step key reaches them (pre-existing). Option B, which projects the steps to named keys in the offer and the route, breaks S10 and the c8j pin. It is a behaviour change for chain_run and suggest_next consumers.
+- The conflict: S7 said the step-level canary reaches no output. S10, Task 2 and `tests/test-c8j-chain-consumer.cjs` line 260 keep `offer.chain` and `results.route` as Theo's reply verbatim, so the step canary was in both arrays.
+- Applied (7c76e8024): S7 checks the offer and the theo-ask result outside `offer.chain` and `results.route`. The envelope and the face are still checked whole. A control asserts that the step canary is present in both verbatim arrays, so the exclusion is the only reason S7 holds.
+- Doc sentence, written to match the code: `results.route` is read only by `renderTheoFace`, through named fields. The offer `chain` travels in the `suggest_next` tool result (`chain_offer`, lib/mcp/tools/sensors.cjs line 560) as data for the model and for local chain resolution. `chain_run` takes the framework names only. No plugin code renders it as text for the navigator.
+- Difference from the ruling's wording: the ruling said the arrays are "consumed only by local chain resolution". That is not accurate for the offer: the model reads `chain_offer` in the suggest_next result (PROVEN, sensors.cjs). The doc states the accurate version.
 
-## Open item 2 (waits for Theo dev): the P2 recipe id
+## Ruling 2 (main session, from Theo dev): passage and source counts
 
-Theo dev: "P2 recipe id: later". P2 adds a method-anatomy and bias layer per framework. When it lands: set the slot line to `THEO_RECIPE: id=<id> version=<version> read_at=<date>`, read the recipe once with no room content, and compare it with Method steps 1 to 7. Do not rewrite the steps. Report each difference to the owner.
+- Theo dev: `tier_n_sources` counts only direct framework-level source links today, so 0 means "no direct framework-level source link", not "no source". Theo will correct the values later, with the same keys and types.
+- Applied (2ad257a18): `tierWords(tier, counts)` takes optional counts. A corpus step with `tier_n_chunks` of 1 or more reads "backed by N PwS passages", plus " from M sources" only when `tier_n_sources` is more than 0. A count that is missing, 0, negative or not an integer gives the plain corpus phrase.
+- Only the face passes counts. Larry's `tier_words` stays count-free, because plan rule 7 and leg S3 keep digits out of Larry's words (Part 12). I read the ruling as a face rule. If Larry should say the count too, that is a one-line change in `_composeTheoAsk` plus the S3 and S7 expectations.
+- The S5 face snapshot did not change: the old-build face has no tier. Nothing was regenerated.
+- Real face lines from probe_live: "MECE (...) - backed by 17 PwS passages", "The Pyramid Principle - backed by 26 PwS passages", "Root Cause Analysis - straight from the PwS method". The phase53 corpus step reads "backed by 12 PwS passages from 3 sources".
+- Doc: rule 7 states the count rule.
+
+## Ruling 3 (main session, from Theo dev): usage contract and partial coverage
+
+- Theo's `docs/THEO-FOR-MINDRIANOS.md` is committed at Theo 886ef56d (PROVEN, `git cat-file` at that commit). docs/THEO-CONSUMPTION.md cites that commit and has no pending mark.
+- Theo dev: `recommend_chain` always reports `coverage` as 1 of 4 problem types, status `partial`, on a matched call. Doc rule 9 and one line in references/brain/query-patterns.md say that partial coverage is normal, Larry does not describe it as thin grounding, and strength comes from `chain_tier`, `evidence` and `chain_coverage`.
+- Code check (PROVEN, grep of lib, bin, hooks, skills, commands, agents and references): no plugin code maps `coverage.status` "partial" to thin or weak wording. brain-client copies `coverage` untouched. Its `coverage_label` comes from `chain_coverage`, not from `coverage`. theo-face prints only "Chapter coverage for this lens: M of T" from the theo-ask chapter counts. The research-planner `covered` and `uncovered` status is a different value: whether Scientific Roadmapping is in Theo's WellDefined answer.
+- Open path, reported and not changed: skills/larry-personality/SKILL.md "Honest about thin grounding" fires on "any low-confidence signal, including ones from tools not named here". Larry could still read partial `coverage` as such a signal. That skill carries prose budgets and hash pins (the plan does not edit it). The query-patterns line is the counter-rule for now. A one-line exclusion in the skill needs its own plan, with the pins moved.
+- Behaviour did not change. Tests that read the edited docs pass: test-407-theo-sync all passed, test-386-sprout-guidance ALL PASS, test-sens03-methodology-decision-fires 5/0.
+
+## Deferred item (owner: Theo dev): the P2 recipe id
+
+Theo dev: "P2 recipe id: later". P2 adds a method-anatomy and bias layer per framework. When it lands: set the slot line to `THEO_RECIPE: id=<id> version=<version> read_at=<date>`, read the recipe once with no room content, and compare it with Method steps 1 to 7. Do not rewrite the steps. Report each difference to the owner. Until then the line reads `THEO_RECIPE: none (no Theo recipe yet)`, and leg S13 accepts both forms.
 
 ## Deviations from Plan
 
 1. **[Rule 1 - test design] Fixed face inputs for the snapshot.** Found in Task 1 step 4: the face body built with the live `capability.cjs` and `command-sources.cjs` held the ledger stamp `2.0.0-beta.100` and the 19-name ledger. Every release cut changes those. S5 would then go red for reasons unrelated to Theo. Fix: `faceInput` keeps the input builder's shape but uses a capability stub with the capabilityFor contract, a fixed sources object and no section marker. The snapshot was re-captured before Task 2 began. Commit ef24a0847.
 2. **RED run: S9 printed ok, not FAIL.** S9 pins the unchanged wire, so it holds on the code before this plan by design. The other 12 legs failed.
 3. **Stronger snapshots than the plan asked for.** The theo-ask result, the full face frontmatter and the face recommendations are frozen as well.
-4. **Task 2 and Task 3 committed with S7 red.** The code and the docs match the plan exactly. The only failing check comes from the S7 and S10 contradiction, which is reported and not fixed (no design decision beyond the plan).
+4. **Task 2 and Task 3 committed with S7 red.** The code and the docs matched the plan exactly. The only failing check came from the S7 and S10 contradiction. That was reported, ruled (option A) and fixed in 7c76e8024.
 5. **Probe run by the executor too.** The main session had already run the probe. The executor read it and ran it once more for its own PROVEN record. It also made one same-argument call to store the full reply for `probe_live`. The probe summary output does not hold a full reply.
 
 ## Known Stubs
@@ -136,20 +157,20 @@ None. No new endpoint, auth path or wire argument. The probe_live fixture holds 
 ## Risks
 
 - S5 still depends on the local framework index through `chainOfferForReach` (`unmapped_count` 1, `chain_input`). It is UNVERIFIED that the index stays stable. If a command is mapped to Four Lenses or Red Teaming later, S5 goes red. Fix that by updating the offer snapshot on purpose, not by re-capturing everything.
-- Both real corpus steps carry `tier_n_sources` 0 (17 and 26 passages). The face then reads "backed by PwS source passages (17 passages, 0 sources)". This is accurate to Theo, but it can read as a contradiction. Question for Theo dev: what `tier_n_sources` counts.
+- `tier_n_sources` values change when Theo corrects them. The face rule already handles any value; no plugin change is needed.
 - The hosted Theo runs the old build. Until the owner approves the Theo push, the live plugin shows no tier. That is correct (absent stays absent).
 
 ## Self-Check: PASSED
 
 - FOUND: lib/core/theo-additive-keys.cjs, tests/test-407-theo-sync.cjs, tests/fixtures/407/theo-chain-shapes.json, docs/THEO-CONSUMPTION.md
-- FOUND commits: 4861b43cd, ef24a0847, 08ba64dbe, ee58c4b26, 117449676
+- FOUND commits: 4861b43cd, ef24a0847, 08ba64dbe, ee58c4b26, 117449676, 7c76e8024, 2ad257a18, 00cc079c4
 - No commit deleted a tracked file.
 
 ## Report
 
-STATUS: NEEDS_HUMAN
-CHANGED: 4861b43cd, ef24a0847, 08ba64dbe, ee58c4b26, 117449676 (files listed above)
-VERIFIED: test-407-theo-sync S1 to S6 and S8 to S14 ok; neighbour suites at HEAD status; test-339 fail 2 (pre-existing arms only); 3 generated-data checks exit 0; local probe exit 0, 5 of 5
+STATUS: DONE (one deferred item: the P2 recipe id, owned by Theo dev)
+CHANGED: 4861b43cd, ef24a0847, 08ba64dbe, ee58c4b26, 117449676, 7c76e8024, 2ad257a18, 00cc079c4 (files listed above)
+VERIFIED: test-407-theo-sync S1 to S14 ok; test-396 8/0; test-36925-theo-face 18/0; test-36925-theo-wiring 10/0; test-c8j-chain-consumer 22/0; test-c8j-suggest-next-offer 7/0; test-369-hook-require-graph 5/0; test-407-auditor-agent all passed; test-386-sprout-guidance ALL PASS; test-339 fail 2 (pre-existing arms only); test-sens03 5/0; local probe exit 0, 5 of 5
 UNVERIFIED: hosted probe (old build on Render); P2 recipe comparison (no recipe yet)
-RISKS: S7 red until the owner rules; S5 offer snapshot depends on the local framework index; tier_n_sources 0 on corpus steps
-NEXT: plan 407-11 runs tests/run-all-407.sh with tests/test-407-theo-sync.cjs in its list, after the owner rules on S7 (recommend option A)
+RISKS: the S5 offer snapshot depends on the local framework index; the doc corrects the ruling's "local chain resolution only" wording for the offer chain; the larry-personality thin-grounding trigger can still read partial coverage as low confidence (skill not edited, pins)
+NEXT: plan 407-11 runs tests/run-all-407.sh with tests/test-407-theo-sync.cjs in its list

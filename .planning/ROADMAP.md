@@ -4568,7 +4568,7 @@ Plans:
 **canon_parts:** [3, 8, 9, 11, 12]
 **Rollback:** checkpoint decision-audit-v1 (tag rollback/decision-audit-v1-start, docs/rollback/LEDGER.md); close it when the phase ends.
 **Depends on:** none (design reviewed through four Goldfish rounds; owner rulings Q1 to Q9, R-A to R-E)
-**Plans:** 10/12 plans executed; 407-12 partial (checkpoint). 12 plans in 6 waves (wave 1: 01, 02; wave 2: 03; wave 3: 04, 05; wave 4: 06, 07; wave 5: 08, 09, 10; wave 6: 12, then 11, which depends on 12). Plans 05 and 07 (kill test) stop at owner gates: Codex freezes the slots; the owner scores blind.
+**Plans:** 11/12 plans executed. 12 plans in 6 waves (wave 1: 01, 02; wave 2: 03; wave 3: 04, 05; wave 4: 06, 07; wave 5: 08, 09, 10; wave 6: 12, then 11, which depends on 12). Plans 05 and 07 (kill test) stop at owner gates: Codex freezes the slots; the owner scores blind.
 
 Plans:
 
@@ -4583,4 +4583,4 @@ Plans:
 - [x] 407-09-PLAN.md - T10 --commitment licence in render-pdf with a read-only sqlite3 check and the PDF footer (DA407-10) (P1 to P8 green; DA407-10 closed with 407-08)
 - [x] 407-10-PLAN.md - T11 /mos:commit and its mirror, the four export commands, T12 surface behaviour, command pins and registries (DA407-11, DA407-12) (K1 to K12 green; commands 114)
 - [ ] 407-11-PLAN.md - T13 Part 8 canary, tests/run-all-407.sh, full run with a differential check against the rollback tag (DA407-13)
-- [ ] 407-12-PLAN.md - Theo sync: named Theo additive keys carried to the envelope, the chain offer, theo-ask and the Theo face; tier words, weakest-step rule; docs/THEO-CONSUMPTION.md; THEO_RECIPE slot (DA407-15) (PARTIAL 2026-12-11: Tasks 1 to 3 done, local probe 5/5 on Theo 60aaf801, S1 to S6 and S8 to S14 ok; waits on the owner ruling on the S7 and S10 canary conflict and on the Theo P2 recipe id)
+- [x] 407-12-PLAN.md - Theo sync: named Theo additive keys carried to the envelope, the chain offer, theo-ask and the Theo face; tier words, weakest-step rule; docs/THEO-CONSUMPTION.md; THEO_RECIPE slot (DA407-15) (S1 to S14 green; local probe 5/5 on Theo 60aaf801; deferred: the Theo P2 recipe id, owned by Theo dev)
