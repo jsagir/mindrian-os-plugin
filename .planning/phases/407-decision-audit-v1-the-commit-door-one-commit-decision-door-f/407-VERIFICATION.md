@@ -259,3 +259,38 @@ Run 3 FAILED leg: `tests/test-369-gate-raised.cjs` leg 4 "database is locked". I
 _Verified: 2026-12-11T08:40:05Z_
 _Gap closure: 2026-12-11T08:52:14Z_
 _Verifier: Claude (gsd-verifier); gap closure: Claude (gsd-executor)_
+
+## Live run fixes (2026-12-11)
+
+The live end-to-end run of the commit door (a real MCP stdio client, a real fresh-context auditor, two synthetic rooms) passed 39 of 39 driver checks but found three differences from commands/commit.md. Each fix has a failing leg first (commit fc62e5ce4, legs L1 to L6 in tests/test-407-commit-door.cjs).
+
+| # | Finding | Root cause | Fix | Commit |
+|---|---------|------------|-----|--------|
+| 1 | The finding card showed "Approve, mark as needs evidence" and the notice "This room asks for at least a source document, so approving files it as needs evidence" instead of "Accept as a condition". | `_drawDoorCard` ran the gate_render floor-notice step for every door card of kind general. A finding node is stored as type claim, so `composeFloorNotice` treated the finding as a claim to confirm and returned the notice and the approve_label; `normalizeCard` then relabelled the approve option. | The floor-notice step and `floor_prediction` are removed from `_drawDoorCard`. gate_render general cards keep the notice and the label (leg L2). | 761bf5492 |
+| 2 | Every rendered contract said shape=F.8; commands/commit.md declares F.9 (finding cards) and F.0 (commit card). | The card rung builds every card on the shipped F.8 envelope (`renderShapeF8`), which writes `contract.shape: 'F.8'`, and the trailer marker reads that field. No caller could state its own Shape-F id. F.8 is the unordered multi-select basket (Canon Part 3), so it is wrong for a single-select door card. The declaration was right; the render was wrong. | `renderGate` takes an optional `ctx.contractShape` (F.0 to F.9 only); the card rung writes it on the contract before the trailer. The door passes F.9 for finding and reason cards and F.0 for the commit card. Without the field nothing changes: gate_render cards keep F.8 (leg L3). | 2652de597 |
+| 3 | op list returned only commit_id, commit_verb, about_node_id, mode, audit_record_id. | `listCommitments` read five props only. conditions and open_conditions were stored by applyCommit and not read. Rejected ids are not a stored prop: the stored record of a rejection is the REJECTED_BECAUSE edge that applyCommit writes from each rejected finding. | Each entry now has `conditions` and `open_conditions` (from the commit props) and `rejected` (from the REJECTED_BECAUSE edges of the findings of the committed run, sorted as applyCommit sorts them). An override commitment has three empty lists. | 35f6679e7 |
+
+Docs: commands/commit.md and the four export commands (deck, present, publish, export) name the new list fields; the 5 skill mirrors were regenerated (6a7ad83ce). The tool description of commit_decision did not change, so no description-byte pin, wire snapshot, golden or generated registry moved.
+
+### Evidence
+
+| Check | Result |
+|-------|--------|
+| `node tests/test-407-commit-door.cjs` before the fix (legs added) | 39 passed, 5 failed (L1, L3, L4, L5, L6; L2 control green) |
+| `node tests/test-407-commit-door.cjs` after the fix | 44 passed, 0 failed |
+| `bash tests/run-all-407.sh` before (c68f7f461 tree) | PASSED=44 FAILED=0 SKIPPED=0 KNOWN=4 |
+| `bash tests/run-all-407.sh` after (6a7ad83ce tree) | PASSED=44 FAILED=0 SKIPPED=0 KNOWN=4 |
+| `node tests/test-407-freeze-pin.cjs` | exit 0 (agents/decision-auditor.md not edited) |
+| test-270 tool schema budget, test-374 descriptions and engine busy, test-267 registration and zod4 contract, test-384 s7 mcp start | exit 0, no pin moved |
+| build-connector-registry, build-harness-manifest, build-orchestration-projection `--check`; check-render-coverage; build-skill-mirrors `--check` | exit 0 |
+| test-365-floor-notice, test-365-floor-gate, test-289-capability-ruling, test-369-gate-hardening, test-407-commit-command | exit 0 |
+| `node scripts/check-shape-declaration.cjs --check` | exit 0 (advisory); `--strict` exit 1 at c68f7f461 and after, same pre-existing WARN set, commands/commit.md not in it |
+| test-400-job-sentences S7, F1 | red at c68f7f461 and after (pre-existing, KNOWN in run-all-407) |
+| Live driver rerun (scratch driver with 15 added live-fix checks) | 54 checks, 0 failed. Finding cards: labels "Accept as a condition", "Reject", "Defer, leave open"; no notice; contract shape F.9, marker `[AskUserQuestion contract: shape=F.9 verbs=3]`. Reason card F.9. Commit card and override card F.0. list: audited entry conditions [finding 1], open_conditions [finding 2], rejected [finding 3], equal to the gate_answer commitment object; override entry three empty lists. |
+
+### Residual (not changed)
+
+- The answer side is unchanged. An approve on a door finding card still runs the claim floor check on the finding node in `_promoteCardSubject` (kind general, subject type claim): the live rerun shows `subject_skip_reason: below_floor`, `landed_status: needs_evidence` on the finding node. The finding still lands in conditions. Whether an accepted finding should be held at needs_evidence is an owner decision (Canon Part 9).
+- The text rung (no Claude host, no elicitation) keeps `contract.shape: 'text'` for door cards, as for every gate.
+
+_Live run fixes: 2026-12-11, Claude (executor)_
