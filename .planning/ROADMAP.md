@@ -4587,11 +4587,21 @@ Plans:
 
 ### Phase 408: Minto opportunity mode of structure-argument (SEED-174): a fenced opportunity block, an isolated reasoner, receipt-bound filing of candidates through the close-loop writer, and the two candidate doors closed
 
-**Goal:** [To be planned]
-**Requirements**: TBD
+**Goal:** /mos:structure-argument gains a fourth fork value, opportunity: a fenced block runs the owner's Minto pure-logic method (five phases, no answer, an isolated reasoner for the Complication and the categories, every line tagged reasoning or room), shows the pyramid with the decision 18 line, and files the pyramid and the chosen candidates from Claude Code only, through the close-loop writer, behind a gate receipt bound to the exact card text; the general card and the commit door refuse unqualified candidates; zero run-time Theo calls. Owner rulings OR-1 to OR-4 and CTO-1 to CTO-33 in 408-CONTEXT.md. Reviewed design: docs/designs/2026-12-11-minto-opportunity-mode-DESIGN.md (revision 4, three Goldfish rounds).
+**Requirements**: MOM-01 to MOM-16
+**canon_parts:** [3, 7, 8, 9, 11, 12]
+**Rollback:** checkpoint minto-opportunity-mode (the orchestrator marks it before wave 1 and closes it after verification).
 **Depends on:** Phase 407
-**Plans:** 0 plans
+**Plans:** 9 plans in 5 waves (wave 1: 01, 02, 03, 04, 05; wave 2: 06; wave 3: 07; wave 4: 08; wave 5: 09). Design section 13 had 7 plans in 4 waves; the script and the reference were split by context cost (408-CONTEXT.md section E).
 
 Plans:
 
-- [ ] TBD (run /gsd-plan-phase 408 to break down)
+- [ ] 408-01-PLAN.md - preflight (checkpoint open, marks nothing; guard baseline); writeOpportunityNode epistemic_type; writeCloseLoop candidateOnly (MOM-01, MOM-02)
+- [ ] 408-02-PLAN.md - door 1 on the general card, door 2 on the commit door, gate_raised: and opportunity_pyramid_filed: reserved, elicitation off for opp-pyramid- cards, confirm call sites pinned (MOM-03 to MOM-05)
+- [ ] 408-03-PLAN.md - lib/core/opportunity-pyramid.cjs: record schema, 10 checks, agent JSON, identity, cards, answer meaning, renderer (MOM-06, MOM-08)
+- [ ] 408-04-PLAN.md - agents/opportunity-pyramid-reasoner.md, agent pins 18 to 19, Part 11 data, Theo recipe sidecar and THEO-CONSUMPTION (MOM-07, MOM-08)
+- [ ] 408-05-PLAN.md - references/methodology/structure-argument-opportunity.md, base reference closing section, prompt routes and planner doors pinned (MOM-08, MOM-09, MOM-12)
+- [ ] 408-06-PLAN.md - scripts/opportunity-pyramid-run.cjs sources, check, card, render; Part 8 canary; no third writer (MOM-10, MOM-12)
+- [ ] 408-07-PLAN.md - the file subcommand: all checks first, state-to-refusal map, writes, resume, one transaction with the marker, receipt; views named exports (MOM-11, MOM-12)
+- [ ] 408-08-PLAN.md - command surface: fork, Setup, fenced opportunity block S0 to S14, 5 HITL stages, OR-4 words, mirror, registry, cross-checks (MOM-12 to MOM-15)
+- [ ] 408-09-PLAN.md - tests/run-all-408.sh, full sweep with differential check, live end-to-end run on a scratch room (MOM-16)
