@@ -121,6 +121,9 @@ NEIGHBOURS=(
   tests/test-384-s7-mcp-start.cjs
   tests/test-366-canon-at-filing.cjs
   tests/test-250-doctrine-fence.cjs
+  # Plan 408-09 sweep: G8 pins that every gate.cjs change since the Phase 400 base deletes no
+  # line (git diff --numstat). The door 1 edit of plan 408-02 deleted 2 lines; the leg guards it.
+  tests/test-400-domain-gate.cjs
 )
 for t in "${NEIGHBOURS[@]}"; do
   run "neighbour: $t" node "$t"
