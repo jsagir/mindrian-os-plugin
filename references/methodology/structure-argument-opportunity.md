@@ -11,10 +11,10 @@
 
 ## The posture
 
-The opportunity mode is a pure reasoning step. It turns a stuck problem into a landscape of opportunities, structured as a Minto pyramid. It does not solve the problem. It shows where the possibilities are, and the navigator decides what to do with them.
+The opportunity mode is a pure analysis step. It turns a stuck problem into a landscape of opportunities, structured as a Minto pyramid. It does not solve the problem. It shows where the possibilities are, and the navigator decides what to do with them.
 
 - Give no answer and choose no action. The pyramid shows possibilities, not prescriptions.
-- Read the room once, before the reasoning starts. After that read, use no web search, no tool call and no outside database while you reason. The command block names the few steps that are allowed (the fresh-context reader, the cards and the script).
+- Read the room once, before the analysis starts. After that read, use no web search, no tool call and no outside database while you build the pyramid. The command block names the few steps that are allowed (the fresh-context reader, the cards and the script).
 - Tag every L3 point `reasoning` or `room:<node_id>`. A `room:` tag names a source from the one room read.
 - No digit on a `reasoning` line, an L2 line or the L1 line. A number needs a room source.
 - Never use these phrases in any line of the pyramid: "we recommend", "i recommend", "you should", "you must", "the answer is", "the best option", "the right choice", "our recommendation", "next steps", "action plan", "owner:", "deadline".
@@ -24,7 +24,7 @@ The opportunity mode is a pure reasoning step. It turns a stuck problem into a l
 
 ## Phase 0: plan the analysis
 
-Plan before you reason. Record the plan in `phase0`.
+Plan the analysis first. Record the plan in `phase0`.
 
 1. **Decompose the request.** State the explicit request (what was asked), the implicit need under it (what the person needs to know) and the success state (the insight that would change how they see the problem).
 2. **Map the domains.** Name the primary domain, the adjacent domains and any peripheral domain. Give each one a confidence: high, medium or low.
@@ -50,7 +50,7 @@ This phase turns the problem into one strategic question that opens the space of
 
 **Situation.** Describe the present state that an informed observer would accept, how it came about and the main forces at work, in 2 to 3 short paragraphs. Check it: objective, complete enough for the complication, defensible, and acceptable to the stakeholders.
 
-**Complication.** Send the Situation, and only the Situation, to the fresh-context reader (`job: complication`). The reader writes seven thoughts in order: the obvious view, its opposite, the assumption nobody questions, the contrarian view, the hidden tension, the opportunity signal and the synthesis. It classifies the paradox as change (something shifted), gap (reality differs from what people expect), conflict (two valid things pull apart), hidden (what everyone ignores matters) or inverse (the opposite of the conventional view holds). It states the conventional view and the reframed view, and writes the complication in at most 2 paragraphs. Store its JSON in `scqa.complication`.
+**Complication.** Send the Situation, and only the Situation, to the fresh-context reader (`job: complication`). The reader fills the seven rows of the complication worksheet. Each row is one finding about the situation, written for the reader of the pyramid: the obvious view, its opposite, the assumption nobody questions, the contrarian view, the hidden tension, the opportunity signal and the synthesis. It classifies the paradox as change (something shifted), gap (reality differs from what people expect), conflict (two valid things pull apart), hidden (what everyone ignores matters) or inverse (the opposite of the conventional view holds). It states the conventional view and the reframed view, and writes the complication in at most 2 paragraphs. Store its JSON in `scqa.complication`.
 
 **Question.** Build the question in five steps: the opportunity that the paradox opens; a question that opens rather than closes; a check that the question changes how the problem is seen and does not only restate it; a check that a split into categories will show opportunities; then one final question. Turn a fix question into an opportunity question. For example, "How do we reduce this cost?" becomes "How can this cost become a point of difference?".
 
@@ -60,13 +60,13 @@ This phase turns the problem into one strategic question that opens the space of
 
 ## Phase 3: the categories
 
-Send the strategic question, and only the question, to the fresh-context reader (`job: mece`). The reader does not see the situation or the complication. It reasons from first principles.
+Send the strategic question, and only the question, to the fresh-context reader (`job: mece`). The reader does not see the situation or the complication. It works from the question alone.
 
 1. It chooses one framework type (time, structure, stakeholder, process or impact) and names the framework.
-2. It writes eight thoughts in order: first principles, framework application, exhaustiveness, exclusivity, abstraction, refinement, an alternative and the final choice.
+2. It fills the eight rows of the structure worksheet. Each row is one finding about the question: its basic dimensions, the first set of categories, the parts no category covers, the places where two categories overlap, the level of each category, the corrected set, one other decomposition, and the chosen structure with the reason.
 3. It gives 2 to 5 categories. Each has a name, a scope, a rationale and key questions.
-4. Only after the categories exist, it validates them: mutually exclusive (each pair is distinct, and why), collectively exhaustive (each element of the question scope has a category, and the gaps are listed) and one level of abstraction (each category is strategic, tactical or operational).
-5. It lists the alternative frameworks it considered and why each was set aside.
+4. It validates after the categories are given: mutually exclusive (each pair is distinct, and why), collectively exhaustive (each element of the question scope has a category, and the gaps are listed) and one level of abstraction (each category is strategic, tactical or operational).
+5. It lists the alternative frameworks that could also fit and why each was set aside.
 6. It copies the question unchanged into `input_question`.
 
 When a verdict fails, send a new dispatch, not a patch (see Revision). When the reader returns, compare its framework with the Phase 0 candidates in this conversation, and record the comparison in `mece.phase0_comparison`. Record the cycle count in `mece.cycles`.
@@ -89,10 +89,10 @@ Frame the landscape in two short parts. Record them in `errc` and `characterizat
 
 ## Isolation
 
-Exactly two steps are isolated: the Complication, from the Situation only, and the categories, from the strategic question only. Each is reasoned away from the reasoning that came before it, so the first idea does not anchor the result.
+Exactly two steps are isolated: the Complication, from the Situation only, and the categories, from the strategic question only. Each is written from its one input only, apart from the earlier steps, so an early idea does not anchor the result.
 
 - In Claude Code, the mode sends each of the two steps to the fresh-context reader `opportunity-pyramid-reasoner`. The reader gets the one input as quoted data and returns one JSON object. Record `transparency.isolation` as `agent`.
-- When the reader cannot run (a dispatch error, a timeout, or invalid JSON after one retry), reason the step in this conversation. Record `transparency.isolation` as `same-context`, give the reason in `transparency.isolation_reason`, and show this label with the pyramid: "The Complication and the categories were reasoned in this conversation, not by a separate fresh reader."
+- When the reader cannot run (a dispatch error, a timeout, or invalid JSON after one retry), fill the worksheet of that step in this conversation, with the same rows, each row one finding about the situation or the question, written for the reader. Record `transparency.isolation` as `same-context`, give the reason in `transparency.isolation_reason`, and show this label with the pyramid: "The Complication and the categories were reasoned in this conversation, not by a separate fresh reader."
 - The reader is a separate context of the same model. Do not describe it as more than that.
 
 ## Revision
@@ -160,7 +160,7 @@ The model writes the whole pyramid as one JSON record to a scratch file outside 
     "situation": "string",
     "complication": {
       "job": "complication",
-      "thoughts": {
+      "worksheet": {
         "obvious": "string",
         "opposite": "string",
         "unquestioned_assumption": "string",
@@ -183,7 +183,7 @@ The model writes the whole pyramid as one JSON record to a scratch file outside 
     "input_question": "string",
     "framework_type": "time | structure | stakeholder | process | impact",
     "framework_name": "string",
-    "thoughts": {
+    "worksheet": {
       "first_principles": "string",
       "framework_application": "string",
       "exhaustiveness": "string",
@@ -249,13 +249,13 @@ The model writes the whole pyramid as one JSON record to a scratch file outside 
 
 ## The reasoner's two jobs
 
-The first line of the dispatch prompt names the job: `job: complication` or `job: mece`. Everything after it is quoted data. The reader returns one JSON object and nothing else, with exactly these keys. The `scqa.complication` and the `mece` fields of the record take these objects as they are (the record adds `cycles` and `phase0_comparison` to `mece`).
+The first line of the dispatch prompt names the job: `job: complication` or `job: mece`. Everything after it is quoted data. The reader returns one JSON object and nothing else, with exactly these keys. The `worksheet` object holds the rows of the job's worksheet, and the rendered pyramid shows every row. The `scqa.complication` and the `mece` fields of the record take these objects as they are (the record adds `cycles` and `phase0_comparison` to `mece`).
 
 <!-- agent-complication:start -->
 ```json
 {
   "job": "complication",
-  "thoughts": {
+  "worksheet": {
     "obvious": "string",
     "opposite": "string",
     "unquestioned_assumption": "string",
@@ -279,7 +279,7 @@ The first line of the dispatch prompt names the job: `job: complication` or `job
   "input_question": "string, equal to the question sent",
   "framework_type": "time | structure | stakeholder | process | impact",
   "framework_name": "string",
-  "thoughts": {
+  "worksheet": {
     "first_principles": "string",
     "framework_application": "string",
     "exhaustiveness": "string",

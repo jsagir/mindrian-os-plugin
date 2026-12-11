@@ -43,7 +43,7 @@ try {
 // ---------------------------------------------------------------- frontmatter (G1 to G6)
 const EXPECT = {
   name: 'opportunity-pyramid-reasoner',
-  description: 'Fill one method worksheet of the opportunity pyramid (the Complication or the categories) from one stated input and return one JSON record. Never writes, fetches or asks.',
+  description: 'Fill one worksheet of the opportunity pyramid (the Complication or the categories) from one input and return one JSON record. Never writes, fetches or asks.',
   model: 'inherit',
   color: 'yellow',
   layer: 'harness',
