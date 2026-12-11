@@ -446,14 +446,18 @@ leg('S13', 'the Theo recipe citation is in the sidecar in a valid form, and the 
   // to the kill-test freeze (407-KILL-TEST-PREREG.md). tests/test-407-freeze-pin.cjs pins the agent blob.
   const side = JSON.parse(fs.readFileSync(RECIPE_SIDECAR, 'utf8'));
   assert.equal(side.agent, 'agents/decision-auditor.md', 'sidecar agent');
-  const none = side.recipe_id === null && side.recipe_version === null && side.read_at === null
-    && side.status === 'none (no Theo recipe yet)';
-  const cited = typeof side.recipe_id === 'string' && /^\S+$/.test(side.recipe_id)
-    && typeof side.recipe_version === 'string' && /^\S+$/.test(side.recipe_version)
-    && typeof side.read_at === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(side.read_at)
-    && side.status === 'cited';
-  assert.ok(none || cited, 'sidecar form: ' + JSON.stringify(side));
+  // 407-theo-recipe: the values of the real read (tool method_recipe on the local Theo build over stdio,
+  // 2026-12-11): recipe decision-audit, version 1, status approved, 6 steps, chain_complete true. Moved from
+  // the pin recipe_id null, recipe_version null, read_at null, status "none (no Theo recipe yet)".
+  assert.equal(side.recipe_id, 'decision-audit', 'sidecar recipe_id');
+  assert.equal(side.recipe_version, 1, 'sidecar recipe_version');
+  assert.equal(side.read_at, '2026-12-11T13:35:56.423Z', 'sidecar read_at');
+  assert.equal(side.status, 'approved', 'sidecar status');
+  assert.ok(typeof side._comment === 'string' && side._comment.length > 0, 'sidecar _comment kept');
   assert.ok(typeof side.note === 'string' && side.note.indexOf('freeze') !== -1, 'sidecar note names the freeze');
+  assert.ok(side.note.indexOf('never calls Theo at run time') !== -1, 'sidecar note keeps the run-time rule');
+  assert.ok(side.note.indexOf('local Theo build') !== -1 && side.note.indexOf('hosted Theo') !== -1,
+    'sidecar note names the local Theo build read and the hosted Theo gap');
   const sideText = fs.readFileSync(RECIPE_SIDECAR, 'utf8');
   assert.ok(!DASH_RE.test(sideText), 'em or en dash in the sidecar');
   const text = fs.readFileSync(AGENT, 'utf8');
@@ -462,6 +466,8 @@ leg('S13', 'the Theo recipe citation is in the sidecar in a valid form, and the 
   assert.ok(text.indexOf('brain_') === -1 && text.indexOf('mcp__') === -1, 'tool name in the agent');
   const doc = fs.readFileSync(DOC, 'utf8');
   assert.ok(doc.indexOf('data/decision-audit-theo-recipe.json') !== -1, 'the doc does not point at the sidecar');
+  assert.ok(doc.indexOf('Until Theo dev sends the recipe id and version') === -1, 'the doc still says the recipe is pending');
+  assert.ok(doc.indexOf('hosted Theo does not serve') !== -1, 'the doc does not say hosted Theo does not serve the recipe yet');
 });
 
 leg('S14', 'probe_live: every table key in a real Theo reply reaches the options, the grounding and the offer', async () => {
