@@ -109,7 +109,63 @@ async function main() {
     assert.equal(r.reason, 'invalid_event_type');
   }));
 
-  // <legs-t3>
+  // ---------------------------------------------------------------- T3
+  const graphTools = require(path.join(REPO, 'lib', 'mcp', 'tools', 'graph.cjs'));
+  const countEvents = (db) => db.prepare("SELECT COUNT(*) AS n FROM nodes WHERE type = 'memory_event'").get().n;
+  const reservedBefore = withDb(countEvents);
+
+  await leg('R1 memory_event refuses dedupeKey gate_answer: with reserved_dedupe_key and writes no row', () => withDbAsync(async (db) => {
+    const n0 = countEvents(db);
+    const r = await graphTools.memoryEvent(db, { label: 'x', dedupeKey: 'gate_answer:g1' });
+    assert.equal(r.ok, false, JSON.stringify(r));
+    assert.equal(r.reason, 'reserved_dedupe_key');
+    assert.equal(r.prefix, 'gate_answer:');
+    assert.equal(countEvents(db), n0);
+  }));
+
+  await leg('R2 memory_event refuses dedupeKey decision_audit: and decision_audit_override:', () => withDbAsync(async (db) => {
+    const n0 = countEvents(db);
+    const a = await graphTools.memoryEvent(db, { label: 'x', dedupeKey: 'decision_audit:dar_0000000000000001' });
+    assert.equal(a.ok, false, JSON.stringify(a));
+    assert.equal(a.reason, 'reserved_dedupe_key');
+    assert.equal(a.prefix, 'decision_audit:');
+    const b = await graphTools.memoryEvent(db, { label: 'x', dedupeKey: 'decision_audit_override:cmt_0000000000000001' });
+    assert.equal(b.ok, false, JSON.stringify(b));
+    assert.equal(b.reason, 'reserved_dedupe_key');
+    assert.equal(b.prefix, 'decision_audit_override:');
+    assert.equal(countEvents(db), n0);
+  }));
+
+  await leg('R3 memory_event refuses a reserved key that arrives inside payload.dedupe_key', () => withDbAsync(async (db) => {
+    const n0 = countEvents(db);
+    const r = await graphTools.memoryEvent(db, { label: 'x', payload: { dedupe_key: 'gate_answer:g1' } });
+    assert.equal(r.ok, false, JSON.stringify(r));
+    assert.equal(r.reason, 'reserved_dedupe_key');
+    const r2 = await graphTools.memoryEvent(db, { label: 'x', payload: { dedupe_key: 'decision_audit:dar_0000000000000009' } });
+    assert.equal(r2.ok, false, JSON.stringify(r2));
+    assert.equal(r2.reason, 'reserved_dedupe_key');
+    assert.equal(countEvents(db), n0);
+  }));
+
+  await leg('R4 other keys and no key still write one row each', () => withDbAsync(async (db) => {
+    const n0 = countEvents(db);
+    const a = await graphTools.memoryEvent(db, { label: 'x', dedupeKey: 'gate_raised_note:1' });
+    assert.equal(a.ok, true, JSON.stringify(a));
+    assert.equal(countEvents(db), n0 + 1);
+    const b = await graphTools.memoryEvent(db, { label: 'x' });
+    assert.equal(b.ok, true, JSON.stringify(b));
+    assert.equal(countEvents(db), n0 + 2);
+    assert.equal(propsOf(db, a.eventId).event_type, 'mcp_client_event_logged');
+    assert.equal(propsOf(db, a.eventId).dedupe_key, 'gate_raised_note:1');
+  }));
+
+  await leg('R5 the memory_event row count is unchanged by the refused calls R1 to R3', () => withDb((db) => {
+    // R4 wrote exactly 2 rows; R1 to R3 wrote none.
+    assert.equal(countEvents(db), reservedBefore + 2);
+    assert.ok(Array.isArray(graphTools.RESERVED_DEDUPE_PREFIXES), 'RESERVED_DEDUPE_PREFIXES is exported');
+    assert.deepEqual(Array.from(graphTools.RESERVED_DEDUPE_PREFIXES), ['gate_answer:', 'decision_audit:', 'decision_audit_override:']);
+    assert.equal(Object.isFrozen(graphTools.RESERVED_DEDUPE_PREFIXES), true);
+  }));
 
   // <legs-t4>
 
