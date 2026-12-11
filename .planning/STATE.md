@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.1.0
 milestone_name: milestone
 status: executing
-stopped_at: "Completed 407-01-PLAN.md (decision-auditor agent with frozen RECORD_KEYS and REFUSAL_CODES lines, agent pins at 18, description additions fixture, Part 11 data regenerated, T5 problem-type source verified; test-400-job-sentence-lib L6 red at base, not fixed)"
-last_updated: "2026-12-11T05:57:26.835Z"
-last_activity: "2026-12-11 - Completed 407-01 (decision auditor agent, the commit door phase plan 1 of 11)"
+stopped_at: "Completed 407-02-PLAN.md (door foundations: decision_audit_requested and decision_audit_override event types, EVENT_TYPES 108; memory_event refuses the reserved dedupe prefixes; navigation.readDoorEvent; test-407-door-events 14 ok)"
+last_updated: "2026-12-11T06:02:57.923Z"
+last_activity: "2026-12-11 - Completed 407-02 (door foundations, the commit door phase plan 2 of 11)"
 progress:
   total_phases: 175
   completed_phases: 84
   total_plans: 1109
-  completed_plans: 1045
+  completed_plans: 1046
   percent: 94
 ---
 
@@ -5424,8 +5424,9 @@ See: .planning/PROJECT.md (updated 2026-04-09)
 ## Current Position
 
 Phase: 407 (decision audit v1, the commit door) - EXECUTING
-Plan: 1 of 11 complete (407-01); 407-02 next
-Status: In progress (2026-12-11, hand-edited; state.advance-plan targeted the old Phase 383 position and left it at 11 of 11)
+Plan: 2 of 11 complete (407-01, 407-02); 407-03 next
+Status: In progress (2026-12-11, hand-edited after 407-02; state.update-progress set percent 48 and last_activity to a 2026-11-08 line, both corrected by hand)
+Phase 407-02 (2026-12-11): EVENT_TYPES gains decision_audit_requested and decision_audit_override (size 108; pins moved in test-4002-rulings G8 and test-353-filing-gate); lib/mcp/tools/graph.cjs memoryEvent refuses gate_answer:, decision_audit:, decision_audit_override: with reserved_dedupe_key on both input routes (RESERVED_DEDUPE_PREFIXES exported); room-projection readDoorEvent(handle, eventType, key) re-exported as navigation.readDoorEvent. tests/test-407-door-events.cjs 14 ok. Commits cc8056633, cef0662e7, b463ebd12, 5f56d025f, 5e006eac2, 35c796540.
 Phase 407-01 (2026-12-11): agents/decision-auditor.md (Read only, omitClaudeMd, Part 11 excluded, frozen RECORD_KEYS and REFUSAL_CODES lines), tests/test-407-auditor-agent.cjs 9/9, agent pins at 18, tests/fixtures/400/description-bytes-additions.json, Part 11 data regenerated; T5: packet problem_type = jtbd-state goal.rung (isTheoRung) else STATE.md explicit field (extractExplicitProblemType) else null. Commits 78fceff0b, dd1b2e8b0, 6a138fe94, 7fa7d539f. Open: test-400-job-sentence-lib L6 red at base (framework statements 336 vs 184), not fixed by ruling; owner decides a quick task. Rollback checkpoint decision-audit-v1 stays open.
 Previously (Phase 383 position, preserved 2026-12-11): Phase: 383 (Beta.77 QA fixes: Windows room birth, skill routing, gate honesty, voice), Plan: 11 of 11, Status: Phase complete, ready for verification.
 Previously (391-01, 2026-11-08, no state.advance-plan run, executed beside 391-02 in the shared tree; metrics and decisions edited by hand): radar changelog slicer lib/core/radar/changelog-slice.cjs (pure, 110 test checks green, RED f79cd2545 then GREEN 198ed4ddd), fixture helper and tests/run-all-391.sh in place; Phase 391 plans 03 and 06 consume them; nothing pushed or released.
@@ -7455,6 +7456,7 @@ Progress: [█████████░] 86%
 | Phase 400.4 P12 | 25min | 3 tasks | 14 files |
 | Phase 400.4 P11 | 50min | 2 tasks | 4 files |
 | Phase 407 P01 | 45min | 3 tasks | 11 files |
+| Phase 407 P02 | 15 min | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -9225,6 +9227,8 @@ Progress: [█████████░] 86%
 - [Phase 400.4]: [400.4-11] seeds filed as SEED-170 and SEED-171 to avoid collisions with other sessions; budget test passed unchanged so no AFTER record was added
 - [Phase 407-01]: auditor packet problem_type = jtbd-state goal.rung (isTheoRung) else STATE.md explicit field (extractExplicitProblemType) else null; classifyProblemType not used
 - [Phase 407-01]: decision-auditor layer is harness; Part 11 data lands in the same commit as a new agent (pre-commit born-wired gate)
+- [Phase 407]: 407-02: readDoorEvent orders by created_at then rowid; the newest row wins
+- [Phase 407]: 407-02: memory_event refuses gate_answer:, decision_audit:, decision_audit_override: dedupe keys with reserved_dedupe_key on both input routes
 
 ### Pending Todos
 
@@ -9476,8 +9480,8 @@ Progress: [█████████░] 86%
 **Phase 399 plan 10 (2026-11-24, hand-written):** three commits, a2a2b4bc5 (scripts/bench-decision-routing.cjs, tests/test-399-bench.cjs: top-3 recall, AUC, ECE, Brier, 5 folds by command, a view without the 26 circular D-07 labels, 4 shuffled option orders for Jev and 1 for Gemini, provider mode refuses with egress_line_off), 49a7982a7 (runner runs 5 phase-owned checks) and dda98c8f1 (dash check in the vocabulary test as escapes). Decision: the advisor stays opt-in; the numbers (73.6% per-command top-3 recall excluding the 26 labels, 31.9% random; ECE 0.027) are internal and partly circular. Gates: doctor acceptance 25/25, drift 0 findings, connector OK, shape 55 WARN, 395/36925/3696 failures match base. NEXT: owner README refresh and release-ceremony wiring of the table check.
 
 Last activity: 2026-10-19 - beta.71 cut in progress: Theo command-layer sync applied and verified by the navigator; quicks gct, k22, kl4, ksf landed; Codex's Phase 371 reviewed (371-CLAUDE-RELEASE-REVIEW.md, BLOCK then fixed by ksf); Codex's eureka-adapter wave held in stash@{0} until the cut; SEED-134 (Holonic Focus and Discovery Architecture) planted as critical next with ICM and Neo4j consults and a four-seat council on mindrian-eureka. Earlier: 2026-10-13 - RELEASED v2.0.0-beta.67 (tag at origin, npm latest and next, marketplace synced, website version pushed; post-release doctor --acceptance 24/24 after the eval refresh); placeholder now 2.0.0-beta.68; the cut needed four runs, each stop a real gate: Theo command-layer sync, registry-drift deprecation door (quick 261013-60k), section-command-ledger rebuild, then the post-publish eval refresh
-Last session: 2026-11-26T14:57:57.615Z
-Stopped at: Completed 400.4-11-PLAN.md (cold-start replay on a QA-shaped room, legs A1-A11 and A13, 13 ok; SEED-170 and SEED-171 filed; final hook pass matches the recorded base lines; runner PASSED=87 FAILED=0 KNOWN=9; Phase 400.4 plans 01-12 and 14 done, plan 13 moved to Phase 400.5; ready for phase verification)
+Last session: 2026-12-11T06:02:57.841Z
+Stopped at: Completed 407-02-PLAN.md
 
 **Quick 261108-asx (2026-11-08, hand-written; no gsd-tools state write used):** Phase 391 has 8 plans, summaries 01 to 06 (391-04 ended at owner cards C1 to C6, PENDING; 391-07 and 391-08 wait for owner tokens). Phase 389 has 14 plans, summaries 01 to 05 (389-02 ended at owner cards D1 to D11, PENDING; 389-06 to 389-13 are gated on owner tokens). Phase 390 has 5 plans, all with summaries (Wave 0 complete; 390-05 ended at group answers G1 to G6, PENDING; no cut executed). Release: v2.0.0-beta.81 is cut (tag 8455416a5 on origin, npm latest); repo is 2.0.0-beta.82 in progress; Phase 383 shipped partial, plan 383-11 (Windows retest) pending the owner; website step skipped on purpose. The frontmatter `stopped_at` above is the newer pointer.
 
