@@ -162,6 +162,56 @@ for (const [label, phrase] of G8) {
 check('G9 the file holds no em dash and no en dash', text !== null && !hasDash(text));
 check('G9 the file does not hold the word "independent"', text !== null && !/independent/i.test(text));
 
+// ---------------------------------------------------------------- sidecar and doc (G10 to G12)
+// Design 8.2 values. read_at is the authoring-time read of the local Theo build (2026-12-11).
+const SIDECAR_REL = 'data/minto-opportunity-theo-recipe.json';
+let sideText = null;
+let side = null;
+try {
+  sideText = fs.readFileSync(path.join(ROOT, SIDECAR_REL), 'utf8');
+  side = JSON.parse(sideText);
+} catch (e) {
+  check('G10 the sidecar exists and parses', false, String(e && e.message));
+}
+if (side) {
+  const SIDE_KEYS = ['_comment', 'surface', 'recipe_id', 'recipe_version', 'read_at', 'status', 'note'];
+  check('G10 the sidecar keys are exactly the design 8.2 keys in order', JSON.stringify(Object.keys(side)) === JSON.stringify(SIDE_KEYS), Object.keys(side));
+  check('G10 surface is "structure-argument opportunity mode"', side.surface === 'structure-argument opportunity mode', side.surface);
+  check('G10 recipe_id is "minto-opportunity-pyramid"', side.recipe_id === 'minto-opportunity-pyramid', side.recipe_id);
+  check('G10 recipe_version is the number 1', side.recipe_version === 1, side.recipe_version);
+  check('G10 read_at is the authoring-time read', side.read_at === '2026-12-11T13:35:56.423Z', side.read_at);
+  check('G10 status is "cited"', side.status === 'cited', side.status);
+  check('G10 _comment and note are non-empty strings', typeof side._comment === 'string' && side._comment.length > 0 && typeof side.note === 'string' && side.note.length > 0);
+  check('G10 the sidecar has no agent key (design 8.2 changes the key on purpose)', !('agent' in side));
+  check('G10 the sidecar holds no em dash and no en dash', !hasDash(sideText));
+  const note = String(side.note);
+  const G11 = [
+    ['the read was a local build read', 'local Theo build'],
+    ['the hosted Theo state', 'hosted Theo'],
+    ['the owner text is the authority', 'The owner method text is the authority'],
+    ['no Theo call at run time', 'makes no Theo call at run time'],
+    ['the pointer to design 8.3', 'design 8.3'],
+  ];
+  for (const [label, phrase] of G11) {
+    check('G11 the note states: ' + label, note.includes(phrase), phrase);
+  }
+  check('G11 the read_at in the note matches the sidecar', note.includes('2026-12-11'));
+}
+
+const docText = fs.readFileSync(path.join(ROOT, 'docs', 'THEO-CONSUMPTION.md'), 'utf8');
+const METHOD_LINE = 'These steps come from the MindrianOS method text, not from Theo this time.';
+const secAt = docText.indexOf('\n## The Minto opportunity recipe\n');
+const prevAt = docText.indexOf('\n## The decision-audit recipe\n');
+const section = secAt >= 0 ? docText.slice(secAt + 1).split(/\n## /)[0] : '';
+check('G12 the doc has the section "The Minto opportunity recipe" after "The decision-audit recipe"', secAt > prevAt && prevAt >= 0, { secAt, prevAt });
+check('G12 no section sits between the two recipe sections', prevAt >= 0 && secAt >= 0 && !docText.slice(prevAt + 1, secAt).slice(3).includes('\n## '));
+check('G12 the section names the sidecar', section.includes('`data/minto-opportunity-theo-recipe.json`'));
+check('G12 the section names the recipe id', section.includes('minto-opportunity-pyramid'));
+check('G12 the section holds the decision 18 line verbatim', section.includes(METHOD_LINE));
+check('G12 the section says a run-time read needs a typed Part 8 guard row (design 8.4)', section.includes('typed Part 8 guard row'));
+check('G12 the doc holds no em dash and no en dash', !hasDash(docText));
+check('G12 the module METHOD_LINE equals the doc line', mod.METHOD_LINE === METHOD_LINE, mod.METHOD_LINE);
+
 // ---------------------------------------------------------------- end
 console.log('passed=' + passed + ' failed=' + failed);
 process.exit(failed === 0 ? 0 : 1);
