@@ -421,7 +421,7 @@ check('K10 writeProvenanceEdge refuses bad input and writes the exact 3-key prop
 check('dash guard: no em or en dash in this test or the module', () => {
   for (const f of [__filename, MODULE_PATH]) {
     const t = fs.readFileSync(f, 'utf8');
-    assert.ok(t.indexOf('–') === -1 && t.indexOf('—') === -1, f);
+    assert.ok(t.indexOf(String.fromCharCode(0x2013)) === -1 && t.indexOf(String.fromCharCode(0x2014)) === -1, f);
   }
 });
 
