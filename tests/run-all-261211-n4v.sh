@@ -101,13 +101,22 @@ decision_audit_unchanged() {
 }
 run "decision-audit.cjs and agents/decision-auditor.md unchanged since N4V_BASE" decision_audit_unchanged
 
-# Dash gate: no U+2013 or U+2014 in any file changed since N4V_BASE (files that still exist).
+# Dash gate: no U+2013 or U+2014 in any file changed since N4V_BASE (files that still exist). .planning/STATE.md
+# holds the history of every session, so only the lines added since N4V_BASE are checked there.
 dash_gate() {
   local files=()
   local f
   while IFS= read -r f; do
+    [ "$f" = ".planning/STATE.md" ] && continue
     [ -f "$f" ] && files+=("$f")
   done < <(git diff --name-only "$N4V_BASE" HEAD)
+  local state_hits
+  state_hits="$(git diff "$N4V_BASE" HEAD -- .planning/STATE.md | grep '^+' | grep -v '^+++' | LC_ALL=C.UTF-8 grep -nP '[\x{2013}\x{2014}]')"
+  if [ -n "$state_hits" ]; then
+    echo ".planning/STATE.md lines added since N4V_BASE hold a dash:"
+    printf '%s\n' "$state_hits" | head -n 5
+    return 1
+  fi
   if [ "${#files[@]}" -eq 0 ]; then
     echo "no file changed since N4V_BASE"
     return 1
