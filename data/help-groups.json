@@ -140,6 +140,7 @@
       "commands": [
         "opportunities",
         "qualify-opportunity",
+        "commit",
         "explore-opportunity",
         "funding",
         "grade-grant",

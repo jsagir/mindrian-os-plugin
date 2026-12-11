@@ -7,8 +7,8 @@
     {
       "role": "posture",
       "path": "data/command-registry.json",
-      "digest": "55d08d03486a26dc052d4f2f3ac18ce68db18cac17e905c29992fab47c629fde",
-      "source_count": 113
+      "digest": "84844ef97ee1a78dfea895cbddaea5a6a1198f0dd8c4e7938ad55c292bf842f6",
+      "source_count": 114
     },
     {
       "role": "wiring",
@@ -19,8 +19,8 @@
     {
       "role": "ranked_next_reach",
       "path": "data/brain-orchestration-projection.json",
-      "digest": "1ed96e3a780570576d029d118dffe69e6ebb2dc3aa088b7bde5f7e6c4a2d1c20",
-      "source_count": 396
+      "digest": "b23a4c11114b48cef0a0a3859b50b37b9d405e459bf5f4738503cfedd5f498df",
+      "source_count": 398
     }
   ],
   "runtime_surfaces": [

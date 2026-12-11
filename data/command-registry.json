@@ -474,6 +474,36 @@
       "cynefin_label_status": "provisional"
     },
     {
+      "command": "/mos:commit",
+      "kind": "meta",
+      "surface": "navigator",
+      "visibility": null,
+      "frameworks": [],
+      "produces": null,
+      "executable": null,
+      "inputs": [],
+      "autonomous_safe": false,
+      "body_shape": "F.0",
+      "layer": "harness",
+      "serves_jtbd": [
+        "decide-pursue",
+        "compare-options"
+      ],
+      "teaching": "When you are ready to stand behind one choice in your room, /mos:commit records it as a commitment only after an independent reader has argued against it. A commitment is the only thing an export can name as backed.",
+      "jtbd_label": "Decide Pursue",
+      "jtbd_summary": "Decide if a venture / opportunity / approach is worth pursuing.",
+      "job_sentence": {
+        "when": "I am ready to stand behind one choice in my room",
+        "want": "to record it only after a fresh critic argues against it",
+        "so": "show later that it was audited or knowingly overridden",
+        "status": "provisional"
+      },
+      "fits_domains": null,
+      "move_type": null,
+      "move_type_weak": null,
+      "cynefin_label_status": null
+    },
+    {
       "command": "/mos:compare-ventures",
       "kind": "methodology",
       "surface": "navigator",

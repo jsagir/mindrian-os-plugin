@@ -531,5 +531,6 @@ export const WHY: Record<string, string> = {
   "/mos:visualize": "Deprecated alias",
   "/mos:whitespace": "When you suspect a gap exists in the room's coverage of a domain, /mos:whitespace runs HSI scoring across the artifact corpus to find under-explored zones",
   "/mos:wiki": "When you want to read the Data Room as linked wiki pages, /mos:wiki opens the wiki view",
-  "/mos:session-report": "When you have finished a conversation with Theo and want to see whether it fired the right things at the right time (did it reach a conclusion or circle, did it elevate across frames, did the gates fire), run /mos:session-report"
+  "/mos:session-report": "When you have finished a conversation with Theo and want to see whether it fired the right things at the right time (did it reach a conclusion or circle, did it elevate across frames, did the gates fire), run /mos:session-report",
+  "/mos:commit": "When you are ready to stand behind one choice in your room, /mos:commit records it as a commitment only after an independent reader has argued against it"
 }

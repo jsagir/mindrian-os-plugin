@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "builder": "scripts/build-mos-face.cjs",
-  "sourceHash": "b94d5b2ebad29b7db34f0a93651c58fc230f99e734222fe75cf9cf3bd71c8812",
+  "sourceHash": "168faf2dc71b610fe5e8f6d5c01d014c6306cb232fde43c6ed2f01e1cdf68288",
   "typescript": "7.0.2",
   "importRewrite": false,
   "files": {
@@ -9,7 +9,7 @@
     "assets/asset-d96217b320.js": "9ba50a842158058aabc91356eea3f12c7de0ade619c13c7b3ad1cc6b50ce0d75",
     "assets/asset-fa8504998f.json": "e54e7c6a3c11a039059fb47833b09e865cd3981e2910b4f13571e87c06682da2",
     "bind.js": "ef9ef1ce66d828ed1dae448d68687478cac7a17f27360e9464db3d859e1b3b17",
-    "commands.js": "fc1ce04bb5b4d7731784619132e67686a431db6c5636f4cbfba09ec3186756cc",
+    "commands.js": "3a84cb30cf6b3a863a88183cdf5f66948ec8eb37bb7b52a6449b5a5e9122cce4",
     "face-events.js": "72d6c439025f2f45072b2467b358957d4e4b9f335f105a661c90834c35d8f3a4",
     "face.js": "977094d2695555f616e8b93019e3229fe7477999d417d7f81081d8d955d5e4e1",
     "focus.js": "d96c21386704b1962292974cfeacfccbfd7f3da40d418af8a355cda30ab47737",
