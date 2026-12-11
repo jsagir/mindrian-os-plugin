@@ -3529,6 +3529,12 @@
       "name": "competitor-watch-fetcher"
     },
     {
+      "id": "agent:decision-auditor",
+      "kind": "agent",
+      "methodology_tier": "mindrian-operation",
+      "name": "decision-auditor"
+    },
+    {
       "id": "agent:dominant-design-researcher",
       "kind": "agent",
       "methodology_tier": "mindrian-operation",

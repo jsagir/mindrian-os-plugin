@@ -145,8 +145,8 @@ function methodErrors(text) {
 
 function forbiddenErrors(text) {
   const e = [];
-  if (/—/.test(text)) e.push('em dash');
-  if (/–/.test(text)) e.push('en dash');
+  if (/\u2014/.test(text)) e.push('em dash');
+  if (/\u2013/.test(text)) e.push('en dash');
   if (text.includes('brain_')) e.push('brain_ tool name');
   if (text.includes('mcp__')) e.push('mcp__ name');
   if (/mckinsey/i.test(text)) e.push('firm name');
