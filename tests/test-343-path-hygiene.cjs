@@ -58,8 +58,10 @@ const REQUIRED_ANCHORS = [
   'writeEdge',
   'memory-events.cjs',
   'rs-sqlite-mirror.cjs',
-  'typed-claim.cjs:121',
-  'reasoning-write.cjs:185',
+  // Quick 261211-j90: the provenance section was rewritten to match the code; the two anchors moved to the
+  // measured lines it now cites (function writeClaimNode, and the filed-artifact writeEdge call).
+  'typed-claim.cjs:385',
+  'reasoning-write.cjs:259',
   'SOURCED_FROM',
   'D-169-11',
   'PRAGMA table_info',

@@ -1,6 +1,7 @@
 # HANDOFF 2026-11-24: room wiring faults found in real use (CRITICAL, next bug fix)
 
 **Status:** open. Nothing here is fixed. No code in this repository was changed by the session that wrote this.
+**Status update 2026-12-11 (quick 261211-j90):** item 4 (claims born unconnected) is fixed on main for claim_write, the meeting tool and artifact_file (commits 2001db273, 5a8ecae9a, 518800ffe). It is not live until a release. Existing rooms are not repaired. The CLI /mos:file-meeting skill gap is open: it writes its claims before the meeting is named. Items 1 to 3 and 5 to 12 stay open.
 **Found on:** 2.0.0-beta.87, Claude Code on Windows, while the owner built a real room in one working day.
 **What the owner said:** "why didn't it get wired automatically, this is a MindrianOS bug".
 
