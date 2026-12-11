@@ -198,6 +198,8 @@ async function main() {
             ? 'meeting file-transcript <roomDir> --meeting-file <meeting.json> --transcript-file <transcript.md>'
             : 'meeting claims <roomDir> --claims-file <claims.json>';
           if (!room || room.startsWith('--') || flags.bad) await usageExit(usage);
+          // Quick 261211-n4v (N5): stdout is a JSON contract; drop the node:sqlite ExperimentalWarning (scripts/research-planner.cjs:65 pattern).
+          process.removeAllListeners('warning');
           const meetingFiling = require('../lib/core/meeting-filing.cjs');
           let result;
           if (subcommand === 'file-transcript') {

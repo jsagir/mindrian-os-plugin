@@ -221,9 +221,13 @@ async function main() {
     const nySummer = withTZ('America/New_York', () => R('2026-07-09 10:00'));
     check('Z3b host America/New_York: a zone-less summer time uses the summer offset (14:00Z, -240)',
       !!nySummer && nySummer.validAtMs === Date.UTC(2026, 6, 9, 14) && !!zoneOf(nySummer) && nySummer.zone.offset_minutes === -240, brief(nySummer));
-    const gap = R('2026-03-27 02:30 Asia/Jerusalem');
-    check('Z3b a local time that does not exist (02:30 on the switch day) moves forward to 03:30 local (00:30Z, offset 180)',
-      !!gap && gap.validAtMs === Date.UTC(2026, 2, 27, 0, 30) && !!zoneOf(gap) && gap.zone.offset_minutes === 180, brief(gap));
+    const gap = R('2026-03-29 01:30 Europe/London');
+    check('Z3b a named-zone local time that does not exist (01:30 on the London spring-forward day) moves forward to 02:30 BST (01:30Z, offset 60)',
+      !!gap && gap.validAtMs === Date.UTC(2026, 2, 29, 1, 30) && !!zoneOf(gap) && gap.zone.offset_minutes === 60, brief(gap));
+    // Measured chrono limit (results.js isValidDate checks the wall time with a host-zone Date): a zone-less wall
+    // time inside the host gap hour gives null, so the gate blocks and asks again.
+    const hostGap = R('2026-03-27 02:30');
+    check('Z3b a zone-less local time inside the host gap hour (02:30 on 2026-03-27, host Asia/Jerusalem) gives null', hostGap === null, brief(hostGap));
     const rep = R('2026-10-25 01:30 Europe/London');
     check('Z3b a repeated local time (01:30 on the London fall-back day) gives one fixed instant (01:30Z, offset 0)',
       !!rep && rep.validAtMs === Date.UTC(2026, 9, 25, 1, 30) && !!zoneOf(rep) && rep.zone.offset_minutes === 0, brief(rep));
