@@ -15,7 +15,7 @@
   "row_depth": 12,
   "built_from": {
     "recorded_sha256": "ca985e966c8372ccd658afd09c46370145bb9b34247ba1f611ddcdaa05e40917",
-    "registry_labels_sha256": "03b79c4ad6317e1b0fb387c64e58765457637f71d73294093dcd38c80534b1f6",
+    "registry_labels_sha256": "3b9c9633e6bf810b574246b9edbb918b3d593541c0580f44402f55478ad02411",
     "scope_sha256": "58716020f371395d58c59dab4f63bb1338a16110f69b9efeecc69d45c6810397",
     "live_scope_sha256": "1c597ae8e61b904dc4696a03f80a6b17839721488629eb406da18e0237a6170e",
     "deprecated_resolved": 3,

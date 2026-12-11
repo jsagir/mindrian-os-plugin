@@ -107,6 +107,9 @@ NEIGHBOURS=(
   tests/test-400-description-budget.cjs
   tests/test-274-script-invocation-anchoring.cjs
   tests/test-365-b5-renders.cjs
+  # Plan 407-11 guard: the decision-advisor table hashes the registry labels; /mos:commit (407-10)
+  # changed them, so a table that is not rebuilt with the registry fails B2 here.
+  tests/test-399-table.cjs
 )
 for t in "${NEIGHBOURS[@]}"; do
   run "neighbour: $t" node "$t"
