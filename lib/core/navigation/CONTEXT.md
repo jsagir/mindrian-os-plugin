@@ -26,7 +26,9 @@ The provenance edge is `SOURCED_FROM` (`edges.cjs:854`; design commentary at `ed
 
 An explicit source may point at a node not yet filed (the legal dangling endpoint below; the reply says `target_found` false). An inferred source must exist as a node row. Callers that do not opt in (close-loop, room birth, edge-writer, graph derivation, grade grant and the scripts) still write no provenance edge.
 
-The remaining gap: the CLI `/mos:file-meeting` skill writes its claims before the meeting is named, so those claims have no source at write time. Cross-claim edges and the repair of existing rooms stay Phase 273 territory; see `docs/343-ROOM-GRAPH-CENSUS-DECISIONS.md` section 5 for the blast radius.
+Quick 261211-k2m closed the CLI gap: `/mos:file-meeting` names the meeting and indexes its transcript at Step 2b, then writes each claim with the meeting tool's options, so its claims link at birth too. `writeProvenanceEdge` in `typed-claim.cjs` is the one provenance edge writer (properties relation, origin, via).
+
+Existing rooms are repaired by `lib/core/claim-provenance-repair.cjs` through `scripts/repair-claim-provenance.cjs`: a dry run by default, `--apply` in one write unit per room, edges only, certainty only (an absent or ambiguous source is listed, never guessed). Cross-claim edges stay Phase 273 territory; see `docs/343-ROOM-GRAPH-CENSUS-DECISIONS.md` section 5 for the blast radius.
 
 ## Why a dangling endpoint is legal
 

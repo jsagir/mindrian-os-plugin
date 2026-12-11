@@ -2,6 +2,7 @@
 
 **Status:** open. Nothing here is fixed. No code in this repository was changed by the session that wrote this.
 **Status update 2026-12-11 (quick 261211-j90):** item 4 (claims born unconnected) is fixed on main for claim_write, the meeting tool and artifact_file (commits 2001db273, 5a8ecae9a, 518800ffe). It is not live until a release. Existing rooms are not repaired. The CLI /mos:file-meeting skill gap is open: it writes its claims before the meeting is named. Items 1 to 3 and 5 to 12 stay open.
+**Status update 2026-12-11 (quick 261211-k2m):** the item 4 CLI /mos:file-meeting path is fixed on main (commits 37c104833, e15f692dd, 82a81ed00): Step 2b names the meeting and indexes its transcript before the first claim, and every claim links to it at birth. Existing rooms are repaired with `node scripts/repair-claim-provenance.cjs <room-dir>`, a dry run by default that writes only with `--apply`. It is not live until a release. Items 1 to 3 and 5 to 12 stay open.
 **Found on:** 2.0.0-beta.87, Claude Code on Windows, while the owner built a real room in one working day.
 **What the owner said:** "why didn't it get wired automatically, this is a MindrianOS bug".
 
