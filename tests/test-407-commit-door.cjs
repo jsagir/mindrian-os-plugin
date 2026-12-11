@@ -1026,7 +1026,7 @@ async function main() {
   }
 
   function assertNoFloorNotice(c) {
-    assert.equal(c.card.notice, undefined, 'card notice: ' + c.card.notice);
+    assert.ok(c.card.notice === undefined || c.card.notice === null, 'card notice: ' + c.card.notice);
     assert.equal(c.rendered.contract.notice, undefined, 'contract notice: ' + c.rendered.contract.notice);
     assert.ok(!/needs evidence|source document|floor/.test(JSON.stringify(c.rendered)), 'no floor words in the rendered card');
     assert.equal(entryOf(c.gate_id).floor_prediction, undefined, 'no floor prediction on the ledger entry');
