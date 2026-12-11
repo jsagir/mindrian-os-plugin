@@ -57,6 +57,8 @@ TESTS_407=(
   tests/test-407-commit-command.cjs
   tests/test-407-part8.cjs
   tests/test-407-theo-sync.cjs
+  # Gap closure 407: pins kill-test arm 1 (agents/decision-auditor.md) to the Codex freeze.
+  tests/test-407-freeze-pin.cjs
 )
 
 # Leg "407 test list": the list must equal `ls tests/test-407-*.cjs`.
