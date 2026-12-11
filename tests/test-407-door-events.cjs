@@ -163,7 +163,8 @@ async function main() {
     // R4 wrote exactly 2 rows; R1 to R3 wrote none.
     assert.equal(countEvents(db), reservedBefore + 2);
     assert.ok(Array.isArray(graphTools.RESERVED_DEDUPE_PREFIXES), 'RESERVED_DEDUPE_PREFIXES is exported');
-    assert.deepEqual(Array.from(graphTools.RESERVED_DEDUPE_PREFIXES), ['gate_answer:', 'decision_audit:', 'decision_audit_override:']);
+    // Phase 408 plan 02 (CTO-12, CTO-13): gate_raised: and opportunity_pyramid_filed: join the list.
+    assert.deepEqual(Array.from(graphTools.RESERVED_DEDUPE_PREFIXES), ['gate_answer:', 'decision_audit:', 'decision_audit_override:', 'gate_raised:', 'opportunity_pyramid_filed:']);
     assert.equal(Object.isFrozen(graphTools.RESERVED_DEDUPE_PREFIXES), true);
   }));
 
