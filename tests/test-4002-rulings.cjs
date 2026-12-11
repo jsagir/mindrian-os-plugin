@@ -346,7 +346,7 @@ function roomDbEvents(room) {
   }
 }
 
-check('G8. with a room.db each ruling adds one decision_captured event with ids and the value only; EVENT_TYPES size stays 106', async () => {
+check('G8. with a room.db each ruling adds one decision_captured event with ids and the value only; EVENT_TYPES size stays 108', async () => {
   const run = mkRun({ pos: TWO });
   const roomDbMod = require(path.join(ROOT, 'lib', 'core', 'room-db.cjs'));
   roomDbMod.closeRoomDb(roomDbMod.openRoomDb(run.room));
@@ -374,7 +374,8 @@ check('G8. with a room.db each ruling adds one decision_captured event with ids 
   assert.deepEqual(events.map(e => e.props.tension_id).sort(), out.tensions.map(t => t.id).sort());
   assert.deepEqual(events.map(e => e.props.ruling).sort(), ['both_hold', 'side_a']);
   const memoryEvents = require(path.join(ROOT, 'lib', 'core', 'navigation', 'memory-events.cjs'));
-  assert.equal(memoryEvents.EVENT_TYPES.size, 106);
+  // Phase 407 plan 02 added decision_audit_requested and decision_audit_override.
+  assert.equal(memoryEvents.EVENT_TYPES.size, 108);
   // No claim node was written by the ruling: the nodes are hat bookkeeping and memory events only.
   const navigation = require(path.join(ROOT, 'lib', 'core', 'navigation.cjs'));
   const db = navigation.openRoomDbForCaller(run.room);

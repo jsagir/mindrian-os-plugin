@@ -142,7 +142,8 @@ try {
 // MOVING: later phases add event types (365-04 and others); R-353-K's intent, that phase 353 added none, is unchanged.
 // Re-measure with node -e when another phase adds one.
 const memoryEvents = require(path.join(REPO, 'lib', 'core', 'navigation', 'memory-events.cjs'));
-check('EVENT_TYPES.size is 106 (measured 2026-10-06)', memoryEvents.EVENT_TYPES.size === 106);
+// Phase 407 plan 02 added decision_audit_requested and decision_audit_override (106 to 108).
+check('EVENT_TYPES.size is 108 (measured 2026-12-11)', memoryEvents.EVENT_TYPES.size === 108);
 
 console.log('');
 console.log('PASS=' + PASS + ' FAIL=' + FAIL);
