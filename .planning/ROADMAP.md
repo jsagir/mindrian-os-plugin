@@ -4560,3 +4560,16 @@ Plans:
 Plans:
 
 - [ ] TBD (run /gsd-plan-phase 405 after the EGM round is clean)
+
+### Phase 407: Decision audit v1: the commit door (one commit_decision door for pursue, adopt and recommend, with a fresh-context audit inside it; exports that name a commitment need its licence, every other export runs as before stamped exploration)
+
+**Goal:** One commit door (`commit_decision`, `/mos:commit`) is the only way to record pursue, adopt or recommend. A fresh-context read-only auditor argues against each draft (constraints and known costs, strongest alternative, failure threshold, base and stress case, watch gates; findings triaged body, backup, drop); every body finding is answered on its own card or the navigator overrides knowingly (`no_audit`, recorded). An export that names a commitment (`--commitment <id>`) needs its licence; every other export runs as before, never refused, stamped exploration. No room is ever blocked at its start (R-E). Reviewed design: docs/designs/2026-12-10-decision-audit-from-hire-your-mck.md (revision 5) with plan T1 to T14; review trail docs/designs/2026-12-10-decision-audit-EGM-review.md.
+**Requirements**: DA407-01 to DA407-14 (one per design task T1 to T14)
+**canon_parts:** [3, 8, 9, 11, 12]
+**Rollback:** checkpoint decision-audit-v1 (tag rollback/decision-audit-v1-start, docs/rollback/LEDGER.md); close it when the phase ends.
+**Depends on:** none (design reviewed through four Goldfish rounds; owner rulings Q1 to Q9, R-A to R-E)
+**Plans:** 0 plans
+
+Plans:
+
+- [ ] TBD (run /gsd-plan-phase 407 to break down)
