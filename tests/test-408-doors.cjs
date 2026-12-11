@@ -43,6 +43,8 @@ const navigation = require(path.join(REPO, 'lib', 'core', 'navigation.cjs'));
 const roomDbMod = require(path.join(REPO, 'lib', 'core', 'room-db.cjs'));
 const nodeInsert = require(path.join(REPO, 'lib', 'core', 'node-insert.cjs'));
 const gateModule = require(path.join(REPO, 'lib', 'mcp', 'tools', 'gate.cjs'));
+const da = require(path.join(REPO, 'lib', 'core', 'navigation', 'decision-audit.cjs'));
+const gateLedger = require(path.join(REPO, 'lib', 'mcp', 'gate-ledger.cjs'));
 const { buildRoom369, writeRegistry } = require(path.join(__dirname, 'helpers', 'fixture-room-369.cjs'));
 const { writeSessionBinding } = require(path.join(REPO, 'lib', 'core', 'session-binding.cjs'));
 
@@ -187,6 +189,25 @@ async function cardVerdict(H, sid, subjectId, verdict) {
 
 const SID_D1 = 'sess-408-02-d1';
 const SID_E = 'sess-408-02-elicit';
+const SID_D2 = 'sess-408-02-d2';
+
+const NOT_QUALIFIED_MESSAGE = 'This draft is about an opportunity that is still a candidate, so nothing was written. Qualify the opportunity first, then open a new draft.';
+
+function draftCount(roomDir) {
+  return withDb(roomDir, (db) => db.prepare('SELECT COUNT(*) AS n FROM nodes WHERE id LIKE ?').get(da.CONSTANTS.DRAFT_PREFIX + '%').n);
+}
+
+let verbSeq = 0;
+function openDraft(roomDir, aboutId) {
+  verbSeq += 1;
+  return withDb(roomDir, (db) => navigation.openCommitDraft(db, roomDir, {
+    aboutNodeId: aboutId, commitVerb: 'pursue', statement: 'We pursue fixture item ' + verbSeq + '.',
+  }));
+}
+
+function readiness(roomDir, commitId, opts) {
+  return withDb(roomDir, (db) => navigation.commitReadiness(db, commitId, opts));
+}
 
 async function main() {
   // ==============================================================================
@@ -302,6 +323,124 @@ async function main() {
     assert.ok(Array.isArray(set), 'OPPORTUNITY_CONFIRM_LIFECYCLES is exported in _internal');
     assert.deepEqual(Array.from(set), ['qualified', 'explored', 'promoted']);
     assert.equal(Object.isFrozen(set), true);
+  });
+
+  // ==============================================================================
+  // Task 2: door 2 in openCommitDraft and commitReadiness (T17, CTO-28)
+  // ==============================================================================
+  const R2 = newRoom(2);
+  bindSession(SID_D2, R2.slug);
+  const H2 = boot(R2.roomDir);
+
+  await leg('D2-1 openCommitDraft on a candidate opportunity refuses about_node_not_qualified and writes no draft', async () => {
+    const opp = mintOpp(R2.roomDir, 'candidate');
+    const n0 = draftCount(R2.roomDir);
+    const res = openDraft(R2.roomDir, opp);
+    assert.equal(res.ok, false, JSON.stringify(res));
+    assert.equal(res.reason, 'about_node_not_qualified');
+    assert.equal(draftCount(R2.roomDir), n0);
+  });
+
+  await leg('D2-2 openCommitDraft on a parked opportunity refuses about_node_not_qualified and writes no draft', async () => {
+    const opp = mintOpp(R2.roomDir, 'parked');
+    const n0 = draftCount(R2.roomDir);
+    const res = openDraft(R2.roomDir, opp);
+    assert.equal(res.ok, false, JSON.stringify(res));
+    assert.equal(res.reason, 'about_node_not_qualified');
+    assert.equal(draftCount(R2.roomDir), n0);
+  });
+
+  await leg('D2-3 a qualified opportunity and a claim about node each open a draft', async () => {
+    const opp = mintOpp(R2.roomDir, 'qualified');
+    const a = openDraft(R2.roomDir, opp);
+    assert.equal(a.ok, true, JSON.stringify(a));
+    const b = openDraft(R2.roomDir, R2.claims[0]);
+    assert.equal(b.ok, true, JSON.stringify(b));
+  });
+
+  await leg('D2-4 a draft on a qualified opportunity that moves to parked: commitReadiness refuses about_node_not_qualified', async () => {
+    const opp = mintOpp(R2.roomDir, 'qualified');
+    const open = openDraft(R2.roomDir, opp);
+    assert.equal(open.ok, true, JSON.stringify(open));
+    const moved = setLifecycle(R2.roomDir, opp, 'parked');
+    assert.equal(moved.ok, true, JSON.stringify(moved));
+    const r = readiness(R2.roomDir, open.commit_id);
+    assert.equal(r.ok, false, JSON.stringify(r));
+    assert.equal(r.reason, 'about_node_not_qualified');
+  });
+
+  await leg('D2-5 overrideMode true cannot pass door 2; a qualified opportunity in override mode is ok with mode override (CTO-28)', async () => {
+    const opp = mintOpp(R2.roomDir, 'qualified');
+    const open = openDraft(R2.roomDir, opp);
+    assert.equal(open.ok, true, JSON.stringify(open));
+    const ok = readiness(R2.roomDir, open.commit_id, { overrideMode: true });
+    assert.equal(ok.ok, true, JSON.stringify(ok));
+    assert.equal(ok.mode, 'override');
+    assert.equal(setLifecycle(R2.roomDir, opp, 'parked').ok, true);
+    const r = readiness(R2.roomDir, open.commit_id, { overrideMode: true });
+    assert.equal(r.ok, false, JSON.stringify(r));
+    assert.equal(r.reason, 'about_node_not_qualified');
+  });
+
+  await leg('D2-6 order: a missing draft is commit_unknown; commit_status set is commit_confirmed_elsewhere before the lifecycle check', async () => {
+    const unknown = readiness(R2.roomDir, 'cmt_00000000000000ff');
+    assert.equal(unknown.ok, false);
+    assert.equal(unknown.reason, 'commit_unknown', JSON.stringify(unknown));
+    const opp = mintOpp(R2.roomDir, 'qualified');
+    const open = openDraft(R2.roomDir, opp);
+    assert.equal(open.ok, true, JSON.stringify(open));
+    assert.equal(setLifecycle(R2.roomDir, opp, 'parked').ok, true);
+    withDb(R2.roomDir, (db) => da.updateDoorProps(db, da.CONSTANTS.DRAFT_PREFIX + open.commit_id, { commit_status: 'committed' }));
+    for (const opts of [undefined, { overrideMode: true }]) {
+      const r = readiness(R2.roomDir, open.commit_id, opts);
+      assert.equal(r.ok, false, JSON.stringify(r));
+      assert.equal(r.reason, 'commit_confirmed_elsewhere');
+    }
+  });
+
+  await leg('D2-7 commit_decision op open on a candidate opportunity returns about_node_not_qualified', async () => {
+    const opp = mintOpp(R2.roomDir, 'candidate');
+    const n0 = draftCount(R2.roomDir);
+    const res = await H2.door({ op: 'open', about_node_id: opp, commit_verb: 'pursue', statement: 'We pursue the candidate.' }, SID_D2);
+    assert.equal(res.ok, false, JSON.stringify(res));
+    assert.equal(res.reason, 'about_node_not_qualified');
+    assert.equal(draftCount(R2.roomDir), n0);
+  });
+
+  await leg('D2-8 the door 2 lifecycle set equals the door 1 set; REFUSAL_CODES keeps its 9 members without the new reason', async () => {
+    assert.ok(Array.isArray(da.QUALIFIED_OPPORTUNITY_LIFECYCLES), 'QUALIFIED_OPPORTUNITY_LIFECYCLES is exported');
+    assert.equal(Object.isFrozen(da.QUALIFIED_OPPORTUNITY_LIFECYCLES), true);
+    assert.deepEqual(Array.from(da.QUALIFIED_OPPORTUNITY_LIFECYCLES), Array.from(gateModule._internal.OPPORTUNITY_CONFIRM_LIFECYCLES));
+    assert.equal(da.CONSTANTS.REFUSAL_CODES.length, 9);
+    assert.equal(da.CONSTANTS.REFUSAL_CODES.indexOf('about_node_not_qualified'), -1);
+  });
+
+  await leg('D2-9 an approve on a drawn override commit card whose opportunity left qualified refuses with the plain message and next step', async () => {
+    const opp = mintOpp(R2.roomDir, 'qualified');
+    const open = await H2.door({ op: 'open', about_node_id: opp, commit_verb: 'adopt', statement: 'We adopt the qualified opportunity.' }, SID_D2);
+    assert.equal(open.ok, true, JSON.stringify(open));
+    const drawn = await H2.door({ op: 'draw_commit', commit_id: open.commit_id, override: 'no_audit' }, SID_D2);
+    assert.equal(drawn.ok, true, JSON.stringify(drawn));
+    assert.equal(setLifecycle(R2.roomDir, opp, 'parked').ok, true);
+    // The card cites the about node as evidence, so the move first reads as a change of the card's
+    // evidence: stale_subject, which never consumes the gate (the order holds: stale before readiness).
+    const stale = await H2.answer(drawn.gate_id, ['approve'], 'approve', SID_D2);
+    assert.equal(stale.ok, false, JSON.stringify(stale));
+    assert.equal(stale.reason, 'stale_subject', JSON.stringify(stale));
+    // Test-only setup: record the about node's current revision on the live ledger entry, so the card
+    // reads as drawn after the move (the case of a card drawn before door 2 existed, design 7.2, R14.18).
+    // The answer then reaches the commit door's readiness check.
+    const entry = gateLedger._internal._ledger.get(drawn.gate_id);
+    assert.ok(entry && entry.evidenceRevisions && Object.prototype.hasOwnProperty.call(entry.evidenceRevisions, opp), 'the card recorded the about node revision');
+    entry.evidenceRevisions[opp] = withDb(R2.roomDir, (db) => navigation.readEntityRevision(db, 'node', opp));
+    const res = await H2.answer(drawn.gate_id, ['approve'], 'approve', SID_D2);
+    assert.equal(res.ok, false, JSON.stringify(res));
+    assert.equal(res.reason, 'about_node_not_qualified', JSON.stringify(res));
+    assert.equal(res.message, NOT_QUALIFIED_MESSAGE);
+    assert.equal(res.next, 'qualify the opportunity');
+    const draft = withDb(R2.roomDir, (db) => da.readDraft(db, open.commit_id));
+    assert.equal(draft.review_status, 'proposed');
+    assert.equal(Object.prototype.hasOwnProperty.call(draft.properties, 'commit_status'), false, 'no commitment recorded');
   });
 
   console.log('test-408-doors: passed=' + passed + ' failed=' + failed);
