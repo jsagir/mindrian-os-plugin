@@ -1,444 +1,513 @@
-# SEED-174 design: the opportunity mode of /mos:structure-argument (revision 2)
+# SEED-174 design: the opportunity mode of /mos:structure-argument (revision 3)
 
-Elephant step of the EGM method. Revision 1 is dated 2026-12-11. Revision 2 is also dated 2026-12-11 and is the resolve step: it applies owner rulings OR-1 to OR-4, the CTO decisions, and one outcome for every Blocker and Major of the four Goldfish reviews (section 15). Design only: nothing in code, commands or skills changes with this file.
+Elephant step of the EGM method. All revisions are dated 2026-12-11. Revision 2 applied owner rulings OR-1 to OR-4 and resolved round 1 of the Goldfish review. Revision 3 resolves round 2 (two reviews, both NOT READY), adds CTO decisions CTO-11 to CTO-24, and records the Theo recipe read. Design only: nothing in code, commands or skills changes with this file.
 
-Facts are numbered as in `docs/designs/2026-12-11-minto-opportunity-mode-RESEARCH.md` revision 2 (for example R6.9 = research row 6.9).
+Facts are numbered as in `docs/designs/2026-12-11-minto-opportunity-mode-RESEARCH.md` revision 3 (for example R14.4 = research row 14.4).
 
-Requirement tags:
-- **[OWNER]**: required by the owner's method text (line numbers point at it) or by an owner ruling.
-- **[CTO]**: a technical decision of the main session, recorded with its evidence.
-- **[DESIGN]**: a design choice of this file.
-- **[HOUSE]**: a standing house rule (Canon, decisions, style).
-
-Claim marks: PROVEN, ASSUMED, UNVERIFIED (as in the research file).
+Tags: **[OWNER]** owner text or ruling; **[CTO]** technical decision of the main session; **[DESIGN]** a choice of this file; **[HOUSE]** a standing house rule. Marks: PROVEN, ASSUMED, UNVERIFIED.
 
 ---
 
 ## A. Owner rulings (card, 2026-12-11; locked)
 
-- **OR-1 Candidates: "Bank them, close doors".** Candidates are saved as real opportunity candidates linked to their pyramid, through the writer `/mos:bono` already uses (`writeCloseLoop`), with a candidate-only option. No third writer. The two back doors close in this phase: a general gate card must not confirm an opportunity at lifecycle `candidate` (reason `opportunity_not_qualified`), and the commit door must refuse an opportunity at lifecycle `candidate` as its about node (reason `about_node_not_qualified`). This reverses the revision 1 line "no changes to /mos:commit".
+- **OR-1 Candidates: "Bank them, close doors".** Candidates are saved as real opportunity candidates linked to their pyramid, through the writer `/mos:bono` already uses (`writeCloseLoop`), with a candidate-only option. No third writer. The general gate card must not confirm an opportunity at lifecycle `candidate` (reason `opportunity_not_qualified`); the commit door must refuse it as its about node (reason `about_node_not_qualified`).
 - **OR-2 Room read: "Read once, then tag".** One room read before the reasoning, then no tools; every line tagged `reasoning` or `room:<source>`; no number on a `reasoning` line.
 - **OR-3 Question card: "One small card"** to confirm or reword the strategic question; then no stop until filing.
-- **OR-4 Findability: "Add one help line".** One clause is added to the command's help and job text so routing can find the mode. Every pin and baseline that moves is listed with measured values (section 11).
+- **OR-4 Findability: "Add one help line".** One clause in the command's help and job text; every pin and baseline that moves is listed with measured values.
 
-## B. CTO decisions (technical; recorded with evidence)
+## B. CTO decisions
+
+### B.1 Kept from revision 2 (wording updated where round 2 required it)
 
 | Id | Decision | Evidence |
 |----|----------|----------|
-| CTO-1 | v1 makes zero Theo or brain calls at run time. The sidecar `data/minto-opportunity-theo-recipe.json` is static (`recipe_id` null, `status` "none (no Theo recipe yet)"). The decision 18 line shows on every run. The authoring-time recipe read is a later phase. | R4.5 (no recipe), R9.2 (sidecar is authoring-time only), R4.2 (base steps land an answer), R4.4 (the hook blocks a non-handle name). Reviews: design F7, codebase 10, readiness M7, zoom-out 5a. |
-| CTO-2 | v1 files from Claude Code only, through a core module plus a CLI script on the `pyramid-seed-run.cjs` precedent; the script also holds the deterministic validator. No new MCP op in v1. The Desktop chat shows the pyramid with its label and says that filing runs from Claude Code (a stated tri-polar skip, bono.md precedent). The MCP op is v1.1. | R6.1 (the `section` regex makes JSON payloads unreachable over MCP), R6.7 (bono's stated skip). Reviews: readiness B1, zoom-out 4 and 5b, design F8. |
-| CTO-3 | The candidate write requires an answered gate receipt bound to the exact candidate set. This is also the chain fence in code. `autonomous_safe` stays `true`. | R3.10 (Seed fence is text; its outside action is hash-gated), R10.5.5, R5.16 (caller-chosen gate_id, `readGateState`, `readRaisedGate`). Reviews: readiness B2, design F4, codebase 8 and 9, zoom-out 10. |
-| CTO-4 | The pyramid artifact is filed at `opportunity-bank/<slug>/<slug>.md` (a folder per artifact, decision 16) through the core `fileArtifact` with `section: "opportunity-bank/<slug>"`. `listOpportunities` reads only top-level `.md` entries, so the folder is not listed. | R6.9 (non-recursive, `.md` filter), R6.10 (MCP `artifact_file` cannot nest; the core function accepts a contained sub-path). The reviews disagreed (codebase 2 said "cannot nest"; zoom-out 7 and design F6 proposed a folder): both are right for different layers. |
-| CTO-5 | `fileArtifact` is called with `epistemicType: 'hypothesis'`. The revision 1 frontmatter "fix" is dropped. The Artifact node stays `observation` (bookkeeping by design). `writeOpportunityNode` gains an optional `epistemic_type` (`hypothesis` or `recommendation`; default unchanged); the candidate-only close-loop path passes `hypothesis`. | R6.11, R6.12, R6.3; close-loop calls `writeOpportunityNode` itself (R6.5), so the option passes through. Reviews: codebase 1 and 6, design F2 and F10, zoom-out 8, readiness M4. |
-| CTO-6 | Edges follow the opportunity contract: DERIVED_FROM to the pyramid's `claim:artifact:<id>` node and SUPPORTS to each `room:<node id>`, through `linkOpportunityEvidence`, in the same transaction as the node. The write refuses `pyramid_source_missing` or `room_source_unknown` when a target node is missing. Candidate identity is keyed on the pyramid artifact (`sessionId = "pyramid-" + artifact_id`); a rerun that finds the node refuses `candidate_exists` and reports its state. | R6.4, R5.11, R6.3 (merge keeps state), filing.cjs 833-839. Reviews: codebase 4 and 5, design F3 and F11, readiness M1, zoom-out 9. |
-| CTO-7 | The command body reads the base reference only for quick, deep and seed. The opportunity block is fenced (`<!-- opportunity:start -->` / `<!-- opportunity:end -->`), byte-equal in command and skill, and reads its own reference. The MCP `methodology` route serves the base reference by command name; the base reference gains a short closing section that says the mode does not use it and is not offered over that tool in v1. | R3.9, R3.22, R3.12. Reviews: zoom-out 1 and 3, design F5. |
-| CTO-8 | Next-move card in v1: challenge the assumptions, keep sharpening, stop; plus a fixed line that qualify is not live yet. No "Qualify now". | R5.7, R5.12. Reviews: readiness M2, zoom-out 12. |
-| CTO-9 | One merged filing card: multi-select of the candidates plus one "pyramid only" item, instead of two cards. No review gave a reason against it. | zoom-out 5c. |
-| CTO-10 | The fresh-context reasoner is a new sibling agent, `agents/opportunity-pyramid-reasoner.md`, on the house rule "a new sibling agent, never a repurposed agent". | R11 (agent precedent headers). Review: codebase 13. |
+| CTO-1 | **The mode's own steps (S0 to S14) make zero Theo or brain calls.** The ban runs to the end of S14; the block tells the model not to call `brain_*`, `suggest_next` or any Theo tool before the next-move card is answered. Ambient hooks are outside the mode: the UserPromptSubmit hook can start Brain derivation with generic section handles during the same session (R14.23); Part 8 holds for those calls, and this design does not claim them. The sidecar is filled at authoring time from the recipe read (section 8). | R14.1, R14.23, R9.2. Round 2: design M4. |
+| CTO-2 | v1 files from Claude Code only (core module plus CLI script; the script holds the validator). No new MCP op in v1. The Desktop chat shows the pyramid with its labels and says filing runs from Claude Code. The MCP op is v1.1. | R6.1, R6.7. |
+| CTO-3 | **The filing write requires an answered gate receipt bound to the exact candidate text (section 5).** The receipt proves that the card was drawn with these candidates and answered approve. **It does not prove that a person answered:** a model relay is recorded `answered_via: mcp_relayed` (R14.8), and a model in a chain can draw and answer the card itself. No readable "chain run is active" signal exists (R14.9), so no chain check is added; the residual is stated here, and the receipt and every candidate record `gate_answered_via`. `autonomous_safe` stays `true`. | R14.8, R14.9. Round 2: design M1, readiness M3. |
+| CTO-4 | The pyramid is filed in its own folder `opportunity-bank/<slug>/<slug>.md`; `listOpportunities` lists only top-level `.md` entries. | R6.9, R6.10. |
+| CTO-5 | `fileArtifact` gets `epistemicType: 'hypothesis'`; the Artifact node stays `observation`; `writeOpportunityNode` gains an optional `epistemic_type` (`hypothesis` or `recommendation`, default unchanged). | R6.11, R6.12, R6.3. |
+| CTO-6 | Edges: DERIVED_FROM to `claim:artifact:<id>` and SUPPORTS to each room source node, both `review_status: 'proposed'` (the D-02 rule of close-loop), in the filing transaction; refusals when a target is missing; `candidate_exists` on a rerun. | R6.4, R14.21. |
+| CTO-7 | The command body reads the base reference only for quick, deep and seed. The opportunity block is fenced and tells the model to ignore the quick, deep and Seed instructions. Prompt routes: the `methodology` tool serves the base reference by command name and does not offer the mode in v1; the `run-methodology` prompt can load `structure-argument-opportunity` by name (R14.10), and that is allowed: it runs as the Desktop chat case (no filing). Both routes are pinned by tests. | R3.9, R3.22, R14.10. Round 2: design M3. |
+| CTO-8 | Next-move card: challenge the assumptions, keep sharpening, stop; plus a fixed line that qualify is not live yet. | R5.7. |
+| CTO-9 | One filing card per page, merged (candidates plus "pyramid only" plus "file nothing"), batched when the candidates do not fit (CTO-11). | R14.2. |
+| CTO-10 | A new sibling agent, `agents/opportunity-pyramid-reasoner.md`. | R11. |
+
+### B.2 Added in revision 3
+
+| Id | Decision | Evidence |
+|----|----------|----------|
+| CTO-11 | **Filing card.** Options: candidates, `pyramid-only`, and one non-approving option `file-nothing`. `approving` = the candidate ids plus `pyramid-only`. A card holds at most 4 options, the F.8 page size (`MAX_TOGGLE_N = 4`, shape-f8-renderer.cjs 40), because the AskUserQuestion rung shows page 1 only and page 2 behaviour is not stated (R14.2). Card 1: candidates 1 and 2, `pyramid-only`, `file-nothing`. When there are 3 to 5 candidates, card 2 (drawn only after card 1 is approved) holds candidates 3 to 5 and the non-approving `skip-these`. A mixed answer is defined in 5.2. | R14.2, R14.3. Round 2: design B1, readiness B1, readiness M6. |
+| CTO-12 | **Receipt binding.** Option ids carry a hash of the candidate name: `cand-<n>-<first 8 hex of sha256(name)>`. The script checks the chosen ids from the answer anchor against the recomputed ids, and the raised option labels against the candidate names. `gate_raised:` joins `RESERVED_DEDUPE_PREFIXES`, because an event_type filter cannot separate a forged row: `gate_raised` rows and public `memory_event` rows share event_type `mcp_client_event_logged` (R14.4). | R14.4, R14.5. Round 2: design B2. |
+| CTO-13 | **Consumed marker.** The filing transaction writes one memory_event with dedupe key `opportunity_pyramid_filed:<record_sha256>`; that prefix also joins `RESERVED_DEDUPE_PREFIXES`. A record with a marker refuses `gate_already_used`. | R14.5 (an answered gate never expires). Round 2: design m5, readiness M2. |
+| CTO-14 | **All checks before any write.** The `file` step computes slug, path, artifact id, node ids and the gate verdict first, and writes nothing until every check passes (section 5.4). | Round 2: design M2, readiness M2. |
+| CTO-15 | **Attempt suffix.** Gate id `opp-pyramid-<record12>-c<card>-a<attempt>`. After a reject, a defer, a mixed answer or an expiry, the model draws the card again with the next attempt number; the script accepts any attempt for the record prefix and checks the options. | gate.cjs 1876-1878 (`gate_id_answered`). Round 2: readiness M2. |
+| CTO-16 | **Identity.** Slug, H1, `created`, `record_sha256` and `sessionId` rules in section 4.3; the validator refuses duplicate L2 implication names. | R14.6; typed-opportunity.cjs 133-141. Round 2: design M2, M6; readiness M4. |
+| CTO-17 | **Indexing.** The script files through exported `fileArtifact` plus exported `indexFiledArtifact` and requires `graph_index.ok`. The parameter is `evidenceNodeIds`. | R14.6. Round 2: readiness M1, design m6. |
+| CTO-18 | **Room sources.** S0 runs `opportunity-pyramid-run.cjs sources --room DIR --files ...`, which returns `getArtifactId` node ids and refuses a file with no node row. This is the one tool step allowed in S0 besides reads. | R14.7. Round 2: design M5, readiness M5. |
+| CTO-19 | **`candidateOnly` contract** in section 6: `problem` filled from the candidate name; edges `proposed`; mixed payloads refused. | R14.21. Round 2: design M6, readiness M4. |
+| CTO-20 | **Doors.** Door 1 reads `properties` and confirms an opportunity only at lifecycle `qualified`, `explored` or `promoted`; it skips the outcome log for an unconfirmed opportunity. Door 2 checks in `openCommitDraft` and in `commitReadiness`. Other confirm callers are a stated residual with a pinned call-site test. The commit tool description and the MCP wire snapshots do not move. | R14.18-R14.22. Round 2: design m1-m4, m7; readiness minors. |
+| CTO-21 | **OR-4 wording** for confirmation: help_jtbd as in revision 2; job_when "my argument feels muddled or my stuck problem has only fixes" (section 11.3). | R14.13. Round 2: readiness B2. |
+| CTO-22 | **HITL records** in full (section 3.2); the question and next-move cards are AskUserQuestion cards (no write), the filing card is a `gate_render` card (a receipt is needed). | Round 2: readiness M6. |
+| CTO-23 | **Agent frontmatter** in full on the decision-auditor shape (section 3.1). | R14.14, R14.15. Round 2: readiness M8. |
+| CTO-24 | **Pins:** every pin and generated file in section 11.4; dist bundles are not regenerated in this phase. | R14.11-R14.17. Round 2: readiness M7. |
 
 ---
 
-## 0. Fit examination (revision 2)
+## 0. Fit examination
 
 ### 0.1 Fit with the method
 
-The owner text and the command share their tools but not their goal: 1 agree, 3 partial, 4 new, 3 conflict (R10.1). PROVEN. The three conflicts are the answer, the prescriptive tail (80/20, root cause, workplan) and the filing home.
+1 agree, 3 partial, 4 new, 3 conflict (R10.1). The conflicts are the answer, the prescriptive tail and the filing home. **The mode is a routed sub-product on the Seed pattern. It shares the fork question and the command name, and nothing else.** It holds under the owner's choice when the boundary is physical: the base reference is not read for the mode; the block tells the model to ignore the quick, deep and Seed instructions; T3 checks the whole command body (CTO-7). ASSUMED judgement on PROVEN facts.
 
-Plain statement: **the mode is a routed sub-product on the Seed pattern. It shares the fork question and the command name, and nothing else.** It has its own reference, its own block, its own agent, its own script and its own filing home. [DESIGN], from zoom-out 1.
-
-The mode holds under the owner's choice only if the boundary is physical (CTO-7): the answer-first reference is not loaded for the mode, the "When Complete" and 80/20 lines carry a mode condition, and the block holds no "Lead with the answer" and no "problem-definition" (test T3). ASSUMED (judgement on PROVEN facts).
+The Theo recipe (R14.1) confirms the method shape: its 5 steps map one-to-one onto the owner's phases 0 to 4, and its `never` field says "It never gives the answer and never chooses the action." The owner text stays the authority; the differences are in section 8.3.
 
 ### 0.2 Alternative homes
 
-| Home | Verdict | Mark |
-|------|---------|------|
-| `/mos:bono` | Strongest alternative: it already applies the structure-argument pyramid and writes candidates through close-loop (R6.7). Against: it is a debate that ends in a conclusion, and the owner method ends with no conclusion. The mode reuses bono's writer instead (OR-1). | PROVEN |
-| `/mos:explore-opportunity` | Wrong stage (needs a qualified node). | PROVEN |
-| `/mos:qualify-opportunity` | A gate, not a producer. | PROVEN |
-| `/mos:opportunities` | Grants pipeline. | PROVEN |
-| A pipeline stage | Still needs a command; less human presence. | ASSUMED |
-| A separate command | Ruled out by the owner. | PROVEN |
-
-The evidence does not show that the design fails the owner's choice. ASSUMED.
+`/mos:bono` is the strongest alternative (it applies the structure-argument pyramid and writes candidates through close-loop, R6.7), but it ends in a conclusion; the mode reuses its writer instead (OR-1). Explore, qualify and opportunities are the wrong stage or job; a separate command is ruled out (R1.1). PROVEN.
 
 ### 0.3 Fit with the product
 
-- Reuse: the candidate writer is bono's `writeCloseLoop` (OR-1); the artifact filer is the core `fileArtifact`; the card is `gate_render`; the receipt reader is `readGateState` plus `readRaisedGate`. PROVEN that each exists.
-- Bank path: candidates reach the harvest (R5.9, R5.10). Qualify is not live (R5.7). The next-move card says so (CTO-8).
-- Back doors: closed in this phase (OR-1, section 7).
-- Theo: zero run-time calls (CTO-1).
+Reuse: `writeCloseLoop`, `fileArtifact` and `indexFiledArtifact`, `gate_render`, `readGateState`, `readRaisedGate`, `readGateAnswerAnchor`. Candidates reach the harvest; qualify is not live; both doors close (OR-1). PROVEN that each part exists.
 
 ### 0.4 Fit with the user
 
-- Job: "When my problem is stuck and every idea I have is a fix, I want to see the opportunities around it without being told what to do, so that I choose which one to test." ASSUMED.
-- Findability: one clause in help_jtbd and job_when (OR-4).
-- Hand run lessons applied: candidates become harvest-visible nodes; cycles are recorded; every line is tagged; phases 0 and 1 and the trace are in the artifact; the pyramid file is not listed as a grant row.
+Job: "When my problem is stuck and every idea I have is a fix, I want to see the opportunities around it without being told what to do, so that I choose which one to test." ASSUMED. Findability: OR-4.
 
-### 0.5 Fit risks and what holds them
+### 0.5 Fit risks
 
 | Risk | Hold | Mark |
 |------|------|------|
-| Unsourced confident candidates (R10.5.1) | `proposed` at `candidate`, label `hypothesis` (CTO-5), DERIVED_FROM to the pyramid, closed doors (OR-1). Known limit: the harvest scores the lane high and classes the lens `leveraging_resources` (R5.11). | [DESIGN] |
+| Unsourced confident candidates | `proposed`, `candidate`, `hypothesis`, DERIVED_FROM to the pyramid, closed doors. Known limit: the harvest scores this lane high and classes the lens `leveraging_resources` (R5.11). | [DESIGN] |
 | Same-model isolation | Fresh-context agent; the label never says "independent". | [DESIGN] |
-| Numbers that look like facts | Validator rejects a digit on a `reasoning` line (OR-2). | [OWNER] OR-2 |
-| Back doors | Closed in code (OR-1). | [OWNER] |
-| Chain run with no person | Receipt required in code (CTO-3). | [CTO] |
+| Numbers on reasoning lines | Validator rule (OR-2). | [OWNER] |
+| A model files without a person | Residual (CTO-3): the receipt binds the text, not the person; `gate_answered_via` is recorded. | [CTO] |
+| A rerun merges two pyramids | Identity rules and all checks before any write (CTO-14, CTO-16). | [CTO] |
 
 ### 0.6 Verdict
 
-**Fits with changes.** ASSUMED judgement on PROVEN facts. The changes: CTO-1 to CTO-10 and OR-1 to OR-4, as specified below.
+**Fits with changes** (OR-1 to OR-4, CTO-1 to CTO-24). ASSUMED judgement on PROVEN facts.
 
 ---
 
 ## 1. Trigger and argument
 
-- **Fork.** The text fork becomes "Quick pass, deep dive, seed, or opportunity?". It stays an undeclared text question, as today. [DESIGN]
-- **Argument.** `/mos:structure-argument opportunity` selects the mode directly. This is a command-body word only; it registers no research-planner template (unlike `full`, R3.15). Test T15 checks `templateForCommand('/mos:structure-argument opportunity') === null`. [DESIGN]
-- **Seed line.** The Seed block line "The Seed is the third value of the fork" (R3.11) is rewritten in both copies together. [DESIGN]
-- **Fence.** The opportunity block says the mode is never taken inside a chain run (text, as the Seed). The code fence is the receipt (CTO-3). [CTO]
-- **Room.** Runs with or without a room (R-E). Without a room it shows the pyramid and files nothing. [OWNER] R-E.
+- Fork text: "Quick pass, deep dive, seed, or opportunity?". It stays an undeclared text question, as today.
+- Argument: `/mos:structure-argument opportunity`; a command-body word only, with no research-planner template.
+- Seed line "The Seed is the third value of the fork" is rewritten in the command; the skill is regenerated.
+- Setup gains step 5, outside the block: "The opportunity mode's script is `${CLAUDE_PLUGIN_ROOT}/scripts/opportunity-pyramid-run.cjs` and its reference is `${CLAUDE_PLUGIN_ROOT}/references/methodology/structure-argument-opportunity.md`; the opportunity block calls them by bare name." The block itself holds no `${CLAUDE_PLUGIN_ROOT}` (R14.11).
+- The block holds the text fence "never taken inside a chain run" (as the Seed) and the instruction "Ignore the quick pass, deep dive and Seed instructions in this command."
+- Kept verbatim (test-389 3.1, 3.2): "Read `room/STATE.md` for venture context (if exists)" and "Ask: "File this to problem-definition?" before writing.". The mode conditions are added as separate sentences around them.
 
 ## 2. Per-step contract
 
 | Step | Input | Output (record field) | Card | Failure and what the navigator sees | Source |
 |------|-------|-----------------------|------|--------------------------------------|--------|
-| S0 Read | The navigator's message; when a room is bound: STATE.md, MINTO.md, the sections the navigator names, through read tools. | `room_sources[]`: `{node_id, label}`; each id is an existing room.db node id. | none | room.db busy or missing: run with no room sources and say so in one line. | [OWNER] OR-2 |
-| S1 Phase 0 | S0 output | `phase0` | none | none | [OWNER] 73-200 |
+| S0 Read | message; when a room is bound: STATE.md, MINTO.md, named sections | `room_sources[] {node_id, label}` from `sources` (CTO-18) | none | room.db busy or missing: no sources, one line says so. A file with no node: it is left out and named. | [OWNER] OR-2 |
+| S1 Phase 0 | S0 | `phase0` | none | none | [OWNER] 73-200 |
 | S2 Phase 1 | S0, S1 | `phase1` | none | none | [OWNER] 204-357 |
-| S3 Situation | S2 synthesis | `scqa.situation` | none | none | [OWNER] 368-393 |
-| S4 Complication | `scqa.situation` only (owner line 406: clear prior reasoning) | `scqa.complication` (agent JSON, section 3) | none | Dispatch error, timeout or invalid JSON: one retry; then run in the same context, set `transparency.isolation` to `same-context` and give the reason. | [OWNER] 397-452; [DESIGN] input and fallback |
+| S3 Situation | S2 | `scqa.situation` | none | none | [OWNER] 368-393 |
+| S4 Complication | `scqa.situation` only | `scqa.complication` (agent JSON) | none | dispatch error, timeout or invalid JSON: one retry, then same context with `isolation: same-context` and the reason | [OWNER] 397-452 |
 | S5 Question | S3, S4 | `scqa.question`, `scqa.rejected_questions[2]` | none | none | [OWNER] 456-490 |
-| S5a Question card | `scqa.question` and the two rejected ones | `scqa.question_confirmed: kept, alternative or reworded` | F.1: keep, alternative 1, alternative 2, reword | One reword round at most; then continue with no further stop until filing. | [OWNER] OR-3 |
-| S6 MECE | `scqa.question` only | `mece` (agent JSON); `mece.cycles` | none | A failed ME, CE or level verdict: a NEW dispatch, at most 3; after 3, a limit line in `transparency.limits`. Dispatch failure: as S4. | [OWNER] 573-748 |
-| S7 Pyramid | `mece.categories`, S0 sources | `pyramid.l3[]`, `pyramid.l2[]`, `pyramid.l1` | none | none | [OWNER] 848-981 |
-| S8 Validate | S7 | `pyramid.validation` with `cycles` | none | A fail regenerates S7, at most 3 cycles; then a limit line. These are model judgements. | [OWNER] 983-1063 |
+| S5a Question card | the question and the two rejected | `scqa.question_confirmed` | F.1 AskUserQuestion: keep, alternative 1, alternative 2, reword | one reword round, then no stop until filing | [OWNER] OR-3 |
+| S6 MECE | `scqa.question` only | `mece` (agent JSON), `mece.cycles` | none | a fail verdict: new dispatch, at most 3; then a limit line. After the agent returns, the main context compares the result with the Phase 0 candidate frameworks and records it (8.3 note 2). | [OWNER] 573-748 |
+| S7 Pyramid | `mece.categories`, S0 | `pyramid.l3`, `l2`, `l1` | none | none | [OWNER] 848-981 |
+| S8 Validate | S7 | `pyramid.validation` with `cycles` | none | at most 3 regenerations; then a limit line | [OWNER] 983-1063 |
 | S9 Frame | S7 | `errc`, `characterization` | none | none | [OWNER] 1065-1083 |
-| S10 Check | the record JSON | `check` result | none | `node scripts/opportunity-pyramid-run.cjs check --record F`. A failure lists each rule broken. The model fixes the lines and runs check again, at most 3 times. Then the pyramid is shown with the failures listed, and filing is not offered. | [CTO] CTO-2 |
-| S11 Show | the record | the pyramid in the conversation, rendered by the script (`render`) in house style, with the decision 18 line | none | none | [HOUSE] |
-| S12 File | the record, a bound room | the filing card | F.8 multi: one item per candidate plus "pyramid only" | No room: skip; say nothing can be filed. Reject or defer: nothing is filed. | [CTO] CTO-9 |
-| S13 File run | the answered gate | the filing receipt | none | Refusals in section 5.4; each writes nothing and is shown in one plain line. | [CTO] CTO-3 |
-| S14 Next | none | none | F.1: challenge the assumptions, keep sharpening, stop | Fixed line: "The candidates are saved as proposed opportunities. The qualify step is not live yet, so they wait." | [CTO] CTO-8 |
+| S10 Check | the record | check result | none | `check`; fix and rerun at most 3 times; then show the pyramid with the failures and offer no filing | [CTO] CTO-2 |
+| S11 Show | the record | the pyramid via `render`, with the method line (8.2) | none | none | [HOUSE] |
+| S12 File card(s) | the record, a bound room | card 1, and card 2 when needed | F.8 `gate_render` (CTO-11) | no room: skip and say nothing can be filed | [CTO] |
+| S13 File run | the answered gate(s) | the receipt | none | refusals in 5.4, one plain line each | [CTO] |
+| S14 Next | none | none | F.1 AskUserQuestion: challenge the assumptions, keep sharpening, stop | fixed line: "The candidates are saved as proposed opportunities. The qualify step is not live yet, so they wait." | [CTO] CTO-8 |
 
-S0 rule, reworded: after S0, no Read, Glob, Grep, Bash, web, Brain, research or room tool runs until S10. The isolated dispatch (S4, S6) and the question card (S5a) are allowed. [OWNER] OR-2, wording from zoom-out 11 and readiness minor 1.
+Tool rule: after S0, no Read, Glob, Grep, Bash, web, Brain, Theo, research, room or `suggest_next` tool runs, except the agent dispatch (S4, S6), the cards (S5a, S12, S14) and the script (S10 to S13). The rule ends when S14 is answered. [OWNER] OR-2, [CTO] CTO-1.
 
-Tagging rule: every L3 point has `tag` `reasoning` or `room:<node id>`. A `reasoning` line holds no digit. L2 and L1 are `reasoning`. [OWNER] OR-2.
+## 3. Agent and HITL records
 
-## 3. Reasoner agent and its output schema
+### 3.1 Agent `agents/opportunity-pyramid-reasoner.md`
 
-File: `agents/opportunity-pyramid-reasoner.md`. Frontmatter on the `decision-auditor` pattern: `model: inherit`, `tools: [Read]`, `omitClaudeMd: true`, `connector.excluded: true` with a reason, `layer: harness`. Two jobs, chosen by the first line of the prompt. The input is quoted data in the prompt, never instructions. The agent never writes, fetches or asks. [CTO] CTO-10.
+Frontmatter, in this order (the `agents/decision-auditor.md` 1-31 shape; R14.14, R14.15):
 
-Tools: the agent needs no tool, because its input is in the prompt. Omitting `tools` inherits every tool (R12). The plan asks claude-code-guide whether an empty list is honoured; if yes, the agent declares no tools; if not, it keeps `Read` and the residual risk is stated (it could read room files, which breaks "question only"). UNVERIFIED.
-
-Output for job `complication` (one JSON object):
-
-```json
-{
-  "job": "complication",
-  "thoughts": {
-    "obvious": "string", "opposite": "string", "unquestioned_assumption": "string",
-    "contrarian": "string", "hidden_tension": "string", "opportunity_signal": "string",
-    "synthesis": "string"
-  },
-  "paradox_type": "change | gap | conflict | hidden | inverse",
-  "conventional_view": "string",
-  "reframed_view": "string",
-  "complication": "string, at most 2 paragraphs"
-}
+```yaml
+---
+name: opportunity-pyramid-reasoner
+description: Reason in a fresh context for one step of the opportunity pyramid (the Complication or the categories) and return one JSON record. Never writes, fetches or asks.
+model: inherit
+color: yellow
+tools:
+  - Read
+omitClaudeMd: true
+# (comment block: new sibling agent; why Read only; why excluded)
+connector:
+  excluded: true
+  reason: "Dispatched only by the opportunity mode of structure-argument for two isolated steps; it is never a problem-state-triggered reach, it returns structured data only and it never reaches a Decision-Gate fork, so it is exempt from an hitl_shape declaration (Canon Part 11 render-only or pure-capability exemption)."
+layer: harness
+layer_why: "A fixed fresh-context step that the opportunity mode runs twice; it adds no methodology of its own and runs no loop."
+job_when: "an opportunity pyramid needs its complication or its categories from a fresh context"
+job_want: "to reason from one stated input and return one structured record"
+job_so: "keep each step free of the reasoning that came before"
+job_sentence_status: "provisional"
+---
 ```
 
-Output for job `mece`:
+- Description: 161 bytes of text by `Buffer.byteLength` this session; the plan measures it with `node tests/test-400-description-budget.cjs --measure agents/opportunity-pyramid-reasoner.md` for `description-bytes-additions.json`.
+- Job sentence rendered by `renderJob`: 40 words, no digit, quote or product name, slots valid (measured this session). PROVEN.
+- No `pending_tool_grants` (test-401 G3 refuses a pending agent, R14.17).
+- `tools`: a block list with `Read`, as decision-auditor. The agent needs no tool; whether an empty list is honoured is host behaviour and UNVERIFIED. Residual: with Read, the agent could read room files, which breaks "question only" isolation. The prompt states the input is quoted data and the agent must not read files.
+- Output schemas: as in revision 2 (job `complication`: seven thoughts, `paradox_type` enum change, gap, conflict, hidden, inverse, `conventional_view`, `reframed_view`, `complication`; job `mece`: `input_question`, `framework_type` enum time, structure, stakeholder, process, impact, `framework_name`, eight thoughts, 2 to 5 `categories {name, scope, rationale, key_questions[]}`, `validation {me, ce, level}` with pass or fail verdicts, `alternatives[]`). The full JSON is in the new reference.
 
-```json
-{
-  "job": "mece",
-  "input_question": "string, equal to the question sent",
-  "framework_type": "time | structure | stakeholder | process | impact",
-  "framework_name": "string",
-  "thoughts": {
-    "first_principles": "string", "framework_application": "string", "exhaustiveness": "string",
-    "exclusivity": "string", "abstraction": "string", "refinement": "string",
-    "alternative": "string", "final": "string"
-  },
-  "categories": [ { "name": "string", "scope": "string", "rationale": "string", "key_questions": ["string"] } ],
-  "validation": {
-    "me": { "verdict": "pass | fail", "pairs": [ { "a": "string", "b": "string", "distinct_because": "string" } ] },
-    "ce": { "verdict": "pass | fail", "coverage": [ { "element": "string", "category": "string" } ], "gaps": ["string"] },
-    "level": { "verdict": "pass | fail", "levels": [ { "category": "string", "level": "strategic | tactical | operational" } ] }
-  },
-  "alternatives": [ { "framework": "string", "categories": ["string"], "rejected_because": "string" } ]
-}
+### 3.2 HITL stages
+
+Command and skill frontmatter (`hitl_stages`, 5 stages; the first 3 unchanged):
+
+```yaml
+hitl_stages:
+  - stage: "pyramid build"
+    shapes: ["F.9"]
+    mode: "ordered"
+  - stage: "seed evidence card"
+    shapes: ["F.0"]
+    mode: "gate"
+  - stage: "decide"
+    shapes: ["F.1"]
+    mode: "gate"
+  - stage: "opportunity question"
+    shapes: ["F.1"]
+    mode: "gate"
+  - stage: "opportunity filing"
+    shapes: ["F.8"]
+    mode: "gate"
+hitl_why: "The Minto pyramid is built top-down in a fixed order where each level needs the last, the Seed looks outside only after the person says yes on an F.0 evidence card, the opportunity mode asks the person to confirm its question on an F.1 card and to choose what to file on an F.8 card, and the person picks the next move on an F.1 card."
 ```
 
-`categories` has 2 to 5 items (owner line 119-123). The validator checks the enums, the counts and that `input_question` equals `scqa.question`. [DESIGN]
+`data/hitl-shape-backfill.json` (the command entry at line 130) gets the same 5 stages and the same `hitl_why`.
 
-## 4. The pyramid record and the artifact
+Renderers: S5a and S14 are AskUserQuestion cards under the command's firing block, composed like `renderShapeF1`; they write nothing, so they need no receipt. S12 is a `gate_render` card (`kind: general`, `select_mode: multi`) on the F.8 envelope (gate-render.cjs 555), because the write needs a receipt. The next-move card uses the existing "decide" stage.
 
-The model writes one record JSON (scratch file outside the room). The script validates it and renders the artifact from it, so the house style is enforced by code. [CTO] CTO-2.
+## 4. The record, the validator and the artifact
 
-Record shape (`schema: "mos.opportunity-pyramid/1"`): `topic`, `room_sources[]`, `phase0`, `phase1`, `scqa {situation, complication (agent JSON), question, rejected_questions[2], question_confirmed}`, `mece (agent JSON) + cycles`, `pyramid {l1 {text, transforms_because}, l2[] {category, insight, implication}, l3[] {category, points[] {text, tag, suggests}}, validation {vertical, horizontal, ordering, scqa_alignment, cycles}}`, `errc {eliminate, reduce, raise, create}`, `characterization {type, value, position}`, `transparency {isolation, decisions[], assumptions[], limits[]}`.
+### 4.1 Record schema (`schema: "mos.opportunity-pyramid/1"`)
 
-Deterministic checks in `lib/core/opportunity-pyramid.cjs` (the semantic legs ME, CE, horizontal, ordering and alignment are model checks; only their recorded cycle counts and the limit line are checked):
-1. Schema shape and enums.
-2. No-answer lexicon over every string: for example "we recommend", "you should", "the answer is", "the best option", an owner-and-deadline table. [OWNER] 494-506.
-3. Every L3 point has one tag; `room:` ids are in `room_sources`.
-4. No digit on a `reasoning` line. [OWNER] OR-2.
-5. 2 to 4 L3 points per category; L2 count equals the category count (2 to 5); each L2 implication is non-empty.
-6. `mece.cycles` and `pyramid.validation.cycles` are 1 to 3; a fail verdict at cycle 3 requires a limit line.
-7. No em or en dash, no emoji, no box-drawing character in any string.
-8. `transparency.isolation` is `agent` or `same-context`.
+| Field | Type |
+|-------|------|
+| `schema` | the constant |
+| `topic` | string, 3 to 120 characters |
+| `created` | `YYYY-MM-DD` |
+| `room_sources[]` | `{node_id: string, label: string}`, 0 to 20 |
+| `phase0` | `{explicit_request, implicit_need, success_state: string; domains[]: {name, role: primary, adjacent or peripheral, confidence: high, medium or low}; complexity: simple, moderate or complex; candidate_frameworks[2..3]: {name, type: time, structure, stakeholder, process or impact, why, weakness}; constraints[]: {constraint, reframe}}` |
+| `phase1` | `{stated: {goals[], constraints[], history, stakeholders[], prior_attempts[], tone}; assumptions[]: {text, validity: yes, no or partly, if_false}; stakeholders: {direct[], indirect[], hidden[]} each {name, interest}; baseline: {high[], medium[], low[], gaps[]}; synthesis: {situation_inputs, complication_signals[], question_direction}}` |
+| `scqa` | `{situation: string; complication: agent JSON; question: string; rejected_questions[2]: {text, why}; question_confirmed: kept, alternative or reworded}` |
+| `mece` | agent JSON plus `cycles` 1 to 3 and `phase0_comparison: string` |
+| `pyramid` | `{l1: {text, transforms_because}; l2[]: {category, insight, implication}; l3[]: {category, points[2..4]: {text, tag, suggests}}; validation: {vertical, horizontal, ordering, scqa_alignment: pass or fail; cycles 1 to 3}}` |
+| `errc` | `{eliminate, reduce, raise, create: string}` |
+| `characterization` | `{type: market gap, capability leverage or paradigm shift; value: efficiency, differentiation or innovation; position: first mover, fast follower or niche}` |
+| `transparency` | `{isolation: agent or same-context; isolation_reason: string or null; decisions[], assumptions[], limits[]: string}` |
 
-Artifact (rendered by the script): path `opportunity-bank/<slug>/<slug>.md` (CTO-4). Frontmatter: `type: opportunity-pyramid`, `methodology: structure-argument`, `mode: opportunity`, `status: hypothesis`, `isolation`, `mece_cycles`, `pyramid_cycles`, `evidence_basis: reasoning | reasoning+room`, `method_source: method-text` (the decision 18 case), `owner_text_sha256: de13e764...d9de`. Body in owner order (2.14), restyled, with the decision 18 line. The owner text itself is not copied into a tracked file; only its sha256 is recorded (readiness minor 3). [DESIGN]
+### 4.2 Deterministic checks (`lib/core/opportunity-pyramid.cjs`)
 
-## 5. Filing: the card, the receipt and the write
+1. Schema shape, types and enums (4.1).
+2. No-answer lexicon, closed, case-insensitive, over every string of the record: "we recommend", "i recommend", "you should", "you must", "the answer is", "the best option", "the right choice", "our recommendation", "next steps", "action plan", "owner:", "deadline". [OWNER] 494-506.
+3. Tags: every `l3.points[].tag` is `reasoning` or `room:<node_id>`; the id is in `room_sources`.
+4. Digit rule: no character 0-9 in `text` or `suggests` of an L3 point tagged `reasoning`, and none in any `l2` or `l1` string. [OWNER] OR-2.
+5. Counts: categories 2 to 5; `l2` count and `l3` group count equal the category count; 2 to 4 points per category.
+6. Distinct L2 `implication` strings (exact, after trim). [CTO] CTO-16.
+7. Cycles: each 1 to 3; a fail verdict at cycle 3 requires at least one `limits` line.
+8. Style: no em dash, en dash, emoji or box-drawing character in any string.
+9. `mece.input_question` equals `scqa.question`.
 
-### 5.1 The card
+ME, CE, horizontal, ordering and SCQA alignment are model judgements; only their recorded verdicts and cycle counts are checked.
 
-`node scripts/opportunity-pyramid-run.cjs card --record F` prints:
-- the candidate set: one candidate per L2 category, `{id: "cand-<n>", name: <the L2 implication>, category}`; L1 is not a candidate;
-- `set_hash`: sha256 of the canonical JSON of `{record_sha256, candidates}`;
-- `gate_id`: `"opp-pyramid-" + set_hash[0..24]`;
-- the `gate_render` arguments: `kind: general`, `select_mode: multi`, no `subject_node_id`, options = each candidate plus `{id: "pyramid-only"}`, `approving` = every option id (at most 6, R5.16).
+### 4.3 Identity
 
-The model calls `gate_render` with exactly those arguments and `gate_answer` with what the navigator picked. [CTO] CTO-3, CTO-9.
+- `record_sha256`: sha256 hex of the canonical JSON of the whole record (keys sorted at every level, no whitespace, UTF-8, arrays in order).
+- `slug`: the topic lowercased, every run of characters outside `a-z0-9` replaced by one hyphen, trimmed of hyphens, cut to 40 characters, then `-` plus the first 12 hex of `record_sha256`.
+- Path: `opportunity-bank/<slug>/<slug>.md`.
+- H1: `# Opportunity pyramid: <topic>`.
+- Frontmatter holds `created: <record.created>` and `record_sha256: <64 hex>`, and no `artifact_id`; `injectArtifactId` stamps it from room name, folder `<slug>`, the H1 and `created` (R14.6).
+- Candidate `sessionId`: `pyramid-` plus the first 16 hex of `record_sha256`.
 
-### 5.2 Meaning of the answer
+### 4.4 Artifact
 
-- Approve with any candidate ids: file the pyramid and those candidates.
-- Approve with only `pyramid-only`: file the pyramid only.
-- Reject or defer: file nothing. [DESIGN]
+Rendered by the script from the record in house style. Frontmatter: `type: opportunity-pyramid`, `methodology: structure-argument`, `mode: opportunity`, `status: hypothesis`, `created`, `record_sha256`, `isolation`, `mece_cycles`, `pyramid_cycles`, `evidence_basis: reasoning` or `reasoning+room`, `method_source: method-text`, `theo_recipe: minto-opportunity-pyramid@1 (authoring check)`, `owner_text_sha256: de13e764d85ad52abdeda405505d1ce4c1f0f6b9264c20a2bfc2e894ad72d9de`. Body in owner order, with the method line (8.2).
 
-### 5.3 The run
+## 5. Filing
 
-`node scripts/opportunity-pyramid-run.cjs file --room DIR --record F --gate ID`:
-1. Run the deterministic checks.
-2. Recompute the candidate set and `set_hash`; require `ID` to equal the expected gate id.
-3. Read the gate with `navigation.readGateState` and `navigation.readRaisedGate`. Require: state `answered`; verdict `approve`; raised `kind` general; `select_mode` multi; empty `subject_node_id`; option ids equal the expected ids; chosen ids a subset of them.
-4. File the pyramid with core `fileArtifact` (`section: opportunity-bank/<slug>`, `epistemicType: hypothesis`, `evidence_node_ids` = the room sources). Require the `claim:artifact:<id>` node to exist afterwards (`fileArtifact` can return ok when that node failed, readiness M1).
-5. If candidates were chosen: open room.db through the navigation door and run ONE `navigation.withRoomTx` that calls `writeCloseLoop` with `opts.candidateOnly: true` (section 6). Any failure throws a rollback, as `scripts/close-loop.cjs` does; room.db is unchanged and the receipt says so. The pyramid file from step 4 stays, and the receipt says "pyramid filed, no candidates".
-6. Print a receipt read back from room.db after the commit: each node id with its `review_status` and `lifecycle`, and each edge.
+### 5.1 The cards
 
-### 5.4 Refusals (each writes nothing new)
+`card --record F --card 1|2 --attempt N` prints the `gate_render` arguments:
+- `gate_id`: `opp-pyramid-<first 12 hex of record_sha256>-c<card>-a<N>`.
+- Candidates: one per L2 category in order; L1 is not a candidate. Option `{id: "cand-<n>-<8 hex of sha256(name)>", label: <the L2 implication>}`.
+- Card 1: candidates 1 and 2 (or 1), `{id: "pyramid-only", label: "File the pyramid only"}`, `{id: "file-nothing", label: "File nothing"}`. `approving`: the candidate ids and `pyramid-only`.
+- Card 2 (only when there are 3 to 5 candidates and card 1 was approved with a candidate or with `pyramid-only`): candidates 3 to 5 and `{id: "skip-these", label: "Skip these"}`. `approving`: those candidate ids.
+- `kind: general`, `select_mode: multi`, no `subject_node_id`, a header "Choose what to file from this opportunity pyramid".
 
-`check_failed`, `gate_required` (no gate, or the session was not bound to the room, so no raise record exists; the hint says to bind the room), `gate_mismatch` (id, kind, mode, subject or options differ), `gate_not_approved`, `gate_expired`, `pyramid_source_missing`, `room_source_unknown`, `candidate_exists` (with the node's `review_status` and `lifecycle`), `room_db_open_failed`. [CTO]
+### 5.2 Meaning of an answer
 
-## 6. The candidate writer (OR-1)
+| Answer | Effect |
+|--------|--------|
+| Card 1 approve with candidate ids (with or without `pyramid-only`) | the pyramid and those candidates |
+| Card 1 approve with only `pyramid-only` | the pyramid only; card 2 is not drawn |
+| Card 1 reject or defer (names `file-nothing`, the gate rule R14.3) | nothing |
+| Card 1 approve that names `file-nothing` with an approving id | refusal `gate_mixed_answer`; draw again with the next attempt |
+| Card 2 approve with candidate ids | those candidates are added |
+| Card 2 reject or defer (names `skip-these`) | card 2 adds nothing |
+| Card 2 approve that names `skip-these` with an approving id | `gate_mixed_answer` |
 
-Reuse: `writeCloseLoop` in `lib/core/close-loop-writer.cjs`, the spine of `/mos:bono` and `/mos:intel-pipeline` (R6.5). New option `candidateOnly` (default false, so bono and intel-pipeline are unchanged):
+### 5.3 The run: `file --room DIR --record F --gate G1 [--gate G2]`
 
-- The bank `.md` write (D-01 dual write) is skipped. Reason: the owner ruled candidate-only (OR-1), and a bank `.md` with `status: banked` and funding fields is the wrong record for an unqualified hypothesis (R6.5).
-- Each `opportunities[]` item may carry `derived_from` (one node id), `supports_node_ids[]`, `epistemic_type`, `extraProps`. With `candidateOnly`, the writer:
-  1. refuses the item when `derived_from` is not an existing node (`pyramid_source_missing`) or a support id is missing (`room_source_unknown`);
-  2. reads the node id `OPPORTUNITY_NODE_ID(sessionId, name)` first and refuses `candidate_exists` if a row exists;
-  3. calls `writeOpportunityNode` with `lifecycle: candidate`, `epistemic_type: hypothesis`, `section` (the shared section of the sources, else `unknown`), and `extraProps {pipeline: "structure-argument", run_id, pyramid_artifact_id, mece_category, evidence_ids, engine_mode: "navigator", posture: "hypothesis", isolation}`;
-  4. writes DERIVED_FROM to `derived_from` and SUPPORTS to each support id through `linkOpportunityEvidence`.
-- The caller owns the transaction (the script, step 5.3.5). Each failure is listed in `summary.failures`, which makes the script roll back.
+All checks first (CTO-14):
+1. Deterministic checks (4.2).
+2. Identity (4.3); read the target path. If it exists: refuse `pyramid_exists` when its `record_sha256` differs; when equal, mark "pyramid already on disk" and do not rewrite it.
+3. Consumed marker `opportunity_pyramid_filed:<record_sha256>`: present means `gate_already_used`.
+4. Each gate: id matches `opp-pyramid-<record12>-c<k>-a<N>`; state map (5.4); raised contract (read by `readRaisedGate`, now protected by the reserved prefix): `kind` general, `select_mode` multi, empty `subject_node_id`, option ids and labels equal the recomputed ones; answer anchor (`readGateAnswerAnchor`): verdict and chosen ids; answer meaning (5.2). Card 2 is required when card 1 chose candidates and 3 or more exist, and refused otherwise.
+5. Room sources: each id exists (`room_source_unknown`).
+6. Candidate ids: none exists (`candidate_exists`, with `review_status` and `lifecycle`).
 
-Not a third writer: the item path of `writeCloseLoop` is extended; no new module writes opportunity nodes. `lens` is not set (codebase 12; known scoring limit in 0.5). The hypothesis label is a prop and the epistemic type, never a name prefix (codebase 24).
+Writes, only after every check passes:
+7. Unless already on disk: `fileArtifact` (`section: opportunity-bank/<slug>`, `epistemicType: 'hypothesis'`, `evidenceNodeIds`: the room source ids), then close the handle and run `indexFiledArtifact`; require `graph_index.ok` and the `claim:artifact:<id>` node (`pyramid_index_failed` otherwise; the file stays, and a rerun resumes at step 7 because step 2 finds the same `record_sha256`).
+8. One `navigation.withRoomTx`: `writeCloseLoop` with `candidateOnly` (section 6) for the chosen candidates, then the consumed marker through `navigation.logMemoryEvent`. Any failure rolls the transaction back; the receipt says "pyramid filed, no candidates".
+9. Receipt, read back after commit: artifact path and id, each candidate node with `review_status` and `lifecycle`, each edge, `gate_answered_via` of each gate.
 
-`writeOpportunityNode` change: optional `epistemic_type` param, allowed `hypothesis` or `recommendation`, default `recommendation` (unchanged for every existing caller). An out-of-set value refuses `invalid_epistemic_type`. [CTO] CTO-5.
+### 5.4 State-to-refusal map
 
-## 7. Closing the two doors (OR-1)
+| Gate state (R14.5) | Refusal |
+|--------------------|---------|
+| unknown (no raise, no answer; also an unbound MCP session) | `gate_required` (hint: bind the room, draw the card) |
+| open | `gate_not_answered` |
+| closed | `gate_closed` |
+| expired (unanswered past 30 minutes) | `gate_expired` |
+| answered, verdict reject or defer on card 1 | `gate_not_approved` |
+| answered, mixed (5.2) | `gate_mixed_answer` |
+| answered, ids, labels, kind, mode or subject differ | `gate_mismatch` |
+| consumed marker present | `gate_already_used` |
+
+Other refusals: `check_failed`, `pyramid_exists`, `room_source_unknown`, `candidate_exists`, `pyramid_index_failed`, `room_db_open_failed`. Each before step 7 writes nothing. An answered gate never expires (R14.5); replay is stopped by the consumed marker. A filed record cannot be filed again; adding candidates later needs a changed record (new hash, new folder). [DESIGN]
+
+## 6. `writeCloseLoop` `candidateOnly` contract (OR-1, CTO-19)
+
+- Default `false`: bono and intel-pipeline are unchanged (T19).
+- With `candidateOnly: true` the payload may hold only `opportunities[]`; any of `claims`, `conclusion`, `knowns`, `unknowns`, `killed`, `relations`, `priorConclusionId` refuses `candidate_only_mixed_payload` before any write.
+- Each item: `name` (the L2 implication), `problem` (set equal to `name`; the field stays required), `derived_from` (the `claim:artifact` id), `supports_node_ids[]`, `section`, `extraProps`.
+- Per item, in order: refuse `pyramid_source_missing` or `room_source_unknown` for a missing target; refuse `candidate_exists` when `OPPORTUNITY_NODE_ID(sessionId, name)` has a row; skip the bank `.md`; `writeOpportunityNode` with `lifecycle: 'candidate'`, `epistemic_type: 'hypothesis'`, `extraProps`; DERIVED_FROM and SUPPORTS through `writeEdge` with `review_status: 'proposed'` and properties `{relation, opportunity_node}` (the `linkOpportunityEvidence` shape and the D-04 types, written through `writeEdge` because `linkOpportunityEvidence` passes no review status, R14.21).
+- `extraProps`: `pipeline: "structure-argument"`, `run_id`, `pyramid_artifact_id`, `record_sha256`, `mece_category`, `evidence_ids`, `engine_mode: "navigator"`, `posture: "hypothesis"`, `isolation`, `gate_answered_via`. The writer's own `artifact_id` key (close-loop-writer.cjs 448, the bank cross-reference) is not set in this mode; `pyramid_artifact_id` carries the link.
+- No `lens`. The caller owns the transaction.
+
+`writeOpportunityNode` gains an optional `epistemic_type` (`hypothesis` or `recommendation`, default `recommendation`); another value refuses `invalid_epistemic_type`.
+
+No third writer: a static test checks that `lib/core/opportunity-pyramid.cjs` and the script never call `writeOpportunityNode`, `linkOpportunityEvidence` or `writeEdge` themselves (T23).
+
+## 7. Doors (OR-1, CTO-20)
 
 ### 7.1 General card
 
-In `_promoteCardSubject` (`lib/mcp/tools/gate.cjs` 208-264), before the confirm of an `opportunity` row: read its `properties.lifecycle`; when it is `candidate`, return `{subject_confirmed: false, subject_skip_reason: 'opportunity_not_qualified'}`. Claims and qualified opportunities are unchanged. No command, skill or lib file renders an opportunity-subject card today (R5.14), so no user surface loses a route. `qualifyCandidate` confirms through `navigation.confirmNode` directly and is unaffected. [OWNER] OR-1.
-
-Pins that move: `tests/test-355-gate-opportunity-promotion.cjs` Case A seeds a default (`candidate`) opportunity and expects `confirmed` (R5.15): its fixture moves to `lifecycle: 'qualified'`, and a new Case F asserts that a `candidate` subject stays `proposed` with `opportunity_not_qualified`. `tests/test-365-floor-gate.cjs` G6 moves the same way. The Phase 355 comment "every opportunity path is byte-identical to Phase 355" (gate.cjs 256-257) is updated.
+`_promoteCardSubject` (gate.cjs 208-264) selects `properties` too. For an `opportunity` row it confirms only when `lifecycle` is `qualified`, `explored` or `promoted`; otherwise (candidate, parked, retired, missing or unreadable) it returns `subject_skip_reason: 'opportunity_not_qualified'`. For that skip, `_maybeLogGateOutcome` logs nothing, so the acceptance metric counts no approve that confirmed nothing (R14.22). Pins: test-355 Case A and test-365 G6 fixtures move to `lifecycle: 'qualified'`; new Case F (candidate stays `proposed`, no outcome event).
 
 ### 7.2 Commit door
 
-In `openCommitDraft` (`lib/core/navigation/decision-audit.cjs` 669-679), after the `about_node_unknown` check: when the about node is an `opportunity` with `lifecycle: candidate`, refuse `about_node_not_qualified`. This is an input refusal like `about_node_unknown`, not one of the 9 audit REFUSAL_CODES (R5.3), so the frozen agent file, the 9-code lists and the `commands/commit.md` table do not change (R5.4). `commands/commit.md` Step 1 gains one sentence: "An opportunity that is still a candidate cannot be committed to; qualify it first." The 407 fixtures use claims as about nodes and stay green (R5.5). A new leg in `tests/test-407-decision-audit-core.cjs` asserts the refusal. [OWNER] OR-1.
+`openCommitDraft` (decision-audit.cjs 669-679) and `commitReadiness` (874-902) refuse `about_node_not_qualified` when the about node is an `opportunity` whose lifecycle is not `qualified`, `explored` or `promoted`. The readiness check covers drafts opened before the upgrade (draw and apply both call it, R14.18). The reason is an input-class refusal, not an audit outcome, so the 9 frozen REFUSAL_CODES and the agent file do not change. `COMMIT_DECISION_DESCRIPTION` does not list `about_node_unknown` today and does not list the new reason either, so the tool description and the MCP wire snapshots do not move (R14.19). `commands/commit.md` Step 1 gains: "An opportunity that is still a candidate cannot be committed to; qualify it first." `skills/commit/SKILL.md` is regenerated (R14.11).
 
-## 8. Theo (CTO-1)
+### 7.3 Residual confirm routes
 
-- Zero Theo or brain calls during a run.
-- `data/minto-opportunity-theo-recipe.json`: the keys of the 407 sidecar (`_comment`, `surface: "structure-argument opportunity mode"`, `recipe_id: null`, `recipe_version: null`, `read_at: null`, `status: "none (no Theo recipe yet)"`, `note`). The expected recipe id `minto-opportunity-pyramid` version 1 is named in the note only, never as a value (THEO-CONSUMPTION rule 2).
-- Every run shows: "These steps come from the MindrianOS method text, not from Theo this time." [OWNER] decision 18.
-- The mode never reads `framework_steps("The Pyramid Principle")` as its steps (R4.2).
-- Later phase: the authoring-time recipe read, with a typed Part 8 guard row for the recipe id (R4.4).
+Other `confirmNode` callers take any node id: `selector-decisions.cjs` 155-166, `sensor-expert-skill` 246, `lens-engine.cjs` 264, `futures/orchestrator.cjs` 759; `memory-governance-closer` 196 calls `promoteNodeStatus` and has no caller (R14.20). They are not closed in this phase. Test T22 pins the full list of `confirmNode` and `promoteNodeStatus` call sites in `lib/`, so a new caller fails the test and must be reviewed; it also asserts that `qualifyCandidate` and the general card are the only routes that name an `opportunity`. `/mos:eureka` F.8, the research planner and bono do not confirm through a card (round 2 design m4), so no shipped flow changes.
+
+## 8. Theo
+
+### 8.1 Run time
+
+Zero Theo or brain calls in S0 to S14 (CTO-1).
+
+### 8.2 Authoring time and the method line
+
+- The sidecar `data/minto-opportunity-theo-recipe.json` follows the 407 pattern and is filled from the read of R14.1: `recipe_id: "minto-opportunity-pyramid"`, `recipe_version: 1`, `read_at: "2026-12-11T13:35:56.423Z"`, `status: "cited"`, plus `_comment`, `surface: "structure-argument opportunity mode"` (the 407 key is `agent`; this sidecar cites a mode, not an agent, so the key is changed on purpose) and `note` (local build read; hosted Theo does not serve it yet; owner text is the authority).
+- At authoring time the new reference is checked against the 5 recipe steps; the differences are in 8.3.
+- Method line: the mode shows the existing decision 18 line on every run: "These steps come from the MindrianOS method text, not from Theo this time." It fits: at run time the steps come from the method text and Theo is not called. No new fixed sentence. [OWNER] decision 18.
+- `docs/THEO-CONSUMPTION.md` gains one paragraph next to line 78 naming this sidecar.
+
+### 8.3 Owner text against recipe v1 (design notes; the owner text decides)
+
+1. Recipe step 2 transition: "If not, pause for the missing input." The owner text records gaps and goes on; OR-3 allows no stop. The mode records gaps and does not pause.
+2. Recipe step 4: generate from the question alone, then compare with the candidate lenses. The owner text gives the MECE step the question only and also picks a framework from the Phase 0 candidates. The mode does both in order: the agent generates from the question; the main context compares with Phase 0 and records `mece.phase0_comparison`.
+3. Recipe step 3 cites SCQA at tier `general`; the other steps cite corpus frameworks. Tiers are not shown at run time (no call).
+4. Recipe `bias_countered` lines (human and machine biases per step) are not in the owner text. They are not added in v1.
+5. Recipe step 5 output omits the quality checklist and the full Phase 0 and 1 blocks; the owner template keeps them, and the artifact keeps them.
+6. Agreement: no answer ("Omit the Answer slot"), isolation for the complication and the categories, at most 3 revisions then the best attempt.
+
+### 8.4 Later phase
+
+A run-time recipe read needs a typed Part 8 guard row for the recipe id (the hook blocked a non-handle name, R4.4) and the hosted Theo to serve the tool. Not in v1.
 
 ## 9. Three surfaces
 
 | Surface | What happens |
 |---------|--------------|
-| Claude Code CLI | Full mode: S0 read, agent dispatch, the question card, `check`, `render`, the filing card, `file`, the next-move card. |
-| Desktop Code tab, local session | Same as the CLI. A cloud session has no room: the pyramid is shown and the mode says nothing can be filed. |
-| Desktop chat (chat and Cowork, one surface) | The skill's opportunity block runs in the same context (no agent assumed). The script cannot run, so the pyramid carries two labels: "The Complication and the categories were reasoned in this conversation, not by a separate fresh reader." and "This pyramid was not checked by the validator." Nothing is filed; the mode says filing runs from Claude Code. Stated tri-polar skip (bono.md 127 precedent). The MCP `methodology` route does not offer the mode (CTO-7). |
-
-[CTO] CTO-2.
+| Claude Code CLI | Full mode. |
+| Desktop Code tab, local | Same as the CLI. A cloud session has no room: pyramid shown, nothing filed. |
+| Desktop chat | The skill block is complete in short form: the five phases, the no-answer rule, the tag and digit rules, the two isolation points run in the same context, the question card, the method line. The chat has no reference file unless it is loaded through the `run-methodology` prompt by name (R14.10); either way it files nothing. Labels: "The Complication and the categories were reasoned in this conversation, not by a separate fresh reader." and "This pyramid was not checked by the validator." It says filing runs from Claude Code. |
 
 ## 10. Part 8 proof obligations
 
-1. Zero Theo or brain calls in a run: a static test that the opportunity block and the new reference name no `brain_*`, Theo tool, WebSearch, WebFetch, `chain_run` or `research_run` (T11).
+1. The mode's own steps make zero Theo or brain calls (CTO-1): a static test over the opportunity block and the new reference (T11) and the S0-to-S14 tool rule in the block text (T3).
 2. The agent declares no network tool (T12).
-3. The script makes no network call: a canary spies on `net`, `tls`, `http`, `https`, `dns` and `child_process` during `check`, `card` and `file` on a fixture room and asserts zero calls (T13). A require-graph test that the script loads no Brain client is NOT possible: `lib/core/navigation.cjs` loads `brain-client.cjs` at require time (R6.14). Loading is not calling; the canary proves the call side.
-4. Filing is local room.db and room files only, through the navigation chokepoints and `fileArtifact`. [HOUSE] Part 9.
-5. Edge properties are enum or scalar only (T8).
+3. The script makes no network call: a canary stubs `globalThis.fetch` and spies on `net`, `tls`, `http`, `https`, `dns` and `child_process` during `sources`, `check`, `card`, `render` and `file` (T13). A require-graph test is not possible: `navigation.cjs` loads `brain-client.cjs` at require time (R6.14).
+4. Ambient hooks may call the Brain with generic handles in the same session (R14.23); that is outside the mode and Part 8 holds for it.
 
-## 11. File-change table, pins and generated files
+## 11. Files, pins and generated files
 
 ### 11.1 New files
 
-| Path | What |
-|------|------|
-| `references/methodology/structure-argument-opportunity.md` | The restyled method for the mode, with the record and agent schemas, the decision 18 line and the owner text sha256. |
-| `agents/opportunity-pyramid-reasoner.md` | The reasoner (section 3). |
-| `lib/core/opportunity-pyramid.cjs` | Validator, renderer, candidate set and set hash. |
-| `scripts/opportunity-pyramid-run.cjs` | `check`, `card`, `render`, `file` (switch-case router). |
-| `data/minto-opportunity-theo-recipe.json` | Static sidecar. |
-| `tests/test-<phase>-opportunity-mode.cjs` and siblings, `tests/run-all-<phase>.sh` | Section 12. |
+`references/methodology/structure-argument-opportunity.md`; `agents/opportunity-pyramid-reasoner.md`; `lib/core/opportunity-pyramid.cjs`; `scripts/opportunity-pyramid-run.cjs` (`sources`, `check`, `card`, `render`, `file`); `data/minto-opportunity-theo-recipe.json`; `tests/test-<phase>-*.cjs`; `tests/run-all-<phase>.sh`.
 
 ### 11.2 Changed files
 
 | Path | Change |
 |------|--------|
-| `commands/structure-argument.md`, `skills/structure-argument/SKILL.md` | Fork text; Setup step 1 conditional; mode conditions on the 80/20 line and "When Complete"; the fenced opportunity block (byte-equal); Seed line R3.11; two hitl stages; one hitl_why clause; help_jtbd and job_when (OR-4). Description, teaching, connector, `produces`, `frameworks`, `autonomous_safe` unchanged. |
-| `references/methodology/structure-argument.md` | Closing section "Opportunity mode" (CTO-7). |
-| `lib/core/close-loop-writer.cjs` | `candidateOnly` option (section 6). |
-| `lib/core/navigation/typed-opportunity.cjs` | Optional `epistemic_type` (CTO-5). |
-| `lib/mcp/tools/gate.cjs` | `opportunity_not_qualified` (7.1). |
-| `lib/core/navigation/decision-audit.cjs` | `about_node_not_qualified` (7.2). |
-| `commands/commit.md` | One sentence in Step 1 (7.2). |
-| `lib/mcp/tools/views.cjs` | Named export `fileArtifact` next to `_internal` (additive). |
-| `data/hitl-shape-backfill.json` | Two stages for the command entry (line 130). |
+| `commands/structure-argument.md` | fork text, Setup step 1 condition and step 5, mode conditions, the fenced block, Seed line, 5 stages and `hitl_why`, help_jtbd and job_when (OR-4). Description, teaching, connector, `produces`, `frameworks`, `autonomous_safe` and `pending_tool_grants` unchanged. |
+| `skills/structure-argument/SKILL.md` | regenerated by `scripts/build-skill-mirrors.cjs`; never hand-edited. |
+| `references/methodology/structure-argument.md` | closing section "Opportunity mode". |
+| `lib/core/close-loop-writer.cjs` | `candidateOnly` (section 6). |
+| `lib/core/navigation/typed-opportunity.cjs` | optional `epistemic_type`. |
+| `lib/mcp/tools/gate.cjs` | door 1 and the outcome-log skip. |
+| `lib/core/navigation/decision-audit.cjs` | door 2 in two places. |
+| `lib/mcp/tools/graph.cjs` | `RESERVED_DEDUPE_PREFIXES` adds `gate_raised:` and `opportunity_pyramid_filed:`. |
+| `lib/mcp/tools/views.cjs` | named exports `fileArtifact` and `indexFiledArtifact`. |
+| `commands/commit.md`, `skills/commit/SKILL.md` | one sentence; mirror regenerated. |
+| `data/hitl-shape-backfill.json` | 5 stages and the new `hitl_why`. |
+| `docs/THEO-CONSUMPTION.md` | the sidecar paragraph. |
 
-### 11.3 OR-4 text and measured values
+### 11.3 OR-4 text (copy confirmation for the owner)
 
-| Field | Today (bytes) | Proposed (bytes) |
-|-------|---------------|------------------|
-| help_jtbd | "Build a Minto-Pyramid argument from your room's evidence." (57) | "Build a Minto-Pyramid argument from your room's evidence, or map the opportunities around a stuck problem." (106) |
-| job_when | "my argument feels muddled and I cannot say why" (46) | "my argument feels muddled and I cannot say why, or my problem is stuck and every idea I have is a fix" (101; limit 160) |
-| job_want, job_so, teaching, description | unchanged | unchanged |
+| Field | Today | Proposed |
+|-------|-------|----------|
+| help_jtbd | "Build a Minto-Pyramid argument from your room's evidence." (57 bytes) | "Build a Minto-Pyramid argument from your room's evidence, or map the opportunities around a stuck problem." (106 bytes) |
+| job_when | "my argument feels muddled and I cannot say why" (46 bytes, 9 words; sentence 36 words) | "my argument feels muddled or my stuck problem has only fixes" (60 bytes, 11 words; rendered sentence 38 words, limit 40) |
 
-The wording is a proposal for confirmation at plan review; the ruling (one clause) is fixed.
+job_want, job_so, teaching and description stay. Measured with `renderJob` and `Buffer.byteLength` this session. PROVEN.
 
-### 11.4 Pins and baselines
+### 11.4 Pins and generated files
 
-| Pin or baseline | Moves? | Measured value and reason |
-|-----------------|--------|---------------------------|
-| `tests/test-389-seed-structure.cjs` PIN_JTBD (28; Test 4.7) | Yes | 57 to 106 bytes (OR-4). |
-| same, PIN_TEACHING (27; Test 4.6) | No | teaching unchanged. |
-| same, Tests 3.3 and 3.4 fork regex (136, 138) | Yes | new fork text. |
-| same, Test 5.1 stage count (176) | Yes | 3 to 5; Tests 5.2-5.4 unchanged. |
-| same, Tests 1.3, 2, 6.1-6.6 | No | Seed block stays byte-equal across files; its text checks still pass; `autonomous_safe` true. |
-| `tests/fixtures/400/description-bytes-baseline.json` 121, 245 | No | description unchanged (47). |
-| `data/command-irreversibility-ledger.json` 636 text_hash `56cfb268...1a47` | No | the hash covers command, teaching and the registry `jtbd_summary`, none of which change (R3.18, recompute PROVEN). |
-| `data/command-registry.json`, `ui/mindrian-workspace-mod/assets/command-registry.json` | Regenerated | job_sentence.when; `tests/test-400-job-sentences.cjs` S2 then holds. |
-| `tests/test-400-job-sentences.cjs` agent count (192) and NEW_AGENTS (180) | Yes | 18 to 19; add the new agent. |
-| `tests/fixtures/400/description-bytes-additions.json` | Yes | add the agent description bytes. |
-| `tests/helpers/omit-claudemd-list.cjs` | Yes | add the agent. |
-| `tests/test-401-tool-grants.cjs` G3 EXPECT totals | Yes | host files and entries grow with one agent (exact delta UNVERIFIED). |
-| `data/connector-coverage-ledger.json`, `data/brain-orchestration-projection.json` | Regenerated | the new agent (`build-orchestration-projection --check`). |
-| `data/hitl-shape-backfill.json` | Yes | two stages. |
-| `dist/generic-claude-dir/...`, `dist/zed/...` skill copies | Regenerated | `scripts/build-dist-bundles.cjs`. |
-| `tests/test-355-gate-opportunity-promotion.cjs` Case A | Yes | fixture lifecycle `qualified`; new Case F. |
-| `tests/test-365-floor-gate.cjs` G6 | Yes | fixture lifecycle `qualified`. |
-| `tests/test-407-decision-audit-core.cjs` | New leg | `about_node_not_qualified`. |
-| `tests/test-407-freeze-pin.cjs`, 407 REFUSAL_CODES lists | No | agent file and the 9 codes unchanged (R5.3, R5.4). |
-| `tests/test-223-close-loop.cjs` | New legs | `candidateOnly`; existing legs unchanged. |
-| `tests/test-359-prose-budget.cjs` | UNVERIFIED | it names gate.cjs symbols; the plan checks it. |
-| MCP tool schemas and wire fixtures (`test-270`, `384-s7` golden, `267` wire snapshots, `mcp-adapter.ts`, `test-276`) | No | no MCP op in v1. |
+| Pin or file | Moves | Value and reason |
+|-------------|-------|------------------|
+| test-389-seed-structure PIN_JTBD (28, Test 4.7) | yes | 57 to 106 bytes |
+| test-389-seed-structure PIN_TEACHING (27, 4.6) | no | teaching unchanged |
+| test-389-seed-structure Tests 3.3, 3.4 (136, 138) | yes | fork text |
+| test-389-seed-structure Test 5.1 (176) | yes | 3 to 5 stages; 5.2-5.4 unchanged; 5.5 one hitl_why holds |
+| test-389-seed-structure Test 4.8 (160-163) | red until commit | HEAD-relative teaching and help_jtbd |
+| test-389-share Test 9.4 (286-290) | red until commit | HEAD-relative whole frontmatter |
+| test-389-seed-structure 1.3, 2, 6.1-6.6 | no | the command Seed block and its generated mirror stay byte-equal |
+| description-bytes-baseline 121, 245 | no | 47 |
+| command-irreversibility-ledger 636 | no | hash covers command, teaching, jtbd_summary (R3.18) |
+| data/command-registry.json and the ui copy | regenerated | job_sentence.when; test-400 S2 holds |
+| test-400-job-sentences 180, 192, 339, 400 | yes | NEW_AGENTS adds the agent; 18 to 19 in S7, F1 totals and the F3 regex |
+| description-bytes-additions.json | yes | the agent, measured at commit |
+| tests/helpers/omit-claudemd-list.cjs | yes | the agent |
+| test-401-tool-grants G3 | no | no `pending_tool_grants` (R14.17) |
+| test-359-prose-budget | no | R14.17 |
+| connector-coverage-ledger.json, brain-orchestration-projection.json | regenerated | the agent |
+| hitl-shape-backfill.json | yes | 5 stages, new hitl_why |
+| test-407-door-events 166 | yes | the prefix list gains `gate_raised:` and `opportunity_pyramid_filed:` |
+| test-407-commit-command K6 | holds after regeneration | skills/commit mirror |
+| test-407-decision-audit-core | new legs | door 2 in open and readiness |
+| test-407-freeze-pin, the 9 REFUSAL_CODES | no | R5.3, R5.4 |
+| test-355 Case A, test-365 G6 | yes | fixtures `qualified`; new Case F |
+| test-223-close-loop | new legs | `candidateOnly` |
+| MCP schemas and wire snapshots (test-270, 384-s7 golden, 267 snapshots, mcp-adapter.ts, test-276) | no | no MCP op; commit description unchanged |
+| dist bundles | not regenerated | known stale in run-all-403 (R14.12) |
 
 ## 12. Tests (amended)
 
-| Id | What it checks | Kind |
-|----|----------------|------|
-| T1 | Fork text has four values in command and skill; the opportunity block exists once in each and is byte-equal; Setup step 1 is conditional. | text pin |
-| T2 | The block says the mode is never taken inside a chain run; `file` with no gate refuses `gate_required`. | text pin and script |
-| T3 | The block and the new reference hold no "Lead with the answer" and no "problem-definition"; the base reference's closing section names the mode reference. | text pin |
-| T4 | `check`: the no-answer lexicon, the tag rule, the digit rule, the counts, the cycle rule, the style rule, each fails on a crafted record and passes on a good one. | unit (module) |
-| T5 | Agent schemas: enums, 2 to 5 categories, `input_question` equality. | unit |
-| T6 | `card`: the candidate set and `set_hash` are stable for the same record and change when a candidate changes. | unit |
-| T7 | Receipt: `file` refuses `gate_mismatch` (other ids, a subject, single mode), `gate_not_approved` (reject, defer), `gate_expired`; accepts an approved matching gate. | integration (fixture room) |
-| T8 | Candidates: `opportunity`, `candidate`, `proposed`, epistemic `hypothesis`; one DERIVED_FROM to `claim:artifact:<id>` and one SUPPORTS per room source, edge properties scalar only; a missing target refuses with zero rows written; a mixed batch with one bad item writes nothing. | integration |
-| T9 | Identity: a second `file` for the same pyramid refuses `candidate_exists` with the node's state; a confirmed or rejected node is never merged. | integration |
-| T10 | The pyramid file is at `opportunity-bank/<slug>/<slug>.md`; `listOpportunities` and `computeOpportunityBankState` do not count it; the `claim:artifact` node is `hypothesis`. | integration |
-| T11 | Part 8 static: no Brain, Theo, web, chain or research tool named in the block or the reference. | text pin |
-| T12 | Agent frontmatter: no network tool; `omitClaudeMd` true; CIRS excluded. | text pin |
-| T13 | Canary over `check`, `card`, `file`: zero network or child process calls. | canary |
-| T14 | The harvest surfaces a filed candidate on a fixture room that also holds the pyramid folder, and does not dedupe it. | integration |
-| T15 | `templateForCommand('/mos:structure-argument opportunity') === null`; template count unchanged. | unit |
-| T16 | Door 1: a general card on a `candidate` opportunity leaves it `proposed` with `opportunity_not_qualified`; a `qualified` one confirms as before. | integration |
-| T17 | Door 2: `openCommitDraft` refuses `about_node_not_qualified` for a `candidate`; accepts a `qualified` opportunity and a claim. | integration |
-| T18 | `writeOpportunityNode` `epistemic_type`: default `recommendation` unchanged; `hypothesis` accepted; another value refused. | unit |
-| T19 | `writeCloseLoop` without `candidateOnly` is unchanged (existing 223 legs green). | regression |
-| T20 | Decision 18 line present in the reference and in rendered output; the sidecar has `recipe_id` null and `status` none. | text pin |
-| T21 | Shape declaration check passes with 5 stages. | gate |
+| Id | What it checks |
+|----|----------------|
+| T1 | Fork text; one opportunity block in the command; the generated skill matches; no `${CLAUDE_PLUGIN_ROOT}` in the block; Setup step 1 condition; the two verbatim lines kept. |
+| T2 | The block holds the chain-run fence and the "ignore the quick, deep and Seed instructions" line; `file` without a gate refuses `gate_required`. |
+| T3 | The whole command body: every "answer first" sentence (Seed lines 107, 112, line 91, reference read) sits outside the opportunity block and carries a quick, deep or Seed condition; the block holds no "Lead with the answer", "answer on top" or "problem-definition"; the block states the S0-to-S14 tool rule. |
+| T4 | Each check of 4.2 fails on a crafted record and passes on a good one. |
+| T5 | Agent JSON schemas. |
+| T6 | `card`: ids, hashes and gate id stable for one record; changed by any candidate name. |
+| T7 | Receipt: every row of 5.4; wrong labels; a forged later `gate_raised` row is refused by the public `memory_event` tool (`reserved_dedupe_key`); reject and defer through `file-nothing`; a mixed answer; card 2 rules; replay after a filing refuses `gate_already_used`; a new attempt after a reject works. |
+| T8 | Candidates: type, lifecycle, `proposed`, `hypothesis`; DERIVED_FROM and SUPPORTS with `review_status 'proposed'` and scalar properties; a bad item writes nothing in the whole batch. |
+| T9 | Identity: `candidate_exists`; `pyramid_exists` for a different hash in the same folder; a resume after `pyramid_index_failed` writes the candidates once; duplicate L2 names refused by `check`. |
+| T10 | Folder path; `listOpportunities` and `computeOpportunityBankState` do not count it; the Artifact node exists after `indexFiledArtifact`; `claim:artifact` is `hypothesis` with SOURCED_FROM to the room sources. |
+| T11 | Static: no Brain, Theo, web, chain, research or `suggest_next` tool named in the block or the new reference. |
+| T12 | Agent frontmatter: the 3.1 values; block-list tools; `omitClaudeMd` line placement; no network tool; no `pending_tool_grants`. |
+| T13 | Canary with the fetch stub over all five subcommands. |
+| T14 | The harvest surfaces a filed candidate on a fixture room with the pyramid folder. |
+| T15 | Scan every research-planner template's `doors`: none names `/mos:structure-argument opportunity`; the template count is unchanged (replaces the revision 2 `templateForCommand` test, which skips `explicit_only` templates). |
+| T16 | Door 1: candidate, parked and missing-lifecycle opportunities stay `proposed` with `opportunity_not_qualified` and no outcome event; qualified, explored and promoted confirm. |
+| T17 | Door 2: `openCommitDraft` and `commitReadiness` refuse a candidate about node; a qualified opportunity and a claim pass. |
+| T18 | `writeOpportunityNode` `epistemic_type`. |
+| T19 | `writeCloseLoop` without `candidateOnly` unchanged; `candidate_only_mixed_payload`. |
+| T20 | Method line in the reference and the rendered output; the sidecar holds the 8.2 values; THEO-CONSUMPTION names it. |
+| T21 | Shape declaration check passes with 5 stages; the backfill entry matches. |
+| T22 | Pinned list of `confirmNode` and `promoteNodeStatus` call sites in `lib/`. |
+| T23 | No third writer: the module and the script call no node or edge writer directly. |
+| T24 | Prompt routes: the `methodology` tool for `structure-argument` returns the base reference with its closing section; the `run-methodology` prompt with `structure-argument-opportunity` returns the new reference, whose first section says it files nothing over MCP. |
 
-## 13. v1 phase cut
+## 13. Phase shape (round 2 readiness breakdown, corrected)
 
-**v1 (CLI and local Desktop Code tab; Desktop chat shows only):** the reference; the fenced block and frontmatter edits; OR-4 text; the agent; the module and script; the `candidateOnly` option; the `epistemic_type` option; both door closures; the static sidecar; the next-move card; tests T1 to T21; the pin moves in 11.4.
+| Wave | Plan | Contents | Depends on |
+|------|------|----------|-----------|
+| 1 | P01 Writers | `epistemic_type`; `candidateOnly` with its refusals; test-223 legs (T18, T19, writer half of T8 and T9) | none |
+| 1 | P02 Doors and reserved keys | door 1 and the outcome-log skip; door 2 in open and readiness; the two reserved prefixes; commit.md sentence and regenerated skills/commit; test-355, test-365, test-407 legs; T16, T17, T22 | none |
+| 1 | P03 Module | `lib/core/opportunity-pyramid.cjs`: schema, closed lexicon, checks, identity, renderer, candidate set (T4, T5, T6, part of T9) | none |
+| 1 | P04 Agent and sidecar | the agent; test-400 lines 180, 192, 339, 400; description-bytes additions; omit list; ledgers and projection regenerated; filled sidecar; THEO-CONSUMPTION paragraph (T12, T20) | none |
+| 2 | P05 Script | `scripts/opportunity-pyramid-run.cjs` with `sources`, `check`, `card`, `render`, `file`; views exports; the state map and replay guard (T2 script half, T7, T8, T9, T10, T13, T14, T23) | P01, P02, P03 |
+| 3 | P06 Surface | command block and frontmatter; regenerated skill mirror; Setup, conditions and Seed line; 5 stages and backfill; OR-4 text; registry and UI copy regenerated; base reference closing section; new reference (T1, T3, T11, T15, T21, T24) | P03, P04, P05 |
+| 4 | P07 Gate | `tests/run-all-<phase>.sh`; sweep of 389, 400, 403, 407, 355, 365, 223, the build checks, check-shape-declaration and doctor --acceptance; commit the frontmatter before the HEAD-relative tests (4.8, 9.4) run | all |
 
-**Waits:**
-- v1.1: an MCP op for candidate filing from the Desktop chat (a written payload field, the same receipt, the schema and fixture moves).
-- After Phase 407 section 9 (qualify live): a "Qualify these candidates" option and an on-demand harvest.
-- After Theo publishes the variant: the authoring-time recipe read and its Part 8 guard row.
-- Separate quick tasks: a harvest lane or lens for this source; repair of the hand-run room (claim nodes, `meeting:` source path, the top-level file); the stale "ONLY path" comment in qualify-opportunity.cjs.
+Change from the reviewer's breakdown: P02 also holds the reserved prefixes (P05 depends on them), so P05 depends on P02 too.
 
 ## 14. Out of scope
 
-- Any change to the quick, deep or seed behaviour beyond the fork text and the Seed line.
-- Building qualify.
-- An opportunity audit at qualify (R-B, deferred).
-- Changes to the decision-auditor agent or the 407 kill-test files.
+Quick, deep and Seed behaviour beyond the fork text and the Seed line; building qualify; R-B; the decision-auditor and 407 kill-test files; the residual confirm callers of 7.3; a run-time Theo read; the MCP op (v1.1); dist bundles; repair of the hand-run room; the stale "ONLY path" comment in qualify-opportunity.cjs.
 
-## 15. Review resolution
+## 15. Round 1 resolution (revision 2), with round 2 updates
 
-Outcome words: **fixed** (with the section), **contested** (with checkable evidence), **owner** (sent to the owner; the ruling is named).
+The 40-row table of revision 2 stands, with these rows reopened by round 2 and now closed in revision 3: row 4 and 15 (tests need code; T7 could not reach reject) by CTO-11; row 10 (silent merge) by CTO-14 and CTO-16; row 11, 23, 24 and 30 (binding and the chain fence) by CTO-3 (reworded), CTO-12 and CTO-13; row 12 (own reference) by CTO-7 and T3, T24; row 38 (Part 8 tests) by CTO-1 (narrowed) and T13. Revision 2 counts: fixed 34, owner 4, fixed with a contested part 2.
+
+## 16. Round 2 resolution
 
 | # | Reviewer | Finding | Outcome |
 |---|----------|---------|---------|
-| 1 | zoom-out | 1 Major: verdict understates the mode | fixed, 0.1 and CTO-7 |
-| 2 | zoom-out | 2 Major: mode not findable through routing and help | owner, OR-4; values in 11.3, 11.4 |
-| 3 | zoom-out | 3 Major: answer-first text not fenced in the body | fixed, CTO-7, T3 |
-| 4 | zoom-out | 4 Major: tests need code | fixed, CTO-2, section 4, T4-T7 |
-| 5 | zoom-out | 5 Major: scope too large | fixed, CTO-1, CTO-2, CTO-9, section 13 |
-| 6 | zoom-out | 6 Major: close-loop spine missed | owner, OR-1; fixed in section 6 |
-| 7 | zoom-out | 7 Major: pyramid listed in the bank | fixed, CTO-4, T10 |
-| 8 | design | F1 Blocker: doors stay open | owner, OR-1 (option b); fixed in section 7 |
-| 9 | design | F2 Major: Q1 costs (floor, label) | fixed, CTO-5; floor: candidates cannot be confirmed by card at all (7.1) |
-| 10 | design | F3 Major: silent upsert merge | fixed, CTO-6, section 6, T9 |
-| 11 | design | F4 Major: no code fence or approval binding | fixed, CTO-3, section 5, T7 |
-| 12 | design | F5 Major: own-reference condition fails on CLI and MCP | fixed, CTO-7, section 9 |
-| 13 | design | F6 Major: pyramid listed | fixed, CTO-4 |
-| 14 | design | F7 Major: run-time recipe read | fixed, CTO-1, section 8 |
-| 15 | design | F8 Major: no code for tests | fixed, CTO-2, section 4 |
-| 16 | codebase | 1 Blocker: R8.9 fix targets wrong node | fixed, CTO-5; research R6.12, R8.9 |
-| 17 | codebase | 2 Blocker: T13 cannot pass | fixed, CTO-4, T10; research R6.2, R6.9 |
-| 18 | codebase | 3 Blocker: existing candidate producers ignored | owner, OR-1; fixed in section 6; research R10.3.1 |
-| 19 | codebase | 4 Major: no transaction named | fixed, 5.3 step 5 (`withRoomTx`, close-loop pattern) |
-| 20 | codebase | 5 Major: edge type | fixed, CTO-6 (DERIVED_FROM and SUPPORTS) |
-| 21 | codebase | 6 Major: fixed `recommendation` label | fixed, CTO-5 |
-| 22 | codebase | 7 Major: stage-count pin | fixed, 11.4 |
-| 23 | codebase | 8 Major: chain fence has no mechanism | fixed, CTO-3 |
-| 24 | codebase | 9 Major: approve not bound to the write | fixed, 5.1-5.3 |
-| 25 | codebase | 10 Major: sidecar pattern broken | fixed, CTO-1 |
-| 26 | codebase | 11 Major: MCP op steps unstated | fixed by removal: no MCP op in v1 (CTO-2); v1.1 in section 13 |
-| 27 | codebase | 12 Major: `evidence_ids` and `lens` misuse | fixed, section 6 (`extraProps`, no `lens`) |
-| 28 | codebase | 13 Major: other read-only agents not assessed | fixed, CTO-10; research R11 |
-| 29 | readiness | B1 Blocker: chat op cannot be built | fixed, CTO-2 |
-| 30 | readiness | B2 Blocker: fence and approve have no code | fixed, CTO-3 |
-| 31 | readiness | M1 Major: provenance edge unspecified | fixed, CTO-6. Contested in part: the reviewer recommended SOURCED_FROM through `writeProvenanceEdge`; DERIVED_FROM is chosen because the harvest reads DERIVED_FROM for lens and dedup (opportunity-harvest.cjs 330-334, 644-651) and the opportunity door allows only D-04 types (typed-opportunity.cjs 97-99). |
-| 32 | readiness | M2 Major: "Qualify now" cannot work | fixed, CTO-8 |
-| 33 | readiness | M3 Major: listing collision | fixed, CTO-4 |
-| 34 | readiness | M4 Major: R8.9 fix wrong field | fixed, CTO-5 |
-| 35 | readiness | M5 Major: pins and generated files unlisted | fixed, 11.4 |
-| 36 | readiness | M6 Major: `full` precedent | fixed, section 1, T15 |
-| 37 | readiness | M7 Major: Theo section contradicts precedent | fixed, CTO-1 |
-| 38 | readiness | M8 Major: Part 8 tests weak | fixed, section 10, T11-T13. Contested in part: the require-graph test (c) cannot pass because `navigation.cjs` loads `brain-client.cjs` at require time (R6.14); the canary covers the call side instead. |
-| 39 | readiness | M9 Major: no step contract, no schema | fixed, sections 2, 3, 4 |
-| 40 | readiness | M10 Major: no file-change list | fixed, 11.1, 11.2 |
+| 1 | design | B1 Blocker: the filing card cannot record reject or defer | fixed, CTO-11, 5.1, 5.2, T7 |
+| 2 | design | B2 Blocker: approval not bound to the labels; raise row forgeable | fixed, CTO-12, 5.3 step 4, T7 |
+| 3 | design | M1 Major: the receipt does not prove a person | fixed by restatement, CTO-3 (residual named, `gate_answered_via` recorded). Contested in part: the reviewer's card-ledger cross-check is not used, because `graph-catchup.cjs` 520-540 deletes the spool file once the gate is anchored (R14.8). |
+| 4 | design | M2 Major: rerun identity; writes before refusals | fixed, CTO-14, CTO-16, 4.3, 5.3, T9 |
+| 5 | design | M3 Major: answer-first text reaches the model; chat; prompt route | fixed, CTO-7, section 1, section 9, T3, T24 |
+| 6 | design | M4 Major: zero Theo calls not proven | fixed, CTO-1 narrowed to the mode's steps, ban to S14, T11, T13 |
+| 7 | design | M5 Major: S0 cannot produce node ids | fixed, CTO-18 |
+| 8 | design | M6 Major: `candidateOnly` contract incomplete | fixed, section 6, T8, T19 |
+| 9 | readiness | B1 Blocker: no reject or defer | fixed, CTO-11 |
+| 10 | readiness | B2 Blocker: job_when over 40 words | fixed, CTO-21, 11.3 (owner copy confirmation) |
+| 11 | readiness | M1 Major: graph index skipped; parameter name | fixed, CTO-17, 5.3 step 7, T10 |
+| 12 | readiness | M2 Major: replay and gate states | fixed, CTO-13, CTO-15, 5.4, T7 |
+| 13 | readiness | M3 Major: receipt does not prove a person | fixed by restatement, CTO-3 (no readable chain signal, R14.9) |
+| 14 | readiness | M4 Major: record schema not validatable | fixed, 4.1, 4.2, 4.3 |
+| 15 | readiness | M5 Major: room source ids | fixed, CTO-18 |
+| 16 | readiness | M6 Major: HITL stages; card count | fixed, CTO-11, CTO-22, 3.2 |
+| 17 | readiness | M7 Major: missing pins and wrong moves | fixed, 11.4 (dist not regenerated; skill mirrors generated; HEAD-relative tests named) |
+| 18 | readiness | M8 Major: agent frontmatter values | fixed, CTO-23, 3.1 |
 
-Minor findings, one line each: zoom-out 8 (CTO-5), 9 (CTO-6), 10 (CTO-3), 11 (section 2 S0 rule), 12 (CTO-8); design F9 (research R4.4 corrected; no run-time call), F10 (CTO-5), F11 (CTO-6; `degreeOf` PROVEN, R5.10), F12 (known limit in 0.5), F13 (no MCP op in v1, no tool-surface pin moves), F14 (receipt read back in 5.3 step 6); codebase 14 (research R5.13), 15 (R5.8), 16 (R3.15), 17 (section 1 Seed line), 18 (R3.7), 19 (R6.1), 20 (R6.3), 21 (R5.12), 22 (R9.3), 23 (section 6 `section`), 24 (section 6, no name prefix), 25 (not used; DERIVED_FROM through `linkOpportunityEvidence`), 26 (5.3 step 6), 27 (unchanged, as marked); readiness minor 1 (S0 rule), 2 (fork stays an undeclared text question, section 1), 3 (sha256 only, section 4), 4 (S4 gets the Situation only), 5 (identity keyed on the pyramid, T9), 6 (5.3 step 6).
+Minor findings, one line each:
+- design m1 (door 1 reads props, allow-list of lifecycles): fixed, 7.1.
+- design m2 (door 2 at readiness): fixed, 7.2.
+- design m3 (third doors): residual listed with T22, 7.3.
+- design m4 (no flow depends on the old route; outcome log skew): confirmed; log skipped, 7.1.
+- design m5 (answered gate never expires): fixed, CTO-13, 5.4.
+- design m6 (`evidenceNodeIds`): fixed, 5.3 step 7.
+- design m7 (commit description and wire snapshots): decided: no move, 7.2.
+- design m8 (mixed answer): fixed, 5.2.
+- readiness minor T15: fixed, T15 rewritten.
+- readiness minor fetch: fixed, T13.
+- readiness minor door 1 details: fixed, 7.1, T16.
+- readiness minor door 2 old drafts: fixed, 7.2.
+- readiness minor other confirm callers: residual, 7.3.
+- readiness minor no-third-writer test: fixed, T23.
+- readiness minor `pending_tool_grants`: kept unchanged, 11.2.
+- readiness minor sidecar key: changed on purpose, 8.2.
+- readiness minor verbatim lines: kept, section 1.
 
-Count of the 40 Blocker and Major rows: fixed 34; owner 4 (rows 2, 6, 8, 18, each ruled by OR-1 or OR-4 and then fixed); fixed with a contested part 2 (rows 31, 38).
+Counts for the 18 Blocker and Major rows: fixed 15; fixed by restatement of a limit 2 (rows 3 and 13, one of them with a contested part); fixed with owner copy confirmation 1 (row 10).
 
-## 16. Open questions
+## 17. Open items
 
-No new owner decision is open. One confirmation for plan review: the exact OR-4 wording in 11.3.
-
-Technical checks left to the plan (UNVERIFIED): whether an agent can declare an empty tools list; the `test-401` G3 delta; whether `test-359-prose-budget` pins the gate.cjs lines that change; a run of core `fileArtifact` with a nested section.
-
-## 17. Reading list for a second Goldfish round
-
-This file; the research file revision 2; `lib/core/close-loop-writer.cjs` 158-490; `scripts/close-loop.cjs` 165-245; `lib/mcp/tools/gate.cjs` 208-264, 1759, 1832; `lib/core/navigation/room-projection.cjs` 385-473; `lib/core/navigation/decision-audit.cjs` 669-679; `lib/core/navigation/typed-opportunity.cjs` 201-406; `lib/core/opportunity-ops.cjs` 158-188; `lib/mcp/tools/views.cjs` 329-391, 444-452; `tests/test-389-seed-structure.cjs`.
+- Owner copy confirmation: the OR-4 texts in 11.3.
+- UNVERIFIED for the plan: whether an agent can declare an empty tools list; F.8 page 2 behaviour on hosts (avoided by the 4-option cap); a real run of nested `fileArtifact` plus `indexFiledArtifact`; whether any reader other than `listOpportunities` reads `opportunity-bank/` recursively.
