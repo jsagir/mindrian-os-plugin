@@ -250,9 +250,10 @@ uses -- so the two never disagree.
 tables above and the `--audio` file mtime both do): do NOT ask blind. State the date you
 found and ask the navigator to confirm or correct it. One question either way.
 
-Carry the confirmed or corrected answer forward as `whenAnswer` and pass it into Step 2b's
-`requireValidAt` call (`{whenAnswer: process.env.WHEN_ANSWER||undefined}`) so the gate
-resolves and returns `GATE_PASS` on the first attempt instead of blocking.
+Carry the confirmed or corrected answer forward into the `when` field of Step 2b's
+`meeting.json`. The `meeting file-transcript` command passes it to `requireValidAt` as
+`whenAnswer`, so the gate resolves and returns `GATE_PASS` on the first attempt instead of
+blocking.
 
 **Why the ask moved here:** an undated meeting BLOCKS at Step 2b's date-sync gate, and
 blocking after the navigator has watched the whole extraction assemble is a worse experience
@@ -345,56 +346,74 @@ Before extraction starts, confirm the meeting name with the user:
 ### Date+Sync Gate (R11, D-02) -- runs BEFORE any artifact write
 
 The human owns `valid_at`. `created_at` = when we filed it; `valid_at` = when it
-actually happened. A meeting is ALWAYS a real-world event, so before writing the
-meeting artifact you MUST clear the shared date+sync gate -- the ONE enforcement
+actually happened. A meeting is ALWAYS a real-world event, so before the meeting
+transcript is written it MUST clear the shared date+sync gate -- the ONE enforcement
 chokepoint that both this CLI path and the MCP filing tool call (D-02, tri-polar;
 the rule lives in `lib/core/temporal/date-sync-gate.cjs` `requireValidAt`, never
-re-implemented per surface).
+re-implemented per surface). The `meeting file-transcript` command below runs
+`requireValidAt` first and writes nothing until the gate returns `GATE_PASS`.
 
 A meeting node is flagged `has_event_date=true` at write time by node type (D-04 --
 meeting always; a decision/claim is flagged ONLY when this filing path detects an
-explicit event date). The flag is set at write, never inferred at read.
-
-Call the gate before the transcript write below. `MEETING_ID` is the meeting_id confirmed
-above, `MEETING_PATH` is `meetings/<meeting_id>/transcript.md`, and `WHEN_ANSWER` is the
-Step 1c answer, so the gate asks nothing new when Step 1c captured the date:
-
-```bash
-node -e "const {requireValidAt}=require('./lib/core/temporal/date-sync-gate.cjs'); \
-  const r=requireValidAt({type:'meeting',id:process.env.MEETING_ID,source_path:process.env.MEETING_PATH}, \
-  {whenAnswer:process.env.WHEN_ANSWER||undefined}); \
-  console.log(JSON.stringify(r));"
-```
-
-- If the gate returns `GATE_BLOCK`, render its Shape F.1 selector spec via
-  **AskUserQuestion** (the CLI render surface): a "when?" question that sets
-  `valid_at` (it accepts a free-typed relative phrase like "last Tuesday", which
-  the gate resolves via chrono-node against `getReferenceNow()`) AND a
-  multi-select "relates to?" question. You MUST NOT write the meeting artifact
-  until the gate returns `GATE_PASS` -- an undated meeting BLOCKS here.
-- When the human answers "relates to?", the gate writes a sync edge per relation
-  and emits `f_selector_sync_confirmed` (the existing Shape F sync machinery).
-- `created_at` stays the filing moment; `valid_at` is the human's answer. Both
-  ride the meeting node's `properties` JSON (additive, no DDL), Part 8 LOCAL only.
+explicit event date). The command writes `has_event_date: true` and `valid_at` into the
+transcript frontmatter; the indexer puts both on the meeting node's `properties` and sets
+the node's `valid_from` to `valid_at`. The flag is set at write, never inferred at read.
 
 ### Store Processed Transcript
 
-Create the folder `room/meetings/YYYY-MM-DD-{meeting-name}/` first. Write the processed transcript (with speaker labels and format metadata) to:
-`room/meetings/YYYY-MM-DD-{meeting-name}/transcript.md`
+`$ROOM_DIR` is the room root, the folder that holds `.mindrian/room.db`. One command
+writes and indexes the transcript; do not write the transcript file into the room with the
+Write tool.
 
-**Index the transcript now.** `$ROOM_DIR` is the room root, the folder that holds
-`.mindrian/room.db`. Run the same index-only command the post-write hook runs:
+Write two files to a new private directory outside the room and the repository (run `d=$(mktemp -d) && { cygpath -m "$d" 2>/dev/null || printf '%s\n' "$d"; }` and use the path that it prints as `<dir>`; only the user can read it), each with the Write tool; transcript text never goes on a command line:
+
+- `<dir>/meeting.json`: `{"meeting_id": "<meeting_id>", "when": "<the Step 1c answer>", "relates_to": ["<node id>"]}`.
+  `relates_to` is optional, at most 20 node ids.
+- `<dir>/transcript.md`: the processed transcript (speaker labels and format metadata) with
+  NO frontmatter block. The command writes the frontmatter.
+
+Then run:
+
+```bash
+node "${MINDRIAN_OS_ROOT:-${CLAUDE_PLUGIN_ROOT:?MindrianOS install root not found. Set MINDRIAN_OS_ROOT (see lib/core/active-plugin-root.cjs) or run from Claude Code.}}/scripts/mindrian-tools.cjs" meeting file-transcript "$ROOM_DIR" --meeting-file "<dir>/meeting.json" --transcript-file "<dir>/transcript.md"
+```
+
+Then remove that directory, also when the command fails. Read the printed JSON:
+
+- **exit 0**: `ok` is true and `node_id` is `meetings/<meeting_id>/transcript`. The command
+  wrote `$ROOM_DIR/meetings/<meeting_id>/transcript.md` with the frontmatter `meeting_id`,
+  `meeting_date`, `valid_at` and `has_event_date: true`, indexed the meeting node, and wrote
+  one `INFORMS` sync edge per `relates_to` id (`sync_edges`; `sync_event` is true when the
+  gate emitted `f_selector_sync_confirmed`). `created_at` stays the filing moment; `valid_at`
+  is the human's answer; both stay LOCAL (Part 8). Every claim of this meeting links to this
+  node at birth (Step 3b).
+- **exit 3** (`GATE_BLOCK`): the meeting has no date. Render the returned Shape F.1 selector
+  via **AskUserQuestion** (the CLI render surface): a "when?" question that sets `valid_at`
+  (it accepts a free-typed relative phrase like "last Tuesday", which the gate resolves via
+  chrono-node against `getReferenceNow()`) AND a multi-select "relates to?" question. Put the
+  when answer and the relates-to node ids in `meeting.json` and run the command again. An
+  undated meeting BLOCKS here: nothing is written until the gate returns `GATE_PASS`.
+- **Any other non-zero exit**: stop before Step 3. Write no claim, and tell the navigator in
+  one line what `reason` said (for example `room_db_missing`, `index_failed`,
+  `transcript_exists`, `body_has_frontmatter` or `room_db_busy`) and that claims written now
+  could not link to their meeting. `transcript_exists` means a different transcript is
+  already filed under this meeting_id: keep it, or confirm a new meeting name.
+
+**The meetings folder has no section job.** `meetings` is a structural room folder, not a
+blueprint section, so no section job anchors the transcript; the claim link does not need
+one. When the blueprint has no `meetings` section, tell the navigator so in one line (the
+reply's `section_note` says the same).
+
+**Re-index after an edit.** When the transcript file is edited later, index it again with
+the index-only cascade that the post-write hook runs:
 
 ```bash
 node "${MINDRIAN_OS_ROOT:-${CLAUDE_PLUGIN_ROOT:?MindrianOS install root not found. Set MINDRIAN_OS_ROOT (see lib/core/active-plugin-root.cjs) or run from Claude Code.}}/scripts/mindrian-tools.cjs" cascade "$ROOM_DIR" "$ROOM_DIR/meetings/<meeting_id>/transcript.md" --index-only
 ```
 
-It upserts the Artifact node `meetings/<meeting_id>/transcript`, the node every claim of
-this meeting links to at birth (Step 3b). Read the printed JSON: `graphIndex.status` must be
-`ok` and `graphIndex.id` must equal `meetings/<meeting_id>/transcript`. When it is not, run
-the command once more. When it still is not, stop before Step 3: write no claim, and tell the
-navigator in one line what the JSON said (for example `room_db_missing`) and that claims
-written now could not link to their meeting.
+The cascade exits 0 also on a failure, so read `graphIndex.status` in its JSON: it must be
+`ok`, and `graphIndex.id` must equal `meetings/<meeting_id>/transcript`. A re-index keeps
+`has_event_date`, `valid_at` and `valid_from` on the node.
 
 ---
 
@@ -710,8 +729,8 @@ ordered sub-steps:
    unchanged: two lenses seeing the same segment is the EXPECTED case, not
    the edge case -- a decision that is also a causal claim will surface
    twice. Merge on `segment_id`. Step 3 has NO claim-level dedup today
-   (`CLAIM_NODE_ID` gives idempotency for the same segment in the same
-   session, which is a different property), so this step is genuinely new
+   (the meeting key `<meeting_id>#t<NNNN>[#c<NN>]` gives idempotency for one
+   claim of one meeting across sessions, which is a different property), so this step is genuinely new
    and exists because the fan-out created the duplicate. The readback
    matters because the orchestrator now merges from a durable typed source,
    so the merge is reproducible after the fact and a later reader can see
@@ -748,8 +767,40 @@ ordered sub-steps:
    `${MINDRIAN_OS_ROOT:-${CLAUDE_PLUGIN_ROOT:?MindrianOS install root not found. Set MINDRIAN_OS_ROOT (see lib/core/active-plugin-root.cjs) or run from Claude Code.}}/references/meeting/summary-template.md`'s
    "## Contradictions Detected" section.
 5. **Call `navigation.writeClaimNode(db, params)` ONCE PER CONSOLIDATED CLAIM
-   FROM THE SINGLE MAIN-THREAD DB HANDLE** (via `lib/core/navigation.cjs`
-   over a room.db handle from `openRoomDb`), with:
+   FROM THE SINGLE MAIN-THREAD DB HANDLE** through one command. Do not write a
+   node script for this. Write the consolidated claims to `<dir>/claims.json`
+   with the Write tool, in a new private directory (the same `mktemp -d` line as
+   Step 2b), then run:
+
+   ```bash
+   node "${MINDRIAN_OS_ROOT:-${CLAUDE_PLUGIN_ROOT:?MindrianOS install root not found. Set MINDRIAN_OS_ROOT (see lib/core/active-plugin-root.cjs) or run from Claude Code.}}/scripts/mindrian-tools.cjs" meeting claims "$ROOM_DIR" --claims-file "<dir>/claims.json"
+   ```
+
+   Then remove that directory. `claims.json` holds `meeting_id`, an optional
+   `meeting_date` (ISO), an optional `session_id` and `claims`: one object per
+   consolidated claim with `segment`, an optional `claim_index`,
+   `knowledge_type`, `text` and the optional `speaker`, `conditions`,
+   `counter_conditions`, `valid_from`, `valid_until` and `disambiguation`. The
+   rules:
+   - `segment` is the 0-based speaker turn as an integer. The command pads it to
+     4 digits (`#t0009`).
+   - Give `claim_index` from 0 to every claim of a turn with 2 or more claims
+     (`#c00`, `#c01`), and give none to a lone claim.
+   - `meeting_date` defaults to the meeting node valid_at (the Step 2b date).
+   - The session id is `session_id` when given, else `CLAUDE_CODE_SESSION_ID`,
+     else `cli-<meeting_id>`.
+   - Filing again with the same `meeting_id`, `segment` and `claim_index` from
+     any session updates the same claim; it never makes a second claim node.
+   - The command opens one room.db handle (`navigation.openRoomDbForCaller`) and
+     writes all claims in one write unit: all or none. It refuses before any
+     write when the meeting node is missing (`meeting_artifact_not_found`), a
+     turn with 2 or more claims lacks `claim_index` (`claim_index_required`), two
+     claims share a key (`claim_key_duplicate`) or a claim is invalid
+     (`invalid_claim`, with its `index`). A held write lock gives `room_db_busy`
+     with `retryable` true: run it again.
+
+   The command passes each claim to the claim writer with exactly these options
+   (the MCP meeting tool's own builder, `meetingClaimParams`):
    ```
    {
      text,                  // the atomic claim text (stays LOCAL, never to Brain)
@@ -759,31 +810,32 @@ ordered sub-steps:
      valid_from,            // ISO date or '' (TV-01)
      valid_until,           // ISO date or '' (TV-01)
      sourceSpeaker,         // the Step 2 roster speaker id
-     sourceSegment,         // the key <meeting_id>#t<segment_id>, plus #c<NN> (two digits, 0-based) when one segment yields 2 or more atomic claims
-     sessionId,             // the meeting session id
+     sourceSegment,         // the key <meeting_id>#t<NNNN> (segment padded to 4 digits), plus #c<NN> (claim_index, 2 digits) for a turn with 2 or more claims
+     sessionId,             // session_id, else CLAUDE_CODE_SESSION_ID, else cli-<meeting_id>
      meetingId,             // the Step 2b meeting_id
      inferSource: true,     // find the meeting transcript node and link to it
      provenanceOrigin: 'file_meeting', // the origin on the SOURCED_FROM edge
-     eventTime,             // the Step 1c meeting date, ISO
+     eventTime,             // meeting_date, else the meeting node valid_at, ISO
      extraProps: { meeting_id, meeting_date }, // the meeting id and date, kept in the claim properties
      disambiguation         // 'ambiguous' ONLY for unresolved claims (Pass 2), else omitted
    }
    ```
    These are the options the MCP meeting tool passes, so a CLI claim and a
    Desktop claim link the same way: one `SOURCED_FROM` edge to
-   `meetings/<meeting_id>/transcript`, written in the claim's own write unit.
-   Read `provenance` on each result and report one line: "{L} of {N} claims
-   link to meetings/<meeting_id>/transcript". Name a result whose provenance is
-   not linked with `navigation.provenancePlain(provenance)` and with the repair
-   command, a dry run: `node "${MINDRIAN_OS_ROOT:-${CLAUDE_PLUGIN_ROOT:?MindrianOS install root not found. Set MINDRIAN_OS_ROOT (see lib/core/active-plugin-root.cjs) or run from Claude Code.}}/scripts/repair-claim-provenance.cjs" "$ROOM_DIR"`.
-   A result with `ok` false names its reason; that claim was not written.
+   `meetings/<meeting_id>/transcript`, written in the batch's write unit. The
+   command prints the `report` line "{L} of {N} claims link to
+   meetings/<meeting_id>/transcript"; say it to the navigator. A claim that would
+   not link aborts the batch (`claim_not_linked`). On a non-zero exit nothing was
+   written: name the `reason` in one line. Claims of an older room that never
+   linked are found by the repair command, a dry run:
+   `node "${MINDRIAN_OS_ROOT:-${CLAUDE_PLUGIN_ROOT:?MindrianOS install root not found. Set MINDRIAN_OS_ROOT (see lib/core/active-plugin-root.cjs) or run from Claude Code.}}/scripts/repair-claim-provenance.cjs" "$ROOM_DIR"`.
    `lib/core/room-db.cjs` folds a 5-second busy timeout into `DatabaseSync`
    precisely because a background worker and a live conversation can
    contend on the same WAL file; five agents writing would multiply that for
    no benefit -- so the main thread is the ONLY writer. `writeClaimNode`
    mints `type='claim'`, `review_status='proposed'` (NEVER auto-confirmed --
    Canon Part 9 role 5: a human confirms truth at a Decision Gate). Re-filing
-   the same segment in the same session UPSERTs (idempotent), never
+   the same meeting key from any session UPSERTs (idempotent), never
    duplicates. The claim PROSE lives only in room.db and the artifact; only
    the knowledge_type enum handle may ride to Brain downstream (Canon Part 8).
 6. **Render the reasoning line for every claim.** The reasoning line rule is

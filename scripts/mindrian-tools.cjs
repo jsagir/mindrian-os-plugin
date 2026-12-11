@@ -32,6 +32,10 @@ Commands:
   state get [roomDir]            Read STATE.md from room
   meeting compute-intel [roomDir]  Run compute-meetings-intelligence script
   meeting compute-team [roomDir]   Run compute-team script
+  meeting file-transcript <roomDir> --meeting-file <meeting.json> --transcript-file <transcript.md>
+                                  Date gate, write and index meetings/<id>/transcript.md (exit 0 ok, 3 GATE_BLOCK, 1 refusal, 2 usage)
+  meeting claims <roomDir> --claims-file <claims.json>
+                                  Write every meeting claim in one write unit, linked to the meeting (exit 0 ok, 1 refusal, 2 usage)
   graph build [roomDir] [outputPath]  Generate knowledge graph JSON
   graph build-sqlite [roomDir] [outputPath]  Build graph.json from SQLite (primary)
   graph index [roomDir] <filePath>   Index single artifact in room graph (SQLite)
@@ -70,6 +74,37 @@ Commands:
   vault [room] [--path <target>] [--in-place]
                                   Export room as Obsidian vault (or linkify in-place)
   room linkify [room]             Retroactively inject wikilinks + footers in-place (WIKI-08)`;
+
+// Quick 261211-m7q: helpers of the meeting file-transcript and meeting claims subcommands.
+const MEETING_FILE_FLAGS = new Set(['meeting-file', 'transcript-file', 'claims-file']);
+function meetingFileFlags(args) {
+  const out = {};
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    const name = a.startsWith('--') ? a.slice(2) : null;
+    if (!name || !MEETING_FILE_FLAGS.has(name) || i + 1 >= args.length || out[name] !== undefined) return { bad: true };
+    out[name] = args[++i];
+  }
+  return out;
+}
+function readTextFile(p) {
+  try { return require('fs').readFileSync(p, 'utf8'); } catch (_e) { return null; }
+}
+function readJsonFile(p) {
+  const t = readTextFile(p);
+  if (t === null) return null;
+  try { return JSON.parse(t); } catch (_e) { return null; }
+}
+function isPlainObj(v) {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+function writeOut(text) {
+  return new Promise((resolve) => process.stdout.write(text, () => resolve()));
+}
+async function usageExit(usage) {
+  await new Promise((resolve) => process.stderr.write('ERROR: usage: mindrian-tools.cjs ' + usage + '\n', () => resolve()));
+  process.exit(2);
+}
 
 async function main() {
   const argv = process.argv.slice(2);
@@ -151,6 +186,45 @@ async function main() {
         case 'compute-team': {
           const result = meetingOps.computeTeam(roomDir);
           output({ output: result }, raw, result);
+          break;
+        }
+        // Quick 261211-m7q (D1 to D3, D6 to D10): the two runnable CLI meeting filing steps. Every payload is a
+        // file the model writes with the Write tool; the command line holds paths only (quick 261127-bnd rule).
+        case 'file-transcript':
+        case 'claims': {
+          const flags = meetingFileFlags(argv.slice(3));
+          const room = argv[2];
+          const usage = subcommand === 'file-transcript'
+            ? 'meeting file-transcript <roomDir> --meeting-file <meeting.json> --transcript-file <transcript.md>'
+            : 'meeting claims <roomDir> --claims-file <claims.json>';
+          if (!room || room.startsWith('--') || flags.bad) await usageExit(usage);
+          const meetingFiling = require('../lib/core/meeting-filing.cjs');
+          let result;
+          if (subcommand === 'file-transcript') {
+            if (!flags['meeting-file'] || !flags['transcript-file']) await usageExit(usage);
+            const meeting = readJsonFile(flags['meeting-file']);
+            const body = readTextFile(flags['transcript-file']);
+            if (!isPlainObj(meeting) || body === null) await usageExit(usage);
+            result = await meetingFiling.fileMeetingTranscript(path.resolve(room), {
+              meetingId: meeting.meeting_id,
+              when: meeting.when,
+              relatesTo: meeting.relates_to,
+              body: body,
+            });
+          } else {
+            if (!flags['claims-file']) await usageExit(usage);
+            const doc = readJsonFile(flags['claims-file']);
+            if (!isPlainObj(doc)) await usageExit(usage);
+            result = meetingFiling.writeMeetingClaims(path.resolve(room), {
+              meetingId: doc.meeting_id,
+              meetingDate: doc.meeting_date,
+              sessionId: doc.session_id,
+              claims: doc.claims,
+            });
+          }
+          const code = result && result.ok === true ? 0 : (result && result.verdict === 'GATE_BLOCK' ? 3 : 1);
+          await writeOut(JSON.stringify(result, null, 2) + '\n');
+          process.exit(code);
           break;
         }
         default:
