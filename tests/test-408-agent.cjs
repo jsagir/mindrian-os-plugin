@@ -119,10 +119,11 @@ function block(name) {
     return { error: String(e && e.message) };
   }
 }
-// The key tree of a value: an object maps to its sorted keys with their trees; an array maps to
-// the tree of its first element; a leaf maps to null.
+// The key tree of a value: an object maps to its sorted keys with their trees; an array of
+// objects maps to the tree of its first element; a leaf or a list of leaves maps to null (the
+// module writes a string list as the leaf 'string[]').
 function keyTree(v) {
-  if (Array.isArray(v)) return v.length ? [keyTree(v[0])] : [];
+  if (Array.isArray(v)) return v.length && v[0] && typeof v[0] === 'object' ? [keyTree(v[0])] : null;
   if (v && typeof v === 'object') {
     const out = {};
     for (const k of Object.keys(v).sort()) out[k] = keyTree(v[k]);

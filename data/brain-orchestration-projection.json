@@ -3664,6 +3664,12 @@
       "name": "meeting-perspective-extractor"
     },
     {
+      "id": "agent:opportunity-pyramid-reasoner",
+      "kind": "agent",
+      "methodology_tier": "mindrian-operation",
+      "name": "opportunity-pyramid-reasoner"
+    },
+    {
       "id": "agent:opportunity-scanner",
       "kind": "agent",
       "methodology_tier": "mindrian-operation",
