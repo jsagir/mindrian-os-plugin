@@ -301,6 +301,90 @@ async function main() {
     }
   });
 
+  // ==============================================================================
+  // Task 2: K9 to K12, the four export commands (design 4.7, "Who passes the flag")
+  // ==============================================================================
+
+  // The step heading that runs each command's script; the licence section sits before it.
+  const EXPORTS = {
+    'commands/deck.md': { step: /^## Resolving and running$/m, flagged: /node "\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/generate-deck\.cjs" "\$ROOM_DIR" --commitment <id>/ },
+    'commands/present.md': { step: /^## Step 2: Generate All 6 Views$/m, flagged: /node "\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/generate-presentation\.cjs" room\/ --commitment <id>/ },
+    'commands/publish.md': { step: /^## Flow$/m, flagged: /bash "\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/publish-ops" deploy "\$ROOM_DIR" --commitment <id>/ },
+    'commands/export.md': { step: /^## Generate the PDF$/m, flagged: /python3 "\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/render-pdf" \{type\} --room room\/ --commitment <id>/ },
+  };
+  const LICENCE_HEADING = /Commitment licence \(Phase 407\)/;
+  const SCRIPT_CALL = /\b(node|bash|python3|sh|npx)\s+["']?[^\s"']*scripts\//;
+
+  await leg('K9 each export command calls commit_decision list before its script, offers the commitments on one card with an exploration option, and passes --commitment only for the picked ids', async () => {
+    for (const [rel, spec] of Object.entries(EXPORTS)) {
+      const b = bodyOf(read(rel));
+      const sec = sectionOf(b, LICENCE_HEADING);
+      assert.ok(sec, rel + ': no "## Commitment licence (Phase 407)" section');
+      const headings = b.split('\n').filter((l) => /^## /.test(l) && LICENCE_HEADING.test(l));
+      assert.equal(headings.length, 1, rel + ': ' + headings.length + ' licence sections');
+      const stepAt = b.search(spec.step);
+      assert.ok(stepAt !== -1, rel + ': the script step heading is missing');
+      assert.ok(b.indexOf(sec) < stepAt, rel + ': the licence section is not before the script step');
+      assert.match(sec, /`commit_decision` tool with op `list`/, rel);
+      assert.match(sec, /Empty list[^\n]*as before, with no flag[^\n]*exploration/, rel);
+      assert.match(sec, /AskUserQuestion card/, rel);
+      assert.ok(sec.indexOf('"None, export as exploration"') !== -1, rel + ': no exploration option');
+      assert.match(sec, /`--commitment <id>` after the [^\n]*room path[^\n]* only for the ids the navigator picks/, rel);
+      assert.match(sec, /navigator's pick decides/, rel);
+      assert.match(sec, /never Larry's reading of the content/, rel);
+    }
+  });
+
+  await leg('K10 each export command reads the stamp line: <ids> licensed; exploration or no line is exploration said in one line; exit code 3 offers /mos:commit or an exploration export', async () => {
+    for (const rel of Object.keys(EXPORTS)) {
+      const sec = sectionOf(bodyOf(read(rel)), LICENCE_HEADING) || '';
+      assert.ok(sec.indexOf('`commitment-licence: <ids>`') !== -1, rel + ': no licensed stamp line');
+      assert.ok(sec.indexOf('`commitment-licence: exploration`') !== -1, rel + ': no exploration stamp line');
+      assert.match(sec, /no such line at all, means the output is exploration/, rel);
+      assert.match(sec, /one plain line/, rel);
+      assert.match(sec, /Exit code 3 means a named id is not a recorded door commitment/, rel);
+      assert.match(sec, /`\/mos:commit`/, rel);
+      assert.match(sec, /exploration export without the flag/, rel);
+      assert.match(sec, /Desktop chat \(chat and Cowork are one surface\)[^\n]*advice only/, rel);
+    }
+  });
+
+  await leg('K11 the flagged calls sit after the room path; publish deploys the same ids and still generates the exploration views only when index.html is missing; every script call is anchored', async () => {
+    for (const [rel, spec] of Object.entries(EXPORTS)) {
+      const b = bodyOf(read(rel));
+      assert.match(b, spec.flagged, rel + ': flagged call missing');
+      const bare = b.split('\n').filter((l) => SCRIPT_CALL.test(l) && l.indexOf('${CLAUDE_PLUGIN_ROOT}') === -1);
+      assert.deepEqual(bare, [], rel + ': script call without the plugin-root anchor');
+    }
+    const pub = bodyOf(read('commands/publish.md'));
+    assert.match(pub, /Check if `\$ROOM_DIR\/exports\/presentation\/index\.html` exists\.\n\nIf not: "Let me generate your presentation first\."\n```bash\nnode "\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/generate-presentation\.cjs" "\$ROOM_DIR"\n```/, 'publish: the exploration generate-if-missing step changed');
+    assert.match(pub, /node "\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/generate-presentation\.cjs" "\$ROOM_DIR" --commitment <id>/, 'publish: the licensed views are not generated with the same ids');
+    assert.match(pub, /bash "\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/publish-ops" deploy "\$ROOM_DIR"\n/, 'publish: the unflagged deploy is gone');
+    const exp = bodyOf(read('commands/export.md'));
+    assert.match(exp, /python3 "\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/render-pdf" \{type\} --room room\/\n/, 'export: the unflagged render-pdf call is gone');
+    const pre = bodyOf(read('commands/present.md'));
+    assert.match(pre, /node "\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/generate-presentation\.cjs" room\/\n/, 'present: the unflagged call is gone');
+  });
+
+  await leg('K12 the four mirrors equal the generator output and the four description lines are byte-identical to fc2192ec1', async () => {
+    const r = spawnSync(process.execPath, [path.join(REPO, 'scripts', 'build-skill-mirrors.cjs'), '--check'], { cwd: REPO, encoding: 'utf8' });
+    assert.equal(r.status, 0, (r.stdout || '') + (r.stderr || ''));
+    for (const rel of Object.keys(EXPORTS)) {
+      const name = path.basename(rel, '.md');
+      // The generator rewrites the plugin-root anchor in a mirror (build-skill-mirrors.cjs
+      // exception classes), so the body is compared after that one rewrite is undone.
+      const LONG_ANCHOR = '${MINDRIAN_OS_ROOT:-${CLAUDE_PLUGIN_ROOT:?MindrianOS install root not found. Set MINDRIAN_OS_ROOT (see lib/core/active-plugin-root.cjs) or run from Claude Code.}}';
+      const mirrorBody = bodyOf(read('skills/' + name + '/SKILL.md')).split(LONG_ANCHOR).join('${CLAUDE_PLUGIN_ROOT}');
+      assert.ok(mirrorBody === bodyOf(read(rel)), rel + ': the mirror body differs from the command body');
+      assert.match(mirrorBody, LICENCE_HEADING, rel + ': the mirror has no licence section');
+      const g = spawnSync('git', ['show', 'fc2192ec1:' + rel], { cwd: REPO, encoding: 'utf8' });
+      assert.equal(g.status, 0, 'git show fc2192ec1:' + rel + ' failed');
+      const was = g.stdout.split('\n').find((l) => l.startsWith('description:'));
+      const now = read(rel).split('\n').find((l) => l.startsWith('description:'));
+      assert.equal(now, was, rel + ': description line changed');
+    }
+  });
+
   console.log('\npassed=' + passed + ' failed=' + failed);
   try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (_e) { /* best effort */ }
   process.exit(failed === 0 ? 0 : 1);
