@@ -366,7 +366,9 @@ async function main() {
 
   await leg('G9 the card is a kind of the existing tools: the same tool names register, and the shape check names no new surface', async () => {
     const names = fake._registered.map((r) => r.name).sort();
-    assert.deepEqual(names, ['gate_answer', 'gate_list', 'gate_render']);
+    // commit_decision is the Phase 407 commit door, registered in the same module; it is not part of
+    // the cause_effect_domain card, which still adds no tool of its own.
+    assert.deepEqual(names, ['commit_decision', 'gate_answer', 'gate_list', 'gate_render']);
     const res = spawnSync(process.execPath, [path.join(REPO, 'scripts', 'check-shape-declaration.cjs'), '--check'], { cwd: REPO, encoding: 'utf8' });
     assert.equal(res.status, 0, (res.stdout || '') + (res.stderr || ''));
     const out = (res.stdout || '') + (res.stderr || '');
