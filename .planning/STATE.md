@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v2.1.0
 milestone_name: milestone
-status: verifying
-stopped_at: "Completed 400.4-11-PLAN.md (cold-start replay on a QA-shaped room, legs A1-A11 and A13, 13 ok; SEED-170 and SEED-171 filed; final hook pass matches the recorded base lines; runner PASSED=87 FAILED=0 KNOWN=9; Phase 400.4 plans 01-12 and 14 done, plan 13 moved to Phase 400.5; ready for phase verification)"
-last_updated: "2026-11-26T14:58:02.584Z"
-last_activity: "2026-11-26 - Completed 400.4-11 (cold-start replay acceptance and close-out of Phase 400.4)"
+status: executing
+stopped_at: "Completed 407-01-PLAN.md (decision-auditor agent with frozen RECORD_KEYS and REFUSAL_CODES lines, agent pins at 18, description additions fixture, Part 11 data regenerated, T5 problem-type source verified; test-400-job-sentence-lib L6 red at base, not fixed)"
+last_updated: "2026-12-11T05:57:26.835Z"
+last_activity: "2026-12-11 - Completed 407-01 (decision auditor agent, the commit door phase plan 1 of 11)"
 progress:
-  total_phases: 170
-  completed_phases: 51
-  total_plans: 935
-  completed_plans: 815
-  percent: 30
+  total_phases: 175
+  completed_phases: 84
+  total_plans: 1109
+  completed_plans: 1045
+  percent: 94
 ---
 
 <!-- NOTE (267-01 execute-plan, 2026-09-24, resync-clobber pattern, same class as every other
@@ -5423,9 +5423,11 @@ See: .planning/PROJECT.md (updated 2026-04-09)
 
 ## Current Position
 
-Phase: 383 (Beta.77 QA fixes: Windows room birth, skill routing, gate honesty, voice) — EXECUTING
-Plan: 11 of 11
-Status: Phase complete — ready for verification
+Phase: 407 (decision audit v1, the commit door) - EXECUTING
+Plan: 1 of 11 complete (407-01); 407-02 next
+Status: In progress (2026-12-11, hand-edited; state.advance-plan targeted the old Phase 383 position and left it at 11 of 11)
+Phase 407-01 (2026-12-11): agents/decision-auditor.md (Read only, omitClaudeMd, Part 11 excluded, frozen RECORD_KEYS and REFUSAL_CODES lines), tests/test-407-auditor-agent.cjs 9/9, agent pins at 18, tests/fixtures/400/description-bytes-additions.json, Part 11 data regenerated; T5: packet problem_type = jtbd-state goal.rung (isTheoRung) else STATE.md explicit field (extractExplicitProblemType) else null. Commits 78fceff0b, dd1b2e8b0, 6a138fe94, 7fa7d539f. Open: test-400-job-sentence-lib L6 red at base (framework statements 336 vs 184), not fixed by ruling; owner decides a quick task. Rollback checkpoint decision-audit-v1 stays open.
+Previously (Phase 383 position, preserved 2026-12-11): Phase: 383 (Beta.77 QA fixes: Windows room birth, skill routing, gate honesty, voice), Plan: 11 of 11, Status: Phase complete, ready for verification.
 Previously (391-01, 2026-11-08, no state.advance-plan run, executed beside 391-02 in the shared tree; metrics and decisions edited by hand): radar changelog slicer lib/core/radar/changelog-slice.cjs (pure, 110 test checks green, RED f79cd2545 then GREEN 198ed4ddd), fixture helper and tests/run-all-391.sh in place; Phase 391 plans 03 and 06 consume them; nothing pushed or released.
 Previously (Phase 369 position, preserved 2026-10-21 when the 379.1 state writer replaced these three lines): Phase: 369 (ui-shell-an-agent-native-app-over-the-mindrianos-mcp-server) - EXECUTING (started 2026-10-02, jsagi-be); Plan: 26 of 32 complete (01-25 and 32); Phase 289 landed 9/9 on 2026-10-04 (jsagi-70), so 26-31 are unblocked and 26 is next; Status: 17 SUMMARYs landed, all --only commits, no state.* writer run (hand-edited frontmatter and this block only; peers jsagi-85 on 289 planning, jsagi-65 on 364). Navigator rulings so far: session indicator signed "Q1 A, Q2 B, Q3 B, Q4 A" (369-SESSION-INDICATOR-DESIGN.md); A1 adapter = room-proposal (369-ADAPTER-RULING.md); SEED-113 seeded (sidebar + chat via headless claude -p, for after 369). Pre-existing red not caused by 369: test-198-local-only on lib/mcp/tools/sensors.cjs comments (brain-client.cjs token); deferred to a /gsd-quick. Shared finding for plan 18/20/28: UI-SPEC check C2 (zero rxdb.info / cdn.jsdelivr in built assets) cannot pass for any chassis bundling RxDB; the strings are inert error-doc links from ui/shared.
 Chassis (D-07, 2026-10-03): navigator ruled "workroom (Recommended)"; 369-BAKEOFF-DECISION.md: Winner workroom, Build tool Next, Shell server Next standalone under ui/shell/ with the RULE 8 condition NOT yet met (1,028-file traced node_modules must be eliminated or the form goes back to the navigator), CSP nonce-or-hash needed (neither candidate renders under the contract CSP as built), transplants: agent-native pool-bind openRoom (reconnect) and its Nitro footprint as RULE 8 input. Measured: workroom 6 of 9, agent-native 2 (reconnect 315 ms vs not recovered; 192 vs 1,262 output files), equal 1. Quick 261003-438 cleared the test-198 red (sensors.cjs comments); run-all-369 37/0/19.
@@ -7452,6 +7454,7 @@ Progress: [█████████░] 86%
 | Phase 400.4 P04 | 50min | 4 tasks | 8 files |
 | Phase 400.4 P12 | 25min | 3 tasks | 14 files |
 | Phase 400.4 P11 | 50min | 2 tasks | 4 files |
+| Phase 407 P01 | 45min | 3 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -7675,6 +7678,7 @@ Progress: [█████████░] 86%
 | Phase 145 P03 | 12min | 2 tasks | 3 files |
 
 ### Roadmap Evolution
+
 - Phase 397 added (2026-11-18): the translational-path panel as a mod, version one in the Desktop Code tab, promoted from SEED-148. Numbered 397 because 396 is taken on workspace/installer-four-host and 393 sits uncommitted in another tree.
 - Phase 398 added (2026-11-18): the eight Data Room stations as a mapping layer over today's sections (split out of 397 on the owner's ok, so the 200-plus files that name sections keep working).
 - Phase 397 PLANNED (2026-11-18): research, validation (nyquist), approved UI-SPEC, 21 plans in 15 waves, plan check PASSED on iteration 2; owner decisions D1-D6 in 397-CONTEXT.md; D6 = Phase 398 verified before plan 397-15.
@@ -9219,6 +9223,8 @@ Progress: [█████████░] 86%
 - [Phase 383]: 383-06: check-card-fire.cjs unchanged (F1 to F3 green at HEAD); QA383-05 is a doctrine-wording fix. larry-extended SEED-117 sentence shortened to fit the 12752 B body cap (12735 B now); Give not Show to pass D7h.
 - [Phase 383]: [383-07] Reply length is a shadow voice-length row (counts only, never blocks); promotion is a human edit after a reviewed window
 - [Phase 400.4]: [400.4-11] seeds filed as SEED-170 and SEED-171 to avoid collisions with other sessions; budget test passed unchanged so no AFTER record was added
+- [Phase 407-01]: auditor packet problem_type = jtbd-state goal.rung (isTheoRung) else STATE.md explicit field (extractExplicitProblemType) else null; classifyProblemType not used
+- [Phase 407-01]: decision-auditor layer is harness; Part 11 data lands in the same commit as a new agent (pre-commit born-wired gate)
 
 ### Pending Todos
 

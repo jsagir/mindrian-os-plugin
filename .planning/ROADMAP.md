@@ -4568,11 +4568,11 @@ Plans:
 **canon_parts:** [3, 8, 9, 11, 12]
 **Rollback:** checkpoint decision-audit-v1 (tag rollback/decision-audit-v1-start, docs/rollback/LEDGER.md); close it when the phase ends.
 **Depends on:** none (design reviewed through four Goldfish rounds; owner rulings Q1 to Q9, R-A to R-E)
-**Plans:** 11 plans in 6 waves (wave 1: 01, 02; wave 2: 03; wave 3: 04, 05; wave 4: 06, 07; wave 5: 08, 09, 10; wave 6: 11). Plans 05 and 07 (kill test) stop at owner gates: Codex freezes the slots; the owner scores blind.
+**Plans:** 1/11 plans executed. 11 plans in 6 waves (wave 1: 01, 02; wave 2: 03; wave 3: 04, 05; wave 4: 06, 07; wave 5: 08, 09, 10; wave 6: 11). Plans 05 and 07 (kill test) stop at owner gates: Codex freezes the slots; the owner scores blind.
 
 Plans:
 
-- [ ] 407-01-PLAN.md - T1 the decision-auditor agent with the frozen record shape and refusal codes; agent count pins 17 to 18; T5 problem-type source verified (DA407-01, DA407-05)
+- [x] 407-01-PLAN.md - T1 the decision-auditor agent with the frozen record shape and refusal codes; agent count pins 17 to 18; T5 problem-type source verified (DA407-01, DA407-05)
 - [ ] 407-02-PLAN.md - T2 door event types, T3 reserved dedupe prefixes on memory_event, T4 readDoorEvent (DA407-02 to DA407-04)
 - [ ] 407-03-PLAN.md - T6 door core lib/core/navigation/decision-audit.cjs (packet, digest, request store, validator, readiness, licence predicate) (DA407-06)
 - [ ] 407-04-PLAN.md - T7 commit_decision tool with five ops and elicitation-off cards, T8 gate_render guard and override_mode carrier, all tool and wire pins moved (DA407-07, DA407-08)
