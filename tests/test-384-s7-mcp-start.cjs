@@ -172,7 +172,8 @@ async function main() {
     let same;
     const eq = (a, b) => { try { assert.deepStrictEqual(JSON.parse(JSON.stringify(a)), JSON.parse(JSON.stringify(b))); return null; } catch (e) { return String(e.message).split('\n')[0]; } };
 
-    ok('P1 tool count is 73', cur.tools.length === 73 && golden.count === 73, 'got ' + cur.tools.length);
+    // Phase 407 plan 04: the commit door tool commit_decision moved the count 73 -> 74.
+    ok('P1 tool count is 74', cur.tools.length === 74 && golden.count === 74, 'got ' + cur.tools.length);
     const gNames = golden.tools.map((t) => t.name);
     const cNames = cur.tools.map((t) => t.name);
     same = eq(cNames, gNames);

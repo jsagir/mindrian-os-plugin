@@ -635,6 +635,15 @@
         "."
       ],
       "note": "Commit 6bc8cfc55 (v2.0.0-beta.74) added this tool after the zod 3 snapshot; a membership delta, not a zod delta (the gate_list precedent). Pinned 2026-11-08 by plan 374-01."
+    },
+    {
+      "kind": "tool",
+      "name": "commit_decision",
+      "field": "membership",
+      "path": [
+        "."
+      ],
+      "note": "Phase 407 plan 04 added this tool (the commit door) after the zod 3 snapshot; a membership delta, not a zod delta (the gate_list precedent). Pinned 2026-12-11 by plan 407-04."
     }
   ],
   "app_views_schema_fix": [

@@ -19,7 +19,7 @@
  *   D4  run: the sync tool refuses the pair screen and points to eureka_capability_start
  *   D5  scout: the top_k range is 1 to 200, equal to the cap in the schema
  *   D6  forget: confirm true, a finished run only, only after the person asks, cannot be undone, cancel first
- *   D7  no en dash or em dash in a description; 76 tools; net growth of the tools/list bytes at most 7,300
+ *   D7  no en dash or em dash in a description; 77 tools; net growth of the tools/list bytes at most 9,305
  *
  * The sentences are read from the tools as registered (a recording fake server). CJS. Hyphens only.
  */
@@ -40,7 +40,9 @@ const BEFORE_TOTAL = 83855;
 // contract v2 runtime); description bytes are unchanged at 38236. Measured growth: 6900.
 // Raised from 7000 to 7300 by QA-02 lane A (Q-01): room_create gained the blueprint enum and one description sentence
 // (+355 bytes). Measured growth: 7255.
-const GROWTH_MAX = 7300;
+// Raised from 7300 to 9305 by Phase 407 plan 04: the new commit_decision tool (+1 tool, 76 -> 77) moved the
+// tools/list total from 90978 to 92983 bytes (+2005). The raise equals that delta, so the headroom stays 177 bytes.
+const GROWTH_MAX = 9305;
 
 const tools = new Map();
 const server = { registerTool(name, config) { tools.set(name, config); } };
@@ -136,7 +138,7 @@ async function main() {
     has(d, 'server_restarted', 'forget');
   });
 
-  await chk('D7', 'no en or em dash; 76 tools; net growth of tools/list bytes at most 7,300', async () => {
+  await chk('D7', 'no en or em dash; 77 tools; net growth of tools/list bytes at most 9,305', async () => {
     for (const [name, cfg] of tools) {
       assert.ok(!new RegExp('[' + String.fromCharCode(0x2013) + String.fromCharCode(0x2014) + ']').test(cfg.description), name + ' holds an en or em dash');
       assert.ok(!/[^\x20-\x7e]/.test(cfg.description), name + ' holds a non-ASCII character');
@@ -145,7 +147,7 @@ async function main() {
     const line = String(out.stdout).split('\n').find((l) => l.indexOf('budget:') === 0) || '';
     const m = /^budget: (\d+) tools, (\d+) desc bytes, (\d+) schema bytes, (\d+) total/.exec(line);
     assert.ok(m, 'no budget line: ' + line);
-    assert.equal(Number(m[1]), 76, 'tool count ' + m[1]);
+    assert.equal(Number(m[1]), 77, 'tool count ' + m[1]);
     const growth = Number(m[4]) - BEFORE_TOTAL;
     assert.ok(growth <= GROWTH_MAX, 'net growth ' + growth + ' bytes is above ' + GROWTH_MAX);
   });

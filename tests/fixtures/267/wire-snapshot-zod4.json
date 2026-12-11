@@ -376,6 +376,77 @@
         }
       },
       {
+        "name": "commit_decision",
+        "title": "Commit Decision",
+        "description": "The one door to record a commitment (pursue, adopt or recommend) in the bound room. op open writes a proposed draft about one existing node and returns an audit_request with dispatch requires_host_dispatch true: the host dispatches the decision-auditor agent; the server never runs the audit. op file_audit stores the auditor JSON record (run_id, record). op draw_findings draws one card per body finding (approve, reject, defer; a reject gets a reason card). op draw_commit checks readiness and draws the commit card; answer it with gate_answer. override no_audit draws it without an audit and is recorded. op list returns recorded commitments for exports. Refusals: bad_input, room_unbound, commit_unknown, audit_required, audit_run_unknown, audit_packet_mismatch, audit_incomplete, audit_stale, audit_unanswered, audit_attempts_exhausted, commit_confirmed_elsewhere, too_many_open_gates.",
+        "inputSchema": {
+          "type": "object",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "properties": {
+            "op": {
+              "type": "string",
+              "enum": [
+                "open",
+                "file_audit",
+                "draw_findings",
+                "draw_commit",
+                "list"
+              ],
+              "description": "The step of the door to run."
+            },
+            "about_node_id": {
+              "description": "open: the existing room node the commitment is about.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "commit_verb": {
+              "description": "open: the kind of commitment.",
+              "type": "string",
+              "enum": [
+                "pursue",
+                "adopt",
+                "recommend"
+              ]
+            },
+            "statement": {
+              "description": "open: the commitment in one sentence.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "run_id": {
+              "description": "file_audit: the run id of the audit_request.",
+              "type": "string",
+              "pattern": "^dar_[0-9a-f]{16}$"
+            },
+            "record": {
+              "description": "file_audit: the auditor JSON record.",
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            },
+            "commit_id": {
+              "description": "draw_findings, draw_commit: the commit id from open.",
+              "type": "string",
+              "pattern": "^cmt_[0-9a-f]{16}$"
+            },
+            "override": {
+              "description": "draw_commit: draw the card without an audit; recorded.",
+              "type": "string",
+              "enum": [
+                "no_audit"
+              ]
+            }
+          },
+          "required": [
+            "op"
+          ]
+        }
+      },
+      {
         "name": "context_assemble",
         "description": "Assembles this session's room context from four local legs: the room state summary, recent session fragments, a ranked graph neighborhood around the conversation, and projected cortex nodes. Every leg reads locally through the navigation.cjs chokepoint, with zero Brain calls. The four numeric parameters are your budget dial. Beside the budget dial, focus_node_id centers the graph-neighborhood leg on a specific node instead of the one derived from the conversation, so a node can be given its own scoped context. Set estimate_only to see the projected cost per leg WITHOUT the bodies, so you can price a context pull before paying for it. Every successful result also carries _meta.omitted, a list of what was left out and why: each entry names the leg, a reason and a count, and the count is null when it is not known. Read _meta.reply_bytes_estimate for the size of the full reply before you pay for it; cortex_k caps the cortex leg (default 40). Never returns raw file contents.",
         "inputSchema": {
@@ -3582,5 +3653,5 @@
     "resources": [],
     "templates": []
   },
-  "refreshed_by": "267-11 2026-10-02: added research_run (Phase 366 tool, 44 -> 45) and refreshed the meeting description (Phase 365-08 text); no other tool changed; quick 261002-cud 2026-10-02: research_run gains the offline field and two description sentences (offline, canon release), captured from the live wire; 369-13 2026-10-03: added room_changes and room_artifact (Phase 369 plan 13, 45 -> 47), captured from the live wire; no other tool changed; 369-41 2026-10-04: added gate_list (Phase 369 plan 33, 47 -> 48), refreshed the gate_render (mirror_of, approving; plans 36 and 38) and gate_answer (answered_elsewhere, replay_lookup_failed and the plan 38 states) descriptions and schemas from the live wire; room_list description unchanged (the D-03 sentences of 369-22 are already here); no other tool changed; quick 261019-ksf 2026-10-19: added room_create and room_startup (commit ec3d56380, 48 -> 50), refreshed the room_list description (ecde228dc, ec3d56380, plus the ruled Desktop sentences restored by this quick) and the room-dashboard description (ecde228dc, cec325d5b) from the live wire; added the resources ui://mindrian-os/rooms/v4.html (room-app.cjs, 371 commits ecde228dc, ec3d56380, cec325d5b) and ui://mindrian-os/decision/v1.html (gate-app.cjs, c53beea37 quick 261019-ey0) by orchestrator ruling 2026-10-19; no other tool changed; 372-02 2026-10-19: context_assemble description gains the _meta.omitted sentence (Phase 372); no other tool changed; quick 261020-0ys 2026-10-20: the context_assemble sentence now says Every successful result (error results carry no _meta); no other tool changed; 374-01 2026-11-08: added the 25 Eureka and RS tools of 6bc8cfc55 (50 to 75), captured from the live wire; no other tool changed; 374-13 2026-11-08: the Eureka job tool descriptions rewritten to say what plans 374-08 to 374-12 built (start, status, result, cancel, run, scout), the result tool gained the page argument and the scout top_k max became 200 (plan 374-12), and eureka_capability_job_forget was added (75 to 76), captured from the live wire; no other tool changed"
+  "refreshed_by": "267-11 2026-10-02: added research_run (Phase 366 tool, 44 -> 45) and refreshed the meeting description (Phase 365-08 text); no other tool changed; quick 261002-cud 2026-10-02: research_run gains the offline field and two description sentences (offline, canon release), captured from the live wire; 369-13 2026-10-03: added room_changes and room_artifact (Phase 369 plan 13, 45 -> 47), captured from the live wire; no other tool changed; 369-41 2026-10-04: added gate_list (Phase 369 plan 33, 47 -> 48), refreshed the gate_render (mirror_of, approving; plans 36 and 38) and gate_answer (answered_elsewhere, replay_lookup_failed and the plan 38 states) descriptions and schemas from the live wire; room_list description unchanged (the D-03 sentences of 369-22 are already here); no other tool changed; quick 261019-ksf 2026-10-19: added room_create and room_startup (commit ec3d56380, 48 -> 50), refreshed the room_list description (ecde228dc, ec3d56380, plus the ruled Desktop sentences restored by this quick) and the room-dashboard description (ecde228dc, cec325d5b) from the live wire; added the resources ui://mindrian-os/rooms/v4.html (room-app.cjs, 371 commits ecde228dc, ec3d56380, cec325d5b) and ui://mindrian-os/decision/v1.html (gate-app.cjs, c53beea37 quick 261019-ey0) by orchestrator ruling 2026-10-19; no other tool changed; 372-02 2026-10-19: context_assemble description gains the _meta.omitted sentence (Phase 372); no other tool changed; quick 261020-0ys 2026-10-20: the context_assemble sentence now says Every successful result (error results carry no _meta); no other tool changed; 374-01 2026-11-08: added the 25 Eureka and RS tools of 6bc8cfc55 (50 to 75), captured from the live wire; no other tool changed; 374-13 2026-11-08: the Eureka job tool descriptions rewritten to say what plans 374-08 to 374-12 built (start, status, result, cancel, run, scout), the result tool gained the page argument and the scout top_k max became 200 (plan 374-12), and eureka_capability_job_forget was added (75 to 76), captured from the live wire; no other tool changed; 407-04 2026-12-11: added commit_decision (Phase 407 plan 04, the commit door, 76 to 77), captured from the live wire; no other tool changed"
 }

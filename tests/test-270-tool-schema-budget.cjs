@@ -529,16 +529,32 @@ const AFTER_270_12 = {
  *     limit was 3000 bytes. AFTER moves because toolCount changed 75 -> 76,
  *     which this file's first check requires to be exact.
  */
+/*
+ * Phase 407 plan 04 (2026-12-11) -- the AFTER re-baseline for the commit door tool.
+ * Same protocol as the blocks above: measured live with this file's own
+ * listToolsOverStdio + measure() pair, numbers recorded as printed.
+ *
+ * Measured live (node tests/test-270-tool-schema-budget.cjs):
+ *   before plan 407-04 (BASE fc2192ec1 plus plans 407-01 to 407-03): 76 tools,
+ *     38136 desc bytes, 52842 schema bytes, 90978 total bytes (router 9 / atomic 67).
+ *   after plan 407-04: 77 tools, 39026 desc bytes, 53957 schema bytes,
+ *     92983 total bytes, ~23246 approx tokens (router 9 / atomic 68).
+ *   the delta is exactly one name, +1 tool: commit_decision
+ *     (lib/mcp/tools/gate.cjs, no new file): +890 desc bytes, +1115 schema bytes,
+ *     +2005 total bytes, a signed 2.20 percent change against the 90978 line.
+ *   AFTER moves because toolCount changed 76 -> 77, which this file's first
+ *     check requires to be exact. The BASELINE block is not edited.
+ */
 const AFTER = {
-  measuredAt: '2026-11-08',
-  plan: '374-13',
-  toolCount: 76,
-  totalDescBytes: 37764,
-  totalSchemaBytes: 47835,
-  totalBytes: 85599,
-  approxTokens: 21400,
+  measuredAt: '2026-12-11',
+  plan: '407-04',
+  toolCount: 77,
+  totalDescBytes: 39026,
+  totalSchemaBytes: 53957,
+  totalBytes: 92983,
+  approxTokens: 23246,
   routerCount: 9,
-  atomicCount: 67,
+  atomicCount: 68,
 };
 
 // Signed percentage change, rounded to two places. Positive means the budget

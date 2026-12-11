@@ -264,7 +264,7 @@ const PINNED_COUNTS = {
   'sentences-commands': 113,
   'sentences-standalone-skills': 12,
   'sentences-agents': 18,
-  'sentences-mcp-tools': 63,
+  'sentences-mcp-tools': 64,
   'framework-statements': 184,
   'band-0.70-0.89': 134,
 };

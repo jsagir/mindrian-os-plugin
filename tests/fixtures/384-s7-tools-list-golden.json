@@ -1,5 +1,5 @@
 {
- "count": 73,
+ "count": 74,
  "initialize": {
   "serverInfo": {
    "name": "mindrian-os",
@@ -706,6 +706,79 @@
     "required": [
      "knowledge_type",
      "text"
+    ]
+   },
+   "outputSchema": null,
+   "annotations": null
+  },
+  {
+   "name": "commit_decision",
+   "title": "Commit Decision",
+   "description": "The one door to record a commitment (pursue, adopt or recommend) in the bound room. op open writes a proposed draft about one existing node and returns an audit_request with dispatch requires_host_dispatch true: the host dispatches the decision-auditor agent; the server never runs the audit. op file_audit stores the auditor JSON record (run_id, record). op draw_findings draws one card per body finding (approve, reject, defer; a reject gets a reason card). op draw_commit checks readiness and draws the commit card; answer it with gate_answer. override no_audit draws it without an audit and is recorded. op list returns recorded commitments for exports. Refusals: bad_input, room_unbound, commit_unknown, audit_required, audit_run_unknown, audit_packet_mismatch, audit_incomplete, audit_stale, audit_unanswered, audit_attempts_exhausted, commit_confirmed_elsewhere, too_many_open_gates.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "op": {
+      "type": "string",
+      "enum": [
+       "open",
+       "file_audit",
+       "draw_findings",
+       "draw_commit",
+       "list"
+      ],
+      "description": "The step of the door to run."
+     },
+     "about_node_id": {
+      "description": "open: the existing room node the commitment is about.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+     },
+     "commit_verb": {
+      "description": "open: the kind of commitment.",
+      "type": "string",
+      "enum": [
+       "pursue",
+       "adopt",
+       "recommend"
+      ]
+     },
+     "statement": {
+      "description": "open: the commitment in one sentence.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+     },
+     "run_id": {
+      "description": "file_audit: the run id of the audit_request.",
+      "type": "string",
+      "pattern": "^dar_[0-9a-f]{16}$"
+     },
+     "record": {
+      "description": "file_audit: the auditor JSON record.",
+      "type": "object",
+      "propertyNames": {
+       "type": "string"
+      },
+      "additionalProperties": {}
+     },
+     "commit_id": {
+      "description": "draw_findings, draw_commit: the commit id from open.",
+      "type": "string",
+      "pattern": "^cmt_[0-9a-f]{16}$"
+     },
+     "override": {
+      "description": "draw_commit: draw the card without an audit; recorded.",
+      "type": "string",
+      "enum": [
+       "no_audit"
+      ]
+     }
+    },
+    "required": [
+     "op"
     ]
    },
    "outputSchema": null,

@@ -88,7 +88,8 @@ const MARK = 'PLANTB-4c19';
 // Re-pinned for cut 2.0.0-beta.100 after the QA-02 lanes D, E, F and G merged (meeting, artifact_file and text-only command
 // descriptions; artifact_file gained expected_sha256); the five job tools are unchanged. Now: 38136 desc bytes, 52842 schema
 // bytes, 90978 total, under the 374 D7 ceiling of 91155.
-const BASELINE_BUDGET_LINE = 'budget: 76 tools, 38136 desc bytes, 52842 schema bytes, 90978 total, ~22745 approx tokens (router 9 / atomic 67)';
+// Re-pinned by Phase 407 plan 04: the commit door tool commit_decision was added (76 -> 77 tools); the five job tools are unchanged. Now: 39026 desc bytes, 53957 schema bytes, 92983 total, under the 374 D7 ceiling of 93160.
+const BASELINE_BUDGET_LINE = 'budget: 77 tools, 39026 desc bytes, 53957 schema bytes, 92983 total, ~23246 approx tokens (router 9 / atomic 68)';
 
 let failed = 0;
 // The check helper: run one arm, print one line. An arm may throw { skip: reason } to print a skip line.
