@@ -4584,3 +4584,14 @@ Plans:
 - [x] 407-10-PLAN.md - T11 /mos:commit and its mirror, the four export commands, T12 surface behaviour, command pins and registries (DA407-11, DA407-12) (K1 to K12 green; commands 114)
 - [x] 407-11-PLAN.md - T13 Part 8 canary, tests/run-all-407.sh, full run with a differential check against the rollback tag (DA407-13) (Z0 to Z6 green; run-all-407 PASSED=43 FAILED=0 KNOWN=4; 141 test-407 legs pass; 1 regression fixed: test-399-table B2; checkpoint left open)
 - [x] 407-12-PLAN.md - Theo sync: named Theo additive keys carried to the envelope, the chain offer, theo-ask and the Theo face; tier words, weakest-step rule; docs/THEO-CONSUMPTION.md; THEO_RECIPE slot (DA407-15) (S1 to S14 green; local probe 5/5 on Theo 60aaf801; deferred: the Theo P2 recipe id, owned by Theo dev)
+
+### Phase 408: Minto opportunity mode of structure-argument (SEED-174): a fenced opportunity block, an isolated reasoner, receipt-bound filing of candidates through the close-loop writer, and the two candidate doors closed
+
+**Goal:** [To be planned]
+**Requirements**: TBD
+**Depends on:** Phase 407
+**Plans:** 0 plans
+
+Plans:
+
+- [ ] TBD (run /gsd-plan-phase 408 to break down)
