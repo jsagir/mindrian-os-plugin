@@ -220,3 +220,9 @@ Use one of these 12 questions when the strongest objection is hard to find. Star
 - **Seed (5-10 min, no room)**: Draft SCQA, 2 to 5 support groups, one strongest objection, optional outside evidence behind a card, and a one-page receipt. Good when a person has only a venture sentence. Full (with a room and a Seed record) upgrades the Seed on the pyramid engine.
 - **Quick (10-15 min)**: SCQA framing + one-level issue tree + top 3 priorities. Good when user has a clear problem and needs to communicate it.
 - **Deep (30-45 min)**: Full five-phase arc, multi-level MECE tree, root cause analysis, complete workplan. Best for complex problems where the structure itself is unclear.
+
+## Opportunity mode
+
+`/mos:structure-argument` has a fourth fork value, opportunity. It maps the opportunities around a stuck problem as a Minto pyramid and gives no answer. The answer-first rules of this file do not apply to the opportunity mode, and neither do the 80/20 step, the workplan or the problem-definition filing. Its method is `references/methodology/structure-argument-opportunity.md`.
+
+In v1 the methodology tool does not run the opportunity mode: it serves this base file only. Over MCP, the run-methodology prompt can load `structure-argument-opportunity` by name, which shows the pyramid and files nothing. Filing runs from Claude Code.
