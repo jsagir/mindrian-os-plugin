@@ -1,4 +1,4 @@
-# SEED-174 research: the opportunity mode of /mos:structure-argument (revision 3)
+# SEED-174 research: the opportunity mode of /mos:structure-argument (revision 4)
 
 This file is the Elephant step of the EGM method (CLAUDE.md, "GSD with EGM"). Revision 1 is dated 2026-12-11. Revision 2 is also dated 2026-12-11. It corrects every wrong fact that the four Goldfish reviews found (see section 13) and adds the facts the revised design needs. Revision 3 (same day) adds the facts from the two round 2 reviews and the Theo recipe read (section 14). Branch main. No code, command or skill changed.
 
@@ -286,3 +286,17 @@ Count: 1 agree, 3 partial, 4 new, 3 conflict. The count is unchanged by the line
 | 14.21 | `writeCloseLoop` refuses an opportunity item without `problem` (`invalid_opportunity`, close-loop-writer.cjs 406-410); its SUPPORTS edges carry `review_status 'proposed'` (457-460); `linkOpportunityEvidence` passes none, so its edges land NULL (typed-opportunity.cjs 400-405). It sets `extraProps.artifact_id` (448). | file named | PROVEN |
 | 14.22 | `_maybeLogGateOutcome` (gate.cjs 287-319, called at 979) logs the verdict on every general card with a subject, also when the subject is not confirmed. | file named | PROVEN by the reviewer |
 | 14.23 | The UserPromptSubmit hook runs `brain-derivation-drain` (`scripts/userprompt-dispatch.cjs` 57), which can start Brain derivation for queued sections with generic handles during a session (`scripts/brain-derivation-drain.cjs` 7-18). | files named | PROVEN |
+
+## 15. Revision 4 additions (round 3)
+
+| # | Fact | Where | Mark |
+|---|------|-------|------|
+| 15.1 | `withRoomTx` opens `BEGIN IMMEDIATE`, nests without a second BEGIN, and rolls back only on a throw. | room-change-log.cjs 221-236 | PROVEN |
+| 15.2 | `writeCloseLoop` never throws; it returns `summary.ok` false. Its SUPPORTS edge failures are not pushed to `failures`. | close-loop-writer.cjs 171-180, 457-461, 488 | PROVEN by the reviewer; 457-461 read this session |
+| 15.3 | `commitReadiness` returns ok for `overrideMode` at line 883, before the audit checks. | decision-audit.cjs 874-885 | PROVEN |
+| 15.4 | The raise record caps option labels at 200 characters (`CAP_LABEL`, gate-raised.cjs 45); the reader caps again (room-projection.cjs 366). The elicitation title budget is 120 characters (gate-render.cjs 68). | files named | PROVEN |
+| 15.5 | `_maybeLogGateOutcome` logs approve and reject (not defer) for an opportunity subject only when the node has a `verification` prop. test-355 Case B rejects a default (`candidate`) fixture and expects one event. | gate.cjs 287-319; test-355 186-214 | PROVEN |
+| 15.6 | `gate_render` turns elicitation off for `cause_effect_domain` cards (gate.cjs 1923); an inline elicitation answer consumes the gate and writes no answer row (gate.cjs 2012-2015, reviewer). | gate.cjs | PROVEN (1923); PROVEN by the reviewer (2012-2015) |
+| 15.7 | `logMemoryEvent` dedupes only inside a 60-second window. | memory-events.cjs 906-922 | PROVEN by the reviewer |
+| 15.8 | Owner card 2026-12-11, label "Use these words": the OR-4 help_jtbd and job_when texts are ruled. | coordinator message | PROVEN |
+
