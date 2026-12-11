@@ -293,7 +293,8 @@ async function g6() {
   const h = makeHarness('g6');
   try {
     const oppId = withDb(h.room.room, (db) => {
-      const res = navigation.writeOpportunityNode(db, { name: 'G6 opportunity', sessionId: 'g6-opp' });
+      // Phase 408 plan 02 (door 1): minted at lifecycle qualified, the only kind a general card confirms.
+      const res = navigation.writeOpportunityNode(db, { name: 'G6 opportunity', sessionId: 'g6-opp', lifecycle: 'qualified' });
       assert.ok(res && res.ok === true, 'opportunity seed');
       return res.node_id;
     });

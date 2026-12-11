@@ -144,9 +144,10 @@ async function caseApproveOpportunity() {
   const { scratch, handlers } = makeHarness('gop-a');
   const extra = { sessionId: 'test-355-gop-a' };
   try {
+    // Phase 408 plan 02 (door 1): the subject is minted at lifecycle qualified, the only kind a general card confirms.
     const oppId = mintOpportunity(scratch.room, 'Opportunity A', 'gop-a-session', {
       verification: 'strong', backend: 'theo', direction: 'structural_transfer', judge: 'none',
-    });
+    }, 'qualified');
     const before = readNode(scratch.room, oppId);
     check('opportunity A reads proposed before gate_answer', !!before && before.review_status === 'proposed', JSON.stringify(before));
 
