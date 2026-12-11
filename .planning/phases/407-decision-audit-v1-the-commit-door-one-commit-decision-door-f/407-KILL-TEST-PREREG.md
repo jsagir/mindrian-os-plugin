@@ -151,23 +151,25 @@ Codex writes every value (owner ruling Q4). The executor left every value empty.
 
 | Slot | Value | Unit | Meaning |
 |---|---|---|---|
-| N_failed_min | | items | Minimum number of failed items labelled commitment. |
-| N_held_min | | items | Minimum number of held items labelled commitment. |
-| R | | runs per item per arm | Repeated runs of each arm on each item. |
-| M | | hits | Margin of arm 1 hits over arm 2 hits on failed items. |
-| H | | body findings per held item | Ceiling on arm 1 noise on held items. |
-| V | | share of matched body findings across runs | Run-to-run agreement of arm 1. |
-| L | | seconds | Ceiling on the median latency per arm 1 audit. |
-| T | | tokens | Ceiling on the median token cost per arm 1 audit. |
-| window_end | | ISO date | The date at which held is read. |
-| prospective_replay_date | | ISO date | The date of the prospective replay. |
-| model | | model id | The model of every arm, triage and labeller run. |
-| Q3_override_rate pursue x browser_nonce | | overrides per door commitment | Q3 review threshold for this class. |
-| Q3_override_rate pursue x mcp_relayed | | overrides per door commitment | Q3 review threshold for this class. |
-| Q3_override_rate adopt x browser_nonce | | overrides per door commitment | Q3 review threshold for this class. |
-| Q3_override_rate adopt x mcp_relayed | | overrides per door commitment | Q3 review threshold for this class. |
-| Q3_override_rate recommend x browser_nonce | | overrides per door commitment | Q3 review threshold for this class. |
-| Q3_override_rate recommend x mcp_relayed | | overrides per door commitment | Q3 review threshold for this class. |
+| N_failed_min | 10 | items | Minimum number of failed items labelled commitment. |
+| N_held_min | 20 | items | Minimum number of held items labelled commitment. |
+| R | 3 | runs per item per arm | Repeated runs of each arm on each item. |
+| M | 3 | hits | Margin of arm 1 hits over arm 2 hits on failed items. |
+| H | 0.5 | body findings per held item | Ceiling on arm 1 noise on held items. |
+| V | 0.70 | share of matched body findings across runs | Run-to-run agreement of arm 1. |
+| L | 60 | seconds | Ceiling on the median latency per arm 1 audit. |
+| T | 12000 | tokens | Ceiling on the median token cost per arm 1 audit. |
+| window_end | 2027-06-11 | ISO date | The date at which held is read. |
+| prospective_replay_date | 2027-06-18 | ISO date | The date of the prospective replay. |
+| model | claude-opus-5-5 | model id | The model of every arm, triage and labeller run. |
+| Q3_override_rate pursue x browser_nonce | 0.10 | overrides per door commitment | Q3 review threshold for this class. |
+| Q3_override_rate pursue x mcp_relayed | 0.10 | overrides per door commitment | Q3 review threshold for this class. |
+| Q3_override_rate adopt x browser_nonce | 0.10 | overrides per door commitment | Q3 review threshold for this class. |
+| Q3_override_rate adopt x mcp_relayed | 0.10 | overrides per door commitment | Q3 review threshold for this class. |
+| Q3_override_rate recommend x browser_nonce | 0.10 | overrides per door commitment | Q3 review threshold for this class. |
+| Q3_override_rate recommend x mcp_relayed | 0.10 | overrides per door commitment | Q3 review threshold for this class. |
+
+`N_failed_min` gives the comparison multiple distinct reversals. `N_held_min` spreads the noise estimate across twenty commitments. With an empty retro corpus, the prospective corpus must meet both minimums or the result is NOT RUN. `R` gives each arm three runs to check repeatability. `M` requires a lead of at least three hits. `H` makes an average above one body finding per two held items fail. `V` requires at least seven in ten body findings to match across runs. `L` caps the median wait at one minute in the commit flow. `T` budgets for packet context and structured findings with a finite median cost ceiling. `window_end` gives six months from the preregistration date for prospective outcomes to accrue. `prospective_replay_date` gives one week after cutoff to prepare the blind materials. `model` follows the owner's Opus 5.5 rule. All six `Q3_override_rate` classes use the same threshold because there is no class-specific baseline in the preregistration. Each class goes to owner review when its rate exceeds one override in ten commitments.
 
 Q3 class: `commit_verb` (pursue, adopt, recommend; `CONSTANTS.COMMIT_VERBS` of
 `decision-audit.cjs`) by `answered_via` (browser_nonce, mcp_relayed;
@@ -201,9 +203,9 @@ changes automatically (Q3).
 
 ## Freeze record
 
-- frozen_by:
-- frozen_at:
-- slot table SHA-256 (the Slots and Decision rule sections):
+- frozen_by: Codex
+- frozen_at: 2026-12-11T06:45:19Z
+- slot table SHA-256 (the Slots and Decision rule sections): 553b9ee35470e024216ae5f25a9fb3723eb63ea2d391075df45d6972d2b4c00a
 
 Nothing in the Slots and Decision rule sections changes after the freeze.
 
