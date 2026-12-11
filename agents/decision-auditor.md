@@ -24,9 +24,9 @@ connector:
   reason: "Dispatched only by the commit door's audit request as an independent critic; it is never a problem-state-triggered reach itself, it returns structured data only and it never reaches a Decision-Gate fork, so it is exempt from an hitl_shape declaration (Canon Part 11 render-only or pure-capability exemption)."
 layer: harness
 layer_why: "A fixed adversarial check that the commit door runs before a commitment counts; it is gate machinery around the decision, not new methodology or a loop of its own."
-job_when: "a commitment draft waits at the commit door for its adversarial pass"
-job_want: "to have a fresh reader argue against the draft and return one structured audit record"
-job_so: "commit only after the strongest objections and the decision gates are on record"
+job_when: "a commitment draft waits at the commit door"
+job_want: "to have a fresh reader argue against the draft and return one audit record"
+job_so: "commit only after the strongest objections are on record"
 job_sentence_status: "provisional"
 ---
 
