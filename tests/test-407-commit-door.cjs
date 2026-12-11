@@ -443,8 +443,8 @@ async function main() {
     const d = entry.description;
     assert.ok(typeof d === 'string' && d.length > 0);
     assert.ok(/^[\x20-\x7e]*$/.test(d), 'ASCII printable only');
-    assert.equal(d.indexOf('–'), -1);
-    assert.equal(d.indexOf('—'), -1);
+    assert.equal(d.indexOf('\u2013'), -1);
+    assert.equal(d.indexOf('\u2014'), -1);
     assert.ok(Buffer.byteLength(d, 'utf8') <= 900, 'bytes ' + Buffer.byteLength(d, 'utf8'));
   });
 
