@@ -8,7 +8,15 @@
  * ROOM_DATA JSON into each of 6 HTML template files to produce a
  * self-contained presentation suite.
  *
- * Usage: node scripts/generate-presentation.cjs ROOM_DIR [--theme dark|light] [--output DIR] [--help]
+ * Usage: node scripts/generate-presentation.cjs ROOM_DIR [--theme dark|light] [--output DIR]
+ *        [--commitment COMMIT_ID ...] [--help]
+ *
+ * Commitment licence (Phase 407, design 4.7, owner ruling R-E): the first stdout line is the
+ * stamp, `commitment-licence: exploration` or `commitment-licence: <ids>` (--help prints no
+ * stamp). An unflagged run is never refused, writes where it always did and adds the
+ * exploration footer to each view. A flagged run writes the views to
+ * ROOM_DIR/exports/commitment/<key>/presentation/ (it ignores --output) only when every id is a
+ * recorded door commitment; otherwise it exits 3 with one stderr line and writes nothing.
  *
  * Output: 6 HTML files in ROOM_DIR/exports/presentation/ (or --output dir):
  *   index.html     -- Dashboard with stats, view cards, video, assets, opportunities
@@ -25,6 +33,8 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 const { SYSTEM_FILES } = require('../lib/vault/room-scanner.cjs');
+// Phase 407 T10: the licence module loads navigation (and node:sqlite) lazily, for a flagged run only.
+const licence = require('../lib/core/commitment-licence.cjs');
 
 // -- Constants --
 
@@ -225,9 +235,13 @@ function findMdFiles(dirPath, skipFiles) {
 
 // -- Parse args --
 
-function parseArgs(argv) {
-  const args = { roomDir: null, theme: 'dark', output: null, help: false };
+function parseArgs(argvIn) {
+  const args = { roomDir: null, theme: 'dark', output: null, help: false, commitments: [] };
   const positional = [];
+  // Phase 407 T10: --commitment <id>, repeatable; a flag with no value is the id '' (it refuses).
+  const flags = licence.parseCommitmentFlags(argvIn);
+  args.commitments = flags.ids;
+  const argv = flags.rest;
 
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -651,6 +665,9 @@ function main() {
     console.log('  ROOM_DIR    Path to room directory');
     console.log('  --theme     Color theme: dark (default) or light');
     console.log('  --output    Output directory (default: ROOM_DIR/exports/presentation/)');
+    console.log('  --commitment COMMIT_ID  Name a recorded door commitment (repeatable). Writes to');
+    console.log('              ROOM_DIR/exports/commitment/<key>/presentation/; exits 3 when not licensed.');
+    console.log('              Without it the run is exploration and is never refused.');
     console.log('');
     console.log('Generates 6 HTML files:');
     console.log('  index.html     Dashboard with stats, cards, video, assets');
@@ -673,9 +690,24 @@ function main() {
     process.exit(1);
   }
 
-  const outputDir = args.output
+  // Phase 407 T10: licence before any output. A refused flagged run writes nothing and exits 3.
+  const flagged = args.commitments.length > 0;
+  let licenceFooter = licence.footerHtml({ ids: [] });
+  let outputDir = args.output
     ? path.resolve(args.output)
     : path.join(roomDir, 'exports', 'presentation');
+  if (flagged) {
+    const lic = licence.checkLicence(roomDir, args.commitments);
+    if (!lic.ok) {
+      process.stderr.write(licence.refusalLine(lic.refusedId) + '\n');
+      process.exit(licence.REFUSAL_EXIT_CODE);
+    }
+    const modes = {};
+    for (const c of lic.commitments) modes[c.commit_id] = c.mode;
+    licenceFooter = licence.footerHtml({ ids: args.commitments, modes: modes });
+    outputDir = path.join(licence.commitmentDir(roomDir, args.commitments), 'presentation');
+  }
+  console.log(licence.stampLine(args.commitments));
 
   if (!fs.existsSync(outputDir)) {
     fs.mkdirSync(outputDir, { recursive: true });
@@ -789,7 +821,7 @@ function main() {
 
     const html = processTemplate(templateContent, ROOM_DATA, canvasGraphJS, detailPanelJS, chatContextJS, generativeToolsJS, chatPanelJS);
     const outputPath = path.join(outputDir, tpl.output);
-    fs.writeFileSync(outputPath, html, 'utf-8');
+    fs.writeFileSync(outputPath, licence.injectFooter(html, licenceFooter), 'utf-8');
     generated++;
   }
 

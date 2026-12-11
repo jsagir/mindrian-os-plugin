@@ -21,12 +21,21 @@
  * Usage:
  *   node scripts/generate-deck.cjs ./room
  *   node scripts/generate-deck.cjs ./room --output ./deck.html
+ *   node scripts/generate-deck.cjs ./room --commitment <commit_id> [--commitment <commit_id> ...]
+ *
+ * Commitment licence (Phase 407, design 4.7, owner ruling R-E): the first stdout line is the
+ * stamp, `commitment-licence: exploration` or `commitment-licence: <ids>`. An unflagged run is
+ * never refused, writes where it always did and carries the exploration footer. A flagged run
+ * writes <room>/exports/commitment/<key>/deck.html (it ignores --output) only when every id is
+ * a recorded door commitment; otherwise it exits 3 with one stderr line and writes nothing.
  *
  * Zero npm dependencies -- uses only Node.js built-ins.
  */
 
 const fs = require('fs');
 const path = require('path');
+// Phase 407 T10: the licence module loads navigation (and node:sqlite) lazily, for a flagged run only.
+const licence = require('../lib/core/commitment-licence.cjs');
 
 // ── Helpers ──
 
@@ -69,14 +78,35 @@ function summarize(content, maxLen = 200) {
 
 // ── Main ──
 
-const roomDir = path.resolve(process.argv[2] || './room');
-const outputFlag = process.argv.indexOf('--output');
-const outputPath = outputFlag > -1 ? process.argv[outputFlag + 1] : path.join(roomDir, 'exports', 'deck.html');
+// Phase 407 T10: every --commitment <id> pair leaves argv first; the room path stays position 2.
+const commitmentFlags = licence.parseCommitmentFlags(process.argv);
+const argv = commitmentFlags.rest;
+const commitmentIds = commitmentFlags.ids;
+const flagged = commitmentIds.length > 0;
+
+const roomDir = path.resolve(argv[2] || './room');
+const outputFlag = argv.indexOf('--output');
+let outputPath = outputFlag > -1 ? argv[outputFlag + 1] : path.join(roomDir, 'exports', 'deck.html');
 
 if (!fs.existsSync(roomDir)) {
   console.error(`Room not found: ${roomDir}`);
   process.exit(1);
 }
+
+// Licence before any output: a refused flagged run prints one stderr line, writes nothing, exits 3.
+let licenceFooter = licence.footerHtml({ ids: [] });
+if (flagged) {
+  const lic = licence.checkLicence(roomDir, commitmentIds);
+  if (!lic.ok) {
+    process.stderr.write(licence.refusalLine(lic.refusedId) + '\n');
+    process.exit(licence.REFUSAL_EXIT_CODE);
+  }
+  const modes = {};
+  for (const c of lic.commitments) modes[c.commit_id] = c.mode;
+  licenceFooter = licence.footerHtml({ ids: commitmentIds, modes: modes });
+  outputPath = path.join(licence.commitmentDir(roomDir, commitmentIds), 'deck.html');
+}
+console.log(licence.stampLine(commitmentIds));
 
 // Read room data
 const stateMd = readMd(path.join(roomDir, 'STATE.md'));
@@ -314,7 +344,7 @@ show(1);
 // Write output
 const outDir = path.dirname(outputPath);
 if (!fs.existsSync(outDir)) fs.mkdirSync(outDir, { recursive: true });
-fs.writeFileSync(outputPath, html);
+fs.writeFileSync(outputPath, licence.injectFooter(html, licenceFooter));
 
 console.log(`Deck generated: ${outputPath}`);
 console.log(`  Venture: ${roomName} (${stage})`);
