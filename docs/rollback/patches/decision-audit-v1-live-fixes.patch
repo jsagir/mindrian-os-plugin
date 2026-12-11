@@ -1,0 +1,452 @@
+diff --git a/commands/commit.md b/commands/commit.md
+index 6734fd208..a15acd587 100644
+--- a/commands/commit.md
++++ b/commands/commit.md
+@@ -144,7 +144,7 @@ Each refusal writes nothing and keeps the card answerable. Say the reason in one
+ 
+ ## What a commitment unlocks
+ 
+-Only a recorded commitment can back an export that names it. `/mos:deck`, `/mos:present`, `/mos:publish` and `/mos:export` call `commit_decision` op `list` and offer the recorded commitments on a card; the scripts receive `--commitment <id>` only for the ids the navigator picks. Every other export runs as before and is labelled exploration (owner ruling R-E). A room can start from anything; no export is refused for lacking a commitment.
++Only a recorded commitment can back an export that names it. `/mos:deck`, `/mos:present`, `/mos:publish` and `/mos:export` call `commit_decision` op `list` and offer the recorded commitments on a card (each entry names its mode and the finding ids in `conditions`, `open_conditions` and `rejected`); the scripts receive `--commitment <id>` only for the ids the navigator picks. Every other export runs as before and is labelled exploration (owner ruling R-E). A room can start from anything; no export is refused for lacking a commitment.
+ 
+ ## Three surfaces
+ 
+diff --git a/commands/deck.md b/commands/deck.md
+index fee7a66d9..cd0acfbcb 100644
+--- a/commands/deck.md
++++ b/commands/deck.md
+@@ -113,7 +113,7 @@ The render reuses scripts/generate-deck.cjs and scripts/generate-presentation.cj
+ 
+ An export either presents a recorded commitment or it is exploration. The navigator's pick decides which, never Larry's reading of the content (a deck that "reads like a recommendation" is not a commitment until the navigator names one).
+ 
+-1. **Before the script runs,** call the `commit_decision` tool with op `list`. It returns the room's recorded commitments: id (`cmt_` plus 16 hex characters), verb, about node, and "audited" or "override".
++1. **Before the script runs,** call the `commit_decision` tool with op `list`. It returns the room's recorded commitments: id (`cmt_` plus 16 hex characters), verb, about node, "audited" or "override", and the finding ids in `conditions` (accepted), `open_conditions` (deferred) and `rejected`.
+ 2. **Empty list:** run `generate-deck.cjs` (and `generate-presentation.cjs` when the views are rendered) as before, with no flag. The output is exploration.
+ 3. **One or more commitments:** show them on one AskUserQuestion card. One option per commitment (its verb, its about node, audited or override), plus "None, export as exploration". Pass `--commitment <id>` after the room path only for the ids the navigator picks, once per id. Never add an id the navigator did not pick.
+ 4. **Read the first line the script prints on stdout:**
+diff --git a/commands/export.md b/commands/export.md
+index eedf984db..3baaf768b 100644
+--- a/commands/export.md
++++ b/commands/export.md
+@@ -95,7 +95,7 @@ If the user specifically requests `dashboard`:
+ 
+ An export either presents a recorded commitment or it is exploration. The navigator's pick decides which, never Larry's reading of the content (a deck that "reads like a recommendation" is not a commitment until the navigator names one).
+ 
+-1. **Before the script runs,** call the `commit_decision` tool with op `list`. It returns the room's recorded commitments: id (`cmt_` plus 16 hex characters), verb, about node, and "audited" or "override".
++1. **Before the script runs,** call the `commit_decision` tool with op `list`. It returns the room's recorded commitments: id (`cmt_` plus 16 hex characters), verb, about node, "audited" or "override", and the finding ids in `conditions` (accepted), `open_conditions` (deferred) and `rejected`.
+ 2. **Empty list:** run `render-pdf` as before, with no flag. The output is exploration.
+ 3. **One or more commitments:** show them on one AskUserQuestion card. One option per commitment (its verb, its about node, audited or override), plus "None, export as exploration". Pass `--commitment <id>` after the room path (`--room room/`) only for the ids the navigator picks, once per id. Never add an id the navigator did not pick.
+ 4. **Read the first line the script prints on stdout:**
+diff --git a/commands/present.md b/commands/present.md
+index 1cd4257c6..f2f38ee09 100644
+--- a/commands/present.md
++++ b/commands/present.md
+@@ -76,7 +76,7 @@ Stop after showing the error. Do not proceed.
+ 
+ An export either presents a recorded commitment or it is exploration. The navigator's pick decides which, never Larry's reading of the content (a deck that "reads like a recommendation" is not a commitment until the navigator names one).
+ 
+-1. **Before the script runs,** call the `commit_decision` tool with op `list`. It returns the room's recorded commitments: id (`cmt_` plus 16 hex characters), verb, about node, and "audited" or "override".
++1. **Before the script runs,** call the `commit_decision` tool with op `list`. It returns the room's recorded commitments: id (`cmt_` plus 16 hex characters), verb, about node, "audited" or "override", and the finding ids in `conditions` (accepted), `open_conditions` (deferred) and `rejected`.
+ 2. **Empty list:** run `generate-presentation.cjs` as before, with no flag. The output is exploration.
+ 3. **One or more commitments:** show them on one AskUserQuestion card. One option per commitment (its verb, its about node, audited or override), plus "None, export as exploration". Pass `--commitment <id>` after the room path only for the ids the navigator picks, once per id. Never add an id the navigator did not pick.
+ 4. **Read the first line the script prints on stdout:**
+diff --git a/commands/publish.md b/commands/publish.md
+index ff62d84e2..0c977c765 100644
+--- a/commands/publish.md
++++ b/commands/publish.md
+@@ -61,7 +61,7 @@ You are Larry. This command deploys the user's Data Room presentation to a live,
+ 
+ An export either presents a recorded commitment or it is exploration. The navigator's pick decides which, never Larry's reading of the content (a deck that "reads like a recommendation" is not a commitment until the navigator names one).
+ 
+-1. **Before the script runs,** call the `commit_decision` tool with op `list`. It returns the room's recorded commitments: id (`cmt_` plus 16 hex characters), verb, about node, and "audited" or "override".
++1. **Before the script runs,** call the `commit_decision` tool with op `list`. It returns the room's recorded commitments: id (`cmt_` plus 16 hex characters), verb, about node, "audited" or "override", and the finding ids in `conditions` (accepted), `open_conditions` (deferred) and `rejected`.
+ 2. **Empty list:** run `publish-ops deploy` as before, with no flag. The output is exploration.
+ 3. **One or more commitments:** show them on one AskUserQuestion card. One option per commitment (its verb, its about node, audited or override), plus "None, export as exploration". Pass `--commitment <id>` after the room path only for the ids the navigator picks, once per id. Never add an id the navigator did not pick.
+ 4. **Read the first line the script prints on stdout:**
+diff --git a/lib/core/navigation/decision-audit.cjs b/lib/core/navigation/decision-audit.cjs
+index bba03f0da..af0275710 100644
+--- a/lib/core/navigation/decision-audit.cjs
++++ b/lib/core/navigation/decision-audit.cjs
+@@ -1162,7 +1162,33 @@ function readCommitment(handle, commitId) {
+   return view;
+ }
+ 
+-/** The room's commitments: door drafts with commit_status committed. Read only. */
++function idList(value) {
++  return Array.isArray(value) ? value.filter(nonEmptyString) : [];
++}
++
++/**
++ * The rejected body findings of an audited commitment, read from the record a rejection
++ * leaves: one REJECTED_BECAUSE edge from each rejected finding of the committed run
++ * (applyCommit writes them in the commit transaction). The ids are sorted as applyCommit
++ * sorts them. An override commitment has no run, so it has none. Read only.
++ */
++function rejectedFindingsOf(handle, auditRecordId) {
++  if (!nonEmptyString(auditRecordId) || !auditRecordId.startsWith(CONSTANTS.AUDIT_PREFIX)) return [];
++  const runId = auditRecordId.slice(CONSTANTS.AUDIT_PREFIX.length);
++  if (!nonEmptyString(runId)) return [];
++  const pre = CONSTANTS.FINDING_PREFIX + runId + ':';
++  const rows = handle.prepare(
++    "SELECT DISTINCT source FROM edges WHERE type = 'REJECTED_BECAUSE' AND substr(source, 1, ?) = ?"
++  ).all(pre.length, pre);
++  return rows.map((r) => r.source).filter(nonEmptyString).sort();
++}
++
++/**
++ * The room's commitments: door drafts with commit_status committed. Read only.
++ * conditions and open_conditions are the stored commit props (accepted and deferred body
++ * findings); rejected is read from the REJECTED_BECAUSE edges of the committed run. An
++ * override commitment has three empty lists.
++ */
+ function listCommitments(handle) {
+   const pre = CONSTANTS.DRAFT_PREFIX;
+   const rows = handle.prepare(
+@@ -1181,6 +1207,9 @@ function listCommitments(handle) {
+       about_node_id: p.about_node_id || null,
+       mode: modeOf(p),
+       audit_record_id: p.audit_record_id || null,
++      conditions: idList(p.conditions),
++      open_conditions: idList(p.open_conditions),
++      rejected: rejectedFindingsOf(handle, p.audit_record_id),
+     });
+   }
+   return out;
+diff --git a/lib/mcp/gate-render.cjs b/lib/mcp/gate-render.cjs
+index 4b5539c79..e6e874f8f 100644
+--- a/lib/mcp/gate-render.cjs
++++ b/lib/mcp/gate-render.cjs
+@@ -549,6 +549,9 @@ function _resolveChosenIds(picked, card) {
+   return validateChosenAgainstCard(card, picked.chosen);
+ }
+ 
++// The closed Shape-F family of Canon Part 3 (F.0 to F.9).
++const CONTRACT_SHAPE_RE = /^F\.[0-9]$/;
++
+ async function renderViaAskUserQuestion(card, ctx) {
+   const base = renderShapeF8({
+     options: card.options.map((o) => ({ label: o.label, confidence: null })),
+@@ -585,6 +588,13 @@ async function renderViaAskUserQuestion(card, ctx) {
+     base.zones.signals = card.notice;
+     base.contract.notice = card.notice;
+   }
++  // Live run fix (Phase 407, 2026-12-11): the envelope above is the F.8 renderer, so the
++  // contract said shape F.8 for every card. A caller that declares its own Shape-F id
++  // (the commit door: F.9 per finding, F.0 for the commit card) passes ctx.contractShape,
++  // and the contract and the trailer marker carry that id. Without it nothing changes.
++  if (ctx && typeof ctx.contractShape === 'string' && CONTRACT_SHAPE_RE.test(ctx.contractShape)) {
++    base.contract.shape = ctx.contractShape;
++  }
+   selectorDispatcher.appendAskUserQuestionTrailer(base, base.contract.shape || 'F.8');
+ 
+   let answer = null;
+diff --git a/lib/mcp/tools/gate.cjs b/lib/mcp/tools/gate.cjs
+index 1f378dc28..19f487ac2 100644
+--- a/lib/mcp/tools/gate.cjs
++++ b/lib/mcp/tools/gate.cjs
+@@ -1484,36 +1484,18 @@ function _doorBadInput(argument, message) {
+   return textResponse({ ok: false, reason: 'bad_input', argument: argument, message: message }, true);
+ }
+ 
+-// The floor-notice step of gate_render, for a door card of kind general whose subject
+-// is a claim (design 4.6 "Floor notice"). Any failure skips the notice silently.
+-function _doorFloorNotice(card, sessionId, ctx, subjectNodeId) {
+-  let noticeDb = null;
+-  try {
+-    const noticeRoomDir = resolveSessionRoomDir(sessionId, ctx);
+-    noticeDb = noticeRoomDir ? navigation.openRoomDbForCaller(noticeRoomDir) : null;
+-    if (!noticeDb) return null;
+-    const composed = navigation.composeFloorNotice(noticeDb, noticeRoomDir, subjectNodeId);
+-    if (composed && typeof composed.notice === 'string' && composed.notice.length > 0) {
+-      card.notice = composed.notice;
+-      if (typeof composed.approve_label === 'string' && composed.approve_label.length > 0) {
+-        card.approve_label = composed.approve_label;
+-      }
+-      return (typeof composed.landing === 'string') ? composed.landing : null;
+-    }
+-    return null;
+-  } catch (_e) {
+-    return null;
+-  } finally {
+-    if (noticeDb) {
+-      try { navigation.closeRoomDbForCaller(noticeDb); } catch (_e) { /* best effort */ }
+-    }
+-  }
+-}
+-
+ /**
+- * Mint one door card. input: {header, kind, options, approving, subject_node_id,
++ * Mint one door card. input: {header, kind, shape, options, approving, subject_node_id,
+  * evidence_node_ids, bookkeeping_evidence_ids}. Elicitation is always off (design 4.1
+  * "Elicitation"; the mirror and WR-07 precedent): no door card is consumed inline.
++ * A door card carries no verification-floor notice and no floor approve label (live run
++ * fix, 2026-12-11): the floor notice speaks about confirming a claim, but the subject of
++ * a finding card is an auditor finding (stored as a claim node), and its approve means
++ * "accept as a condition" of the commitment. The notice and its label "Approve, mark as
++ * needs evidence" replaced the door's own label. gate_render general cards keep the floor
++ * notice unchanged. shape is the Shape-F id the door declares in commands/commit.md
++ * (F.9 per finding item, F.0 for the commit card); the card rung writes it on the
++ * contract instead of the F.8 id of the envelope it reuses.
+  * bookkeeping_evidence_ids are evidence nodes whose revision is not recorded for the
+  * stale check: the door itself writes finding_gates on the draft after this mint, a
+  * door-written prop that is not a change of what the card asks about.
+@@ -1538,11 +1520,7 @@ async function _drawDoorCard(server, ctx, sessionId, input, ledgerExtra) {
+     subject_node_id: input.subject_node_id,
+     evidence_node_ids: input.evidence_node_ids,
+   };
+-  const renderCtx = { capabilities: capabilities, sessionId: sessionId };
+-  let floorLanding = null;
+-  if (input.kind === 'general' && typeof input.subject_node_id === 'string' && input.subject_node_id.length > 0) {
+-    floorLanding = _doorFloorNotice(card, sessionId, ctx, input.subject_node_id);
+-  }
++  const renderCtx = { capabilities: capabilities, sessionId: sessionId, contractShape: input.shape };
+   let result;
+   try {
+     result = await gateRender.renderGate(card, renderCtx);
+@@ -1556,7 +1534,6 @@ async function _drawDoorCard(server, ctx, sessionId, input, ledgerExtra) {
+   if (Array.isArray(input.bookkeeping_evidence_ids)) {
+     for (const id of input.bookkeeping_evidence_ids) delete mintExtra.evidenceRevisions[id];
+   }
+-  if (floorLanding !== null) mintExtra.floor_prediction = floorLanding;
+   mintExtra.approving = input.approving.slice();
+   mintExtra.renderer = gateRender.ledgerRenderer(result, renderCtx);
+   Object.assign(mintExtra, (ledgerExtra && typeof ledgerExtra === 'object') ? ledgerExtra : {});
+@@ -1629,6 +1606,7 @@ async function _doorDrawFindings(server, args, sessionId, ctx) {
+       ? {
+         header: 'Why reject this finding? ' + _cut(text, 160),
+         kind: navigation.decisionAuditConstants().CARD_KIND_REASON,
++        shape: 'F.9',
+         options: [
+           { id: 'reject_not_true', label: 'Not true' },
+           { id: 'reject_not_material', label: 'Not material' },
+@@ -1639,6 +1617,7 @@ async function _doorDrawFindings(server, args, sessionId, ctx) {
+       : {
+         header: _cut(text, 200),
+         kind: 'general',
++        shape: 'F.9',
+         options: [
+           { id: 'approve', label: 'Accept as a condition' },
+           { id: 'reject', label: 'Reject' },
+@@ -1705,6 +1684,7 @@ async function _doorDrawCommit(server, args, sessionId, ctx) {
+   const drawn = await _drawDoorCard(server, ctx, sessionId, {
+     header: (overrideMode ? 'Record this commitment without an audit (override no_audit): ' : 'Record this commitment: ') + what,
+     kind: navigation.decisionAuditConstants().CARD_KIND_COMMIT,
++    shape: 'F.0',
+     options: [
+       { id: 'approve', label: 'Approve' },
+       { id: 'reject', label: 'Reject' },
+diff --git a/skills/commit/SKILL.md b/skills/commit/SKILL.md
+index 764fc4deb..dda66c5d2 100644
+--- a/skills/commit/SKILL.md
++++ b/skills/commit/SKILL.md
+@@ -146,7 +146,7 @@ Each refusal writes nothing and keeps the card answerable. Say the reason in one
+ 
+ ## What a commitment unlocks
+ 
+-Only a recorded commitment can back an export that names it. `/mos:deck`, `/mos:present`, `/mos:publish` and `/mos:export` call `commit_decision` op `list` and offer the recorded commitments on a card; the scripts receive `--commitment <id>` only for the ids the navigator picks. Every other export runs as before and is labelled exploration (owner ruling R-E). A room can start from anything; no export is refused for lacking a commitment.
++Only a recorded commitment can back an export that names it. `/mos:deck`, `/mos:present`, `/mos:publish` and `/mos:export` call `commit_decision` op `list` and offer the recorded commitments on a card (each entry names its mode and the finding ids in `conditions`, `open_conditions` and `rejected`); the scripts receive `--commitment <id>` only for the ids the navigator picks. Every other export runs as before and is labelled exploration (owner ruling R-E). A room can start from anything; no export is refused for lacking a commitment.
+ 
+ ## Three surfaces
+ 
+diff --git a/skills/deck/SKILL.md b/skills/deck/SKILL.md
+index 081dec925..97a588e4c 100644
+--- a/skills/deck/SKILL.md
++++ b/skills/deck/SKILL.md
+@@ -114,7 +114,7 @@ The render reuses scripts/generate-deck.cjs and scripts/generate-presentation.cj
+ 
+ An export either presents a recorded commitment or it is exploration. The navigator's pick decides which, never Larry's reading of the content (a deck that "reads like a recommendation" is not a commitment until the navigator names one).
+ 
+-1. **Before the script runs,** call the `commit_decision` tool with op `list`. It returns the room's recorded commitments: id (`cmt_` plus 16 hex characters), verb, about node, and "audited" or "override".
++1. **Before the script runs,** call the `commit_decision` tool with op `list`. It returns the room's recorded commitments: id (`cmt_` plus 16 hex characters), verb, about node, "audited" or "override", and the finding ids in `conditions` (accepted), `open_conditions` (deferred) and `rejected`.
+ 2. **Empty list:** run `generate-deck.cjs` (and `generate-presentation.cjs` when the views are rendered) as before, with no flag. The output is exploration.
+ 3. **One or more commitments:** show them on one AskUserQuestion card. One option per commitment (its verb, its about node, audited or override), plus "None, export as exploration". Pass `--commitment <id>` after the room path only for the ids the navigator picks, once per id. Never add an id the navigator did not pick.
+ 4. **Read the first line the script prints on stdout:**
+diff --git a/skills/export/SKILL.md b/skills/export/SKILL.md
+index 2d9b165d0..99b2e0177 100644
+--- a/skills/export/SKILL.md
++++ b/skills/export/SKILL.md
+@@ -93,7 +93,7 @@ If the user specifically requests `dashboard`:
+ 
+ An export either presents a recorded commitment or it is exploration. The navigator's pick decides which, never Larry's reading of the content (a deck that "reads like a recommendation" is not a commitment until the navigator names one).
+ 
+-1. **Before the script runs,** call the `commit_decision` tool with op `list`. It returns the room's recorded commitments: id (`cmt_` plus 16 hex characters), verb, about node, and "audited" or "override".
++1. **Before the script runs,** call the `commit_decision` tool with op `list`. It returns the room's recorded commitments: id (`cmt_` plus 16 hex characters), verb, about node, "audited" or "override", and the finding ids in `conditions` (accepted), `open_conditions` (deferred) and `rejected`.
+ 2. **Empty list:** run `render-pdf` as before, with no flag. The output is exploration.
+ 3. **One or more commitments:** show them on one AskUserQuestion card. One option per commitment (its verb, its about node, audited or override), plus "None, export as exploration". Pass `--commitment <id>` after the room path (`--room room/`) only for the ids the navigator picks, once per id. Never add an id the navigator did not pick.
+ 4. **Read the first line the script prints on stdout:**
+diff --git a/skills/present/SKILL.md b/skills/present/SKILL.md
+index d75d9aad5..0380b3ac6 100644
+--- a/skills/present/SKILL.md
++++ b/skills/present/SKILL.md
+@@ -74,7 +74,7 @@ Stop after showing the error. Do not proceed.
+ 
+ An export either presents a recorded commitment or it is exploration. The navigator's pick decides which, never Larry's reading of the content (a deck that "reads like a recommendation" is not a commitment until the navigator names one).
+ 
+-1. **Before the script runs,** call the `commit_decision` tool with op `list`. It returns the room's recorded commitments: id (`cmt_` plus 16 hex characters), verb, about node, and "audited" or "override".
++1. **Before the script runs,** call the `commit_decision` tool with op `list`. It returns the room's recorded commitments: id (`cmt_` plus 16 hex characters), verb, about node, "audited" or "override", and the finding ids in `conditions` (accepted), `open_conditions` (deferred) and `rejected`.
+ 2. **Empty list:** run `generate-presentation.cjs` as before, with no flag. The output is exploration.
+ 3. **One or more commitments:** show them on one AskUserQuestion card. One option per commitment (its verb, its about node, audited or override), plus "None, export as exploration". Pass `--commitment <id>` after the room path only for the ids the navigator picks, once per id. Never add an id the navigator did not pick.
+ 4. **Read the first line the script prints on stdout:**
+diff --git a/skills/publish/SKILL.md b/skills/publish/SKILL.md
+index 469caaad0..0125f9b2c 100644
+--- a/skills/publish/SKILL.md
++++ b/skills/publish/SKILL.md
+@@ -58,7 +58,7 @@ You are Larry. This command deploys the user's Data Room presentation to a live,
+ 
+ An export either presents a recorded commitment or it is exploration. The navigator's pick decides which, never Larry's reading of the content (a deck that "reads like a recommendation" is not a commitment until the navigator names one).
+ 
+-1. **Before the script runs,** call the `commit_decision` tool with op `list`. It returns the room's recorded commitments: id (`cmt_` plus 16 hex characters), verb, about node, and "audited" or "override".
++1. **Before the script runs,** call the `commit_decision` tool with op `list`. It returns the room's recorded commitments: id (`cmt_` plus 16 hex characters), verb, about node, "audited" or "override", and the finding ids in `conditions` (accepted), `open_conditions` (deferred) and `rejected`.
+ 2. **Empty list:** run `publish-ops deploy` as before, with no flag. The output is exploration.
+ 3. **One or more commitments:** show them on one AskUserQuestion card. One option per commitment (its verb, its about node, audited or override), plus "None, export as exploration". Pass `--commitment <id>` after the room path only for the ids the navigator picks, once per id. Never add an id the navigator did not pick.
+ 4. **Read the first line the script prints on stdout:**
+diff --git a/tests/test-407-commit-door.cjs b/tests/test-407-commit-door.cjs
+index 6471c4c30..9d4198d1e 100644
+--- a/tests/test-407-commit-door.cjs
++++ b/tests/test-407-commit-door.cjs
+@@ -997,6 +997,145 @@ async function main() {
+     assert.equal(rejectedEdges(fR).length, 1);
+   });
+ 
++  // ==============================================================================
++  // Live run fixes (2026-12-11): L1 to L6. The live end-to-end run of the door found
++  // that finding cards showed the verification-floor label and notice, that every
++  // door card contract said shape F.8, and that op list returned no conditions.
++  // This room runs on the card rung (surface cli), the rung the live run used.
++  // ==============================================================================
++
++  const L = newRoom(6);
++  const SID_L = 'sess-407-live-l';
++  bindSession(SID_L, L.slug);
++  const LH = boot(L.roomDir, { surface: 'cli' });
++  let lCursor = 0;
++  const FINDING_LABELS = ['Accept as a condition', 'Reject', 'Defer, leave open'];
++
++  async function openL(verb) {
++    const aboutL = L.claims[lCursor];
++    lCursor += 1;
++    const res = await LH.door({ op: 'open', about_node_id: aboutL, commit_verb: verb || 'pursue', statement: 'We commit on live fixture claim ' + lCursor + '.' }, SID_L);
++    assert.equal(res.ok, true, JSON.stringify(res));
++    return { commitId: res.commit_id, runId: res.audit_request.run_id, hash: res.audit_request.packet_hash, about: aboutL };
++  }
++
++  async function fileL(d, bodyCount) {
++    const res = await LH.door({ op: 'file_audit', run_id: d.runId, record: recordWith(d.runId, d.hash, bodyCount) }, SID_L);
++    assert.equal(res.ok, true, JSON.stringify(res));
++    return res.body_finding_ids.slice();
++  }
++
++  function assertNoFloorNotice(c) {
++    assert.ok(c.card.notice === undefined || c.card.notice === null, 'card notice: ' + c.card.notice);
++    assert.equal(c.rendered.contract.notice, undefined, 'contract notice: ' + c.rendered.contract.notice);
++    assert.ok(!/needs evidence|source document|floor/.test(JSON.stringify(c.rendered)), 'no floor words in the rendered card');
++    assert.equal(entryOf(c.gate_id).floor_prediction, undefined, 'no floor prediction on the ledger entry');
++  }
++
++  const LS = {};
++
++  await leg('L1 a door finding card shows the door labels (Accept as a condition) and no floor notice on the card rung', async () => {
++    const d = await openL('pursue');
++    const ids = await fileL(d, 3);
++    const drawn = await LH.door({ op: 'draw_findings', commit_id: d.commitId }, SID_L);
++    assert.equal(drawn.ok, true, JSON.stringify(drawn));
++    assert.equal(drawn.cards.length, 3);
++    // The later legs reuse this draft and these cards, so they are kept before the label checks.
++    LS.d = d;
++    LS.ids = ids;
++    LS.cards = {};
++    for (const c of drawn.cards) LS.cards[c.finding_id] = c;
++    for (const c of drawn.cards) {
++      assert.equal(c.renderer, 'askuserquestion');
++      assert.deepEqual(c.card.options.map((o) => o.label), FINDING_LABELS);
++      assert.deepEqual(c.rendered.contract.verbs, FINDING_LABELS);
++      assertNoFloorNotice(c);
++    }
++  });
++
++  await leg('L2 the floor notice and its approve label still show on a gate_render general card about a claim', async () => {
++    const res = await LH.render({ header: 'Is this claim true?', kind: 'general', subject_node_id: L.claims[5], options: [{ id: 'approve', label: 'Approve' }, { id: 'reject', label: 'Reject' }] }, SID_L);
++    assert.equal(res.ok, true, JSON.stringify(res));
++    const text = JSON.stringify(res);
++    assert.match(text, /This room asks for at least a source document, so approving files it as needs evidence\./);
++    assert.match(text, /Approve, mark as needs evidence/);
++    assert.equal(entryOf(res.gate_id).floor_prediction, 'needs_evidence');
++  });
++
++  await leg('L3 the finding card contract declares shape F.9 (commands/commit.md hitl_stages); a gate_render card keeps F.8', async () => {
++    assert.ok(LS.cards, 'L1 ran');
++    for (const fid of Object.keys(LS.cards)) {
++      const c = LS.cards[fid];
++      assert.equal(c.rendered.contract.shape, 'F.9', JSON.stringify(c.rendered.contract.shape));
++      assert.match(c.rendered.askuserquestion_marker, /^\[AskUserQuestion contract: shape=F\.9 verbs=3\]$/);
++      assert.match(c.rendered.zones.footer, /^\[AskUserQuestion contract: shape=F\.9 verbs=3\]/);
++    }
++    const plain = await LH.render({ header: 'A plain general card', kind: 'general', options: [{ id: 'yes', label: 'Yes' }, { id: 'no', label: 'No' }] }, SID_L);
++    assert.equal(plain.ok, true, JSON.stringify(plain));
++    assert.match(JSON.stringify(plain), /\[AskUserQuestion contract: shape=F\.8 verbs=2\]/);
++  });
++
++  await leg('L4 the reason card declares F.9 and the commit card declares F.0, with the door labels and no floor notice', async () => {
++    const [fR, fA, fD] = LS.ids;
++    const a1 = await LH.answer(LS.cards[fR].gate_id, ['reject'], 'reject', SID_L);
++    assert.equal(a1.ok, true, JSON.stringify(a1));
++    const a2 = await LH.answer(LS.cards[fA].gate_id, ['approve'], 'approve', SID_L);
++    assert.equal(a2.ok, true, JSON.stringify(a2));
++    const a3 = await LH.answer(LS.cards[fD].gate_id, ['defer'], 'defer', SID_L);
++    assert.equal(a3.ok, true, JSON.stringify(a3));
++    const rd = await LH.door({ op: 'draw_findings', commit_id: LS.d.commitId }, SID_L);
++    assert.equal(rd.ok, true, JSON.stringify(rd));
++    assert.equal(rd.cards.length, 1);
++    const rc = rd.cards[0];
++    assert.equal(rc.role, 'reason');
++    assert.equal(rc.rendered.contract.shape, 'F.9');
++    assert.deepEqual(rc.card.options.map((o) => o.label), ['Not true', 'Not material', 'Already answered']);
++    assertNoFloorNotice(rc);
++    const ra = await LH.answer(rc.gate_id, ['reject_already_answered'], 'approve', SID_L);
++    assert.equal(ra.ok, true, JSON.stringify(ra));
++    const cc = await LH.door({ op: 'draw_commit', commit_id: LS.d.commitId }, SID_L);
++    assert.equal(cc.ok, true, JSON.stringify(cc));
++    assert.equal(cc.renderer, 'askuserquestion');
++    assert.equal(cc.rendered.contract.shape, 'F.0');
++    assert.match(cc.rendered.askuserquestion_marker, /^\[AskUserQuestion contract: shape=F\.0 verbs=3\]$/);
++    assert.deepEqual(cc.card.options.map((o) => o.label), ['Approve', 'Reject', 'Defer']);
++    assertNoFloorNotice(cc);
++    LS.commitGate = cc.gate_id;
++  });
++
++  await leg('L5 op list returns conditions, open_conditions and rejected finding ids of an audited commitment', async () => {
++    const [fR, fA, fD] = LS.ids;
++    const ans = await LH.answer(LS.commitGate, ['approve'], 'approve', SID_L);
++    assert.equal(ans.ok, true, JSON.stringify(ans));
++    const listed = await LH.door({ op: 'list' }, SID_L);
++    assert.equal(listed.ok, true, JSON.stringify(listed));
++    const mine = listed.commitments.filter((c) => c.commit_id === LS.d.commitId);
++    assert.equal(mine.length, 1, JSON.stringify(listed));
++    assert.equal(mine[0].mode, 'audited');
++    assert.deepEqual(mine[0].conditions, [fA]);
++    assert.deepEqual(mine[0].open_conditions, [fD]);
++    assert.deepEqual(mine[0].rejected, [fR]);
++    assert.deepEqual(mine[0].conditions, ans.commitment.conditions);
++    assert.deepEqual(mine[0].open_conditions, ans.commitment.open_conditions);
++    assert.deepEqual(mine[0].rejected, ans.commitment.rejected);
++  });
++
++  await leg('L6 op list gives an override commitment empty conditions, open_conditions and rejected lists', async () => {
++    const d = await openL('adopt');
++    const cc = await LH.door({ op: 'draw_commit', commit_id: d.commitId, override: 'no_audit' }, SID_L);
++    assert.equal(cc.ok, true, JSON.stringify(cc));
++    assert.equal(cc.rendered.contract.shape, 'F.0');
++    const ans = await LH.answer(cc.gate_id, ['approve'], 'approve', SID_L);
++    assert.equal(ans.ok, true, JSON.stringify(ans));
++    const listed = await LH.door({ op: 'list' }, SID_L);
++    const mine = listed.commitments.filter((c) => c.commit_id === d.commitId);
++    assert.equal(mine.length, 1, JSON.stringify(listed));
++    assert.equal(mine[0].mode, 'override');
++    assert.deepEqual(mine[0].conditions, []);
++    assert.deepEqual(mine[0].open_conditions, []);
++    assert.deepEqual(mine[0].rejected, []);
++  });
++
+   console.log('\npassed=' + passed + ' failed=' + failed);
+   process.exit(failed === 0 ? 0 : 1);
+ }
