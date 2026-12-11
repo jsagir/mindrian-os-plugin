@@ -81,7 +81,7 @@ Final run: `PASSED=43 FAILED=0 SKIPPED=0 KNOWN=4`, exit 0. SKIPPED is 0 because 
 
 ## Full run: BEFORE/AFTER table
 
-HEAD = d763c567c (after the fix). Base = a clean `git archive` of tag `rollback/decision-audit-v1-start` (eb20bfb9d), extracted to a scratch folder outside the repo, with the repo's node_modules linked in. Only failing legs were run at base, as the plan says. Classes: pass, pre-existing (same signature at base), fixed, env (a state of this machine, not of the code).
+HEAD = d763c567c (after the fix). A peer commit 71382fe94 landed during the rerun; it adds 2 seed documents only and changes no code or test. Base = a clean `git archive` of tag `rollback/decision-audit-v1-start` (eb20bfb9d), extracted to a scratch folder outside the repo, with the repo's node_modules linked in. Only failing legs were run at base, as the plan says. Classes: pass, pre-existing (same signature at base), fixed, env (a state of this machine, not of the code).
 
 | Run | HEAD result |
 |-----|-------------|
