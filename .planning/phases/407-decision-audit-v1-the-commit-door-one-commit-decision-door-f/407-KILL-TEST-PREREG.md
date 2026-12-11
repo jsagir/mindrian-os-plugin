@@ -54,7 +54,7 @@ Both arms read the same packet. Each run is one fresh process with no session me
 
 - **Scope:** the room folders listed in "Snapshot source per room" below, by room id. The id-to-folder map is `$HOME/.mindrian/kill-test-407/sealed/room-map.json` (mode 0600), sha256 `b64f532b758a0f8783302680d212c31a460fda19ee7d4ac28b42566a65e44041`. Out of scope: `_archive`, plain files and zip archives at the top level, hidden folders (`.impeccable`, `.memory`, `.rooms`), and rooms nested inside a top-level folder.
 - **Item rule (design 4.9):**
-  - a decision node at `review_status` confirmed whose `option` or `text` property contains pursue, adopt, recommend, choose or go ahead, as a case-insensitive whole word (regex `\b(pursue|adopt|recommend|choose|go\s+ahead)\b`, flag i);
+  - a decision node that was confirmed when filed (current `review_status` confirmed, superseded or stale; the last two are reachable only from confirmed in `transitions.cjs`, so a failed item stays in the corpus) whose `option` or `text` property contains pursue, adopt, recommend, choose or go ahead, as a case-insensitive whole word (regex `\b(pursue|adopt|recommend|choose|go\s+ahead)\b`, flag i);
   - plus an opportunity node whose `lifecycle` property is `qualified` (the D-03 lifecycle axis of `lib/core/navigation/typed-opportunity.cjs`);
   - excluded: a `decision:gate:*` record whose subject is a door draft (its `gate_raised` memory event has `subject_node_id` under `decision:commit:` or `gate_kind` commit), and every `decision:commit:*` draft.
 - **Snapshot rule:** a room.db file at filing time from the room folder's git history when room.db is tracked there (no room is, see the table below); otherwise a text-only packet from the markdown at the filing commit, marked `packet_mode: text`.
@@ -209,4 +209,31 @@ Nothing in the Slots and Decision rule sections changes after the freeze.
 
 ## Corpus manifest
 
-(Written by plan 407-05 task 2. Counts and SHA-256 values only.)
+Written by plan 407-05 task 2 on 2026-12-11 with `node kill-test/build-corpus.cjs build`, `label` and `manifest`. Counts and SHA-256 values only. PROVEN by the run.
+
+- Items found by the item rule: 14. Items with a packet: 0.
+- Rooms excluded before the item rule: no_roomdb 5, schema_without_review_status 3.
+- Items excluded, by reason: no_file_at_source_path 11, no_filing_commit 3.
+- packet_mode counts: none.
+- Label counts: none.
+- Outcome counts among commitments: none.
+
+| room | items found | excluded by reason |
+|---|---|---|
+| R05 | 1 | no_filing_commit 1 |
+| R13 | 2 | no_filing_commit 2 |
+| R33 | 7 | no_file_at_source_path 7 |
+| R39 | 4 | no_file_at_source_path 4 |
+
+- items.jsonl sha256: `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
+- labels.jsonl sha256: `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`
+- sealed/outcomes.json sha256: `79f34f46565ac39c0b6bffb5c5a65d677bd59c08f0e9977cb01eadf745de1ea5`
+
+Findings (PROVEN 2026-12-11):
+
+- The retro corpus is empty. All 14 items that match the item rule are excluded, so the labeller ran 0 times and `items.jsonl` and `labels.jsonl` are empty files (the sha256 above is the hash of an empty file).
+- The `source_path` of every one of the 14 items is a gate id or a card id (`gate:<id>` or `card:<id>`), not a markdown path. So no text-only packet can be built for them, even where a filing commit exists (rooms R33 and R39).
+- 3 items are in rooms with 0 tracked files, so they have no filing commit (rooms R05 and R13).
+- 0 opportunities are at lifecycle `qualified` in any room. 0 `decision:commit:*` drafts exist in any room.
+- 3 rooms have a `nodes` table without a `review_status` column (an older schema), and 5 room folders have no room.db.
+- Consequence under the Decision rule: the retro corpus gives 0 failed and 0 held items, so the retro replay is NOT RUN for any positive N_failed_min or N_held_min. The prospective corpus is the only corpus that can give a result.
