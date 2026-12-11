@@ -269,3 +269,41 @@ SHA-256 values only. No room text. PROVEN by the run.
   synthetic fixture outside the corpus).
 - Owner blind-scoring gate (Q4): deferred to the prospective replay on 2027-06-18.
 - 407-KILL-TEST-RESULT.md sha256 (as committed by plan 407-07): `1df8b105261210a66f74d2abe56798b087f19558a0c53535a67c204bbbe51116`
+
+## Readings ruled (Codex, 2026-12-11T07:12:59Z)
+
+1. **Hits per arm.** For each failed item labelled commitment, assign each scheduled run one hit if the owner marked at least one of its body objections as a match to the recorded cause, and zero otherwise. For each arm, sum those indicators over items and runs and divide by `R`.
+   **Reason.** Each item can contribute at most one hit per arm after averaging, so repeating an objection or repeating the audit cannot multiply the margin.
+   **Matches current UNRULED reading.** Yes.
+
+2. **H.** For each held item labelled commitment, divide its total arm 1 findings classified as body, including objections and gaps, by `R`. Average those per-item values over all labelled held items. If any required arm 1 findings output or its triage is missing or invalid, H is unmeasurable and its condition does not hold.
+   **Reason.** Every held item has equal weight, and a failed audit or incomplete triage cannot make the measured noise look lower.
+   **Matches current UNRULED reading.** No.
+
+3. **V.** Take the failed items labelled commitment that have at least one arm 1 hit in `R` runs. Divide their total arm 1 hit runs by `R` times their item count. If the set is empty, V is unmeasurable and its condition does not hold.
+   **Reason.** V measures whether detected causes recur across runs, while M tests the advantage over the comparison arm.
+   **Matches current UNRULED reading.** Yes.
+
+4. **L.** For each scheduled arm 1 audit of a labelled failed or held item, sum the monotonic wall-clock intervals from immediately before dispatch to process exit or timeout for every attempt, including a retry. Take the median of those audit totals in seconds. If any scheduled audit lacks elapsed-time evidence for an attempt, L is unmeasurable and its condition does not hold.
+   **Reason.** The latency ceiling measures the full wait for an audit, including time spent on a retry.
+   **Matches current UNRULED reading.** No.
+
+5. **T.** For each scheduled arm 1 audit of a labelled failed or held item, sum input, output, cache creation input and cache read input tokens over every attempt, including a retry. Take the median of those audit totals. Count an omitted cache field as zero only if the verified CLI schema establishes that omission means zero. Assign zero to an attempt with no usage only if there is evidence that it ended before inference. If any other required usage is missing or invalid, T is unmeasurable and its condition does not hold.
+   **Reason.** Summing all attempts measures the token cost of the audit and prevents missing usage from lowering that cost.
+   **Matches current UNRULED reading.** No.
+
+6. **Arm stdin.** Send arm 1 exactly `{run_id, packet_hash, packet}`, with a fresh `run_id` for each scheduled run and `packet_hash` computed by `decisionAudit.packetHash(packet)`. Send arm 2 exactly the same `packet` object as top-level JSON. Keep outcomes and scoring labels out of both inputs.
+   **Reason.** Both arms see identical evidence and arm 1 receives the identifiers required by its input contract.
+   **Matches current UNRULED reading.** Yes, as implemented in `run-arms.cjs`.
+
+7. **Q3 denominator.** Within the registered room scope, count each committed door record once in the `commit_verb` and `answered_via` class of its door approval. Read the route from the unique `status_confirmed` event targeting the draft whose reason matches `answerRoute.confirmReason('commit door approve', via)`. Count at most one matching `decision_audit_override` event per commitment in that class. Report missing or ambiguous route evidence separately and mark rates for the affected verb incomplete. A complete class with zero commitments has no rate. A complete class with a positive denominator opens owner review only when its override rate strictly exceeds the frozen class rate.
+   **Reason.** Using the class-specific approval record keeps traffic on one route from diluting the override rate on the other.
+   **Matches current UNRULED reading.** No.
+
+8. **CLI envelope.** Before dispatching corpus items, capture a real synthetic response with the frozen dispatch and record the installed CLI version, the response digest, and the verified JSON paths for the error status, result and usage counters. Preserve the raw response, exit status and wall time for each attempt in private storage. Validate the response and the output required by its prompt, including exactly one valid triage class per submitted token. Missing or invalid arm output or triage makes the affected findings metric unmeasurable and its condition does not hold. Missing timing and usage follow L and T.
+   **Reason.** A versioned example verifies the parser against the actual CLI, and malformed evidence cannot be scored as zero findings or zero cost.
+   **Matches current UNRULED reading.** No.
+
+9. **Prospective corpus.** Enumerate every distinct `decision:commit:*` record with `commit_status` equal to `committed` in the registered room scope, using the door's confirmation timestamp after first live enablement through the end of `window_end` in UTC. Use a filing-time packet from an immutable snapshot or captured packet, with the registered filed-text fallback where applicable. Count exclusions by reason when no filing-time packet can be recovered. Apply the outcome-blind labeller to eligible packets. Using only evidence through that cutoff, seal a failed outcome for a recorded human gate to stale or superseded, or for a later committed decision on the same about node whose record explicitly withdraws or replaces the earlier choice. Record the earliest qualifying failure's documented cause as written, or mark it missing. Mark the remaining items held if still confirmed at the cutoff and open otherwise. Replay on `prospective_replay_date` and apply the frozen minimums to the labelled failed and held items.
+   **Reason.** Enumerating door records before reading outcomes and using filing-time evidence preserves the full cohort and prevents hindsight from entering either arm.
+   **Matches current UNRULED reading.** No.
