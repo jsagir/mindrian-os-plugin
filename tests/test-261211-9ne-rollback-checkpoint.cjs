@@ -218,8 +218,8 @@ try {
     const patch = readFile(fx, 'docs/rollback/patches/demo.patch');
     assertTrue(patch.includes('a.txt') && patch.includes('b.txt'), 'patch names a.txt and b.txt');
     assertTrue(!patch.includes('LEDGER.md') && !patch.includes('.planning'), 'patch leaves out the ledger and .planning');
-    const start12 = short12(fx, 'rollback/demo-start');
-    const end12 = short12(fx, 'rollback/demo-end');
+    const start12 = short12(fx, 'rollback/demo-start^{commit}');
+    const end12 = short12(fx, 'rollback/demo-end^{commit}');
     const stat = git(fx, ['diff', '--shortstat', 'rollback/demo-start', 'rollback/demo-end', '--', '.', ':(exclude)docs/rollback', ':(exclude).planning']).trim();
     const ledger = readFile(fx, 'docs/rollback/LEDGER.md');
     const rows = ledger.split('\n').filter((l) => l.startsWith('| demo |'));
@@ -236,8 +236,8 @@ try {
   record('R5 list shows demo closed with start12 and end12', () => {
     const r = run(fx, ['list']);
     assertEqual(r.status, 0, 'list exit');
-    const start12 = short12(fx, 'rollback/demo-start');
-    const end12 = short12(fx, 'rollback/demo-end');
+    const start12 = short12(fx, 'rollback/demo-start^{commit}');
+    const end12 = short12(fx, 'rollback/demo-end^{commit}');
     const re = new RegExp('^demo\\s+closed\\s+' + start12 + '\\s+' + end12 + '\\s', 'm');
     assertTrue(re.test(r.stdout), 'list line: ' + r.stdout);
     assertTrue(/^name\s+state\s+start\s+end\s+date\s+phase/m.test(r.stdout), 'list header');
@@ -371,7 +371,7 @@ try {
     assertEqual(r.status, 0, 'diff exit');
     assertEqual(r.stdout.split('\n')[0], 'range: rollback/o1-start..HEAD', 'open range line');
     r = run(f, ['list']);
-    const start12 = short12(f, 'rollback/o1-start');
+    const start12 = short12(f, 'rollback/o1-start^{commit}');
     assertTrue(new RegExp('^o1\\s+open\\s+' + start12 + '\\s+-\\s', 'm').test(r.stdout), 'list open line: ' + r.stdout);
     assertTrue(/^  note: a note$/m.test(r.stdout), 'note line');
     r = run(f, ['rollback', 'o1']);

@@ -1,0 +1,496 @@
+#!/usr/bin/env bash
+# scripts/rollback-checkpoint -- named rollback checkpoints around one piece of build work.
+#
+# BSL 1.1. Copyright (c) Mindrian 2026.
+#
+# A checkpoint is two local annotated tags (rollback/<name>-start before the work,
+# rollback/<name>-end after it) plus one row in docs/rollback/LEDGER.md. "rollback"
+# undoes the work in the range with new Revert commits (git revert), newest first,
+# on the current branch. History is never rewritten. This script never pushes:
+# commits and tags stay local until the owner sends them under the push gate.
+# Plain-English guide: docs/rollback/README.md. Quick task 261211-9ne.
+#
+# Usage:
+#   scripts/rollback-checkpoint mark <name> [phase] [--note <text>]
+#   scripts/rollback-checkpoint close <name>
+#   scripts/rollback-checkpoint list
+#   scripts/rollback-checkpoint diff <name> [--full]
+#   scripts/rollback-checkpoint rollback <name> [--apply]
+#   scripts/rollback-checkpoint help | -h | --help
+#
+# Exit codes: 0 ok; 1 refused (stderr line starts with "refused: "); 2 usage error.
+#
+# Record-only commits: a commit whose every changed path sits under one of the
+# RECORD_PATHS (docs/rollback/ and .planning/) is never reverted, so the ledger
+# and the planning record survive a rollback. A mixed commit is reverted whole.
+#
+# Portability: only git, awk, date, mktemp, mv, mkdir, rm, printf and bash
+# builtins, so macOS bash 3.2 and Git Bash on Windows can run it.
+
+set -euo pipefail
+
+RECORD_PATHS=("docs/rollback/" ".planning/")
+EXCLUDES=(':(exclude)docs/rollback' ':(exclude).planning')
+LEDGER="docs/rollback/LEDGER.md"
+PATCH_DIR="docs/rollback/patches"
+
+die_refused() {
+  printf 'refused: %s\n' "$*" >&2
+  exit 1
+}
+
+die_usage() {
+  printf 'usage error: %s\n' "$*" >&2
+  printf "run 'scripts/rollback-checkpoint help' to see the commands\n" >&2
+  exit 2
+}
+
+print_help() {
+  printf '%s\n' \
+    'scripts/rollback-checkpoint - named rollback checkpoints (local tags plus a ledger row)' \
+    '' \
+    '  mark <name> [phase] [--note <text>]  tag rollback/<name>-start at HEAD and add a ledger row' \
+    '  close <name>                         tag rollback/<name>-end at HEAD, write the patch, update the row' \
+    '  list                                 show every checkpoint: open, closed or reverted' \
+    '  diff <name> [--full]                 show what changed inside the checkpoint' \
+    '  rollback <name> [--apply]            dry run by default; --apply undoes the work with Revert commits' \
+    '' \
+    'Rollback never rewrites history and this script never pushes. Tags stay local.' \
+    'Guide: docs/rollback/README.md'
+}
+
+# --- validation ------------------------------------------------------------
+
+validate_name() {
+  local name="$1"
+  if ! [[ "$name" =~ ^[a-z0-9][a-z0-9._-]{0,63}$ ]]; then
+    die_refused "invalid name '$name': use lower-case letters, digits, '.', '_' or '-', at most 64 characters"
+  fi
+  if ! git check-ref-format "refs/tags/rollback/${name}-start"; then
+    die_refused "invalid name '$name': not a legal git tag name"
+  fi
+}
+
+validate_text() {
+  local label="$1" value="$2" max="$3"
+  case "$value" in
+    *'|'*) die_refused "$label must not hold '|' (it breaks the ledger table)" ;;
+  esac
+  case "$value" in
+    *$'\n'* | *$'\r'*) die_refused "$label must be one line" ;;
+  esac
+  if [ "${#value}" -gt "$max" ]; then
+    die_refused "$label is longer than $max characters"
+  fi
+}
+
+tag_exists() {
+  git rev-parse -q --verify "refs/tags/$1" >/dev/null 2>&1
+}
+
+require_start_tag() {
+  local name="$1"
+  tag_exists "rollback/${name}-start" || die_refused "checkpoint $name not found (no tag rollback/${name}-start)"
+}
+
+require_attached_head() {
+  git symbolic-ref -q HEAD >/dev/null 2>&1 || die_refused "HEAD is detached; check out a branch first"
+}
+
+require_clean_tracked_tree() {
+  if ! git diff --quiet || ! git diff --cached --quiet; then
+    die_refused "the tracked tree is dirty; commit or set aside tracked changes first (untracked files are allowed)"
+  fi
+}
+
+require_no_operation_in_progress() {
+  local f p
+  for f in REVERT_HEAD CHERRY_PICK_HEAD MERGE_HEAD sequencer rebase-merge rebase-apply; do
+    p="$(git rev-parse --git-path "$f")"
+    if [ -e "$p" ]; then
+      die_refused "a git operation is in progress ($f); finish or abort it first"
+    fi
+  done
+}
+
+require_record_folder_clean() {
+  if [ -n "$(git status --porcelain -- docs/rollback)" ]; then
+    die_refused "docs/rollback has uncommitted changes; commit or set them aside first"
+  fi
+}
+
+require_ancestor() {
+  local ref="$1"
+  git merge-base --is-ancestor "$ref" HEAD || die_refused "$ref is not an ancestor of HEAD"
+}
+
+# --- tag metadata ------------------------------------------------------------
+
+tag_field() {
+  # tag_field <tag> <field>: print the value of the "<field>: " line in the tag body.
+  local body
+  body="$(git for-each-ref --format='%(contents:body)' "refs/tags/$1")"
+  FIELD="$2" awk 'index($0, ENVIRON["FIELD"] ": ") == 1 { print substr($0, length(ENVIRON["FIELD"]) + 3); exit }' <<<"$body"
+}
+
+tag_date_utc() {
+  TZ=UTC git for-each-ref --format='%(taggerdate:format-local:%Y-%m-%d)' "refs/tags/$1"
+}
+
+# --- record-only commits and the revert list --------------------------------
+
+is_record_only() {
+  local sha="$1" paths p rp match
+  paths="$(git diff-tree --no-commit-id --name-only -r "$sha")"
+  [ -z "$paths" ] && return 0
+  while IFS= read -r p; do
+    match=0
+    for rp in "${RECORD_PATHS[@]}"; do
+      case "$p" in
+        "$rp"*) match=1 ;;
+      esac
+    done
+    [ "$match" -eq 1 ] || return 1
+  done <<<"$paths"
+  return 0
+}
+
+REVERT_SHAS=()
+SKIP_SHAS=()
+revert_list() {
+  # revert_list <start>..<end>: fill REVERT_SHAS and SKIP_SHAS, newest first.
+  local c
+  REVERT_SHAS=()
+  SKIP_SHAS=()
+  while IFS= read -r c; do
+    [ -z "$c" ] && continue
+    if is_record_only "$c"; then
+      SKIP_SHAS+=("$c")
+    else
+      REVERT_SHAS+=("$c")
+    fi
+  done < <(git rev-list --topo-order "$1")
+}
+
+commit_line() {
+  git log -1 --format='  %h %s' --abbrev=12 "$1"
+}
+
+# --- ledger ------------------------------------------------------------------
+
+ledger_ensure_header() {
+  [ -f "$LEDGER" ] && return 0
+  mkdir -p "$(dirname "$LEDGER")"
+  printf '%s\n' \
+    '# Rollback ledger' \
+    '' \
+    'One row per checkpoint. `scripts/rollback-checkpoint` writes the rows. Do not edit a row by hand. How it works: [README.md](README.md).' \
+    '' \
+    '| name | git tag | commit sha | date | phase | diffstat | rollback command |' \
+    '|------|---------|------------|------|-------|----------|------------------|' >"$LEDGER"
+}
+
+ledger_append_row() {
+  local row="$1" tmp
+  tmp="$(mktemp "${LEDGER}.XXXXXX")"
+  ROW="$row" awk '{ print } END { print ENVIRON["ROW"] }' "$LEDGER" >"$tmp" || { rm -f "$tmp"; return 1; }
+  mv "$tmp" "$LEDGER"
+}
+
+ledger_replace_row() {
+  # ledger_replace_row <name> <row>: replace the row that starts with "| <name> |";
+  # append the row when it is missing. Matched with index(), never a regex.
+  local name="$1" row="$2" tmp
+  tmp="$(mktemp "${LEDGER}.XXXXXX")"
+  KEY="| $name |" ROW="$row" awk '
+    index($0, ENVIRON["KEY"]) == 1 { print ENVIRON["ROW"]; found = 1; next }
+    { print }
+    END { if (!found) print ENVIRON["ROW"] }
+  ' "$LEDGER" >"$tmp" || { rm -f "$tmp"; return 1; }
+  mv "$tmp" "$LEDGER"
+}
+
+restore_record_paths() {
+  # Undo a failed record commit: unstage and put the files back as committed.
+  local p
+  for p in "$@"; do
+    git reset -q -- "$p" >/dev/null 2>&1 || true
+    if git cat-file -e "HEAD:$p" 2>/dev/null; then
+      git checkout -q -- "$p" || true
+    else
+      rm -f "$p"
+    fi
+  done
+}
+
+# --- subcommands -------------------------------------------------------------
+
+cmd_mark() {
+  local name="" phase="" note="" have_phase=0 have_note=0
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      --note)
+        [ "$#" -ge 2 ] || die_usage "--note needs a value"
+        note="$2"; have_note=1; shift 2 ;;
+      -*) die_usage "unknown option $1" ;;
+      *)
+        if [ -z "$name" ]; then name="$1"
+        elif [ "$have_phase" -eq 0 ]; then phase="$1"; have_phase=1
+        else die_usage "too many arguments"
+        fi
+        shift ;;
+    esac
+  done
+  [ -n "$name" ] || die_usage "mark needs a name"
+  validate_name "$name"
+  [ -n "$phase" ] || phase="-"
+  validate_text "phase" "$phase" 120
+  [ "$have_note" -eq 1 ] && validate_text "note" "$note" 300
+  tag_exists "rollback/${name}-start" && die_refused "tag rollback/${name}-start exists; pick another name"
+  require_record_folder_clean
+  require_attached_head
+
+  local start12 today body row
+  start12="$(git rev-parse --short=12 HEAD)"
+  today="$(date -u +%Y-%m-%d)"
+  body="phase: $phase"
+  [ "$have_note" -eq 1 ] && body="$body"$'\n'"note: $note"
+  git tag -a "rollback/${name}-start" -m "rollback checkpoint $name start" -m "$body" HEAD
+
+  row="| $name | \`rollback/${name}-start\` | $start12 | $today | $phase | open | \`scripts/rollback-checkpoint rollback $name\` |"
+  ledger_ensure_header
+  ledger_append_row "$row"
+  git add -- "$LEDGER"
+  if ! git commit -q -m "docs(rollback): mark checkpoint $name at $start12" -- "$LEDGER"; then
+    git tag -d "rollback/${name}-start" >/dev/null
+    restore_record_paths "$LEDGER"
+    die_refused "the ledger commit failed; tag rollback/${name}-start removed and the ledger restored"
+  fi
+  printf 'marked %s at %s (tag rollback/%s-start, local only)\n' "$name" "$start12" "$name"
+}
+
+cmd_close() {
+  [ "$#" -ge 1 ] || die_usage "close needs a name"
+  [ "$#" -eq 1 ] || die_usage "too many arguments"
+  local name="$1"
+  validate_name "$name"
+  require_start_tag "$name"
+  tag_exists "rollback/${name}-end" && die_refused "tag rollback/${name}-end exists; checkpoint $name is already closed"
+  require_ancestor "rollback/${name}-start"
+  require_record_folder_clean
+  require_attached_head
+
+  local start end start12 end12 patch stat markdate closedate phase row
+  start="$(git rev-parse "rollback/${name}-start^{commit}")"
+  end="$(git rev-parse HEAD)"
+  start12="$(git rev-parse --short=12 "$start")"
+  end12="$(git rev-parse --short=12 "$end")"
+  git tag -a "rollback/${name}-end" -m "rollback checkpoint $name end" HEAD
+
+  patch="$PATCH_DIR/${name}.patch"
+  mkdir -p "$PATCH_DIR"
+  git diff --binary "$start" "$end" -- . "${EXCLUDES[@]}" >"$patch"
+  stat="$(git diff --shortstat "$start" "$end" -- . "${EXCLUDES[@]}")"
+  stat="${stat#"${stat%%[![:space:]]*}"}"
+  [ -n "$stat" ] || stat="no changes"
+
+  markdate="$(tag_date_utc "rollback/${name}-start")"
+  closedate="$(date -u +%Y-%m-%d)"
+  phase="$(tag_field "rollback/${name}-start" phase)"
+  [ -n "$phase" ] || phase="-"
+  row="| $name | \`rollback/${name}-start\`..\`rollback/${name}-end\` | ${start12}..${end12} | $markdate to $closedate | $phase | $stat | \`scripts/rollback-checkpoint rollback $name\` |"
+  ledger_ensure_header
+  ledger_replace_row "$name" "$row"
+  git add -- "$LEDGER" "$patch"
+  if ! git commit -q -m "docs(rollback): close checkpoint $name at $end12" -- "$LEDGER" "$patch"; then
+    git tag -d "rollback/${name}-end" >/dev/null
+    restore_record_paths "$LEDGER" "$patch"
+    die_refused "the close commit failed; tag rollback/${name}-end removed and the record restored"
+  fi
+  printf 'closed %s at %s (tag rollback/%s-end, local only); %s\n' "$name" "$end12" "$name" "$stat"
+}
+
+cmd_list() {
+  [ "$#" -eq 0 ] || die_usage "list takes no arguments"
+  local refs ref name state start12 end12 date phase note
+  refs="$(git for-each-ref --sort=creatordate --format='%(refname)' 'refs/tags/rollback/')"
+  local found=0
+  while IFS= read -r ref; do
+    case "$ref" in
+      refs/tags/rollback/*-start) ;;
+      *) continue ;;
+    esac
+    if [ "$found" -eq 0 ]; then
+      printf 'name  state  start  end  date  phase\n'
+      found=1
+    fi
+    name="${ref#refs/tags/rollback/}"
+    name="${name%-start}"
+    start12="$(git rev-parse --short=12 "rollback/${name}-start^{commit}")"
+    end12="-"
+    state="open"
+    if tag_exists "rollback/${name}-end"; then
+      state="closed"
+      end12="$(git rev-parse --short=12 "rollback/${name}-end^{commit}")"
+    fi
+    tag_exists "rollback/${name}-reverted" && state="reverted"
+    date="$(tag_date_utc "rollback/${name}-start")"
+    phase="$(tag_field "rollback/${name}-start" phase)"
+    [ -n "$phase" ] || phase="-"
+    printf '%s  %s  %s  %s  %s  %s\n' "$name" "$state" "$start12" "$end12" "$date" "$phase"
+    note="$(tag_field "rollback/${name}-start" note)"
+    if [ -n "$note" ]; then printf '  note: %s\n' "$note"; fi
+  done <<<"$refs"
+  if [ "$found" -eq 0 ]; then
+    printf 'no checkpoints\n'
+  fi
+}
+
+cmd_diff() {
+  local name="" full=0
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      --full) full=1; shift ;;
+      -*) die_usage "unknown option $1" ;;
+      *)
+        [ -z "$name" ] || die_usage "too many arguments"
+        name="$1"; shift ;;
+    esac
+  done
+  [ -n "$name" ] || die_usage "diff needs a name"
+  validate_name "$name"
+  require_start_tag "$name"
+  local end_ref end_label
+  if tag_exists "rollback/${name}-end"; then
+    end_ref="rollback/${name}-end"
+    end_label="rollback/${name}-end"
+  else
+    end_ref="HEAD"
+    end_label="HEAD"
+  fi
+  printf 'range: rollback/%s-start..%s\n' "$name" "$end_label"
+  git --no-pager diff --stat "rollback/${name}-start^{commit}" "${end_ref}^{commit}" -- . "${EXCLUDES[@]}"
+  if [ "$full" -eq 1 ]; then
+    git --no-pager diff "rollback/${name}-start^{commit}" "${end_ref}^{commit}" -- . "${EXCLUDES[@]}"
+  fi
+}
+
+cmd_rollback() {
+  local name="" apply=0
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      --apply) apply=1; shift ;;
+      -*) die_usage "unknown option $1" ;;
+      *)
+        [ -z "$name" ] || die_usage "too many arguments"
+        name="$1"; shift ;;
+    esac
+  done
+  [ -n "$name" ] || die_usage "rollback needs a name"
+  validate_name "$name"
+  tag_exists "rollback/${name}-reverted" && die_refused "checkpoint $name was already rolled back (tag rollback/${name}-reverted exists)"
+  require_start_tag "$name"
+  require_ancestor "rollback/${name}-start"
+
+  local state="open" start end end_label start12 merges m12
+  start="$(git rev-parse "rollback/${name}-start^{commit}")"
+  if tag_exists "rollback/${name}-end"; then
+    state="closed"
+    require_ancestor "rollback/${name}-end"
+    end="$(git rev-parse "rollback/${name}-end^{commit}")"
+    end_label="$(git rev-parse --short=12 "$end")"
+  else
+    end="$(git rev-parse HEAD)"
+    end_label="HEAD"
+  fi
+  start12="$(git rev-parse --short=12 "$start")"
+
+  merges="$(git rev-list --merges "${start}..${end}")"
+  if [ -n "$merges" ]; then
+    m12="$(git rev-parse --short=12 "$(printf '%s\n' "$merges" | awk 'NR == 1')")"
+    die_refused "merge commit $m12 in the range of $name; this script does not revert merges. Revert it by hand with git revert -m 1 $m12"
+  fi
+
+  if [ "$apply" -eq 1 ]; then
+    require_attached_head
+    require_clean_tracked_tree
+    require_no_operation_in_progress
+  fi
+
+  revert_list "${start}..${end}"
+  local n="${#REVERT_SHAS[@]}" c shorts=""
+
+  printf 'checkpoint: %s (%s)\n' "$name" "$state"
+  printf 'range: %s..%s\n' "$start12" "$end_label"
+  if [ "$n" -eq 0 ]; then
+    printf 'skipped (record only):\n'
+    for c in ${SKIP_SHAS[@]+"${SKIP_SHAS[@]}"}; do commit_line "$c"; done
+    printf 'nothing to revert\n'
+    return 0
+  fi
+  printf 'would revert (newest first):\n'
+  for c in "${REVERT_SHAS[@]}"; do
+    commit_line "$c"
+    shorts="$shorts $(git rev-parse --short=12 "$c")"
+  done
+  printf 'skipped (record only):\n'
+  for c in ${SKIP_SHAS[@]+"${SKIP_SHAS[@]}"}; do commit_line "$c"; done
+  printf 'command: git revert --no-edit%s\n' "$shorts"
+
+  if [ "$apply" -eq 0 ]; then
+    printf 'dry run: nothing changed. Run with --apply to revert %s commits.\n' "$n"
+    return 0
+  fi
+
+  local branch pre pre12 out failed12 now new12
+  branch="$(git symbolic-ref --short HEAD)"
+  [ "$branch" = "main" ] || printf 'note: current branch is %s, not main\n' "$branch"
+  pre="$(git rev-parse HEAD)"
+  pre12="$(git rev-parse --short=12 "$pre")"
+
+  if ! out="$(git revert --no-edit "${REVERT_SHAS[@]}" 2>&1)"; then
+    printf '%s\n' "$out" >&2
+    failed12=""
+    if git rev-parse -q --verify REVERT_HEAD >/dev/null 2>&1; then
+      failed12="$(git rev-parse --short=12 REVERT_HEAD)"
+    fi
+    git revert --abort >/dev/null 2>&1 || true
+    now="$(git rev-parse HEAD)"
+    if [ "$now" != "$pre" ]; then
+      die_refused "conflict or failure while reverting ${failed12:-a commit}; the rollback was aborted but HEAD is $(git rev-parse --short=12 "$now"), not $pre12; inspect by hand"
+    fi
+    if [ -n "$failed12" ]; then
+      die_refused "conflict while reverting $failed12; the whole rollback was aborted; HEAD unchanged at $pre12"
+    fi
+    die_refused "git revert failed (no conflict recorded); the whole rollback was aborted; HEAD unchanged at $pre12"
+  fi
+
+  new12="$(git rev-parse --short=12 HEAD)"
+  git tag -a "rollback/${name}-reverted" -m "rollback checkpoint $name reverted" -m "reverted $n commits" HEAD
+  printf 'reverted %s commits on %s; HEAD is now %s; tag rollback/%s-reverted created; nothing was pushed.\n' "$n" "$branch" "$new12" "$name"
+}
+
+# --- router ------------------------------------------------------------------
+
+[ "$#" -ge 1 ] || die_usage "no subcommand given"
+cmd="$1"
+shift
+
+case "$cmd" in
+  help | -h | --help)
+    print_help
+    exit 0
+    ;;
+esac
+
+ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || die_refused "not inside a git work tree"
+cd "$ROOT"
+
+case "$cmd" in
+  mark) cmd_mark "$@" ;;
+  close) cmd_close "$@" ;;
+  list) cmd_list "$@" ;;
+  diff) cmd_diff "$@" ;;
+  rollback) cmd_rollback "$@" ;;
+  *) die_usage "unknown subcommand '$cmd'" ;;
+esac
