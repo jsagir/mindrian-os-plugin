@@ -1,0 +1,124 @@
+'use strict';
+/*
+ * Copyright (c) 2026 Mindrian. BSL 1.1.
+ * Phase 407 plan 02 -- the door foundations (design 407-DESIGN.md revision 5,
+ * section 0 "Forged anchors", section 4.3, tasks T2, T3 and T4).
+ *
+ * Legs:
+ *   E1..E3 (T2) the two door event types are accepted; an unknown type is refused.
+ *   R1..R5 (T3) the public memory_event tool refuses the reserved dedupe prefixes
+ *               on both input routes; other keys are unchanged.
+ *   D1..D6 (T4) readDoorEvent finds a row by event type and dedupe key, with no
+ *               time window; a same-key row of another type is never found.
+ *
+ * Plain node:assert/strict, zero deps, a temp room under os.tmpdir().
+ * Hyphens only. Exit 0 all ok, 1 any not ok.
+ */
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'mos407-02-'));
+process.env.HOME = TMP;
+process.env.USERPROFILE = TMP;
+process.env.MINDRIAN_ROOMS_HOME = path.join(TMP, 'roomshome');
+fs.mkdirSync(process.env.MINDRIAN_ROOMS_HOME, { recursive: true });
+process.env.MINDRIAN_BRAIN_URL = 'http://127.0.0.1:1';
+process.env.MINDRIAN_BRAIN_TIMEOUT_MS = '500';
+delete process.env.CLAUDE_ACTIVE_ROOM;
+delete process.env.CLAUDE_CODE_SESSION_ID;
+delete process.env.MINDRIAN_TEST_MODE;
+process.chdir(TMP);
+
+const REPO = path.resolve(__dirname, '..');
+const navigation = require(path.join(REPO, 'lib', 'core', 'navigation.cjs'));
+const roomDbMod = require(path.join(REPO, 'lib', 'core', 'room-db.cjs'));
+
+const ROOM = path.join(process.env.MINDRIAN_ROOMS_HOME, 'door-room');
+fs.mkdirSync(ROOM, { recursive: true });
+roomDbMod.closeRoomDb(roomDbMod.openRoomDb(ROOM));
+
+let passed = 0;
+let failed = 0;
+async function leg(name, fn) {
+  try {
+    await fn();
+    passed += 1;
+    console.log('ok - ' + name);
+  } catch (err) {
+    failed += 1;
+    console.log('not ok - ' + name + ' (' + String(err && err.message ? err.message : err).split('\n')[0] + ')');
+  }
+}
+
+function withDb(fn) {
+  const db = navigation.openRoomDbForCaller(ROOM);
+  assert.ok(db, 'room.db opens');
+  try {
+    return fn(db);
+  } finally {
+    navigation.closeRoomDbForCaller(db);
+  }
+}
+
+async function withDbAsync(fn) {
+  const db = navigation.openRoomDbForCaller(ROOM);
+  assert.ok(db, 'room.db opens');
+  try {
+    return await fn(db);
+  } finally {
+    navigation.closeRoomDbForCaller(db);
+  }
+}
+
+function propsOf(db, eventId) {
+  const row = db.prepare('SELECT properties FROM nodes WHERE id = ?').get(eventId);
+  assert.ok(row, 'row ' + eventId + ' exists');
+  return JSON.parse(row.properties);
+}
+
+async function main() {
+  // ---------------------------------------------------------------- T2
+  await leg('E1 decision_audit_requested is accepted and stored with its event_type', () => withDb((db) => {
+    const r = navigation.logMemoryEvent(db, 'decision_audit_requested', {
+      run_id: 'dar_0000000000000001',
+      dedupe_key: 'decision_audit:dar_0000000000000001',
+    });
+    assert.equal(r.ok, true, JSON.stringify(r));
+    const props = propsOf(db, r.eventId);
+    assert.equal(props.event_type, 'decision_audit_requested');
+    assert.equal(props.run_id, 'dar_0000000000000001');
+  }));
+
+  await leg('E2 decision_audit_override is accepted', () => withDb((db) => {
+    const r = navigation.logMemoryEvent(db, 'decision_audit_override', {
+      commit_id: 'cmt_0000000000000001',
+      commit_verb: 'pursue',
+      answered_via: 'mcp_relayed',
+      dedupe_key: 'decision_audit_override:cmt_0000000000000001',
+    });
+    assert.equal(r.ok, true, JSON.stringify(r));
+    assert.equal(propsOf(db, r.eventId).event_type, 'decision_audit_override');
+  }));
+
+  await leg('E3 an unknown event type is still refused with invalid_event_type', () => withDb((db) => {
+    const r = navigation.logMemoryEvent(db, 'decision_audit_unknown', {});
+    assert.equal(r.ok, false);
+    assert.equal(r.reason, 'invalid_event_type');
+  }));
+
+  // <legs-t3>
+
+  // <legs-t4>
+
+  console.log('PASSED=' + passed + ' FAILED=' + failed);
+  try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (_e) { /* best effort */ }
+  process.exit(failed === 0 ? 0 : 1);
+}
+
+main().catch((err) => {
+  console.log('not ok - harness (' + (err && err.stack ? err.stack : String(err)) + ')');
+  process.exit(1);
+});
