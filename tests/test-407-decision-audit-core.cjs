@@ -582,7 +582,297 @@ leg('C18 only the newest request of a commit can be filed; a same-record refile 
   });
 });
 
-// <<TASK3>>
+// ================================================================================
+// Task 3: C19 to C24
+// ================================================================================
+
+function rewriteNode(db, id, mutate) {
+  const row = rawRow(db, id);
+  const p = JSON.parse(row.properties);
+  mutate(p);
+  nodeInsert.insertNode(db, id, row.type, JSON.stringify(p), { epistemic_type: p.epistemic_type });
+}
+
+function answerGate(db, gateId, chosen, verdict) {
+  const res = navigation.logMemoryEvent(db, 'mcp_client_event_logged', {
+    label: 'gate_answer',
+    gate_id: gateId,
+    chosen: chosen,
+    verdict: verdict,
+    answered_via: 'mcp_relayed',
+    dedupe_key: 'gate_answer:' + gateId,
+  });
+  if (!res || res.ok !== true) throw new Error('anchor not written: ' + JSON.stringify(res));
+}
+
+function decisionNode(db, gateId) {
+  nodeInsert.insertNode(db, 'decision:gate:' + gateId, 'decision', JSON.stringify({ text: 'answer ' + gateId }), { epistemic_type: 'decision' });
+}
+
+function bodyFinding(i) {
+  return { text: 'Body finding ' + i, kind: 'objection', triage: 'body', severity: 'major', reason: 'reason ' + i };
+}
+
+// Open a draft and file a record with the given findings. Returns ids.
+function filedDraft(db, roomDir, about, findings, verb) {
+  const o = openDraft(db, roomDir, about, verb);
+  const ar = o.audit_request;
+  const res = da.fileAuditRecord(db, { runId: ar.run_id, record: validRecord(ar.run_id, ar.packet_hash, { findings: findings }) });
+  if (!res || res.ok !== true) throw new Error('file failed: ' + JSON.stringify(res));
+  const fids = findings.map((_f, i) => 'finding:' + ar.run_id + ':' + (i + 1));
+  return { commitId: o.commit_id, draftId: o.draft_id, runId: ar.run_id, request: da.readAuditRequest(db, ar.run_id), fids: fids };
+}
+
+leg('C19 isRecordFresh: equal revisions, bookkeeping-only change, text change, status change, unknown revisions', () => {
+  const r = newRoom(2);
+  withDb(r.roomDir, (db) => {
+    const about = r.claims[0];
+    const f = filedDraft(db, r.roomDir, about, []);
+    assert.equal(da.isRecordFresh(db, f.request, f.draftId, about), true, 'fresh after filing (door props only)');
+    const revBefore = da.revisionOrNull(db, about);
+    rewriteNode(db, about, () => {});
+    assert.ok(da.revisionOrNull(db, about) > revBefore, 'about revision rose');
+    assert.equal(da.isRecordFresh(db, f.request, f.draftId, about), true, 'a re-upsert with equal props is fresh');
+    const unknown = Object.assign({}, f.request, { subject_revision: { draft: null, about: null } });
+    assert.equal(da.isRecordFresh(db, unknown, f.draftId, about), true, 'unknown revisions use the digest');
+    rewriteNode(db, about, (p) => { p.text = 'Edited after the audit.'; });
+    assert.equal(da.isRecordFresh(db, f.request, f.draftId, about), false, 'text change is stale');
+    assert.equal(da.isRecordFresh(db, unknown, f.draftId, about), false, 'digest alone sees the text change');
+
+    const about2 = r.claims[1];
+    const g = filedDraft(db, r.roomDir, about2, []);
+    assert.equal(da.isRecordFresh(db, g.request, g.draftId, about2), true);
+    assert.equal(navigation.confirmNode(db, about2, 'navigator', 'C19').ok, true);
+    assert.equal(da.isRecordFresh(db, g.request, g.draftId, about2), false, 'review_status change is stale');
+  });
+});
+
+leg('C20 readFindingAnswers: pending, approved, deferred, reason_pending, rejected with reason', () => {
+  const r = newRoom(1);
+  withDb(r.roomDir, (db) => {
+    const findings = [bodyFinding(1), bodyFinding(2), bodyFinding(3), bodyFinding(4), bodyFinding(5),
+      { text: 'Backup', kind: 'gap', triage: 'backup', severity: 'minor', reason: null },
+      { text: 'Drop', kind: 'objection', triage: 'drop', severity: 'minor', reason: 'off topic' }];
+    const f = filedDraft(db, r.roomDir, r.claims[0], findings);
+    const [f1, f2, f3, f4, f5] = f.fids;
+    da.recordFindingGates(db, f.commitId, [
+      { finding_id: f2, role: 'finding', gate_id: 'g2' },
+      { finding_id: f3, role: 'finding', gate_id: 'g3' },
+      { finding_id: f4, role: 'finding', gate_id: 'g4' },
+      { finding_id: f4, role: 'reason', gate_id: 'rg4' },
+      { finding_id: f5, role: 'finding', gate_id: 'g5' },
+    ]);
+    decisionNode(db, 'g2');
+    answerGate(db, 'g3', ['defer'], 'defer');
+    answerGate(db, 'g4', ['reject'], 'reject');
+    answerGate(db, 'rg4', ['reject_not_material'], 'approve');
+    decisionNode(db, 'rg4');
+    answerGate(db, 'g5', ['reject'], 'reject');
+    const a = da.readFindingAnswers(db, f.commitId);
+    assert.deepEqual(Object.keys(a).sort(), [f1, f2, f3, f4, f5].sort(), 'body findings only');
+    assert.equal(a[f1].status, 'pending');
+    assert.equal(a[f2].status, 'approved');
+    assert.equal(a[f3].status, 'deferred');
+    assert.equal(a[f4].status, 'rejected');
+    assert.equal(a[f4].reason, 'not_material');
+    assert.equal(a[f4].reason_decision_node_id, 'decision:gate:rg4');
+    assert.equal(a[f5].status, 'reason_pending');
+    for (const [label, reasonId, enumValue] of [['t', 'reject_not_true', 'not_true'], ['a', 'reject_already_answered', 'already_answered']]) {
+      da.recordFindingGates(db, f.commitId, [{ finding_id: f5, role: 'reason', gate_id: 'rg5' + label }]);
+      answerGate(db, 'rg5' + label, [reasonId], 'approve');
+      const b = da.readFindingAnswers(db, f.commitId);
+      assert.equal(b[f5].status, 'rejected');
+      assert.equal(b[f5].reason, enumValue);
+    }
+  });
+});
+
+leg('C21 commitReadiness returns one code per check, in the fixed order', () => {
+  const r = newRoom(12);
+  withDb(r.roomDir, (db) => {
+    const c = r.claims;
+    // commit_confirmed_elsewhere: confirmed with no commit_status, and commit_status present.
+    const a = openDraft(db, r.roomDir, c[0]);
+    assert.equal(navigation.confirmNode(db, a.draft_id, 'navigator', 'C21').ok, true);
+    assert.equal(da.commitReadiness(db, a.commit_id, {}).reason, 'commit_confirmed_elsewhere');
+    assert.equal(da.commitReadiness(db, a.commit_id, { overrideMode: true }).reason, 'commit_confirmed_elsewhere', 'before override');
+    const a2 = openDraft(db, r.roomDir, c[1]);
+    da.updateDoorProps(db, a2.draft_id, { commit_status: 'committed' });
+    assert.equal(da.commitReadiness(db, a2.commit_id, {}).reason, 'commit_confirmed_elsewhere');
+    // override mode.
+    const b = openDraft(db, r.roomDir, c[2]);
+    const ov = da.commitReadiness(db, b.commit_id, { overrideMode: true });
+    assert.equal(ov.ok, true);
+    assert.equal(ov.mode, 'override');
+    assert.equal(ov.run_id, null);
+    // audit_required.
+    assert.equal(da.commitReadiness(db, b.commit_id, {}).reason, 'audit_required');
+    // audit_run_unknown: an audit node for a run with no stored request.
+    const d = openDraft(db, r.roomDir, c[3]);
+    nodeInsert.insertNode(db, 'audit:decision:dar_0000000000000ddd', 'audit', JSON.stringify({ run_id: 'dar_0000000000000ddd', packet_hash: 'x', record_valid: true }), { epistemic_type: 'observation', review_status: 'confirmed' });
+    da.updateDoorProps(db, d.draft_id, { current_run_id: 'dar_0000000000000ddd' });
+    assert.equal(da.commitReadiness(db, d.commit_id, {}).reason, 'audit_run_unknown');
+    // audit_packet_mismatch.
+    const e = filedDraft(db, r.roomDir, c[4], []);
+    rewriteNode(db, 'audit:decision:' + e.runId, (p) => { p.packet_hash = 'f'.repeat(64); });
+    assert.equal(da.commitReadiness(db, e.commitId, {}).reason, 'audit_packet_mismatch');
+    // audit_incomplete.
+    const g = filedDraft(db, r.roomDir, c[5], []);
+    rewriteNode(db, 'audit:decision:' + g.runId, (p) => { p.record_valid = false; });
+    assert.equal(da.commitReadiness(db, g.commitId, {}).reason, 'audit_incomplete');
+    // audit_stale and audit_attempts_exhausted.
+    const h = filedDraft(db, r.roomDir, c[6], []);
+    rewriteNode(db, c[6], (p) => { p.text = 'Edited after the audit (C21).'; });
+    assert.equal(da.commitReadiness(db, h.commitId, {}).reason, 'audit_stale');
+    da.updateDoorProps(db, h.draftId, { audit_attempts: 2 });
+    assert.equal(da.commitReadiness(db, h.commitId, {}).reason, 'audit_attempts_exhausted');
+    // audit_unanswered: a pending body finding, then a reason_pending one.
+    const u = filedDraft(db, r.roomDir, c[7], [bodyFinding(1)]);
+    assert.equal(da.commitReadiness(db, u.commitId, {}).reason, 'audit_unanswered');
+    da.recordFindingGates(db, u.commitId, [{ finding_id: u.fids[0], role: 'finding', gate_id: 'gu1' }]);
+    answerGate(db, 'gu1', ['reject'], 'reject');
+    assert.equal(da.commitReadiness(db, u.commitId, {}).reason, 'audit_unanswered');
+    // ready, audited.
+    const k = filedDraft(db, r.roomDir, c[8], [bodyFinding(1), { text: 'Backup', kind: 'gap', triage: 'backup', severity: 'minor', reason: null }]);
+    da.recordFindingGates(db, k.commitId, [{ finding_id: k.fids[0], role: 'finding', gate_id: 'gk1' }]);
+    decisionNode(db, 'gk1');
+    const ready = da.commitReadiness(db, k.commitId, {});
+    assert.equal(ready.ok, true, JSON.stringify(ready));
+    assert.equal(ready.mode, 'audited');
+    assert.equal(ready.run_id, k.runId);
+    assert.equal(ready.answers[k.fids[0]].status, 'approved');
+    // Every reason returned is a member of REFUSAL_CODES.
+    for (const code of ['commit_confirmed_elsewhere', 'audit_required', 'audit_run_unknown', 'audit_packet_mismatch', 'audit_incomplete', 'audit_stale', 'audit_attempts_exhausted', 'audit_unanswered']) {
+      assert.ok(da.CONSTANTS.REFUSAL_CODES.indexOf(code) !== -1, code);
+    }
+  });
+});
+
+leg('C22 findingsToDraw plans finding and reason cards; recordFindingGates merges entries', () => {
+  const r = newRoom(1);
+  withDb(r.roomDir, (db) => {
+    const f = filedDraft(db, r.roomDir, r.claims[0], [1, 2, 3, 4, 5, 6, 7].map(bodyFinding));
+    const [f1, f2, f3, f4, f5, f6, f7] = f.fids;
+    da.recordFindingGates(db, f.commitId, [
+      { finding_id: f2, role: 'finding', gate_id: 'g2' },
+      { finding_id: f3, role: 'finding', gate_id: 'g3' },
+      { finding_id: f4, role: 'finding', gate_id: 'g4' },
+      { finding_id: f5, role: 'finding', gate_id: 'g5' },
+    ]);
+    da.recordFindingGates(db, f.commitId, [
+      { finding_id: f6, role: 'finding', gate_id: 'g6' },
+      { finding_id: f6, role: 'reason', gate_id: 'rg6' },
+      { finding_id: f7, role: 'finding', gate_id: 'g7' },
+      { finding_id: f7, role: 'reason', gate_id: 'rg7' },
+    ]);
+    const fg = propsOf(db, f.draftId).finding_gates;
+    assert.deepEqual(fg[f2], { gate_id: 'g2', reason_gate_id: null }, 'earlier entry kept');
+    assert.deepEqual(fg[f6], { gate_id: 'g6', reason_gate_id: 'rg6' });
+    decisionNode(db, 'g4');
+    for (const gid of ['g5', 'g6', 'g7']) answerGate(db, gid, ['reject'], 'reject');
+    answerGate(db, 'rg7', ['reject_not_true'], 'approve');
+    const live = new Set(['g2', 'rg6']);
+    const plan = da.findingsToDraw(db, f.commitId, (id) => live.has(id));
+    assert.deepEqual(plan.map((x) => x.finding_id + '|' + x.role), [f1 + '|finding', f3 + '|finding', f5 + '|reason']);
+    assert.equal(plan[0].text, 'Body finding 1');
+    // With nothing live, the live gates are drawn again.
+    const plan2 = da.findingsToDraw(db, f.commitId, () => false);
+    assert.deepEqual(plan2.map((x) => x.finding_id + '|' + x.role), [f1 + '|finding', f2 + '|finding', f3 + '|finding', f5 + '|reason', f6 + '|reason']);
+    assert.throws(() => da.recordFindingGates(db, f.commitId, [{ finding_id: f1, role: 'other', gate_id: 'x' }]));
+  });
+});
+
+leg('C23 prepareCommitDraw: ready, pending request, stale re-request, exhausted, committed, unknown', () => {
+  const r = newRoom(5);
+  withDb(r.roomDir, (db) => {
+    const c = r.claims;
+    // ready.
+    const a = filedDraft(db, r.roomDir, c[0], []);
+    const ready = da.prepareCommitDraw(db, r.roomDir, a.commitId, {});
+    assert.deepEqual(ready, { ok: true, ready: true, draft_id: a.draftId, about_node_id: c[0], run_id: a.runId, override_mode: false });
+    // override mode with no record.
+    const ov0 = openDraft(db, r.roomDir, c[4]);
+    const ov = da.prepareCommitDraw(db, r.roomDir, ov0.commit_id, { overrideMode: true });
+    assert.equal(ov.ok, true);
+    assert.equal(ov.override_mode, true);
+    assert.equal(ov.run_id, null);
+    // pending unfiled request with an equal hash.
+    const b = openDraft(db, r.roomDir, c[1]);
+    const n0 = countRequests(db);
+    const pend = da.prepareCommitDraw(db, r.roomDir, b.commit_id, {});
+    assert.equal(pend.ok, false);
+    assert.equal(pend.reason, 'audit_required');
+    assert.equal(pend.audit_request.run_id, b.audit_request.run_id);
+    assert.equal(pend.audit_request.packet_hash, b.audit_request.packet_hash);
+    assert.deepEqual(pend.dispatch, { requires_host_dispatch: true, agent: 'decision-auditor', run_id: b.audit_request.run_id, verdict: null });
+    assert.equal(countRequests(db), n0, 'no new row');
+    // stale with audit_attempts 1: a new request, attempts 2.
+    const s = filedDraft(db, r.roomDir, c[2], []);
+    rewriteNode(db, c[2], (p) => { p.text = 'Edited after the audit (C23).'; });
+    const n1 = countRequests(db);
+    const st = da.prepareCommitDraw(db, r.roomDir, s.commitId, {});
+    assert.equal(st.ok, false);
+    assert.equal(st.reason, 'audit_stale');
+    assert.notEqual(st.audit_request.run_id, s.runId);
+    assert.equal(st.audit_request.packet_hash, da.packetHash(st.audit_request.packet));
+    assert.deepEqual(st.dispatch, { requires_host_dispatch: true, agent: 'decision-auditor', run_id: st.audit_request.run_id, verdict: null });
+    assert.equal(countRequests(db), n1 + 1);
+    assert.equal(propsOf(db, s.draftId).audit_attempts, 2);
+    assert.equal(da.readLatestRequestForCommit(db, s.commitId).run_id, st.audit_request.run_id);
+    // Drawn again before the new run is filed: the same pending request, no new row.
+    const again = da.prepareCommitDraw(db, r.roomDir, s.commitId, {});
+    assert.equal(again.reason, 'audit_required');
+    assert.equal(again.audit_request.run_id, st.audit_request.run_id);
+    assert.equal(countRequests(db), n1 + 1);
+    // stale with audit_attempts 2: exhausted, nothing written.
+    const x = filedDraft(db, r.roomDir, c[3], []);
+    da.updateDoorProps(db, x.draftId, { audit_attempts: 2 });
+    rewriteNode(db, c[3], (p) => { p.text = 'Edited after the audit (C23 x).'; });
+    const n2 = countRequests(db);
+    const before = rawRow(db, x.draftId).properties;
+    const ex = da.prepareCommitDraw(db, r.roomDir, x.commitId, {});
+    assert.equal(ex.ok, false);
+    assert.equal(ex.reason, 'audit_attempts_exhausted');
+    assert.equal(countRequests(db), n2);
+    assert.equal(rawRow(db, x.draftId).properties, before);
+    // committed and unknown.
+    da.updateDoorProps(db, a.draftId, { commit_status: 'committed', audit_record_id: 'audit:decision:' + a.runId });
+    assert.equal(da.prepareCommitDraw(db, r.roomDir, a.commitId, {}).reason, 'already_committed');
+    assert.equal(da.prepareCommitDraw(db, r.roomDir, 'cmt_ffffffffffffffff', {}).reason, 'commit_unknown');
+  });
+});
+
+leg('C24 listCommitments, readCommitment and isLicensedCommitment', () => {
+  const r = newRoom(4);
+  withDb(r.roomDir, (db) => {
+    const c = r.claims;
+    const a = openDraft(db, r.roomDir, c[0], 'pursue');
+    const b = openDraft(db, r.roomDir, c[1], 'adopt');
+    const p = openDraft(db, r.roomDir, c[2], 'recommend');
+    const bad = openDraft(db, r.roomDir, c[3], 'pursue');
+    da.updateDoorProps(db, a.draft_id, { commit_status: 'committed', audit_record_id: 'audit:decision:dar_00000000000000a1' });
+    da.updateDoorProps(db, b.draft_id, { commit_status: 'committed', override: 'no_audit' });
+    da.updateDoorProps(db, bad.draft_id, { commit_status: 'committed', audit_record_id: 'something:else' });
+    nodeInsert.insertNode(db, 'decision:gate:g24', 'decision', JSON.stringify({ text: 'answer', commit_status: 'committed', audit_record_id: 'audit:decision:dar_x' }), { epistemic_type: 'decision' });
+    const list = da.listCommitments(db);
+    const ids = list.map((x) => x.commit_id).sort();
+    assert.deepEqual(ids, [a.commit_id, b.commit_id, bad.commit_id].sort(), 'committed door drafts only');
+    const la = list.find((x) => x.commit_id === a.commit_id);
+    assert.equal(la.commit_verb, 'pursue');
+    assert.equal(la.about_node_id, c[0]);
+    assert.equal(la.mode, 'audited');
+    assert.equal(list.find((x) => x.commit_id === b.commit_id).mode, 'override');
+    assert.equal(da.isLicensedCommitment(da.readCommitment(db, a.commit_id)), true);
+    assert.equal(da.isLicensedCommitment(da.readCommitment(db, b.commit_id)), true);
+    assert.equal(da.isLicensedCommitment(da.readCommitment(db, p.commit_id)), false, 'proposed draft');
+    assert.equal(da.isLicensedCommitment(da.readCommitment(db, bad.commit_id)), false, 'bad audit_record_id');
+    assert.equal(da.isLicensedCommitment(da.readNodeRow(db, 'decision:gate:g24')), false, 'not a door node');
+    assert.equal(da.isLicensedCommitment(null), false);
+    assert.equal(da.readCommitment(db, 'cmt_ffffffffffffffff'), null);
+    // The licence reads the props written at the transition, not review_status.
+    assert.equal(rawRow(db, a.draft_id).review_status, 'proposed');
+  });
+});
 
 console.log('passed=' + passed + ' failed=' + failed);
 try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (_e) { /* best effort */ }
