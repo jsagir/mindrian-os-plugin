@@ -383,8 +383,193 @@ async function doFile(flags, deps) {
     navigation.closeRoomDbForCaller(ro);
   }
   if (plan.res) return plan.res;
-  void onDisk;
-  return fileRefuse('not_implemented');
+
+  // Writes, only after every check passed (CTO-14). The only writers are fileArtifact,
+  // indexFiledArtifact, writeCloseLoop and navigation.logMemoryEvent (T23).
+  const views = require('../lib/mcp/tools/views.cjs');
+  const { computeArtifactId } = require('../lib/core/artifact-id.cjs');
+  const { getArtifactId } = require('../lib/core/content-artifacts.cjs');
+  const closeLoop = require('../lib/core/close-loop-writer.cjs');
+  const fileFn = typeof d.fileArtifact === 'function' ? d.fileArtifact : views.fileArtifact;
+  const indexFn = typeof d.indexFiledArtifact === 'function' ? d.indexFiledArtifact : views.indexFiledArtifact;
+  const logFn = typeof d.logMemoryEvent === 'function' ? d.logMemoryEvent : navigation.logMemoryEvent;
+
+  // Step 7: the pyramid. injectArtifactId names the folder as the section, the H1 as the title
+  // and frontmatter created as the date (design 4.3), so the id is known before the write.
+  const expectedId = computeArtifactId(room, id.slug, id.h1.replace(/^# /, ''), record.created);
+  const claimId = navigation.REASONING_NODE_ID('claim:artifact', expectedId);
+  const artifactNodeId = getArtifactId(absPath, room);
+  const fileParams = {
+    section: id.section,
+    filename: id.filename,
+    content: op.renderArtifact(record, { frontmatter: true }),
+    epistemicType: 'hypothesis',
+    evidenceNodeIds: plan.roomSourceIds,
+  };
+  const pyramidInfo = { rel_path: id.rel_path, artifact_id: expectedId, claim_node_id: claimId, artifact_node_id: artifactNodeId };
+  const indexFailed = (detail) => fileRefuse('pyramid_index_failed', Object.assign({ detail, file_kept: fs.existsSync(absPath) }, pyramidInfo));
+
+  function runFileArtifact() {
+    const db = navigation.openRoomDbForCaller(room);
+    if (!db) return { res: fileRefuse('room_db_open_failed') };
+    let filed;
+    try {
+      filed = fileFn(db, room, fileParams);
+    } finally {
+      navigation.closeRoomDbForCaller(db);
+    }
+    if (!filed || filed.ok !== true) return { res: fileRefuse('pyramid_write_failed', { detail: (filed && filed.reason) || 'file_failed' }) };
+    if (filed.artifact_id !== expectedId) {
+      return { res: fileRefuse('artifact_id_mismatch', { expected: expectedId, got: filed.artifact_id || null }) };
+    }
+    return { filed };
+  }
+  function nodesPresent() {
+    const h = navigation.openRoomDbReadOnlyForCaller(room);
+    if (!h) return { claim: false, artifact: false };
+    try {
+      const q = h.prepare('SELECT id FROM nodes WHERE id = ?');
+      return { claim: !!q.get(claimId), artifact: !!q.get(artifactNodeId) };
+    } finally {
+      navigation.closeRoomDbForCaller(h);
+    }
+  }
+
+  if (!onDisk) {
+    const w = runFileArtifact();
+    if (w.res) return w.res;
+    const gi = await indexFn(room, absPath);
+    if (!gi || gi.ok !== true) return indexFailed((gi && gi.reason) || 'index_failed');
+  } else {
+    // CTO-26 resume: the same record is on disk; rebuild only what is missing.
+    if (!nodesPresent().claim) {
+      const w = runFileArtifact();
+      if (w.res) return w.res;
+    }
+    if (!nodesPresent().artifact) {
+      const gi = await indexFn(room, absPath);
+      if (!gi || gi.ok !== true) return indexFailed((gi && gi.reason) || 'index_failed');
+    }
+  }
+  const present = nodesPresent();
+  if (!present.claim || !present.artifact) return indexFailed(!present.claim ? 'claim_node_missing' : 'artifact_node_missing');
+
+  // Step 8: the candidates and the consumed marker in one transaction (CTO-13, CTO-27, CTO-33).
+  if (typeof d.beforeTx === 'function') await d.beforeTx();
+  const markerKey = MARKER_PREFIX + id.record_sha256;
+  const runId = 'opp-pyramid-' + id.record12;
+  const items = plan.chosen.map((ch) => {
+    const supports = supportsFor(record, ch.cand.category);
+    return {
+      name: ch.cand.name,
+      problem: ch.cand.name,
+      derived_from: claimId,
+      supports_node_ids: supports,
+      section: 'opportunity-bank',
+      extraProps: {
+        pipeline: 'structure-argument',
+        run_id: runId,
+        pyramid_artifact_id: expectedId,
+        record_sha256: id.record_sha256,
+        mece_category: ch.cand.category,
+        evidence_ids: supports.slice(),
+        engine_mode: 'navigator',
+        posture: 'hypothesis',
+        isolation: record.transparency.isolation,
+        gate_answered_via: ch.answered_via,
+      },
+    };
+  });
+  const db = navigation.openRoomDbForCaller(room);
+  if (!db) return fileRefuse('room_db_open_failed', { pyramid_filed: true });
+  try {
+    navigation.withRoomTx(db, () => {
+      if (navigation.readDoorEvent(db, MARKER_EVENT, markerKey)) throw new GateAlreadyUsed();
+      if (items.length > 0) {
+        const opts = { surface: 'structure-argument', run_id: runId, sessionId: id.session_id, candidateOnly: true };
+        if (typeof d.edgeWriter === 'function') opts.edgeWriter = d.edgeWriter;
+        const summary = closeLoop.writeCloseLoop(db, room, { opportunities: items }, opts);
+        if (!summary || summary.ok !== true) throw new Rollback((summary && summary.failures) || [{ section: 'root', reason: 'write_failed' }]);
+      }
+      const m = logFn(db, MARKER_EVENT, {
+        label: 'opportunity_pyramid_filed',
+        dedupe_key: markerKey,
+        record_sha256: id.record_sha256,
+        artifact_id: expectedId,
+        candidate_node_ids: plan.chosen.map((ch) => ch.node_id),
+        gate_ids: plan.gates.map((g) => g.gate_id),
+      });
+      if (m && m.ok === true && m.deduped === true) throw new GateAlreadyUsed();
+      if (!m || m.ok !== true) throw new Rollback([{ section: 'marker', reason: (m && m.reason) || 'marker_failed' }]);
+    });
+  } catch (e) {
+    if (e instanceof GateAlreadyUsed) return fileRefuse('gate_already_used', Object.assign({ pyramid_filed: true }, pyramidInfo));
+    if (e instanceof Rollback) {
+      return fileRefuse('candidates_rolled_back', Object.assign({ pyramid_filed: true, failures: e.failures }, pyramidInfo));
+    }
+    throw e;
+  } finally {
+    navigation.closeRoomDbForCaller(db);
+  }
+
+  // Step 9: the receipt, read back after the commit.
+  return out(0, Object.assign({ ok: true, subcommand: 'file', resumed: onDisk, record_sha256: id.record_sha256 },
+    readBack(navigation, room, plan, pyramidInfo, markerKey)));
+}
+
+class GateAlreadyUsed extends Error {
+  constructor() {
+    super('gate_already_used');
+  }
+}
+class Rollback extends Error {
+  constructor(failures) {
+    super('candidates_rolled_back');
+    this.failures = failures;
+  }
+}
+
+// The distinct room tags of one L3 category, in first-seen order (408-CONTEXT.md B.4).
+function supportsFor(record, category) {
+  const group = arrOf(record.pyramid && record.pyramid.l3).find((g) => g && g.category === category);
+  const ids = [];
+  for (const pt of arrOf(group && group.points)) {
+    const mt = /^room:(.+)$/.exec(String((pt && pt.tag) || ''));
+    if (mt && ids.indexOf(mt[1]) === -1) ids.push(mt[1]);
+  }
+  return ids;
+}
+
+function readBack(navigation, room, plan, pyramidInfo, markerKey) {
+  const gates = plan.gates.map((g) => ({ gate_id: g.gate_id, card: g.card, attempt: g.attempt, answered_via: g.answered_via }));
+  const h = navigation.openRoomDbReadOnlyForCaller(room);
+  if (!h) return { read_back: false, pyramid: pyramidInfo, candidates: [], edges: [], gates, marker: { dedupe_key: markerKey, found: null } };
+  try {
+    const nodeQ = h.prepare('SELECT id, review_status, properties FROM nodes WHERE id = ?');
+    const edgeQ = h.prepare('SELECT source, target, type, review_status FROM edges WHERE source = ? ORDER BY type, target');
+    const candidates = [];
+    const edges = [];
+    for (const ch of plan.chosen) {
+      const row = nodeQ.get(ch.node_id);
+      let props = {};
+      try { props = row ? JSON.parse(row.properties || '{}') : {}; } catch (_e) { props = {}; }
+      candidates.push({
+        node_id: ch.node_id,
+        option_id: ch.cand.option_id,
+        name: ch.cand.name,
+        review_status: row ? row.review_status : null,
+        lifecycle: typeof props.lifecycle === 'string' ? props.lifecycle : null,
+        epistemic_type: typeof props.epistemic_type === 'string' ? props.epistemic_type : null,
+      });
+      for (const e of edgeQ.all(ch.node_id)) {
+        edges.push({ source_id: e.source, target_id: e.target, edge_type: e.type, review_status: e.review_status });
+      }
+    }
+    const marker = navigation.readDoorEvent(h, MARKER_EVENT, markerKey);
+    return { read_back: true, pyramid: pyramidInfo, candidates, edges, gates, marker: { dedupe_key: markerKey, found: !!marker } };
+  } finally {
+    navigation.closeRoomDbForCaller(h);
+  }
 }
 
 async function run(argv, deps) {
