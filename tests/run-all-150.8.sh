@@ -42,6 +42,7 @@ CJS_SUITES=(
   test-claim-writer-integrity.cjs
   test-claim-writer-meeting-key.cjs
   test-claim-version-write-busy.cjs
+  test-261211-j90-claim-provenance.cjs
   test-temporal-validity.cjs
   test-segment-aware-filing-guard.cjs
   test-edges-refines-rootcauses-instantiates-floor.cjs
