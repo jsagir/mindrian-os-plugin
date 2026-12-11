@@ -309,6 +309,66 @@ leg('P6 flagged run with --output still writes into the commitment folder', () =
 });
 
 // ================================================================================
+// Task 2: P7 and P8
+// ================================================================================
+
+/** The node core's licence answer for one id, through the read-only navigation door. */
+function nodeLicensed(roomDir, id) {
+  const navigation = require(path.join(REPO, 'lib', 'core', 'navigation.cjs'));
+  const handle = navigation.openRoomDbReadOnlyForCaller(roomDir);
+  if (!handle) throw new Error('openRoomDbReadOnlyForCaller returned no handle');
+  try {
+    return navigation.isLicensedCommitment(navigation.readCommitment(handle, id)) === true;
+  } finally {
+    navigation.closeRoomDbForCaller(handle);
+  }
+}
+
+/** The text of the last page of a PDF (PyMuPDF). */
+function lastPageText(pdfPath) {
+  const code = 'import fitz,sys\nd=fitz.open(sys.argv[1])\nsys.stdout.write(d[d.page_count-1].get_text())\n';
+  const r = spawnSync('python3', ['-c', code, pdfPath], { encoding: 'utf8', env: process.env, cwd: TMP });
+  if (r.status !== 0) throw new Error('fitz text extraction failed: ' + String(r.stderr).slice(0, 300));
+  return String(r.stdout).replace(/\s+/g, ' ');
+}
+
+leg('P7 parity: the render-pdf licence result equals navigation.isLicensedCommitment on every fixture case', () => {
+  const unknown = 'cmt_' + crypto.randomBytes(8).toString('hex');
+  const cases = [
+    ['A audited', R.cmtA, true],
+    ['B override', R.cmtB, true],
+    ['C proposed draft', R.cmtC, false],
+    ['unknown id', unknown, false],
+    ['D committed with no audit and no override', R.cmtD, false],
+  ];
+  for (const [label, id, expected] of cases) {
+    const nodeSays = nodeLicensed(R.roomDir, id);
+    assert.equal(nodeSays, expected, label + ': the fixture gives the node core the expected answer');
+    removeExports(R.roomDir);
+    const r = runPdf(['summary', '--room', R.roomDir, '--commitment', id]);
+    const pySays = r.status === 0;
+    assert.ok(r.status === 0 || r.status === 3, label + ': exit 0 or 3 (got ' + r.status + '): ' + String(r.stderr).slice(0, 300));
+    assert.equal(pySays, nodeSays, label + ': render-pdf (exit ' + r.status + ') agrees with the node core (' + nodeSays + ')');
+  }
+});
+
+leg('P8 the PDF footer: exploration text on the unflagged PDF, the commitment id on the licensed PDF', () => {
+  removeExports(R.roomDir);
+  const u = runPdf(['summary', '--room', R.roomDir]);
+  assert.equal(u.status, 0, 'unflagged exit 0: ' + String(u.stderr).slice(0, 300));
+  const uText = lastPageText(DEFAULT_PDF);
+  assert.ok(uText.includes(EXPLORATION_TEXT), 'exploration footer text in the last page: ' + uText.slice(-300));
+  assert.ok(!uText.includes('commitment: cmt_'), 'no commitment text in the exploration PDF');
+  removeExports(R.roomDir);
+  const c = runPdf(['summary', '--room', R.roomDir, '--commitment', R.cmtA]);
+  assert.equal(c.status, 0, 'flagged exit 0: ' + String(c.stderr).slice(0, 300));
+  const cPdf = path.join(R.roomDir, 'exports', 'commitment', R.cmtA, 'summary-' + DATE + '.pdf');
+  const cText = lastPageText(cPdf);
+  assert.ok(cText.includes('commitment: ' + R.cmtA), 'commitment footer text in the last page: ' + cText.slice(-300));
+  assert.ok(!cText.includes(EXPLORATION_TEXT), 'no exploration text in the licensed PDF');
+});
+
+// ================================================================================
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (_e) { /* tolerant */ }
