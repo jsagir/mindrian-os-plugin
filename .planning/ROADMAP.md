@@ -4592,16 +4592,17 @@ Plans:
 **canon_parts:** [3, 7, 8, 9, 11, 12]
 **Rollback:** checkpoint minto-opportunity-mode (the orchestrator marks it before wave 1 and closes it after verification).
 **Depends on:** Phase 407
-**Plans:** 9 plans in 5 waves (wave 1: 01, 02, 03, 04, 05; wave 2: 06; wave 3: 07; wave 4: 08; wave 5: 09). Design section 13 had 7 plans in 4 waves; the script and the reference were split by context cost (408-CONTEXT.md section E).
+**Plans:** 10 plans (9 in 5 waves: wave 1: 01, 02, 03, 04, 05; wave 2: 06; wave 3: 07; wave 4: 08; wave 5: 09; then gap plan 10). Built and verified 2026-12-11, human checks open. Design section 13 had 7 plans in 4 waves; the script and the reference were split by context cost (408-CONTEXT.md section E).
 
 Plans:
 
-- [ ] 408-01-PLAN.md - preflight (checkpoint open, marks nothing; guard baseline); writeOpportunityNode epistemic_type; writeCloseLoop candidateOnly (MOM-01, MOM-02)
-- [ ] 408-02-PLAN.md - door 1 on the general card, door 2 on the commit door, gate_raised: and opportunity_pyramid_filed: reserved, elicitation off for opp-pyramid- cards, confirm call sites pinned (MOM-03 to MOM-05)
-- [ ] 408-03-PLAN.md - lib/core/opportunity-pyramid.cjs: record schema, 10 checks, agent JSON, identity, cards, answer meaning, renderer (MOM-06, MOM-08)
-- [ ] 408-04-PLAN.md - agents/opportunity-pyramid-reasoner.md, agent pins 18 to 19, Part 11 data, Theo recipe sidecar and THEO-CONSUMPTION (MOM-07, MOM-08)
-- [ ] 408-05-PLAN.md - references/methodology/structure-argument-opportunity.md, base reference closing section, prompt routes and planner doors pinned (MOM-08, MOM-09, MOM-12)
-- [ ] 408-06-PLAN.md - scripts/opportunity-pyramid-run.cjs sources, check, card, render; Part 8 canary; no third writer (MOM-10, MOM-12)
-- [ ] 408-07-PLAN.md - the file subcommand: all checks first, state-to-refusal map, writes, resume, one transaction with the marker, receipt; views named exports (MOM-11, MOM-12)
-- [ ] 408-08-PLAN.md - command surface: fork, Setup, fenced opportunity block S0 to S14, 5 HITL stages, OR-4 words, mirror, registry, cross-checks (MOM-12 to MOM-15)
-- [ ] 408-09-PLAN.md - tests/run-all-408.sh, full sweep with differential check, live end-to-end run on a scratch room (MOM-16)
+- [x] 408-01-PLAN.md - preflight (checkpoint open, marks nothing; guard baseline); writeOpportunityNode epistemic_type; writeCloseLoop candidateOnly (MOM-01, MOM-02)
+- [x] 408-02-PLAN.md - door 1 on the general card, door 2 on the commit door, gate_raised: and opportunity_pyramid_filed: reserved, elicitation off for opp-pyramid- cards, confirm call sites pinned (MOM-03 to MOM-05)
+- [x] 408-03-PLAN.md - lib/core/opportunity-pyramid.cjs: record schema, 10 checks, agent JSON, identity, cards, answer meaning, renderer (MOM-06, MOM-08)
+- [x] 408-04-PLAN.md - agents/opportunity-pyramid-reasoner.md, agent pins 18 to 19, Part 11 data, Theo recipe sidecar and THEO-CONSUMPTION (MOM-07, MOM-08)
+- [x] 408-05-PLAN.md - references/methodology/structure-argument-opportunity.md, base reference closing section, prompt routes and planner doors pinned (MOM-08, MOM-09, MOM-12)
+- [x] 408-06-PLAN.md - scripts/opportunity-pyramid-run.cjs sources, check, card, render; Part 8 canary; no third writer (MOM-10, MOM-12)
+- [x] 408-07-PLAN.md - the file subcommand: all checks first, state-to-refusal map, writes, resume, one transaction with the marker, receipt; views named exports (MOM-11, MOM-12)
+- [x] 408-08-PLAN.md - command surface: fork, Setup, fenced opportunity block S0 to S14, 5 HITL stages, OR-4 words, mirror, registry, cross-checks (MOM-12 to MOM-15)
+- [x] 408-09-PLAN.md - tests/run-all-408.sh, full sweep with differential check, live end-to-end run on a scratch room (MOM-16)
+- [x] 408-10-PLAN.md - gap closure after the first live run: record key thoughts becomes worksheet, worksheet wording in the agent, the reference and the block, both worksheets rendered in full, live rerun 25 of 25 (MOM-07, MOM-08, MOM-16)

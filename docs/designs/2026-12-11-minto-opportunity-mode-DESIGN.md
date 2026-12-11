@@ -145,7 +145,7 @@ Frontmatter, in this order (the `agents/decision-auditor.md` 1-31 shape; R14.14,
 ```yaml
 ---
 name: opportunity-pyramid-reasoner
-description: Reason in a fresh context for one step of the opportunity pyramid (the Complication or the categories) and return one JSON record. Never writes, fetches or asks.
+description: Fill one worksheet of the opportunity pyramid (the Complication or the categories) from one input and return one JSON record. Never writes, fetches or asks.
 model: inherit
 color: yellow
 tools:
@@ -164,11 +164,11 @@ job_sentence_status: "provisional"
 ---
 ```
 
-- Description: 161 bytes of text by `Buffer.byteLength` this session; the plan measures it with `node tests/test-400-description-budget.cjs --measure agents/opportunity-pyramid-reasoner.md` for `description-bytes-additions.json`.
+- Description: 157 bytes as built (161 in the first draft); the plan measures it with `node tests/test-400-description-budget.cjs --measure agents/opportunity-pyramid-reasoner.md` for `description-bytes-additions.json`.
 - Job sentence rendered by `renderJob`: 40 words, no digit, quote or product name, slots valid (measured this session). PROVEN.
 - No `pending_tool_grants` (test-401 G3 refuses a pending agent, R14.17).
 - `tools`: a block list with `Read`, as decision-auditor. The agent needs no tool; whether an empty list is honoured is host behaviour and UNVERIFIED. Residual: with Read, the agent could read room files, which breaks "question only" isolation. The prompt states the input is quoted data and the agent must not read files.
-- Output schemas: as in revision 2 (job `complication`: seven thoughts, `paradox_type` enum change, gap, conflict, hidden, inverse, `conventional_view`, `reframed_view`, `complication`; job `mece`: `input_question`, `framework_type` enum time, structure, stakeholder, process, impact, `framework_name`, eight thoughts, 2 to 5 `categories {name, scope, rationale, key_questions[]}`, `validation {me, ce, level}` with pass or fail verdicts, `alternatives[]`). The full JSON is in the new reference.
+- Output schemas: as in revision 2 (job `complication`: seven worksheet rows under the key `worksheet`, `paradox_type` enum change, gap, conflict, hidden, inverse, `conventional_view`, `reframed_view`, `complication`; job `mece`: `input_question`, `framework_type` enum time, structure, stakeholder, process, impact, `framework_name`, eight worksheet rows under the key `worksheet`, 2 to 5 `categories {name, scope, rationale, key_questions[]}`, `validation {me, ce, level}` with pass or fail verdicts, `alternatives[]`). The full JSON is in the new reference.
 
 ### 3.2 HITL stages
 
@@ -550,3 +550,7 @@ Counts for the 18 Blocker and Major rows: fixed 15; fixed by restatement of a li
 
 Counts: 12 findings; fixed 12; contested 0; sent to the owner 0. Every Blocker and Major is closed in the text, so this revision is marked ready for planning.
 
+
+## Revision 5 note (2026-12-11, after the first live run)
+
+The first live run stopped at S4: the model refused the reasoner's request three times. The agent text asked for "thoughts" written in order and told the model to clear its prior reasoning, which reads as a demand for a thinking trace. Owner ruling (card, 2026-12-11): keep the full record in the pyramid. Change made in plan 408-10: the record key `thoughts` is now `worksheet` in both jobs; the fifteen row keys and their meanings are unchanged; the agent, the reference and the command block ask for each row as one written finding about the situation or the question; both worksheets render in full. Limit set for the fix: one redesign and one live test, with no search for a passing phrasing. The live rerun passed 25 of 25 checks (one sample).

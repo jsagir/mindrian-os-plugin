@@ -3,9 +3,9 @@ gsd_state_version: 1.0
 milestone: v2.1.0
 milestone_name: milestone
 status: executing
-stopped_at: "Completed 407-11-PLAN.md (Part 8 canary Z0 to Z6 green; run-all-407 PASSED=43 FAILED=0 KNOWN=4; 1 regression fixed: test-399-table B2; checkpoint decision-audit-v1 still open)"
-last_updated: "2026-12-11T08:40:00.000Z"
-last_activity: "2026-12-11 - Completed 407-11 (Part 8 canary, run-all-407, full-run differential; 12 of 12 plans complete; phase verification and checkpoint close next)"
+stopped_at: "Completed 408-10-PLAN.md (Phase 408 verified 20 of 20 must-haves, status human_needed: 7 human checks; run-all-408 PASSED=57 FAILED=0 KNOWN=5; live run 25 of 25 on a scratch room)"
+last_updated: "2026-12-11T20:15:00.000Z"
+last_activity: "2026-12-11 - Phase 408 (Minto opportunity mode) built, 10 of 10 plans, verified; checkpoint minto-opportunity-mode closed; cut 2.0.0-beta.102 pre-checks next"
 progress:
   total_phases: 175
   completed_phases: 84
@@ -5423,7 +5423,12 @@ See: .planning/PROJECT.md (updated 2026-04-09)
 
 ## Current Position
 
-Phase: 407 (decision audit v1, the commit door) - EXECUTING
+Phase: 408 (Minto opportunity mode of /mos:structure-argument, SEED-174) - BUILT AND VERIFIED (human checks open)
+Plan: 10 of 10 complete (408-01 to 408-09, plus gap plan 408-10)
+Status: Verified 2026-12-11 by hand edit (no gsd-tools state write). 408-VERIFICATION.md: 20 of 20 must-haves (MOM-01 to MOM-16, OR-1 to OR-4), status human_needed. Open human checks: the reasoner dispatched by the Agent tool inside a real Claude Code session, the S14 card, a person at the cards, the Desktop surfaces. Gap plan 408-10 (owner ruling: keep the full record): record key thoughts became worksheet after the live model refused the first wording; live rerun 25 of 25 (one sample). Known warnings: review-lists known red grew by one agent (W3); run-all-408 opens real rooms read-only through test-341 (W4, pre-existing test). Next: cut 2.0.0-beta.102 (owner ruling: cut after Phase 408).
+Previously: Phase 407 (decision audit v1, the commit door) - complete, verified, live-tested and pushed; quick tasks 261211-j90, k2m, m7q, n4v complete.
+Phase 407 detail follows.
+Phase 407 position at its close: EXECUTING line kept for the record
 Plan: 12 of 12 complete (407-01 to 407-12); phase verification next, then the main session closes checkpoint decision-audit-v1
 Status: All 12 plans complete, awaiting phase verification (2026-12-11, 407-11 edited by hand; no gsd-tools state write used). Earlier: hand-edited after 407-04 the same way as after 407-03; state.update-progress again set percent 48, stopped_at to the 407-02 line and last_activity to a 2026-11-08 line, all corrected by hand; roadmap.update-plan-progress stripped the 407 wave line, restored by hand)
 Phase 407-11 (2026-12-11, COMPLETE): tests/test-407-part8.cjs Z0 to Z6 (canary CANARY407 in the about node, statement and auditor record; spies on every brain-client export, fetch, http, https, net and tls installed before the door modules load; audited and override paths record 0 calls; request and override events hold no canary; decision-auditor tools [Read]; mutation check caught an injected Brain call). tests/run-all-407.sh: "407 test list" leg, 9 test-407 legs (141 legs pass), 26 neighbours, 7 checks, 4 run_known; PASSED=43 FAILED=0 SKIPPED=0 KNOWN=4. Full-run differential against a git archive of rollback/decision-audit-v1-start: 1 regression found and fixed (test-399-table B2, 407-10 changed the registry labels and did not rebuild data/decision-advisor-table.json; hash line only). Every other failing leg is pre-existing at the tag with the same signature (job-sentence-lib L6, job-sentences F1 and S7, review-lists V1 V2, 339-theo-ask-compose, 3551-tri-polar, larry-intent-match, dist bundle stale) or env (orphan worktree folder from 2026-12-02, last-cascade.json hook drift, capability ledger 24 versions behind). doctor --acceptance 21/25 (4 env), verify-release exit 0. Watch: review-lists V1 has one extra 407-01 line (job-lines-not-after-comment misses agents/decision-auditor.md; fix is in the Phase 400 review file). Checkpoint decision-audit-v1 left open. Commits 3a3745605, 6b4dac866, d763c567c.
@@ -9523,7 +9528,7 @@ Progress: [█████████░] 86%
 
 Last activity: 2026-10-19 - beta.71 cut in progress: Theo command-layer sync applied and verified by the navigator; quicks gct, k22, kl4, ksf landed; Codex's Phase 371 reviewed (371-CLAUDE-RELEASE-REVIEW.md, BLOCK then fixed by ksf); Codex's eureka-adapter wave held in stash@{0} until the cut; SEED-134 (Holonic Focus and Discovery Architecture) planted as critical next with ICM and Neo4j consults and a four-seat council on mindrian-eureka. Earlier: 2026-10-13 - RELEASED v2.0.0-beta.67 (tag at origin, npm latest and next, marketplace synced, website version pushed; post-release doctor --acceptance 24/24 after the eval refresh); placeholder now 2.0.0-beta.68; the cut needed four runs, each stop a real gate: Theo command-layer sync, registry-drift deprecation door (quick 261013-60k), section-command-ledger rebuild, then the post-publish eval refresh
 Last session: 2026-12-11T08:40:00.000Z
-Stopped at: Completed 407-11-PLAN.md
+Stopped at: Completed 408-10-PLAN.md
 
 **Quick 261108-asx (2026-11-08, hand-written; no gsd-tools state write used):** Phase 391 has 8 plans, summaries 01 to 06 (391-04 ended at owner cards C1 to C6, PENDING; 391-07 and 391-08 wait for owner tokens). Phase 389 has 14 plans, summaries 01 to 05 (389-02 ended at owner cards D1 to D11, PENDING; 389-06 to 389-13 are gated on owner tokens). Phase 390 has 5 plans, all with summaries (Wave 0 complete; 390-05 ended at group answers G1 to G6, PENDING; no cut executed). Release: v2.0.0-beta.81 is cut (tag 8455416a5 on origin, npm latest); repo is 2.0.0-beta.82 in progress; Phase 383 shipped partial, plan 383-11 (Windows retest) pending the owner; website step skipped on purpose. The frontmatter `stopped_at` above is the newer pointer.
 
