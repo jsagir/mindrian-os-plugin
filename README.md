@@ -88,6 +88,8 @@ Something feels off? Run `/mos:doctor`. From a normal terminal, `mindrian-os doc
 - **Larry, a teaching partner.** He asks before he tells, and he marks when an answer came from the Brain and when it is just conversation.
 - **Methods that fit.** Reframing a problem, running discovery, grading an idea against real ventures, mapping the weakest assumption in your plan.
 - **One sentence becomes a one-page argument.** Give `/mos:structure-argument` one sentence about your venture, and Larry writes the situation, the complication, the question and the answer on one page. It needs no room and no outside lookup. Outside evidence comes only after a card shows the exact search phrases and you say yes.
+- **A map of the opportunities around a stuck problem.** Run `/mos:structure-argument opportunity`. Larry builds a pyramid whose top is a question, not an answer, and whose groups are opportunity areas. Every point says where it came from: reasoning or a note in your room. Nothing is filed until you approve a card; then the opportunities you pick are saved as proposed ones.
+- **A decision you commit to has been argued with first.** When you want to pursue, adopt or recommend something, run `/mos:commit`. A fresh reader that has not seen your conversation argues against it, and you answer each point on its own card before you approve. You can skip the audit, but the skip is recorded.
 - **Claims you can trust.** A claim counts as confirmed only after it was checked against a source. Ask `/mos:status --checks` for the plain picture of your whole room.
 - **Research you approve.** `/mos:research` shows you every search before it is sent, runs only after you say yes, and files findings only when you say yes. A failed search never reads as "nothing found".
 - **Connections you did not ask about.** When your room changes in a way that matters, MindrianOS looks for links across your material and brings back at most one card, only when it holds up.
@@ -172,7 +174,7 @@ Talk. That is the interface. These are here for when you already know what you w
 /mos:status --checks      # the plain-words state of your room
 ```
 
-This is a slice of what ships: 113 commands, 125 skills, 17 agents and 4 pipelines, with hooks on 12 session events. If you do not know which one to run, that is normal. Just talk.
+This is a slice of what ships: 114 commands, 126 skills, 19 agents and 4 pipelines, with hooks on 12 session events. If you do not know which one to run, that is normal. Just talk.
 
 ---
 

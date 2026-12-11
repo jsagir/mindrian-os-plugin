@@ -1,7 +1,40 @@
 ## [Unreleased] -- v2.0.0-beta.102 (in progress)
 
+This release adds an audit before you record a decision, and a way to map the opportunities around a stuck problem. It also links every new claim to its source and fixes what two live meeting runs found.
+
 ### Added
-- 
+- **Record a decision through an audit with `/mos:commit` (decision audit v1, Phase 407).** When you want to pursue, adopt or recommend something, `/mos:commit` opens a draft commitment. A read-only reader in a fresh context, which has not seen your conversation, argues against it. You answer each finding on its own card: accept it as a condition, reject it with a reason, or defer it and leave it open. Then one card asks you to approve the commitment. This door is the only way to record a commitment, and no room is blocked at its start.
+- **You can skip the audit, and the skip is recorded (Phase 407).** The override card says the commitment is recorded without an audit and that the override is counted. In the Desktop chat no audit can run, so only the override card is offered, and nothing is recorded until you approve it.
+- **Exports say whether a commitment stands behind them (Phase 407).** `/mos:deck`, `/mos:present`, `/mos:publish` and `/mos:export` show your recorded commitments on one card, with "None, export as exploration". A picked commitment is checked first; the export goes to `exports/commitment/<id>/`, or it stops and writes nothing. Every other export runs as before, is never refused, and carries the footer "exploration: no commitment behind this". PDFs from render-pdf follow the same rule.
+- **Map the opportunities around a stuck problem with `/mos:structure-argument opportunity` (Phase 408, SEED-174).** A new mode gives a Minto pyramid whose top is a strategic question and whose groups are opportunity areas. It gives no answer and no recommendation. Every evidence point says where it came from: `reasoning` or a note in your room. A fresh reader fills the two worksheets (the complication from the situation only, the categories from the question only), and the pyramid shows both worksheets in full. The mode makes no call to Theo or the Brain while it runs, and it says so with the line "These steps come from the MindrianOS method text, not from Theo this time."
+- **The opportunity mode files nothing without your card (Phase 408).** When you approve the filing card, the pyramid is filed and the candidates you chose are banked as proposed opportunities, in one transaction. A reject or a defer files nothing. Filing runs from Claude Code only; the Desktop chat shows a short form and files nothing.
+- **A banked candidate waits until it is qualified (Phase 408, OR-1).** A general card confirms an opportunity only when it is qualified, explored or promoted, and the commit door refuses an unqualified opportunity. The qualify step is not live yet, so the candidates wait.
+- **A repair command links the claims of older rooms to their source (quick 261211-k2m).** `node scripts/repair-claim-provenance.cjs <room-dir>` is a dry run by default. It lists each claim it can link with certainty and says why the rest cannot be linked. `--apply` writes exactly those links, in one transaction per room, and changes no node. The one claim a room writes at its birth is listed in its own group (quick 261211-m7q).
+- **Rollback checkpoints for maintainers (quick 261211-9ne).** `scripts/rollback-checkpoint` marks the start and the end of a piece of work with local tags and one ledger row in `docs/rollback/LEDGER.md`. `rollback` is a dry run by default; `--apply` undoes the work with Revert commits, all or nothing. It never rewrites history and never pushes. The tool stays in the repo and does not ship in the npm package. See `docs/rollback/README.md`.
+
+### Changed
+- **Theo answers say how well they are sourced (Phase 407, DA407-15).** Larry's answers, the chain offer of the next move, the Theo ask result and the side panel Theo face carry Theo's named source keys and say the source tier in plain words. A chain is never shown stronger than its weakest step. The Theo face shows the passage count and never prints "0 sources". An older Theo build answers as before, and nothing new goes to Theo.
+- **Theo recipes are cited, never called at run time (Phase 407, Phase 408).** The decision auditor cites Theo's `decision-audit` recipe and the opportunity mode cites `minto-opportunity-pyramid`. Each was read once while it was written, with no room content. Both notes are in `docs/THEO-CONSUMPTION.md`.
+- **`/mos:doctor --all` builds the map of the active room once per pass (Phase 382, plan 02).** It was built twice before.
+
+### Fixed
+- **Every new claim is linked to its source when it is written (quick 261211-j90, 261211-k2m).** `claim_write` names its source, the meeting tool links its claims to the meeting transcript, and `artifact_file` links its claim to the filed file. On the CLI, `/mos:file-meeting` now names the meeting and files its transcript before the first claim. If the link cannot be written, the claim is not written either, so no claim is born unconnected.
+- **One meeting claim is one node across sessions (quick 261211-m7q).** Filing the same meeting again from a new session reuses the claim instead of making a second one.
+- **Both surfaces file a meeting at the same place (quick 261211-m7q).** The CLI and the MCP tool both use `meetings/<id>/transcript`, and the meeting node carries the meeting date.
+- **The meeting tool checks the host before it writes a claim (quick 261211-m7q).** It uses the same check as `claim_write`, so it no longer writes a claim that the next filing step then refuses.
+- **The CLI files a meeting with two runnable commands (quick 261211-m7q).** `meeting file-transcript` and `meeting claims` in `scripts/mindrian-tools.cjs` use the MCP tool's own claim builder. A batch of claims is written whole or not at all.
+- **A clock time with no zone is read in this machine's time zone, and the reply names the zone (quick 261211-n4v).** An offset, an abbreviation, Z or an IANA zone name is also accepted. Dates already stored in rooms are not changed.
+- **`artifact_file` dates a meeting transcript and checks its receipt again after the index (quick 261211-n4v).** It uses the same date check as the CLI and answers `meeting_date none` when it finds no date.
+- **The meeting reply says when a claim was linked to the filed transcript (quick 261211-n4v).** The two CLI meeting commands no longer print a Node warning.
+- **`/mos:find-bottlenecks`, `/mos:hat-briefing` and `/mos:mos-reason` run from any folder (quick 261211-n4v).** They failed with "Cannot find module" outside the plugin folder.
+- **Eureka recall matches notes on their content, not their status lines (quick 261206-1jc).** The leading Status and Labels lines are stripped, and the house label words no longer count as shared ideas.
+- **The Eureka pair screen cuts a long note instead of refusing it (quick 261206-1jc).** A note over 4,096 characters is cut on a word boundary and named on the card.
+
+### Known limits
+- No person has yet run `/mos:commit` in a live Claude Code session: the auditor dispatch, the finding cards and the commit card were run in tests and by a live driver over MCP.
+- No person has yet checked the `/mos:commit` override path in the Desktop chat, or the export commitment card and the exploration footer.
+- No person has yet run `/mos:structure-argument opportunity` inside a Claude Code session. The live run used a driver; the reasoner was not dispatched through the Agent tool in a live session, and the last next-move card was not run.
+- The opportunity mode is not yet checked on the Desktop chat or the Desktop Code tab (local and cloud), and the run-methodology prompt load of its method is not yet checked on a host.
 
 ## [2.0.0-beta.101] - 2026-12-05
 
