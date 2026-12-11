@@ -14,7 +14,7 @@
  *   S1 the key tables          S2 pickNamedKeys             S3 tierWords                 S4 chainTierWords
  *   S5 old build unchanged     S6 watchers                  S7 Phase 53 announced        S8 partial, conflict, unknown
  *   S9 Part 8 wire             S10 chain offer              S11 theo-ask and face        S12 docs
- *   S13 recipe slot
+ *   S13 recipe slot           S14 probe_live (a real reply from the local stdio Theo, plan 407-12 Task 4)
  *
  * Every Theo reply is an injected fixture (tests/fixtures/407/theo-chain-shapes.json). No network, no room, no
  * write outside a temp folder. `--only S1,S5` runs a subset. When this file is required, it exports the runners
@@ -417,6 +417,32 @@ leg('S13', 'the decision auditor has exactly one THEO_RECIPE line in a valid for
   assert.ok(ok, 'THEO_RECIPE line form: ' + lines[0]);
   assert.ok(!DASH_RE.test(text), 'em or en dash in the agent');
   assert.ok(text.indexOf('brain_') === -1 && text.indexOf('mcp__') === -1, 'tool name in the agent');
+});
+
+leg('S14', 'probe_live: every table key in a real Theo reply reaches the options, the grounding and the offer', async () => {
+  const k = keysMod();
+  const c = await runCompose('probe_live');
+  const r = c.reply;
+  assert.ok(Array.isArray(r.chain) && r.chain.length > 0, 'probe_live has no chain');
+  let stepKeysSeen = 0;
+  for (const s of r.chain) {
+    const o = c.envelope.next_gate.options.find((x) => x.framework === s.framework);
+    assert.ok(o, 'no option for ' + s.framework);
+    for (const name of k.THEO_STEP_ADDITIVE_KEYS) {
+      if (!Object.prototype.hasOwnProperty.call(s, name)) continue;
+      stepKeysSeen += 1;
+      assert.deepStrictEqual(o[name], s[name], s.framework + ' ' + name);
+    }
+    if (Object.prototype.hasOwnProperty.call(s, 'provenance_tier')) assert.equal(o.tier_words, PHRASE[s.provenance_tier] || PHRASE.unstated);
+  }
+  assert.ok(stepKeysSeen > 0, 'probe_live carries no table step key');
+  const chainKeys = k.THEO_CHAIN_ADDITIVE_KEYS.filter((n) => Object.prototype.hasOwnProperty.call(r, n));
+  for (const name of chainKeys) assert.deepStrictEqual(c.envelope.grounding[name], r[name], 'grounding ' + name);
+  const o = await runOffer('probe_live');
+  for (const name of chainKeys) assert.deepStrictEqual(o.offer[name], o.reply[name], 'offer ' + name);
+  const a = await runAskAndFace('probe_live');
+  for (const name of chainKeys) assert.deepStrictEqual(a.ask.results.route_chain[name], r[name], 'route_chain ' + name);
+  assert.equal(JSON.stringify(c.envelope.grounding).includes('Real recommend_chain reply'), false, 'the fixture note reached the grounding');
 });
 
 // ---- main ---------------------------------------------------------------------------------------------------

@@ -292,6 +292,69 @@
       "diagnostics": {
         "tool": "recommend_chain"
       }
+    },
+    "probe_live": {
+      "_note": "Real recommend_chain reply from the local stdio Theo (dist/index.js, build 60aaf801, clean; repository HEAD 990390d7), 2026-12-11, plan 407-12 Task 4. Arguments: the shared probe call recommend_chain(WellDefined, max_steps 3); generic handles only (Canon Part 8). Generic methodology output, the same class as tests/fixtures/366-theo-replay.",
+      "problem_type": "WellDefined",
+      "chain": [
+        {
+          "step": 1,
+          "framework": "MECE (Mutually Exclusive, Collectively Exhaustive)",
+          "degree": 90,
+          "rank": 1,
+          "provenance_tier": "corpus",
+          "tier_n_chunks": 17,
+          "tier_n_sources": 0
+        },
+        {
+          "step": 2,
+          "framework": "The Pyramid Principle",
+          "degree": 81,
+          "rank": 1,
+          "watchers": [
+            {
+              "name": "MECE (Mutually Exclusive, Collectively Exhaustive)",
+              "rationale": "The Pyramid optimizes for a structure that looks organized, and MECE is the only thing standing between a genuinely wide search and four overlapping guesses that look wide."
+            }
+          ],
+          "provenance_tier": "corpus",
+          "tier_n_chunks": 26,
+          "tier_n_sources": 0
+        },
+        {
+          "step": 3,
+          "framework": "Root Cause Analysis",
+          "degree": 145,
+          "rank": 1,
+          "provenance_tier": "owner"
+        }
+      ],
+      "ranking": "edge_rank_then_stored_pagerank_then_live_degree_then_name",
+      "chain_tier": "corpus",
+      "evidence": {
+        "linked_frameworks_for_type": 43,
+        "linked_frameworks_total": 125,
+        "frameworks_with_watcher": 5,
+        "frameworks_total": 477
+      },
+      "coverage": {
+        "matched": 1,
+        "total": 4,
+        "status": "partial"
+      },
+      "diagnostics": {
+        "hasWarning": false,
+        "notifications": [],
+        "gqlStatusObjects": [
+          {
+            "gqlStatus": "00000",
+            "statusDescription": "note: successful completion",
+            "severity": "UNKNOWN",
+            "classification": "UNKNOWN"
+          }
+        ],
+        "warningGqlStatuses": []
+      }
     }
   },
   "expected": {

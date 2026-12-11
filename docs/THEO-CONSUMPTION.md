@@ -57,7 +57,19 @@ This is response handling only. Nothing new is sent to Theo, and no argument of 
 
 ## Last probe run
 
-not run yet: waits for Theo dev's probe script (plan 407-12 Task 4).
+- Date: 2026-12-11 (plan 407-12 Task 4).
+- Probe: `scripts/plugin-sync-probe.mjs --local` in the Theo repository (added in Theo commit 990390d7). It is read-only and sends only generic handles: `theo_health` with no arguments, `recommend_chain` with problem type `WellDefined` and 3 steps, and `method_claims` for the framework name "Scientific Roadmapping" with a limit of 5. It reached the local stdio Theo (`dist/index.js`), never the hosted one.
+- Theo: build stamp 60aaf801 (clean); repository HEAD 990390d7.
+- Result: exit 0, pass true, 5 of 5 checks.
+- `recommend_chain` top keys received: `problem_type`, `chain`, `ranking`, `chain_tier`, `evidence`, `coverage`, `diagnostics`. `chain_tier` was `corpus`.
+- `recommend_chain` step keys received: `step`, `framework`, `degree`, `rank`, `watchers` (one step), `provenance_tier` (every step), `tier_n_chunks` and `tier_n_sources` (the two corpus steps only).
+- `method_claims` claim keys received: `claimId`, `claimType`, `reviewStatus`, `basis`, `strength`, `decidedBy`, `role`, `others`, `scope`, `anchors`, `materialisedEdge`, `provenance_tier`, `holds_by`. The plugin has no `method_claims` reader; this is the record of what Theo sends.
+- Keys absent: none of the table keys. The final key names equal the three tables, so no table line changed.
+- One real reply from this run is the `probe_live` fixture; leg S14 of `tests/test-407-theo-sync.cjs` checks that every table key in it reaches the options, the grounding, the offer and `results.route_chain`.
+- Open question for Theo dev: both corpus steps arrived with `tier_n_sources` 0 (17 and 26 passages). The face then shows "backed by PwS source passages (17 passages, 0 sources)".
+- Not yet run: the hosted probe. The hosted Theo runs the old build until the owner approves the Theo push and Render redeploys.
+
+Theo's rules from the same delivery, which the plugin follows: `chain_tier` is present only when the chain is not empty and every step has a tier, and an absent `chain_tier` means the strength is unknown (the plugin never shows it as general); an absent `provenance_tier` means unknown; `method_claims` `provenance_tier` and `holds_by` can be null (a null tier reads "source not stated").
 
 ## The decision-audit recipe
 
