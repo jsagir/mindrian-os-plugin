@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.1.0
 milestone_name: milestone
 status: executing
-stopped_at: "Completed 407-08-PLAN.md (export commitment licence in generate-deck, generate-presentation and publish-ops; X1 to X14 green)"
-last_updated: "2026-12-11T07:25:00.000Z"
-last_activity: "2026-12-11 - Completed 407-08 (export commitment licence, node and bash half; the commit door phase plan 8 of 11)"
+stopped_at: "Completed 407-09-PLAN.md (render-pdf commitment licence, read-only sqlite3 check and PDF footer; P1 to P8 green)"
+last_updated: "2026-12-11T07:30:00.000Z"
+last_activity: "2026-12-11 - Completed 407-09 (export commitment licence, render-pdf Python half; the commit door phase plan 9 of 11)"
 progress:
   total_phases: 175
   completed_phases: 84
   total_plans: 1109
-  completed_plans: 1052
+  completed_plans: 1053
   percent: 94
 ---
 
@@ -5424,8 +5424,9 @@ See: .planning/PROJECT.md (updated 2026-04-09)
 ## Current Position
 
 Phase: 407 (decision audit v1, the commit door) - EXECUTING
-Plan: 8 of 11 complete (407-01 to 407-08); wave 5 rest next (09, 10), then 11
+Plan: 9 of 11 complete (407-01 to 407-09); wave 5 rest next (10), then 11
 Status: In progress (2026-12-11, hand-edited after 407-04 the same way as after 407-03; state.update-progress again set percent 48, stopped_at to the 407-02 line and last_activity to a 2026-11-08 line, all corrected by hand; roadmap.update-plan-progress stripped the 407 wave line, restored by hand)
+Phase 407-09 (2026-12-11, COMPLETE): scripts/render-pdf takes --commitment <cmt_id> (argparse append). A flagged run opens room.db through a sqlite3 read-only URI (Path.as_uri plus ?mode=ro) and applies the door predicate (commit_status committed and an audit:decision: id or override no_audit); a refusal exits 3 with the design 4.7 line before any stdout and writes no PDF; a licensed run writes exports/commitment/<key>/<doc_type>-<date>.pdf and ignores --output. Every other run prints commitment-licence: exploration first and keeps exit code and path (R-E). templates/_base.html carries one licence footer after the content block (exploration text or commitment: <ids>); inspected on rendered last pages, legible, no overlap. tests/test-407-export-licence-pdf.cjs 8 ok (P7 parity with navigation.isLicensedCommitment on 5 cases); test-274 20/0 before and after. DA407-10 closes (407-08 node half plus this). Deferred: render-pdf meeting-report KeyError sections at base too. Commits b46465cab, 4396d0414, 2db881f4e, d11f80211.
 Phase 407-08 (2026-12-11, COMPLETE): lib/core/commitment-licence.cjs (stamp line, exploration footer, folder key, licence check through the read-only room.db door, required lazily so an unflagged run never loads node:sqlite) and scripts/commitment-licence.cjs (check, key, stamp). generate-deck.cjs, generate-presentation.cjs and publish-ops deploy take --commitment <id> (repeatable): the first stdout line is commitment-licence: exploration or commitment-licence: <ids>; unflagged runs are never refused, keep exit code and path and carry one data-mos-licence footer (R-E); flagged runs write exports/commitment/<key>/ or exit 3 with the design 4.7 line and write nothing; deploy ships the licensed folder or exports/presentation. Regenerators, hub and standalone untouched since fc2192ec1 (Q7). tests/test-407-export-licence.cjs 15 ok; generate-presentation.test 9/9 and test-365-b5 PASS before and after. Open: footer visual check pending; which Vercel project a commitment folder deploys to is not ruled (no .vercel link there). Commits 892e53fe9, 4a85a779b, efb2e3b92, ad6eaccbf.
 Phase 407-07 (2026-12-11, COMPLETE for what can run now): kill-test/run-arms.cjs (freeze gate, sample gate, key gate, then arms 1 and 2, shared blind triage, blind score sheet; outputs only under ~/.mindrian/kill-test-407) and kill-test/score.cjs (unseals only after a complete score.json and a matching arm-key SHA-256; frozen Decision rule; q3 counts read only). Retro replay: Verdict NOT RUN (0 failed of minimum 10, 0 held of minimum 20); no arm, triage or key used. Q3: 0 overrides and 0 door commitments in all 6 classes. Q5: block stays armed. Owner blind-scoring gate (Q4) deferred to the prospective replay 2027-06-18. Frozen SHA-256 unchanged. Open: 9 UNRULED scoring and dispatch readings for Codex, no prospective corpus builder yet, room copy pending. Commits c1658003e, 3bc7f70f8.
 Phase 407-06 (2026-12-11, COMPLETE): gate_answer approve of a kind commit card runs the door readiness before the transaction (_commitCheckAt, read-only, fails closed) and inside it (_commitCheck throws CommitRefused beside StaleSubject, mapped after rollback; gate stays answerable). On pass, _applyRatification calls navigation.applyCommit outside _softStep: confirmNode on the draft, commit_status committed, audit_record_id or override, subject revision and digest at commit, conditions, open_conditions, REJECTED_BECAUSE per rejected finding (reason enum), one decision_audit_override event per override commit; any fault rolls the whole answer back. No off switch (Q5). tests/test-407-commit-door.cjs 38 ok (U1 to U12, W1 to W7). Gap rule: an override commit writes no answer-derived props or edges. Deferred: test-400-domain-gate G9 red since 407-04 (tool-name pin missed); test-369-gate-recovery and test-369-human-only flake with database is locked (base too). Commits 3fa381cb9, 427957f4e, 93251ba84, a4cc1c109.
@@ -7466,6 +7467,7 @@ Progress: [█████████░] 86%
 | Phase 407 P03 | 45min | 3 tasks | 3 files |
 | Phase 407 P04 | 75min | 3 tasks | 18 files |
 | Phase 407 P06 | 40min | 2 tasks | 4 files |
+| Phase 407 P09 | 30min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -9249,6 +9251,8 @@ Progress: [█████████░] 86%
 - [Phase 407]: 407-07: retro kill-test replay NOT RUN under the frozen rule (0 failed, 0 held); owner blind scoring deferred to the prospective replay 2027-06-18; block stays armed (Q5)
 - [Phase 407]: 407-08: an unflagged export is never refused and keeps its exit code; it prints commitment-licence: exploration first and carries one exploration footer (R-E)
 - [Phase 407]: 407-08: publish-ops deploy commits the folder it ships (PRES_DIR); the licence CLI key subcommand refuses a malformed id with exit 3 (no path outside exports/commitment/)
+- [Phase 407]: 407-09: render-pdf prints the stamp before the room check, refuses a flagged run before any stdout (exit 3), reads room.db only through a sqlite3 read-only URI, and mirrors isLicensedCommitment over a readCommitment view
+- [Phase 407]: 407-09: the PDF licence footer is one element after the content block of templates/_base.html, once per document
 - [Phase 407]: 407-07: 9 scoring and dispatch readings (hits across R, H and V denominators, L and T fields, arm 1 stdin, Q3 denominator, envelope fields, prospective builder) stay UNRULED for Codex before 2027-06-18
 
 ### Pending Todos
@@ -9501,8 +9505,8 @@ Progress: [█████████░] 86%
 **Phase 399 plan 10 (2026-11-24, hand-written):** three commits, a2a2b4bc5 (scripts/bench-decision-routing.cjs, tests/test-399-bench.cjs: top-3 recall, AUC, ECE, Brier, 5 folds by command, a view without the 26 circular D-07 labels, 4 shuffled option orders for Jev and 1 for Gemini, provider mode refuses with egress_line_off), 49a7982a7 (runner runs 5 phase-owned checks) and dda98c8f1 (dash check in the vocabulary test as escapes). Decision: the advisor stays opt-in; the numbers (73.6% per-command top-3 recall excluding the 26 labels, 31.9% random; ECE 0.027) are internal and partly circular. Gates: doctor acceptance 25/25, drift 0 findings, connector OK, shape 55 WARN, 395/36925/3696 failures match base. NEXT: owner README refresh and release-ceremony wiring of the table check.
 
 Last activity: 2026-10-19 - beta.71 cut in progress: Theo command-layer sync applied and verified by the navigator; quicks gct, k22, kl4, ksf landed; Codex's Phase 371 reviewed (371-CLAUDE-RELEASE-REVIEW.md, BLOCK then fixed by ksf); Codex's eureka-adapter wave held in stash@{0} until the cut; SEED-134 (Holonic Focus and Discovery Architecture) planted as critical next with ICM and Neo4j consults and a four-seat council on mindrian-eureka. Earlier: 2026-10-13 - RELEASED v2.0.0-beta.67 (tag at origin, npm latest and next, marketplace synced, website version pushed; post-release doctor --acceptance 24/24 after the eval refresh); placeholder now 2.0.0-beta.68; the cut needed four runs, each stop a real gate: Theo command-layer sync, registry-drift deprecation door (quick 261013-60k), section-command-ledger rebuild, then the post-publish eval refresh
-Last session: 2026-12-11T07:25:00.000Z
-Stopped at: Completed 407-08-PLAN.md
+Last session: 2026-12-11T07:30:00.000Z
+Stopped at: Completed 407-09-PLAN.md
 
 **Quick 261108-asx (2026-11-08, hand-written; no gsd-tools state write used):** Phase 391 has 8 plans, summaries 01 to 06 (391-04 ended at owner cards C1 to C6, PENDING; 391-07 and 391-08 wait for owner tokens). Phase 389 has 14 plans, summaries 01 to 05 (389-02 ended at owner cards D1 to D11, PENDING; 389-06 to 389-13 are gated on owner tokens). Phase 390 has 5 plans, all with summaries (Wave 0 complete; 390-05 ended at group answers G1 to G6, PENDING; no cut executed). Release: v2.0.0-beta.81 is cut (tag 8455416a5 on origin, npm latest); repo is 2.0.0-beta.82 in progress; Phase 383 shipped partial, plan 383-11 (Windows retest) pending the owner; website step skipped on purpose. The frontmatter `stopped_at` above is the newer pointer.
 
