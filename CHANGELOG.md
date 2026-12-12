@@ -1,4 +1,4 @@
-## [Unreleased] -- v2.0.0-beta.102 (in progress)
+## [2.0.0-beta.103] - 2026-12-12
 
 This release adds an audit before you record a decision, and a way to map the opportunities around a stuck problem. It also links every new claim to its source and fixes what two live meeting runs found.
 
