@@ -309,6 +309,15 @@
       "fix_supported": false,
       "runner": "lib/core/doctor/brain-origin-module.cjs",
       "description": "Theo address check (quick 261118-o1d): warns when ~/.claude.json holds an MCP entry at a retired Theo host, or MINDRIAN_BRAIN_URL names a host other than the default, and prints the plain fix line. Read-only, LOCAL-only, no network, no --fix."
+    },
+    {
+      "id": "theo-method-pin",
+      "introduced_version": "2.0.0-beta.104",
+      "cadence": "always",
+      "flag": null,
+      "fix_supported": false,
+      "runner": "lib/core/doctor/theo-method-pin-module.cjs",
+      "description": "Theo method pin check (Phase 409 P1): warns when data/theo-method-pin.json is absent, fails the refresh-framework-names --check rules (schema, digest, recipe sidecar ids), or its user jobs do not equal JOB_VOCABULARY; with a live Theo build id from a caller it also warns when the pinned build differs. Check-only, cadence always, no network."
     }
   ]
 }

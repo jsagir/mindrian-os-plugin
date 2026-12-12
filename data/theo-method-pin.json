@@ -1,0 +1,182 @@
+{
+  "schema": "mos.theo-method-pin/1",
+  "theo_stamp": {
+    "mapped_by": "command-registry@2.0.0-beta.104",
+    "plugin_version": "2.0.0-beta.104",
+    "refreshed_at": "2026-12-12T16:14:30.444Z",
+    "build_sha": "a6e28a109363d481648971b34f38d23613767258"
+  },
+  "vocabulary_sha256": "2ad2c02f46a2cc06fdcbdc0ad180bd39027ff16cd662d72d126fca58cb59ef0a",
+  "recipes": [
+    {
+      "recipe_id": "decision-audit",
+      "version": 1,
+      "status": "approved",
+      "title": "Decision audit",
+      "user_jobs": [
+        "compare-options",
+        "decide-pursue",
+        "surface-contradiction",
+        "validate-idea"
+      ],
+      "step_frameworks": [
+        [
+          "Assumption Challenging"
+        ],
+        [
+          "Devils Advocacy",
+          "Red Teaming"
+        ],
+        [
+          "Opposite Plan",
+          "Consider-The-Opposite"
+        ],
+        [
+          "Pre-mortem Analysis",
+          "Assumption Challenging"
+        ],
+        [
+          "Assumption Challenging",
+          "Pre-mortem Analysis"
+        ],
+        [
+          "Six Thinking Hats",
+          "The Pyramid Principle"
+        ]
+      ]
+    },
+    {
+      "recipe_id": "file-a-source",
+      "version": 1,
+      "status": "approved",
+      "title": "File a source",
+      "user_jobs": [
+        "audit-room",
+        "find-problem",
+        "prepare-pitch",
+        "validate-idea"
+      ],
+      "step_frameworks": [
+        [],
+        [],
+        [
+          "Ackoff Pyramid"
+        ],
+        [],
+        [
+          "Ackoff Pyramid",
+          "Knowns and Unknowns Matrix",
+          "The Pyramid Principle"
+        ],
+        [
+          "Root Cause Analysis"
+        ],
+        [
+          "Root Cause Analysis"
+        ]
+      ]
+    },
+    {
+      "recipe_id": "minto-opportunity-pyramid",
+      "version": 1,
+      "status": "approved",
+      "title": "Minto opportunity pyramid",
+      "user_jobs": [
+        "compare-options",
+        "find-problem",
+        "prepare-pitch"
+      ],
+      "step_frameworks": [
+        [
+          "The Pyramid Principle",
+          "MECE (Mutually Exclusive, Collectively Exhaustive)"
+        ],
+        [
+          "The Pyramid Principle"
+        ],
+        [
+          "Situation-Complication-Question-Answer"
+        ],
+        [
+          "MECE (Mutually Exclusive, Collectively Exhaustive)"
+        ],
+        [
+          "The Pyramid Principle",
+          "Four Actions Framework / Blue Ocean Strategy"
+        ]
+      ]
+    }
+  ],
+  "user_job_ids": [
+    "audit-room",
+    "build",
+    "compare-options",
+    "connect-domains",
+    "decide-pursue",
+    "design-solution",
+    "explore",
+    "file-meeting",
+    "find-bottleneck",
+    "find-problem",
+    "model-business",
+    "model-finances",
+    "navigate",
+    "plan-execution",
+    "prepare-pitch",
+    "protect-assets",
+    "surface-contradiction",
+    "temporal-correction",
+    "understand-market",
+    "validate-idea"
+  ],
+  "bias_ids": [
+    "bias:human:anchoring",
+    "bias:human:attentional_bias",
+    "bias:human:authority_bias",
+    "bias:human:availability_heuristic",
+    "bias:human:bandwagon_effect",
+    "bias:human:base_rate_fallacy",
+    "bias:human:belief_bias",
+    "bias:human:bias_blind_spot",
+    "bias:human:clustering_illusion",
+    "bias:human:confirmation_bias",
+    "bias:human:congruence_bias",
+    "bias:human:curse_of_knowledge",
+    "bias:human:false_consensus_effect",
+    "bias:human:framing_effect",
+    "bias:human:functional_fixedness",
+    "bias:human:halo_effect",
+    "bias:human:hyperbolic_discounting",
+    "bias:human:illusion_of_validity",
+    "bias:human:illusory_correlation",
+    "bias:human:in_group_bias",
+    "bias:human:negativity_bias",
+    "bias:human:normalcy_bias",
+    "bias:human:not_invented_here",
+    "bias:human:optimism_bias",
+    "bias:human:outcome_bias",
+    "bias:human:overconfidence_effect",
+    "bias:human:pessimism_bias",
+    "bias:human:planning_fallacy",
+    "bias:human:primacy_effect",
+    "bias:human:selective_perception",
+    "bias:human:social_desirability_bias",
+    "bias:human:status_quo_bias",
+    "bias:human:sunk_cost_fallacy",
+    "bias:human:survivorship_bias",
+    "bias:machine:anchoring_on_the_prompt",
+    "bias:machine:authority_bias",
+    "bias:machine:availability_training_data_frequency",
+    "bias:machine:confirmation_bias_in_chain_of_thought",
+    "bias:machine:conformity_in_multi_agent_debate",
+    "bias:machine:framing_sensitivity",
+    "bias:machine:overconfidence_miscalibration",
+    "bias:machine:position_order_bias",
+    "bias:machine:status_quo_bias",
+    "bias:machine:sycophancy"
+  ],
+  "claim_types_used": [
+    "anatomy"
+  ],
+  "digest": "ffdf7d6fd45b1ebe7fc596f647ebc39b40b95cfdeab0d4e0bb9b1296b53b98bf"
+}

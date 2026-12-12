@@ -221,7 +221,8 @@ check('registry row exists', !!row);
 check('registry row carries exactly 7 keys, no auto_heal', !!row && Object.keys(row).length === 7 && !('auto_heal' in row));
 // Re-pinned by 367-10 to the measured count (34): the pin read 29 at BASE while the registry held 33
 // (later phases added modules without moving it); 367-10 added graph-catchup-health.
-check('registry has 34 modules total (measured after 367-10 added graph-catchup-health)', doctorModules.modules.length === 34);
+// 2026-12-12: 34 to 35, +1 theo-method-pin (Theo readers P1, Phase 409).
+check('registry has 35 modules total (measured after 409-P1 added theo-method-pin)', doctorModules.modules.length === 35);
 check('D6: registry description names section-jobs.json', !!row && typeof row.description === 'string' && row.description.indexOf('section-jobs.json') !== -1);
 check('runner path exists on disk', !!row && fs.existsSync(path.join(REPO, row.runner)));
 

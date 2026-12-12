@@ -23,6 +23,17 @@
  *       rejects a malformed one; runLive with an injected mappedBy reader
  *       writes theo_stamp {mapped_by, plugin_version, refreshed_at}
  *
+ * Phase 409 P1 (design Section 17): the gate also reads the Theo method pin
+ * through MINDRIAN_THEO_METHOD_PIN_PATH. Arms S1 to S6 pass a pin stamped
+ * against the current version, so they test the framework-names half alone.
+ *   P1. pin PASS with framework-names PASS -> 0, both PASS lines
+ *   P2. pin LAGGING (older mapped_by, and an empty mapped_by) -> non-zero
+ *   P3. pin READ FAILURE (absent, unparseable, digest wrong) -> non-zero
+ *   P4. worst-of: framework-names PASS + pin LAGGING gives LAGGING;
+ *       framework-names PASS + pin READ FAILURE gives READ FAILURE;
+ *       framework-names LAGGING + pin READ FAILURE gives READ FAILURE
+ *   P5. dry-run with a pin READ FAILURE reports and returns 0
+ *
  * Bare node script: assert, an ok(label) counter, non-zero exit on any
  * assertion failure. House rule: hyphens only, no em-dashes.
  */
@@ -66,10 +77,30 @@ function baseSnapshot(extra) {
   return Object.assign({ snapshot_date: '2026-10-01', framework_names: ['Alpha'], curated_extras: [] }, extra || {});
 }
 
-function runGate({ snapshotPath, dryRun, noCheck }) {
+// A valid Theo method pin (Phase 409 P1), stamped against mappedBy, built with the refresh module itself.
+function makePin(mappedBy) {
+  const mod = require(REFRESH);
+  const snap = {
+    build_stamp: { sha: 'f'.repeat(40) },
+    vocabulary_sha256: null,
+    user_jobs: [{ id: 'explore' }],
+    biases: [{ id: 'bias:human:anchoring' }],
+    recipes: [{ id: 'alpha-recipe', version: 1, status: 'approved', title: 'Alpha recipe' }],
+  };
+  const recipes = [{ recipe_id: 'alpha-recipe', version: 1, status: 'approved', title: 'Alpha recipe', user_jobs: ['explore'], steps: [{ step_index: 0, frameworks: [{ name: 'Alpha', position: 1 }] }] }];
+  return mod.buildMethodPin(snap, recipes, { mapped_by: mappedBy, plugin_version: VERSION, refreshed_at: '2026-12-12T00:00:00.000Z' });
+}
+let passPinPath = null;
+function passPin() {
+  if (!passPinPath) passPinPath = writeSnapshot(makePin('command-registry@' + VERSION));
+  return passPinPath;
+}
+
+function runGate({ snapshotPath, dryRun, noCheck, pinPath }) {
   const env = Object.assign({}, process.env, {
     MINDRIAN_CANON_SNAPSHOT_PATH: snapshotPath,
     MINDRIAN_PLUGIN_VERSION_CMD: 'echo ' + VERSION,
+    MINDRIAN_THEO_METHOD_PIN_PATH: pinPath || passPin(),
   });
   const script = '. "' + GATE_LIB + '"; mos_canon_snapshot_gate "' + REPO + '" "' + (dryRun ? '1' : '0') + '" "' + (noCheck ? '1' : '0') + '"';
   const r = cp.spawnSync('bash', ['-c', script], { encoding: 'utf8', env: env, timeout: 15000 });
@@ -153,6 +184,56 @@ function main() {
     assert.match(dry.stdout, /DRY RUN/);
     assert.match(dry.stdout, /READ FAILURE/);
     ok('S6: a missing, malformed or badly stamped snapshot is a READ FAILURE, fail closed except under dry-run');
+  }
+
+  // P1 to P5 (Phase 409 P1): the Theo method pin half and the worst-of verdict.
+  {
+    const fnPass = writeSnapshot(baseSnapshot({ theo_stamp: { mapped_by: 'command-registry@' + VERSION, plugin_version: VERSION, refreshed_at: '2026-10-01T00:00:00.000Z' } }));
+    const fnLag = writeSnapshot(baseSnapshot({ theo_stamp: { mapped_by: 'command-registry@0.0.1', plugin_version: '0.0.1', refreshed_at: '2026-01-01T00:00:00.000Z' } }));
+    const pinLag = writeSnapshot(makePin('command-registry@0.0.1'));
+    const pinNoStamp = writeSnapshot(makePin(''));
+    const pinAbsent = writeSnapshot(null);
+    const pinBadJson = writeSnapshot('{ not json');
+    const wrongDigest = makePin('command-registry@' + VERSION);
+    wrongDigest.digest = '0'.repeat(64);
+    const pinBadDigest = writeSnapshot(wrongDigest);
+
+    const p1 = runGate({ snapshotPath: fnPass });
+    assert.strictEqual(p1.status, 0, 'P1 exit 0; stdout=' + p1.stdout);
+    assert.match(p1.stdout, /pin PASS/);
+    assert.ok(!/LAGGING|READ FAILURE/.test(p1.stdout), 'P1 prints no failure');
+    ok('P1: framework-names PASS and pin PASS gives PASS');
+
+    for (const [label, pp] of [['older mapped_by', pinLag], ['empty mapped_by', pinNoStamp]]) {
+      const r = runGate({ snapshotPath: fnPass, pinPath: pp });
+      assert.notStrictEqual(r.status, 0, 'P2 ' + label + ' must exit non-zero');
+      assert.match(r.stdout, /pin LAGGING/);
+      assert.match(r.stdout, /verdict: LAGGING/, 'P2 ' + label + ': worst-of PASS and LAGGING is LAGGING; stdout=' + r.stdout);
+      assert.ok(!/READ FAILURE/.test(r.stdout), 'P2 ' + label + ' is never a read failure');
+    }
+    ok('P2 and P4a: a pin with an older or empty mapped_by is LAGGING; with framework-names PASS the verdict is LAGGING');
+
+    for (const [label, pp] of [['absent', pinAbsent], ['unparseable', pinBadJson], ['digest wrong', pinBadDigest]]) {
+      const r = runGate({ snapshotPath: fnPass, pinPath: pp });
+      assert.notStrictEqual(r.status, 0, 'P3 ' + label + ' must exit non-zero');
+      assert.match(r.stdout, /pin READ FAILURE/);
+      assert.match(r.stdout, /verdict: READ FAILURE/, 'P3 ' + label + ': worst-of PASS and READ FAILURE is READ FAILURE');
+    }
+    ok('P3 and P4b: an absent, unparseable or wrong-digest pin is a READ FAILURE; with framework-names PASS the verdict is READ FAILURE');
+
+    const p4c = runGate({ snapshotPath: fnLag, pinPath: pinBadDigest });
+    assert.notStrictEqual(p4c.status, 0);
+    assert.match(p4c.stdout, /verdict: READ FAILURE/, 'P4c: worst-of LAGGING and READ FAILURE is READ FAILURE');
+    const p4d = runGate({ snapshotPath: fnLag });
+    assert.notStrictEqual(p4d.status, 0);
+    assert.match(p4d.stdout, /verdict: LAGGING/, 'P4d: framework-names LAGGING and pin PASS gives LAGGING');
+    ok('P4: the verdict is the worst of the two halves (READ FAILURE, LAGGING, PASS)');
+
+    const p5 = runGate({ snapshotPath: fnPass, pinPath: pinAbsent, dryRun: true });
+    assert.strictEqual(p5.status, 0, 'P5 dry-run returns 0');
+    assert.match(p5.stdout, /DRY RUN/);
+    assert.match(p5.stdout, /pin READ FAILURE/);
+    ok('P5: under dry-run a pin READ FAILURE reports and returns 0');
   }
 
   // S7: refresh-framework-names.cjs stamp support.

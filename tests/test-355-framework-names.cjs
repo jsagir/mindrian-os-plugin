@@ -294,6 +294,33 @@ async function legG_runLive() {
     check('G5: usable primary -> not usedFallback', !res.usedFallback);
     check('G5: usable primary -> writes once', writes.length === 1);
   }
+
+  // G6 (Phase 409 P1): a second output file. With an injected callTool the same run also writes the Theo method
+  // pin (names and ids only); the injected askOp alone (G4, G5) writes no pin.
+  {
+    const writes = [];
+    const snap = {
+      build_stamp: { sha: 'f'.repeat(40) },
+      user_jobs: [{ id: 'explore' }],
+      biases: [{ id: 'bias:human:anchoring' }],
+      recipes: [{ id: 'alpha-recipe', version: 1, status: 'approved', title: 'Alpha recipe' }],
+    };
+    const recipeReply = { refusals: [], recipes: [{ recipe_id: 'alpha-recipe', version: 1, status: 'approved', title: 'Alpha recipe', user_jobs: ['explore'], steps: [{ step_index: 0, frameworks: [{ name: 'Alpha', position: 1 }] }] }] };
+    const res = await refresh.runLive({
+      askOp: async () => ({ count: refresh.MIN_LIVE_NAMES, rows: manyRows(refresh.MIN_LIVE_NAMES) }),
+      callTool: async (tool) => (tool === 'vocabulary_snapshot' ? snap : recipeReply),
+      prior: { framework_names: [], curated_extras: [] },
+      now: new Date('2026-09-23T00:00:00Z'),
+      pluginVersion: '9.9.9',
+      pinPath: '/never/written/theo-method-pin.json',
+      write: (p, s) => writes.push(['names', p, s]),
+      writePin: (p, s) => writes.push(['pin', p, s]),
+    });
+    check('G6: injected callTool -> ok:true', res.ok === true, res.message);
+    check('G6: writes the names file and the pin file', writes.map((w) => w[0]).join(',') === 'names,pin');
+    check('G6: the pin goes to the pin path', writes[1] && writes[1][1] === '/never/written/theo-method-pin.json');
+    check('G6: the pin validates', writes[1] && refresh.validateMethodPin(writes[1][2], { allowMissingMappedBy: true }).length === 0);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -314,6 +341,7 @@ function legH_checkAgainstCommittedFile() {
   const r = spawnSync(process.execPath, [MODULE_PATH, '--check'], { cwd: REPO, encoding: 'utf8' });
   check('--check subprocess against data/framework-names.json exits 0 (green after Task 2)', r.status === 0, 'status=' + r.status + ' stdout=' + r.stdout + ' stderr=' + r.stderr);
   check('--check subprocess message matches in-process runCheck() outcome (green after Task 2)', (r.status === 0) === inProcess.ok);
+  check('--check also validates data/theo-method-pin.json (Phase 409 P1)', /theo-method-pin\.json OK/.test(r.stdout), r.stdout);
 }
 
 // ---------------------------------------------------------------------------

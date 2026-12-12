@@ -69,6 +69,17 @@
  * when that stamp is absent or names an older version. --check accepts a
  * snapshot with or without the stamp.
  *
+ * THEO METHOD PIN (Phase 409 P1, design Section 17): --live also reads
+ * `vocabulary_snapshot {}` once and `method_recipe { recipe_id }` once per
+ * snapshot recipe, through brain-client callTool (lazily required, injectable
+ * as deps.callTool), and writes data/theo-method-pin.json: recipe ids,
+ * versions, statuses, titles, user jobs and step framework names, the user
+ * job ids and the bias ids, with a sha256 digest. Names and ids only, never a
+ * recipe text field (the IP rule above). A degraded pin read writes NO file
+ * and exits 4. --check also validates the pin offline: schema, types, sorted
+ * lists, digest, every recipe sidecar id in the pin, and user_job_ids equal
+ * to JOB_VOCABULARY.
+ *
  * No em-dashes (CLAUDE.md HARD RULE). Hyphens only.
  */
 
@@ -82,6 +93,22 @@ const DEFAULT_COMMANDS_DIR = path.join(REPO_ROOT, 'commands');
 // Phase 395 plan 10 (ruling 22): the job statements file and its composer and validator. framework-jobs.cjs uses
 // node built-ins only, so requiring it here never loads brain-client.
 const DEFAULT_FW_JOBS_PATH = path.join(REPO_ROOT, 'data', 'framework-jobs.json');
+// Phase 409 P1 (design Section 17): the Theo method pin. The pure pin functions live in lib/core/theo-method-pin.cjs
+// (node built-ins and section-registry only, so --check stays offline); this script adds the wire read.
+const THEO_PIN = require(path.join(REPO_ROOT, 'lib', 'core', 'theo-method-pin.cjs'));
+const {
+  PIN_SCHEMA,
+  PIN_TOP_KEYS,
+  PIN_RECIPE_KEYS,
+  RECIPE_ID_RE,
+  DEFAULT_PIN_PATH,
+  DEFAULT_SIDECAR_PATHS,
+  canonicalJson,
+  pinDigest,
+  buildMethodPin,
+  validateMethodPin,
+  pinDriftErrors,
+} = THEO_PIN;
 const FJ = require(path.join(REPO_ROOT, 'lib', 'core', 'framework-jobs.cjs'));
 
 // D-51: a live/fallback read carrying fewer names than the CURRENT committed
@@ -501,6 +528,53 @@ function loadDefaultQuery() {
   return require(path.join(REPO_ROOT, 'lib', 'core', 'brain-client.cjs')).query;
 }
 
+function loadDefaultCallTool() {
+  // Lazy require, only on the real wire path of runLive() (no injected askOp and no injected callTool).
+  return require(path.join(REPO_ROOT, 'lib', 'core', 'brain-client.cjs')).callTool;
+}
+
+// readPinSources(callTool): vocabulary_snapshot {} once, then method_recipe { recipe_id } once per snapshot
+// recipe. Returns { ok: true, snapshot, recipes } only when every answer is clean; else { ok: false, reason }.
+// Generic handles only: an empty object and recipe ids (Part 8).
+async function readPinSources(callTool) {
+  if (typeof callTool !== 'function') return { ok: false, reason: 'no callTool function' };
+  let snap;
+  try {
+    snap = await callTool('vocabulary_snapshot', {});
+  } catch (_e) {
+    return { ok: false, reason: 'vocabulary_snapshot threw' };
+  }
+  if (!snap || typeof snap !== 'object' || snap.degraded || snap.error || snap.egress_blocked || snap.tier_denied) {
+    return { ok: false, reason: 'vocabulary_snapshot was unavailable or degraded' };
+  }
+  if (!Array.isArray(snap.recipes) || !Array.isArray(snap.user_jobs) || !Array.isArray(snap.biases)) {
+    return { ok: false, reason: 'vocabulary_snapshot carries no recipes, user_jobs or biases array' };
+  }
+  if (snap.recipes.length === 0 || snap.user_jobs.length === 0) {
+    return { ok: false, reason: 'vocabulary_snapshot has no recipes or no user jobs' };
+  }
+  const recipes = [];
+  for (const row of snap.recipes) {
+    const id = row && typeof row.id === 'string' ? row.id : null;
+    if (!id || !RECIPE_ID_RE.test(id)) return { ok: false, reason: 'vocabulary_snapshot names a recipe id that is not a slug' };
+    let res;
+    try {
+      res = await callTool('method_recipe', { recipe_id: id });
+    } catch (_e) {
+      return { ok: false, reason: 'method_recipe ' + id + ' threw' };
+    }
+    if (!res || typeof res !== 'object' || res.degraded || res.error || res.egress_blocked || res.tier_denied) {
+      return { ok: false, reason: 'method_recipe ' + id + ' was unavailable or degraded' };
+    }
+    if (Array.isArray(res.refusals) && res.refusals.length > 0) return { ok: false, reason: 'method_recipe ' + id + ' answered with a refusal' };
+    const list = Array.isArray(res.recipes) ? res.recipes : [];
+    const rec = list.find((r) => r && (r.recipe_id === id || r.id === id));
+    if (!rec || !Array.isArray(rec.steps)) return { ok: false, reason: 'method_recipe ' + id + ' did not serve the recipe' };
+    recipes.push(rec);
+  }
+  return { ok: true, snapshot: snap, recipes: recipes };
+}
+
 // ---------------------------------------------------------------------------
 // runLive(deps) -- the --live flow. Never calls process.exit; returns
 // { ok, code, message, snapshot?, usedFallback? } so both the CLI and a test
@@ -559,6 +633,8 @@ async function runLive(deps) {
   if (typeof d.readMappedBy === 'function') readMappedBy = d.readMappedBy;
   else if (typeof d.askOp !== 'function') readMappedBy = readDefaultMappedBy;
   let stampMissing = false;
+  let stampMappedBy = '';
+  let stampVersion = '';
   if (readMappedBy) {
     let mappedBy = '';
     try {
@@ -568,6 +644,8 @@ async function runLive(deps) {
     }
     mappedBy = typeof mappedBy === 'string' ? mappedBy.trim() : '';
     const pluginVersion = typeof d.pluginVersion === 'string' && d.pluginVersion ? d.pluginVersion : readRepoVersionSafe();
+    stampMappedBy = mappedBy;
+    stampVersion = pluginVersion;
     if (mappedBy && pluginVersion) {
       snapshot.theo_stamp = { mapped_by: mappedBy, plugin_version: pluginVersion, refreshed_at: now.toISOString() };
     } else {
@@ -657,11 +735,57 @@ async function runLive(deps) {
       ' drafts).'
     : '';
 
+  // Phase 409 P1 (design Section 17): the Theo method pin is read and checked BEFORE anything is written, so a
+  // degraded pin read writes no file (exit 4). The default reader runs only on the real wire path (no injected
+  // askOp); a test injects callTool. An injected askOp alone reads no pin and writes no pin.
+  let readPin = null;
+  if (typeof d.callTool === 'function') readPin = () => readPinSources(d.callTool);
+  else if (typeof d.askOp !== 'function') readPin = () => readPinSources(loadDefaultCallTool());
+  const pinPath = d.pinPath || DEFAULT_PIN_PATH;
+  let pin = null;
+  if (readPin) {
+    let pulled = null;
+    try {
+      pulled = await readPin();
+    } catch (_e) {
+      pulled = null;
+    }
+    if (!pulled || pulled.ok !== true) {
+      return {
+        ok: false,
+        code: 4,
+        reason: 'pin_unreadable',
+        message: 'Theo method pin read was degraded or incomplete (' + (pulled && pulled.reason ? pulled.reason : 'no answer') + '). Writing nothing.',
+      };
+    }
+    pin = buildMethodPin(pulled.snapshot, pulled.recipes, {
+      mapped_by: stampMappedBy,
+      plugin_version: stampVersion || (typeof d.pluginVersion === 'string' && d.pluginVersion ? d.pluginVersion : readRepoVersionSafe()),
+      refreshed_at: now.toISOString(),
+    });
+    const pinErrors = validateMethodPin(pin, { allowMissingMappedBy: true });
+    if (pinErrors.length > 0) {
+      return {
+        ok: false,
+        code: 4,
+        reason: 'invalid_pin',
+        message: 'Built Theo method pin failed its own validation, writing nothing: ' + pinErrors.slice(0, 5).join('; '),
+      };
+    }
+  }
+  const pinNote = pin
+    ? ' Also wrote ' + pinPath + ' (' + pin.recipes.length + ' recipes, ' + pin.user_job_ids.length + ' user jobs, ' + pin.bias_ids.length + ' biases, digest ' + pin.digest + ').'
+    : '';
+
   const write = typeof d.write === 'function' ? d.write : (p, s) => atomicWriteJSON(p, s);
   write(fwNamesPath, snapshot);
   if (jobsSnapshot) {
     const writeJobs = typeof d.writeJobs === 'function' ? d.writeJobs : (p, s) => atomicWriteJSON(p, s);
     writeJobs(fwJobsPath, jobsSnapshot);
+  }
+  if (pin) {
+    const writePin = typeof d.writePin === 'function' ? d.writePin : (p, s) => atomicWriteJSON(p, s);
+    writePin(pinPath, pin);
   }
 
   if (stampMissing) {
@@ -676,7 +800,8 @@ async function runLive(deps) {
         fwNamesPath +
         ' names WITHOUT a theo_stamp: Theo mappedBy (or the repo version) could not be read. ' +
         'The release gate (RULE 5 place 9) will refuse until this command runs again with Theo reachable.' +
-        jobsNote,
+        jobsNote +
+        pinNote,
     };
   }
 
@@ -684,6 +809,7 @@ async function runLive(deps) {
     ok: true,
     code: 0,
     snapshot,
+    pin,
     usedFallback,
     message:
       'Wrote ' +
@@ -697,7 +823,8 @@ async function runLive(deps) {
       ' stale-dropped' +
       (usedFallback ? ', via bucketed fallback' : '') +
       ')' +
-      jobsNote,
+      jobsNote +
+      pinNote,
   };
 }
 
@@ -750,10 +877,25 @@ function runCheck(deps) {
     jobsNote = '; ' + fwJobsPath + ' OK (job statements of ' + jobs.counts.frameworks + ' frameworks, hash verified)';
   }
 
+  // Phase 409 P1 (design Section 17): the Theo method pin, validated offline. It is committed, so an absent pin is
+  // an error here (the doctor point reports it as a WARN).
+  const pinPath = d.pinPath || DEFAULT_PIN_PATH;
+  let pin;
+  try {
+    pin = JSON.parse(fs.readFileSync(pinPath, 'utf8'));
+  } catch (e) {
+    return { ok: false, code: 1, message: 'Cannot read or parse ' + pinPath + ': ' + (e && e.message ? e.message : String(e)) };
+  }
+  const pinErrors = validateMethodPin(pin).concat(pinDriftErrors(pin, { sidecarPaths: d.sidecarPaths, jobVocabulary: d.jobVocabulary }));
+  if (pinErrors.length > 0) {
+    return { ok: false, code: 1, message: pinPath + ' failed validation: ' + pinErrors.slice(0, 10).join('; ') };
+  }
+  const pinNote = '; ' + pinPath + ' OK (' + pin.recipes.length + ' recipes, digest verified, user jobs equal JOB_VOCABULARY)';
+
   return {
     ok: true,
     code: 0,
-    message: fwNamesPath + ' OK (' + snapshot.framework_names.length + ' names, hash verified)' + jobsNote,
+    message: fwNamesPath + ' OK (' + snapshot.framework_names.length + ' names, hash verified)' + jobsNote + pinNote,
   };
 }
 
@@ -770,10 +912,14 @@ function printHelp() {
       '           writes data/framework-jobs.json (job statements and',
       '           their status marks only, ruling 22; one pws_backed',
       '           mark each, rulings 27 and 28); a degraded or',
-      '           partial read writes neither file (exit 4)',
+      '           partial read writes neither file (exit 4); also',
+      '           writes data/theo-method-pin.json (recipe ids and',
+      '           names only, Phase 409 P1)',
       '  --check  offline: validates the committed snapshot and',
       '           recomputes its hash; never loads brain-client;',
       '           also validates data/framework-jobs.json if present',
+      '           and data/theo-method-pin.json (digest, sidecar ids,',
+      '           user jobs equal JOB_VOCABULARY)',
       '  --help   this message',
     ].join('\n')
   );
@@ -823,4 +969,15 @@ module.exports = {
   CYPHER_JOBS_PREFIX,
   CYPHER_JOBS_OTHER,
   CYPHER_JOBS_COUNT,
+  PIN_SCHEMA,
+  PIN_TOP_KEYS,
+  PIN_RECIPE_KEYS,
+  DEFAULT_PIN_PATH,
+  DEFAULT_SIDECAR_PATHS,
+  canonicalJson,
+  pinDigest,
+  buildMethodPin,
+  validateMethodPin,
+  pinDriftErrors,
+  readPinSources,
 };
