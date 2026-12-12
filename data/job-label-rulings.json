@@ -1,6 +1,6 @@
 {
   "schema": "mos.job-label-rulings/1",
-  "_note": "Owner ruling of 2026-11-24 (Phase 399, D-07). 26 accepted command job labels are applied by scripts/apply-job-labels.cjs. 2 held pairs and 5 doubtful existing labels are listed for owner review and are not changed. Taxonomy hooks that disagree with the registry are resolved by an accepted label or stay open for owner review (I-02, no guess). The proposals came from a Gemini Decision run kept in the private research trail. Labels only, no probability. Hyphens only. The owner_direct pairs are owner rulings of 2026-11-25 (Phase 400.2) and are not proposals of the Phase 399 model run.",
+  "_note": "Owner ruling of 2026-11-24 (Phase 399, D-07). 26 accepted command job labels are applied by scripts/apply-job-labels.cjs. 2 held pairs and 5 doubtful existing labels are listed for owner review and are not changed. Taxonomy hooks that disagree with the registry are resolved by an accepted label or stay open for owner review (I-02, no guess). The proposals came from a Gemini Decision run kept in the private research trail. Labels only, no probability. Hyphens only. The owner_direct pairs are owner rulings of 2026-11-25 (Phase 400.2) and are not proposals of the Phase 399 model run. 2026-12-12: owner card removed validate-idea from the two refresh utilities; listed in owner_removed.",
   "ruled_at": "2026-11-24",
   "accepted": [
     {
@@ -174,16 +174,6 @@
       "status": "owner_review_not_changed"
     },
     {
-      "job": "validate-idea",
-      "command": "/mos:dial-memory-refresh",
-      "status": "owner_review_not_changed"
-    },
-    {
-      "job": "validate-idea",
-      "command": "/mos:feynman-timeline-refresh",
-      "status": "owner_review_not_changed"
-    },
-    {
       "job": "compare-options",
       "command": "/mos:models",
       "status": "owner_review_not_changed"
@@ -219,6 +209,20 @@
       "job": "decide-pursue",
       "command": "/mos:validate-proposition",
       "status": "resolved_by_accepted"
+    }
+  ],
+  "owner_removed": [
+    {
+      "job": "validate-idea",
+      "command": "/mos:dial-memory-refresh",
+      "status": "owner_removed",
+      "ruled_at": "2026-12-12"
+    },
+    {
+      "job": "validate-idea",
+      "command": "/mos:feynman-timeline-refresh",
+      "status": "owner_removed",
+      "ruled_at": "2026-12-12"
     }
   ]
 }

@@ -743,12 +743,11 @@
       "body_shape": "E",
       "layer": "context",
       "serves_jtbd": [
-        "validate-idea",
         "audit-room"
       ],
       "teaching": "When a section's Dial Memory feels stale, /mos:dial-memory-refresh rebuilds the auto-section from the SELECTED_REACH / PIVOTED / DRSCH relationship layer. Human-authored prose stays byte-preserved.",
-      "jtbd_label": "Validate Idea",
-      "jtbd_summary": "Test if an idea / hypothesis / claim holds up under scrutiny.",
+      "jtbd_label": "Audit Room",
+      "jtbd_summary": "Audit Data Room health - gaps, drift, evidence tier, decision quality.",
       "job_sentence": {
         "when": "the record of choices in a section feels stale",
         "want": "to rebuild its automatic part from my recorded selections and pivots",
@@ -1196,12 +1195,11 @@
       "body_shape": "E",
       "layer": "context",
       "serves_jtbd": [
-        "validate-idea",
         "audit-room"
       ],
       "teaching": "When a section's FEYNMAN.md timeline feels stale, /mos:feynman-timeline-refresh rebuilds the auto-section from the memory event log. Human-authored prose stays byte-preserved.",
-      "jtbd_label": "Validate Idea",
-      "jtbd_summary": "Test if an idea / hypothesis / claim holds up under scrutiny.",
+      "jtbd_label": "Audit Room",
+      "jtbd_summary": "Audit Data Room health - gaps, drift, evidence tier, decision quality.",
       "job_sentence": {
         "when": "the timeline of plain explanations in a section feels stale",
         "want": "to rebuild its automatic part from the memory event log while my own prose stays untouched",

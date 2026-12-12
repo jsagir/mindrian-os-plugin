@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 'use strict';
 // Phase 399-02 Task 2: pin the owner job-label ruling of 2026-11-24 (D-07, I-02).
-// Legs L1 to L8. L8 is the mutation control: --check must exit 1 on a registry that misses an accepted pair.
+// Legs L1 to L9. L8 is the mutation control: --check must exit 1 on a registry that misses an accepted pair.
+// 2026-12-12 (Theo readers PR): two pairs moved from doubtful_existing to owner_removed by the owner card.
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -31,12 +32,13 @@ const taxonomy = read('lib/hmi/jtbd-taxonomy.json');
 const jobsOf = new Map(registry.commands.map((c) => [c.command, c.serves_jtbd || []]));
 const pairKey = (p) => p.job + ' on ' + p.command;
 
-check('L0. rulings file has the schema, the date and the expected counts (26, 2, 5, 6, owner_direct 8)', () => {
+check('L0. rulings file has the schema, the date and the expected counts (26, 2, 3, 6, owner_direct 8, owner_removed 2)', () => {
   assert.equal(rulings.schema, 'mos.job-label-rulings/1');
   assert.equal(rulings.ruled_at, '2026-11-24');
   assert.equal(rulings.accepted.length, 26);
   assert.equal(rulings.held.length, 2);
-  assert.equal(rulings.doubtful_existing.length, 5);
+  assert.equal(rulings.doubtful_existing.length, 3);
+  assert.equal(rulings.owner_removed.length, 2);
   assert.equal(rulings.taxonomy_disagreements.length, 6);
   // Phase 400.2: owner_direct holds the 8 owner rulings of 2026-11-25 for /mos:persona, apart from the D-07 list.
   assert.equal(rulings.owner_direct.length, 8);
@@ -85,7 +87,7 @@ check('L4. taxonomy disagreements: each live one is listed; resolved ones are ac
 
 check('L5. every job is in the closed vocabulary and every command is a registry command', () => {
   const ids = new Set(vocab.ids);
-  const all = [].concat(rulings.accepted, rulings.owner_direct || [], rulings.held, rulings.doubtful_existing, rulings.taxonomy_disagreements);
+  const all = [].concat(rulings.accepted, rulings.owner_direct || [], rulings.held, rulings.doubtful_existing, rulings.taxonomy_disagreements, rulings.owner_removed);
   const badJobs = all.filter((p) => !ids.has(p.job)).map(pairKey);
   const badCmds = all.filter((p) => !jobsOf.has(p.command)).map(pairKey);
   assert.deepEqual(badJobs, []);
@@ -145,6 +147,15 @@ check('L8. mutation control: --check exits 1 on a registry that misses one accep
     assert.equal(good.status, 0);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+check('L9. no owner_removed pair is in the registry', () => {
+  const present = rulings.owner_removed.filter((p) => (jobsOf.get(p.command) || []).includes(p.job)).map(pairKey);
+  assert.deepEqual(present, []);
+  for (const p of rulings.owner_removed) {
+    assert.equal(p.status, 'owner_removed');
+    assert.equal(p.ruled_at, '2026-12-12');
   }
 });
 

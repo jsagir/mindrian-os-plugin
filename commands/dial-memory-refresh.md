@@ -8,7 +8,7 @@ hitl_why: "It offers a single refresh action to approve or defer."
 # Phase 267.3-06, ruled in 267.3-CLASSIFICATION.md (Row 7): first delivery at commands/dial-memory-refresh.md:57, an F.0 Action Report of sections refreshed/skipped/failed, a regeneration-status report.
 interactive_first_reward: "--none (diagnostic surface)"
 argument-hint: "[--all | --section <slug>]"
-serves_jtbd: ["validate-idea", "audit-room"]
+serves_jtbd: ["audit-room"]
 job_when: "the record of choices in a section feels stale"
 job_want: "to rebuild its automatic part from my recorded selections and pivots"
 job_so: "see the paths I chose while my own prose stays untouched"
