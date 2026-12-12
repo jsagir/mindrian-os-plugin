@@ -261,7 +261,7 @@ check('T3b the on-stop line sits right after ROOM_DIR is resolved, outside the r
   const line = all[i];
   assert(line.includes('<(tail -c 8388608'), 'process substitution');
   assert(!/tail[^<]*\|\s*grep/.test(line), 'no tail | grep pipe');
-  assert(line.includes('grep -qF recipe_offer'), 'pre-check without quotes');
+  assert(line.includes("grep -qF 'recipe_offer\\\"'"), 'pre-check ends in the escaped quote of the JSONL (P8 run 8)');
 });
 
 check('T3b the pre-check matches the real fixture (escaped quotes) and starts the script', () => {
@@ -285,6 +285,19 @@ check('T3b no recipe_offer in the transcript: no match, no node start', () => {
   assert(!fs.existsSync(path.join(dir, 'STARTED')), 'no node start');
   const r2 = runLine(dir, path.join(SCRATCH, 'absent.jsonl'), room);
   assert(r2.status === 0 && /AFTER_LINE/.test(r2.stdout) && !fs.existsSync(path.join(dir, 'STARTED')), 'absent transcript');
+});
+
+check('T3b a transcript holding only the theo_recipe_offered event (context_assemble output), no offer: no node start', () => {
+  // P8 2026-12-12, live run 8 step 12: the bare pattern matched theo_recipe_offered on every turn after the first offer.
+  const room = mkRoom('t3b-event');
+  const f = path.join(SCRATCH, 't3b-event.jsonl');
+  const inner = JSON.stringify({ ok: true, memory: [{ event_type: 'theo_recipe_offered', dedupe_key: 'theo_recipe_offered:decision-audit:compare-options' }] }, null, 2);
+  fs.writeFileSync(f, JSON.stringify({ type: 'user', message: { content: [{ type: 'tool_result', content: [{ type: 'text', text: inner }] }] } }) + '\n');
+  assert(fs.readFileSync(f, 'utf8').includes('theo_recipe_offered'), 'fixture holds the event name');
+  const dir = stubDir('stub-event');
+  const r = runLine(dir, f, room);
+  assert(r.status === 0 && /AFTER_LINE/.test(r.stdout), 'line exits 0');
+  assert(!fs.existsSync(path.join(dir, 'STARTED')), 'no node start');
 });
 
 check('T3b a 9 MB transcript with the offer in the last 8 MB matches (E1), and the module finds it', () => {
