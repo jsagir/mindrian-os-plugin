@@ -292,6 +292,34 @@ test('R5: only clean answers are stored', async () => {
   assert.equal(toolCount('method_recipe'), 2);
 });
 
+test('R5c: malformed tool answers are refused, uncached, and retried on the next read', async () => {
+  const tools = [
+    ['method_recipe', () => bc.methodRecipe({ recipe_id: 'decision-audit' }), RECIPE],
+    ['method_biases', () => bc.methodBiases('Ackoff Pyramid'), BIASES],
+    ['method_claims', () => bc.methodClaims('Assumption Challenging'), CLAIMS],
+    ['vocabulary_snapshot', () => bc.vocabularySnapshot(), VOCAB],
+  ];
+  for (const [tool, read, good] of tools) {
+    stub.tool[tool] = [{ payload: {} }, { payload: { text: 'Unexpected upstream failure' } }, { payload: good }];
+    for (let i = 0; i < 2; i++) {
+      assert.deepEqual(await read(), { status: 'refused', data: null, cached: false }, tool);
+    }
+    assert.equal((await read()).status, 'served', tool);
+    assert.equal((await read()).cached, true, tool);
+    assert.equal(toolCount(tool), 3, tool);
+  }
+});
+
+test('R7c: direct brain_ask refuses the shim-only field before any fetch', async () => {
+  const result = await bc.callTool('brain_ask', {
+    question: 'which framework sequence fits an ill-defined problem',
+    method_view: { name: 'Private local title', depth: 'full' },
+  });
+  assert.equal(result.error, 'egress_blocked');
+  assert.equal(result.egress_class, 'method_view_refused');
+  assert.equal(stub.calls.length, 0);
+});
+
 test('R5b: the cache holds at most 64 keys, oldest out', async () => {
   for (let i = 0; i < 65; i++) {
     bc._methodCacheStoreForTest('k' + i, { status: 'served', data: { i: i } }, 0);
@@ -369,7 +397,7 @@ test('R8: each classification arm; refusals: [] is served', () => {
   assert.equal(c('method_claims', CLAIMS), 'served');
   assert.equal(c('method_claims', claimsRefusal('METHOD_NOT_FOUND')), 'unknown_framework');
   assert.equal(c('method_claims', claimsRefusal('METHOD_NAME_AMBIGUOUS')), 'refused');
-  // vocabulary_snapshot takes the generic path.
+  // vocabulary_snapshot requires its own success shape.
   assert.equal(c('vocabulary_snapshot', VOCAB), 'served');
   // The generic arms still come first.
   assert.equal(c('method_recipe', null), 'brain_unavailable');

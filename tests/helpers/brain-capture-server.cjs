@@ -167,11 +167,14 @@ function startCaptureServer() {
         }
         if (byName && typeof byName === 'object') {
           res.writeHead(byName.status || 200, Object.assign({ 'Content-Type': 'text/event-stream' }, byName.headers || {}));
-          res.end(
+          const send = () => res.end(
             byName.body !== undefined
               ? byName.body
               : 'data: ' + JSON.stringify({ jsonrpc: '2.0', id: parsed.id, result: { content: [{ type: 'text', text: JSON.stringify({ ok: true }) }] } }) + '\n'
           );
+          if (typeof byName.onFinish === 'function') res.once('finish', byName.onFinish);
+          if (byName.delayMs > 0) setTimeout(send, byName.delayMs);
+          else send();
           return;
         }
         if (Array.isArray(toolScriptState.script) && toolScriptState.script.length > 0) {

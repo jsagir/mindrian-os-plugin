@@ -147,8 +147,16 @@ typed('TR5 theo_find_job {job_tags 3, problem_type, suspected_biases 5}',
   { job_tags: pin.user_job_ids.slice(0, 3), problem_type: 'Wicked', suspected_biases: pin.bias_ids.slice(0, 5) }, 'theo_find_job');
 typed('TR5 theo_find_job {suspected_biases []}', { job_tags: [JOB], suspected_biases: [] }, 'theo_find_job');
 typed('TR6 theo_method_step view by recipe', { action: 'view', recipe_id: RID, step_id: RID + '@v1#01', definition_version: 'recipe:' + RID + '@v1' }, 'theo_method_step');
-typed('TR6 theo_method_step view by method, process step id',
-  { action: 'view', method: H1, step_id: 'phase42::framework::six-thinking-hats::step-one', problem_type: 'IllDefined' }, 'theo_method_step');
+typed('TR6 theo_method_step view by method without optional ids',
+  { action: 'view', method: H1, problem_type: 'IllDefined' }, 'theo_method_step');
+declines('TR6 a process step needs proof for the selected method',
+  { action: 'view', method: H1, step_id: 'phase42::framework::six-thinking-hats::step-one' }, 'theo_method_step');
+declines('TR6 a different recipe version is unverified',
+  { action: 'view', recipe_id: RID, definition_version: 'recipe:' + RID + '@v2' }, 'theo_method_step');
+declines('TR6 a position outside the pinned step list is unverified',
+  { action: 'view', recipe_id: RID, step_id: RID + '@v1#99' }, 'theo_method_step');
+declines('TR6 a step from a different recipe is unverified',
+  { action: 'view', recipe_id: RID, step_id: 'file-a-source@v1#01' }, 'theo_method_step');
 typed('TR6 theo_method_step report_complete',
   { action: 'report_complete', recipe_id: RID, step_id: RID + '@v1#02', declared_field_ids: ['expected_output', 'ask_answer'], skip_reason: 'person_declined' },
   'theo_method_step');
@@ -163,6 +171,24 @@ declines('TD2 neither key of the exactlyOne pair declines', { action: 'view' }, 
 declines('TD3 a recipe id outside the pin declines', { recipe_id: 'not-a-recipe' }, 'method_recipe');
 declines('TD3 a claim_type outside the enum declines', { method: H1, claim_type: 'FEEDS_INTO' }, 'method_claims');
 declines('TD3 an action outside the enum declines', { action: 'delete', recipe_id: RID }, 'theo_method_step');
+{
+  const local = ['sample', 'room', 'label'];
+  const toolName = 'mcp__theo__theo_method_step';
+  const lexicon = [{ kind: 'slug', tokens: local, needle: ' ' + local.join(' ') + ' ' }];
+  for (const field of ['step_id', 'definition_version']) {
+    const value = field === 'step_id'
+      ? 'phase42::framework::six-thinking-hats::' + local.join('-')
+      : 'method:' + local.join('-') + '@0000000000000000';
+    const r = g.classify({ action: 'view', method: H1, [field]: value }, { toolName, lexicon });
+    ok('TR6 the room scan checks an unverified ' + field, r.verdict === 'block' && r.class === 'room_content', r.verdict + '/' + r.class);
+  }
+  const words = ['swot', 'analysis'];
+  const r = g.classify({ action: 'view', method: H1, step_id: words.join(' ') }, {
+    toolName,
+    lexicon: [{ kind: 'slug', tokens: words, needle: ' ' + words.join(' ') + ' ' }],
+  });
+  ok('TR6 an invalid id still reaches the room scan when its words are known methodology', r.class === 'room_content', r.verdict + '/' + r.class);
+}
 declines('TD3 a bias id outside the pin declines', { job_tags: [JOB], suspected_biases: ['bias:human:invented'] }, 'theo_find_job');
 declines('TD3 a free-text step_id declines', { action: 'view', recipe_id: RID, step_id: 'my startup step' }, 'theo_method_step');
 declines('TD3 a non-boolean sections declines', { sections: 'yes' }, 'vocabulary_snapshot');
