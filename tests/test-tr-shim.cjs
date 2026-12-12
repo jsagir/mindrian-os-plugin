@@ -372,7 +372,7 @@ async function main() {
     await leg('H13: the brain_ask description holds the branch Y sentence; method_view is strict', async () => {
       const list = await shim.request('tools/list', {});
       const t = list.result.tools.find((x) => x.name === 'brain_ask');
-      assert.ok(t.description.endsWith(' Optional method_view names a recipe title or a method name shown in an earlier method_context, to read that recipe or method; it never leaves this machine.'), t.description);
+      assert.ok(t.description.endsWith(' Optional method_view names a recipe title or a method name shown in an earlier method_context, to read that whole recipe or method; the name is matched on this machine, and only a pinned recipe id or a canonical method name is sent.'), t.description);
       const mv = t.inputSchema.properties.method_view;
       assert.ok(mv && mv.additionalProperties === false, JSON.stringify(mv));
       assert.deepEqual(mv.properties.depth.enum, ['next_step', 'full']);
