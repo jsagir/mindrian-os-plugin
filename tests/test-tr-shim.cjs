@@ -313,6 +313,20 @@ async function main() {
       assert.equal(JSON.stringify(capture.captured).indexOf('No Such Recipe'), -1, 'the name never reaches the wire');
     });
 
+    await leg('H8b: a recipe asked by its slug or id spelling resolves to the pinned title (P8 live run 9)', async () => {
+      const seen = [];
+      for (const name of ['decision-audit', 'Decision_Audit', 'DECISION AUDIT']) {
+        replies();
+        const r = await shim.ask({ question: QUESTION, method_view: { name, depth: 'full' } });
+        assert.notEqual(r.env.method_context.status, 'unknown_name', name + ' resolves');
+        assert.equal(r.env.method_context.kind, 'recipe_offer', name + ' gives the recipe view');
+        for (const c of callsNamed('method_recipe')) seen.push(c.arguments);
+      }
+      // The shared shim process may serve the recipe from cache (earlier legs read it); any read that does go out
+      // carries only the pinned id, never the asked spelling.
+      for (const a of seen) assert.deepEqual(a, { recipe_id: 'decision-audit' });
+    });
+
     await leg('H9: the hook verdict with method_view equals the verdict without; a bad method_view blocks', async () => {
       const shimName = 'mcp__plugin_mos_mindrian-brain__brain_ask';
       const mv = { name: 'Decision audit', depth: 'full' };
