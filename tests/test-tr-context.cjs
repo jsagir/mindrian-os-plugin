@@ -406,8 +406,8 @@ test('C12: howToFor', () => {
 });
 
 // P5 (2026-12-12): methodContextForAsk is filled (tests/test-tr-shim.cjs holds its legs); a call with no chain
-// and no method_view still resolves to null. methodContextForPull stays the skeleton until P6b.
-test('C13: the reader re-exports resolve; no chain and no method_view give null; the pull side is still the skeleton', async () => {
+// and no method_view still resolves to null. P6b fills methodContextForPull: no room, no chain gives null.
+test('C13: the reader re-exports resolve; no chain and no method_view give null; the pull side is filled behind the gate', async () => {
   const cr = require(path.join(ROOT, 'lib', 'brain', 'chain-recommender.cjs'));
   const reader = require(path.join(ROOT, 'lib', 'brain', 'method-context-reader.cjs'));
   assert.equal(typeof cr.methodContextForPull, 'function');
@@ -419,7 +419,11 @@ test('C13: the reader re-exports resolve; no chain and no method_view give null;
   const src = fs.readFileSync(path.join(ROOT, 'lib', 'brain', 'method-context-reader.cjs'), 'utf8');
   const code = src.split('\n').map((l) => l.replace(/\/\/.*$/, '')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.ok(!/\b(is|ensure)Available\s*\(/.test(code), 'an availability guard in the reader');
-  assert.ok(/function methodContextForPull\(_args\) \{\s*return Promise\.resolve\(null\);\s*\}/.test(code), 'the pull side is the P4 skeleton until P6b');
+  // P6b (2026-12-12): the pull side is filled (tests/test-tr-tripwire.cjs holds its legs); the skeleton pin moved
+  // to a check that the filled function exists and the re-export sits behind the chain gate.
+  assert.ok(/async function methodContextForPull\(args\)/.test(code), 'the pull side is filled');
+  const crSrc = fs.readFileSync(path.join(ROOT, 'lib', 'brain', 'chain-recommender.cjs'), 'utf8');
+  assert.ok(/methodContextForPull: \(\.\.\.a\) => \(_theoReachAllowed\(\)/.test(crSrc), 'the pull re-export sits behind the chain gate');
 });
 
 test('C14: composeSayLines, line by line', () => {

@@ -4,13 +4,14 @@
  * tests/test-tr-tripwire.cjs (Phase 409, design r5 Section 6 and Section 21)
  *
  * "Offered once per room and job", across sessions. Plan P6a holds the write legs (T3, T3b, T5, T6, T7, T7b, T7c,
- * T11). Plan P6b adds the pull legs (T1, T2, T4, T8 to T10, T12) to this file.
+ * T11). Plan P6b holds the pull legs (T1, T2, T4, T8, T9, T9b, T10, T12) and G1 (the Phase 405 OR-28 gate).
+ * The pull legs run the method tools against a local capture server (tests/helpers/brain-capture-server.cjs).
  *
  * Fixtures (F7, D5): every transcript line is JSON.stringify of a real record copied from the r5 P0 session
  * tests/fixtures/409-tripwire/p0-r5-a1-records.json (records of A-1.jsonl). Only room_dir, the cwd and the
  * tool ids are replaced; a negative leg changes one named field more and says which. No hand-written JSONL.
  *
- * Scratch rooms only. No network. No em dash or en dash.
+ * Scratch rooms only. No network beyond 127.0.0.1. No em dash or en dash.
  */
 
 const fs = require('node:fs');
@@ -77,7 +78,11 @@ function editResultText(text, roomDir, edit) {
   try { o = JSON.parse(text); } catch (_e) { return text; }
   if (!o || typeof o !== 'object' || o.room_dir !== '__ROOM_DIR__') return text;
   o.room_dir = roomDir;
-  if (edit) edit(o);
+  if (edit) {
+    // An edit that returns a string replaces the whole result text (T4: the exact text of a real server reply).
+    const replaced = edit(o);
+    if (typeof replaced === 'string') return replaced;
+  }
   return JSON.stringify(o);
 }
 
@@ -399,8 +404,367 @@ check('T11 goal-cadence and gate-density give equal values with and without a ro
   }
 });
 
+// ================================================================================================================
+// Plan P6b: the pull legs (T1, T2, T4, T8, T9, T9b, T10, T12, and G1 for the Desktop rule of Phase 405, OR-28).
+// The method tools answer from the P0 recordings of hosted Theo (tests/fixtures/409-theo-readers/) through the
+// shared capture server (tests/helpers/brain-capture-server.cjs). The stub counts every method read on the wire.
+// ================================================================================================================
+const crypto = require('node:crypto');
+const cp = require('node:child_process');
+const capture = require(path.join(ROOT, 'tests', 'helpers', 'brain-capture-server.cjs'));
+
+const RFIX = path.join(ROOT, 'tests', 'fixtures', '409-theo-readers');
+const recFix = (n) => JSON.parse(fs.readFileSync(path.join(RFIX, n + '.json'), 'utf8'));
+const DA = recFix('method_recipe.decision-audit');
+const BIASES_FIX = {
+  'Assumption Challenging': recFix('method_biases.Assumption-Challenging'),
+  'The Pyramid Principle': recFix('method_biases.The-Pyramid-Principle'),
+};
+const P_BC = path.join(ROOT, 'lib', 'core', 'brain-client.cjs');
+const P_CR = path.join(ROOT, 'lib', 'brain', 'chain-recommender.cjs');
+const P_READER = path.join(ROOT, 'lib', 'brain', 'method-context-reader.cjs');
+const P_SENSORS = path.join(ROOT, 'lib', 'mcp', 'tools', 'sensors.cjs');
+const MCP_SERVER = path.join(ROOT, 'scripts', 'mindrian-mcp-server.cjs');
+const GOAL = 'decide-pursue'; // only the decision-audit recipe holds this job (pin and live recording)
+const PULL = { recipe_id: 'decision-audit', job_id: GOAL };
+
+function sseOf(payload) {
+  return 'data: ' + JSON.stringify({ jsonrpc: '2.0', id: 2, result: { content: [{ type: 'text', text: JSON.stringify(payload) }] } }) + '\n';
+}
+const ERR_BODY = 'data: ' + JSON.stringify({ jsonrpc: '2.0', id: 2, error: { code: -32602, message: 'Unknown tool' } }) + '\n';
+const CHAIN = { tool: 'recommend_chain', grounded: true, chain: ['Assumption Challenging', 'Root Cause Analysis'].map((n, i) => ({ step: i + 1, framework: n, rank: i + 1, degree: 10 - i })) };
+const chainOfferOf = (names) => ({ problem_type: 'ill-defined', grounded: true, chain: names.map((n, i) => ({ step: i + 1, framework: n, rank: i + 1 })), unmapped_count: 0, chain_input: names, note: null });
+
+// recipeBody: the method_recipe reply for decision-audit (a recorded served answer by default).
+function stubReplies(opts) {
+  const o = opts || {};
+  capture.resetCaptured();
+  capture.resetToolScript();
+  capture.resetToolList();
+  capture.setToolReplies({
+    recommend_chain: { body: sseOf(CHAIN) },
+    theo_health: { body: sseOf({ ok: true }) },
+    method_recipe: (args) => (args.recipe_id === 'decision-audit' ? { body: o.recipeBody || sseOf(DA) } : { body: ERR_BODY }),
+    method_biases: (args) => (BIASES_FIX[args.framework] ? { body: sseOf(BIASES_FIX[args.framework]) } : { body: ERR_BODY }),
+    method_claims: () => ({ body: ERR_BODY }),
+  });
+}
+const methodReads = () => capture.captured.filter((c) => /^method_|^vocabulary_snapshot$/.test(c.name));
+
+let CAP = null;
+let BC = null;
+let CR = null;
+let SENSORS = null;
+async function pullSetup() {
+  if (CAP) return;
+  CAP = await capture.startCaptureServer();
+  process.env.MINDRIAN_BRAIN_URL = CAP.url;
+  process.env.MINDRIAN_BRAIN_KEY = 'test-key-not-real';
+  process.env.MINDRIAN_DISABLE_AUTO_REGISTER = '1';
+  for (const p of [P_BC, P_CR, P_READER, P_SENSORS]) delete require.cache[p];
+  BC = require(P_BC);
+  CR = require(P_CR);
+  SENSORS = require(P_SENSORS);
+}
+function freshState() {
+  BC._resetMethodCache();
+  offersMod._resetForTest();
+}
+
+function goalRoom(name, jobId) {
+  const room = mkRoom(name);
+  if (jobId) {
+    const out = require(path.join(ROOT, 'lib', 'core', 'strategy', 'goal-gate.cjs')).applyGoalFile(room, { jtbd: jobId });
+    assert(out.goal_written === true, 'goal written: ' + JSON.stringify(out));
+  }
+  return room;
+}
+
+// The real suggest_next handler from the real register() (the test-c8j idiom), bound to the room by fallbackRoomDir.
+async function pullVia(room) {
+  const handlers = new Map();
+  SENSORS.register({
+    tool: (n, _d, a, b) => handlers.set(n, typeof b === 'function' ? b : a),
+    registerTool: (n, _c, h) => handlers.set(n, h),
+    server: { getClientCapabilities() { return {}; } },
+  }, { fallbackRoomDir: room });
+  const r = await handlers.get('suggest_next')({}, {});
+  return JSON.parse(r.content[0].text);
+}
+
+function dbHash(room) {
+  const p = path.join(room, '.mindrian', 'room.db');
+  return fs.existsSync(p) ? crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex') : null;
+}
+function mindrianFiles(room) {
+  const sidecar = /-(?:wal|shm)$/;
+  return fs.readdirSync(path.join(room, '.mindrian')).filter((n) => !sidecar.test(n)).sort();
+}
+
+check('T1 a goal match offers the recipe once in one process: kind recipe_offer, 2 method reads, the process note set', async () => {
+  await pullSetup();
+  freshState();
+  stubReplies();
+  const room = goalRoom('t1-room', GOAL);
+  const out = await pullVia(room);
+  assert(out.goal_job && out.goal_job.state === 'set' && out.goal_job.id === GOAL, 'goal set: ' + JSON.stringify(out.goal_job));
+  const mc = out.method_context;
+  assert(mc && mc.kind === 'recipe_offer' && mc.status === 'served', 'recipe offer: ' + JSON.stringify(mc));
+  assert(mc.recipe && mc.recipe.title === 'Decision audit' && mc.recipe.step.number === 1, 'Decision audit step 1');
+  assert(mc.say[0] === "Theo's Decision audit recipe, its wording approved by the PwS owner.", 'say[0] ' + mc.say[0]);
+  assert(Object.keys(out).indexOf('method_context') !== -1, 'top-level key');
+  const reads = methodReads();
+  assert(reads.length === 2, 'two method reads, got ' + reads.length);
+  assert(JSON.stringify(reads.map((c) => c.name).sort()) === JSON.stringify(['method_biases', 'method_recipe']), 'recipe and biases');
+  assert(offersMod.isOffered(room, PULL.recipe_id, PULL.job_id) === true, 'the process note answers');
+  assert(rowsOf(room).length === 0, 'suggest_next writes no row');
+});
+
+check('T2 the process note stops a second offer: the second pull has no recipe_offer and sends no method_recipe', async () => {
+  await pullSetup();
+  freshState();
+  stubReplies();
+  const room = goalRoom('t2-room', GOAL);
+  const first = await pullVia(room);
+  assert(first.method_context && first.method_context.kind === 'recipe_offer', 'first pull offers');
+  capture.resetCaptured();
+  const second = await pullVia(room);
+  assert(!second.method_context || second.method_context.kind !== 'recipe_offer', 'no second offer: ' + JSON.stringify(second.method_context));
+  assert(methodReads().filter((c) => c.name === 'method_recipe').length === 0, 'no recipe read on the second pull');
+});
+
+check('T8 no goal, or the goal explore, gives the framework view of the chain (fallback); no chain gives null and no read', async () => {
+  await pullSetup();
+  freshState();
+  stubReplies();
+  const room = goalRoom('t8-room', null);
+  const offer = chainOfferOf(['Assumption Challenging', 'The Pyramid Principle']);
+  const mc = await CR.methodContextForPull({ roomDir: room, goalJob: { state: 'not_set', id: null }, chainOffer: offer });
+  assert(mc && mc.kind === 'framework' && mc.framework === 'Assumption Challenging' && mc.status === 'served', 'framework view: ' + JSON.stringify(mc));
+  assert(mc.say[0] === "Assumption Challenging is step 1 of Theo's Decision audit recipe, its wording approved by the PwS owner.", 'say[0] ' + mc.say[0]);
+  assert(methodReads().length <= 2, 'at most 2 reads');
+  freshState();
+  stubReplies();
+  const ex = await CR.methodContextForPull({ roomDir: room, goalJob: { state: 'set', id: 'explore' }, chainOffer: offer });
+  assert(ex && ex.kind === 'framework', 'explore gives the fallback');
+  freshState();
+  stubReplies();
+  const none = await CR.methodContextForPull({ roomDir: room, goalJob: { state: 'not_set', id: null }, chainOffer: null });
+  assert(none === null && methodReads().length === 0, 'no chain, no goal: null and no read');
+  const ungrounded = await CR.methodContextForPull({ roomDir: room, goalJob: { state: 'not_set', id: null }, chainOffer: Object.assign(chainOfferOf(['Assumption Challenging']), { grounded: false }) });
+  assert(ungrounded === null && methodReads().length === 0, 'an ungrounded chain offer gives null and no read');
+});
+
+check('T9 a failed live read makes no offer and no note; the fallback reads only the cache: at most 2 method reads in the pull', async () => {
+  await pullSetup();
+  const offer = chainOfferOf(['Assumption Challenging']);
+  // (a) the recipe read fails.
+  freshState();
+  stubReplies({ recipeBody: ERR_BODY });
+  const room = goalRoom('t9-room', GOAL);
+  const a = await CR.methodContextForPull({ roomDir: room, goalJob: { state: 'set', id: GOAL }, chainOffer: offer });
+  assert(!a || a.kind !== 'recipe_offer', 'no offer on a failed read');
+  assert(methodReads().length <= 2, 'at most 2 reads, got ' + methodReads().length);
+  assert(offersMod.isOffered(room, PULL.recipe_id, PULL.job_id) === false, 'no note');
+  // (b) the live user_jobs disagree with the goal job.
+  freshState();
+  const other = clone(DA);
+  other.recipes[0].user_jobs = other.recipes[0].user_jobs.filter((j) => j !== GOAL);
+  stubReplies({ recipeBody: sseOf(other) });
+  const b = await CR.methodContextForPull({ roomDir: room, goalJob: { state: 'set', id: GOAL }, chainOffer: offer });
+  assert(!b || b.kind !== 'recipe_offer', 'no offer when the live user_jobs disagree');
+  assert(methodReads().length <= 2, 'at most 2 reads, got ' + methodReads().length);
+  assert(offersMod.isOffered(room, PULL.recipe_id, PULL.job_id) === false, 'no note');
+  // (c) a cold cache: the fallback after the failed offer sends nothing and gives no view.
+  freshState();
+  stubReplies({ recipeBody: ERR_BODY });
+  const c = await CR.methodContextForPull({ roomDir: room, goalJob: { state: 'set', id: GOAL }, chainOffer: chainOfferOf(['Root Cause Analysis']) });
+  assert(c === null, 'a cold cache gives no fallback view after a failed offer: ' + JSON.stringify(c));
+  assert(methodReads().length === 2, 'exactly the 2 reads of the offer attempt, got ' + methodReads().length);
+});
+
+check('T9b a cache warmed with the chain first framework gives a fallback view after a failed offer, still at most 2 reads', async () => {
+  await pullSetup();
+  freshState();
+  stubReplies({ recipeBody: ERR_BODY });
+  const warm = await BC.methodBiases('The Pyramid Principle');
+  assert(warm.status === 'served', 'cache warmed: ' + warm.status);
+  capture.resetCaptured();
+  const room = goalRoom('t9b-room', GOAL);
+  const mc = await CR.methodContextForPull({ roomDir: room, goalJob: { state: 'set', id: GOAL }, chainOffer: chainOfferOf(['The Pyramid Principle']) });
+  assert(mc && mc.kind === 'framework' && mc.framework === 'The Pyramid Principle', 'fallback view from cache: ' + JSON.stringify(mc));
+  assert(mc.status === 'partial' && mc.missing.some((x) => x.part === 'recipe'), 'partial, the recipe missing');
+  const reads = methodReads();
+  assert(reads.length <= 2, 'at most 2 reads, got ' + reads.length);
+  assert(reads.every((c) => !(c.name === 'method_biases' && c.arguments.framework === 'The Pyramid Principle')), 'the fallback sent nothing');
+});
+
+check('T10 suggest_next opens only the read-only door: room.db sha256 and the .mindrian/ file list are unchanged by an offering pull', async () => {
+  await pullSetup();
+  freshState();
+  stubReplies();
+  const room = goalRoom('t10-room', GOAL);
+  const before = dbHash(room);
+  const filesBefore = mindrianFiles(room);
+  const out = await pullVia(room);
+  assert(out.method_context && out.method_context.kind === 'recipe_offer', 'the pull offered');
+  assert(dbHash(room) === before, 'room.db unchanged');
+  assert(JSON.stringify(mindrianFiles(room)) === JSON.stringify(filesBefore), 'no new file in .mindrian/ (WAL sidecars aside)');
+});
+
+check('T12 no wire argument holds the job id or the room path', async () => {
+  await pullSetup();
+  freshState();
+  stubReplies();
+  const room = goalRoom('t12-room', GOAL);
+  await pullVia(room);
+  await CR.methodContextForPull({ roomDir: room, goalJob: { state: 'set', id: GOAL }, chainOffer: chainOfferOf(['Assumption Challenging']) });
+  assert(capture.captured.length > 0, 'calls were captured');
+  for (const c of capture.captured) {
+    const s = JSON.stringify(c.arguments || {});
+    for (const job of JOB_VOCABULARY) assert(s.indexOf('"' + job + '"') === -1, c.name + ' argument holds job id ' + job + ': ' + s);
+    assert(s.indexOf(room) === -1 && s.indexOf(SCRATCH) === -1, c.name + ' argument holds the room path');
+  }
+});
+
+check('G1 (Phase 405 OR-28) with the chain gate off, the chain offer and the method reads both send nothing: 0 calls', async () => {
+  await pullSetup();
+  freshState();
+  stubReplies();
+  const room = goalRoom('g1-room', GOAL);
+  const live = require(P_BC); // the instance chain-recommender holds
+  assert(live === BC, 'one brain-client instance');
+  const saved = live.isAvailable;
+  live.isAvailable = () => false;
+  try {
+    const reach = { companions: ['brain_framework_chain:ill-defined'] };
+    const offer = await CR.chainOfferForReach(reach, {});
+    assert(offer && offer.grounded === false && offer.note === 'brain_unavailable', 'the chain offer is gated: ' + JSON.stringify(offer));
+    const mc = await CR.methodContextForPull({ roomDir: room, goalJob: { state: 'set', id: GOAL }, chainOffer: chainOfferOf(['Assumption Challenging']) });
+    assert(mc === null, 'the pull path is gated: ' + JSON.stringify(mc));
+    const out = await pullVia(room);
+    assert(out.method_context === undefined, 'suggest_next carries no method_context');
+    assert(methodReads().length === 0, 'the stub counts 0 method reads, got ' + methodReads().length);
+    assert(capture.captured.length === 0, 'no Theo call at all, got ' + capture.captured.map((c) => c.name).join());
+  } finally {
+    live.isAvailable = saved;
+  }
+  assert(offersMod.isOffered(room, PULL.recipe_id, PULL.job_id) === false, 'no note while gated');
+});
+
+// ---- T4: two real server processes and the real on-stop script ------------------------------------------------
+function spawnServer(sessionId, env) {
+  const proc = cp.spawn(process.execPath, [MCP_SERVER], { stdio: ['pipe', 'pipe', 'pipe'], env: Object.assign({}, env, { CLAUDE_CODE_SESSION_ID: sessionId }), cwd: ROOT });
+  let buf = '';
+  let errBuf = '';
+  const waiting = new Map();
+  let nextId = 1;
+  proc.stdout.on('data', (c) => {
+    buf += c.toString('utf8');
+    let nl;
+    while ((nl = buf.indexOf('\n')) !== -1) {
+      const line = buf.slice(0, nl).trim();
+      buf = buf.slice(nl + 1);
+      if (!line) continue;
+      let obj;
+      try { obj = JSON.parse(line); } catch (_e) { continue; }
+      if (obj && waiting.has(obj.id)) { const w = waiting.get(obj.id); waiting.delete(obj.id); clearTimeout(w.t); w.resolve(obj); }
+    }
+  });
+  proc.stderr.on('data', (c) => { errBuf += c.toString('utf8'); });
+  function request(method, params) {
+    const id = nextId++;
+    return new Promise((resolve, reject) => {
+      const t = setTimeout(() => { waiting.delete(id); reject(new Error('timeout ' + method + '; stderr: ' + errBuf.slice(-600))); }, 60000);
+      waiting.set(id, { resolve, t });
+      proc.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n');
+    });
+  }
+  async function init() {
+    await request('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test-tr-tripwire', version: '1.0.0' } });
+    proc.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n');
+  }
+  async function call(name, args) {
+    const resp = await request('tools/call', { name, arguments: args || {} });
+    const c = resp && resp.result && resp.result.content && resp.result.content[0];
+    return c && c.type === 'text' ? c.text : '';
+  }
+  function kill() {
+    return new Promise((resolve) => {
+      if (proc.exitCode !== null) { resolve(); return; }
+      proc.once('exit', () => resolve());
+      proc.kill('SIGTERM');
+      setTimeout(() => { try { proc.kill('SIGKILL'); } catch (_e) { /* gone */ } }, 3000).unref();
+    });
+  }
+  return { proc, init, call, kill };
+}
+
+check('T4 two real processes: A offers, the real on-stop writes 1 row (...:stop-hook), B does not offer', async () => {
+  await pullSetup();
+  stubReplies();
+  const home = path.join(SCRATCH, 't4-home');
+  const roomsHome = path.join(SCRATCH, 't4-rooms');
+  fs.mkdirSync(home, { recursive: true });
+  const slug = 't4-room';
+  const room = path.join(roomsHome, slug);
+  fs.mkdirSync(room, { recursive: true });
+  roomDbMod.closeRoomDb(roomDbMod.openRoomDb(room));
+  const goal = require(path.join(ROOT, 'lib', 'core', 'strategy', 'goal-gate.cjs')).applyGoalFile(room, { jtbd: GOAL });
+  assert(goal.goal_written === true, 'goal seeded');
+  const env = {
+    PATH: process.env.PATH, HOME: home, USERPROFILE: home, MINDRIAN_ROOMS_HOME: roomsHome,
+    MINDRIAN_BRAIN_URL: CAP.url, MINDRIAN_BRAIN_KEY: 'test-key-not-real', MINDRIAN_DISABLE_AUTO_REGISTER: '1', MINDRIAN_MCP_FIRST: 'all',
+  };
+  const sid = 'sess-tr-t4-a';
+  const a = spawnServer(sid, env);
+  let textA;
+  try {
+    await a.init();
+    const bound = JSON.parse(await a.call('room_bind', { room: slug }).then((t) => t.split('\n\n## Suggested Next')[0]));
+    assert(bound.ok === true, 'A bound: ' + JSON.stringify(bound).slice(0, 300));
+    textA = await a.call('suggest_next', {});
+    const outA = JSON.parse(textA);
+    assert(fs.realpathSync(outA.room_dir) === fs.realpathSync(room), 'A pulled in the room');
+    assert(outA.method_context && outA.method_context.kind === 'recipe_offer', 'A offers: ' + JSON.stringify(outA.method_context));
+  } finally {
+    await a.kill();
+  }
+  assert(methodReads().length === 2, 'A made 2 method reads, got ' + methodReads().length);
+  assert(rowsOf(room).length === 0, 'no row before the Stop hook, got ' + JSON.stringify(rowsOf(room).map((r) => r.sourcePath)));
+
+  // The transcript: the real P0 records, the suggest_next result text replaced by the exact text of A.
+  const t = writeTranscript(path.join(SCRATCH, 't4.jsonl'), room, { edit: () => textA });
+  assert(offersMod.offersFromTranscript(t, room, PIN).length === 1, 'the transcript holds the offer of A');
+  const stop = spawnSync('bash', [ON_STOP], {
+    input: JSON.stringify({ transcript_path: t, cwd: room, session_id: sid }),
+    // The legacy Stop body is the CLI default (design 5.d): no MINDRIAN_MCP_FIRST, so the flag branch does not run.
+    cwd: room, env: Object.assign({}, env, { MINDRIAN_MCP_FIRST: '' }), encoding: 'utf8', timeout: 60000,
+  });
+  assert(stop.status === 0, 'on-stop exit 0: ' + stop.status + ' ' + String(stop.stderr).slice(-400));
+  const rows = rowsOf(room);
+  assert(rows.length === 1, 'one row, got ' + rows.length);
+  assert(rows[0].sourcePath === 'system:theo-recipe-offers:stop-hook', 'source path ' + rows[0].sourcePath);
+  assert(rows[0].properties.recipe_id === PULL.recipe_id && rows[0].properties.job_id === PULL.job_id, 'ids');
+
+  capture.resetCaptured();
+  const b = spawnServer('sess-tr-t4-b', env);
+  try {
+    await b.init();
+    const bound = JSON.parse((await b.call('room_bind', { room: slug })).split('\n\n## Suggested Next')[0]);
+    assert(bound.ok === true, 'B bound');
+    const outB = JSON.parse(await b.call('suggest_next', {}));
+    assert(!outB.method_context || outB.method_context.kind !== 'recipe_offer', 'B does not offer: ' + JSON.stringify(outB.method_context));
+  } finally {
+    await b.kill();
+  }
+  assert(methodReads().filter((c) => c.name === 'method_recipe').length === 0, 'B sent no recipe read');
+  assert(rowsOf(room).length === 1, 'still exactly 1 row');
+});
+
 (async () => {
   await runAll();
+  if (CAP) { try { await capture.stopCaptureServer(CAP.server); } catch (_e) { /* tolerant */ } }
   try { fs.rmSync(SCRATCH, { recursive: true, force: true }); } catch (_e) { /* tolerant */ }
   process.stdout.write('\ntest-tr-tripwire: ' + passed + ' passed, ' + failed + ' failed\n');
   process.exit(failed === 0 ? 0 : 1);
