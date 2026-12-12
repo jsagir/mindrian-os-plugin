@@ -29,6 +29,7 @@ This release adds an audit before you record a decision, and a way to map the op
 - **`/mos:find-bottlenecks`, `/mos:hat-briefing` and `/mos:mos-reason` run from any folder (quick 261211-n4v).** They failed with "Cannot find module" outside the plugin folder.
 - **Eureka recall matches notes on their content, not their status lines (quick 261206-1jc).** The leading Status and Labels lines are stripped, and the house label words no longer count as shared ideas.
 - **The Eureka pair screen cuts a long note instead of refusing it (quick 261206-1jc).** A note over 4,096 characters is cut on a word boundary and named on the card.
+- **Framework recommendations keep Theo's order when ranks tie (quick 261212-r7t).** Steps that share one rank now stay in the order Theo sent them, instead of being re-sorted by the number of graph links, and an earlier step never shows a lower confidence than a later one.
 
 ### Known limits
 - No person has yet run `/mos:commit` in a live Claude Code session: the auditor dispatch, the finding cards and the commit card were run in tests and by a live driver over MCP.

@@ -20,14 +20,18 @@
  * THE RULES THIS FILE PINS (D-05, D-03, D-04):
  *
  *  Order: options sorted by Theo's pedagogical rank ascending (`rank`,
- *  else `step`, else no rank); a step with no rank sorts last, by degree
- *  descending. grounding.option_order === 'theo_rank'.
+ *  else `step`, else no rank); steps that share one rank keep Theo's chain
+ *  order (quick 261212-r7t; degree is never compared between ranked
+ *  steps); a step with no rank sorts last, by degree descending.
+ *  grounding.option_order === 'theo_rank'.
  *
  *  Blend (confidence_source 'theo_rank_blend'), exported as
- *  _blendConfidence(rank, degree, top, tied):
+ *  _blendConfidence(rank, standing, top, tied):
  *    primary   = clamp(0.9 - 0.1 * (rank - 1), 0.5, 0.9); no rank -> 0.5
- *    tie-break = tied ? 0.04 * (1 - degree / top) : 0   (only between
- *                options that share one rank; degree not finite -> 0.04)
+ *    tie-break = tied ? 0.04 * (1 - standing / top) : 0   (only between
+ *                options that share one rank; standing not finite -> 0.04)
+ *    Since quick 261212-r7t the composer passes the position inside the
+ *    tie group (standing = size - position, top = size), not the degree.
  *    confidence = round2(clamp(primary - tie-break, 0.5, 0.9))
  *  The series is monotonic non-increasing along theo_rank by construction:
  *  one rank step is 0.1, the tie-break is at most 0.04.
@@ -361,7 +365,9 @@ test('Arm 5: recommend_chain failure keeps the labels; chain_status unchanged; c
 // ---------------------------------------------------------------------------
 // Arm 6: ties and a missing rank
 // ---------------------------------------------------------------------------
-test('Arm 6 (D-05): equal ranks break by degree within 0.04; a step without rank or step sorts last; the series stays non-increasing', async () => {
+// Quick 261212-r7t RE-PIN: equal ranks keep Theo's chain order (was: degree
+// descending); the tie-break input is the position inside the tie group.
+test('Arm 6 (D-05, 261212-r7t): equal ranks keep Theo chain order within 0.04; a step without rank or step sorts last; the series stays non-increasing', async () => {
   const brainClient = freshBrainClient('test-key-392-10-arm6');
   const reply = {
     chain: [
@@ -377,14 +383,17 @@ test('Arm 6 (D-05): equal ranks break by degree within 0.04; a step without rank
     query: async () => ({ records: [] }),
   }, { rung: 'IllDefined' });
   const options = composed.next_gate.options;
-  assert.deepEqual(options.map((o) => o.framework), ['Alpha', 'Beta High', 'Beta Low', 'No Rank']);
+  assert.deepEqual(options.map((o) => o.framework), ['Alpha', 'Beta Low', 'Beta High', 'No Rank']);
   // theo_rank keeps Theo's rank; the unranked step keeps its 1-based chain index (2) as before.
   assert.deepEqual(options.map((o) => o.theo_rank), [1, 2, 2, 2]);
   const c = options.map((o) => o.confidence);
   assert.equal(c[0], 0.9);
-  assert.equal(c[1], expectedBlend(2, 400, 900, true));
-  assert.equal(c[2], expectedBlend(2, 100, 900, true));
-  assert.ok(c[1] > c[2], 'the higher degree wins the tie');
+  // Tie group of size 2: position 0 -> standing 2 of 2, position 1 -> standing 1 of 2.
+  assert.equal(c[1], expectedBlend(2, 2, 2, true));
+  assert.equal(c[2], expectedBlend(2, 1, 2, true));
+  assert.equal(c[1], 0.8);
+  assert.equal(c[2], 0.78);
+  assert.ok(c[1] > c[2], 'the earlier step in Theo order wins the tie, whatever its degree');
   assert.ok(c[1] - c[2] <= 0.04 + 1e-9, 'the tie-break is at most 0.04');
   assert.equal(c[3], 0.5, 'a step without a rank reads the floor');
   for (let i = 1; i < c.length; i++) assert.ok(c[i] <= c[i - 1], 'non-increasing');
