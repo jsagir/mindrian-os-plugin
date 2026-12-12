@@ -64,6 +64,7 @@ let idSeq = 0;
 function mkRoom(name, withDb) {
   const dir = path.join(SCRATCH, name);
   fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, '.room-root'), '');
   if (withDb !== false) roomDbMod.closeRoomDb(roomDbMod.openRoomDb(dir));
   return dir;
 }
@@ -174,6 +175,14 @@ check('T3 the bare tool name mcp__mindrian-os__suggest_next passes', () => {
   assert(offersMod.offersFromTranscript(t, room, PIN).length === 1, 'bare name passes');
 });
 
+check('T3 duplicate pinned titles cannot resolve to a Stop offer', () => {
+  const room = mkRoom('t3-duplicate');
+  const t = writeTranscript(path.join(SCRATCH, 't3-duplicate.jsonl'), room);
+  const pin = clone(PIN);
+  pin.recipes[1].title = pin.recipes[0].title;
+  assert(offersMod.offersFromTranscript(t, room, pin).length === 0, 'duplicate title skipped');
+});
+
 check('T3 another room offer is ignored', () => {
   const room = mkRoom('t3-mine');
   const other = mkRoom('t3-other');
@@ -231,10 +240,10 @@ function onStopLine() {
   return lines[0];
 }
 
-function runLine(scriptDir, transcript, roomDir) {
+function runLine(scriptDir, transcript, roomDir, opts = {}) {
   const script = 'set -euo pipefail\nSCRIPT_DIR=' + JSON.stringify(scriptDir) + '\nROOM_DIR=' + JSON.stringify(roomDir) +
-    '\nHOOK_SESSION=""\nexport MINDRIAN_TRANSCRIPT_PATH=' + JSON.stringify(transcript) + '\n' + onStopLine() + '\necho AFTER_LINE\n';
-  return spawnSync('bash', ['-c', script], { encoding: 'utf8', env: Object.assign({}, process.env), timeout: 20000 });
+    '\nHOOK_SESSION=' + JSON.stringify(opts.session || '') + '\nWORK_DIR="$PWD"\nexport MINDRIAN_TRANSCRIPT_PATH=' + JSON.stringify(transcript) + '\n' + onStopLine() + '\necho AFTER_LINE\n';
+  return spawnSync('bash', ['-c', script], { cwd: opts.cwd || roomDir, encoding: 'utf8', env: Object.assign({}, process.env), timeout: 20000 });
 }
 
 function stubDir(name) {
@@ -263,7 +272,7 @@ check('T3b the pre-check matches the real fixture (escaped quotes) and starts th
   const r = runLine(dir, t, room);
   assert(r.status === 0 && /AFTER_LINE/.test(r.stdout), 'line exits 0 and the hook goes on: ' + r.status + ' ' + r.stderr);
   assert(fs.existsSync(path.join(dir, 'STARTED')), 'script started');
-  assert(fs.readFileSync(path.join(dir, 'STARTED'), 'utf8') === '--session  --cwd-room ' + room, 'args');
+  assert(fs.readFileSync(path.join(dir, 'STARTED'), 'utf8') === '--session  --cwd ' + room, 'args');
 });
 
 check('T3b no recipe_offer in the transcript: no match, no node start', () => {
@@ -298,6 +307,41 @@ check('T3b the real script through the line writes one row with source_path ...:
   assert(rows.length === 1, 'one row, got ' + rows.length);
   assert(rows[0].sourcePath === 'system:theo-recipe-offers:stop-hook', 'source path ' + rows[0].sourcePath);
   assert(rows[0].properties.recipe_id === EXPECT.recipe_id && rows[0].properties.job_id === EXPECT.job_id, 'ids');
+});
+
+check('T3c Stop honors ownership refusal and verifies its fallback from cwd', () => {
+  const active = mkRoom('t3c-active');
+  const cwdRoom = mkRoom('t3c-cwd');
+  const outside = path.join(SCRATCH, 't3c-outside');
+  fs.mkdirSync(outside);
+  const dir = path.join(process.env.MINDRIAN_ROOMS_HOME, '.rooms');
+  fs.mkdirSync(dir, { recursive: true });
+  const registry = path.join(dir, 'registry.json');
+  fs.writeFileSync(registry, JSON.stringify({
+    active: 't3c-active',
+    active_session: 'another-session',
+    active_session_pid: process.pid,
+    rooms: { 't3c-active': { path: active } },
+  }));
+  try {
+    const scripts = path.join(ROOT, 'scripts');
+    const opts = { session: 'unbound-session', cwd: outside };
+    const foreign = writeTranscript(path.join(SCRATCH, 't3c-active.jsonl'), active);
+    assert(runLine(scripts, foreign, active, opts).status === 0, 'foreign Stop exits successfully');
+    assert(rowsOf(active).length === 0, 'ownership refusal leaves the active room alone');
+    const local = writeTranscript(path.join(SCRATCH, 't3c-cwd.jsonl'), cwdRoom);
+    const nested = path.join(cwdRoom, 'nested');
+    fs.mkdirSync(nested);
+    assert(runLine(scripts, local, active, { ...opts, cwd: nested }).status === 0, 'local Stop exits successfully');
+    assert(rowsOf(cwdRoom).length === 1, 'Stop writes to the verified cwd room');
+    const unowned = JSON.parse(fs.readFileSync(registry, 'utf8'));
+    delete unowned.active_session;
+    fs.writeFileSync(registry, JSON.stringify(unowned));
+    assert(runLine(scripts, foreign, active, opts).status === 0, 'unbound Stop exits successfully');
+    assert(rowsOf(active).length === 0, 'an unowned active room still cannot substitute for cwd');
+  } finally {
+    fs.rmSync(registry);
+  }
 });
 
 // ---- T5, T6, T7: the close-out ----------------------------------------------------------------------------------

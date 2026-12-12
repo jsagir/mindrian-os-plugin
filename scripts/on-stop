@@ -150,7 +150,7 @@ fi
 # Determine working directory
 WORK_DIR="${PWD}"
 ROOM_DIR=$("${SCRIPT_DIR}/resolve-room" "$WORK_DIR") || ROOM_DIR=""
-if [ -n "${MINDRIAN_TRANSCRIPT_PATH:-}" ] && grep -qF recipe_offer <(tail -c 8388608 "$MINDRIAN_TRANSCRIPT_PATH" 2>/dev/null); then timeout 2 node "${SCRIPT_DIR}/record-recipe-offers.cjs" --session "${HOOK_SESSION:-}" --cwd-room "${ROOM_DIR:-}" >/dev/null 2>&1 || true; fi
+if [ -n "${MINDRIAN_TRANSCRIPT_PATH:-}" ] && grep -qF recipe_offer <(tail -c 8388608 "$MINDRIAN_TRANSCRIPT_PATH" 2>/dev/null); then timeout 2 node "${SCRIPT_DIR}/record-recipe-offers.cjs" --session "${HOOK_SESSION:-}" --cwd "${HOOK_CWD:-$WORK_DIR}" >/dev/null 2>&1 || true; fi
 
 if [ -d "$ROOM_DIR" ]; then
   # Room exists -- rebuild STATE.md only when needed (quick 261029-kqv; see on-stop-state)
