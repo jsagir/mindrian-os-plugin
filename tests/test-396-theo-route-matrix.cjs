@@ -144,6 +144,15 @@ function record() {
     },
     rows: computeRows(matchers),
   };
+  // Phase 409 P2: the CTO-1 replay shapes are a pinned record, not recomputed;
+  // a re-record keeps them as they are.
+  if (fs.existsSync(FIXTURE_PATH)) {
+    const prev = JSON.parse(fs.readFileSync(FIXTURE_PATH, 'utf8'));
+    if (Array.isArray(prev.shapes)) {
+      fixture.shapes_note = prev.shapes_note;
+      fixture.shapes = prev.shapes;
+    }
+  }
   fs.mkdirSync(FIXTURE_DIR, { recursive: true });
   fs.writeFileSync(FIXTURE_PATH, JSON.stringify(fixture, null, 2) + '\n');
   console.log('recorded ' + fixture.rows.length + ' rows to ' + path.relative(REPO, FIXTURE_PATH) + ' (state ' + state + ', guard_head ' + fixture.guard_head + ')');
@@ -196,6 +205,19 @@ function verify() {
 
   const control = live.find((r) => r.name === 'mcp__notion__search');
   ok('[R3] the non-Theo control never matches', !!control && !control.hook_sees && !control.post_sees && !control.shaped_sees);
+
+  // [R4] Phase 409 P2 (CTO-1 replay, r2 F10): each model-direct shape keeps an
+  // allow or a block it had before the P2 guard rows, and its class is pinned.
+  const guard = require(path.join(REPO, 'lib', 'core', 'part8-egress-guard.cjs'));
+  const shapes = Array.isArray(fixture.shapes) ? fixture.shapes : [];
+  ok('[R4] fixture carries the CTO-1 replay shapes', shapes.length >= 10);
+  for (const sh of shapes) {
+    const r = guard.classify(sh.payload, { toolName: sh.name, roomDir: null });
+    const kept = (sh.verdict_before !== 'allow' && sh.verdict_before !== 'block') || sh.verdict === sh.verdict_before;
+    const same = r.verdict === sh.verdict && r.class === sh.class;
+    ok('[R4] ' + sh.name + ' ' + Object.keys(sh.payload).join(',') + ' -> ' + r.verdict + '/' + r.class
+      + (same ? '' : ' (fixture: ' + sh.verdict + '/' + sh.class + ')') + (kept ? '' : ' (verdict changed from ' + sh.verdict_before + ')'), same && kept);
+  }
 
   console.log('');
   console.log('state: ' + fixture.state + '  guard_head: ' + fixture.guard_head);

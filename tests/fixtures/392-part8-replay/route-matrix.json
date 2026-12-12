@@ -129,5 +129,171 @@
       "post_sees": false,
       "shaped_sees": false
     }
+  ],
+  "shapes_note": "Phase 409 P2 (CTO-1 replay, r2 F10): model-direct payload shapes of the Theo method readers and the theo-context toolbox. verdict_before is the classify() verdict at 3dc86181d (before the P2 rows); verdict and class are the pinned result after them. An allow or block before stays the same verdict. Generic handles and synthetic strings only; no room content.",
+  "shapes": [
+    {
+      "name": "mcp__theo__method_claims",
+      "payload": {
+        "method": "Six Thinking Hats",
+        "claim_type": "FEEDS_INTO"
+      },
+      "verdict_before": "allow",
+      "verdict": "allow",
+      "class": "generic_question"
+    },
+    {
+      "name": "mcp__theo__method_claims",
+      "payload": {
+        "method": "Six Thinking Hats",
+        "limit": 150
+      },
+      "verdict_before": "allow",
+      "verdict": "allow",
+      "class": "typed_read_shape"
+    },
+    {
+      "name": "mcp__theo__method_claims",
+      "payload": {
+        "method": "Six Thinking Hats",
+        "claim_type": "anatomy",
+        "limit": 200
+      },
+      "verdict_before": "allow",
+      "verdict": "allow",
+      "class": "typed_read_shape"
+    },
+    {
+      "name": "mcp__theo-context__canon_search",
+      "payload": {
+        "query": "pyramid principle"
+      },
+      "verdict_before": "allow",
+      "verdict": "allow",
+      "class": "generic_question"
+    },
+    {
+      "name": "mcp__claude_ai_Theo-Claude__canon_search",
+      "payload": {
+        "query": "pyramid principle"
+      },
+      "verdict_before": "allow",
+      "verdict": "allow",
+      "class": "generic_question"
+    },
+    {
+      "name": "mcp__theo__method_recipe",
+      "payload": {
+        "recipe_id": "decision-audit"
+      },
+      "verdict_before": "allow",
+      "verdict": "allow",
+      "class": "typed_read_shape"
+    },
+    {
+      "name": "mcp__theo__method_recipe",
+      "payload": {
+        "framework": "Six Thinking Hats"
+      },
+      "verdict_before": "allow",
+      "verdict": "allow",
+      "class": "typed_read_shape"
+    },
+    {
+      "name": "mcp__theo__method_biases",
+      "payload": {
+        "framework": "Six Thinking Hats"
+      },
+      "verdict_before": "allow",
+      "verdict": "allow",
+      "class": "typed_read_shape"
+    },
+    {
+      "name": "mcp__theo__vocabulary_snapshot",
+      "payload": {
+        "sections": true
+      },
+      "verdict_before": "ambiguous",
+      "verdict": "allow",
+      "class": "typed_read_shape"
+    },
+    {
+      "name": "mcp__theo-context__theo_find_job",
+      "payload": {
+        "job_tags": [
+          "validate-idea"
+        ],
+        "problem_type": "Wicked",
+        "suspected_biases": [
+          "bias:human:anchoring"
+        ]
+      },
+      "verdict_before": "allow",
+      "verdict": "allow",
+      "class": "typed_read_shape"
+    },
+    {
+      "name": "mcp__theo-context__theo_method_step",
+      "payload": {
+        "action": "view",
+        "recipe_id": "decision-audit",
+        "step_id": "decision-audit@v1#01",
+        "definition_version": "recipe:decision-audit@v1"
+      },
+      "verdict_before": "allow",
+      "verdict": "allow",
+      "class": "typed_read_shape"
+    },
+    {
+      "name": "mcp__theo-context__theo_method_step",
+      "payload": {
+        "action": "report_complete",
+        "method": "Six Thinking Hats",
+        "declared_field_ids": [
+          "expected_output"
+        ],
+        "skip_reason": "not_applicable",
+        "problem_type": "IllDefined"
+      },
+      "verdict_before": "allow",
+      "verdict": "allow",
+      "class": "typed_read_shape"
+    },
+    {
+      "name": "mcp__theo-context__theo_explain_method",
+      "payload": {
+        "method": "Six Thinking Hats"
+      },
+      "verdict_before": "allow",
+      "verdict": "allow",
+      "class": "typed_read_shape"
+    },
+    {
+      "name": "mcp__theo-context__theo_search_sources",
+      "payload": {
+        "query": "pyramid principle"
+      },
+      "verdict_before": "allow",
+      "verdict": "allow",
+      "class": "generic_question"
+    },
+    {
+      "name": "mcp__theo-context__theo_search_sources",
+      "payload": {
+        "method": "Six Thinking Hats"
+      },
+      "verdict_before": "allow",
+      "verdict": "allow",
+      "class": "generic_question"
+    },
+    {
+      "name": "mcp__theo-context__theo_search_sources",
+      "payload": {
+        "query": "my startup lost its first customers last quarter"
+      },
+      "verdict_before": "block",
+      "verdict": "block",
+      "class": "sprouts_required"
+    }
   ]
 }
