@@ -44,6 +44,10 @@ It is not a note-taker and it is not a chatbot. It is the layer that makes your 
 
 When the Brain has nothing structured for your question, Larry says so plainly and queues the gap. He never improvises methodology. A session with no Brain key or no connection gets the same honest refusal and a visible way forward. It never gets a quiet imitation of an answer.
 
+### Get the next step from Theo
+
+Tell Larry the job you want done. When Theo has a recipe that fits, Larry offers it once per room and job. He brings the next step, one warning when Theo has one, and tells you where each line comes from. Ask Larry for the whole recipe whenever you want it.
+
 ---
 
 ## Install

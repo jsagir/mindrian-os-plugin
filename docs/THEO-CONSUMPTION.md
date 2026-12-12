@@ -20,12 +20,18 @@ Theo's own usage contract for MindrianOS is `docs/THEO-FOR-MINDRIANOS.md` in the
 | `lib/core/feyminto/theo-ask.cjs` `askTheoForNest` | `find_frameworks_for_problem_type`, `commands_for_problem_type`, `recommend_chain`, `framework_neighborhood` | chapters and coverage, command rows, route steps (verbatim), neighborhoods, the chain table | the theo-ask result: `results.route` and `results.route_chain` |
 | `lib/core/feyminto/theo-face.cjs` `renderTheoFace` | none (reads the theo-ask result) | named fields of each route step, including `provenance_tier`, `tier_n_chunks`, `tier_n_sources`; `results.route_chain.chain_tier` | the side panel Theo face body (tier words per step, the weakest-step line, one limitation line) |
 | `lib/mcp/brain-router.cjs` `brainRoute` | `brain_ask` (through the composed envelope) | `options[].framework`, `options[].commands`, `options[0].confidence` | framework labels and commands only; it makes no grounding claim, so it shows no tier |
-| `lib/core/theo-method-context.cjs` `buildMethodContext` (Phase 409; no caller until P5 and P6b) | `method_recipe`, `method_biases`, `method_claims` (read by the `lib/core/brain-client.cjs` readers) | the recipe through `THEO_RECIPE_KEYS`, each step through `THEO_RECIPE_STEP_KEYS`, each bias row through `THEO_BIAS_ROW_KEYS`, each claim through `THEO_CLAIM_ADDITIVE_KEYS` and its anatomy through `THEO_ANATOMY_KEYS`, all by `pickNamedKeys` | the `method_context` key of the `brain_ask` envelope and the `suggest_next` reply (see "The method_context object" below) |
-| `method_claims` | `method_claims` | as the row above | the only reader is `buildMethodContext`; any other future `method_claims` reader must copy `THEO_CLAIM_ADDITIVE_KEYS` through `pickNamedKeys` |
+| `lib/core/brain-client.cjs` `methodRecipe` | `method_recipe` | Sends exactly one pinned `recipe_id` or canonical `framework`. Checks `covered` and `recipes`, including `recipe_id` and `steps` on covered rows. A well-shaped uncovered or empty reply gives `no_steps_in_canon`. | `lib/core/theo-method-context.cjs` narrows the first served recipe with `THEO_RECIPE_KEYS` and `THEO_RECIPE_STEP_KEYS`. An offer also checks the live recipe id, `user_jobs` and step at index 0. The release refresh reads each recipe by id. |
+| `lib/core/brain-client.cjs` `methodBiases` | `method_biases` | Sends a canonical `framework`. Checks `covered`, `found`, `targets` and `vulnerabilities`, plus `resolved_framework` on a served reply. A well-shaped uncovered or not-found reply gives `no_steps_in_canon`. | `buildMethodContext` uses `THEO_BIAS_ROW_KEYS` for the warning and avoidance, plus counters in a full view. The method must match the one shown. |
+| `lib/core/brain-client.cjs` `methodClaims` | `method_claims` | Sends a canonical `method`, `claim_type: anatomy` and `limit: 50`. A served reply requires `found: true`, a `claims` array and `resolvedMethod.name`. | An explicit full view can show one matching anatomy claim. `buildMethodContext` reads `claimId`, `reviewStatus`, `THEO_CLAIM_ADDITIVE_KEYS` and `THEO_ANATOMY_KEYS`. `truncated: true` adds a line about unread claims if the selected claim is shown. |
+| `lib/core/brain-client.cjs` `vocabularySnapshot` and `scripts/refresh-framework-names.cjs` `readPinSources` | `vocabulary_snapshot` | Sends `{}`. The runtime reader requires an integer `snapshot_version` and arrays `recipes`, `biases` and `user_jobs`. The refresh reads the vocabulary directly and fetches each recipe's steps. | The refresh uses the vocabulary and build stamp for `data/theo-method-pin.json`. Vocabulary rows stay out of `method_context`. |
+| `scripts/mindrian-brain-mcp-client.cjs` `brain_ask` shim | `method_recipe`, `method_biases`, `method_claims` | Automatic next-step view uses the first framework in an `ok` chain and a valid pin. Optional local `method_view` takes exactly `{name, depth}`, with a name of 1 to 128 characters and depth `next_step` or `full`. It resolves a pinned recipe title first, then a canonical framework name. | Appends `method_context` when an automatic view has material to show. An explicit view runs alongside the normal ask and returns its own context even on a refused or unreachable ask. An unmatched name sends no method read and gives `unknown_name` with pinned choices, or `no_pin` if the list is missing. |
+| `lib/mcp/tools/sensors.cjs` `suggest_next` through `lib/brain/chain-recommender.cjs` | `method_recipe`, `method_biases` | Behind the chain-offer reach gate, tries an unoffered pinned recipe for the room's set goal job. Theo must confirm the same recipe, job and first step, and the rendered title must identify that recipe uniquely in the pin. | Adds a `next_step` `method_context` with a `recipe_offer`, or a view of the first framework in the grounded chain. After a failed offer attempt the framework fallback uses the cache only. With no usable view the key is omitted. |
+| `data/theo-method-pin.json` via `lib/core/theo-method-pin.cjs` | `vocabulary_snapshot`, `method_recipe` at refresh time | Holds recipe ids, versions, statuses, titles, job ids and ordered step framework names, plus bias ids, claim types, Theo stamp, vocabulary hash and pin digest. | Local method lookup, typed Part 8 checks and offer recording. `scripts/release-lib/canon-snapshot-gate.sh` checks the pin and framework snapshot together (see below). |
+| `scripts/record-recipe-offers.cjs` and `lib/mcp/stop-gate-handler.cjs` via `lib/core/theo-recipe-offers.cjs` | Local `suggest_next` results and in-process offer notes | Stop matches transcript results to `suggest_next` calls, the same resolved room, a set job in `JOB_VOCABULARY` and a unique pinned recipe title tagged for that job. Server close-out can also use in-process notes. | Writes a local `theo_recipe_offered` memory event keyed by room, recipe and job at close-out. Later pulls check the in-process note and the room database to avoid repeating the offer. |
 
 ## The keys the plugin carries
 
-One source: `lib/core/theo-additive-keys.cjs`. Every read site above takes its names from there.
+The additive key tables live in `lib/core/theo-additive-keys.cjs`. Readers also use the explicit reply and routing fields named above.
 
 - `THEO_STEP_ADDITIVE_KEYS` (per `recommend_chain` step): `watchers`, `provenance_tier`, `tier_n_chunks`, `tier_n_sources`
 - `THEO_CHAIN_ADDITIVE_KEYS` (on the `recommend_chain` reply): `chain_tier`
@@ -40,8 +46,8 @@ The method_context read tables (Phase 409). They name the keys read to choose an
 
 ## The rules
 
-1. Named keys only. The plugin copies a Theo key only when its name is in one of the tables. A blind copy would let an unnamed key reach the model; Arm 8 of `tests/test-396-compose-envelope.cjs` is the Part 8 tripwire for that.
-2. Never invent a value. Absent stays absent: a key Theo did not send is not on the output, and an old-build answer comes out byte for byte as before.
+1. Named keys only. The plugin copies additive fields through the tables and reads the structural fields named above. Arm 8 of `tests/test-396-compose-envelope.cjs` checks for fields that slip through a blind copy.
+2. Preserve absent additive fields. The Phase 407 old-build fixtures check that those replies come out byte for byte as before.
    The two route arrays are the one exception to named keys, kept from before this plan: the chain offer `chain` and the theo-ask `results.route` are Theo's reply steps verbatim. `results.route` is read only by `renderTheoFace`, through named fields. The offer `chain` travels in the `suggest_next` tool result (`chain_offer`) as data for the model and for local chain resolution (`chain_run` takes the framework names only); no plugin code renders it as text for the navigator.
 3. A plugin key is never overwritten. No table name equals a plugin option, grounding or offer key (leg S1 checks it).
 4. The tier is said in one of four phrases, never as a score:
@@ -60,8 +66,9 @@ The method_context read tables (Phase 409). They name the keys read to choose an
 Phase 409 (design 409-DESIGN.md r5, Sections 10, 11, 15, 16). `lib/core/theo-method-context.cjs` builds it; it is pure and makes no wire call. Keys, in order: `view`, `status`, `kind`, `framework`, `recipe`, `other_options`, `missing`, `choices` (only with status `unknown_name`), `say`, `how_to`.
 
 - `say` is a list of finished sentences in speaking order, composed by fixed templates from checked Theo text and the words below. It is the only key that holds a source phrase, a warning, an avoidance, a counter or a claim. `how_to` tells the model to say every line word for word and to add its own sentence only before or after a line.
-- Every Theo string is sanitized, checked against an instruction-shape pattern (a hit drops the field and adds `missing` reason `shape_refused`) and capped. No Theo number reaches a line.
-- Size: at most 1,700 B for a next-step view with the full `how_to`, 1,434 B with the short one, 6,500 B for the full view. Over the cap, the other options go first, last one first.
+- Displayed method text is sanitized and capped. An instruction-shaped field is dropped with `shape_refused`. A warning or claim for a different method is also dropped with `shape_refused`. When narrowing drops a part and records it as missing, `served` becomes `partial` if other material survives. An empty view becomes `unavailable`.
+- A next-step view shows at most one step and one warning with an avoidance. A full view can include all checked steps and more method material within the cap. The JSON caps are 1,700 B for a next-step view with the full `how_to`, 1,434 B with the short one and 6,500 B for a full view. The next-step view drops other options first. The full view drops the claim first. If trimming cannot fit the view, it returns `unavailable`.
+- The four runtime readers prove typed arguments before reading. Each wire call has an 8-second timeout and zero retries. Clean `served` and `no_steps_in_canon` results are cached per process for 30 minutes, up to 64 entries, by Theo origin, tool and arguments. Malformed replies are refused before caching. The view shares a 1.5-second wait across its reads, or 3 seconds for an explicit full view. A late clean reply can still fill the cache.
 
 The words (`SOURCE_WORDS`; `TIER_WORDS` above is not changed):
 
@@ -72,7 +79,19 @@ The words (`SOURCE_WORDS`; `TIER_WORDS` above is not changed):
 
 ## Part 8
 
-This is response handling only. Nothing new is sent to Theo, and no argument of any Theo call changed. Leg S9 records the wire for every fixture and checks that it is the same.
+Leg S9 of `tests/test-407-theo-sync.cjs` checks the wire for the Phase 407 fixtures. Phase 409 adds typed method reads that use pinned ids, canonical framework names and fixed arguments. `method_view` is shim-only. The guard checks its shape, evaluates the rest of the shim request separately and blocks `method_view` at direct and wire boundaries. The shim sends only the resolved handle on the separate method read. An unknown name adds no method request.
+
+The direct Theo tools in the Phase 409 guard table use the generic room-content scan when a typed proof fails. For `theo_method_step`, the typed proof for `step_id` or `definition_version` requires a matching pinned recipe version and, for a step id, a step position present in the pin. Method-specific ids have no pinned proof and take the generic scan.
+
+## Refreshing and checking the method pin
+
+After Theo re-emits for the version being superseded, run `node scripts/refresh-framework-names.cjs --live`. A degraded or incomplete pin read exits 4 before writing any snapshots. `node scripts/refresh-framework-names.cjs --check` validates the files offline, including the pin digest, recipe sidecar ids and `JOB_VOCABULARY`. A valid pin with an unapproved recipe gets a warning about Section 16 source wording and exits 0. Doctor's `theo-method-pin` check reports local validation problems and compares build SHAs when its caller supplies one.
+
+The release gate takes the worse of `PASS`, `LAGGING` and `READ FAILURE` across the framework snapshot and the method pin. The pin passes when its `theo_stamp.mapped_by` version matches the current plugin version. An otherwise valid pin with missing, empty or mismatched `mapped_by` is `LAGGING`. An unreadable or invalid pin, including a bad digest, is `READ FAILURE`. Both failure verdicts block a real release. A dry run reports the verdict, and `--no-canon-snapshot-check` skips the check.
+
+## How Stop remembers the offer
+
+The CLI Stop hook checks the last 8 MB of the transcript for `recipe_offer` before starting the recorder. It passes the hook session and cwd. The recorder uses an owned session primary, or resolves a room root from the absolute hook cwd. The transcript result's `room_dir` must resolve to that same room, so an ownership refusal cannot select a machine-global fallback. The event stores `recipe_id`, `job_id`, `dedupe_key` and `source_path`. The transcript text stays local. Persistence needs a writable room database. Hookless surfaces can suppress repeats in the same process before close-out saves the event.
 
 ## How to add a final key
 
@@ -88,7 +107,7 @@ This is response handling only. Nothing new is sent to Theo, and no argument of 
 - Result: exit 0, pass true, 5 of 5 checks.
 - `recommend_chain` top keys received: `problem_type`, `chain`, `ranking`, `chain_tier`, `evidence`, `coverage`, `diagnostics`. `chain_tier` was `corpus`.
 - `recommend_chain` step keys received: `step`, `framework`, `degree`, `rank`, `watchers` (one step), `provenance_tier` (every step), `tier_n_chunks` and `tier_n_sources` (the two corpus steps only).
-- `method_claims` claim keys received: `claimId`, `claimType`, `reviewStatus`, `basis`, `strength`, `decidedBy`, `role`, `others`, `scope`, `anchors`, `materialisedEdge`, `provenance_tier`, `holds_by`. The plugin has no `method_claims` reader; this is the record of what Theo sends.
+- `method_claims` claim keys received: `claimId`, `claimType`, `reviewStatus`, `basis`, `strength`, `decidedBy`, `role`, `others`, `scope`, `anchors`, `materialisedEdge`, `provenance_tier`, `holds_by`. This probe predated the Phase 409 reader.
 - Keys absent: none of the table keys. The final key names equal the three tables, so no table line changed.
 - One real reply from this run is the `probe_live` fixture; leg S14 of `tests/test-407-theo-sync.cjs` checks that every table key in it reaches the options, the grounding, the offer and `results.route_chain`.
 - Both corpus steps arrived with `tier_n_sources` 0 (17 and 26 passages). Theo dev's answer: the count covers direct framework-level source links only. The face now shows "backed by 17 PwS passages" (rule 7).
@@ -106,4 +125,4 @@ Why a sidecar: the agent file is arm 1 of the Phase 407 kill test. Codex froze i
 
 The opportunity mode of /mos:structure-argument cites Theo recipe `minto-opportunity-pyramid` version 1 in the sidecar `data/minto-opportunity-theo-recipe.json`. The recipe was read once at authoring time from the local Theo build over stdio (`read_at` 2026-12-11T13:35:56.423Z), with no room content (Part 8). Hosted Theo did not serve the recipe at that read; a later probe on 2026-12-11 shows that hosted Theo serves it (build 098bae8a), and the sidecar keeps the local authoring read. The mode makes zero Theo or Brain calls in its own steps (S0 to S14) and shows the decision 18 line on every run: These steps come from the MindrianOS method text, not from Theo this time. The owner method text is the authority where it differs from the recipe (design 8.3).
 
-A run-time recipe read needs a typed Part 8 guard row for the recipe id and a hosted Theo that serves the tool (design 8.4); it is not in v1.
+The v1 opportunity mode uses the authoring-time citation. Larry's separate run-time recipe reader uses the typed Part 8 guard row and a Theo build that serves the tool.
