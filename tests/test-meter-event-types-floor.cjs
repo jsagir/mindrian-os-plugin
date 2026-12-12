@@ -37,6 +37,8 @@ const FLOOR = [
   'feynman_timeline_refreshed',
   'node_created',
   'focus_changed',
+  // 2026-12-12: Theo readers P6a; a bookkeeping row that no meter counts.
+  'theo_recipe_offered',
 ];
 for (const t of FLOOR) {
   ok('prior floor member preserved: ' + t, EVENT_TYPES.has(t));

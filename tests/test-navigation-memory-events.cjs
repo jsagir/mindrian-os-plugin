@@ -63,6 +63,8 @@ function test1_enumCount() {
   ok(events.EVENT_TYPES.size >= 22, 'at least 22 event types (Phase 109 baseline 19 + Phase 110-02 3 brain_* extensions; later phases add more): got ' + events.EVENT_TYPES.size);
   const required = ['node_created', 'status_promoted', 'status_rejected', 'status_stale', 'status_superseded', 'focus_changed', 'brain_query_sent', 'brain_suggestion_received', 'edge_added', 'edge_removed', 'opportunity_added', 'opportunity_reacted', 'opportunity_reflected', 'opportunity_answered', 'state_alias_migration', 'selector_presentation', 'selector_response', 'selector_rejection_captured', 'f6_round_completed', 'brain_packet_rejected', 'brain_response_rejected', 'brain_legacy_path_used'];
   for (const t of required) ok(events.EVENT_TYPES.has(t), 'EVENT_TYPES contains: ' + t);
+  // 2026-12-12: Theo readers P6a added theo_recipe_offered.
+  ok(events.EVENT_TYPES.has('theo_recipe_offered'), 'EVENT_TYPES contains: theo_recipe_offered');
 }
 
 function test2_validEnumAcceptance() {
