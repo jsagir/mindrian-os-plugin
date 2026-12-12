@@ -1,0 +1,195 @@
+{
+ "query": {
+  "recipe_id": "file-a-source",
+  "framework": null
+ },
+ "resolved_framework": null,
+ "covered": true,
+ "recipes": [
+  {
+   "recipe_id": "file-a-source",
+   "version": 1,
+   "title": "File a source",
+   "status": "approved",
+   "purpose": "File claims you can trace and show what you still need to check.",
+   "jtbd": "When I start work from a source, I want to trace each claim back to what was said, seen or measured, so I can find where assumption starts, fix broken source links and show a skeptical reader what supports my answer.",
+   "user_jobs": [
+    "audit-room",
+    "validate-idea",
+    "find-problem",
+    "prepare-pitch"
+   ],
+   "never": "Invent a quote or a source. Keep filed claims proposed.",
+   "chain_complete": true,
+   "steps": [
+    {
+     "step_index": 0,
+     "step_id": "file-a-source@v1#01",
+     "title": "Name and anchor the source",
+     "instruction": "Record the source's identity, date and locator before you extract a claim. Use a locator that takes you back to the source. Stop if you cannot name the source. Say what is missing.",
+     "expected_output": "One source record you can find again. Or a stop with a reason.",
+     "bias_countered": "Human. Illusion of validity. Check the source before you trust the account. Machine. Anchoring on the prompt. Establish which source the model will read.",
+     "transition": "The source has a name, a date and a locator you can open.",
+     "transition_kind": "move_on",
+     "variants": {
+      "UnDefined": "Start with the first source you can name. Stop if all you have is an untraceable account.",
+      "IllDefined": "Name which conversation or document sets the scope of this intake.",
+      "WellDefined": "Record the issue date and version of the document you will use.",
+      "Wicked": "Give each stakeholder account its own source record."
+     },
+     "frameworks": []
+    },
+    {
+     "step_index": 1,
+     "step_id": "file-a-source@v1#02",
+     "title": "Read the whole source five ways",
+     "instruction": "Give each of these five perspectives the whole source. 1. Decisions and commitments. Find what was decided or promised. 2. Technical claims and causal mechanisms. Find what is said to be true and why. 3. Open questions and unknowns. Find what still needs an answer. 4. Risks, blockers and anomaly cues. Find what could go wrong and what looks off. 5. Stakeholder dynamics and working models. Find who does what and how they see the situation.",
+     "expected_output": "Candidate claims and the passages each perspective found.",
+     "bias_countered": "Human. Confirmation bias. Read for open questions and problems as well as support. Machine. Position/order bias. Give each perspective the whole source, including the end.",
+     "transition": "All five perspectives have read the whole source. Record an empty result where a perspective found nothing.",
+     "transition_kind": "move_on",
+     "variants": {
+      "UnDefined": "Look for first observations and the questions they raise.",
+      "IllDefined": "Look for competing accounts of the problem.",
+      "WellDefined": "Look for definitions, thresholds and exceptions.",
+      "Wicked": "Keep each stakeholder's commitments and concerns in their own words."
+     },
+     "frameworks": []
+    },
+    {
+     "step_index": 2,
+     "step_id": "file-a-source@v1#03",
+     "title": "Put each claim in the same row",
+     "instruction": "Write one claim, its verbatim quote, its kind and the conditions under which it holds. Note when it breaks if the source says so. Keep the locator for the quote. Choose a kind from fact, causal claim, heuristic, anomaly cue, mental model or assumption. Say who made an assertion if the source only shows that they said it. Drop any row without a quote.",
+     "expected_output": "Candidate rows with the same fields and a quote you can find again.",
+     "bias_countered": "Human. Illusion of validity. Look at what was observed before you accept what it means. Machine. Overconfidence or miscalibration. Make the model show the words behind its claim.",
+     "transition": "Every row has a claim, a verbatim quote, its locator and a kind. Record any conditions the source gives.",
+     "transition_kind": "move_on",
+     "variants": {
+      "UnDefined": "Mark a stated assumption as an assumption.",
+      "IllDefined": "Name whose definition the claim uses.",
+      "WellDefined": "Keep the definition, unit and period with a measurement.",
+      "Wicked": "Keep the stakeholder and the conditions in which the view holds."
+     },
+     "frameworks": [
+      {
+       "name": "Ackoff Pyramid",
+       "provenance_tier": "corpus",
+       "position": 1
+      }
+     ]
+    },
+    {
+     "step_index": 3,
+     "step_id": "file-a-source@v1#04",
+     "title": "Consolidate the rows",
+     "instruction": "Run the four Claimify passes. Select claims and drop filler. Disambiguate who or what each claim refers to. Mark anything you cannot resolve. Decompose compound statements into one claim per row and check the quote for each. Type each claim once. Merge duplicate claims across perspectives and keep their supporting quotes. Record disagreements.",
+     "expected_output": "One set of distinct claims with their quotes, kinds and conditions.",
+     "bias_countered": "Human. Confirmation bias. Keep the rows that challenge your first reading. Machine. Conformity in multi-agent debate. Check repeated claims against their quotes before you merge them.",
+     "transition": "Each row makes one claim. Each quote supports that claim. Any disagreement or ambiguity is visible.",
+     "transition_kind": "move_on",
+     "variants": {
+      "UnDefined": "Carry unclear terms forward as open questions.",
+      "IllDefined": "Keep claims with different definitions distinct.",
+      "WellDefined": "Merge repeated measurements only when their units and periods match.",
+      "Wicked": "Keep a disagreement if it changes what a group can do."
+     },
+     "frameworks": []
+    },
+    {
+     "step_index": 4,
+     "step_id": "file-a-source@v1#05",
+     "title": "Attach the source or name the gap",
+     "instruction": "Keep the locator for the quote. Attach the source that supports the claim or name the gap in its support. Say what data you need and where to look. Hold a claim that has neither a source nor a named gap. Give a derived claim the grade of its weakest input. For a headline or governing claim to earn the top grade, find a second independent source that agrees.",
+     "expected_output": "Claims with source links or named gaps. A support grade where a claim needs one.",
+     "bias_countered": "Human. Confirmation bias. Let a second source change the grade if it disagrees. Machine. Overconfidence or miscalibration. Make the model name the evidence it lacks.",
+     "transition": "Every claim points to its source or names both the missing data and where to look. A top-grade headline has independent corroboration.",
+     "transition_kind": "move_on",
+     "variants": {
+      "UnDefined": "Name the first observation you need and where you could make it.",
+      "IllDefined": "Name the evidence that would settle the disputed definition.",
+      "WellDefined": "Name the record or measurement that can fill the gap.",
+      "Wicked": "Name whose testimony or records are missing and where to get them."
+     },
+     "frameworks": [
+      {
+       "name": "Ackoff Pyramid",
+       "provenance_tier": "corpus",
+       "position": 1
+      },
+      {
+       "name": "Knowns and Unknowns Matrix",
+       "provenance_tier": "general",
+       "position": 2
+      },
+      {
+       "name": "The Pyramid Principle",
+       "provenance_tier": "corpus",
+       "position": 3
+      }
+     ]
+    },
+    {
+     "step_index": 5,
+     "step_id": "file-a-source@v1#06",
+     "title": "Have a person file the claims as proposed",
+     "instruction": "Have a person check each claim against its quote, conditions and locator. Fix or hold rows that fail. File the rows that pass as proposed. When there is a source, write the claim and its source link together. Roll back the claim if the link write fails. When filing a claim with a named gap, report `provenance: none` and say why.",
+     "expected_output": "Proposed claims and a filing result that shows the source status for each.",
+     "bias_countered": "Human. Illusion of validity. Check the actual source link before you accept the success reply. Machine. Overconfidence or miscalibration. Make the reply show the provenance that the write produced.",
+     "transition": "A person has checked every filed row. The filing result shows each saved source link or the reason provenance is absent.",
+     "transition_kind": "move_on",
+     "variants": {
+      "UnDefined": "File only what the source supports. Carry the open questions as gaps.",
+      "IllDefined": "Keep proposed claims scoped to the framing the source supports.",
+      "WellDefined": "Check that the quote supports the claim under the stated conditions.",
+      "Wicked": "Keep attribution and disagreements visible at the gate."
+     },
+     "frameworks": [
+      {
+       "name": "Root Cause Analysis",
+       "provenance_tier": "owner",
+       "position": 1
+      }
+     ]
+    },
+    {
+     "step_index": 6,
+     "step_id": "file-a-source@v1#07",
+     "title": "Repair old claims honestly",
+     "instruction": "Preview the repair first. Link an old claim only when stored properties identify its source with certainty. Apply the verified links in one write per room. Roll back that room's repair if the write fails. Skip links already present. Keep every claim's review status as it was. Report unresolved claims and why each is unresolved.",
+     "expected_output": "A preview, a room-by-room repair result and a list of unresolved claims with reasons.",
+     "bias_countered": "Human. Confirmation bias. Check the stored source details before choosing a match. Machine. Overconfidence or miscalibration. Leave uncertain links open and show the reason.",
+     "transition": "Each room's repair has a result. Every added link has a certain source. Each unresolved claim has a reason.",
+     "transition_kind": "move_on",
+     "variants": {
+      "UnDefined": "Report the missing identity. Return to step 1 when you have a source you can name.",
+      "IllDefined": "Leave the claim unresolved if its stored details fit more than one source.",
+      "WellDefined": "Use the source identifier and locator already on record.",
+      "Wicked": "Match each claim to the account its stored details identify."
+     },
+     "frameworks": [
+      {
+       "name": "Root Cause Analysis",
+       "provenance_tier": "owner",
+       "position": 1
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "refusals": [],
+ "diagnostics": {
+  "hasWarning": false,
+  "notifications": [],
+  "gqlStatusObjects": [
+   {
+    "gqlStatus": "00000",
+    "statusDescription": "note: successful completion",
+    "severity": "UNKNOWN",
+    "classification": "UNKNOWN"
+   }
+  ],
+  "warningGqlStatuses": []
+ }
+}

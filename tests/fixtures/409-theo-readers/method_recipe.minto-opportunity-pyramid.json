@@ -1,0 +1,166 @@
+{
+ "query": {
+  "recipe_id": "minto-opportunity-pyramid",
+  "framework": null
+ },
+ "resolved_framework": null,
+ "covered": true,
+ "recipes": [
+  {
+   "recipe_id": "minto-opportunity-pyramid",
+   "version": 1,
+   "title": "Minto opportunity pyramid",
+   "status": "approved",
+   "purpose": "Turn a complex request into a checked opportunity landscape.",
+   "jtbd": "When I face a tangled request and want to see the options before anyone picks an answer, I want to name the hidden tension as one question and split it into separate, complete parts, so I can see every opportunity and know nothing is missing or counted twice.",
+   "user_jobs": [
+    "find-problem",
+    "compare-options",
+    "prepare-pitch"
+   ],
+   "never": "It never gives the answer and never chooses the action. No answer, only opportunities. Possibilities, not prescriptions.",
+   "chain_complete": true,
+   "steps": [
+    {
+     "step_index": 0,
+     "step_id": "minto-opportunity-pyramid@v1#01",
+     "title": "Plan the analysis",
+     "instruction": "Separate the explicit request from the inferred need. Define what progress would look like. Map the relevant domains and constraints.",
+     "expected_output": "A pre-analysis plan: a success condition, domain confidence, complexity, and two or three candidate ways to group the question.",
+     "bias_countered": "Human: Anchoring. Machine: anchoring on the prompt. Consider more than one grouping before you choose the main cut.",
+     "transition": "The request and the need are distinct. The scope is bounded enough to inspect. More than one cut is available.",
+     "transition_kind": "move_on",
+     "variants": {
+      "UnDefined": "List provisional framings. Abstain from selecting a primary one when the actor, objective or boundary is unclear.",
+      "IllDefined": "Reframe the request around the outcome the person needs. Then choose a grouping.",
+      "WellDefined": "Name a measurable success threshold. Name a stress case that could break it.",
+      "Wicked": "Name the stakeholder tensions and the rival ways to bound the problem. Name the near and later windows worth examining."
+     },
+     "frameworks": [
+      {
+       "name": "The Pyramid Principle",
+       "provenance_tier": "corpus",
+       "position": 1
+      },
+      {
+       "name": "MECE (Mutually Exclusive, Collectively Exhaustive)",
+       "provenance_tier": "corpus",
+       "position": 2
+      }
+     ]
+    },
+    {
+     "step_index": 1,
+     "step_id": "minto-opportunity-pyramid@v1#02",
+     "title": "Discover the context",
+     "instruction": "Extract the stated context. Record inferred stakeholder interests and assumptions. For each material assumption, check what would change if it were false.",
+     "expected_output": "A context brief: a stakeholder map, confidence labels, knowledge gaps and named tensions.",
+     "bias_countered": "Human: Overconfidence effect. Machine: overconfidence/miscalibration. Record confidence. Mark the gaps in the input.",
+     "transition": "The evidence can establish a shared situation. The assumptions that could change it are marked. If not, pause for the missing input.",
+     "transition_kind": "move_on",
+     "variants": {
+      "UnDefined": "List the facts common to rival frames. Abstain from claiming a shared situation when the common evidence is too thin.",
+      "IllDefined": "If the context points to a different actor or goal, revise the frame.",
+      "WellDefined": "Verify the baseline input for the threshold. Verify the range the stress case needs.",
+      "Wicked": "Log whose facts and interests conflict. Log when those conflicts become material."
+     },
+     "frameworks": [
+      {
+       "name": "The Pyramid Principle",
+       "provenance_tier": "corpus",
+       "position": 1
+      }
+     ]
+    },
+    {
+     "step_index": 2,
+     "step_id": "minto-opportunity-pyramid@v1#03",
+     "title": "Find the complication and ask the opportunity question",
+     "instruction": "State the shared situation. Then work in isolation. Start a fresh complication pass from the shared facts. Set the prior interpretation aside. Test the obvious interpretation, its opposite, an unquestioned assumption and a contrarian reading. Then name the hidden tension.",
+     "expected_output": "The situation. The tension. One strategic opportunity question. The reasons for rejecting competing questions.",
+     "bias_countered": "Human: Anchoring. Machine: anchoring on the prompt. Check whether a different interpretation exposes a more informative tension.",
+     "transition": "The question opens possibilities. Its scope is one MECE can test. Omit the Answer slot. This owner variant gives no answer, only opportunities.",
+     "transition_kind": "move_on",
+     "variants": {
+      "UnDefined": "Carry plausible questions forward separately. Abstain from selecting one when their starting assumptions cannot be checked.",
+      "IllDefined": "Rewrite the question around the reframed objective. Repeat the complication check.",
+      "WellDefined": "Ask what opportunity appears near the threshold or under the stress case.",
+      "Wicked": "Keep rival complications visible. State the time window and the tension each question addresses."
+     },
+     "frameworks": [
+      {
+       "name": "Situation-Complication-Question-Answer",
+       "provenance_tier": "general",
+       "position": 1
+      }
+     ]
+    },
+    {
+     "step_index": 3,
+     "step_id": "minto-opportunity-pyramid@v1#04",
+     "title": "Generate and validate the categories",
+     "instruction": "Work in isolation again. Generate a fresh first cut from the strategic question alone. Then compare it with the candidate lenses. Record at least one alternative cut.",
+     "expected_output": "The selected grouping and its rationale. The alternative. Separate verdicts for overlap, coverage and same level of abstraction.",
+     "bias_countered": "Human: Confirmation bias. Machine: confirmation bias in chain of thought. Generate the categories before you look back at the earlier interpretation.",
+     "transition": "All three checks pass. Only then advance the grouping as validated. If a check fails, regenerate. After three failed revisions, carry forward the best attempt. Keep the failed checks visible. Withhold a validated release.",
+     "transition_kind": "move_on",
+     "variants": {
+      "UnDefined": "Use a provisional cut. Abstain from claiming exhaustive coverage while the question boundary is unknown.",
+      "IllDefined": "If a material gap comes from a poorly framed question, return to Phase 2.",
+      "WellDefined": "Test whether the categories account for the threshold and stress evidence within the declared scope.",
+      "Wicked": "Check coverage for each framing and time window. Keep real causal interactions visible."
+     },
+     "frameworks": [
+      {
+       "name": "MECE (Mutually Exclusive, Collectively Exhaustive)",
+       "provenance_tier": "corpus",
+       "position": 1
+      }
+     ]
+    },
+    {
+     "step_index": 4,
+     "step_id": "minto-opportunity-pyramid@v1#05",
+     "title": "Assemble and check the opportunity pyramid",
+     "instruction": "Build the supporting points first. Summarize each group in one insight. Synthesize the insights into a single opportunity message. Apply Eliminate, Reduce, Raise and Create to each major constraint. Record the possibilities they reveal.",
+     "expected_output": "The strategic question. The three-level pyramid. The Four Actions possibilities. The known limits. A short record of decisions and alternatives.",
+     "bias_countered": "- Human: Confirmation bias. Machine: confirmation bias in chain of thought. Expose the support for each conclusion. Check it against coverage, overlap and the strategic question.\n- Human: Status quo bias. Machine: status quo bias. Examine how the current constraints could change under the Four Actions.",
+     "transition": "The top opportunity addresses the question. Every parent summarizes its children. Siblings share a logical type. Groups have a defensible order. The three MECE checks pass (mutually exclusive, collectively exhaustive, same level). The three Minto rules pass (vertical summary, horizontal grouping, ordering).",
+     "transition_kind": "stop",
+     "variants": {
+      "UnDefined": "Return provisional possibilities and the evidence needed to proceed. Abstain from endorsing a single opportunity while its question or support is unstable.",
+      "IllDefined": "If the top message only restates the original problem, return to Phase 2.",
+      "WellDefined": "Show what the opportunity looks like at the threshold and under stress. Flag where the evidence ends.",
+      "Wicked": "Report opportunities by rival framing and time window. Keep trade-offs visible."
+     },
+     "frameworks": [
+      {
+       "name": "The Pyramid Principle",
+       "provenance_tier": "corpus",
+       "position": 1
+      },
+      {
+       "name": "Four Actions Framework / Blue Ocean Strategy",
+       "provenance_tier": "corpus",
+       "position": 2
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "refusals": [],
+ "diagnostics": {
+  "hasWarning": false,
+  "notifications": [],
+  "gqlStatusObjects": [
+   {
+    "gqlStatus": "00000",
+    "statusDescription": "note: successful completion",
+    "severity": "UNKNOWN",
+    "classification": "UNKNOWN"
+   }
+  ],
+  "warningGqlStatuses": []
+ }
+}

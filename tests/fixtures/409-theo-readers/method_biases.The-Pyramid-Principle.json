@@ -1,0 +1,431 @@
+{
+ "framework": "The Pyramid Principle",
+ "found": true,
+ "resolved_framework": "The Pyramid Principle",
+ "covered": true,
+ "targets": [
+  {
+   "bias_id": "bias:human:anchoring",
+   "bias": "Anchoring",
+   "family": "Information overload",
+   "audience": "human",
+   "kinds": [
+    "stated"
+   ],
+   "confidence": 0.96,
+   "provenance_tier": "owner",
+   "review_status": "proposed",
+   "quote": "RESIST anchoring to first thoughts",
+   "how": "A fresh complication pass forces a check of the first interpretation against a hidden tension.",
+   "step_refs": [
+    "Phase 2: SCQA Analysis / Complication"
+   ],
+   "row_count": 1,
+   "held_by": [
+    "The Pyramid Principle"
+   ],
+   "general_evidence_count": 0
+  },
+  {
+   "bias_id": "bias:human:confirmation_bias",
+   "bias": "Confirmation bias",
+   "family": "Information overload",
+   "audience": "human",
+   "kinds": [
+    "stated",
+    "inferred_from_mechanism"
+   ],
+   "confidence": 0.96,
+   "provenance_tier": "owner",
+   "review_status": "proposed",
+   "quote": "Prevents confirmation bias and enables creative",
+   "how": "A question-only generation pass reduces the opportunity to make categories fit the earlier explanation.",
+   "step_refs": [
+    "Group the reasons under the answer",
+    "Phase 3: MECE Decomposition"
+   ],
+   "row_count": 4,
+   "held_by": [
+    "The Pyramid Principle",
+    "Minto Pyramid"
+   ],
+   "general_evidence_count": 0
+  },
+  {
+   "bias_id": "bias:machine:anchoring_on_the_prompt",
+   "bias": "anchoring on the prompt",
+   "family": "Prompt framing",
+   "audience": "machine",
+   "kinds": [
+    "stated"
+   ],
+   "confidence": 0.96,
+   "provenance_tier": "owner",
+   "review_status": "proposed",
+   "quote": "RESIST anchoring to first thoughts",
+   "how": "A fresh complication pass forces a check of the first interpretation against a hidden tension.",
+   "step_refs": [
+    "Phase 2: SCQA Analysis / Complication"
+   ],
+   "row_count": 1,
+   "held_by": [
+    "The Pyramid Principle"
+   ],
+   "general_evidence_count": 6
+  },
+  {
+   "bias_id": "bias:machine:confirmation_bias_in_chain_of_thought",
+   "bias": "confirmation bias in chain of thought",
+   "family": "Evidence evaluation",
+   "audience": "machine",
+   "kinds": [
+    "stated",
+    "inferred_from_mechanism"
+   ],
+   "confidence": 0.96,
+   "provenance_tier": "owner",
+   "review_status": "proposed",
+   "quote": "Prevents confirmation bias and enables creative",
+   "how": "A question-only generation pass reduces the opportunity to make categories fit the earlier explanation.",
+   "step_refs": [
+    "Group the reasons under the answer",
+    "Phase 3: MECE Decomposition"
+   ],
+   "row_count": 4,
+   "held_by": [
+    "The Pyramid Principle",
+    "Minto Pyramid",
+    "Neo4j-Powered Pyramid Logic Assessment Framework"
+   ],
+   "general_evidence_count": 3
+  },
+  {
+   "bias_id": "bias:human:illusion_of_validity",
+   "bias": "Illusion of validity",
+   "family": "Not enough meaning",
+   "audience": "human",
+   "kinds": [
+    "inferred_from_mechanism"
+   ],
+   "confidence": 0.8,
+   "provenance_tier": "owner",
+   "review_status": "proposed",
+   "quote": "a claim that carries a headline or governing thought needs a second, independent, agreeing source for the top grade.",
+   "how": "Make the top grade depend on independent corroboration of the governing claim.",
+   "step_refs": [
+    "Group the reasons under the answer"
+   ],
+   "row_count": 1,
+   "held_by": [
+    "The Pyramid Principle"
+   ],
+   "general_evidence_count": 0
+  },
+  {
+   "bias_id": "bias:machine:overconfidence_miscalibration",
+   "bias": "overconfidence/miscalibration",
+   "family": "Confidence calibration",
+   "audience": "machine",
+   "kinds": [
+    "inferred_from_mechanism"
+   ],
+   "confidence": 0.8,
+   "provenance_tier": "owner",
+   "review_status": "proposed",
+   "quote": "a derived claim is only as strong as its weakest input",
+   "how": "Cap the strength assigned to a derived claim at the grade of its weakest input.",
+   "step_refs": [
+    "Group the reasons under the answer"
+   ],
+   "row_count": 3,
+   "held_by": [
+    "The Pyramid Principle",
+    "Minto Pyramid"
+   ],
+   "general_evidence_count": 6
+  },
+  {
+   "bias_id": "bias:human:curse_of_knowledge",
+   "bias": "Curse of knowledge",
+   "family": "Not enough meaning",
+   "audience": "human",
+   "kinds": [
+    "inferred_from_mechanism"
+   ],
+   "confidence": 0.67,
+   "provenance_tier": "corpus",
+   "review_status": "proposed",
+   "quote": "Let me challenge you with this: can they read your first sentence and correctly guess what the rest of the page says?",
+   "how": "Checking what the audience can infer reveals assumptions that are obvious only to the author.",
+   "step_refs": [
+    "Test the page on a stranger"
+   ],
+   "row_count": 2,
+   "held_by": [
+    "The Pyramid Principle",
+    "Minto Pyramid"
+   ],
+   "general_evidence_count": 0
+  },
+  {
+   "bias_id": "bias:human:framing_effect",
+   "bias": "Framing effect",
+   "family": "Information overload",
+   "audience": "human",
+   "kinds": [
+    "inferred_from_mechanism"
+   ],
+   "confidence": 0.67,
+   "provenance_tier": "corpus",
+   "review_status": "proposed",
+   "quote": "Say your answer first and **every sentence you say after it has a job**: prove that, or admit it needs adjusting.",
+   "how": "Stating one conclusion with a requirement to prove or adjust it makes the intended interpretation inspectable rather than leaving the audience to infer the storyline.",
+   "step_refs": [
+    "State your answer in one sentence"
+   ],
+   "row_count": 2,
+   "held_by": [
+    "The Pyramid Principle",
+    "Minto Pyramid"
+   ],
+   "general_evidence_count": 0
+  },
+  {
+   "bias_id": "bias:human:overconfidence_effect",
+   "bias": "Overconfidence effect",
+   "family": "Need to act fast",
+   "audience": "human",
+   "kinds": [
+    "inferred_from_mechanism"
+   ],
+   "confidence": 0.67,
+   "provenance_tier": "corpus",
+   "review_status": "proposed",
+   "quote": "Stop for missing research rather than filling a pyramid with guesses.",
+   "how": "Requiring a visible record of uncertainty limits confident judgments based on unestablished facts.",
+   "step_refs": [],
+   "row_count": 2,
+   "held_by": [
+    "The Pyramid Principle",
+    "Minto Pyramid"
+   ],
+   "general_evidence_count": 0
+  },
+  {
+   "bias_id": "bias:human:belief_bias",
+   "bias": "Belief bias",
+   "family": "Need to act fast",
+   "audience": "human",
+   "kinds": [
+    "inferred_from_mechanism"
+   ],
+   "confidence": 0.59,
+   "provenance_tier": "corpus",
+   "review_status": "proposed",
+   "quote": "check its structure, relevance, grouping, evidence and clarity, without turning the check into a score",
+   "how": "Checking the connection from claim to support limits acceptance based on how believable the conclusion sounds.",
+   "step_refs": [],
+   "row_count": 1,
+   "held_by": [
+    "Neo4j-Powered Pyramid Logic Assessment Framework"
+   ],
+   "general_evidence_count": 0
+  },
+  {
+   "bias_id": "bias:machine:framing_sensitivity",
+   "bias": "framing sensitivity",
+   "family": "Prompt framing",
+   "audience": "machine",
+   "kinds": [
+    "inferred_from_mechanism"
+   ],
+   "confidence": 0.55,
+   "provenance_tier": "corpus",
+   "review_status": "proposed",
+   "quote": "Say your answer first and **every sentence you say after it has a job**: prove that, or admit it needs adjusting.",
+   "how": "An explicit conclusion and a check against its support give the model a stable claim to compare across presentations of the same evidence.",
+   "step_refs": [
+    "State your answer in one sentence"
+   ],
+   "row_count": 2,
+   "held_by": [
+    "The Pyramid Principle",
+    "Minto Pyramid"
+   ],
+   "general_evidence_count": 3
+  }
+ ],
+ "vulnerabilities": [
+  {
+   "bias_id": "bias:human:framing_effect",
+   "bias": "Framing effect",
+   "family": "Information overload",
+   "audience": "human",
+   "kinds": [
+    "inferred_from_mechanism"
+   ],
+   "confidence": 0.77,
+   "provenance_tier": "general",
+   "review_status": "proposed",
+   "quote": "was increased by presenting it in pieces",
+   "how": "The same cause can seem more important when a tree draws it as separate pieces.",
+   "step_refs": [],
+   "row_count": 2,
+   "held_by": [
+    "The Pyramid Principle",
+    "Minto Pyramid"
+   ],
+   "general_evidence_count": 0,
+   "warning_signs": [
+    "The weight moves when a branch is split or regrouped without changing its causes."
+   ],
+   "avoidances": [
+    "Check for duplicated causes and compare equivalent trees at the same level of detail."
+   ]
+  },
+  {
+   "bias_id": "bias:human:anchoring",
+   "bias": "Anchoring",
+   "family": "Information overload",
+   "audience": "human",
+   "kinds": [
+    "inferred_from_mechanism"
+   ],
+   "confidence": 0.68,
+   "provenance_tier": "owner",
+   "review_status": "proposed",
+   "quote": "CLEAR all prior reasoning about the situation",
+   "how": "The earlier situation interpretation can carry into the complication pass.",
+   "step_refs": [
+    "Phase 2: SCQA Analysis / Complication"
+   ],
+   "row_count": 3,
+   "held_by": [
+    "The Pyramid Principle",
+    "Minto Pyramid"
+   ],
+   "general_evidence_count": 0,
+   "warning_signs": [
+    "The conclusion survives even when the support no longer warrants it.",
+    "The complication repeats the first interpretation without a distinct tension."
+   ],
+   "avoidances": [
+    "Draft the evidence independently and revisit the opening claim after testing it.",
+    "Start a separate pass from the shared facts and test an opposite interpretation."
+   ]
+  },
+  {
+   "bias_id": "bias:machine:anchoring_on_the_prompt",
+   "bias": "anchoring on the prompt",
+   "family": "Prompt framing",
+   "audience": "machine",
+   "kinds": [
+    "inferred_from_mechanism"
+   ],
+   "confidence": 0.68,
+   "provenance_tier": "owner",
+   "review_status": "proposed",
+   "quote": "CLEAR all prior reasoning about the situation",
+   "how": "The earlier situation interpretation can carry into the complication pass.",
+   "step_refs": [
+    "Phase 2: SCQA Analysis / Complication"
+   ],
+   "row_count": 3,
+   "held_by": [
+    "The Pyramid Principle",
+    "Minto Pyramid"
+   ],
+   "general_evidence_count": 6,
+   "warning_signs": [
+    "The model keeps the opening verdict despite contradictory support.",
+    "The complication repeats the first interpretation without a distinct tension."
+   ],
+   "avoidances": [
+    "Assess the evidence separately and compare with a draft that withholds the answer.",
+    "Start a separate pass from the shared facts and test an opposite interpretation."
+   ]
+  },
+  {
+   "bias_id": "bias:human:confirmation_bias",
+   "bias": "Confirmation bias",
+   "family": "Information overload",
+   "audience": "human",
+   "kinds": [
+    "inferred_from_mechanism"
+   ],
+   "confidence": 0.63,
+   "provenance_tier": "owner",
+   "review_status": "proposed",
+   "quote": "Start NEW isolated reasoning",
+   "how": "Patching favored categories after a failed check can preserve the original grouping.",
+   "step_refs": [
+    "Phase 3: MECE Decomposition"
+   ],
+   "row_count": 1,
+   "held_by": [
+    "The Pyramid Principle"
+   ],
+   "general_evidence_count": 0,
+   "warning_signs": [
+    "The same gaps or overlaps survive a local change."
+   ],
+   "avoidances": [
+    "Regenerate the grouping and test exclusivity, coverage and abstraction again."
+   ]
+  },
+  {
+   "bias_id": "bias:machine:confirmation_bias_in_chain_of_thought",
+   "bias": "confirmation bias in chain of thought",
+   "family": "Evidence evaluation",
+   "audience": "machine",
+   "kinds": [
+    "inferred_from_mechanism"
+   ],
+   "confidence": 0.63,
+   "provenance_tier": "owner",
+   "review_status": "proposed",
+   "quote": "Start NEW isolated reasoning",
+   "how": "Patching favored categories after a failed check can preserve the original grouping.",
+   "step_refs": [
+    "Phase 3: MECE Decomposition"
+   ],
+   "row_count": 1,
+   "held_by": [
+    "The Pyramid Principle"
+   ],
+   "general_evidence_count": 3,
+   "warning_signs": [
+    "The same gaps or overlaps survive a local change."
+   ],
+   "avoidances": [
+    "Regenerate the grouping and test exclusivity, coverage and abstraction again."
+   ]
+  }
+ ],
+ "counts": {
+  "targets": {
+   "human": 7,
+   "machine": 4,
+   "both": 0
+  },
+  "vulnerabilities": {
+   "human": 3,
+   "machine": 2,
+   "both": 0
+  }
+ },
+ "refusals": [],
+ "diagnostics": {
+  "hasWarning": false,
+  "notifications": [],
+  "gqlStatusObjects": [
+   {
+    "gqlStatus": "00000",
+    "statusDescription": "note: successful completion",
+    "severity": "UNKNOWN",
+    "classification": "UNKNOWN"
+   }
+  ],
+  "warningGqlStatuses": []
+ }
+}

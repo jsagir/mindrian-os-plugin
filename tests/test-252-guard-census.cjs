@@ -220,6 +220,15 @@ function main() {
   if (unclassified.length > 0) {
     console.log('    unclassified guard files:', unclassified);
   }
+  // Phase 409 P4 (409-DESIGN.md r5 Section 7): the method_context reader calls no availability guard; the
+  // brain-client readers handle availability. It reaches lib/mcp only through the ROUTE seam
+  // lib/brain/chain-recommender.cjs (its lazy re-exports), so the reader file is not added to any set above.
+  const READER = 'lib/brain/method-context-reader.cjs';
+  const readerBody = readStripped(READER);
+  check(
+    'census.1 (409 reader): ' + READER + ' exists and holds no executable is/ensureAvailable( site',
+    fs.existsSync(path.join(REPO_ROOT, READER)) && readerBody.length > 0 && !GUARD_RE.test(readerBody) && !unclassified.includes(READER)
+  );
 
   // -------------------------------------------------------------------
   // census.2 -- SEAM-LIVENESS

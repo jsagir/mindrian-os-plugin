@@ -1,0 +1,102 @@
+{
+ "framework": "Assumption Challenging",
+ "found": true,
+ "resolved_framework": "Assumption Challenging",
+ "covered": true,
+ "targets": [
+  {
+   "bias_id": "bias:human:confirmation_bias",
+   "bias": "Confirmation bias",
+   "family": "Information overload",
+   "audience": "human",
+   "kinds": [
+    "stated"
+   ],
+   "confidence": 0.83,
+   "provenance_tier": "corpus",
+   "review_status": "proposed",
+   "quote": "A number, decided in advance, so the data gets to make the call instead of your attachment to the idea making it after the fact.",
+   "how": "In the venture application, an advance threshold limits reinterpretation of results to favor the idea.",
+   "step_refs": [],
+   "row_count": 1,
+   "held_by": [
+    "Assumption Challenging"
+   ],
+   "general_evidence_count": 0
+  },
+  {
+   "bias_id": "bias:machine:confirmation_bias_in_chain_of_thought",
+   "bias": "confirmation bias in chain of thought",
+   "family": "Evidence evaluation",
+   "audience": "machine",
+   "kinds": [
+    "inferred_from_mechanism"
+   ],
+   "confidence": 0.55,
+   "provenance_tier": "corpus",
+   "review_status": "proposed",
+   "quote": "list those beliefs and test each one",
+   "how": "A requirement to look for a failing case gives the model a reason to challenge its first explanation.",
+   "step_refs": [],
+   "row_count": 1,
+   "held_by": [
+    "Assumption Challenging"
+   ],
+   "general_evidence_count": 3
+  }
+ ],
+ "vulnerabilities": [
+  {
+   "bias_id": "bias:human:confirmation_bias",
+   "bias": "Confirmation bias",
+   "family": "Information overload",
+   "audience": "human",
+   "kinds": [
+    "stated"
+   ],
+   "confidence": 0.7,
+   "provenance_tier": "corpus",
+   "review_status": "proposed",
+   "quote": "A number, decided in advance, so the data gets to make the call instead of your attachment to the idea making it after the fact.",
+   "how": "Attachment to a premise can lead the reviewer to choose the decision threshold after seeing results.",
+   "step_refs": [],
+   "row_count": 1,
+   "held_by": [
+    "Assumption Challenging"
+   ],
+   "general_evidence_count": 0,
+   "warning_signs": [
+    "The criterion first appears after the experiment."
+   ],
+   "avoidances": [
+    "Specify the metric and thresholds before collecting results."
+   ]
+  }
+ ],
+ "counts": {
+  "targets": {
+   "human": 1,
+   "machine": 1,
+   "both": 0
+  },
+  "vulnerabilities": {
+   "human": 1,
+   "machine": 0,
+   "both": 0
+  }
+ },
+ "refusals": [],
+ "diagnostics": {
+  "hasWarning": false,
+  "notifications": [],
+  "gqlStatusObjects": [
+   {
+    "gqlStatus": "00000",
+    "statusDescription": "note: successful completion",
+    "severity": "UNKNOWN",
+    "classification": "UNKNOWN"
+   }
+  ],
+  "warningGqlStatuses": []
+ }
+}

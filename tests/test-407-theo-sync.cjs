@@ -177,10 +177,12 @@ async function runAskAndFace(name) {
 
 // ---- legs ---------------------------------------------------------------------------------------------------
 const PLUGIN_OPTION_KEYS = ['framework', 'confidence', 'commands', 'theo_rank', 'has_command', 'tier_words'];
-const PLUGIN_GROUNDING_KEYS = ['source', 'answer_mode', 'rows', 'problem_type', 'problem_type_source', 'rung_source',
+// Phase 409 P4: method_context is a new top-level plugin key of the brain_ask envelope and the suggest_next reply;
+// no Theo table name may collide with it.
+const PLUGIN_GROUNDING_KEYS = ['method_context', 'source', 'answer_mode', 'rows', 'problem_type', 'problem_type_source', 'rung_source',
   'coverage', 'chain_coverage', 'coverage_label', 'evidence', 'grounding_order', 'chain_status', 'confidence_source',
   'option_order', 'shape_source', 'lexicon_scope', 'model_shape_ignored', 'chain_tier_words'];
-const PLUGIN_OFFER_KEYS = ['problem_type', 'chain', 'grounded', 'unmapped_count', 'chain_input', 'note', 'chain_tier_words'];
+const PLUGIN_OFFER_KEYS = ['method_context', 'problem_type', 'chain', 'grounded', 'unmapped_count', 'chain_input', 'note', 'chain_tier_words'];
 
 const LEGS = [];
 function leg(id, label, fn) { LEGS.push({ id, label: id + ' ' + label, fn }); }
@@ -191,8 +193,18 @@ leg('S1', 'the key tables are named, frozen and never collide with a plugin key'
   assert.deepStrictEqual(k.THEO_CHAIN_ADDITIVE_KEYS.slice(), ['chain_tier']);
   assert.deepStrictEqual(k.THEO_CLAIM_ADDITIVE_KEYS.slice(), ['provenance_tier', 'holds_by']);
   assert.deepStrictEqual(k.TIER_ORDER.slice(), ['general', 'corpus', 'owner']);
-  for (const n of ['THEO_STEP_ADDITIVE_KEYS', 'THEO_CHAIN_ADDITIVE_KEYS', 'THEO_CLAIM_ADDITIVE_KEYS', 'TIER_ORDER', 'TIER_WORDS']) {
+  // Phase 409 P4 (409-DESIGN.md r5 Section 10, r2 5.4): the four method_context read tables.
+  assert.deepStrictEqual(k.THEO_RECIPE_KEYS.slice(), ['recipe_id', 'version', 'title', 'status', 'purpose', 'chain_complete']);
+  assert.deepStrictEqual(k.THEO_RECIPE_STEP_KEYS.slice(), ['step_index', 'step_id', 'title', 'expected_output', 'variants', 'frameworks', 'bias_countered']);
+  assert.deepStrictEqual(k.THEO_BIAS_ROW_KEYS.slice(), ['bias_id', 'bias', 'audience', 'kinds', 'provenance_tier', 'review_status', 'row_count', 'confidence', 'warning_signs', 'avoidances']);
+  assert.deepStrictEqual(k.THEO_ANATOMY_KEYS.slice(), ['claim_text', 'knowledge_type', 'step_ref', 'confidence']);
+  for (const n of ['THEO_STEP_ADDITIVE_KEYS', 'THEO_CHAIN_ADDITIVE_KEYS', 'THEO_CLAIM_ADDITIVE_KEYS', 'TIER_ORDER', 'TIER_WORDS',
+    'THEO_RECIPE_KEYS', 'THEO_RECIPE_STEP_KEYS', 'THEO_BIAS_ROW_KEYS', 'THEO_ANATOMY_KEYS']) {
     assert.ok(Object.isFrozen(k[n]), n + ' is not frozen');
+  }
+  for (const n of ['THEO_RECIPE_KEYS', 'THEO_RECIPE_STEP_KEYS', 'THEO_BIAS_ROW_KEYS', 'THEO_ANATOMY_KEYS']) {
+    assert.ok(k[n].indexOf('held_by') === -1, n + ' holds held_by');
+    assert.ok(k[n].indexOf('method_context') === -1, n + ' collides with method_context');
   }
   for (const s of k.THEO_STEP_ADDITIVE_KEYS) assert.ok(PLUGIN_OPTION_KEYS.indexOf(s) === -1, 'step key collides with an option key: ' + s);
   for (const c of k.THEO_CHAIN_ADDITIVE_KEYS) {
@@ -431,6 +443,8 @@ leg('S12', 'docs: the usage note and the response-reading lines', async () => {
   assert.ok(fs.existsSync(DOC), 'docs/THEO-CONSUMPTION.md missing');
   const doc = fs.readFileSync(DOC, 'utf8');
   const names = [].concat(k.THEO_STEP_ADDITIVE_KEYS, k.THEO_CHAIN_ADDITIVE_KEYS, k.THEO_CLAIM_ADDITIVE_KEYS,
+    ['THEO_RECIPE_KEYS', 'THEO_RECIPE_STEP_KEYS', 'THEO_BIAS_ROW_KEYS', 'THEO_ANATOMY_KEYS', 'method_context'],
+    k.THEO_RECIPE_KEYS, k.THEO_RECIPE_STEP_KEYS, k.THEO_BIAS_ROW_KEYS, k.THEO_ANATOMY_KEYS,
     ['_composeTheoAsk', 'chainOfferForReach', 'askTheoForNest', 'renderTheoFace', 'brainRoute', 'docs/THEO-FOR-MINDRIANOS.md'],
     Object.values(PHRASE));
   const missing = names.filter((n) => doc.indexOf(n) === -1);
