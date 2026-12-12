@@ -183,7 +183,7 @@ check('F12 METHODOLOGY_NAMES has 25 entries', prompts.METHODOLOGY_NAMES.length =
 check('F12 METHODOLOGY_NAMES does not hold structure-argument-opportunity', !prompts.METHODOLOGY_NAMES.includes('structure-argument-opportunity'));
 
 // ---------------------------------------------------------------- F13 research-planner doors (T15)
-// Measured before plan 408-05 (at dabcabafb): PLANNER_TEMPLATE_IDS.length is 12.
+// Measured before plan 408-05 (at 6dd79fa46): PLANNER_TEMPLATE_IDS.length is 12.
 const PLANNER_TEMPLATE_COUNT = 12;
 const qt = require(path.join(ROOT, 'lib', 'core', 'research-planner', 'question-templates.cjs'));
 const templates = Array.isArray(qt.TEMPLATES) ? qt.TEMPLATES : Object.values(qt.TEMPLATES);

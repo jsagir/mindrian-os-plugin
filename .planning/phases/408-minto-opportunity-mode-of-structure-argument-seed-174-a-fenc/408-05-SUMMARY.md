@@ -37,24 +37,24 @@ The opportunity method now exists once, as a restyled house reference (`referenc
 
 | Task | RED | GREEN | Legs |
 |------|-----|-------|------|
-| 1 The new reference (T11 reference half, T20 reference half) | ed7cc6385 | 20b01b827 | F1 to F9 |
-| 2 Base closing section, prompt routes, planner doors (T15, T24) | 1d0a89df3 | 859a10593 | F10 to F14 |
+| 1 The new reference (T11 reference half, T20 reference half) | c2c0d918b | 925e79bbf | F1 to F9 |
+| 2 Base closing section, prompt routes, planner doors (T15, T24) | bc967734f | c197fdb07 | F10 to F14 |
 
 `node tests/test-408-reference.cjs`: `passed=67 failed=0`. RED runs: Task 1 failed 38 legs (the file was missing; the 11 vacuous legs, F8 and the "independent" leg, passed on empty text); Task 2 failed the 6 F10 legs (the last section was "Quick Pass vs Deep Dive"). F11, F12, F13 and F14 were green at RED, because they pin behaviour that already holds (see the decision above).
 
 Measured values:
-- `PLANNER_TEMPLATE_IDS.length` before this plan (at dabcabafb): 12. F13 pins 12.
+- `PLANNER_TEMPLATE_IDS.length` before this plan (at 6dd79fa46): 12. F13 pins 12.
 - `METHODOLOGY_NAMES.length`: 25, unchanged; it does not hold `structure-argument-opportunity`.
 - Reference: 322 lines; `grep -c` of the decision 18 line prints 1; `grep -cP "[\x{2013}\x{2014}\x{2500}-\x{257F}]"` prints 0.
-- Base reference: `git diff dabcabafb -- references/methodology/structure-argument.md | grep -c "^-[^-]"` prints 0 (lines only added); `tail -n 20 ... | grep -c "^## Opportunity mode"` prints 1.
+- Base reference: `git diff 6dd79fa46 -- references/methodology/structure-argument.md | grep -c "^-[^-]"` prints 0 (lines only added); `tail -n 20 ... | grep -c "^## Opportunity mode"` prints 1.
 - Key trees of the three reference skeletons equal the module skeletons (one node check at authoring: `true true true`).
-- `git diff --name-only dabcabafb -- lib/mcp/prompts.cjs lib/mcp/tool-router.cjs agents/decision-auditor.md` prints nothing.
+- `git diff --name-only 6dd79fa46 -- lib/mcp/prompts.cjs lib/mcp/tool-router.cjs agents/decision-auditor.md` prints nothing.
 
 ## BEFORE and AFTER (Task 2)
 
 Output in `/tmp/claude-1000/s/295605194505/scratchpad/p408-05/before/` and `.../after/`.
 
-| Test | BEFORE (dabcabafb) | AFTER (859a10593) |
+| Test | BEFORE (6dd79fa46) | AFTER (c197fdb07) |
 |------|--------------------|-------------------|
 | tests/test-389-seed-structure.cjs | 0, `91 passed, 0 failed` | 0, `91 passed, 0 failed` (no FAIL line) |
 | tests/test-389-retire-core.cjs | 0, `42 passed, 0 failed` | 0, `42 passed, 0 failed` |
@@ -62,7 +62,7 @@ Output in `/tmp/claude-1000/s/295605194505/scratchpad/p408-05/before/` and `.../
 | tests/test-267-mcpv2-prompts.cjs | 0, `PASS=26 FAIL=0` | 0, `PASS=26 FAIL=0` |
 | tests/test-408-reference.cjs | absent | 0, `passed=67 failed=0` |
 
-## Guards (rule I.6 and the orchestrator list), AFTER table at 859a10593
+## Guards (rule I.6 and the orchestrator list), AFTER table at c197fdb07
 
 Output in `/tmp/claude-1000/s/295605194505/scratchpad/p408-05/guards/`.
 
@@ -98,12 +98,12 @@ None. T-408-21 (F8 static scan), T-408-22 (F1, F11), T-408-23 (F10) and T-408-24
 ## Self-Check: PASSED
 
 - Files: references/methodology/structure-argument-opportunity.md, tests/test-408-reference.cjs exist; references/methodology/structure-argument.md ends with "## Opportunity mode".
-- Commits: ed7cc6385, 20b01b827, 1d0a89df3, 859a10593 exist on main.
+- Commits: c2c0d918b, 925e79bbf, bc967734f, c197fdb07 exist on main.
 
 ## Report
 
 STATUS: DONE
-CHANGED: ed7cc6385, 20b01b827, 1d0a89df3, 859a10593 (references/methodology/structure-argument-opportunity.md, references/methodology/structure-argument.md, tests/test-408-reference.cjs); this SUMMARY.
+CHANGED: c2c0d918b, 925e79bbf, bc967734f, c197fdb07 (references/methodology/structure-argument-opportunity.md, references/methodology/structure-argument.md, tests/test-408-reference.cjs); this SUMMARY.
 VERIFIED: the BEFORE and AFTER table and the guard table above; acceptance commands of both tasks; no raw U+2013, U+2014 or box-drawing character in the new or changed files.
 UNVERIFIED: the Desktop chat rendering of the reference through the run-methodology prompt on a real host (F11 proves the stdio wire only); the standing skeleton cross-check leg (plan 408-08).
 RISKS: test-354-concurrency-surfaces K4 (browser banner timing) can flake inside the m7q sweep, as in the 408-04 run 1; F11 and F14 spawn child processes (the stdio server and two 389 tests), so the file takes about 1 minute.

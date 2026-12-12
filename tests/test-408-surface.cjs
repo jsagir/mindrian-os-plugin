@@ -249,7 +249,7 @@ const STAGES = [
 const HITL_WHY = 'The Minto pyramid is built top-down in a fixed order where each level needs the last, the Seed looks outside only after the person says yes on an F.0 evidence card, the opportunity mode asks the person to confirm its question on an F.1 card and to choose what to file on an F.8 card, and the person picks the next move on an F.1 card.';
 const OR4_JTBD = 'Build a Minto-Pyramid argument from your room\'s evidence, or map the opportunities around a stuck problem.';
 const OR4_WHEN = 'my argument feels muddled or my stuck problem has only fixes';
-const DESIGN_COMMIT = '36f860108';
+const DESIGN_COMMIT = 'd9894919c';
 function deepEq(a, b) {
   try { require('node:assert/strict').deepStrictEqual(a, b); return true; } catch (_e) { return false; }
 }

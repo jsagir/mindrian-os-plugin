@@ -39,19 +39,19 @@ The opportunity writer now stores `hypothesis` on request (default `recommendati
 
 | Check | Result |
 |-------|--------|
-| (a) `261211-m7q-SUMMARY.md` exists and its commits are on main | PROVEN: file exists; commits ed6a45bf2, a39d48d05, a2ac6d6f7, c1a4dc00e, b5795230a, b0effbb51 on main |
+| (a) `261211-m7q-SUMMARY.md` exists and its commits are on main | PROVEN: file exists; commits fdcffa9d1, e9b23aed8, b64f7afe5, 0cbdba150, d16536edc, 166eeac8e on main |
 | (b) `git status --short -- lib commands tests scripts data` at start | PROVEN: printed nothing |
-| (c) `meeting-flow-live-fixes` state | PROVEN: closed (start 5b9d1a957ae7, end c87003986347) |
-| `minto-opportunity-mode` state | PROVEN: open (start 7ac582721d09); `grep -Ec "^minto-opportunity-mode +open"` prints 1, `grep -Ec "^meeting-flow-live-fixes +closed"` prints 1 |
-| Ledger rows written by this plan | none: `git diff --stat HEAD -- docs/rollback` and `git diff --stat 7979a1b3b HEAD -- docs/rollback` print nothing |
+| (c) `meeting-flow-live-fixes` state | PROVEN: closed (start bb8e69bef3c0, end 9583948de3ce) |
+| `minto-opportunity-mode` state | PROVEN: open (start 1a3cf8da9c2f); `grep -Ec "^minto-opportunity-mode +open"` prints 1, `grep -Ec "^meeting-flow-live-fixes +closed"` prints 1 |
+| Ledger rows written by this plan | none: `git diff --stat HEAD -- docs/rollback` and `git diff --stat 1cf28f3da HEAD -- docs/rollback` print nothing |
 
-Base commit (BASE): `7979a1b3b`.
+Base commit (BASE): `1cf28f3da`.
 
 `git status --porcelain` at start (files another session left uncommitted): `.planning/.mindrian/last-cascade.json` (M), `.planning/debug/379-1-1-10-large-room-drain-clock-breach.md` (??), `.planning/debug/beta-97-test-sweep-2026-11-28.md` (??), `mcp-server-brain/` (??). None of them is a file of the 408 plan set, so no rule I.4 check is needed for them.
 
 ### BEFORE table of the guards (phase 408 baseline, rule I.7)
 
-Run at BASE 7979a1b3b, 2026-12-11, output in a scratch folder outside the repo.
+Run at BASE 1cf28f3da, 2026-12-11, output in a scratch folder outside the repo.
 
 | Guard | Exit | Summary line | FAILED or KNOWN labels (signature) |
 |-------|------|--------------|------------------------------------|
@@ -70,8 +70,8 @@ Run at BASE 7979a1b3b, 2026-12-11, output in a scratch folder outside the repo.
 
 ## Task 2: optional epistemic_type (MOM-01, CTO-5, T18)
 
-- RED 2581f55e4: legs W1 to W5; W1b, W4 and W5 failed (`passed=7 failed=7`).
-- GREEN a6a94f062: `epistemic_type` destructured; `undefined` or `null` gives `OPPORTUNITY_DEFAULT_EPISTEMIC_TYPE`; a value outside `OPPORTUNITY_EPISTEMIC_TYPES` returns `{ok:false, reason:'invalid_epistemic_type', detail}` next to the lifecycle check, before any read or write; the resolved type goes to `insertNode`.
+- RED a6ab5fd48: legs W1 to W5; W1b, W4 and W5 failed (`passed=7 failed=7`).
+- GREEN 0d7cfb952: `epistemic_type` destructured; `undefined` or `null` gives `OPPORTUNITY_DEFAULT_EPISTEMIC_TYPE`; a value outside `OPPORTUNITY_EPISTEMIC_TYPES` returns `{ok:false, reason:'invalid_epistemic_type', detail}` next to the lifecycle check, before any read or write; the resolved type goes to `insertNode`.
 
 | Test (every file of `grep -ln writeOpportunityNode tests/*.cjs`, plus test-223-close-loop) | BEFORE exit | AFTER exit |
 |------|------|------|
@@ -88,8 +88,8 @@ BEFORE was run with the HEAD copy of typed-opportunity.cjs checked out for that 
 
 ## Task 3: candidateOnly on writeCloseLoop (MOM-02, OR-1, CTO-6, CTO-19, CTO-27, T19)
 
-- RED 453ab124c: legs W6 to W14; W6 to W13 failed (`passed=21 failed=37`), W14 passed on the old code.
-- GREEN 3c713c036: `options.candidateOnly === true` runs `writeCandidatesOnly` before the claims section and returns from it. Any other value runs the old code with no change.
+- RED cd9287cb3: legs W6 to W14; W6 to W13 failed (`passed=21 failed=37`), W14 passed on the old code.
+- GREEN c538f7478: `options.candidateOnly === true` runs `writeCandidatesOnly` before the claims section and returns from it. Any other value runs the old code with no change.
   1. Mixed payload: an own key among `claims`, `conclusion`, `knowns`, `unknowns`, `killed`, `relations`, `priorConclusionId` gives `{section:'root', reason:'candidate_only_mixed_payload', detail:<key>}`.
   2. Preflight over all items: `invalid_opportunity` (not a plain object, empty `name` or `problem`, non-string `derived_from`, non-array `supports_node_ids` or a non-string entry), `pyramid_source_missing`, `room_source_unknown`, `candidate_exists` with detail `<review_status>/<lifecycle>`. One read helper: `db.prepare('SELECT id, review_status, properties FROM nodes WHERE id = ?')`. Any refusal returns ok false with nothing written.
   3. Writes per item: no bank call; `writeOpp` with `lifecycle:'candidate'`, `epistemic_type:'hypothesis'`, `section` (default `unknown`) and a copy of `extraProps` (no lens; the writer adds no `artifact_id`, `pipeline` or `run_id`); entry `{node_id, md_path:null, artifact_id:null}`; DERIVED_FROM then one SUPPORTS per room source through `edgeWriter`, each `review_status:'proposed'`, properties `{relation, opportunity_node}`. Every node or edge failure, returned or thrown, is pushed to `summary.failures`.
@@ -106,9 +106,9 @@ BEFORE was run with the HEAD copy of typed-opportunity.cjs checked out for that 
 | test-369-writer-inventory | 1 (`PASS=28 FAIL=1`) | 1 (`PASS=28 FAIL=1`, the same 3 sites in typed-claim.cjs and eureka-portfolio-calibrate.cjs; 0 sites in the two files of this plan) |
 | run-all-223 | 1 (`PASS=16 FAIL=3`) | 1 (`PASS=16 FAIL=3`, identical labels) |
 
-`git diff 7979a1b3b -- tests/test-223-close-loop.cjs tests/test-223-intel-pipeline.cjs tests/test-261006-0hl-close-loop-cli.cjs | wc -l` prints 0. The added lines of close-loop-writer.cjs do not match the writer-inventory regex of rule I.12.
+`git diff 1cf28f3da -- tests/test-223-close-loop.cjs tests/test-223-intel-pipeline.cjs tests/test-261006-0hl-close-loop-cli.cjs | wc -l` prints 0. The added lines of close-loop-writer.cjs do not match the writer-inventory regex of rule I.12.
 
-### AFTER table of the guards (rule I.6), at 3c713c036
+### AFTER table of the guards (rule I.6), at c538f7478
 
 | Guard | Exit | Summary line | Compared with BEFORE |
 |-------|------|--------------|----------------------|
@@ -137,13 +137,13 @@ None. T-408-01 to T-408-04 are mitigated and tested: W6 (mixed payload), W9 to W
 ## Self-Check: PASSED
 
 - FOUND: tests/test-408-writers.cjs, lib/core/close-loop-writer.cjs, lib/core/navigation/typed-opportunity.cjs
-- FOUND commits: 2581f55e4, a6a94f062, 453ab124c, 3c713c036
-- TDD gates: test(408-01) 2581f55e4 before feat(408-01) a6a94f062; test(408-01) 453ab124c before feat(408-01) 3c713c036
+- FOUND commits: a6ab5fd48, 0d7cfb952, cd9287cb3, c538f7478
+- TDD gates: test(408-01) a6ab5fd48 before feat(408-01) 0d7cfb952; test(408-01) cd9287cb3 before feat(408-01) c538f7478
 
 ## Report
 
 STATUS: NEEDS_HUMAN
-CHANGED: 2581f55e4 (test W1 to W5), a6a94f062 (feat epistemic_type, lib/core/navigation/typed-opportunity.cjs), 453ab124c (test W6 to W14), 3c713c036 (feat candidateOnly, lib/core/close-loop-writer.cjs); this SUMMARY in the docs commit.
+CHANGED: a6ab5fd48 (test W1 to W5), 0d7cfb952 (feat epistemic_type, lib/core/navigation/typed-opportunity.cjs), cd9287cb3 (test W6 to W14), c538f7478 (feat candidateOnly, lib/core/close-loop-writer.cjs); this SUMMARY in the docs commit.
 VERIFIED: preflight checks (a), (b), (c) and checkpoint open, PROVEN; `node tests/test-408-writers.cjs` passed=58 failed=0; test-223-close-loop 45/0, test-223-intel-pipeline 39/0, test-261006-0hl-close-loop-cli 13/0, all writeOpportunityNode tests exit 0 before and after; the four guards FAILED=0 with the same KNOWN rows as BEFORE; the three test-223 files have a 0-line diff against BASE; no ledger row written.
 UNVERIFIED: the BEFORE run of run-all-223 overlapped the first test-408 commit and the Task 2 edit (ASSUMED harmless: same signature after).
 RISKS: test-369-writer-inventory stays red (pre-existing, not caused here). The candidateOnly preflight does not refuse two items in one payload with the same OPPORTUNITY_NODE_ID; the second write merges into the first. The design gives this check to the module `check` step of plan 408-03 (duplicate names), so the writer was not changed.

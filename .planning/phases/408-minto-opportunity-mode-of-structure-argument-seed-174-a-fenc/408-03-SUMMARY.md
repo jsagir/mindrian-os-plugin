@@ -36,9 +36,9 @@ A pure, standalone `lib/core/opportunity-pyramid.cjs` that decides record validi
 
 ## Job A: quick-guard repair (CTO decision 2026-12-11)
 
-Commit 7346b94f8 `fix(quick-guards)`. The scope leg of `tests/run-all-261211-m7q.sh` and `tests/run-all-261211-n4v.sh` compared `decision-audit.cjs` from the quick base to HEAD, so the legitimate 408-02 edit (ab17768b7, door 2, OR-1) made both legs red.
-- m7q: `decision-audit.cjs` is compared over `M7Q_BASE..b0effbb51` (the m7q SUMMARY commit, the last commit of quick 261211-m7q, PROVEN by `git log`).
-- n4v: `decision-audit.cjs` is compared over `N4V_BASE..c36ab9f9b` (the last commit of quick 261211-n4v, PROVEN by `git log`).
+Commit 1a7c8ef49 `fix(quick-guards)`. The scope leg of `tests/run-all-261211-m7q.sh` and `tests/run-all-261211-n4v.sh` compared `decision-audit.cjs` from the quick base to HEAD, so the legitimate 408-02 edit (6817c327d, door 2, OR-1) made both legs red.
+- m7q: `decision-audit.cjs` is compared over `M7Q_BASE..166eeac8e` (the m7q SUMMARY commit, the last commit of quick 261211-m7q, PROVEN by `git log`).
+- n4v: `decision-audit.cjs` is compared over `N4V_BASE..655572794` (the last commit of quick 261211-n4v, PROVEN by `git log`).
 - `agents/decision-auditor.md` is still compared from the base to HEAD and in the working tree (the freeze holds forever).
 - The legs are not wrapped as KNOWN. Both bases are ancestors of their last commit (PROVEN, `git merge-base --is-ancestor`). The old range would still catch the 408-02 edit (`git diff --quiet M7Q_BASE HEAD -- decision-audit.cjs` exits 1); the narrowed ranges exit 0.
 - Result: `bash tests/run-all-261211-n4v.sh` ended `PASSED=18 FAILED=0 SKIPPED=0 KNOWN=1`, with the nested m7q run `PASSED=37 FAILED=0 SKIPPED=0 KNOWN=0`.
@@ -47,9 +47,9 @@ Commit 7346b94f8 `fix(quick-guards)`. The scope leg of `tests/run-all-261211-m7q
 
 | Task | RED | GREEN | Legs |
 |------|-----|-------|------|
-| 1 Record schema, the 10 checks, agent JSON, fixtures (T4, T5) | 1f8ee985e | 7102c93e8 | M1 to M12 plus the constants and skeleton legs |
-| 2 Identity, candidates, the two cards, answer meaning (T6, T9 module half) | a23f1cc74 | 59f06bbb2 | M13 to M23 |
-| 3 Renderer with the method line (T20 render half) | cf51e46c4 | c449d3deb | M24 to M30 |
+| 1 Record schema, the 10 checks, agent JSON, fixtures (T4, T5) | b8961f851 | d74fa0195 | M1 to M12 plus the constants and skeleton legs |
+| 2 Identity, candidates, the two cards, answer meaning (T6, T9 module half) | 0cba35750 | 612082bb5 | M13 to M23 |
+| 3 Renderer with the method line (T20 render half) | 68dfe3df7 | 211b30ec8 | M24 to M30 |
 
 `node tests/test-408-module.cjs`: `passed=183 failed=0`. Each RED run failed for the right reason (module not found; then `m.identity is not a function`; then `m.renderArtifact is not a function`).
 
@@ -66,8 +66,8 @@ Notes on the build:
 
 **1. [Rule 1 - Bug] Raw dash characters in the RED test file**
 - Found during: Task 1 GREEN.
-- Issue: the Write and Edit tools turned the `\u2013`, `\u2014`, `\u2500` and `\u{1F680}` escapes in the test samples and in the module's style regex into raw characters. RED commit 1f8ee985e holds a raw em dash and a raw en dash in `tests/test-408-module.cjs` (lines 165 and 166).
-- Fix: every non-ASCII character in the module and the test file is written as a `\u` escape; the file at HEAD holds no raw U+2013 or U+2014. Applied in 7102c93e8 and before every later commit.
+- Issue: the Write and Edit tools turned the `\u2013`, `\u2014`, `\u2500` and `\u{1F680}` escapes in the test samples and in the module's style regex into raw characters. RED commit b8961f851 holds a raw em dash and a raw en dash in `tests/test-408-module.cjs` (lines 165 and 166).
+- Fix: every non-ASCII character in the module and the test file is written as a `\u` escape; the file at HEAD holds no raw U+2013 or U+2014. Applied in d74fa0195 and before every later commit.
 
 ### Interpretations (no design decision added)
 
@@ -76,7 +76,7 @@ Notes on the build:
 - Rule 7 needs a limits line when any MECE verdict fails at `mece.cycles` 3, or any pyramid verdict fails at `pyramid.validation.cycles` 3.
 - `answerMeaning`: see the key decision above. The reasons stay inside the interface set (`gate_not_approved`, `gate_mixed_answer`, `gate_mismatch`). Candidate ids come back in card order.
 
-## Guards (rule I.6), AFTER table at c449d3deb
+## Guards (rule I.6), AFTER table at 211b30ec8
 
 Output in `/tmp/claude-1000/s/295605194505/scratchpad/p408-03/` (outside the repo).
 
@@ -103,13 +103,13 @@ None. The module opens no file, no room and no network. T-408-12 to T-408-15 are
 ## Self-Check: PASSED
 
 - Files: lib/core/opportunity-pyramid.cjs, tests/test-408-module.cjs, tests/fixtures/408/record-3.json, tests/fixtures/408/record-2.json exist.
-- Commits: 7346b94f8, 1f8ee985e, 7102c93e8, a23f1cc74, 59f06bbb2, cf51e46c4, c449d3deb exist on main.
+- Commits: 1a7c8ef49, b8961f851, d74fa0195, 0cba35750, 612082bb5, 68dfe3df7, 211b30ec8 exist on main.
 
 ## Report
 
 STATUS: DONE
-CHANGED: 7346b94f8 (job A: tests/run-all-261211-m7q.sh, tests/run-all-261211-n4v.sh); 1f8ee985e, 7102c93e8, a23f1cc74, 59f06bbb2, cf51e46c4, c449d3deb (lib/core/opportunity-pyramid.cjs, tests/test-408-module.cjs, tests/fixtures/408/record-3.json, tests/fixtures/408/record-2.json); this SUMMARY.
+CHANGED: 1a7c8ef49 (job A: tests/run-all-261211-m7q.sh, tests/run-all-261211-n4v.sh); b8961f851, d74fa0195, 0cba35750, 612082bb5, 68dfe3df7, 211b30ec8 (lib/core/opportunity-pyramid.cjs, tests/test-408-module.cjs, tests/fixtures/408/record-3.json, tests/fixtures/408/record-2.json); this SUMMARY.
 VERIFIED: the guard table above (all FAILED=0); the 3 acceptance commands exit 0; no raw U+2013 or U+2014 in the new files at HEAD.
 UNVERIFIED: the renderer output through a real fileArtifact and injectArtifactId run (plan 408-07 runs it); the skeleton comparison with the reference and the agent body (plan 408-08).
-RISKS: RED commit 1f8ee985e holds a raw em dash and en dash in the test file (fixed at HEAD; the n4v dash gate reads HEAD content). Strict key sets refuse any extra key the agent adds, so plan 408-04 must keep the agent output to the section K keys.
+RISKS: RED commit b8961f851 holds a raw em dash and en dash in the test file (fixed at HEAD; the n4v dash gate reads HEAD content). Strict key sets refuse any extra key the agent adds, so plan 408-04 must keep the agent output to the section K keys.
 NEXT: run plan 408-04.

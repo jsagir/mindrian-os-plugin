@@ -93,7 +93,7 @@ const SAVED = {};
 for (const k of ['HOME', 'USERPROFILE', 'MINDRIAN_ROOMS_HOME', 'MINDRIAN_MCP_FIRST', 'CLAUDE_ACTIVE_ROOM', 'CLAUDE_CODE_SESSION_ID', 'MINDRIAN_ACTIVE_SESSION_ID', 'MINDRIAN_BRAIN_URL']) SAVED[k] = process.env[k];
 function restoreEnv() { for (const k of Object.keys(SAVED)) { if (SAVED[k] === undefined) delete process.env[k]; else process.env[k] = SAVED[k]; } }
 
-// D1 pin: measured at N4V_BASE (05af33b90) with this same configHash over the fake server configs.
+// D1 pin: measured at N4V_BASE (33a621a66) with this same configHash over the fake server configs.
 const D1_PIN = {
   artifact_file: '86e3d1505010cea46e3ef5917695c66abdfe772fbd119e7960315a06e04a106d',
   meeting: '1c50fe3ccc21179f773a4b5e135bca22719d6e4cd524f819e40d3fdd7245ae55',

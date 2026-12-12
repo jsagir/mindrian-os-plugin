@@ -1,8 +1,8 @@
 ---
 phase: 408-minto-opportunity-mode-of-structure-argument-seed-174-a-fenc
 verified: 2026-12-11T20:10:47Z
-head: bc4a496df
-start_tag: rollback/minto-opportunity-mode-start (commit 7ac582721)
+head: 9a9451957
+start_tag: rollback/minto-opportunity-mode-start (commit 1a3cf8da9)
 status: human_needed
 score: 20/20 must-haves verified in code and tests (16 MOM requirements, 4 owner rulings); live parts routed to human verification
 overrides_applied: 0
@@ -61,7 +61,7 @@ human_verification:
 # Phase 408: Minto opportunity mode of structure-argument (SEED-174) Verification Report
 
 **Phase Goal:** /mos:structure-argument gains a fourth fork value, opportunity: a fenced block runs the owner's Minto pure-logic method (five phases, no answer, an isolated reasoner for the Complication and the categories, every line tagged reasoning or room), shows the pyramid with the decision 18 line, and files the pyramid and the chosen candidates from Claude Code only, through the close-loop writer, behind a gate receipt bound to the exact card text; the general card and the commit door refuse unqualified candidates; zero run-time Theo calls.
-**Verified:** 2026-12-11T20:10:47Z at HEAD bc4a496df
+**Verified:** 2026-12-11T20:10:47Z at HEAD 9a9451957
 **Status:** human_needed
 **Re-verification:** No. Initial verification.
 

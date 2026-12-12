@@ -10,8 +10,8 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-# The measured HEAD before the first n4v code commit (the plan commit 05af33b90).
-N4V_BASE=05af33b9024fa9155b6efaccdbbddb5c7632437f
+# The measured HEAD before the first n4v code commit (the plan commit 33a621a66).
+N4V_BASE=33a621a666069d03a5473f6887b3fcb1a7b214fc
 
 PASS=0
 FAIL=0
@@ -96,10 +96,10 @@ run "run-all-261211-m7q" bash tests/run-all-261211-m7q.sh
 
 # The decision audit stays untouched by this quick task (Phase 407 owns it).
 # decision-audit.cjs: checked only over this quick task's own commit range (N4V_BASE to N4V_LAST, its last
-# commit). Phase 408 plan 02 edits the file legitimately (commit ab17768b7, door 2, owner ruling OR-1); that
+# commit). Phase 408 plan 02 edits the file legitimately (commit 6817c327d, door 2, owner ruling OR-1); that
 # edit is outside this quick task. CTO decision 2026-12-11.
 # agents/decision-auditor.md: frozen forever, so it is checked against HEAD and the working tree.
-N4V_LAST=$(git rev-parse --verify --quiet "c36ab9f9b^{commit}")
+N4V_LAST=$(git rev-parse --verify --quiet "655572794^{commit}")
 decision_audit_unchanged() {
   [ -n "$N4V_LAST" ] \
     && git diff --quiet "$N4V_BASE" "$N4V_LAST" -- lib/core/navigation/decision-audit.cjs \
@@ -115,6 +115,8 @@ dash_gate() {
   local f
   while IFS= read -r f; do
     [ "$f" = ".planning/STATE.md" ] && continue
+    # CHANGELOG.md holds old released entries with dashes; only its added lines are checked below.
+    [ "$f" = "CHANGELOG.md" ] && continue
     [ -f "$f" ] && files+=("$f")
   done < <(git diff --name-only "$N4V_BASE" HEAD)
   local state_hits
@@ -122,6 +124,13 @@ dash_gate() {
   if [ -n "$state_hits" ]; then
     echo ".planning/STATE.md lines added since N4V_BASE hold a dash:"
     printf '%s\n' "$state_hits" | head -n 5
+    return 1
+  fi
+  local changelog_hits
+  changelog_hits="$(git diff "$N4V_BASE" HEAD -- CHANGELOG.md | grep '^+' | grep -v '^+++' | LC_ALL=C.UTF-8 grep -nP '[\x{2013}\x{2014}]')"
+  if [ -n "$changelog_hits" ]; then
+    echo "CHANGELOG.md lines added since N4V_BASE hold a dash:"
+    printf '%s\n' "$changelog_hits" | head -n 5
     return 1
   fi
   if [ "${#files[@]}" -eq 0 ]; then

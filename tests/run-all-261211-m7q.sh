@@ -8,8 +8,8 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-# The measured HEAD before the first m7q commit (the plan commit 3bca33815).
-M7Q_BASE=3bca338155cb320030410b1b4e5511a8d60314b5
+# The measured HEAD before the first m7q commit (the plan commit 6388ed5d0).
+M7Q_BASE=6388ed5d0682669a41b37edb48559d04b4dcde31
 
 PASS=0
 FAIL=0
@@ -112,10 +112,10 @@ run "test-369-writer-inventory" node tests/test-369-writer-inventory.cjs
 
 # The decision audit stays untouched by this quick task (Phase 407 owns it).
 # decision-audit.cjs: checked only over this quick task's own commit range (M7Q_BASE to M7Q_LAST, its last
-# commit). Phase 408 plan 02 edits the file legitimately (commit ab17768b7, door 2, owner ruling OR-1); that
+# commit). Phase 408 plan 02 edits the file legitimately (commit 6817c327d, door 2, owner ruling OR-1); that
 # edit is outside this quick task. CTO decision 2026-12-11.
 # agents/decision-auditor.md: frozen forever, so it is checked against HEAD and the working tree.
-M7Q_LAST=$(git rev-parse --verify --quiet "b0effbb51^{commit}")
+M7Q_LAST=$(git rev-parse --verify --quiet "166eeac8e^{commit}")
 decision_audit_unchanged() {
   [ -n "$M7Q_LAST" ] \
     && git diff --quiet "$M7Q_BASE" "$M7Q_LAST" -- lib/core/navigation/decision-audit.cjs \

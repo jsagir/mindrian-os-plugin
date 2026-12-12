@@ -46,7 +46,7 @@ The reasoner request no longer reads as a demand for the model's own thinking. T
 
 The agent body said "Clear all prior reasoning", "Resist the first thought" and "Write the seven/eight thoughts in order", and the record key was `thoughts`. The API safeguard classified this as a request for internal reasoning (`stop_reason: refusal`, `[reasoning_extraction]`). The items were never a reasoning trace. They are findings about the subject. The fix asks for them as findings.
 
-## Task 1: RED (commit 91c0cf808)
+## Task 1: RED (commit 77d2d305a)
 
 - Fixtures record-2 and record-3: `scqa.complication.thoughts` and `mece.thoughts` renamed to `worksheet`.
 - test-408-agent: section K lists name `worksheet`; G1 description pin and G8 data line moved; new leg G13 bans 16 patterns ("clear all prior reasoning", "resist the first thought", `thought(s)`, `think(s|ing)`, "reasoning trace", "step by step", "prior reasoning", "reason from/about/the/in a", "reasons from", "while you reason", "before you reason", "reasoned away", "before the reasoning starts", "pure reasoning step", "forget", "write the seven/eight") in the agent body, the reference, the command opportunity block and the mirror block. G13 also requires "Fill the seven rows of the complication worksheet.", "Fill the eight rows of the structure worksheet." and "validate after the categories are given".
@@ -54,7 +54,7 @@ The agent body said "Clear all prior reasoning", "Resist the first thought" and 
 - test-408-reference F7: section K names `worksheet`.
 - RED result: agent 25 FAIL, module and reference skeleton legs FAIL.
 
-## Task 2: GREEN (commit 8a4438fe2)
+## Task 2: GREEN (commit b2223b215)
 
 - lib/core/opportunity-pyramid.cjs: `worksheet` in COMPLICATION_SKELETON and MECE_SKELETON; render reads `worksheet` and prints "Complication worksheet:" and "### Structure worksheet" with all rows (it already showed all rows under "Reasoning steps").
 - agents/opportunity-pyramid-reasoner.md: new Role text; "quoted data to work on"; complication step 1 "Fill the seven rows of the complication worksheet. Each row is one finding about the situation, written for the reader."; mece intro "Work from the question alone. Validate after the categories are given."; mece step 2 "Fill the eight rows of the structure worksheet." with the row meanings of the brief; step 5 "frameworks that could also fit". Description: "Fill one worksheet of the opportunity pyramid (the Complication or the categories) from one input and return one JSON record. Never writes, fetches or asks."
@@ -120,7 +120,7 @@ Found by reading, not by a rerun of the sweep. tests/test-341-payload-ceiling.cj
 **1. [Rule 3 - Blocking] the new description grew the description budget**
 - Found during: Task 2. The first new description was 171 bytes; test-400-description-budget B1 refuses a growing addition (pin 162).
 - Fix: the description dropped "method" and "stated" (157 bytes). The pin did not move; the G1 pin in test-408-agent follows the text.
-- Commit: 8a4438fe2.
+- Commit: b2223b215.
 
 **2. [Rule 2] extra wording removed beyond the named phrases**
 - "Reason in a fresh context" (agent Role), "Forget any situation or complication detail", "Reason from first principles", "the frameworks you considered" (agent and reference), "pure reasoning step", "while you reason", "Plan before you reason" (reference). Each is an instruction about the model's own mind; each is restated as a statement about the work product.
@@ -135,10 +135,10 @@ None. The plan changes wording, one record key and two render headings. No endpo
 
 ## TDD Gate Compliance
 
-RED 91c0cf808 (test) before GREEN 8a4438fe2 (fix).
+RED 77d2d305a (test) before GREEN b2223b215 (fix).
 
 ## Self-Check: PASSED
 
 - FOUND: every modified file in key-files.
-- FOUND commits on main: 91c0cf808, 8a4438fe2.
+- FOUND commits on main: 77d2d305a, b2223b215.
 - FOUND: the driver, the transcript, result.json and the filed pyramid in /tmp/claude-1000/s/295605194505/scratchpad/408-10/.

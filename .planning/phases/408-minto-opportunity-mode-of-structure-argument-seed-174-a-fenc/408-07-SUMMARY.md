@@ -46,16 +46,16 @@ metrics:
 
 - `bash scripts/rollback-checkpoint list`: `minto-opportunity-mode open` (PROVEN at the start of plan 408-06; no checkpoint row was touched since).
 - 408-01, 408-02 and 408-06 SUMMARY files exist; test-408-writers 58/0, test-408-doors 23/0, test-408-script-read 62/0 (PROVEN).
-- `git status --porcelain -- lib/mcp/tools/views.cjs` printed nothing; views.cjs was read at HEAD 0f2fe04ef, after quick tasks 261211-m7q and 261211-n4v (PROVEN).
-- Plan start commit: 0f2fe04ef.
+- `git status --porcelain -- lib/mcp/tools/views.cjs` printed nothing; views.cjs was read at HEAD 786f8afd3, after quick tasks 261211-m7q and 261211-n4v (PROVEN).
+- Plan start commit: 786f8afd3.
 
 ## Tasks
 
 | Task | RED | GREEN | Legs |
 |------|-----|-------|------|
-| 1 views named exports and the file preflight (T2 script half, T7) | 01a2f4362 | 6688d0cb7 | K1 to K19 |
-| 2 the writes, resume, transaction, rollback, receipt (T8, T9, T10, T14) | 4fcfc6cc7 | b880ae879 | L1 to L14 |
-| 3 the canary over file (T13, T23) | 7b58415b2 (passed at once) | none needed | P4, P5 |
+| 1 views named exports and the file preflight (T2 script half, T7) | 0fc1cc68d | 28625f1a7 | K1 to K19 |
+| 2 the writes, resume, transaction, rollback, receipt (T8, T9, T10, T14) | 415897d75 | 3a22929b2 | L1 to L14 |
+| 3 the canary over file (T13, T23) | 27b8a7e83 (passed at once) | none needed | P4, P5 |
 
 - RED runs: task 1 `passed=1 failed=18` (file answered usage; K17 passed already, because plan 408-02 built CTO-32); task 2 `passed=19 failed=14` (the preflight ended in not_implemented).
 - `node tests/test-408-script-file.cjs`: `passed=33 failed=0` (19 K legs, 14 L legs), run 3 times.
@@ -78,14 +78,14 @@ Writes:
 
 Seams on deps (tests only; production passes none): now, fileArtifact, indexFiledArtifact, edgeWriter, logMemoryEvent, beforeTx.
 
-Acceptance: `grep -c "candidateOnly: true"` prints 1; the writer-call grep prints 0; `git diff 0f2fe04ef -- lib/mcp/tools/views.cjs | grep -c "^[-+][^-+]"` prints 3; the views identity check exits 0; the part8 'file' and finally check exits 0.
+Acceptance: `grep -c "candidateOnly: true"` prints 1; the writer-call grep prints 0; `git diff 786f8afd3 -- lib/mcp/tools/views.cjs | grep -c "^[-+][^-+]"` prints 3; the views identity check exits 0; the part8 'file' and finally check exits 0.
 
 ## Design 17 items
 
 - "A real run of nested fileArtifact plus indexFiledArtifact": PROVEN by L1 (the file at opportunity-bank/<slug>/<slug>.md, the injected artifact_id equal to the precomputed id, the claim node with SOURCED_FROM to the room source, the Artifact node opportunity-bank/<slug>/<slug>) and by P4 under the spies.
 - "Whether any reader other than listOpportunities reads opportunity-bank recursively": listOpportunities and computeOpportunityBankState do not count the folder (L11, PROVEN); harvestCandidates surfaces the candidate nodes and its bank-name dedup does not drop them (L12, L14, PROVEN). Other readers that name opportunity-bank (for example lib/core/room-render-analyze.cjs, lib/wiki/page-renderer.cjs, lib/vault/room-scanner.cjs, lib/quickview/server.cjs, lib/core/section-registry.cjs) were not exercised: UNVERIFIED. Plan 408-09 sweep is the next evidence.
 
-## Guards (rule I.6), AFTER table at 7b58415b2
+## Guards (rule I.6), AFTER table at 27b8a7e83
 
 Output in `/tmp/claude-1000/s/295605194505/scratchpad/p408-07/` (outside the repo).
 
@@ -125,13 +125,13 @@ Note on run 1 (external, recorded, not fixed): another session ran the Theo test
 - Found during: Task 1 GREEN.
 - Issue: the plan 408-06 leg "file before plan 408-07" asserted usage; file is live now. The plan's files_modified does not list this test.
 - Fix: the leg now checks the two usage errors of file (no --record, no --room). `passed=63 failed=0`.
-- Commit: 6688d0cb7.
+- Commit: 28625f1a7.
 
 **2. [Rule 1 - Bug] K18 counted SQLite reader files as writes**
 - Found during: Task 1 GREEN.
 - Issue: the room tree snapshot listed room.db-wal and room.db-shm, which SQLite creates for a read-only connection and may not delete; every refusal then looked like a write.
 - Fix: the snapshot leaves out those two journal files; the node and edge counts still cover room.db. The script writes nothing in a refusal (PROVEN by the counts and the tree).
-- Commit: 6688d0cb7.
+- Commit: 28625f1a7.
 
 ### Interpretations (no design decision added)
 
@@ -148,13 +148,13 @@ None beyond the plan's register. T-408-29 (K7, K12), T-408-31 (L3, L7), T-408-32
 ## Self-Check: PASSED
 
 - Files exist: scripts/opportunity-pyramid-run.cjs, tests/test-408-script-file.cjs, tests/test-408-part8.cjs, lib/mcp/tools/views.cjs.
-- Commits exist on main: 01a2f4362, 6688d0cb7, 4fcfc6cc7, b880ae879, 7b58415b2.
+- Commits exist on main: 0fc1cc68d, 28625f1a7, 415897d75, 3a22929b2, 27b8a7e83.
 - `grep -cP "[\x{2013}\x{2014}]"` prints 0 for every changed file and this SUMMARY.
 
 ## Report
 
 STATUS: DONE
-CHANGED: 01a2f4362, 6688d0cb7, 4fcfc6cc7, b880ae879, 7b58415b2 (lib/mcp/tools/views.cjs, scripts/opportunity-pyramid-run.cjs, tests/test-408-script-file.cjs, tests/test-408-part8.cjs, tests/test-408-script-read.cjs); this SUMMARY.
+CHANGED: 0fc1cc68d, 28625f1a7, 415897d75, 3a22929b2, 27b8a7e83 (lib/mcp/tools/views.cjs, scripts/opportunity-pyramid-run.cjs, tests/test-408-script-file.cjs, tests/test-408-part8.cjs, tests/test-408-script-read.cjs); this SUMMARY.
 VERIFIED: test-408-script-file passed=33 failed=0; test-408-part8 passed=7 failed=0; every acceptance command of the plan; the guard table above.
 UNVERIFIED: readers of opportunity-bank other than listOpportunities, computeOpportunityBankState and harvestCandidates; a Windows run of the file step; the step against a large room (the attempt probe reads up to 198 raise rows by dedupe key).
 RISKS: test-367-catchup-cli and test-354 K4 fail under heavy machine load from other sessions (run 1); the low-load rerun is green. The attempt probe runs readRaisedGate 99 times per card, and each call scans the memory_event rows by JSON key; on a room with many thousand events the preflight can take seconds. A pyramid filed and then rolled back stays on disk with its claim and Artifact nodes; the receipt says so (pyramid_filed true) and a rerun resumes.

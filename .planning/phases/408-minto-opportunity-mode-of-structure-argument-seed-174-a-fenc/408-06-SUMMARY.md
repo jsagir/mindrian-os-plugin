@@ -45,9 +45,9 @@ metrics:
 
 | Task | RED | GREEN | Legs |
 |------|-----|-------|------|
-| 1 check, card, render (S10, S11, S12; T6 CLI) | 3944266b1 | 114df842c | S1 to S7 |
-| 2 sources (S0; CTO-18) | 8c327eb77 | 6a101cd6d | S8 to S11 |
-| 3 Part 8 canary and no-third-writer static legs (T13 part, T23 part) | 667263a5d (passed at once, as the plan expects) | none needed | P0 to P3 |
+| 1 check, card, render (S10, S11, S12; T6 CLI) | c2cd82491 | 77d184d29 | S1 to S7 |
+| 2 sources (S0; CTO-18) | 9ee9069e8 | fd20d96b8 | S8 to S11 |
+| 3 Part 8 canary and no-third-writer static legs (T13 part, T23 part) | 8c5f5be83 (passed at once, as the plan expects) | none needed | P0 to P3 |
 
 - RED runs: task 1 `passed=0 failed=43` (the script did not exist); task 2 `passed=48 failed=14` (sources answered usage).
 - `node tests/test-408-script-read.cjs`: `passed=62 failed=0`.
@@ -67,7 +67,7 @@ metrics:
 - sources: lexical containment first (outside_room), then realpath (not_found), then realpath containment (outside_room, so a symlink that points out of the room is refused), then `getArtifactId(real, room)` and `SELECT id FROM nodes WHERE id = ?` on `navigation.openRoomDbReadOnlyForCaller` (no_node). The handle closes in a finally. No file content is read. `grep -c openRoomDbReadOnlyForCaller` prints 1; `grep -c room-db.cjs` prints 0.
 - A last-resort catch returns `run_failed` (exit 2). No leg reaches it.
 
-## Guards (rule I.6), AFTER table at 667263a5d
+## Guards (rule I.6), AFTER table at 8c5f5be83
 
 Output in `/tmp/claude-1000/s/295605194505/scratchpad/p408-06/` (outside the repo).
 
@@ -99,7 +99,7 @@ Output in `/tmp/claude-1000/s/295605194505/scratchpad/p408-06/` (outside the rep
 - Found during: Task 1 GREEN (6 of the S6 legs failed).
 - Issue: loading the module chain loads node:sqlite, and Node printed an ExperimentalWarning on stderr, which breaks the contract "stderr a usage line only".
 - Fix: `if (require.main === module) process.removeAllListeners('warning');` before any require, the pattern of scripts/research-planner.cjs line 68. In-process callers keep their own warning listeners.
-- Files modified: scripts/opportunity-pyramid-run.cjs. Commit: 114df842c.
+- Files modified: scripts/opportunity-pyramid-run.cjs. Commit: 77d184d29.
 
 ### Interpretations (no design decision added)
 
@@ -118,13 +118,13 @@ None. T-408-25 (P2), T-408-26 (S9), T-408-27 (S10, S11) and T-408-28 (P1) are mi
 ## Self-Check: PASSED
 
 - Files exist: scripts/opportunity-pyramid-run.cjs, tests/test-408-script-read.cjs, tests/test-408-part8.cjs.
-- Commits exist on main: 3944266b1, 114df842c, 8c327eb77, 6a101cd6d, 667263a5d.
+- Commits exist on main: c2cd82491, 77d184d29, 9ee9069e8, fd20d96b8, 8c5f5be83.
 - `grep -cP "[\x{2013}\x{2014}]"` prints 0 for the three files and this SUMMARY.
 
 ## Report
 
 STATUS: DONE
-CHANGED: 3944266b1, 114df842c, 8c327eb77, 6a101cd6d, 667263a5d (scripts/opportunity-pyramid-run.cjs, tests/test-408-script-read.cjs, tests/test-408-part8.cjs); this SUMMARY.
+CHANGED: c2cd82491, 77d184d29, 9ee9069e8, fd20d96b8, 8c5f5be83 (scripts/opportunity-pyramid-run.cjs, tests/test-408-script-read.cjs, tests/test-408-part8.cjs); this SUMMARY.
 VERIFIED: test-408-script-read passed=62 failed=0; test-408-part8 passed=5 failed=0; the two acceptance commands of task 1 exit 0 and 1 as required; the guard table above (all FAILED=0).
 UNVERIFIED: the `file` subcommand and the canary over it (plan 408-07); a Windows path run of sources (not run on this machine).
 RISKS: sources refuses with no_node a file that the index has not reached yet; the opportunity block (plan 408-08) must say that a left-out file is named, not silently dropped. The canary covers in-process calls only; a child process run is covered by the child_process spies, which recorded zero calls.

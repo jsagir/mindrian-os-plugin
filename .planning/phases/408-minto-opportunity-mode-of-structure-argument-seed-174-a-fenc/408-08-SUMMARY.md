@@ -58,7 +58,7 @@ The opportunity mode is now reachable from `/mos:structure-argument`: the fork o
 ### Task 2: frontmatter and generated files (MOM-14, MOM-15)
 
 - hitl_stages: the 3 existing stages plus "opportunity question" (F.1 gate) and "opportunity filing" (F.8 gate); hitl_why from design 3.2. The data/hitl-shape-backfill.json entry matches (same JSON style).
-- help_jtbd and job_when hold the OR-4 words. No other frontmatter line changed (leg U16 against design commit 36f860108).
+- help_jtbd and job_when hold the OR-4 words. No other frontmatter line changed (leg U16 against design commit d9894919c).
 - `node scripts/build-command-registry.cjs` moved one line (job_sentence.when); the UI copy is a byte copy; `node scripts/build-harness-manifest.cjs` moved one digest line. `build-connector-registry --check` and `build-orchestration-projection --check` exit 0 with no change.
 
 ## Measured values (OR-4, design 11.3)
@@ -76,22 +76,22 @@ The opportunity mode is now reachable from `/mos:structure-argument`: the fork o
 | tests/test-389-seed-structure.cjs PIN_JTBD (Test 4.7) | "Build a Minto-Pyramid argument from your room's evidence." (57 bytes) | the OR-4 help_jtbd (106 bytes) |
 | tests/test-389-seed-structure.cjs Test 5.1 | 3 stages, label "three stages" | 5 stages, label "hitl_stages has five stages" |
 | tests/test-389-seed-structure.cjs Tests 3.3, 3.4 | /Quick pass, deep dive, or seed\?/ | /Quick pass, deep dive, seed, or opportunity\?/ |
-| tests/test-389-seed-structure.cjs Test 4.8, tests/test-389-share.cjs Test 9.4 | HEAD-relative | green after commit 8dbb8d746 (91/0 and 49/0) |
+| tests/test-389-seed-structure.cjs Test 4.8, tests/test-389-share.cjs Test 9.4 | HEAD-relative | green after commit 47e9c09d0 (91/0 and 49/0) |
 | data/command-registry.json and the UI copy | job_sentence.when old text | OR-4 job_when; cmp exits 0 |
 | data/harness-manifest.json | old registry digest | new registry digest |
 | data/hitl-shape-backfill.json | 3 stages | 5 stages, new hitl_why |
 
-Not moved (checked): description (46 bytes of text), teaching, the irreversibility ledger, connector block, produces, frameworks, autonomous_safe, pending_tool_grants; no dist file (`git diff --name-only d872093bd -- dist/` prints nothing).
+Not moved (checked): description (46 bytes of text), teaching, the irreversibility ledger, connector block, produces, frameworks, autonomous_safe, pending_tool_grants; no dist file (`git diff --name-only ac5896a72 -- dist/` prints nothing).
 
-## Commits (plan start d872093bd)
+## Commits (plan start ac5896a72)
 
 | Commit | Message |
 |--------|---------|
-| b09a01623 | test(408-08): add failing legs U1 to U9 for the opportunity block of the command (RED: 15 passed, 84 failed) |
-| 7736430d7 | feat(408-08): the opportunity block of /mos:structure-argument and the generated mirror |
-| d7cad09d1 | test(408-08): add failing legs U10 to U16 for the HITL stages, the OR-4 words and the cross-checks (RED: 126 passed, 12 failed) |
-| 8dbb8d746 | feat(408-08): 5 HITL stages and the OR-4 words for /mos:structure-argument |
-| 136a7c67b | test(408-08): move the test-389 help_jtbd pin and the stage count to the measured values |
+| 62b506924 | test(408-08): add failing legs U1 to U9 for the opportunity block of the command (RED: 15 passed, 84 failed) |
+| 2ae4193c5 | feat(408-08): the opportunity block of /mos:structure-argument and the generated mirror |
+| 7a9dfb917 | test(408-08): add failing legs U10 to U16 for the HITL stages, the OR-4 words and the cross-checks (RED: 126 passed, 12 failed) |
+| 47e9c09d0 | feat(408-08): 5 HITL stages and the OR-4 words for /mos:structure-argument |
+| bc65ba702 | test(408-08): move the test-389 help_jtbd pin and the stage count to the measured values |
 
 ## Acceptance commands
 
@@ -102,10 +102,10 @@ Not moved (checked): description (46 bytes of text), teaching, the irreversibili
 | `node tests/test-271-plugin-path-anchoring.cjs` | 19 passed, 0 failed |
 | `node tests/test-274-script-invocation-anchoring.cjs` | 20 passed, 0 failed |
 | `grep -c "<!-- opportunity:start -->"` command, skill | 1, 1 |
-| `git diff d872093bd -- commands/structure-argument.md \| grep -E "^[-+](description\|teaching\|autonomous_safe\|produces\|frameworks):" \| wc -l` | 0 |
+| `git diff ac5896a72 -- commands/structure-argument.md \| grep -E "^[-+](description\|teaching\|autonomous_safe\|produces\|frameworks):" \| wc -l` | 0 |
 | `grep -c "or map the opportunities around a stuck problem"` command, skill | 1, 1 |
 | `cmp data/command-registry.json ui/mindrian-workspace-mod/assets/command-registry.json` | exit 0 |
-| `git diff --name-only d872093bd -- dist/` | empty |
+| `git diff --name-only ac5896a72 -- dist/` | empty |
 | `node tests/test-389-seed-structure.cjs` (after commit) | 91 passed, 0 failed |
 | `node tests/test-389-share.cjs` (after commit) | 49 passed, 0 failed |
 | `node scripts/check-shape-declaration.cjs --check` | exit 0; 0 lines name structure-argument |
@@ -114,7 +114,7 @@ Not moved (checked): description (46 bytes of text), teaching, the irreversibili
 
 ## BEFORE and AFTER (the "names structure-argument" set and the named checks)
 
-BEFORE at d872093bd, AFTER at 136a7c67b. Output in `/tmp/claude-1000/s/295605194505/scratchpad/408-08/` (before.txt, after.txt, log-*).
+BEFORE at ac5896a72, AFTER at bc65ba702. Output in `/tmp/claude-1000/s/295605194505/scratchpad/408-08/` (before.txt, after.txt, log-*).
 
 | Test | BEFORE | AFTER |
 |------|--------|-------|
@@ -130,7 +130,7 @@ BEFORE at d872093bd, AFTER at 136a7c67b. Output in `/tmp/claude-1000/s/295605194
 | test-help-coverage-gate | 10/1 (Test 7 pre-commit wiring) | 10/1, same signature (pre-existing) |
 | test-339-theo-ask-e2e-live | not run | not run (needs the network; ENV GAP) |
 
-## Guards (rule I.6), AFTER table at 136a7c67b
+## Guards (rule I.6), AFTER table at bc65ba702
 
 Machine load average 1.2 to 2.3 during the runs.
 
@@ -165,19 +165,19 @@ None. The plan adds text, frontmatter and generated data only; no new network en
 
 ## TDD Gate Compliance
 
-Task 1: test b09a01623 before feat 7736430d7. Task 2: test d7cad09d1 before feat 8dbb8d746; the pin moves follow in test 136a7c67b because Tests 4.8 and 9.4 compare with HEAD.
+Task 1: test 62b506924 before feat 2ae4193c5. Task 2: test 7a9dfb917 before feat 47e9c09d0; the pin moves follow in test bc65ba702 because Tests 4.8 and 9.4 compare with HEAD.
 
 ## Self-Check
 
 - FOUND: tests/test-408-surface.cjs, commands/structure-argument.md, skills/structure-argument/SKILL.md, data/hitl-shape-backfill.json.
-- FOUND commits: b09a01623, 7736430d7, d7cad09d1, 8dbb8d746, 136a7c67b.
+- FOUND commits: 62b506924, 2ae4193c5, 7a9dfb917, 47e9c09d0, bc65ba702.
 
 ## Self-Check: PASSED
 
 ## Report
 
 STATUS: DONE
-CHANGED: commands/structure-argument.md, skills/structure-argument/SKILL.md, data/hitl-shape-backfill.json, data/command-registry.json, ui/mindrian-workspace-mod/assets/command-registry.json, data/harness-manifest.json, tests/test-389-seed-structure.cjs, tests/test-408-surface.cjs; commits b09a01623, 7736430d7, d7cad09d1, 8dbb8d746, 136a7c67b, plus the commit of this summary.
+CHANGED: commands/structure-argument.md, skills/structure-argument/SKILL.md, data/hitl-shape-backfill.json, data/command-registry.json, ui/mindrian-workspace-mod/assets/command-registry.json, data/harness-manifest.json, tests/test-389-seed-structure.cjs, tests/test-408-surface.cjs; commits 62b506924, 2ae4193c5, 7a9dfb917, 47e9c09d0, bc65ba702, plus the commit of this summary.
 VERIFIED: test-408-surface 138/0; every test-408 file exit 0; test-389-seed-structure 91/0; test-389-share 49/0; run-all-407 PASSED=44 FAILED=0 KNOWN=4; run-all-261211-n4v PASSED=18 FAILED=0 KNOWN=1; writer inventory PASS=31 FAIL=0; freeze pin all passed; generator checks exit 0 (PROVEN).
 UNVERIFIED: a live model run of the block (plan 408-09 end-to-end run); test-339-theo-ask-e2e-live (needs the network).
 RISKS: the block is instruction text; a model can still ignore the tool rule at run time (text fence only, as the Seed, T-408-38 accepted). Four reds in the named set are pre-existing with the same signature (vi3-icm-walk I8c, test-400 S7 F1, 369.26 framework-names drift, help-coverage Test 7).

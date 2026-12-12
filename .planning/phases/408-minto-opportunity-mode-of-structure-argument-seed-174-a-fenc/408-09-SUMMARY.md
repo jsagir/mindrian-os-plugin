@@ -4,7 +4,7 @@ plan: 09
 subsystem: phase gate (runner, sweep with differential, live end-to-end run)
 tags: [minto, opportunity-pyramid, phase-gate, differential, live-run, part-8]
 requires:
-  - plans 408-01 to 408-08 (every SUMMARY present; every tests/test-408-*.cjs exits 0 at c671c7c92)
+  - plans 408-01 to 408-08 (every SUMMARY present; every tests/test-408-*.cjs exits 0 at 5b1f65e4c)
 provides:
   - "tests/run-all-408.sh: 408 test list leg, 9 test-408 legs, 39 neighbour legs, 8 checks, 5 known-red wrappers"
   - "lib/mcp/tools/gate.cjs: door 1 reads opportunity properties in an added query (no deleted line)"
@@ -35,16 +35,16 @@ The Phase 408 runner `tests/run-all-408.sh` ends `PASSED=57 FAILED=0 SKIPPED=0 K
 
 ## Task 1: tests/run-all-408.sh
 
-- Commit 1f5373122 (test): the runner on the run-all-407 pattern. Legs: "408 test list" (the list equals `ls tests/test-408-*.cjs`), the 9 test-408 files, the neighbour list of the plan, the 7 generator and shape checks, and a leg that requires `agents 19/19` from `apply-job-sentences.cjs --check --require-all`.
+- Commit 3df7eaf19 (test): the runner on the run-all-407 pattern. Legs: "408 test list" (the list equals `ls tests/test-408-*.cjs`), the 9 test-408 files, the neighbour list of the plan, the 7 generator and shape checks, and a leg that requires `agents 19/19` from `apply-job-sentences.cjs --check --require-all`.
 - Known reds (run_known): the 3 job sentence reds of the plan (`framework_statements: 336`, `336 !== 184`, `computed framework-statements`), plus 2 wrappers that print a signature only in one exact case:
   - test-369.26-registry-sync: `7 passed, 1 failed` and the one FAIL is `assets/framework-names.json: differs from data/framework-names.json`. The same red occurs on the clean export of the tag.
   - test-341-payload-ceiling: `RESULT: PASS=5 FAIL=1`, the FAIL is arm 1, and gate-worktree-hygiene is the one failing policy of `run-harness.cjs --check`. The cause is 13 agent worktree folders under `.claude/worktrees` that git does not register (machine state). The same red occurs on the export, and the 408-01 BEFORE table shows the worktree-hygiene doctor regression.
-- Commit 7d5daacce (test, RED): test-400-domain-gate joins the neighbours (see Deviations).
+- Commit 4a5d81ba1 (test, RED): test-400-domain-gate joins the neighbours (see Deviations).
 - Final run after the fix: `PASSED=57 FAILED=0 SKIPPED=0 KNOWN=5`, exit 0, 112 s. No leg exits 77.
 
 ## Task 2: the full sweep and the differential
 
-Step 1 ran at HEAD 1f5373122 (the gate.cjs fix landed during the run, before `run-all-400.5`). Step 2 ran each failing runner on `git archive rollback/minto-opportunity-mode-start` (7ac582721) with the repo node_modules linked. For a leg that reads git history (the export has no .git), the check is a `git` command against the tag, marked "needs git". All outputs are in /tmp/claude-1000/s/295605194505/scratchpad/408-09/sweep/.
+Step 1 ran at HEAD 3df7eaf19 (the gate.cjs fix landed during the run, before `run-all-400.5`). Step 2 ran each failing runner on `git archive rollback/minto-opportunity-mode-start` (1a3cf8da9) with the repo node_modules linked. For a leg that reads git history (the export has no .git), the check is a `git` command against the tag, marked "needs git". All outputs are in /tmp/claude-1000/s/295605194505/scratchpad/408-09/sweep/.
 
 | Leg | HEAD result | Base (tag export) result | Class |
 |-----|-------------|--------------------------|-------|
@@ -62,7 +62,7 @@ Step 1 ran at HEAD 1f5373122 (the gate.cjs fix landed during the run, before `ru
 | run-all-223 | Phase 223 PASS=16 FAIL=3 (DESENSITIZE, Req 5, Req 7; 222 PASS=12 FAIL=1; 224 PASS=15 FAIL=2) | the same legs plus the dependency-diff legs (needs git) | pre-existing (equal to the 408-01 BEFORE table) |
 | run-all-403 | PASSED=8 FAILED=2 KNOWN=1: S7 (4 agents changed beyond the 4 job lines: analogy-query-fetcher, competitor-watch-fetcher, framework-runner, reverse-salient-agent), harness check | the same 2 legs (S7 there needs git) | pre-existing: Phase 408 changed only agents/opportunity-pyramid-reasoner.md under agents/ (`git log tag..HEAD -- agents/`) |
 | run-all-400 | test-400-job-sentence-lib L6 | the same | pre-existing |
-| run-all-400.4: test-400-domain-gate G8 | FAIL: `deleted lines in gate.cjs: 601 2` | the export cannot run it (needs git); `git diff --numstat c1e496ae8 rollback/minto-opportunity-mode-start -- lib/mcp/tools/gate.cjs` prints `563 0` | **regression, fixed** in 72ca5a5f8 (numstat now `611 0`; 11/0) |
+| run-all-400.4: test-400-domain-gate G8 | FAIL: `deleted lines in gate.cjs: 601 2` | the export cannot run it (needs git); `git diff --numstat c1e496ae8 rollback/minto-opportunity-mode-start -- lib/mcp/tools/gate.cjs` prints `563 0` | **regression, fixed** in c0cb611d1 (numstat now `611 0`; 11/0) |
 | run-all-400.4: the other 5 FAILED | job-sentence-lib, job-sentences, review-lists, 3551-tri-polar, nested run-all-400 | a superset (16 FAILED) | pre-existing |
 | run-all-400.5 | PASSED=4 FAILED=2 (406 intent match, readers, egress E4; nested 400.4) | the same FAIL lines | pre-existing |
 | run-harness --check | 11 pass, 1 fail (gate-worktree-hygiene) | the same policy fails | env (machine state) |
@@ -71,7 +71,7 @@ Step 1 ran at HEAD 1f5373122 (the gate.cjs fix landed during the run, before `ru
 
 Differential result: a red at HEAD that is not red at the phase start tag has 1 entry, test-400-domain-gate G8. It is fixed and the leg is now in run-all-408. No other leg is a regression.
 
-Post-fix guards (HEAD 72ca5a5f8): see the table in "Verification after the fix" below.
+Post-fix guards (HEAD c0cb611d1): see the table in "Verification after the fix" below.
 
 ### T1 to T24 map (every row has a passing leg)
 
@@ -141,7 +141,7 @@ Root cause of (c), with diagnostic probes on scratch copies (the repo is not cha
 
 ## Verification after the fix
 
-Run at HEAD 72ca5a5f8, outputs in /tmp/claude-1000/s/295605194505/scratchpad/408-09/post/.
+Run at HEAD c0cb611d1, outputs in /tmp/claude-1000/s/295605194505/scratchpad/408-09/post/.
 
 | Command | Exit | Summary line |
 |---------|------|--------------|
@@ -164,7 +164,7 @@ Run at HEAD 72ca5a5f8, outputs in /tmp/claude-1000/s/295605194505/scratchpad/408
 - Found during: Task 2 (differential of run-all-400.4).
 - Issue: plan 408-02 widened the Phase 355 subject row query to `SELECT id, type, review_status, properties` and reworded the comment line "is byte-identical to Phase 355.". G8 pins that every gate.cjs change since the Phase 400 base c1e496ae8 deletes no line (numstat `563 0` at the tag, `601 2` at HEAD).
 - Fix: the row query and the comment line are byte-identical again; door 1 reads `properties` in its own query, and a failed read counts as not qualified (the same result as unreadable properties). Behaviour is unchanged: test-408-doors 23/0, test-355 39/0, test-365-floor-gate 59/0, test-365-baseline exit 0, test-408-script-file 33/0, test-407-commit-door 44/0.
-- RED 7d5daacce (the leg added to run-all-408; G8 red), GREEN 72ca5a5f8.
+- RED 4a5d81ba1 (the leg added to run-all-408; G8 red), GREEN c0cb611d1.
 
 **2. [Rule 3 - Blocking] two neighbours of the plan list are red at the tag**
 - test-369.26-registry-sync and test-341-payload-ceiling are red on the clean export of the tag with the same output, so plain `run` legs would end FAILED above 0. They are wrapped with exact-signature wrappers (Task 1), not with a loose signature.
@@ -189,18 +189,18 @@ None. The plan adds a runner and one additive query on an existing read path; no
 
 ## TDD Gate Compliance
 
-The fix: test 7d5daacce (RED leg) before fix 72ca5a5f8 (GREEN).
+The fix: test 4a5d81ba1 (RED leg) before fix c0cb611d1 (GREEN).
 
 ## Self-Check: PASSED
 
 - FOUND: tests/run-all-408.sh, lib/mcp/tools/gate.cjs.
-- FOUND commits on main: 1f5373122, 7d5daacce, 72ca5a5f8.
+- FOUND commits on main: 3df7eaf19, 4a5d81ba1, c0cb611d1.
 - `grep -cP "[\x{2013}\x{2014}]"` prints 0 for tests/run-all-408.sh, lib/mcp/tools/gate.cjs, this SUMMARY, the driver and the spy.
 
 ## Report
 
 STATUS: PARTIAL
-CHANGED: tests/run-all-408.sh (1f5373122, 7d5daacce); lib/mcp/tools/gate.cjs (72ca5a5f8); this SUMMARY.
+CHANGED: tests/run-all-408.sh (3df7eaf19, 4a5d81ba1); lib/mcp/tools/gate.cjs (c0cb611d1); this SUMMARY.
 VERIFIED: run-all-408 PASSED=57 FAILED=0 SKIPPED=0 KNOWN=5; run-all-407 44/0 KNOWN=4; n4v, j90, k2m and m7q FAILED=0; writer inventory 31/0; freeze pin all passed; the differential has 1 regression (G8), fixed; live checks 1, 2 and 4 to 10 PASS on the born scratch room.
 UNVERIFIED: live model legs S4 to S10 (the API refused the reasoner and the same-context fallback); an Agent-tool dispatch of the reasoner inside Claude Code; the Desktop surfaces.
 RISKS: the mode cannot finish a live Opus 5.5 run until the reasoner output wording changes; the record-3 fixture stood in for the model record in steps 4 to 9.

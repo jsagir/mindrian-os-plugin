@@ -46,9 +46,9 @@ A new Read-only, omitClaudeMd, born-excluded sibling agent `opportunity-pyramid-
 
 | Task | RED | GREEN | Legs |
 |------|-----|-------|------|
-| 1 The agent (T12) | e760030d2 | 601d0383f (with the Part 11 data, see deviation 1) | G1 to G9 |
-| 2 Agent pins and Part 11 data | none (pin moves) | 7a5cc5e03 (pins); data in 601d0383f | test-400 and test-403 pins |
-| 3 Sidecar and doc (T20 sidecar and doc half) | c6b490dd2 | dd0a4b72c | G10 to G12 |
+| 1 The agent (T12) | 9e37da88e | 71ac76bb3 (with the Part 11 data, see deviation 1) | G1 to G9 |
+| 2 Agent pins and Part 11 data | none (pin moves) | 1a3532ade (pins); data in 71ac76bb3 | test-400 and test-403 pins |
+| 3 Sidecar and doc (T20 sidecar and doc half) | de8773dba | 738dde7a6 | G10 to G12 |
 
 `node tests/test-408-agent.cjs`: `passed=66 failed=0`. Each RED run failed for the right reason (the agent file was missing; then the sidecar was missing and the doc section was absent).
 
@@ -76,7 +76,7 @@ Output in `/tmp/claude-1000/s/295605194505/scratchpad/p408-04/before/`.
 | check-shape-declaration --check | 0 | no line names the new agent |
 | apply-job-sentences --check --require-all | 0 | prints agents 19/19 |
 
-## AFTER table (at 7a5cc5e03, then rechecked at dd0a4b72c)
+## AFTER table (at 1a3532ade, then rechecked at 738dde7a6)
 
 Output in `/tmp/claude-1000/s/295605194505/scratchpad/p408-04/after/` and `.../guards/`.
 
@@ -92,7 +92,7 @@ Output in `/tmp/claude-1000/s/295605194505/scratchpad/p408-04/after/` and `.../g
 | test-407-theo-sync | 0 | all passed (S12, S13, S14 green) |
 | test-408-agent | 0 | passed=66 failed=0 |
 
-## Guards (rule I.6 and the orchestrator list), AFTER table at dd0a4b72c
+## Guards (rule I.6 and the orchestrator list), AFTER table at 738dde7a6
 
 | Guard | Exit | Summary line | Compared with the 408-03 AFTER table |
 |-------|------|--------------|----------------------|
@@ -115,12 +115,12 @@ Output in `/tmp/claude-1000/s/295605194505/scratchpad/p408-04/after/` and `.../g
 **1. [Rule 3 - Blocking] The Part 11 data is committed with the agent, not in a separate chore commit**
 - Found during: Task 1 GREEN.
 - Issue: the pre-commit hook refuses a commit while `data/connector-coverage-ledger.json` is stale; the new agent makes it stale. The plan put the agent commit (Task 1) before the regeneration (Task 2 Step 3).
-- Fix: ran the Task 2 BEFORE set with the agent on disk, ran the 3 generators, and committed the agent, the G7 test fix and the 3 data files together in 601d0383f. The pins followed in 7a5cc5e03 (test prefix). No `--no-verify`. Every commit of the plan passes the generator checks.
+- Fix: ran the Task 2 BEFORE set with the agent on disk, ran the 3 generators, and committed the agent, the G7 test fix and the 3 data files together in 71ac76bb3. The pins followed in 1a3532ade (test prefix). No `--no-verify`. Every commit of the plan passes the generator checks.
 
 **2. [Rule 1 - Bug] G7 key tree treated a string list as an array**
 - Found during: Task 1 GREEN.
 - Issue: the module writes a string list as the leaf `'string[]'`, so a key tree of `["string"]` did not match.
-- Fix: `keyTree` maps a list of leaves to a leaf. Committed in 601d0383f.
+- Fix: `keyTree` maps a list of leaves to a leaf. Committed in 71ac76bb3.
 
 ### Interpretations (no design decision added)
 
@@ -139,13 +139,13 @@ None. T-408-17 (G2, G4, G8), T-408-18 (G8), T-408-19 (G10, G11; static sidecar) 
 ## Self-Check: PASSED
 
 - Files: agents/opportunity-pyramid-reasoner.md, data/minto-opportunity-theo-recipe.json, tests/test-408-agent.cjs exist.
-- Commits: e760030d2, 601d0383f, 7a5cc5e03, c6b490dd2, dd0a4b72c exist on main.
+- Commits: 9e37da88e, 71ac76bb3, 1a3532ade, de8773dba, 738dde7a6 exist on main.
 
 ## Report
 
 STATUS: DONE
-CHANGED: e760030d2, 601d0383f, 7a5cc5e03, c6b490dd2, dd0a4b72c (agents/opportunity-pyramid-reasoner.md, tests/test-408-agent.cjs, tests/helpers/omit-claudemd-list.cjs, tests/test-400-job-sentences.cjs, tests/test-400-job-sentence-lib.cjs, tests/test-400-review-lists.cjs, tests/fixtures/400/description-bytes-additions.json, data/connector-coverage-ledger.json, data/brain-orchestration-projection.json, data/harness-manifest.json, data/minto-opportunity-theo-recipe.json, docs/THEO-CONSUMPTION.md); this SUMMARY.
-VERIFIED: the AFTER and guard tables above; `git diff --name-only 28f574104 -- agents/decision-auditor.md data/decision-audit-theo-recipe.json` prints nothing; no raw U+2013 or U+2014 in any file of the plan.
+CHANGED: 9e37da88e, 71ac76bb3, 1a3532ade, de8773dba, 738dde7a6 (agents/opportunity-pyramid-reasoner.md, tests/test-408-agent.cjs, tests/helpers/omit-claudemd-list.cjs, tests/test-400-job-sentences.cjs, tests/test-400-job-sentence-lib.cjs, tests/test-400-review-lists.cjs, tests/fixtures/400/description-bytes-additions.json, data/connector-coverage-ledger.json, data/brain-orchestration-projection.json, data/harness-manifest.json, data/minto-opportunity-theo-recipe.json, docs/THEO-CONSUMPTION.md); this SUMMARY.
+VERIFIED: the AFTER and guard tables above; `git diff --name-only 62fbd4b79 -- agents/decision-auditor.md data/decision-audit-theo-recipe.json` prints nothing; no raw U+2013 or U+2014 in any file of the plan.
 UNVERIFIED: whether the host honours an empty agent tools list (the agent keeps Read); a live dispatch of the agent (plan 408-09 runs the mode end to end); the skeleton cross-check with the reference (plan 408-08).
 RISKS: test-354-concurrency-surfaces K4 (browser banner timing) failed once inside the m7q sweep and passed 3 times after; it can flake in a later guard run. The description byte count differs by 1 from the design figure (162 measured, set); the hosted Theo statement rests on the orchestrator probe, not on a read by this executor.
 NEXT: run plan 408-05.

@@ -243,7 +243,7 @@ function scanConfirmCallSites() {
   return out;
 }
 
-// Measured with scanConfirmCallSites at the start of Phase 408 plan 02 Task 3 (HEAD ab17768b7).
+// Measured with scanConfirmCallSites at the start of Phase 408 plan 02 Task 3 (HEAD 6817c327d).
 // A new or removed call site fails D3-6 with the file name: review the new route first.
 const PINNED_CONFIRM_CALL_SITES = Object.freeze({
   'lib/core/eureka/qualify-opportunity.cjs': 1,

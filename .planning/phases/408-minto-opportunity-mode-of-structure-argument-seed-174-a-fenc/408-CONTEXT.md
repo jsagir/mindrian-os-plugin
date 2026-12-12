@@ -2,9 +2,9 @@
 
 ## Source of truth
 
-- Design (reviewed, revision 4, ready for planning; three Goldfish rounds): `docs/designs/2026-12-11-minto-opportunity-mode-DESIGN.md` (design commit 36f860108). The planner and every executor read the design, not a conversation.
+- Design (reviewed, revision 4, ready for planning; three Goldfish rounds): `docs/designs/2026-12-11-minto-opportunity-mode-DESIGN.md` (design commit d9894919c). The planner and every executor read the design, not a conversation.
 - Research (revision 4): `docs/designs/2026-12-11-minto-opportunity-mode-RESEARCH.md`. Facts are cited as R<row> (for example R14.4).
-- Full agent output JSON: design revision 2 section 3 (`git show 5b9d1a957:docs/designs/2026-12-11-minto-opportunity-mode-DESIGN.md`, lines 126 to 172). Revision 4 section 3.1 says "as in revision 2". The key lists are copied into "Interfaces" below.
+- Full agent output JSON: design revision 2 section 3 (`git show bb8e69bef:docs/designs/2026-12-11-minto-opportunity-mode-DESIGN.md`, lines 126 to 172). Revision 4 section 3.1 says "as in revision 2". The key lists are copied into "Interfaces" below.
 - Seed: `.planning/seeds/SEED-174-opportunity-mode-of-structure-argument-minto-pure-logic.md`.
 - Owner method text (the method authority): `.planning/seeds/source/2026-12-11-minto-pyramid-pure-logic-framework.md`, 1392 lines, sha256 `de13e764d85ad52abdeda405505d1ce4c1f0f6b9264c20a2bfc2e894ad72d9de` (PROVEN, sha256sum 2026-12-11). The owner text is not copied into a shipped file. The new reference is a restyled house version, and the artifact records only the sha256.
 
@@ -116,7 +116,7 @@ Reasons for the change from the design's 7 plans in 4 waves:
 
 The orchestrator marks the checkpoint before wave 1. No plan marks or closes it.
 - Preconditions before the mark (the orchestrator checks them; plan 408-01 Task 1 checks them again; any miss is STATUS BLOCKED): (a) the quick 261211-m7q commits have landed (`.planning/quick/261211-m7q-meeting-flow-live-run-defects/261211-m7q-SUMMARY.md` exists and its commits are on main); (b) `git status --short -- lib commands tests scripts data` prints nothing; (c) `bash scripts/rollback-checkpoint list` shows meeting-flow-live-fixes closed. Reason: no commit of another session may land inside the minto-opportunity-mode range, and no plan may start on a tree with another session's uncommitted edits.
-- Mark (orchestrator): `bash scripts/rollback-checkpoint mark minto-opportunity-mode "Phase 408 Minto opportunity mode (SEED-174)" --note "design docs/designs/2026-12-11-minto-opportunity-mode-DESIGN.md revision 4 (design commit 36f860108)"`.
+- Mark (orchestrator): `bash scripts/rollback-checkpoint mark minto-opportunity-mode "Phase 408 Minto opportunity mode (SEED-174)" --note "design docs/designs/2026-12-11-minto-opportunity-mode-DESIGN.md revision 4 (design commit d9894919c)"`.
 - Plan 408-01 Task 1 checks that `bash scripts/rollback-checkpoint list` shows `minto-opportunity-mode` open. It marks nothing.
 - Close (orchestrator, after verification): `bash scripts/rollback-checkpoint close minto-opportunity-mode`.
 - Residual risk: a session other than 261211-m7q that commits on main during this phase lands inside the checkpoint range, and a rollback reverts its commits too. The dry run lists every commit; revert by hand per commit when only this phase must go.
@@ -150,9 +150,9 @@ UNVERIFIED and carried into tests (design 17): whether an empty agent `tools` li
 12. No text in lib, scripts, bin or hooks matches the writer-inventory regex `(INSERT( OR [A-Z]+)? INTO|UPDATE|DELETE FROM|REPLACE INTO)\s+"?(nodes|edges)\b` (case-insensitive; `tests/test-369-writer-inventory.cjs` scan arm), also not in a comment.
 13. Scripts open room.db through `navigation.openRoomDbForCaller` or `navigation.openRoomDbReadOnlyForCaller` and close with `navigation.closeRoomDbForCaller`, never `room-db.cjs` directly.
 14. Quick 261211-m7q changed `lib/core/navigation/typed-claim.cjs`, `lib/mcp/tools/views.cjs`, `lib/mcp/tool-router.cjs`, `lib/core/lazygraph-ops.cjs` and `commands/file-meeting.md`; its commits must land before the phase starts (section F preconditions). A plan that touches or depends on `views.cjs` or `typed-claim.cjs` reads the file at HEAD first (`git show HEAD:<path>`), because 261211-m7q changed it.
-15. Line numbers in plans are hints from 4f9c666a7. Anchor on quoted text.
+15. Line numbers in plans are hints from 0beec41c2. Anchor on quoted text.
 
-## J. Baseline facts (planner, 2026-12-11, HEAD 4f9c666a7, working tree with uncommitted 261211-m7q edits)
+## J. Baseline facts (planner, 2026-12-11, HEAD 0beec41c2, working tree with uncommitted 261211-m7q edits)
 
 - `bash tests/run-all-407.sh`: `PASSED=44 FAILED=0 SKIPPED=0 KNOWN=4` in 1 m 51 s. Known reds: job sentences (S7, F1, signature `framework_statements: 336`), job sentence lib (L6, `336 !== 184`), review lists (V1, V2, `computed framework-statements`), theo ask compose (`# fail 2`). The gate recovery lock flake passed this run. PROVEN.
 - `tests/test-223-close-loop.cjs`: passed=45 failed=0. PROVEN.

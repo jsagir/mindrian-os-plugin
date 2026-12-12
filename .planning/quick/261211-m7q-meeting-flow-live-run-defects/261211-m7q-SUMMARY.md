@@ -61,7 +61,7 @@ metrics:
 
 One meeting claim is now one node across sessions and surfaces, the meeting tool writes a claim only where its remedy can run, both surfaces file and link to meetings/<id>/transcript, the meeting node carries its human-owned date, and the CLI files the transcript and the claims with two runnable commands that use the MCP tool's own claim builder.
 
-## Root causes (file and line at M7Q_BASE 3bca33815 unless marked)
+## Root causes (file and line at M7Q_BASE 6388ed5d0 unless marked)
 
 - D14: the write-path gate is a per-handler check (lib/mcp/mcp-first-flag.cjs:131, called first in claim.cjs:126 and views.cjs:679). The meeting tool claim branch (tool-router.cjs:1848 to 1898) had no gate, so an unidentified host wrote a claim whose remedy (artifact_file) refused.
 - D15: CLAIM_NODE_ID puts the session id in the node id (typed-claim.cjs:140 to 145) and resolveBaseId looked only in this session (typed-claim.cjs:187 to 206), so a re-file from a new session made a second node.
@@ -77,14 +77,14 @@ One meeting claim is now one node across sessions and surfaces, the meeting tool
 
 | Task | Commit | Kind | What |
 |------|--------|------|------|
-| 1 | 730c2ed31 | test | failing legs I1 to I11 (claim identity, gated tool) |
-| 1 | ed6a45bf2 | fix | meetingClaimParams, cross-session meeting key upsert, gated meeting tool |
-| 2 | a39d48d05 | test | failing legs T1 to T8 (meeting target, dated nodes, birth class) |
-| 2 | a2ac6d6f7 | fix | artifact_file meeting folder form, has_event_date and valid_at on the node, room_birth class, protocol text |
-| 3 | c1a4dc00e | test | failing legs C1 to C11 (69 of 90 checks failed) |
-| 3 | b5795230a | fix | meeting-filing.cjs, the two subcommands, command text and mirror, SEED-175, the aggregator |
-| added | 067fab3f2 | test(407-theo-recipe) | leg S13 pins the real read values (RED: S13 failed) |
-| added | be8540d89 | feat(407-theo-recipe) | the sidecar holds the read; THEO-CONSUMPTION.md no longer says pending |
+| 1 | 33479e98a | test | failing legs I1 to I11 (claim identity, gated tool) |
+| 1 | fdcffa9d1 | fix | meetingClaimParams, cross-session meeting key upsert, gated meeting tool |
+| 2 | e9b23aed8 | test | failing legs T1 to T8 (meeting target, dated nodes, birth class) |
+| 2 | b64f7afe5 | fix | artifact_file meeting folder form, has_event_date and valid_at on the node, room_birth class, protocol text |
+| 3 | 0cbdba150 | test | failing legs C1 to C11 (69 of 90 checks failed) |
+| 3 | d16536edc | fix | meeting-filing.cjs, the two subcommands, command text and mirror, SEED-175, the aggregator |
+| added | d67183f7e | test(407-theo-recipe) | leg S13 pins the real read values (RED: S13 failed) |
+| added | e93a31f01 | feat(407-theo-recipe) | the sidecar holds the read; THEO-CONSUMPTION.md no longer says pending |
 
 ## Task 3 detail
 
@@ -113,8 +113,8 @@ One meeting claim is now one node across sessions and surfaces, the meeting tool
 ## Verification
 
 - node tests/test-261211-m7q-cli-meeting-command.cjs: 95 passed, 0 failed (ambient and with MINDRIAN_MCP_FIRST unset).
-- bash tests/run-all-261211-m7q.sh after b5795230a: PASSED=36 FAILED=0 SKIPPED=0 KNOWN=1 (test-369-writer-inventory, the k2m signatures). Inside it: run-all-261211-k2m PASSED=23 FAILED=0 KNOWN=2, run-all-261211-j90 PASSED=21 FAILED=0 KNOWN=2, run-all-407 PASSED=44 FAILED=0 KNOWN=4.
-- Runs after be8540d89: run 2 and run 3 gave PASSED=35 FAILED=1; the one red was test-354-concurrency-surfaces leg K4 ("conflict banner was hidden after the 409 save attempt", a headless browser timing check read at once after the 409 response). It passed alone 7 times (3 plain, 4 under a 12-core CPU load), the base copy at M7Q_BASE passed 4 times under the same load, and it passed after the run-all-407 order. No m7q change touches the wiki editor or its document API. Run 4: PASSED=36 FAILED=0 KNOWN=1. Recorded as an intermittent flake, not fixed.
+- bash tests/run-all-261211-m7q.sh after d16536edc: PASSED=36 FAILED=0 SKIPPED=0 KNOWN=1 (test-369-writer-inventory, the k2m signatures). Inside it: run-all-261211-k2m PASSED=23 FAILED=0 KNOWN=2, run-all-261211-j90 PASSED=21 FAILED=0 KNOWN=2, run-all-407 PASSED=44 FAILED=0 KNOWN=4.
+- Runs after e93a31f01: run 2 and run 3 gave PASSED=35 FAILED=1; the one red was test-354-concurrency-surfaces leg K4 ("conflict banner was hidden after the 409 save attempt", a headless browser timing check read at once after the 409 response). It passed alone 7 times (3 plain, 4 under a 12-core CPU load), the base copy at M7Q_BASE passed 4 times under the same load, and it passed after the run-all-407 order. No m7q change touches the wiki editor or its document API. Run 4: PASSED=36 FAILED=0 KNOWN=1. Recorded as an intermittent flake, not fixed.
 - node tests/test-407-freeze-pin.cjs: exit 0. node scripts/build-skill-mirrors.cjs --check: exit 0.
 - git diff M7Q_BASE HEAD on lib/core/navigation/decision-audit.cjs and agents/decision-auditor.md: empty.
 - Meeting sweep (20 files, ambient and unset): identical to the base. Only test-claim-caller-busy is red with MINDRIAN_MCP_FIRST unset (unset=1 at the base and now, pre-existing).
@@ -130,8 +130,8 @@ One meeting claim is now one node across sessions and surfaces, the meeting tool
 
 ## Deviations from Plan
 
-1. [Rule 2 - Correctness] writeMeetingClaims refuses an unparseable meeting_date (invalid_meeting_date) and an invalid session_id (invalid_session_id) instead of a silent fallback. Found during Task 3. Commit b5795230a.
-2. [Rule 3 - Test seam] testOpts._busyMs passes a short busy timeout to openRoomDbForCaller, so the C9 busy leg runs in well under 1 s. Commit b5795230a.
+1. [Rule 2 - Correctness] writeMeetingClaims refuses an unparseable meeting_date (invalid_meeting_date) and an invalid session_id (invalid_session_id) instead of a silent fallback. Found during Task 3. Commit d16536edc.
+2. [Rule 3 - Test seam] testOpts._busyMs passes a short busy timeout to openRoomDbForCaller, so the C9 busy leg runs in well under 1 s. Commit d16536edc.
 3. [Scope] Plan behavior C11 says no file under commands/ or skills/ holds require('./lib/. Three other commands and their 3 mirrors still do (find-bottlenecks, hat-briefing, mos-reason). They are outside files_modified and pre-existing. The acceptance criterion (the two file-meeting files) holds. Recorded for a follow-up.
 4. [Orchestrator scope] The orchestrator asked this run to write and commit the SUMMARY and the STATE row, which the plan reserved for the orchestrator.
 
@@ -152,4 +152,4 @@ None. The new subcommands are local CLI entry points over the room folder; T-m7q
 
 ## Self-Check: PASSED
 
-Files: lib/core/meeting-filing.cjs, tests/test-261211-m7q-cli-meeting-command.cjs, tests/run-all-261211-m7q.sh, .planning/seeds/SEED-175-file-meeting-claims-before-f8-and-fanout-readback.md exist. Commits 730c2ed31, ed6a45bf2, a39d48d05, a2ac6d6f7, c1a4dc00e, b5795230a, 067fab3f2, be8540d89 exist on main.
+Files: lib/core/meeting-filing.cjs, tests/test-261211-m7q-cli-meeting-command.cjs, tests/run-all-261211-m7q.sh, .planning/seeds/SEED-175-file-meeting-claims-before-f8-and-fanout-readback.md exist. Commits 33479e98a, fdcffa9d1, e9b23aed8, b64f7afe5, 0cbdba150, d16536edc, d67183f7e, e93a31f01 exist on main.
