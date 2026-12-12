@@ -21,6 +21,11 @@
 // There is no leg A12: it covered the one-process dispatcher, which moved to Phase 400.5 (CONTEXT ADDENDUM 4).
 //
 // HOME and MINDRIAN_ROOMS_HOME point at temp dirs for the whole run. No network. Node built-ins only. Hyphens only.
+// Phase 409 P8 (2026-12-12): this file tests the resolved next move. A room with a goal job can get a Theo recipe
+// offer on suggest_next, and an offer now takes next_move (next_move_after keeps the resolved move). Point the Brain
+// at a closed local port so no offer is made and no call leaves this machine; tests/test-tr-tripwire.cjs T14 covers
+// the offer case.
+process.env.MINDRIAN_BRAIN_URL = 'http://127.0.0.1:9';
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');

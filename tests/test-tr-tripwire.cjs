@@ -844,6 +844,43 @@ check('T13 one offer per room and job: a row or a note for one recipe stops ever
   assert(offersMod.takeNoted(room2).length === 1, 'the note keeps one offer per job');
 });
 
+// ---- Phase 409 P8, CTO decision 2: one next step, not two -------------------------------------------------------
+// Live run 5 step 4: suggest_next returned a recipe_offer and a separate next_move (compare-ventures); Larry
+// followed next_move and never said the say lines. With a recipe offer, next_move is the recipe's first step.
+check('T14 a recipe offer is the one next step: next_move is the step line, the resolved move is next_move_after', async () => {
+  await pullSetup();
+  freshState();
+  stubReplies();
+  const room = goalRoom('t14-room', GOAL);
+  const out = await pullVia(room);
+  assert(out.method_context && out.method_context.kind === 'recipe_offer', 'offer: ' + JSON.stringify(out.method_context));
+  assert(out.next_move === "Begin Theo's Decision audit recipe. Step 1: Recompute the starting case.", 'next_move ' + JSON.stringify(out.next_move));
+  assert(out.next_move_source === 'theo_recipe_offer', 'source ' + out.next_move_source);
+  assert(out.method_context.say.indexOf('Step 1: Recompute the starting case.') !== -1, 'the step line is a say line');
+  assert(!/decision-audit|decide-pursue|recipe_id/.test(out.next_move), 'no id in the line');
+  const after = out.next_move_after;
+  assert(after && typeof after === 'object' && after.next_move && typeof after.next_move === 'object', 'next_move_after holds the resolved move: ' + JSON.stringify(after));
+  assert(typeof after.next_move_source === 'string' && after.next_move_source !== 'theo_recipe_offer', 'after source ' + after.next_move_source);
+  assert(/Theo recipe in method_context/.test(out.note), 'the note names the recipe step: ' + out.note);
+  // The next pull of the process offers nothing: the reply has no next_move_after and its own next_move.
+  const second = await pullVia(room);
+  assert(!second.method_context || second.method_context.kind !== 'recipe_offer', 'no second offer');
+  assert(second.next_move_source !== 'theo_recipe_offer', 'resolved source on the second pull');
+  assert(!Object.prototype.hasOwnProperty.call(second, 'next_move_after'), 'no next_move_after without an offer');
+  assert(second.next_move && typeof second.next_move === 'object', 'the resolved move object');
+});
+
+check('T14b recipeOfferMove: no offer or no step line returns the resolved move unchanged (same object)', () => {
+  const I = require(P_SENSORS)._internal;
+  const resolved = { next_move: { primary: null, alternatives: [], outcomes_differ: false }, next_move_source: 'sensor_order', next_move_reason: 'no_active_nest' };
+  assert(I.recipeOfferMove(null, resolved) === resolved, 'null context');
+  assert(I.recipeOfferMove({ kind: 'framework', say: ["X is step 2 of Theo's Decision audit recipe, its wording approved by the PwS owner.", 'Step 2: Y.'] }, resolved) === resolved, 'framework view');
+  assert(I.recipeOfferMove({ kind: 'recipe_offer', say: ["Theo's method material could not be read now."] }, resolved) === resolved, 'no step line');
+  const moved = I.recipeOfferMove({ kind: 'recipe_offer', say: ["Theo's File a source recipe, its wording approved by the PwS owner.", 'Step 1: Name the source.'] }, resolved);
+  assert(moved.next_move === "Begin Theo's File a source recipe. Step 1: Name the source.", moved.next_move);
+  assert(moved.next_move_after.next_move === resolved.next_move && moved.next_move_after.next_move_reason === 'no_active_nest', 'after keeps the resolved fields');
+});
+
 (async () => {
   await runAll();
   if (CAP) { try { await capture.stopCaptureServer(CAP.server); } catch (_e) { /* tolerant */ } }

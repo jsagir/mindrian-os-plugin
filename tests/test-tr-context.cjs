@@ -147,7 +147,7 @@ test('C2: the 4 renderings equal the goldens in key order, each with its say arr
     'Identify evidence that could test the disputed premise. Basis: backed by PwS source passages, not yet reviewed, measured.',
     'Theo holds more claims on this method than were read.',
   ]);
-  assert.deepEqual([M.measureBytes(r.offer), M.measureBytes(r.fw), M.measureBytes(r.fwShort), M.measureBytes(r.full)], [1421, 1572, 1306, 4463]);
+  assert.deepEqual([M.measureBytes(r.offer), M.measureBytes(r.fw), M.measureBytes(r.fwShort), M.measureBytes(r.full)], [1417, 1568, 1306, 4459]); // P8: each full how_to view is 4 B less (1,421 / 1,572 / 4,463 before)
 });
 
 test('C3: no digit in a word field', () => {
@@ -200,7 +200,7 @@ test('C6: caps and the drop order', () => {
   assert.equal(M.CAPS.next_step_short, 1434);
   assert.equal(M.CAPS.full, 6500);
   const r = renderings();
-  assert.equal(M.measureBytes(r.fw), 1572);
+  assert.equal(M.measureBytes(r.fw), 1568); // P8: the new how_to is 4 B shorter (1,572 before)
   assert.equal(r.fw.other_options.length, 2, 'the P0 framework view keeps both options');
   assert.ok(M.measureBytes(r.full) <= M.CAPS.full);
 
@@ -226,10 +226,10 @@ test('C6: caps and the drop order', () => {
   const undropped = clone(M.buildMethodContext(Object.assign({}, args, { otherOptions: [] })));
   undropped.other_options = top2;
   assert.equal(undropped.recipe.has_more, false);
-  assert.equal(M.measureBytes(undropped), 1914);
+  assert.equal(M.measureBytes(undropped), 1910); // P8: 1,914 before the 4 B shorter how_to
   const full = M.buildMethodContext(Object.assign({}, args, { howTo: M.HOW_TO }));
   assert.equal(full.other_options.length, 0, 'both options dropped');
-  assert.equal(M.measureBytes(full), 1695);
+  assert.equal(M.measureBytes(full), 1691); // P8: 1,695 before the 4 B shorter how_to
   assert.ok(full.recipe.step.expected_output !== null, 'expected_output kept once under the cap');
   const short = M.buildMethodContext(Object.assign({}, args, { howTo: M.HOW_TO_SHORT }));
   assert.equal(short.other_options.length, 0);
@@ -460,7 +460,10 @@ test('C10: the warning rule 11.2 on a 6-row fixture', () => {
 test('C11: the four how_to texts and their bytes equal Section 15', () => {
   const T = M.HOW_TO_TEXTS;
   const sizes = [T.Y.full, T.N.full, T.Y.short, T.N.short].map((t) => [Buffer.byteLength(t), Buffer.byteLength(JSON.stringify(t))]);
-  assert.deepEqual(sizes, [[504, 506], [461, 463], [238, 240], [232, 234]]);
+  // P8 (2026-12-12): the full texts now open with "This is the next step to give" and "in this turn" (CTO decision 2).
+  assert.deepEqual(sizes, [[500, 502], [457, 459], [238, 240], [232, 234]]);
+  assert.ok(T.Y.full.startsWith('This is the next step to give: say every line in say word for word, in order, in this turn.'));
+  assert.ok(T.N.full.startsWith('This is the next step to give: say every line in say word for word, in order, in this turn.'));
   assert.equal(M.HOW_TO, T.Y.full);
   assert.equal(M.HOW_TO_SHORT, T.Y.short);
   assert.ok(T.Y.full.endsWith('Show every step only when the person asks: call brain_ask with method_view, name set to the recipe title or method name, depth full.'));

@@ -224,7 +224,7 @@ In `methodContextForPull`:
 7. Build the `recipe_offer` view (11). Call `offers.noteOffered(...)`. Return it.
 8. Fallback: when `chainOffer` names a first framework, build the `framework` view for it (10, 11). When the pull is marked "offer attempted", the readers run with `cacheOnly: true` (9): a cache miss sends nothing and gives `not_served`, so no view is attached unless the cache holds the parts. Else the reads run with the same 1,500 ms budget. Else null.
 So one pull makes at most 2 method reads (D3, option i), plus the existing recommend_chain.
-The reply key is top-level `method_context`, omitted when null (sensors.cjs:537-560 omit idiom). `chain_offer` and `chainOfferForReach` are not changed, so test-407 S9 and S10 stay as they are.
+The reply key is top-level `method_context`, omitted when null (sensors.cjs:537-560 omit idiom). P8 change (2026-12-12, CTO decision 2, live run 5 step 4): with a `recipe_offer`, `next_move` is the recipe's first step as one plain line built from the say lines ("Begin Theo's Decision audit recipe. Step 1: Recompute the starting case."), `next_move_source` is `theo_recipe_offer`, and the resolved move is kept whole as `next_move_after` (omitted when absent); without an offer the reply is unchanged. `chain_offer` and `chainOfferForReach` are not changed, so test-407 S9 and S10 stay as they are.
 
 ## 9. Readers, cache and true bounds (R-P3, F4)
 
@@ -381,9 +381,10 @@ All byte counts below are measured on scratch copies (UTF-8; "JSON" = `Buffer.by
 
 r5 texts (R5-3). The owner card wording is "say these lines as given; you may add your own sentence before or after". The r4 sentence "When status is not served, say that Theo's method material could not be read now." is removed: that text is now a fixed `say` line (11.6). The r4 texts are kept in git history only.
 
-HOW_TO, branch Y (text 504 B, JSON 506 B):
-"Say every line in say word for word, in its order. You may add your own sentence before or after a line, never inside it. Show no other step and no other warning. Never say an id, a tier name, a score or a count. Say nothing about a part named in missing, and never fill a step from general knowledge. Offer a recipe once; when the person declines, do not offer it again. Show every step only when the person asks: call brain_ask with method_view, name set to the recipe title or method name, depth full."
-HOW_TO, branch N (text 461 B, JSON 463 B): the same, with the last sentence replaced by "When the person asks for every step, say that the whole recipe is not available here yet."
+HOW_TO, branch Y (P8 2026-12-12: text 500 B, JSON 502 B; r5 was 504 / 506 B):
+"This is the next step to give: say every line in say word for word, in order, in this turn. Your own sentence goes only before or after a line. Show no other step or warning. Never say an id, tier name, score or count. Say nothing about a part in missing; never fill a step from general knowledge. Offer a recipe once; when the person declines, do not offer it again. Show every step only when the person asks: call brain_ask with method_view, name set to the recipe title or method name, depth full."
+P8 reason (CTO decision 2, live run 5 step 4): the text says plainly that method_context is the next step to give and that its lines are said in this turn. Re-measured with measure-worst.cjs: recipe_offer worst 1,685 B, framework with 0 options 1,690 B, both under 1,700 B; the P0 goldens are 4 B smaller each.
+HOW_TO, branch N (P8: text 457 B, JSON 459 B; r5 was 461 / 463 B): the same, with the last sentence replaced by "When the person asks for every step, say that the whole recipe is not available here yet."
 HOW_TO_SHORT, branch Y (text 238 B, JSON 240 B):
 "As in the earlier how_to: say every line in say word for word, in order; your own sentence only before or after a line. No id, tier name, score or count; nothing about a part in missing. Every step: brain_ask with method_view, depth full."
 HOW_TO_SHORT, branch N (text 232 B, JSON 234 B): the same, with the last sentence replaced by "Every step: say it is not available here yet."
