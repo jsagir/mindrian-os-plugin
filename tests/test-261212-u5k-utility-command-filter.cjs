@@ -92,7 +92,7 @@ test('U5K-1: a utility command is dropped from a framework, a methodology comman
 test('U5K-2: a graph-only command (not in the registry) is dropped', async () => {
   const { composed } = await compose(
     [{ step: 1, rank: 1, framework: 'Reverse Salient Analysis', degree: 40 }],
-    [{ framework: 'Reverse Salient Analysis', commands: ['/mos:pws-brain', '/mos:rs-fetch', '/mos:mva-option', '/mos:query'] }]
+    [{ framework: 'Reverse Salient Analysis', commands: ['/mos:pws-brain', '/mos:rs-fetch', '/mos:build-mvp', '/mos:query'] }]
   );
   const opt = composed.next_gate.options[0];
   assert.ok(!opt.commands.includes('pws-brain'), 'graph-only /mos:pws-brain is dropped: ' + JSON.stringify(opt.commands));

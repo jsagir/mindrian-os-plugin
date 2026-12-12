@@ -48,7 +48,9 @@ function lastJson(text) {
 
 // ---- canned Theo (the same envelope theo-wiring uses) ------------------------------------------------------------
 const REG = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'command-registry.json'), 'utf8')).commands;
-const NAV_CMDS = REG.filter((c) => c.surface === 'navigator').map((c) => c.command.replace(/^\/mos:/, ''));
+// Quick 261212-u5k: Theo command rows keep only registry methodology commands, so the canned command is one (was the
+// first navigator command of any kind, /mos:act, kind meta).
+const NAV_CMDS = REG.filter((c) => c.surface === 'navigator' && c.kind === 'methodology').map((c) => c.command.replace(/^\/mos:/, ''));
 function theoGood(tool, args) {
   if (tool === 'find_frameworks_for_problem_type') {
     return { rows: [{ problemType: args.problem_type, chapters: [{ chapterId: 'ch-01', phaseLabel: 'Frame the problem', toolTypes: ['Matrix'] }], matched: 1, total: 9 }], coverage: { matched: 1, total: 9, status: 'partial' } };

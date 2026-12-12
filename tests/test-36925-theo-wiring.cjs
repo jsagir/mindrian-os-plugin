@@ -69,7 +69,9 @@ function eq(a, b, msg) {
 // ---- stubs -------------------------------------------------------------------------------------------------
 
 const REG = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'command-registry.json'), 'utf8')).commands;
-const NAV_CMDS = REG.filter((c) => c.surface === 'navigator').map((c) => c.command.replace(/^\/mos:/, ''));
+// Quick 261212-u5k: Theo command rows keep only registry methodology commands, so the canned command is one (was the
+// first navigator command of any kind, /mos:act, kind meta).
+const NAV_CMDS = REG.filter((c) => c.surface === 'navigator' && c.kind === 'methodology').map((c) => c.command.replace(/^\/mos:/, ''));
 const CANON = (() => {
   const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'framework-names.json'), 'utf8'));
   return new Set([].concat(d.framework_names || [], d.curated_extras || []).map((n) => n.toLowerCase()));

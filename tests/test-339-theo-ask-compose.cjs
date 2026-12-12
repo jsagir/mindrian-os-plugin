@@ -162,7 +162,10 @@ test('Arm 1: Theo rows + stubbed recommendChain/query compose a full envelope, o
   assert.deepEqual(composed.next_gate.options.map((o) => o.framework), [
     'Design Thinking', 'Disruptive Innovation', 'Red Teaming', 'Creative Destruction',
   ]);
-  assert.deepEqual(composed.next_gate.options[0].commands, ['diagnose', 'build-mvp']);
+  // Quick 261212-u5k: /mos:build-mvp is not in the plugin command registry
+  // (graph-only), so it is dropped; /mos:diagnose (kind methodology) stays.
+  // Was: ['diagnose', 'build-mvp'].
+  assert.deepEqual(composed.next_gate.options[0].commands, ['diagnose']);
   assert.deepEqual(composed.next_gate.options[1].commands, []); // Disruptive Innovation has no edges
   assert.deepEqual(composed.next_gate.options[2].commands, ['challenge-assumptions']);
   assert.deepEqual(composed.next_gate.options[3].commands, []); // Creative Destruction has no edges
@@ -361,7 +364,9 @@ test('Arm DDD-3 (260911-ddd, re-pinned 392-10): theo_rank falls back to the 1-ba
       { framework: 'Beta', degree: 300 },  // index 1 -> fallback rank 2, has a command
     ],
   };
-  const queryStub = async () => ({ records: [{ framework: 'Beta', commands: ['/mos:cmd-beta'] }] });
+  // Quick 261212-u5k: the command is a registry methodology command, so the
+  // method filter keeps it (was the unregistered '/mos:cmd-beta').
+  const queryStub = async () => ({ records: [{ framework: 'Beta', commands: ['/mos:root-cause'] }] });
 
   const composed = await brainClient._test._composeTheoAsk(payload, 'q', {
     recommendChain: async () => chainStub,

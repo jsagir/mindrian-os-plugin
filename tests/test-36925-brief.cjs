@@ -90,7 +90,9 @@ function identity(roomDir) {
 // ---- stubs (the plan 17 seam: a fake brain-client under the brain-derivation module) --------------------------------
 
 const REG = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'command-registry.json'), 'utf8')).commands;
-const NAV_CMDS = REG.filter((c) => c.surface === 'navigator').map((c) => c.command.replace(/^\/mos:/, ''));
+// Quick 261212-u5k: Theo command rows keep only registry methodology commands, so the canned command is one (was the
+// first navigator command of any kind, /mos:act, kind meta).
+const NAV_CMDS = REG.filter((c) => c.surface === 'navigator' && c.kind === 'methodology').map((c) => c.command.replace(/^\/mos:/, ''));
 function clone(v) { return JSON.parse(JSON.stringify(v === undefined ? null : v)); }
 
 function theoGood(tool, args) {

@@ -405,11 +405,9 @@
           {
             "framework": "Four Lenses",
             "confidence": 0.9,
-            "commands": [
-              "four-lenses"
-            ],
+            "commands": [],
             "theo_rank": 1,
-            "has_command": true
+            "has_command": false
           },
           {
             "framework": "Jobs to Be Done (JTBD)",

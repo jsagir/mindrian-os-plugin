@@ -30,6 +30,7 @@ This release adds an audit before you record a decision, and a way to map the op
 - **Eureka recall matches notes on their content, not their status lines (quick 261206-1jc).** The leading Status and Labels lines are stripped, and the house label words no longer count as shared ideas.
 - **The Eureka pair screen cuts a long note instead of refusing it (quick 261206-1jc).** A note over 4,096 characters is cut on a word boundary and named on the card.
 - **Framework recommendations keep Theo's order when ranks tie (quick 261212-r7t).** Steps that share one rank now stay in the order Theo sent them, instead of being re-sorted by the number of graph links, and an earlier step never shows a lower confidence than a later one.
+- **A housekeeping command is no longer offered as a way to run a method (quick 261212-u5k).** When Theo names the commands for a framework, the plugin now keeps only the ones its own command registry lists as methodology commands, so a utility, meta or mechanical command, or a command this plugin does not ship, is dropped and the framework is still offered.
 
 ### Known limits
 - No person has yet run `/mos:commit` in a live Claude Code session: the auditor dispatch, the finding cards and the commit card were run in tests and by a live driver over MCP.

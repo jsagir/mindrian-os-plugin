@@ -210,8 +210,10 @@ test('Arm 1 (D-05, D-03, D-04): shaped fixture with a structured rung -> Theo ra
   assert.equal(composed.grounding.confidence_source, 'theo_rank_blend');
 
   // Command information survives the order change on each option.
-  assert.deepEqual(options.map((o) => o.has_command), [true, true, false]);
-  assert.deepEqual(options[0].commands, ['four-lenses']);
+  // Quick 261212-u5k: /mos:four-lenses is not in the plugin command registry
+  // (graph-only), so it is dropped; Four Lenses stays an option with [].
+  assert.deepEqual(options.map((o) => o.has_command), [false, true, false]);
+  assert.deepEqual(options[0].commands, []);
   assert.deepEqual(options[1].commands, ['jtbd']);
   assert.deepEqual(options[2].commands, []);
   assert.equal(queryCalls, 1);
