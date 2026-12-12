@@ -196,6 +196,27 @@ async function main() {
     ok('M2: pinDigest equals a digest computed by hand outside JavaScript');
   }
 
+  {
+    const pin = await builtFixturePin();
+    delete pin.theo_stamp.mapped_by;
+    pin.digest = refresh.pinDigest(pin);
+    assert.deepEqual(refresh.validateMethodPin(pin, { allowMissingMappedBy: true }), []);
+    assert.ok(refresh.validateMethodPin(pin).length > 0);
+    pin.digest = '0'.repeat(64);
+    assert.ok(refresh.validateMethodPin(pin, { allowMissingMappedBy: true }).some((e) => e.includes('digest')));
+    ok('M8b: an absent mapped_by is valid for the gate only and the digest is still checked');
+  }
+
+  {
+    const pin = JSON.parse(fs.readFileSync(PIN_PATH, 'utf8'));
+    pin.recipes[0].status = 'new-status';
+    pin.digest = refresh.pinDigest(pin);
+    const r = refresh.runCheck({ pinPath: writeJson('status.json', pin) });
+    assert.strictEqual(r.code, 0, r.message);
+    assert.match(r.message, /WARN.*decision-audit.*new-status.*Section 16/);
+    ok('M9: check warns about a new recipe status and names Section 16');
+  }
+
   // M3 --check opens no socket.
   {
     const log = path.join(TMP, 'net.log');

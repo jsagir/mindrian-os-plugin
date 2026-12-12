@@ -356,17 +356,30 @@ async function main() {
       assert.equal(lastKey(b.env.method_context), 'how_to');
     });
 
-    await leg('H12: with method tools that answer at once, no method read is in flight when the handler returns', async () => {
-      replies();
-      await shim.ask({ question: QUESTION, method_view: { name: 'Minto opportunity pyramid', depth: 'full' } });
-      const atReturn = capture.captured.length;
-      await wait(200);
-      assert.equal(capture.captured.length, atReturn, 'no read after the return: ' + JSON.stringify(capture.captured.slice(atReturn)));
-      replies();
-      await shim.ask({ question: QUESTION });
-      const atReturn2 = capture.captured.length;
-      await wait(200);
-      assert.equal(capture.captured.length, atReturn2);
+    await leg('H12: every expected cold method read completes before the shim replies', async () => {
+      for (const [args, expected] of [
+        [{ question: QUESTION, method_view: { name: 'Decision audit', depth: 'full' } },
+          ['method_biases', 'method_claims', 'method_recipe']],
+        [{ question: QUESTION }, ['method_biases', 'method_recipe']],
+      ]) {
+        const cold = spawnShim(url);
+        await cold.init();
+        const completed = [];
+        const tracked = Object.fromEntries(expected.map((name) => [name, (input) => ({
+          ...METHOD_REPLIES[name](input),
+          delayMs: 100,
+          onFinish: () => completed.push(name),
+        })]));
+        replies(tracked);
+
+        const result = await cold.ask(args);
+        assert.deepEqual(methodCalls().map((call) => call.name).sort(), expected, 'all reads started');
+        assert.deepEqual(completed.sort(), expected, 'all responses finished before the reply');
+        assert.equal(result.env.method_context.status, 'served');
+        const atReturn = methodCalls().length;
+        await wait(200);
+        assert.equal(methodCalls().length, atReturn, 'no method reads started after the reply');
+      }
     });
 
     await leg('H13: the brain_ask description holds the branch Y sentence; method_view is strict', async () => {

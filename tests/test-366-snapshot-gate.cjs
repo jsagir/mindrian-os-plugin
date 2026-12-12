@@ -27,7 +27,7 @@
  * through MINDRIAN_THEO_METHOD_PIN_PATH. Arms S1 to S6 pass a pin stamped
  * against the current version, so they test the framework-names half alone.
  *   P1. pin PASS with framework-names PASS -> 0, both PASS lines
- *   P2. pin LAGGING (older mapped_by, and an empty mapped_by) -> non-zero
+ *   P2. pin LAGGING (older, empty or absent mapped_by) -> non-zero
  *   P3. pin READ FAILURE (absent, unparseable, digest wrong) -> non-zero
  *   P4. worst-of: framework-names PASS + pin LAGGING gives LAGGING;
  *       framework-names PASS + pin READ FAILURE gives READ FAILURE;
@@ -192,6 +192,10 @@ function main() {
     const fnLag = writeSnapshot(baseSnapshot({ theo_stamp: { mapped_by: 'command-registry@0.0.1', plugin_version: '0.0.1', refreshed_at: '2026-01-01T00:00:00.000Z' } }));
     const pinLag = writeSnapshot(makePin('command-registry@0.0.1'));
     const pinNoStamp = writeSnapshot(makePin(''));
+    const unstamped = makePin('');
+    delete unstamped.theo_stamp.mapped_by;
+    unstamped.digest = require(REFRESH).pinDigest(unstamped);
+    const pinMissingMappedBy = writeSnapshot(unstamped);
     const pinAbsent = writeSnapshot(null);
     const pinBadJson = writeSnapshot('{ not json');
     const wrongDigest = makePin('command-registry@' + VERSION);
@@ -204,14 +208,14 @@ function main() {
     assert.ok(!/LAGGING|READ FAILURE/.test(p1.stdout), 'P1 prints no failure');
     ok('P1: framework-names PASS and pin PASS gives PASS');
 
-    for (const [label, pp] of [['older mapped_by', pinLag], ['empty mapped_by', pinNoStamp]]) {
+    for (const [label, pp] of [['older mapped_by', pinLag], ['empty mapped_by', pinNoStamp], ['absent mapped_by', pinMissingMappedBy]]) {
       const r = runGate({ snapshotPath: fnPass, pinPath: pp });
       assert.notStrictEqual(r.status, 0, 'P2 ' + label + ' must exit non-zero');
       assert.match(r.stdout, /pin LAGGING/);
       assert.match(r.stdout, /verdict: LAGGING/, 'P2 ' + label + ': worst-of PASS and LAGGING is LAGGING; stdout=' + r.stdout);
       assert.ok(!/READ FAILURE/.test(r.stdout), 'P2 ' + label + ' is never a read failure');
     }
-    ok('P2 and P4a: a pin with an older or empty mapped_by is LAGGING; with framework-names PASS the verdict is LAGGING');
+    ok('P2 and P4a: a pin with an older, empty or absent mapped_by is LAGGING; with framework-names PASS the verdict is LAGGING');
 
     for (const [label, pp] of [['absent', pinAbsent], ['unparseable', pinBadJson], ['digest wrong', pinBadDigest]]) {
       const r = runGate({ snapshotPath: fnPass, pinPath: pp });

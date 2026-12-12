@@ -892,10 +892,13 @@ function runCheck(deps) {
   }
   const pinNote = '; ' + pinPath + ' OK (' + pin.recipes.length + ' recipes, digest verified, user jobs equal JOB_VOCABULARY)';
 
+  const statusWarnings = pin.recipes.filter((recipe) => recipe.status !== 'approved').map((recipe) =>
+    'WARN: recipe ' + recipe.recipe_id + ' has status ' + JSON.stringify(recipe.status) + '. Review the source wording in Section 16.');
   return {
     ok: true,
     code: 0,
-    message: fwNamesPath + ' OK (' + snapshot.framework_names.length + ' names, hash verified)' + jobsNote + pinNote,
+    message: [fwNamesPath + ' OK (' + snapshot.framework_names.length + ' names, hash verified)' + jobsNote + pinNote]
+      .concat(statusWarnings).join('\n'),
   };
 }
 
