@@ -37,6 +37,9 @@ This release adds an audit before you record a decision, and a way to map the op
 - No person has yet run `/mos:structure-argument opportunity` inside a Claude Code session. The live run used a driver; the reasoner was not dispatched through the Agent tool in a live session, and the last next-move card was not run.
 - The opportunity mode is not yet checked on the Desktop chat or the Desktop Code tab (local and cloud), and the run-methodology prompt load of its method is not yet checked on a host.
 
+### Unchanged
+- **The /m:os face panel stays in the plugin, for the Claude Code terminal.** It sends the framework name, the problem type and an optional short excerpt of your own words to Theo, and `/mos-words` turns the excerpt off. Desktop and Cowork do not draw it in this beta (Phase 380).
+
 ## [2.0.0-beta.101] - 2026-12-05
 
 This release fixes what a researcher's two field QA sessions found (QA-02 and QA-03, items Q-01 to Q-27).

@@ -11,7 +11,17 @@ import { counterText, crumbRowPlan, crumbText, noteRowsOf, pageOf, parseTreeArgs
 //
 // Pure functions only: no engine, no calls, no files. Fixtures are made names.
 
-const names = (count: number): string[] => Array.from({ length: count }, (_, k) => `name-${String(k + 1).padStart(3, '0')}`)
+// The made names of a count, built once per count: the sweep below asks for the same list
+// thousands of times, and building it each time made the sweep slower than the engine's test limit.
+const nameCache = new Map<number, string[]>()
+const names = (count: number): string[] => {
+  let list = nameCache.get(count)
+  if (!list) {
+    list = Array.from({ length: count }, (_, k) => `name-${String(k + 1).padStart(3, '0')}`)
+    nameCache.set(count, list)
+  }
+  return list
+}
 const same = (name: string): string => name
 
 type Shown = { rows: string[]; from: number; to: number; pages: number }
@@ -33,15 +43,19 @@ const pagesOf = (count: number, window: number): Shown[] => {
 
 // ---- TF-P1 the balanced pager, swept ----------------------------------------------------------
 
-test('TF-P1 for 1 to 400 names and windows of 4 to 40 rows the pages hold every name once, in order, and differ by at most 1', () => {
+// The sweep is cut into bands of 50 counts, one test per band. The checks and the range (1 to 400
+// names, windows of 4 to 40 rows) are the same as the single sweep it replaces; that single test
+// ran longer than the engine's 5 second test limit.
+const sweepBand = (fromCount: number, toCount: number): string[] => {
   const bad: string[] = []
-  for (let count = 1; count <= 400; count++) {
+  for (let count = fromCount; count <= toCount; count++) {
+    const wantNames = names(count).join()
     for (let window = 4; window <= 40; window++) {
       const pages = pagesOf(count, window)
       const flat = pages.flatMap(page => page.rows)
       const sizes = pages.map(page => page.rows.length)
       const wantPages = Math.ceil(count / window)
-      if (flat.join() !== names(count).join()) bad.push(`${count}/${window} names lost or repeated`)
+      if (flat.join() !== wantNames) bad.push(`${count}/${window} names lost or repeated`)
       if (sizes.some(size => size === 0)) bad.push(`${count}/${window} empty page`)
       if (Math.max(...sizes) - Math.min(...sizes) > 1) bad.push(`${count}/${window} unbalanced ${sizes.join(',')}`)
       if (Math.max(...sizes) > window) bad.push(`${count}/${window} page taller than the window`)
@@ -51,7 +65,33 @@ test('TF-P1 for 1 to 400 names and windows of 4 to 40 rows the pages hold every 
     }
     if (bad.length > 20) break
   }
-  expect(bad).toEqual([])
+  return bad
+}
+
+// One written test per band: the engine-test wrapper counts the test declarations in the file.
+test('TF-P1 for 1 to 50 names and windows of 4 to 40 rows the pages hold every name once, in order, and differ by at most 1', () => {
+  expect(sweepBand(1, 50)).toEqual([])
+})
+test('TF-P1 for 51 to 100 names and windows of 4 to 40 rows the pages hold every name once, in order, and differ by at most 1', () => {
+  expect(sweepBand(51, 100)).toEqual([])
+})
+test('TF-P1 for 101 to 150 names and windows of 4 to 40 rows the pages hold every name once, in order, and differ by at most 1', () => {
+  expect(sweepBand(101, 150)).toEqual([])
+})
+test('TF-P1 for 151 to 200 names and windows of 4 to 40 rows the pages hold every name once, in order, and differ by at most 1', () => {
+  expect(sweepBand(151, 200)).toEqual([])
+})
+test('TF-P1 for 201 to 250 names and windows of 4 to 40 rows the pages hold every name once, in order, and differ by at most 1', () => {
+  expect(sweepBand(201, 250)).toEqual([])
+})
+test('TF-P1 for 251 to 300 names and windows of 4 to 40 rows the pages hold every name once, in order, and differ by at most 1', () => {
+  expect(sweepBand(251, 300)).toEqual([])
+})
+test('TF-P1 for 301 to 350 names and windows of 4 to 40 rows the pages hold every name once, in order, and differ by at most 1', () => {
+  expect(sweepBand(301, 350)).toEqual([])
+})
+test('TF-P1 for 351 to 400 names and windows of 4 to 40 rows the pages hold every name once, in order, and differ by at most 1', () => {
+  expect(sweepBand(351, 400)).toEqual([])
 })
 
 // ---- TF-P2 named cases ------------------------------------------------------------------------
