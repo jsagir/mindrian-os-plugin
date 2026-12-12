@@ -1,0 +1,205 @@
+{
+ "query": {
+  "recipe_id": "decision-audit",
+  "framework": null
+ },
+ "resolved_framework": null,
+ "covered": true,
+ "recipes": [
+  {
+   "recipe_id": "decision-audit",
+   "version": 1,
+   "title": "Decision audit",
+   "status": "approved",
+   "purpose": "Test a consequential decision before you act on it.",
+   "jtbd": "When I am about to commit to a consequential decision and my plan feels safe, I want to test the beliefs it rests on, put the strongest objection on record and imagine how it fails, so I can fix or drop the plan before the world finds its flaws.",
+   "user_jobs": [
+    "validate-idea",
+    "decide-pursue",
+    "surface-contradiction",
+    "compare-options"
+   ],
+   "never": "It never gives a verdict, a score or a gate that the evidence does not support. It abstains instead.",
+   "chain_complete": true,
+   "steps": [
+    {
+     "step_index": 0,
+     "step_id": "decision-audit@v1#01",
+     "title": "Recompute the starting case",
+     "instruction": "State the decision. List the assumptions and constraints it depends on. Put every known cost in the base case.",
+     "expected_output": "A revised headline number or qualitative claim. A premise register. A list of missing evidence.",
+     "bias_countered": "Human: Confirmation bias. Machine: confirmation bias in chain of thought. Check each premise against the evidence on its own.",
+     "transition": "Every binding constraint and known cost is visible. Or state which missing input blocks the calculation.",
+     "transition_kind": "move_on",
+     "variants": {
+      "UnDefined": "Record who could own the decision. Abstain from scoring until the objective and boundary are clear.",
+      "IllDefined": "Reframe the decision around the actual objective and decision owner. Then recalculate.",
+      "WellDefined": "Set a measurable decision threshold in advance. Identify a candidate stress case.",
+      "Wicked": "Map whose constraints conflict. Name the time window in which each binds."
+     },
+     "frameworks": [
+      {
+       "name": "Assumption Challenging",
+       "provenance_tier": "general",
+       "position": 1
+      }
+     ]
+    },
+    {
+     "step_index": 1,
+     "step_id": "decision-audit@v1#02",
+     "title": "Put a serious objection on record",
+     "instruction": "Give an internal critic standing to make the strongest evidence-based objection. Use a designated opponent for an adversary's assessment of the plan.",
+     "expected_output": "Two separate records: the internal objection and the adversary's case. Each names the premise it challenges. Each names the evidence that could change the result.",
+     "bias_countered": "Human: Bandwagon effect. Give dissent a place in the decision record. Machine: sycophancy. Ask the model what evidence would prove the plan wrong.",
+     "transition": "The material objections are verified. Each is recorded as resolved, accepted as a plan change, or open with an owner.",
+     "transition_kind": "move_on",
+     "variants": {
+      "UnDefined": "Seek an authentic rival reading. Abstain from a verdict while the major objections concern the scope itself.",
+      "IllDefined": "Let the critic challenge the problem statement. If the framing changes, return to step 1.",
+      "WellDefined": "Challenge the assumption most likely to cross the predeclared threshold.",
+      "Wicked": "Record opposing stakeholder views with their underlying values. Record the conditions under which each view holds."
+     },
+     "frameworks": [
+      {
+       "name": "Devils Advocacy",
+       "provenance_tier": "general",
+       "position": 1
+      },
+      {
+       "name": "Red Teaming",
+       "provenance_tier": "owner",
+       "position": 2
+      }
+     ]
+    },
+    {
+     "step_index": 2,
+     "step_id": "decision-audit@v1#03",
+     "title": "Build and score the strongest alternative",
+     "instruction": "Reverse one premise that carries the current plan. Draft the most credible plan under that reversal. Read the same evidence under a plausible rival interpretation.",
+     "expected_output": "The strongest alternative. Both options evaluated against the same criteria. The evidence that would tell them apart.",
+     "bias_countered": "Human: Confirmation bias. Machine: anchoring on the prompt. Require a workable alternative. Require a fresh reading of the evidence.",
+     "transition": "The alternatives have a fair comparison. Or name the observation that would allow one.",
+     "transition_kind": "move_on",
+     "variants": {
+      "UnDefined": "Keep at least two plausible framings open. Abstain from ranking until they support comparable options.",
+      "IllDefined": "Compare the original and rival framings first. Then compare plans.",
+      "WellDefined": "Test a smaller, staged or pilot option when it could meet the original threshold. Apply the same cost assumptions to both plans.",
+      "Wicked": "Compare options under each material stakeholder framing. State which trade-off changes across time windows."
+     },
+     "frameworks": [
+      {
+       "name": "Opposite Plan",
+       "provenance_tier": "corpus",
+       "position": 1
+      },
+      {
+       "name": "Consider-The-Opposite",
+       "provenance_tier": "general",
+       "position": 2
+      }
+     ]
+    },
+    {
+     "step_index": 3,
+     "step_id": "decision-audit@v1#04",
+     "title": "Trace failure and run the stress case",
+     "instruction": "Pick a future review date. Assume the plan failed by then. List possible causes independently. Compare them only after that.",
+     "expected_output": "The leading failure paths and the evidence for each. The input that reverses the recommendation or breaks a constraint. Low, base and high results.",
+     "bias_countered": "Human: Optimism bias. Imagine the failure. Machine: conformity in multi-agent debate. Keep the cause lists independent.",
+     "transition": "Build a stress case from the failure threshold and the riskiest assumptions. Move on when it shows whether the recommendation holds. If the evidence cannot support a threshold, record why.",
+     "transition_kind": "move_on",
+     "variants": {
+      "UnDefined": "Mark failure paths as hypotheses. Abstain from likelihood or threshold claims until the outcome and time window are grounded.",
+      "IllDefined": "Treat incompatible failure definitions as a reason to reframe. Reframe before you calculate a threshold.",
+      "WellDefined": "Compute the break point. Report the metric under base and stress assumptions.",
+      "Wicked": "Trace failure separately for each affected group. Use a near window and a later window."
+     },
+     "frameworks": [
+      {
+       "name": "Pre-mortem Analysis",
+       "provenance_tier": "general",
+       "position": 1
+      },
+      {
+       "name": "Assumption Challenging",
+       "provenance_tier": "general",
+       "position": 2
+      }
+     ]
+    },
+    {
+     "step_index": 4,
+     "step_id": "decision-audit@v1#05",
+     "title": "Close the gap and define decision gates",
+     "instruction": "Size the changes that could meet a missed target. Turn each material failure path into a test or a monitoring gate.",
+     "expected_output": "The supported target. Any approval needed. Two to five gates. Each gate has an owner, a metric, a threshold, a check date and a response.",
+     "bias_countered": "Human: Confirmation bias. Machine: confirmation bias in chain of thought. Set thresholds before the test. Assign a response to adverse results.",
+     "transition": "Each gate has evidence for its trigger and a named response. Or record the narrower target the evidence supports.",
+     "transition_kind": "move_on",
+     "variants": {
+      "UnDefined": "Set a date and an evidence requirement for reopening the question. Abstain from an unsupported numerical gate.",
+      "IllDefined": "Set a gate to revisit the frame. Set it before any delivery gate.",
+      "WellDefined": "Use the calculated threshold as the trigger. Under stress, it triggers a pause, a scale-back or a switch.",
+      "Wicked": "Track each material tension with its own observable signpost, review window and escalation owner."
+     },
+     "frameworks": [
+      {
+       "name": "Assumption Challenging",
+       "provenance_tier": "general",
+       "position": 1
+      },
+      {
+       "name": "Pre-mortem Analysis",
+       "provenance_tier": "general",
+       "position": 2
+      }
+     ]
+    },
+    {
+     "step_index": 5,
+     "step_id": "decision-audit@v1#06",
+     "title": "Record the verdict and reconcile the headline",
+     "instruction": "Run the PwS six-slot review on one falsifiable decision claim. Reconcile the headline, summary and next steps with the audit evidence.",
+     "expected_output": "The decision record: the ruling, the governing claim, the material objections, the evidence limits, the gates and one open question.",
+     "bias_countered": "Human: Confirmation bias. Black seeks disconfirming evidence. Machine: overconfidence/miscalibration. White cites a source for each claim it keeps.",
+     "transition": "Blue gives a ruling: supported, rejected, refined or undecided. The headline states every condition that changes the decision.",
+     "transition_kind": "stop",
+     "variants": {
+      "UnDefined": "Give an undecided ruling. Name the least costly evidence-gathering step. Set a date to revisit it.",
+      "IllDefined": "If the ruling changes the question the audit was meant to answer, return to step 1.",
+      "WellDefined": "State whether the plan clears the threshold in the base and stress cases. Name the gate for falling below it.",
+      "Wicked": "Keep material stakeholder disagreements and review windows in the decision record. Abstain from a single verdict when it depends on an unresolved value choice."
+     },
+     "frameworks": [
+      {
+       "name": "Six Thinking Hats",
+       "provenance_tier": "general",
+       "position": 1
+      },
+      {
+       "name": "The Pyramid Principle",
+       "provenance_tier": "corpus",
+       "position": 2
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "refusals": [],
+ "diagnostics": {
+  "hasWarning": false,
+  "notifications": [],
+  "gqlStatusObjects": [
+   {
+    "gqlStatus": "00000",
+    "statusDescription": "note: successful completion",
+    "severity": "UNKNOWN",
+    "classification": "UNKNOWN"
+   }
+  ],
+  "warningGqlStatuses": []
+ }
+}

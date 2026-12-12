@@ -1,0 +1,3196 @@
+{
+ "snapshot_version": 1,
+ "build_stamp": {
+  "sha": "a6e28a109363d481648971b34f38d23613767258",
+  "builtAt": "2026-12-12T07:01:15.054Z",
+  "dirty": false
+ },
+ "vocabulary_sha256": "2ad2c02f46a2cc06fdcbdc0ad180bd39027ff16cd662d72d126fca58cb59ef0a",
+ "counts": {
+  "framework_nodes": 477,
+  "frameworks_canonical": 424,
+  "framework_aliases": 53,
+  "alias_anomalies": 0,
+  "slug_collisions": 1,
+  "ids_unique": true,
+  "user_jobs": 20,
+  "biases": 44,
+  "recipes": 3,
+  "chapters": 36,
+  "sections": null,
+  "section_ids_unmatched": null
+ },
+ "frameworks": [
+  {
+   "id": "10-10-10-decision-method",
+   "name": "10-10-10 Decision Method",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "12-leverage-points",
+   "name": "12 Leverage Points",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "5-whys-technique",
+   "name": "5 Whys Technique",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "8-step-model-for-building-a-breakthrough",
+   "name": "8-Step Model for Building a Breakthrough",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "80-20-rule",
+   "name": "80/20 Rule",
+   "aliases": [],
+   "provenance_tier": "owner"
+  },
+  {
+   "id": "abductive-reasoning",
+   "name": "Abductive Reasoning",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "abet-accreditation-outcomes",
+   "name": "ABET Accreditation Outcomes",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "ackoff-pyramid",
+   "name": "Ackoff Pyramid",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "adaptive-leadership",
+   "name": "Adaptive Leadership",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "adaptive-role-assignment",
+   "name": "Adaptive Role Assignment",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "adoption-capacity-theory",
+   "name": "Adoption-Capacity Theory",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "advanced-discovery-and-early-framing",
+   "name": "Advanced Discovery and Early Framing",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "adversarial-research-protocol",
+   "name": "Adversarial Research Protocol",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "agent-refinement-path",
+   "name": "Agent Refinement path",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "agile-development",
+   "name": "Agile Development",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "ago-aims-goals-objectives",
+   "name": "AGO Aims/Goals/Objectives",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "ai-powered-pattern-synthesis",
+   "name": "AI-Powered Pattern Synthesis",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "aim-aims-interests-motives",
+   "name": "AIM Aims/Interests/Motives",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "alberto-savoia-the-right-it",
+   "name": "Alberto Savoia The Right It",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "algorithmic-audit",
+   "name": "Algorithmic-Audit",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "algorithmic-generation-of-reverse-salient-solutions",
+   "name": "Algorithmic Generation of Reverse Salient Solutions",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "analogical-reasoning",
+   "name": "Analogical Reasoning",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "analogies-as-discovery-tool",
+   "name": "Analogies as discovery tool",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "ansoff-matrix",
+   "name": "Ansoff Matrix",
+   "aliases": [],
+   "provenance_tier": "owner"
+  },
+  {
+   "id": "artefact-activity-couple",
+   "name": "Artefact-Activity Couple",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "ash-maurya-running-lean",
+   "name": "Ash Maurya Running Lean",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "assumption-challenging",
+   "name": "Assumption Challenging",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "authentic-leadership",
+   "name": "Authentic Leadership",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "avoiding-bad-data",
+   "name": "Avoiding Bad Data",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "babson-model-magical-thinking",
+   "name": "Babson Model (Magical Thinking)",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "base-rate-check",
+   "name": "Base-Rate-Check",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "beachhead-strategy",
+   "name": "Beachhead Strategy",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "beautiful-question-framework",
+   "name": "Beautiful Question Framework",
+   "aliases": [
+    "Beautiful Question"
+   ],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "beautiful-questions-bias-detection",
+   "name": "Beautiful Questions Bias Detection",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "beautiful-questions-technique",
+   "name": "Beautiful-Questions technique",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "behavioral-economics",
+   "name": "Behavioral Economics",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "bert-based-semantic-similarity",
+   "name": "BERT-based Semantic Similarity",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "bias-pattern-matching",
+   "name": "Bias Pattern Matching",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "biodesign",
+   "name": "Biodesign",
+   "aliases": [],
+   "provenance_tier": "owner"
+  },
+  {
+   "id": "black-hat-analysis",
+   "name": "Black Hat Analysis",
+   "aliases": [
+    "Black Hat Thinking"
+   ],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "blind-review",
+   "name": "Blind-Review",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "blue-hat-thinking",
+   "name": "Blue Hat Thinking",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "bono-innovation-framework",
+   "name": "BONO-Innovation Framework",
+   "aliases": [
+    "BONO Framework"
+   ],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "bootstrap-philosophy",
+   "name": "Bootstrap Philosophy",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "bowling-alley-strategy",
+   "name": "Bowling Alley Strategy",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "breakthrough-recognition-system",
+   "name": "Breakthrough Recognition System",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "brooks-s-law",
+   "name": "Brooks's Law",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "build-measure-learn-cycle",
+   "name": "Build-Measure-Learn Cycle",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "bulletproof-seven-step-problem-solving-framework",
+   "name": "Bulletproof Seven-Step Problem-Solving Framework",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "business-communication-logic-assessment",
+   "name": "Business Communication Logic Assessment",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "business-model-canvas",
+   "name": "Business Model Canvas",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "business-model-generation",
+   "name": "Business Model Generation",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "caf-consider-all-factors",
+   "name": "CAF Consider All Factors",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "can-we-win-competitive-advantage-framework",
+   "name": "Can we Win / Competitive Advantage Framework",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "causal-loop-diagramming",
+   "name": "Causal Loop Diagramming",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "causal-loop-diagrams",
+   "name": "Causal Loop Diagrams",
+   "aliases": [],
+   "provenance_tier": "owner"
+  },
+  {
+   "id": "cause-effect-clarity-assessment",
+   "name": "Cause-Effect Clarity Assessment",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "challenge-plot-stories",
+   "name": "Challenge Plot Stories",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "challenging-orthodoxies",
+   "name": "Challenging Orthodoxies",
+   "aliases": [
+    "Challenging Orthodoxies Method",
+    "Orthodoxy Challenge Framework"
+   ],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "changing-terms-of-competition",
+   "name": "Changing Terms of Competition",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "chaotic-domain-questions",
+   "name": "Chaotic Domain Questions",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "christian-brose-the-kill-chain",
+   "name": "Christian Brose The Kill Chain",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "cias-approach-to-challenging-analytical-assumptions",
+   "name": "CIAs approach to challenging analytical assumptions",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "clear-domain-questions",
+   "name": "Clear Domain Questions",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "cognitive-framework",
+   "name": "Cognitive Framework",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "collaborative-thinking",
+   "name": "Collaborative Thinking",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "commander-s-intent",
+   "name": "Commander's Intent",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "commitment-and-advancement",
+   "name": "Commitment and Advancement",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "communication-for-leaders",
+   "name": "Communication for Leaders",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "competitive-advantage",
+   "name": "Competitive Advantage",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "competitive-landscape-analysis",
+   "name": "Competitive Landscape Analysis",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "complex-domain-questions",
+   "name": "Complex Domain Questions",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "complicated-domain-questions",
+   "name": "Complicated Domain Questions",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "concept-extraction",
+   "name": "Concept Extraction",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "conceptual-integrity-framework",
+   "name": "Conceptual Integrity Framework",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "conflict-resolution-framework",
+   "name": "Conflict Resolution Framework",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "confused-domain-questions",
+   "name": "Confused Domain Questions",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "connection-plot-stories",
+   "name": "Connection Plot Stories",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "consider-the-opposite",
+   "name": "Consider-The-Opposite",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "constraint-removal",
+   "name": "Constraint Removal",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "contemporary-practice",
+   "name": "Contemporary Practice",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "contextual-inquiry",
+   "name": "Contextual Inquiry",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "continuous-discovery",
+   "name": "Continuous Discovery",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "controlled-chaos-introduction",
+   "name": "Controlled Chaos Introduction",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "core-technology-extension-jobs-to-be-done",
+   "name": "Core Technology Extension / Jobs-To-Be-Done",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "corporate-innovation",
+   "name": "Corporate Innovation",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "counterfactual-analysis",
+   "name": "Counterfactual Analysis",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "creative-cognition",
+   "name": "Creative Cognition",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "creative-confidence",
+   "name": "Creative Confidence",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "creative-destruction",
+   "name": "Creative Destruction",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "creative-destruction-and-the-capitalist-engine",
+   "name": "Creative Destruction and the Capitalist Engine",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "creative-disruption-toolkit",
+   "name": "Creative Disruption Toolkit",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "creative-ideation",
+   "name": "Creative Ideation",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "creative-problem-solving",
+   "name": "Creative Problem Solving",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "creativity-plot-stories",
+   "name": "Creativity Plot Stories",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "critical-systems-heuristics",
+   "name": "Critical Systems Heuristics",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "cross-cultural-logic-patterns",
+   "name": "Cross-Cultural Logic Patterns",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "cross-disciplinary-thinking",
+   "name": "Cross-Disciplinary Thinking",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "cross-domain-synthesis",
+   "name": "Cross-Domain Synthesis",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "cross-industry-pattern-transfer",
+   "name": "Cross Industry Pattern Transfer",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "cross-scenario-pattern-recognition",
+   "name": "Cross-Scenario Pattern Recognition",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "customer-development",
+   "name": "Customer Development",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "customer-funded-business",
+   "name": "Customer Funded Business",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "cyclical-model-of-technological-change",
+   "name": "Cyclical Model of Technological Change",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "cynefin-framework",
+   "name": "Cynefin Framework",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "cynefin-informed-sequential-innovation-discovery-with-beautiful",
+   "name": "Cynefin-Informed Sequential Innovation Discovery with Beautiful Question Pedagogy",
+   "aliases": [
+    "Cynefin-Informed Sequential Innovation Discovery"
+   ],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "dailies",
+   "name": "Dailies",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "dcf-discounted-cash-flow",
+   "name": "DCF Discounted Cash Flow",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "decision-trees",
+   "name": "Decision Trees",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "decomplexifying",
+   "name": "Decomplexifying",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "deductive-relationship",
+   "name": "Deductive Relationship",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "deep-complex-questions",
+   "name": "Deep Complex Questions",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "defense-innovation",
+   "name": "Defense Innovation",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "define-the-focal-component-level-1",
+   "name": "Define the Focal Component (Level 1)",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "delphi-method",
+   "name": "Delphi Method",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "design-methods",
+   "name": "Design Methods",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "design-thinking",
+   "name": "Design Thinking",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "design-thinking-process",
+   "name": "Design Thinking Process",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "devils-advocacy",
+   "name": "Devils Advocacy",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "differential-similarity-analysis",
+   "name": "Differential Similarity Analysis",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "diffusion-of-innovations-rogers",
+   "name": "Diffusion of Innovations (Rogers)",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "diffusion-theory",
+   "name": "Diffusion Theory",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "dilemmas-in-a-general-theory-of-planning",
+   "name": "Dilemmas in a General Theory of Planning",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "discovery-driven-planning",
+   "name": "Discovery-Driven Planning",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "disruptive-innovation",
+   "name": "Disruptive Innovation",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "disruptive-innovation-analysis-framework",
+   "name": "Disruptive Innovation Analysis Framework",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "distributed-leadership",
+   "name": "Distributed Leadership",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "diverge-converge-model",
+   "name": "Diverge-Converge Model",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "domain-and-trend-analysis",
+   "name": "Domain and Trend Analysis",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "domain-classification-analysis",
+   "name": "Domain Classification Analysis",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "domain-selection",
+   "name": "Domain Selection",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "dominant-design",
+   "name": "Dominant Design",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "dominant-design-framework",
+   "name": "Dominant Design Framework",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "dual-use-technology",
+   "name": "Dual-Use Technology",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "ece",
+   "name": "ECE",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "effectuation",
+   "name": "Effectuation",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "emerging-technology-mapping",
+   "name": "Emerging Technology Mapping",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "emotional-intelligence-in-leadership",
+   "name": "Emotional Intelligence in Leadership",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "engineering-ethics-in-leadership",
+   "name": "Engineering Ethics in Leadership",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "entrepreneurial-alertness-framework",
+   "name": "Entrepreneurial Alertness Framework",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "entrepreneurial-method",
+   "name": "Entrepreneurial Method",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "entrepreneurial-opportunity-assessment",
+   "name": "Entrepreneurial Opportunity Assessment",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "era-of-ferment-analysis",
+   "name": "Era of Ferment Analysis",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "esg-due-diligence-framework",
+   "name": "ESG Due Diligence Framework",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "esg-materiality-assessment",
+   "name": "ESG Materiality Assessment",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "evolution-as-adaptation-model",
+   "name": "Evolution as adaptation model",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "extensive-searching",
+   "name": "Extensive Searching",
+   "aliases": [],
+   "provenance_tier": "owner"
+  },
+  {
+   "id": "feedback-loop-analysis",
+   "name": "Feedback Loop Analysis",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "feedback-loops",
+   "name": "Feedback loops",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "financial-due-diligence-framework",
+   "name": "Financial Due Diligence Framework",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "first-who-then-what",
+   "name": "First Who Then What",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "fishbone-diagrams",
+   "name": "Fishbone Diagrams",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "five-conditions-of-collective-impact",
+   "name": "Five Conditions of Collective Impact",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "five-practices-of-effective-executives",
+   "name": "Five Practices of Effective Executives",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "five-step-implementation-process",
+   "name": "Five-Step Implementation Process",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "five-w-s-framework",
+   "name": "Five W's Framework",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "fogg-behavior-model",
+   "name": "Fogg Behavior Model",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "forecast-combination-framework",
+   "name": "Forecast Combination Framework",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "four-actions-framework-blue-ocean-strategy",
+   "name": "Four Actions Framework / Blue Ocean Strategy",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "four-box-business-model-framework",
+   "name": "Four-Box Business Model Framework",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "four-lenses-of-innovation",
+   "name": "Four Lenses of Innovation",
+   "aliases": [
+    "Four Lenses Framework",
+    "Four Lenses Innovation"
+   ],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "four-things-settled",
+   "name": "Four Things Settled",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "framework-for-question-and-answer-clarification",
+   "name": "Framework for Question and Answer Clarification",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "futures-wheel",
+   "name": "Futures Wheel",
+   "aliases": [],
+   "provenance_tier": "owner"
+  },
+  {
+   "id": "gauge-the-trend-s-progression-over-different-horizons",
+   "name": "gauge the trend's progression over different horizons",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "george-church-regenesis",
+   "name": "George Church Regenesis",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "good-money-vs-bad-money",
+   "name": "Good Money vs Bad Money",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "graph-based-logic-visualization",
+   "name": "Graph-Based Logic Visualization",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "green-hat-analysis",
+   "name": "Green Hat Analysis",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "guerrilla-tactics",
+   "name": "Guerrilla Tactics",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "guided-mastery",
+   "name": "Guided Mastery",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "harnessing-trends-method",
+   "name": "Harnessing Trends Method",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "harnessing-trends-method-four-lenses",
+   "name": "Harnessing Trends Method / Four Lenses",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "heart-framework",
+   "name": "HEART Framework",
+   "aliases": [
+    "The HEART Framework"
+   ],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "hedgehog-concept",
+   "name": "Hedgehog Concept",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "herbert-simon-the-sciences-of-the-artificial",
+   "name": "Herbert Simon The Sciences of the Artificial",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "hierarchy-mapping",
+   "name": "Hierarchy Mapping",
+   "aliases": [
+    "MAP THE HIERARCHY"
+   ],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "high-performing-teams",
+   "name": "High-Performing Teams",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "higher-education-transformation",
+   "name": "higher education transformation",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "hooked-model",
+   "name": "Hooked Model",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "hot-groups",
+   "name": "Hot Groups",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "hsi-semantic-surprise-analysis-assistant",
+   "name": "HSI Semantic Surprise Analysis Assistant",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "human-centered-design",
+   "name": "Human-Centered Design",
+   "aliases": [],
+   "provenance_tier": "owner"
+  },
+  {
+   "id": "hypothesis-driven-problem-solving",
+   "name": "Hypothesis-Driven Problem Solving",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "i-like-i-wish",
+   "name": "I Like I Wish",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "ibis-issue-based-information-system",
+   "name": "IBIS Issue-Based Information System",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "idealized-design",
+   "name": "Idealized Design",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "ideo-deep-dive-structured-brainstorming-techniques",
+   "name": "IDEO Deep Dive / Structured Brainstorming Techniques",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "inductive-relationship",
+   "name": "Inductive Relationship",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "innovation-accounting",
+   "name": "Innovation Accounting",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "innovation-culture",
+   "name": "Innovation Culture",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "innovation-finance",
+   "name": "Innovation Finance",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "innovation-management-framework",
+   "name": "Innovation Management Framework",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "innovation-metrics",
+   "name": "Innovation Metrics",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "innovation-of-meaning",
+   "name": "Innovation of Meaning",
+   "aliases": [],
+   "provenance_tier": "owner"
+  },
+  {
+   "id": "innovation-process",
+   "name": "Innovation Process",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "insight-psychology",
+   "name": "Insight Psychology",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "intensive-searching",
+   "name": "Intensive Searching",
+   "aliases": [],
+   "provenance_tier": "owner"
+  },
+  {
+   "id": "interactive-planning",
+   "name": "Interactive Planning",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "intersectional-innovations-the-medici-effect",
+   "name": "Intersectional Innovations (The Medici Effect)",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "invention-disclosure-strategic-framework",
+   "name": "Invention Disclosure Strategic Framework",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "ip-due-diligence-framework",
+   "name": "IP Due Diligence Framework",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "is-it-real-problem-validation-framework",
+   "name": "Is it Real / Problem Validation Framework",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "is-it-worth-it-value-assessment-framework",
+   "name": "Is it Worth It / Value Assessment Framework",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "issue-trees",
+   "name": "Issue Trees",
+   "aliases": [
+    "Issue tree"
+   ],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "jobs-to-be-done-for-business-models",
+   "name": "Jobs-to-be-Done for Business Models",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "jobs-to-be-done-jtbd",
+   "name": "Jobs to Be Done (JTBD)",
+   "aliases": [
+    "JTBD",
+    "Jobs to Be Done",
+    "Jobs to Be Done / JTBD",
+    "Jobs-to-be-Done",
+    "Theory of Jobs to Be Done"
+   ],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "jobs-to-be-done-statements",
+   "name": "Jobs-to-be-Done Statements",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "johari-window",
+   "name": "Johari Window",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "judgmental-bias-control-system",
+   "name": "Judgmental Bias Control System",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "klein-s-five-c-s",
+   "name": "Klein's Five C's",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "klein-s-triple-path-model",
+   "name": "Klein's Triple Path Model",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "knowns-and-unknowns-matrix",
+   "name": "Knowns and Unknowns Matrix",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "knowns-and-unknowns-matrix-framework",
+   "name": "Knowns and Unknowns Matrix Framework",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "lateral-thinking",
+   "name": "Lateral Thinking",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "law-of-diffusion-of-innovation",
+   "name": "Law of Diffusion of Innovation",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "lean-canvas",
+   "name": "Lean Canvas",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "lean-principles",
+   "name": "Lean Principles",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "lean-startup",
+   "name": "Lean Startup",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "lean-startup-build-measure-learn",
+   "name": "Lean Startup (Build-Measure-Learn)",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "legal-due-diligence-framework",
+   "name": "Legal Due Diligence Framework",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "level-5-leadership",
+   "name": "Level 5 Leadership",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "leveraging-resources-method",
+   "name": "Leveraging Resources Method",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "life-cycle-analysis",
+   "name": "Life Cycle Analysis",
+   "aliases": [],
+   "provenance_tier": "owner"
+  },
+  {
+   "id": "logic-assessment",
+   "name": "Logic Assessment",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "logic-trees",
+   "name": "Logic Trees",
+   "aliases": [
+    "Logic Trees (Issue, Hypothesis, Decision)"
+   ],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "macro-changes",
+   "name": "Macro-Changes",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "macro-trends",
+   "name": "Macro Trends",
+   "aliases": [],
+   "provenance_tier": "owner"
+  },
+  {
+   "id": "macro-trends-macro-trending",
+   "name": "Macro Trends/Macro Trending",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "management-innovation",
+   "name": "Management innovation",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "mariana-mazzucato-mission-economy",
+   "name": "Mariana Mazzucato Mission Economy",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "market-dynamics",
+   "name": "Market Dynamics",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "market-process-theory-framework",
+   "name": "Market Process Theory Framework",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "master-calendar",
+   "name": "Master Calendar",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "mckinsey-three-horizons",
+   "name": "McKinsey Three Horizons",
+   "aliases": [
+    "Innovation Portfolio Now/New/Next",
+    "Now, New, Next",
+    "Three-Horizon Framework"
+   ],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "mece-mutually-exclusive-collectively-exhaustive",
+   "name": "MECE (Mutually Exclusive, Collectively Exhaustive)",
+   "aliases": [
+    "MECE",
+    "MECE Mutually Exclusive Collectively Exhaustive"
+   ],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "megatrends",
+   "name": "Megatrends",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "mental-time-travel",
+   "name": "Mental Time Travel",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "method-selection-charter",
+   "name": "Method Selection Charter",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "military-application",
+   "name": "Military Application",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "mind-mapping",
+   "name": "Mind Mapping",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "mind-mapping-da-vinci-style",
+   "name": "Mind Mapping Da Vinci Style",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "minimum-viable-product-mvp",
+   "name": "Minimum Viable Product / MVP",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "mission-innovation",
+   "name": "Mission Innovation",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "mullins-model",
+   "name": "Mullins Model",
+   "aliases": [
+    "John Mullins Framework",
+    "Mullins Model for the Business Case / Mullins Model Validation"
+   ],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "multi-framework-integration",
+   "name": "Multi-Framework Integration",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "national-academy-of-engineering-grand-challenges",
+   "name": "National Academy of Engineering Grand Challenges",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "near-term-trend-analysis",
+   "name": "Near-Term Trend Analysis",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "nested-hierarchies",
+   "name": "Nested Hierarchies",
+   "aliases": [],
+   "provenance_tier": "owner"
+  },
+  {
+   "id": "nested-hierarchy-mapping",
+   "name": "Nested Hierarchy Mapping",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "notes-day",
+   "name": "Notes Day",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "oecd-oslo-manual",
+   "name": "OECD Oslo Manual",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "ooda-loop",
+   "name": "OODA Loop",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "open-innovation",
+   "name": "Open Innovation",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "opportunity-bank-framework-creation-process",
+   "name": "Opportunity Bank Framework/Creation Process",
+   "aliases": [],
+   "provenance_tier": "owner"
+  },
+  {
+   "id": "opportunity-recognition-as-pattern-recognition",
+   "name": "Opportunity Recognition as Pattern Recognition",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "opportunity-recognition-pattern-framework",
+   "name": "Opportunity Recognition Pattern Framework",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "opportunity-scoring-system",
+   "name": "Opportunity Scoring System",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "opportunity-windows",
+   "name": "Opportunity Windows",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "opposite-plan",
+   "name": "Opposite Plan",
+   "aliases": [
+    "Building an 'opposite plan' or 'anti-plan' to challenge current plan assumptions."
+   ],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "oracle-foresight-engine",
+   "name": "Oracle Foresight Engine",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "outcome-driven-innovation",
+   "name": "Outcome-Driven Innovation",
+   "aliases": [
+    "Ulwick Methodology"
+   ],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "outcome-fielding-skill-vs-luck",
+   "name": "Outcome Fielding Skill vs Luck",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "pain-points",
+   "name": "Pain Points",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "pattern-matching-system",
+   "name": "Pattern Matching System",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "pattern-recognition",
+   "name": "Pattern Recognition",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "pest-analysis",
+   "name": "PEST Analysis",
+   "aliases": [
+    "PEST"
+   ],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "photonic-interconnect-multi-agent-system",
+   "name": "Photonic Interconnect Multi-Agent System",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "pivot",
+   "name": "Pivot",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "platform-thinking",
+   "name": "Platform Thinking",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "portfolio-approach",
+   "name": "Portfolio Approach",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "poverty",
+   "name": "Poverty",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "pre-mortem-analysis",
+   "name": "Pre-mortem Analysis",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "prior-art-and-literature-review",
+   "name": "Prior Art and Literature Review",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "problem-definition-transformation-framework",
+   "name": "Problem Definition Transformation Framework",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "problem-taxonomy-search-gradient",
+   "name": "Problem Taxonomy (Search Gradient)",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "problem-theory",
+   "name": "Problem Theory",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "problem-typology-framework-the-taxonomy-of-problems",
+   "name": "Problem Typology Framework / The Taxonomy of Problems",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "problem-worth-solving-methodology",
+   "name": "Problem Worth Solving methodology",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "process-mapping",
+   "name": "Process Mapping",
+   "aliases": [
+    "Process Mapping for Innovation"
+   ],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "psychological-safety",
+   "name": "Psychological Safety",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "pws-applied-innovation-workshop-program",
+   "name": "PWS Applied Innovation Workshop Program",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "pws-bias-devil-s-advocate-agent",
+   "name": "PWS-Bias Devil's Advocate Agent",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "pws-jtbd-innovation-discovery-framework",
+   "name": "PWS-JTBD Innovation Discovery Framework",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "pws-methodology",
+   "name": "PWS Methodology",
+   "aliases": [
+    "PWS",
+    "PWS (Problems Worth Solving)",
+    "PWS Framework (Problem/Opportunity, Larger System, Goal, Map Hierarchy)",
+    "Problem Exploration Framework",
+    "Problem Worth Solving",
+    "Problem exploration framework (Problem/Opportunity, Larger System, Goal, Map Hierarchy)",
+    "Problem-solving framework (What problem/opportunity, What about the larger system, What's your goal)",
+    "Problems Worth Solving"
+   ],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "pws-pitch-craft-distillation",
+   "name": "PWS Pitch-Craft Distillation",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "pws-scenario-planning-integration-framework",
+   "name": "PWS-Scenario Planning Integration Framework",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "pws-system",
+   "name": "PWS system",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "pws-triple-validation-compass",
+   "name": "PWS Triple Validation Compass",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "pws-value-proposition",
+   "name": "PWS Value Proposition",
+   "aliases": [
+    "Value Proposition"
+   ],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "pws-value-proposition-framework",
+   "name": "PWS Value Proposition Framework",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "q-and-a-framework-core-expertise",
+   "name": "Q and A Framework Core Expertise",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "questioning-for-life",
+   "name": "Questioning for Life",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "questioning-in-business",
+   "name": "Questioning in Business",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "rapid-prototyping",
+   "name": "Rapid Prototyping",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "real-options-reasoning",
+   "name": "Real Options Reasoning",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "red-hat-analysis",
+   "name": "Red Hat Analysis",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "red-teaming",
+   "name": "Red Teaming",
+   "aliases": [
+    "Red Team"
+   ],
+   "provenance_tier": "owner"
+  },
+  {
+   "id": "research-validation-and-early-business-framing-3cb8f8",
+   "name": "Research Validation and Early Business Framing",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "research-validation-and-early-business-framing-4ff4a2",
+   "name": "Research, Validation, and Early Business Framing",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "resource-constraints",
+   "name": "Resource Constraints",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "resources-processes-and-values-rpv-framework",
+   "name": "Resources Processes and Values / RPV Framework",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "resulting",
+   "name": "Resulting",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "reverse-salient-analysis",
+   "name": "Reverse Salient Analysis",
+   "aliases": [
+    "Reverse Salient",
+    "Reverse Salients identification"
+   ],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "reverse-salient-analysis-reverse-salience",
+   "name": "Reverse Salient Analysis / Reverse Salience",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "risk-assessment",
+   "name": "Risk Assessment",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "root-cause-analysis",
+   "name": "Root Cause Analysis",
+   "aliases": [],
+   "provenance_tier": "owner"
+  },
+  {
+   "id": "rubric-for-grading-each-phase",
+   "name": "Rubric for Grading Each Phase",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "s-curve-analysis",
+   "name": "S-Curve Analysis",
+   "aliases": [],
+   "provenance_tier": "owner"
+  },
+  {
+   "id": "safe-fail-culture",
+   "name": "Safe Fail Culture",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "sapphire-model",
+   "name": "SAPPhIRE Model",
+   "aliases": [],
+   "provenance_tier": "owner"
+  },
+  {
+   "id": "scenario-analysis-framework",
+   "name": "Scenario Analysis Framework",
+   "aliases": [
+    "Scenario Analysis",
+    "Scenario Planning",
+    "Scenario Planning for High Uncertainty",
+    "Scenario planning methodology"
+   ],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "scenario-logic",
+   "name": "Scenario Logic",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "schumpeterian-entrepreneurship",
+   "name": "Schumpeterian Entrepreneurship",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "schumpeterian-theory-of-democracy",
+   "name": "Schumpeterian Theory of Democracy",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "scientific-method",
+   "name": "Scientific Method",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "scientific-roadmapping",
+   "name": "Scientific Roadmapping",
+   "aliases": [
+    "Tech Tree Mapping"
+   ],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "second-system-effect-prevention",
+   "name": "Second-System Effect Prevention",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "seeing-around-corners",
+   "name": "Seeing Around Corners",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "selecting-opportunities-and-team-formation",
+   "name": "Selecting Opportunities and Team Formation",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "self-selling-loop",
+   "name": "Self-Selling Loop",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "semantic-network-analysis",
+   "name": "Semantic Network Analysis",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "serendipity",
+   "name": "Serendipity",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "servant-leadership",
+   "name": "Servant Leadership",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "seven-da-vinci-principles",
+   "name": "Seven Da Vinci Principles",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "seven-learning-disabilities",
+   "name": "Seven Learning Disabilities",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "shell-s-two-scenario-approach",
+   "name": "Shell's Two-Scenario Approach",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "shell-scenario-planning-method",
+   "name": "Shell Scenario Planning Method",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "situation-complication-question-answer",
+   "name": "Situation-Complication-Question-Answer",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "situational-leadership",
+   "name": "Situational Leadership",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "six-thinking-hats",
+   "name": "Six Thinking Hats",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "social-network-theory-of-innovation-opportunities",
+   "name": "Social network theory of innovation opportunities",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "soft-systems-methodology",
+   "name": "Soft systems methodology",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "split-happens",
+   "name": "Split Happens",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "startup-theory",
+   "name": "Startup Theory",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "stock-and-flow-diagrams",
+   "name": "Stock and Flow Diagrams",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "stockdale-paradox",
+   "name": "Stockdale Paradox",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "strategic-decision-making-for-leaders",
+   "name": "Strategic Decision Making for Leaders",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "strategic-foresight",
+   "name": "Strategic Foresight",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "strategic-inflection-point",
+   "name": "Strategic Inflection Point",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "strategic-management",
+   "name": "Strategic Management",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "strategic-thinking-through-adversarial",
+   "name": "Strategic thinking through adversarial",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "structured-trend-extrapolation-process",
+   "name": "Structured Trend Extrapolation Process",
+   "aliases": [
+    "Trend Confirmation path",
+    "Trend Detection Framework",
+    "Trend Line Projection",
+    "trend extrapolation framework",
+    "trend_detection_framework"
+   ],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "success-framework",
+   "name": "SUCCESs Framework",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "surgical-team-model",
+   "name": "Surgical Team Model",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "sustaining-vs-disruptive-innovation",
+   "name": "Sustaining vs Disruptive Innovation",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "system-archetypes",
+   "name": "System Archetypes",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "systematic-approach-to-competitive-innovation-analysis",
+   "name": "Systematic approach to competitive innovation analysis",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "systematic-inventive-thinking-sit",
+   "name": "Systematic Inventive Thinking (SIT)",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "systems-leadership",
+   "name": "Systems Leadership",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "systems-lens",
+   "name": "Systems lens",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "systems-mapping-framework",
+   "name": "Systems Mapping Framework",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "systems-thinking",
+   "name": "Systems Thinking",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "systems-thinking-and-wicked-problems-combined",
+   "name": "Systems Thinking and Wicked Problems combined",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "tam-sam-som",
+   "name": "TAM/SAM/SOM",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "technical-plan",
+   "name": "Technical Plan",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "technical-plan-appendix-a-chembe",
+   "name": "Technical Plan Appendix A: ChemBE",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "technical-plan-appendix-b-ece",
+   "name": "Technical Plan Appendix B: ECE",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "technical-plan-appendix-c-cs",
+   "name": "Technical Plan Appendix C: CS",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "technology-adoption-lifecycle",
+   "name": "Technology Adoption Lifecycle",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "technology-brokering",
+   "name": "Technology brokering",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "technology-complex",
+   "name": "Technology Complex",
+   "aliases": [],
+   "provenance_tier": "owner"
+  },
+  {
+   "id": "the-braintrust",
+   "name": "The Braintrust",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "the-celery-test",
+   "name": "The Celery Test",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "the-chasm-framework-crossing-the-chasm",
+   "name": "The Chasm Framework / Crossing the Chasm",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "the-feynman-method",
+   "name": "The Feynman Method",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "the-five-disciplines",
+   "name": "The Five Disciplines",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "the-flywheel",
+   "name": "The Flywheel",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "the-golden-circle",
+   "name": "The Golden Circle",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "the-iceberg-model",
+   "name": "The Iceberg Model",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "the-innovation-landscape",
+   "name": "The Innovation Landscape",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "the-innovators-dilemma",
+   "name": "The Innovators Dilemma",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "the-mom-test",
+   "name": "The Mom Test",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "the-perfect-brainstorm",
+   "name": "The Perfect Brainstorm",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "the-power-of-inquiry",
+   "name": "The Power of Inquiry",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "the-pyramid-principle",
+   "name": "The Pyramid Principle",
+   "aliases": [
+    "Minto Pyramid",
+    "Neo4j-Powered Pyramid Logic Assessment Framework"
+   ],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "the-scenario-matrix-tool-2x2-scenario-matrix",
+   "name": "The Scenario Matrix Tool / 2x2 Scenario Matrix",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "the-signals-are-talking",
+   "name": "The Signals Are Talking",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "the-three-box-solution",
+   "name": "The Three Box Solution",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "the-why-what-if-and-how-of-innovative-questioning",
+   "name": "The Why What If and How of Innovative Questioning",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "theory-of-change",
+   "name": "Theory of Change",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "theory-of-constraints",
+   "name": "Theory of Constraints",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "thiel-s-monopoly-strategy",
+   "name": "Thiel's Monopoly Strategy",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "thinking-in-bets",
+   "name": "Thinking in Bets",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "three-approaches-for-solving-problems",
+   "name": "Three Approaches for Solving Problems",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "three-components-of-innovation",
+   "name": "Three Components of Innovation",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "three-lenses-of-innovation",
+   "name": "Three Lenses of Innovation",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "three-part-industry-prediction-model",
+   "name": "Three-Part Industry Prediction Model",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "tools-vs-platforms-innovation",
+   "name": "Tools vs Platforms Innovation",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "top-down-approach",
+   "name": "Top-Down Approach",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "transformational-leadership",
+   "name": "Transformational Leadership",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "trend-analysis",
+   "name": "Trend Analysis",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "trend-correlation-engine",
+   "name": "Trend Correlation Engine",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "trending-to-the-absurd",
+   "name": "Trending to the Absurd",
+   "aliases": [
+    "TTA"
+   ],
+   "provenance_tier": "owner"
+  },
+  {
+   "id": "trending-to-the-absurd-scenario-absurdity-testing",
+   "name": "Trending to the Absurd / Scenario Absurdity Testing",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "triple-path-model",
+   "name": "Triple Path Model",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "triz-genrich-altshuller-innovation-algorithm",
+   "name": "TRIZ / Genrich Altshuller Innovation Algorithm",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "truth-seeking-groups-decision-pods",
+   "name": "Truth-Seeking Groups / Decision Pods",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "tuckman-team-stages",
+   "name": "Tuckman Team Stages",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "uncertainty-risk-model",
+   "name": "Uncertainty-Risk Model",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "understanding-needs-method",
+   "name": "Understanding Needs Method",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "user-experience-mapping",
+   "name": "User Experience Mapping",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "user-journey-mapping",
+   "name": "User Journey Mapping",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "usher-s-model-of-cumulative-synthesis",
+   "name": "Usher's Model of Cumulative Synthesis",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "validation-ladder",
+   "name": "Validation Ladder",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "value-migration",
+   "name": "Value Migration",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "value-proposition-canvas",
+   "name": "Value Proposition Canvas",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "value-proposition-design",
+   "name": "Value Proposition Design",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "venture-methodology",
+   "name": "Venture Methodology",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "verification-hierarchy",
+   "name": "Verification Hierarchy",
+   "aliases": [],
+   "provenance_tier": "owner"
+  },
+  {
+   "id": "vijay-jolly-s-staged-commercialization-model",
+   "name": "Vijay Jolly's Staged Commercialization Model",
+   "aliases": [],
+   "provenance_tier": "owner"
+  },
+  {
+   "id": "visionary-innovation-companion",
+   "name": "Visionary Innovation Companion",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "wallas-four-stage-model-of-the-creative-process",
+   "name": "Wallas Four-Stage Model of the Creative Process",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "week-7-combining-tools-for-deep-opportunity-exploration",
+   "name": "Week 7 Combining Tools for Deep Opportunity Exploration",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "well-defined-problem-framework",
+   "name": "Well-Defined Problem Framework",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "white-hat-analysis",
+   "name": "White Hat Analysis",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "white-space-analysis",
+   "name": "White Space Analysis",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "whole-product-model",
+   "name": "Whole Product Model",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "why-we-stop-questioning",
+   "name": "Why We Stop Questioning",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "why-what-if-how-model",
+   "name": "Why-What If-How model",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "wicked-problem-detection-framework",
+   "name": "Wicked Problem Detection Framework",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "wicked-problems-framework",
+   "name": "Wicked Problems Framework",
+   "aliases": [],
+   "provenance_tier": "corpus"
+  },
+  {
+   "id": "wired-to-care",
+   "name": "Wired to Care",
+   "aliases": [],
+   "provenance_tier": "general"
+  },
+  {
+   "id": "yellow-hat-analysis",
+   "name": "Yellow Hat Analysis",
+   "aliases": [],
+   "provenance_tier": "general"
+  }
+ ],
+ "slug_collisions": [
+  {
+   "slug": "research-validation-and-early-business-framing",
+   "names": [
+    "Research Validation and Early Business Framing",
+    "Research, Validation, and Early Business Framing"
+   ],
+   "ids": [
+    "research-validation-and-early-business-framing-3cb8f8",
+    "research-validation-and-early-business-framing-4ff4a2"
+   ]
+  }
+ ],
+ "alias_anomalies": [],
+ "user_jobs": [
+  {
+   "id": "audit-room",
+   "label": "Audit Room"
+  },
+  {
+   "id": "build",
+   "label": "Build"
+  },
+  {
+   "id": "compare-options",
+   "label": "Compare Options"
+  },
+  {
+   "id": "connect-domains",
+   "label": "Connect Domains"
+  },
+  {
+   "id": "decide-pursue",
+   "label": "Decide Pursue"
+  },
+  {
+   "id": "design-solution",
+   "label": "Design Solution"
+  },
+  {
+   "id": "explore",
+   "label": "Explore"
+  },
+  {
+   "id": "file-meeting",
+   "label": "File Meeting"
+  },
+  {
+   "id": "find-bottleneck",
+   "label": "Find Bottleneck"
+  },
+  {
+   "id": "find-problem",
+   "label": "Find Problem"
+  },
+  {
+   "id": "model-business",
+   "label": "Model Business"
+  },
+  {
+   "id": "model-finances",
+   "label": "Model Finances"
+  },
+  {
+   "id": "navigate",
+   "label": "Navigate"
+  },
+  {
+   "id": "plan-execution",
+   "label": "Plan Execution"
+  },
+  {
+   "id": "prepare-pitch",
+   "label": "Prepare Pitch"
+  },
+  {
+   "id": "protect-assets",
+   "label": "Protect Assets"
+  },
+  {
+   "id": "surface-contradiction",
+   "label": "Surface Contradiction"
+  },
+  {
+   "id": "temporal-correction",
+   "label": "Temporal Correction"
+  },
+  {
+   "id": "understand-market",
+   "label": "Understand Market"
+  },
+  {
+   "id": "validate-idea",
+   "label": "Validate Idea"
+  }
+ ],
+ "user_jobs_source": {
+  "kind": "nest_canon",
+  "plugin_tag": "v2.0.0-beta.83",
+  "sha256": "198cffa85325413864f85087b425bd63fb08179bda3904e3aea61a15c615eb3c"
+ },
+ "biases": [
+  {
+   "id": "bias:human:anchoring",
+   "name": "Anchoring",
+   "family": "Information overload",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:attentional_bias",
+   "name": "Attentional bias",
+   "family": "Information overload",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:authority_bias",
+   "name": "Authority bias",
+   "family": "Not enough meaning",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:availability_heuristic",
+   "name": "Availability heuristic",
+   "family": "Information overload",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:bandwagon_effect",
+   "name": "Bandwagon effect",
+   "family": "Not enough meaning",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:base_rate_fallacy",
+   "name": "Base rate fallacy",
+   "family": "Information overload",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:belief_bias",
+   "name": "Belief bias",
+   "family": "Need to act fast",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:bias_blind_spot",
+   "name": "Bias blind spot",
+   "family": "Information overload",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:clustering_illusion",
+   "name": "Clustering illusion",
+   "family": "Not enough meaning",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:confirmation_bias",
+   "name": "Confirmation bias",
+   "family": "Information overload",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:congruence_bias",
+   "name": "Congruence bias",
+   "family": "Information overload",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:curse_of_knowledge",
+   "name": "Curse of knowledge",
+   "family": "Not enough meaning",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:false_consensus_effect",
+   "name": "False consensus effect",
+   "family": "Need to act fast",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:framing_effect",
+   "name": "Framing effect",
+   "family": "Information overload",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:functional_fixedness",
+   "name": "Functional fixedness",
+   "family": "Not enough meaning",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:halo_effect",
+   "name": "Halo effect",
+   "family": "Not enough meaning",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:hyperbolic_discounting",
+   "name": "Hyperbolic discounting",
+   "family": "Need to act fast",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:illusion_of_validity",
+   "name": "Illusion of validity",
+   "family": "Not enough meaning",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:illusory_correlation",
+   "name": "Illusory correlation",
+   "family": "Not enough meaning",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:in_group_bias",
+   "name": "In-group bias",
+   "family": "Not enough meaning",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:negativity_bias",
+   "name": "Negativity bias",
+   "family": "Information overload",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:normalcy_bias",
+   "name": "Normalcy bias",
+   "family": "Not enough meaning",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:not_invented_here",
+   "name": "Not invented here",
+   "family": "Not enough meaning",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:optimism_bias",
+   "name": "Optimism bias",
+   "family": "Need to act fast",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:outcome_bias",
+   "name": "Outcome bias",
+   "family": "Not enough meaning",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:overconfidence_effect",
+   "name": "Overconfidence effect",
+   "family": "Need to act fast",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:pessimism_bias",
+   "name": "Pessimism bias",
+   "family": "Not enough meaning",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:planning_fallacy",
+   "name": "Planning fallacy",
+   "family": "Not enough meaning",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:primacy_effect",
+   "name": "Primacy effect",
+   "family": "What should we remember",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:selective_perception",
+   "name": "Selective perception",
+   "family": "Information overload",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:social_desirability_bias",
+   "name": "Social desirability bias",
+   "family": "Need to act fast",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:status_quo_bias",
+   "name": "Status quo bias",
+   "family": "Need to act fast",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:sunk_cost_fallacy",
+   "name": "Sunk cost fallacy",
+   "family": "Need to act fast",
+   "audience": "human"
+  },
+  {
+   "id": "bias:human:survivorship_bias",
+   "name": "Survivorship bias",
+   "family": "Not enough meaning",
+   "audience": "human"
+  },
+  {
+   "id": "bias:machine:anchoring_on_the_prompt",
+   "name": "anchoring on the prompt",
+   "family": "Prompt framing",
+   "audience": "machine"
+  },
+  {
+   "id": "bias:machine:authority_bias",
+   "name": "authority bias",
+   "family": "Source identity weighting",
+   "audience": "machine"
+  },
+  {
+   "id": "bias:machine:availability_training_data_frequency",
+   "name": "availability (training-data frequency)",
+   "family": "Training data frequency",
+   "audience": "machine"
+  },
+  {
+   "id": "bias:machine:confirmation_bias_in_chain_of_thought",
+   "name": "confirmation bias in chain of thought",
+   "family": "Evidence evaluation",
+   "audience": "machine"
+  },
+  {
+   "id": "bias:machine:conformity_in_multi_agent_debate",
+   "name": "conformity in multi-agent debate",
+   "family": "Agreement with peers",
+   "audience": "machine"
+  },
+  {
+   "id": "bias:machine:framing_sensitivity",
+   "name": "framing sensitivity",
+   "family": "Prompt framing",
+   "audience": "machine"
+  },
+  {
+   "id": "bias:machine:overconfidence_miscalibration",
+   "name": "overconfidence/miscalibration",
+   "family": "Confidence calibration",
+   "audience": "machine"
+  },
+  {
+   "id": "bias:machine:position_order_bias",
+   "name": "position/order bias",
+   "family": "Input order",
+   "audience": "machine"
+  },
+  {
+   "id": "bias:machine:status_quo_bias",
+   "name": "status quo bias",
+   "family": "Preference for a default",
+   "audience": "machine"
+  },
+  {
+   "id": "bias:machine:sycophancy",
+   "name": "sycophancy",
+   "family": "Agreement with the user",
+   "audience": "machine"
+  }
+ ],
+ "recipes": [
+  {
+   "id": "decision-audit",
+   "version": 1,
+   "status": "approved",
+   "title": "Decision audit"
+  },
+  {
+   "id": "file-a-source",
+   "version": 1,
+   "status": "approved",
+   "title": "File a source"
+  },
+  {
+   "id": "minto-opportunity-pyramid",
+   "version": 1,
+   "status": "approved",
+   "title": "Minto opportunity pyramid"
+  }
+ ],
+ "chapters": [
+  {
+   "id": "beautiful",
+   "label": "Beautiful Question"
+  },
+  {
+   "id": "biodesign",
+   "label": "BioDesign"
+  },
+  {
+   "id": "bmd",
+   "label": "Business Model Design"
+  },
+  {
+   "id": "bono",
+   "label": "BONO -- Six Hats, One Verdict"
+  },
+  {
+   "id": "bottleneck",
+   "label": "Bottlenecks and Decision Speed"
+  },
+  {
+   "id": "ch01",
+   "label": "A Framework for Innovation"
+  },
+  {
+   "id": "ch02",
+   "label": "Nested Hierarchies & Red Teaming"
+  },
+  {
+   "id": "ch02b",
+   "label": "Scenario Analysis"
+  },
+  {
+   "id": "ch03",
+   "label": "Jobs To Be Done"
+  },
+  {
+   "id": "ch04",
+   "label": "Trend Analysis & S-Curves"
+  },
+  {
+   "id": "ch05",
+   "label": "Innovation Through Meaning"
+  },
+  {
+   "id": "ch06",
+   "label": "Systems Problems"
+  },
+  {
+   "id": "ch07",
+   "label": "Combining Tools"
+  },
+  {
+   "id": "ch08",
+   "label": "Well-Defined Problems"
+  },
+  {
+   "id": "ch09",
+   "label": "Mullins Report Part 1"
+  },
+  {
+   "id": "ch10",
+   "label": "Pre-Mid-Term Presentation"
+  },
+  {
+   "id": "ch11",
+   "label": "Iris POC 01"
+  },
+  {
+   "id": "contdisc",
+   "label": "Continuous Discovery"
+  },
+  {
+   "id": "crossdomain",
+   "label": "Cross-Domain Innovation"
+  },
+  {
+   "id": "decomplex",
+   "label": "Decomplexifying"
+  },
+  {
+   "id": "diffusion",
+   "label": "Diffusion of Innovation"
+  },
+  {
+   "id": "dualuse",
+   "label": "Dual-Use Innovation"
+  },
+  {
+   "id": "effect",
+   "label": "Effectuation"
+  },
+  {
+   "id": "fastdiag",
+   "label": "Fast Diagnostic Moves"
+  },
+  {
+   "id": "feynman",
+   "label": "The Feynman Test"
+  },
+  {
+   "id": "fogg",
+   "label": "Fogg Behavior Model"
+  },
+  {
+   "id": "growth",
+   "label": "Growth Horizons"
+  },
+  {
+   "id": "heart",
+   "label": "HEART Pitch Framework"
+  },
+  {
+   "id": "lean",
+   "label": "Lean Startup"
+  },
+  {
+   "id": "momtest",
+   "label": "The Mom Test"
+  },
+  {
+   "id": "nested",
+   "label": "Nested Hierarchies -- Seeing the System Behind the Problem"
+  },
+  {
+   "id": "pyramid",
+   "label": "Pyramid Principle / SCQA / MECE"
+  },
+  {
+   "id": "quadrant",
+   "label": "Quadrant Tools"
+  },
+  {
+   "id": "redteam",
+   "label": "Red Teaming: Your Own Worst Enemy, On Purpose"
+  },
+  {
+   "id": "schumpeter",
+   "label": "Schumpeter vs. Kirzner"
+  },
+  {
+   "id": "sciroad",
+   "label": "Scientific Roadmapping -- From a Disputed Dream to a Ranked List of Bottlenecks"
+  }
+ ],
+ "sections_included": false,
+ "diagnostics": {
+  "hasWarning": false,
+  "notifications": [],
+  "gqlStatusObjects": [
+   {
+    "gqlStatus": "00000",
+    "statusDescription": "note: successful completion",
+    "severity": "UNKNOWN",
+    "classification": "UNKNOWN"
+   }
+  ],
+  "warningGqlStatuses": []
+ }
+}

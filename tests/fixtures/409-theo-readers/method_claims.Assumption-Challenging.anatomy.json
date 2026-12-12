@@ -1,0 +1,196 @@
+{
+ "method": "Assumption Challenging",
+ "found": true,
+ "resolvedMethod": {
+  "name": "Assumption Challenging",
+  "label": "Framework",
+  "kind": "framework"
+ },
+ "claims": [
+  {
+   "claimId": "mclaim::p54-anatomy::assumption-challenging#001",
+   "claimType": "anatomy",
+   "reviewStatus": "proposed",
+   "basis": "source-quote",
+   "strength": null,
+   "decidedBy": null,
+   "role": "subject",
+   "others": [],
+   "scope": null,
+   "anchors": [
+    {
+     "anchorLabel": "ExternalSource",
+     "anchorId": "xsrc:5d57fcbca75ea942",
+     "label": null
+    }
+   ],
+   "materialisedEdge": null,
+   "provenance_tier": "corpus",
+   "holds_by": "measured",
+   "held_by": "Assumption Challenging",
+   "anatomy": {
+    "claim_text": "List the beliefs supporting the current analysis.",
+    "knowledge_type": "heuristic",
+    "step_ref": null,
+    "perspective": "P1",
+    "conditions": null,
+    "counter_conditions": null,
+    "quote": "list those beliefs and test each one",
+    "confidence": 0.79,
+    "origin": "classic",
+    "contested_by": null
+   }
+  },
+  {
+   "claimId": "mclaim::p54-anatomy::assumption-challenging#002",
+   "claimType": "anatomy",
+   "reviewStatus": "proposed",
+   "basis": "source-quote",
+   "strength": null,
+   "decidedBy": null,
+   "role": "subject",
+   "others": [],
+   "scope": null,
+   "anchors": [
+    {
+     "anchorLabel": "ExternalSource",
+     "anchorId": "xsrc:5d57fcbca75ea942",
+     "label": null
+    }
+   ],
+   "materialisedEdge": null,
+   "provenance_tier": "corpus",
+   "holds_by": "measured",
+   "held_by": "Assumption Challenging",
+   "anatomy": {
+    "claim_text": "Test the identified assumptions.",
+    "knowledge_type": "heuristic",
+    "step_ref": null,
+    "perspective": "P1",
+    "conditions": null,
+    "counter_conditions": null,
+    "quote": "list those beliefs and test each one",
+    "confidence": 0.79,
+    "origin": "classic",
+    "contested_by": null
+   }
+  },
+  {
+   "claimId": "mclaim::p54-anatomy::assumption-challenging#003",
+   "claimType": "anatomy",
+   "reviewStatus": "proposed",
+   "basis": "source-quote",
+   "strength": null,
+   "decidedBy": null,
+   "role": "subject",
+   "others": [],
+   "scope": null,
+   "anchors": [
+    {
+     "anchorLabel": "ExternalSource",
+     "anchorId": "xsrc:0dc1d263eee90023",
+     "label": null
+    }
+   ],
+   "materialisedEdge": null,
+   "provenance_tier": "corpus",
+   "holds_by": "measured",
+   "held_by": "Assumption Challenging",
+   "anatomy": {
+    "claim_text": "A disputed plan can contain unstated premises that need their own review.",
+    "knowledge_type": "mental_model",
+    "step_ref": null,
+    "perspective": "P2",
+    "conditions": null,
+    "counter_conditions": null,
+    "quote": "Current plans can be debated without surfacing the assumptions behind them.",
+    "confidence": 0.84,
+    "origin": "classic",
+    "contested_by": null
+   }
+  },
+  {
+   "claimId": "mclaim::p54-anatomy::assumption-challenging#004",
+   "claimType": "anatomy",
+   "reviewStatus": "proposed",
+   "basis": "source-quote",
+   "strength": null,
+   "decidedBy": null,
+   "role": "subject",
+   "others": [],
+   "scope": null,
+   "anchors": [
+    {
+     "anchorLabel": "ExternalSource",
+     "anchorId": "xsrc:0dc1d263eee90023",
+     "label": null
+    }
+   ],
+   "materialisedEdge": null,
+   "provenance_tier": "corpus",
+   "holds_by": "measured",
+   "held_by": "Assumption Challenging",
+   "anatomy": {
+    "claim_text": "Identify evidence that could test the disputed premise.",
+    "knowledge_type": "heuristic",
+    "step_ref": null,
+    "perspective": "P3",
+    "conditions": null,
+    "counter_conditions": null,
+    "quote": "Which assumption is contested, and what evidence or alternative framing would test it?",
+    "confidence": 0.86,
+    "origin": "classic",
+    "contested_by": null
+   }
+  },
+  {
+   "claimId": "mclaim::p54-anatomy::assumption-challenging#005",
+   "claimType": "anatomy",
+   "reviewStatus": "proposed",
+   "basis": "source-quote",
+   "strength": null,
+   "decidedBy": null,
+   "role": "subject",
+   "others": [],
+   "scope": null,
+   "anchors": [
+    {
+     "anchorLabel": "ExternalSource",
+     "anchorId": "xsrc:0dc1d263eee90023",
+     "label": null
+    }
+   ],
+   "materialisedEdge": null,
+   "provenance_tier": "corpus",
+   "holds_by": "measured",
+   "held_by": "Assumption Challenging",
+   "anatomy": {
+    "claim_text": "Consider whether a different framing could test the disputed premise.",
+    "knowledge_type": "heuristic",
+    "step_ref": null,
+    "perspective": "P3",
+    "conditions": null,
+    "counter_conditions": null,
+    "quote": "Which assumption is contested, and what evidence or alternative framing would test it?",
+    "confidence": 0.85,
+    "origin": "classic",
+    "contested_by": null
+   }
+  }
+ ],
+ "total": 14,
+ "truncated": true,
+ "diagnostics": {
+  "hasWarning": false,
+  "notifications": [],
+  "gqlStatusObjects": [
+   {
+    "gqlStatus": "00000",
+    "statusDescription": "note: successful completion",
+    "severity": "UNKNOWN",
+    "classification": "UNKNOWN"
+   }
+  ],
+  "warningGqlStatuses": []
+ }
+}

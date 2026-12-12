@@ -1,0 +1,170 @@
+{
+ "framework": "Ackoff Pyramid",
+ "found": true,
+ "resolved_framework": "Ackoff Pyramid",
+ "covered": true,
+ "targets": [
+  {
+   "bias_id": "bias:human:overconfidence_effect",
+   "bias": "Overconfidence effect",
+   "family": "Need to act fast",
+   "audience": "human",
+   "kinds": [
+    "stated"
+   ],
+   "confidence": 0.83,
+   "provenance_tier": "corpus",
+   "review_status": "proposed",
+   "quote": "Find the specific inference where evidence runs out. A fluently stated why is not necessarily a verified mechanism",
+   "how": "Tracing a confident claim to its observations identifies the inference where its support stops.",
+   "step_refs": [],
+   "row_count": 1,
+   "held_by": [
+    "Ackoff Pyramid"
+   ],
+   "general_evidence_count": 0
+  },
+  {
+   "bias_id": "bias:machine:overconfidence_miscalibration",
+   "bias": "overconfidence/miscalibration",
+   "family": "Confidence calibration",
+   "audience": "machine",
+   "kinds": [
+    "inferred_from_mechanism"
+   ],
+   "confidence": 0.79,
+   "provenance_tier": "owner",
+   "review_status": "proposed",
+   "quote": "a claim is recorded together with its source, or with a named gap (\"what data is needed, where to look\").",
+   "how": "Require a source or an explicit gap before a model presents an inference as ready to file.",
+   "step_refs": [
+    "Climb down from what you believe"
+   ],
+   "row_count": 2,
+   "held_by": [
+    "Ackoff Pyramid"
+   ],
+   "general_evidence_count": 6
+  },
+  {
+   "bias_id": "bias:human:illusion_of_validity",
+   "bias": "Illusion of validity",
+   "family": "Not enough meaning",
+   "audience": "human",
+   "kinds": [
+    "inferred_from_mechanism"
+   ],
+   "confidence": 0.78,
+   "provenance_tier": "owner",
+   "review_status": "proposed",
+   "quote": "a claim is recorded together with its source, or with a named gap (\"what data is needed, where to look\").",
+   "how": "Ground a convincing interpretation in the observation it rests on.",
+   "step_refs": [
+    "Climb down from what you believe"
+   ],
+   "row_count": 2,
+   "held_by": [
+    "Ackoff Pyramid"
+   ],
+   "general_evidence_count": 0
+  },
+  {
+   "bias_id": "bias:human:belief_bias",
+   "bias": "Belief bias",
+   "family": "Need to act fast",
+   "audience": "human",
+   "kinds": [
+    "inferred_from_mechanism"
+   ],
+   "confidence": 0.67,
+   "provenance_tier": "corpus",
+   "review_status": "proposed",
+   "quote": "Ask why at each floor: what do you understand that makes you sure, what has been shown that supports that, which patterns point there, and what did you actually see?",
+   "how": "Tracing the supporting links separately from the conclusion tests whether a believable claim actually follows.",
+   "step_refs": [
+    "Climb down from what you believe"
+   ],
+   "row_count": 1,
+   "held_by": [
+    "Ackoff Pyramid"
+   ],
+   "general_evidence_count": 0
+  },
+  {
+   "bias_id": "bias:machine:confirmation_bias_in_chain_of_thought",
+   "bias": "confirmation bias in chain of thought",
+   "family": "Evidence evaluation",
+   "audience": "machine",
+   "kinds": [
+    "inferred_from_mechanism"
+   ],
+   "confidence": 0.55,
+   "provenance_tier": "corpus",
+   "review_status": "proposed",
+   "quote": "Ask why at each floor: what do you understand that makes you sure, what has been shown that supports that, which patterns point there, and what did you actually see?",
+   "how": "Checking support at each link makes it harder for a model to accept a chain merely because it reaches a plausible conclusion.",
+   "step_refs": [
+    "Climb down from what you believe"
+   ],
+   "row_count": 1,
+   "held_by": [
+    "Ackoff Pyramid"
+   ],
+   "general_evidence_count": 3
+  }
+ ],
+ "vulnerabilities": [
+  {
+   "bias_id": "bias:human:illusion_of_validity",
+   "bias": "Illusion of validity",
+   "family": "Not enough meaning",
+   "audience": "human",
+   "kinds": [
+    "stated"
+   ],
+   "confidence": 0.7,
+   "provenance_tier": "corpus",
+   "review_status": "proposed",
+   "quote": "A filled ladder does not establish true premises or a shared value judgment.",
+   "how": "A completed evidence ladder can make weak premises feel established.",
+   "step_refs": [],
+   "row_count": 1,
+   "held_by": [
+    "Ackoff Pyramid"
+   ],
+   "general_evidence_count": 0,
+   "warning_signs": [
+    "Every level is filled but the premises lack direct support."
+   ],
+   "avoidances": [
+    "Identify and verify the inference whose support is missing."
+   ]
+  }
+ ],
+ "counts": {
+  "targets": {
+   "human": 3,
+   "machine": 2,
+   "both": 0
+  },
+  "vulnerabilities": {
+   "human": 1,
+   "machine": 0,
+   "both": 0
+  }
+ },
+ "refusals": [],
+ "diagnostics": {
+  "hasWarning": false,
+  "notifications": [],
+  "gqlStatusObjects": [
+   {
+    "gqlStatus": "00000",
+    "statusDescription": "note: successful completion",
+    "severity": "UNKNOWN",
+    "classification": "UNKNOWN"
+   }
+  ],
+  "warningGqlStatuses": []
+ }
+}
