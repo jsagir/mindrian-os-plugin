@@ -674,7 +674,7 @@ async function main() {
 }
 
 // Phase 409 P8 live-run finding (2026-12-12): a cold Theo session in this process takes 1.5 to 1.8 s, longer
-// than the 1,500 ms wait of the suggest_next recipe offer, so the first offer of every session was lost.
+// than the then 1,500 ms wait (3,000 ms since P8, 2026-12-12) of the suggest_next recipe offer, so the first offer of every session was lost.
 // Fire the existing content-free pre-warm (theo_health with no arguments, lib/core/brain-prewarm.cjs) once at
 // startup, never awaited, and only behind the one suggest_next reach gate (_theoReachAllowed): where the room
 // server must send nothing to Theo, this sends nothing either. Best effort; never throws, writes no stdout.
