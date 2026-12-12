@@ -66,7 +66,8 @@ const FROZEN_SHA = Object.freeze({
   // re-based by 383-05 (QA383-03, D-row C6 and C7), 2026-11-05: was 5389514d2b3b...f4cd (two sentences added to the second Operating invisibly bullet, paid for by two cuts of duplicate text (the gate-card clause of the first bullet, and the voice modulation line, which references/personality/voice-dna.md keeps) so the 65 percent body budget of test-3696-voice-first-budget holds; the Operating policy line and the Decision Gates span are unchanged)
   // re-based by 383-06 (QA383-05, QA383-06, QA383-07), 2026-11-05: was c2adef6ed9bc...accc8 (the Your call line says a fork that ends in prose, a card copy line follows it, the SEED-117 sentence puts the plain three-line message first and the verbatim line into the bug seed and the log; two cuts pay for it (the cost-list examples of the Sourced Claims sentence, the rationale sentence of the failed-create section); the Decision Gates span is unchanged)
   // re-based by 406-P1 (OR-67 O-A), 2026-11-28: was a21e7ddaa966...2c86 (accepted: 09139519d quick 261108-es3 comment line; 426f473f1 SEED-147 correction of that line; 4b1b9bab1 400-03 job keys; 2a772e4db F1 CIRS comment line; the Decision Gates span is unchanged)
-  LARRY_OUTSIDE_GATES: 'abeb94bf6dcdebba3912c27a4086cc1540d0e3f4912b7606d958c57a12dc2d5b',
+  // re-based by 409-P8 (live run 7 steps 8 to 10), 2026-12-12: was abeb94bf6dcd...2d5b (the Theo line names the mindrian-brain server, since the model called brain_ask on mindrian-os in 9 of 9 live turns; the Decision Gates span is unchanged)
+  LARRY_OUTSIDE_GATES: '6200ecce79d074e7f725e7a496b64c445b38b538f6df01b68b5dbbf1c6ada874',
   // `## Post-Gate Handoff` section (up to `## Decision Gates`)
   POST_GATE_HANDOFF: '476d0b526bcac7f212abe7f8bdb52d7a7a0909a096c1f20dd5d0df4fa61d653c',
   // SKILL.md with the item-5 line removed (the Voice Signature residual and
