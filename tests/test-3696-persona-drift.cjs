@@ -259,9 +259,13 @@ const NON_TOOL_GROUPS = Object.freeze({
     'capacity_mismatch', 'no_assessment', 'no_mentors', 'no_profiles', 'solo_founder', 'stage_mismatch', 'stale_assessment'],
   'a role or persona key of the persona map': ['cv_analyst', 'domain_expert', 'founder_grant', 'pws_consultant', 'pws_investment', 'researcher_ind'],
   'a lexicon id (a concept key of the lexicon table)': ['beautiful_question', 'nested_hierarchies', 'reverse_salient'],
+  // Theo readers P7, 2026-12-12: theo-chat.md (in scope by the references/personality glob) names the theo-context connector for Desktop chat.
+  'a theo-context connector tool or input field, named for Desktop chat in references/personality/theo-chat.md': [
+    'glossary_taxonomy', 'job_tags', 'recipe_id', 'theo_explain_method', 'theo_find_job', 'theo_method_step', 'theo_search_sources'],
 });
 // Pinned count: a new NON_TOOL entry changes this number in the same reviewed diff, with its reason.
-const NON_TOOL_FROZEN_COUNT = 53;
+// 2026-12-12 Theo readers P7: 53 to 60, the 7 theo-context connector names of references/personality/theo-chat.md.
+const NON_TOOL_FROZEN_COUNT = 60;
 
 // ---- KNOWN table: every name unresolved at the base (plan 369.6-03), keyed by kind and name --------------------
 // closes_in: the plan that rewrites that text. route: a runtime fact or a file outside this phase, routed to a quick task.

@@ -1,0 +1,13 @@
+{
+  "source": "theo-context at 3ff97a0: limits.js lines 321-366 (toolboxInputSchemas, VOCABULARY_NAMES, GLOSSARY_INPUT_SCHEMA) and server.js (tool registration). Re-read 2026-12-12 at theo-context 98bb7f5: limits.js and server.js unchanged since 3ff97a0.",
+  "tools": ["glossary_taxonomy", "theo_explain_method", "theo_find_job", "theo_method_step", "theo_search_sources"],
+  "input_fields": {
+    "theo_find_job": ["job_tags", "problem_type", "suspected_biases"],
+    "theo_method_step": ["recipe_id", "method", "action", "step_id", "definition_version", "declared_field_ids", "skip_reason", "problem_type"],
+    "theo_explain_method": ["method"],
+    "theo_search_sources": ["query", "method"],
+    "glossary_taxonomy": ["term", "problem_type", "vocabulary"]
+  },
+  "vocabulary_names": ["job_tags", "problem_types", "bias_ids", "recipes", "methods", "chapters", "field_ids", "skip_reasons"],
+  "actions": ["view", "report_complete"]
+}
