@@ -669,6 +669,21 @@ async function main() {
     process.stderr.write(`[mindrian-os] MCP server v${version} started (${surface.surface}, ${surface.transport}, room: ${roomDir})\n`);
     registerTerminalSignalListeners();
     registerParentLossListeners();
+    prewarmTheoReach();
+  }
+}
+
+// Phase 409 P8 live-run finding (2026-12-12): a cold Theo session in this process takes 1.5 to 1.8 s, longer
+// than the 1,500 ms wait of the suggest_next recipe offer, so the first offer of every session was lost.
+// Fire the existing content-free pre-warm (theo_health with no arguments, lib/core/brain-prewarm.cjs) once at
+// startup, never awaited, and only behind the one suggest_next reach gate (_theoReachAllowed): where the room
+// server must send nothing to Theo, this sends nothing either. Best effort; never throws, writes no stdout.
+function prewarmTheoReach() {
+  try {
+    if (!require('../lib/brain/chain-recommender.cjs')._theoReachAllowed()) return;
+    require('../lib/core/brain-prewarm.cjs').prewarm().catch(() => {});
+  } catch (_e) {
+    // Pre-warm must never block or fail server startup.
   }
 }
 
