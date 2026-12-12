@@ -4606,3 +4606,14 @@ Plans:
 - [x] 408-08-PLAN.md - command surface: fork, Setup, fenced opportunity block S0 to S14, 5 HITL stages, OR-4 words, mirror, registry, cross-checks (MOM-12 to MOM-15)
 - [x] 408-09-PLAN.md - tests/run-all-408.sh, full sweep with differential check, live end-to-end run on a scratch room (MOM-16)
 - [x] 408-10-PLAN.md - gap closure after the first live run: record key thoughts becomes worksheet, worksheet wording in the agent, the reference and the block, both worksheets rendered in full, live rerun 25 of 25 (MOM-07, MOM-08, MOM-16)
+
+### Phase 409: Theo readers: recipes, biases and sourced claims reach Larry (additive readers, bypass, cosmetics)
+
+**Goal:** [To be planned]
+**Requirements**: TBD
+**Depends on:** Phase 408
+**Plans:** 0 plans
+
+Plans:
+
+- [ ] TBD (run /gsd-plan-phase 409 to break down)
