@@ -4,9 +4,15 @@ This file is a rendered human-readable VIEW. `data/capability-ledger.json` is th
 `/mos:radar --fetch` writes the ledger first (Step 3b of `commands/radar.md`), then regenerates
 this view from it.
 
-Last fetched: 2026-11-09
-Source (2.1.281 and later): https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md (2.1.321 screened 2026-11-09 from the second live ask-first fetch; 2.1.319 screened 2026-11-08 from the first live ask-first fetch; 2.1.288 through 2.1.318 screened 2026-11-07 from a full local read)
+Last fetched: 2026-12-12
+Source (2.1.281 and later): https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md (2.1.322 through 2.1.346 screened 2026-12-12 from the third live ask-first fetch; 2.1.321 screened 2026-11-09 from the second live ask-first fetch; 2.1.319 screened 2026-11-08 from the first live ask-first fetch; 2.1.288 through 2.1.318 screened 2026-11-07 from a full local read)
 Source (2.1.247 through 2.1.280): https://github.com/anthropics/claude-code/releases
+
+**Provenance (screen of 2026-12-12).** Claude Code 2.1.322 through 2.1.346 were screened from the third
+live run of the ask-first radar fetch: one public GET of the fixed CHANGELOG URL, no room data (1622825 of
+1622825 characters read, complete, 458 headers, fetch time 2026-12-12T05:08:42Z). The file has no entry for
+2.1.324, 2.1.338, 2.1.342, 2.1.343 and 2.1.344. All 3129 bullets were screened as data. Ten rows were added
+(one no-op, nine dormant). The ledger now covers 2.1.128 through 2.1.346 and the installed host is 2.1.346.
 
 **Provenance (screen of 2026-11-09).** Claude Code 2.1.321 was screened from the second live run of
 the ask-first radar fetch: one public GET of the fixed CHANGELOG URL, no room data (1192343 of 1192343
@@ -47,6 +53,56 @@ screen-reader fix, not a form-behavior change. The "not set / required" grant ca
 2.1.287 (SEED-104), so the navigator's 2026-10-02 "Normal card on CLI" ruling stands.
 
 ## Recent Changes Relevant to MindrianOS
+
+### 2.1.346 (date not in fetched fields)
+- **Domain:** desktop_cowork
+- **Change:** 2.1.336 made claude plugin validate warn on files in bin/, which claude.ai refuses, and fail under --strict. 2.1.346 makes it a note. bin/ still holds cli.js and five shims, so the claude.ai upload path stays at risk.
+- **MindrianOS impact:** `bin/` still holds cli.js and five shims (Phase 369.1); the claude.ai upload path stays at risk. Dormant.
+
+### 2.1.345 (date not in fetched fields)
+- **Domain:** code
+- **Change:** Tool, permission and Stop hooks now receive the model and context_window.context_window_size. The Stop gate and the cascade hooks can read the real window size instead of a guess.
+- **MindrianOS impact:** The Stop gate and cascade hooks can read the real window size. Dormant.
+
+### 2.1.340 (date not in fetched fields)
+- **Domain:** plugins_mcp
+- **Change:** Skills, commands and agents from a project or plugin do not load when their frontmatter is over 64 KB; /status names the file. The largest shipped frontmatter is about 5 KB. No action.
+- **MindrianOS impact:** The largest shipped frontmatter is 5253 bytes. No action (no-op row).
+
+### 2.1.335 (date not in fetched fields)
+- **Domain:** code
+- **Change:** New Interrupt hook event fires when a turn is interrupted and says whether a person, another session or the system stopped it. A candidate for the Stop close-out to save room state on an interrupted turn.
+- **MindrianOS impact:** A candidate for the Stop close-out to save room state on an interrupted turn. Dormant.
+
+### 2.1.334 (date not in fetched fields)
+- **Domain:** code
+- **Change:** Fixed: a plugin SessionStart hook was skipped in terminal and background sessions when the plugin loaded after the session started. A mod on that event can now hear it twice. Check that each start hook tolerates a second call.
+- **MindrianOS impact:** `hooks/hooks.json` has 9 SessionStart hooks; check that each tolerates a second call. Dormant.
+
+### 2.1.333 (date not in fetched fields)
+- **Domain:** code
+- **Change:** Mods gain session.state (busy, waiting, idle), session.load, ui.key, a Placeholder render site and read-only engine state (permission mode, MCP servers, loaded plugins). Wildcard and session hooks start to hear the new events.
+- **MindrianOS impact:** The face panel mod registers session.start; check that its handlers ignore events they do not expect. Dormant.
+
+### 2.1.331 (date not in fetched fields)
+- **Domain:** desktop_cowork
+- **Change:** Fixed: Stop hooks that read the transcript missed the last reply in Claude Desktop; SubagentStop hooks now wait for it too. The plugin has 5 Stop hooks and 1 SubagentStop hook. Not claimed fixed for us until a Desktop test.
+- **MindrianOS impact:** The plugin has 5 Stop hooks and 1 SubagentStop hook; the card-before-answer gate reads the transcript. Not claimed fixed for us until a Desktop test. Dormant.
+
+### 2.1.325 (date not in fetched fields)
+- **Domain:** code
+- **Change:** Scheduled tasks and the loop command now ask before they run a skill that declares allowed-tools or hooks, unless Skill(name) is in permissions.allow. 59 shipped skills declare allowed-tools, so an unattended run stops at a prompt.
+- **MindrianOS impact:** 59 shipped skills declare allowed-tools, so an unattended scheduled run of one stops at a prompt (`commands/scheduled-tasks.md`). Dormant.
+
+### 2.1.323 (date not in fetched fields)
+- **Domain:** plugins_mcp
+- **Change:** plugin.json can declare engines claude-code. A plugin outside its stated Claude Code version range is not installed, updated or loaded. A floor for the hook and MCP features this plugin needs; plugin.json has no engines field today.
+- **MindrianOS impact:** A floor for the hook and MCP features the plugin needs. `.claude-plugin/plugin.json` has no engines field today. Dormant.
+
+### 2.1.323 (date not in fetched fields)
+- **Domain:** code
+- **Change:** claude plugin validate now type checks a plugin's TypeScript hooks module. Each finding is a warning and --strict fails on it. The mos-face mod ships typed hooks; run validate --strict before a release.
+- **MindrianOS impact:** The mos-face mod (`hooks/mos-face.json`) ships typed hooks. Run validate --strict before a release. Dormant.
 
 ### 2.1.321 (date not in fetched fields)
 - **Domain:** code

@@ -7,6 +7,10 @@
  * 2.1.321 from the second live run of the ask-first radar fetch (2026-11-09).
  * The CHANGELOG has no 2.1.320 entry, so 2.1.321 is the only version newer than
  * 2.1.319.
+ * Quick 261212-rdr advanced the mark to 2.1.346; the mark, fetch time, fetch
+ * coverage and doctor lag arms (P5, P6, P8, P9) now check the 2.1.321 state as
+ * history (to is at or above 2.1.321) and the coverage_gap keeps the 2.1.321
+ * sentence after the newer one.
  *
  * Arms:
  *   P1 four rows exist once each with exact version, domain, destination, status
@@ -109,10 +113,10 @@ for (const [cap, , , dest] of TABLE) {
 }
 
 console.log('P5 ledger_covers');
-check('P5 to is 2.1.321', lc.to === '2.1.321', String(lc.to));
-check('P5 installed_claude_version is 2.1.321', lc.installed_claude_version === '2.1.321', String(lc.installed_claude_version));
+check('P5 to is at or above 2.1.321 (advanced by quick 261212-rdr)', cmp(String(lc.to), '2.1.321') >= 0, String(lc.to));
+check('P5 installed_claude_version is at or above 2.1.321', cmp(String(lc.installed_claude_version), '2.1.321') >= 0, String(lc.installed_claude_version));
 check('P5 from is 2.1.128', lc.from === '2.1.128');
-check('P5 fetched_at is the audit record time', lc.fetched_at === '2026-11-09T19:51:53Z', String(lc.fetched_at));
+check('P5 fetched_at is an ISO time on or after the 2.1.321 audit record', typeof lc.fetched_at === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(lc.fetched_at) && lc.fetched_at >= '2026-11-09T19:51:53Z', String(lc.fetched_at));
 
 console.log('P6 fetch_coverage');
 const fc = lc.fetch_coverage;
@@ -120,11 +124,11 @@ check('P6 is an object', !!fc && typeof fc === 'object' && !Array.isArray(fc));
 if (fc && typeof fc === 'object') {
   check('P6 method is script', fc.method === 'script', String(fc.method));
   check('P6 complete is true', fc.complete === true);
-  check('P6 newest_read 2.1.321', fc.newest_read === '2.1.321', String(fc.newest_read));
-  check('P6 oldest_read 2.1.321', fc.oldest_read === '2.1.321', String(fc.oldest_read));
-  check('P6 chars_read 1192343', fc.chars_read === 1192343, String(fc.chars_read));
-  check('P6 chars_total 1192343', fc.chars_total === 1192343, String(fc.chars_total));
-  check('P6 checked_at 2026-11-09', fc.checked_at === '2026-11-09', String(fc.checked_at));
+  check('P6 newest_read is at or above 2.1.321', cmp(String(fc.newest_read), '2.1.321') >= 0, String(fc.newest_read));
+  check('P6 oldest_read is at or above 2.1.321', cmp(String(fc.oldest_read), '2.1.321') >= 0, String(fc.oldest_read));
+  check('P6 chars_read is at least 1192343', Number.isInteger(fc.chars_read) && fc.chars_read >= 1192343, String(fc.chars_read));
+  check('P6 chars_total equals chars_read', fc.chars_total === fc.chars_read, String(fc.chars_total));
+  check('P6 checked_at on or after 2026-11-09', typeof fc.checked_at === 'string' && fc.checked_at >= '2026-11-09', String(fc.checked_at));
 }
 
 console.log('P7 highest row');
@@ -143,7 +147,7 @@ check('P7 no duplicate capability ids', new Set(ids).size === ids.length);
 
 console.log('P8 coverage_gap');
 const gap = typeof lc.coverage_gap === 'string' ? lc.coverage_gap : '';
-check('P8 coverage_gap starts with the 2.1.321 sentence', /^2026-11-09: Claude Code 2\.1\.321 /.test(gap), gap.slice(0, 60));
+check('P8 coverage_gap keeps the 2.1.321 sentence', /2026-11-09: Claude Code 2\.1\.321 /.test(gap), gap.slice(0, 60));
 for (const needle of [
   '2.1.320',
   '1192343',
@@ -171,9 +175,9 @@ console.log('P9 doctor lag');
   check('P9 ledger lag against the installed version is within the limit of 20', lag >= 0 && lag <= LIMIT, 'lag ' + lag);
   const saved = process.env.MINDRIAN_LEDGER_MAX_VERSION_LAG;
   delete process.env.MINDRIAN_LEDGER_MAX_VERSION_LAG;
-  const res = mod.check({ installed_version: '2.1.321' });
+  const res = mod.check({ installed_version: String(lc.installed_claude_version) });
   if (saved !== undefined) process.env.MINDRIAN_LEDGER_MAX_VERSION_LAG = saved;
-  check('P9 the doctor organ reads ok at installed 2.1.321', res && res.status === 'ok', JSON.stringify(res));
+  check('P9 the doctor organ reads ok at the recorded installed version', res && res.status === 'ok', JSON.stringify(res));
 }
 
 console.log('P10 schema and freshness regression');

@@ -9,18 +9,18 @@
   ],
   "ledger_covers": {
     "from": "2.1.128",
-    "to": "2.1.321",
-    "fetched_at": "2026-11-09T19:51:53Z",
-    "installed_claude_version": "2.1.321",
-    "coverage_gap": "2026-11-09: Claude Code 2.1.321 was screened from the second live run of the ask-first radar fetch (one public GET, 1192343 of 1192343 characters read, complete, 118 bullets, 4 rows added). The file has no 2.1.320 entry, so 2.1.321 is the only version newer than 2.1.319. Two no-action items, read and not rowed: the Fable 5.2 model addition (the project never pins or uses a Fable model; agents use model inherit), and the Cowork rule that a PostToolUse hook can no longer replace the AskUserQuestion answer (hooks/hooks.json has no PostToolUse hook that matches AskUserQuestion; its PostToolUse matchers are Write|Edit|MultiEdit, Grep|Glob and a Brain tool pattern). The ledger now covers 2.1.128 through 2.1.321 with no unscreened range. 2026-11-08: Claude Code 2.1.319 was screened from the first live run of the ask-first radar fetch (one public GET, 1175667 of 1175667 characters read, complete, 146 bullets, 4 rows added). 2026-11-07: Claude Code 2.1.288 through 2.1.318 were screened from a full local read of the main CHANGELOG.md. The file has no entry for 2.1.297, 2.1.298, 2.1.313 and 2.1.315. The ledger now covers 2.1.128 through 2.1.319 with no unscreened range. Earlier note: Closed 2026-10-02: 2.1.247 through 2.1.280 were screened from the GitHub release notes (github.com/anthropics/claude-code/releases), because the main CHANGELOG.md only carries 2.1.281 and later. No release tag exists for 2.1.249, 2.1.253 to 2.1.256, 2.1.262, 2.1.264 or 2.1.279. The ledger now covers 2.1.128 through 2.1.287 with no unscreened range.",
+    "to": "2.1.346",
+    "fetched_at": "2026-12-12T05:08:42Z",
+    "installed_claude_version": "2.1.346",
+    "coverage_gap": "2026-12-12: Claude Code 2.1.322 through 2.1.346 were screened from the third live run of the ask-first radar fetch (one public GET, 1622825 of 1622825 characters read, complete, 3129 bullets, 10 rows added). The file has no entry for 2.1.324, 2.1.338, 2.1.342, 2.1.343 and 2.1.344. No-action items, read and not rowed: the 2.1.345 auto mode rule that ignores approvals from hooks of skills, commands and agents (no shipped skill, command or agent frontmatter declares hooks; plugin hooks still approve), the 2.1.323 deprecation of the plugin agent setting (plugin.json has no agent key), and the 2.1.332 PreSkillShellCommand hook event (one shipped file uses an inline shell command). Most other bullets are VS Code, self-hosted runner, gateway, cloud session, mod UI and terminal display lines with no shipped repo surface. The ledger now covers 2.1.128 through 2.1.346 with no unscreened range. 2026-11-09: Claude Code 2.1.321 was screened from the second live run of the ask-first radar fetch (one public GET, 1192343 of 1192343 characters read, complete, 118 bullets, 4 rows added). The file has no 2.1.320 entry, so 2.1.321 is the only version newer than 2.1.319. Two no-action items, read and not rowed: the Fable 5.2 model addition (the project never pins or uses a Fable model; agents use model inherit), and the Cowork rule that a PostToolUse hook can no longer replace the AskUserQuestion answer (hooks/hooks.json has no PostToolUse hook that matches AskUserQuestion; its PostToolUse matchers are Write|Edit|MultiEdit, Grep|Glob and a Brain tool pattern). The ledger now covers 2.1.128 through 2.1.321 with no unscreened range. 2026-11-08: Claude Code 2.1.319 was screened from the first live run of the ask-first radar fetch (one public GET, 1175667 of 1175667 characters read, complete, 146 bullets, 4 rows added). 2026-11-07: Claude Code 2.1.288 through 2.1.318 were screened from a full local read of the main CHANGELOG.md. The file has no entry for 2.1.297, 2.1.298, 2.1.313 and 2.1.315. The ledger now covers 2.1.128 through 2.1.319 with no unscreened range. Earlier note: Closed 2026-10-02: 2.1.247 through 2.1.280 were screened from the GitHub release notes (github.com/anthropics/claude-code/releases), because the main CHANGELOG.md only carries 2.1.281 and later. No release tag exists for 2.1.249, 2.1.253 to 2.1.256, 2.1.262, 2.1.264 or 2.1.279. The ledger now covers 2.1.128 through 2.1.287 with no unscreened range.",
     "fetch_coverage": {
       "method": "script",
       "complete": true,
-      "newest_read": "2.1.321",
-      "oldest_read": "2.1.321",
-      "chars_read": 1192343,
-      "chars_total": 1192343,
-      "checked_at": "2026-11-09"
+      "newest_read": "2.1.346",
+      "oldest_read": "2.1.322",
+      "chars_read": 1622825,
+      "chars_total": 1622825,
+      "checked_at": "2026-12-12"
     }
   },
   "entries": [
@@ -756,6 +756,106 @@
       "destination": ".claude-plugin/plugin.json",
       "status": "no-op",
       "evidence": "CHANGELOG.md 2.1.321 (read 2026-11-09); grep over commands/ and skills/ file names and frontmatter name fields (113 commands, 125 skill folders, 231 name fields) found no non-ASCII character"
+    },
+    {
+      "capability": "plugin-engines-claude-code-version-range",
+      "version": "2.1.323",
+      "date": null,
+      "domain": "plugins_mcp",
+      "leverage": "plugin.json can declare engines claude-code. A plugin outside its stated Claude Code version range is not installed, updated or loaded. A floor for the hook and MCP features this plugin needs; plugin.json has no engines field today.",
+      "destination": ".claude-plugin/plugin.json",
+      "status": "dormant",
+      "evidence": "CHANGELOG.md 2.1.323 (read 2026-12-12); .claude-plugin/plugin.json has no engines key; the plugin agent setting was deprecated in the same version and plugin.json has no agent key"
+    },
+    {
+      "capability": "plugin-validate-typescript-hooks-module-check",
+      "version": "2.1.323",
+      "date": null,
+      "domain": "code",
+      "leverage": "claude plugin validate now type checks a plugin's TypeScript hooks module. Each finding is a warning and --strict fails on it. The mos-face mod ships typed hooks; run validate --strict before a release.",
+      "destination": "hooks/mos-face.json",
+      "status": "dormant",
+      "evidence": "CHANGELOG.md 2.1.323 (read 2026-12-12); .claude-plugin/plugin.json lists hooks/mos-face.json and a types field for lib/mos-face"
+    },
+    {
+      "capability": "scheduled-tasks-ask-before-skill-with-allowed-tools",
+      "version": "2.1.325",
+      "date": null,
+      "domain": "code",
+      "leverage": "Scheduled tasks and the loop command now ask before they run a skill that declares allowed-tools or hooks, unless Skill(name) is in permissions.allow. 59 shipped skills declare allowed-tools, so an unattended run stops at a prompt.",
+      "destination": "commands/scheduled-tasks.md",
+      "status": "dormant",
+      "evidence": "CHANGELOG.md 2.1.325 (read 2026-12-12); grep of skills/*/SKILL.md found 59 files with an allowed-tools field"
+    },
+    {
+      "capability": "desktop-stop-hook-transcript-last-reply-fix",
+      "version": "2.1.331",
+      "date": null,
+      "domain": "desktop_cowork",
+      "leverage": "Fixed: Stop hooks that read the transcript missed the last reply in Claude Desktop; SubagentStop hooks now wait for it too. The plugin has 5 Stop hooks and 1 SubagentStop hook. Not claimed fixed for us until a Desktop test.",
+      "destination": "hooks/hooks.json",
+      "status": "dormant",
+      "evidence": "CHANGELOG.md 2.1.331 (read 2026-12-12); hooks/hooks.json declares 5 Stop and 1 SubagentStop hooks; scripts/card-before-answer-hook.cjs reads transcript_path"
+    },
+    {
+      "capability": "mods-session-state-and-engine-state-events",
+      "version": "2.1.333",
+      "date": null,
+      "domain": "code",
+      "leverage": "Mods gain session.state (busy, waiting, idle), session.load, ui.key, a Placeholder render site and read-only engine state (permission mode, MCP servers, loaded plugins). Wildcard and session hooks start to hear the new events.",
+      "destination": "hooks/mos-face.json",
+      "status": "dormant",
+      "evidence": "CHANGELOG.md 2.1.333 (read 2026-12-12); lib/mos-face/dist registers session.start; check that the face handlers ignore events they do not expect"
+    },
+    {
+      "capability": "plugin-sessionstart-hook-late-load-fix",
+      "version": "2.1.334",
+      "date": null,
+      "domain": "code",
+      "leverage": "Fixed: a plugin SessionStart hook was skipped in terminal and background sessions when the plugin loaded after the session started. A mod on that event can now hear it twice. Check that each start hook tolerates a second call.",
+      "destination": "hooks/hooks.json",
+      "status": "dormant",
+      "evidence": "CHANGELOG.md 2.1.334 (read 2026-12-12); hooks/hooks.json declares 9 SessionStart hooks and the mos-face mod listens on session.start"
+    },
+    {
+      "capability": "interrupt-hook-event",
+      "version": "2.1.335",
+      "date": null,
+      "domain": "code",
+      "leverage": "New Interrupt hook event fires when a turn is interrupted and says whether a person, another session or the system stopped it. A candidate for the Stop close-out to save room state on an interrupted turn.",
+      "destination": "hooks/hooks.json",
+      "status": "dormant",
+      "evidence": "CHANGELOG.md 2.1.335 (read 2026-12-12); hooks/hooks.json has no Interrupt entry; the Stop close-out does not run on an interrupted turn today"
+    },
+    {
+      "capability": "skill-command-agent-frontmatter-64kb-limit",
+      "version": "2.1.340",
+      "date": null,
+      "domain": "plugins_mcp",
+      "leverage": "Skills, commands and agents from a project or plugin do not load when their frontmatter is over 64 KB; /status names the file. The largest shipped frontmatter is about 5 KB. No action.",
+      "destination": "skills/value-proposition/SKILL.md",
+      "status": "no-op",
+      "evidence": "CHANGELOG.md 2.1.340 (read 2026-12-12); a scan of commands, skills and agents found the largest frontmatter at 5253 bytes in skills/value-proposition/SKILL.md"
+    },
+    {
+      "capability": "hook-input-model-and-context-window-size",
+      "version": "2.1.345",
+      "date": null,
+      "domain": "code",
+      "leverage": "Tool, permission and Stop hooks now receive the model and context_window.context_window_size. The Stop gate and the cascade hooks can read the real window size instead of a guess.",
+      "destination": "hooks/hooks.json",
+      "status": "dormant",
+      "evidence": "CHANGELOG.md 2.1.345 (read 2026-12-12); hooks/hooks.json declares 6 PreToolUse, 10 PostToolUse and 5 Stop hooks"
+    },
+    {
+      "capability": "plugin-bin-folder-validate-note-claude-ai",
+      "version": "2.1.346",
+      "date": null,
+      "domain": "desktop_cowork",
+      "leverage": "2.1.336 made claude plugin validate warn on files in bin/, which claude.ai refuses, and fail under --strict. 2.1.346 makes it a note. bin/ still holds cli.js and five shims, so the claude.ai upload path stays at risk.",
+      "destination": "bin/cli.js",
+      "status": "dormant",
+      "evidence": "CHANGELOG.md 2.1.336 and 2.1.346 (read 2026-12-12); bin/ holds cli.js and five forwarding shims (Phase 369.1); the 2.1.346 line does not say claude.ai now accepts bin/"
     }
   ]
 }
