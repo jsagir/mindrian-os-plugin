@@ -142,10 +142,62 @@ function sessionRoomShape() {
   try {
     const built = shapePacket.buildShapePacket({ roomDir: room.roomDir });
     const v = (built && built.shape) ? shapePacket.validateShapePacket(built.shape) : null;
-    return { shape: (v && v.ok === true) ? built.shape : null, lexicon_scope: 'session' };
+    return { shape: (v && v.ok === true) ? built.shape : null, lexicon_scope: 'session', roomDir: room.roomDir };
   } catch (_e) {
-    return { shape: null, lexicon_scope: 'session' };
+    return { shape: null, lexicon_scope: 'session', roomDir: room.roomDir };
   }
+}
+
+// ---------------------------------------------------------------------------
+// Phase 409 P5 (409-DESIGN.md r5, Sections 7, 11 and 12; branch Y): Theo's
+// method material on brain_ask. The reader (lib/brain/method-context-reader.cjs)
+// is loaded on first use, so the connect path does not pay for it.
+//   - Auto path: when the composed chain is ok and no method_view is given, the
+//     reader may attach method_context (the first framework of next_gate, its
+//     pinned recipe step and its one warning). It attaches nothing when no part
+//     is served, so the reply then stays byte-identical.
+//   - method_view {name, depth}: read on this machine, started before ask() and
+//     run in parallel with it; attached on every return branch, never null.
+// Only pinned recipe ids and canonical framework names reach the wire (Part 8);
+// method_view itself never leaves this machine (the guard strips it, Section 18).
+// method_context is set last, so it is always the last key of the envelope.
+// ---------------------------------------------------------------------------
+let _methodReader = null;
+function methodReader() {
+  if (!_methodReader) _methodReader = require('../lib/brain/method-context-reader.cjs');
+  return _methodReader;
+}
+
+function startMethodView(methodView, roomDir) {
+  return Promise.resolve()
+    .then(() => methodReader().methodContextForAsk({ envelope: null, roomDir: roomDir, methodView: methodView }))
+    .catch(() => null);
+}
+
+async function attachMethodView(env, mvPromise, methodView) {
+  let mc = await mvPromise;
+  if (!mc) {
+    try {
+      mc = require('../lib/core/theo-method-context.cjs').buildMethodContext({
+        view: methodView && methodView.depth === 'full' ? 'full' : 'next_step', status: 'unavailable', methodView: true,
+      });
+    } catch (_e) {
+      mc = null;
+    }
+  }
+  if (mc) env.method_context = mc;
+  return env;
+}
+
+async function attachAuto(env, roomDir) {
+  if (!env || !env.grounding || env.grounding.chain_status !== 'ok') return env;
+  try {
+    const mc = await methodReader().methodContextForAsk({ envelope: env, roomDir: roomDir });
+    if (mc) env.method_context = mc;
+  } catch (_e) {
+    // The auto path never fails the reply: no key is set.
+  }
+  return env;
 }
 
 const pluginRoot = path.resolve(__dirname, '..');
@@ -236,7 +288,7 @@ const server = new McpServer({ name: 'mindrian-brain', version: version });
 server.registerTool(
   'brain_ask',
   {
-    description: 'Ask the remote teaching graph a natural-language methodology question. Routing happens server-side. Returns a DirectiveEnvelope whose directive and next_gate are composed from the graph-grounded rows behind the answer plus a recommended framework chain; grounding.rows names the rows the answer stands on, and an empty grounding.rows means thin footing, not a clean answer. Reach for this first for an open methodology question; use brain_search when you already know the topic and want matching nodes directly. The optional shape argument is a closed-vocabulary problem shape; the value you pass is ignored: the shape that leaves this machine is built from the room bound to this session, never from the model, and no shape leaves when no session owns a room (Canon Part 8).',
+    description: 'Ask the remote teaching graph a natural-language methodology question. Routing happens server-side. Returns a DirectiveEnvelope whose directive and next_gate are composed from the graph-grounded rows behind the answer plus a recommended framework chain; grounding.rows names the rows the answer stands on, and an empty grounding.rows means thin footing, not a clean answer. Reach for this first for an open methodology question; use brain_search when you already know the topic and want matching nodes directly. The optional shape argument is a closed-vocabulary problem shape; the value you pass is ignored: the shape that leaves this machine is built from the room bound to this session, never from the model, and no shape leaves when no session owns a room (Canon Part 8). Optional method_view names a recipe title or a method name shown in an earlier method_context, to read that recipe or method; it never leaves this machine.',
     inputSchema: z.strictObject({
       question: z.string().describe('A methodology question (generic framework handles only -- never user artifacts or personal data per Canon Part 8).'),
       // Plan 392-12: enum members only (z.enum of the vocabulary lists, no
@@ -251,13 +303,22 @@ server.registerTool(
         domain_tag: z.enum(SHAPE_VOCAB.domain_tag),
         constraint_categories: z.array(z.enum(SHAPE_VOCAB.constraint_categories)).max(shapePacket.CONSTRAINT_CATEGORIES_MAX),
       }).optional().describe('Optional closed-vocabulary problem shape (schema_version 1). Ignored: the shape on the wire is built from the room bound to this session, never from the model.'),
+      // Phase 409 P5 (branch Y): strict, two keys, no pin-built enum and no regex.
+      method_view: z.strictObject({
+        name: z.string().min(1).max(128),
+        depth: z.enum(['next_step', 'full']),
+      }).optional(),
     }),
   },
-  async ({ question, shape }) => {
+  async ({ question, shape, method_view }) => {
     // Plan 392-12 (T-392-34): the model-supplied shape is ignored. The shape
     // on the wire is the room-built packet of this session's bound room, or
     // none (bare call) when no session id owns a room.
     const roomShape = sessionRoomShape();
+    const roomDir = typeof roomShape.roomDir === 'string' ? roomShape.roomDir : null;
+    // Phase 409 P5: the method_view read starts before ask() and runs beside it.
+    const mvPromise = method_view !== undefined ? startMethodView(method_view, roomDir) : null;
+    const finish = async (env) => asContent(mvPromise ? await attachMethodView(env, mvPromise, method_view) : await attachAuto(env, roomDir));
     const raw = await brainClient.ask(question, roomShape.shape ? { shape: roomShape.shape } : {});
     if (raw == null) {
       // Phase 250-01 (HONEST-01): a transport failure is an honest
@@ -266,7 +327,7 @@ server.registerTool(
       // pass-through, so the envelope carries kind='unreachable' and an
       // honest reason.
       const refusal = refusalResponse('unreachable', { tool: 'brain_ask' });
-      return asContent(wrapDirective({
+      return finish(wrapDirective({
         directive: { guided: { questions: [], framework: null, stage: 'tier_0_' + refusal.kind } },
         next_gate: { sub_shape: 'F.1', options: refusal.next_moves.slice() },
         refusal: refusal,
@@ -291,7 +352,7 @@ server.registerTool(
     // into refusalResponse; the question text is never echoed.
     if (raw && typeof raw === 'object' && raw.error === 'egress_blocked') {
       const refusal = honestRefusal(raw, 'brain_ask');
-      return asContent(wrapDirective({
+      return finish(wrapDirective({
         directive: { guided: { questions: [], framework: null, stage: 'tier_0_' + refusal.kind } },
         next_gate: { sub_shape: 'F.1', options: refusal.next_moves.slice() },
         refusal: refusal,
@@ -303,7 +364,7 @@ server.registerTool(
       raw.grounding.model_shape_ignored = true;
     }
     const signals = (raw && typeof raw === 'object' && raw.mode_signals) ? raw.mode_signals : {};
-    return asContent(wrapDirective(raw, signals));
+    return finish(wrapDirective(raw, signals));
   }
 );
 

@@ -442,3 +442,32 @@ test('Arm 8 (Part 8): only the named Theo fields are copied into grounding; a ca
     'evidence', 'grounding_order', 'option_order', 'problem_type', 'problem_type_source', 'rows', 'rung_source', 'source',
   ]);
 });
+
+// ---------------------------------------------------------------------------
+// Arm 9 (Phase 409 P5, design Section 12): the composer deletes a Theo-sent
+// method_context beside query_terms, on the success path and on the catch
+// path. Only the brain_ask shim sets the key (tests/test-tr-shim.cjs).
+// ---------------------------------------------------------------------------
+test('Arm 9 (409 P5): a method_context on the Theo payload never survives the composer', async () => {
+  const brainClient = freshBrainClient('test-key-409-p5-arm9');
+  const payload = shapedAskPayload();
+  payload.method_context = { say: ['CANARY409COMPOSE'] };
+  const ok = await brainClient._test._composeTheoAsk(payload, 'q', {
+    recommendChain: async () => shapedChainReply(fullChainCoverage()),
+    query: async () => COMMAND_RECORDS,
+  }, { rung: 'IllDefined' });
+  assert.equal('method_context' in ok, false);
+  assert.equal(ok.grounding.chain_status, 'ok');
+  const explodingStep = new Proxy({ step: 1, rank: 1, framework: 'Boom' }, {
+    get(target, prop) {
+      if (prop === 'degree') throw new Error('simulated degree-accessor failure');
+      return target[prop];
+    },
+  });
+  const caught = await brainClient._test._composeTheoAsk(payload, 'q', {
+    recommendChain: async () => ({ chain: [explodingStep] }),
+    query: async () => ({ records: [] }),
+  }, { rung: 'UnDefined' });
+  assert.equal('method_context' in caught, false);
+  assert.equal(JSON.stringify(caught).includes('CANARY409COMPOSE'), false);
+});

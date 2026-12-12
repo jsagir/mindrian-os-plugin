@@ -135,6 +135,9 @@ test('Arm 4: a canary on an unknown top-level key never reaches the envelope (no
       question: CANARY,
       cypher: CANARY,
       raw_answer: CANARY,
+      // Phase 409 P5: a Theo-sent method_context never reaches the envelope; only the shim sets it
+      // (tests/test-tr-shim.cjs A7, the Arm 7 of this file, and H7).
+      method_context: { say: [CANARY], how_to: CANARY },
     },
     {}
   );

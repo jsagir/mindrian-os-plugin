@@ -405,7 +405,9 @@ test('C12: howToFor', () => {
   M._resetProcessNote();
 });
 
-test('C13: the reader skeleton re-exports resolve and return null', async () => {
+// P5 (2026-12-12): methodContextForAsk is filled (tests/test-tr-shim.cjs holds its legs); a call with no chain
+// and no method_view still resolves to null. methodContextForPull stays the skeleton until P6b.
+test('C13: the reader re-exports resolve; no chain and no method_view give null; the pull side is still the skeleton', async () => {
   const cr = require(path.join(ROOT, 'lib', 'brain', 'chain-recommender.cjs'));
   const reader = require(path.join(ROOT, 'lib', 'brain', 'method-context-reader.cjs'));
   assert.equal(typeof cr.methodContextForPull, 'function');
@@ -417,7 +419,7 @@ test('C13: the reader skeleton re-exports resolve and return null', async () => 
   const src = fs.readFileSync(path.join(ROOT, 'lib', 'brain', 'method-context-reader.cjs'), 'utf8');
   const code = src.split('\n').map((l) => l.replace(/\/\/.*$/, '')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.ok(!/\b(is|ensure)Available\s*\(/.test(code), 'an availability guard in the reader');
-  assert.ok(!/require\s*\(/.test(code), 'the skeleton requires a module');
+  assert.ok(/function methodContextForPull\(_args\) \{\s*return Promise\.resolve\(null\);\s*\}/.test(code), 'the pull side is the P4 skeleton until P6b');
 });
 
 test('C14: composeSayLines, line by line', () => {
