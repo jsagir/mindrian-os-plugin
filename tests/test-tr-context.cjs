@@ -396,8 +396,12 @@ test('C8: the selector order equals the theo_find_job order for all 20 job ids',
     if (tc.length === 0) assert.equal(t, null, job);
     else assert.deepEqual(t, { kind: 'recipe_offer', recipe_id: tc[0], job_id: job }, job);
     if (tc.length > 1) {
-      const t2 = M.selectMethodTarget({ goalJobId: job, frameworks: [], pin: PIN, isOffered: (id) => id === tc[0] });
-      assert.equal(t2.recipe_id, tc[1], job + ' skips an offered recipe');
+      // P8 (OR-A, literal): one offer per room and job. When any matching recipe was offered, no other recipe of
+      // the job is offered (it was "skips an offered recipe" before P8).
+      for (const offeredId of tc) {
+        const t2 = M.selectMethodTarget({ goalJobId: job, frameworks: [], pin: PIN, isOffered: (id) => id === offeredId });
+        assert.equal(t2, null, job + ': ' + offeredId + ' offered stops every recipe of the job');
+      }
     }
   }
   // Every match offered, or a throw: the framework fallback.

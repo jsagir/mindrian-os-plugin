@@ -806,6 +806,44 @@ check('T4 two real processes: A offers, the real on-stop writes 1 row (...:stop-
   assert(rowsOf(room).length === 1, 'still exactly 1 row');
 });
 
+// ---- Phase 409 P8, CTO decision 1 (owner rule OR-A, literal): one recipe offer per room and JOB ----------------
+// Live run 5 step 7: goal compare-options is held by decision-audit and minto-opportunity-pyramid; after the
+// decision-audit offer a later session offered the minto recipe for the same job. The match is now on the job.
+check('T13 one offer per room and job: a row or a note for one recipe stops every other recipe for that job', async () => {
+  await pullSetup();
+  freshState();
+  stubReplies();
+  const job = 'compare-options';
+  const matched = PIN.recipes.filter((r) => r.user_jobs.indexOf(job) !== -1).map((r) => r.recipe_id).sort();
+  assert(JSON.stringify(matched) === JSON.stringify(['decision-audit', 'minto-opportunity-pyramid']), 'two recipes hold the job: ' + matched);
+  // The row side: one row for decision-audit answers for minto too; another job stays free.
+  const room = goalRoom('t13-room', job);
+  const w = offersMod.recordOffers(room, [{ recipe_id: 'decision-audit', job_id: job }], { via: 'close-out' });
+  assert(w.written === 1, 'one row written');
+  assert(offersMod.isOffered(room, 'minto-opportunity-pyramid', job) === true, 'the job row answers for the other recipe');
+  assert(offersMod.isOffered(room, 'decision-audit', 'decide-pursue') === false, 'another job is not offered');
+  // recordOffers: a second recipe for a recorded job writes nothing; two recipes for one new job write one row.
+  const w2 = offersMod.recordOffers(room, [{ recipe_id: 'minto-opportunity-pyramid', job_id: job }], { via: 'close-out' });
+  assert(w2.written === 0 && w2.skipped === 0, 'no second row for the job: ' + JSON.stringify(w2));
+  const w3 = offersMod.recordOffers(room, [{ recipe_id: 'decision-audit', job_id: 'decide-pursue' }, { recipe_id: 'file-a-source', job_id: 'decide-pursue' }], { via: 'close-out' });
+  assert(w3.written === 1, 'one row per new job: ' + JSON.stringify(w3));
+  const rows = rowsOf(room);
+  assert(rows.length === 2, 'two rows in all, got ' + rows.length);
+  assert(rows.every((r) => typeof r.properties.recipe_id === 'string' && r.properties.recipe_id.length > 0), 'the row keeps its recipe_id for provenance');
+  // The pull: no recipe offer for the job and no recipe read on the wire.
+  capture.resetCaptured();
+  const out = await pullVia(room);
+  assert(!out.method_context || out.method_context.kind !== 'recipe_offer', 'no offer for the job: ' + JSON.stringify(out.method_context));
+  assert(methodReads().filter((c) => c.name === 'method_recipe' && c.arguments.recipe_id !== 'decision-audit').length === 0, 'no read of the other recipe');
+  // The note side (hookless surfaces, one process): a note for one recipe answers for the other.
+  freshState();
+  const room2 = goalRoom('t13-room-2', job);
+  offersMod.noteOffered(room2, 'decision-audit', job);
+  assert(offersMod.isOffered(room2, 'minto-opportunity-pyramid', job) === true, 'the note answers for the other recipe');
+  offersMod.noteOffered(room2, 'minto-opportunity-pyramid', job);
+  assert(offersMod.takeNoted(room2).length === 1, 'the note keeps one offer per job');
+});
+
 (async () => {
   await runAll();
   if (CAP) { try { await capture.stopCaptureServer(CAP.server); } catch (_e) { /* tolerant */ } }

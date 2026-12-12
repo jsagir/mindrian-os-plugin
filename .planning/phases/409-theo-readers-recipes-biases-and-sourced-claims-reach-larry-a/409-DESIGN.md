@@ -175,6 +175,8 @@ Callers of the write side:
    The grep runs in bash, so a Stop with no offer in the tail starts no node process (D5). Process substitution, not a pipe: on-stop runs `set -euo pipefail` (:22), and in `tail | grep -q` an early grep exit can give tail SIGPIPE, so the pipe fails and the record is lost (E1). The flag branch (:60-147) is not changed.
 2. Flag branch and hookless surfaces. `closeOutRoom(roomDir, sessionId, opts)` gains an optional third argument `{ transcriptPath }`; `handleStopEvent` passes `ctx.transcript_path` (stop-gate-handler.cjs:593 calls `closeOutRoom(roomDir, sessionId)` today). New sibling `_closeOutRecipeOffers(roomDir, transcriptPath)` after `_closeOutEurekaFireOnce` (stop-gate-handler.cjs:422): offers from the transcript when a path is given, plus `takeNoted(roomDir)`, then `recordOffers(..., {via: 'close-out'})`. Best effort, never throws. The return shape of closeOutRoom is unchanged. On a hookless surface (bridged Desktop chat) this runs only when the model calls `stop_gate_check`.
 
+P8 change (2026-12-12, CTO decision under owner rule OR-A, literal): the match is on room and job, not on recipe and job. `isOffered` is true when any row or note holds the job, whatever its recipe; `noteOffered` keeps one key per job; `recordOffers` writes no row for a job already recorded and only the first offer per job of a list; the row still stores `recipe_id` for provenance. Live run 5 step 7 showed why: goal compare-options is held by decision-audit and minto-opportunity-pyramid, and a later session offered the second recipe.
+
 Event type: one new member `theo_recipe_offered` in EVENT_TYPES (memory-events.cjs:10-~760, 108 members today, measured), the allowlist that `logEvent` enforces (:875-877). Not `reach_presented` (counted by goal-cadence.cjs:213 and gate-density-reader.cjs:97). Payload: two closed ids and the dedupe key, no text.
 
 Why the others lose: (b) and (c), Section 4.
@@ -216,7 +218,7 @@ In `methodContextForPull`:
 1. No room, or `goalJob.state !== 'set'`: no offer; go to step 8.
 2. Load the pin once per process (17). Pin absent: no offer, no fallback reads; return null (byte-identical reply).
 3. Match: pinned recipes whose `user_jobs` hold `goalJob.id`, ordered by `recipe_id` ascending (with one job the shared-tag count is always 1; this equals the `theo_find_job` order, TC@3ff97a0 theo-compose.js:217).
-4. Take the first match not `isOffered(roomDir, recipe_id, job_id)`. None: step 8.
+4. Take the first match not `isOffered(roomDir, recipe_id, job_id)`. None: step 8. P8 change (2026-12-12, OR-A literal): when any match is offered for the job, no recipe is offered (step 8); else the first match is taken.
 5. Start, in parallel and under one wait budget of 1,500 ms (9): `methodRecipe({recipe_id})` and, when the pinned `step_frameworks[0]` is non-empty, `methodBiases(step_frameworks[0][0])`. Mark the pull as "offer attempted".
 6. Live confirm (r2 F5): offer only when the recipe read is `served`, step 1 exists, and the live `user_jobs` holds the goal job. Else no offer and no note; step 8.
 7. Build the `recipe_offer` view (11). Call `offers.noteOffered(...)`. Return it.
