@@ -1,8 +1,8 @@
 {
   "snapshot_note": "Every live :Framework name read from Theo via lib/core/brain-client.cjs askOp ('list_frameworks'), not only the FEEDS_INTO-linked subset. Refresh with: node scripts/refresh-framework-names.cjs --live",
-  "snapshot_date": "2026-11-09",
+  "snapshot_date": "2026-12-12",
   "source": "theo list_frameworks via lib/core/brain-client.cjs askOp",
-  "source_sha256": "297318689ee9dbf255e0a095eb7b649aa1ba1adb56b96792bd8e331000be4373",
+  "source_sha256": "77fcb8b0e4aef6c79b300bc048f724448f3a0465b67cbc27c6bbff466c96fc06",
   "framework_names": [
     "10-10-10 Decision Method",
     "12 Leverage Points",
@@ -168,6 +168,7 @@
     "Four Actions Framework / Blue Ocean Strategy",
     "Four Lenses Innovation",
     "Four Lenses of Innovation",
+    "Four Things Settled",
     "Four-Box Business Model Framework",
     "Framework for Question and Answer Clarification",
     "Futures Wheel",
@@ -207,6 +208,7 @@
     "Insight Psychology",
     "Intensive Searching",
     "Interactive Planning",
+    "Intersectional Innovations (The Medici Effect)",
     "Invention Disclosure Strategic Framework",
     "IP Due Diligence Framework",
     "Is it Real / Problem Validation Framework",
@@ -281,6 +283,7 @@
     "Portfolio Approach",
     "Poverty",
     "Pre-mortem Analysis",
+    "Prior Art and Literature Review",
     "Problem Definition Transformation Framework",
     "Problem Taxonomy (Search Gradient)",
     "Problem Theory",
@@ -363,6 +366,10 @@
     "Systems Thinking",
     "Systems Thinking and Wicked Problems combined",
     "TAM/SAM/SOM",
+    "Technical Plan",
+    "Technical Plan Appendix A: ChemBE",
+    "Technical Plan Appendix B: ECE",
+    "Technical Plan Appendix C: CS",
     "Technology Adoption Lifecycle",
     "Technology brokering",
     "Technology Complex",
@@ -397,6 +404,7 @@
     "Tools vs Platforms Innovation",
     "Top-Down Approach",
     "Transformational Leadership",
+    "Trend Analysis",
     "Trend Correlation Engine",
     "Trend Detection Framework",
     "Trending to the Absurd",
@@ -437,8 +445,8 @@
   ],
   "stale_review": [],
   "theo_stamp": {
-    "mapped_by": "command-registry@2.0.0-beta.84",
-    "plugin_version": "2.0.0-beta.84",
-    "refreshed_at": "2026-11-09T21:58:51.449Z"
+    "mapped_by": "command-registry@2.0.0-beta.102",
+    "plugin_version": "2.0.0-beta.102",
+    "refreshed_at": "2026-12-12T05:10:21.115Z"
   }
 }
