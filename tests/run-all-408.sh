@@ -129,6 +129,11 @@ for t in "${NEIGHBOURS[@]}"; do
   run "neighbour: $t" node "$t"
 done
 
+# Theo reader checks.
+for t in pin readers context shim tripwire chat-text offer-read; do
+  run "Theo readers: $t" node "tests/test-tr-$t.cjs"
+done
+
 # Born-wired, projection, mirror, registry, harness, render and shape checks.
 run "check: connector registry" node scripts/build-connector-registry.cjs --check
 run "check: orchestration projection" node scripts/build-orchestration-projection.cjs --check
