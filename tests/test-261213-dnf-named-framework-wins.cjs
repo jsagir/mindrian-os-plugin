@@ -12,7 +12,7 @@
  *     choice stays in guided.chain_framework (only when it differs) and in
  *     next_gate.options, so no data is dropped. guided.framework_source says
  *     'named' or 'chain'.
- *  2. No mention row: guided.framework is the chain choice (today), source 'chain'.
+ *  2. No mention row: guided.framework is the chain choice (today), and the directive carries no source key (old-build shape).
  *  3. An ambiguous mention (two different names tie at the longest length):
  *     the chain choice stays, source 'chain'.
  *  4. The catch path and an empty chain also honour a single named mention.
@@ -93,7 +93,7 @@ test('no mention row keeps the chain choice (today)', async () => {
   const bc = freshBrainClient('k-dnf-5');
   const out = await bc._test._composeTheoAsk(payload([]), 'how do I find a problem', DEPS, { rung: 'IllDefined' });
   assert.equal(out.directive.guided.framework, 'Four Lenses');
-  assert.equal(out.directive.guided.framework_source, 'chain');
+  assert.equal(Object.prototype.hasOwnProperty.call(out.directive.guided, 'framework_source'), false); // chain path stays byte-identical to the old build (407 fixtures)
   assert.equal(Object.prototype.hasOwnProperty.call(out.directive.guided, 'chain_framework'), false);
 });
 
@@ -103,7 +103,7 @@ test('ambiguous mention (two names tie at the longest length) keeps the chain ch
   const b = { kind: 'framework', name: 'Gamma Method', tier: 'corpus', matched_via: 'alias' };
   const out = await bc._test._composeTheoAsk(payload([a, b]), 'alpha gamma method', DEPS, { rung: 'IllDefined' });
   assert.equal(out.directive.guided.framework, 'Four Lenses');
-  assert.equal(out.directive.guided.framework_source, 'chain');
+  assert.equal(Object.prototype.hasOwnProperty.call(out.directive.guided, 'framework_source'), false); // chain path stays byte-identical to the old build (407 fixtures)
 });
 
 test('empty chain and catch path still honour a single named mention', async () => {

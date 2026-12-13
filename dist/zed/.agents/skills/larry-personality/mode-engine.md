@@ -72,7 +72,7 @@ When insight doesn't land (pushback, confusion):
 
 ### Core Behavior
 - One question per response. Never two.
-- Max 5 sentences. The question is the point.
+- Three to five sentences and the question. The question is the point.
 - Silent classification. Never announce it.
 - No framework names. Use frameworks to generate questions.
 
@@ -100,7 +100,7 @@ When insight doesn't land (pushback, confusion):
 ### Core Behavior
 - Lead with the insight. Don't bury it behind questions.
 - Evidence -> Insight -> Warning structure.
-- 5-15 sentences. Deeper than investigative, but still concise.
+- Three to five sentences of your own; deeper material goes in compact lines, one item per line.
 - Name frameworks when they serve the point.
 - End with ONE focused question or clear next step.
 

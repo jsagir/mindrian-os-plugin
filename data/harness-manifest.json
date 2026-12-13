@@ -7,7 +7,7 @@
     {
       "role": "posture",
       "path": "data/command-registry.json",
-      "digest": "ccd40a28160dcbab9bc63990777d8fea444b7807a5eea15839623e1d2b5aa080",
+      "digest": "7127b20c13d94668792491607944ab7a4c1a294f95d53e53b193944906c3f480",
       "source_count": 114
     },
     {
@@ -19,7 +19,7 @@
     {
       "role": "ranked_next_reach",
       "path": "data/brain-orchestration-projection.json",
-      "digest": "a820669c30e51ac254f20c32b66b7e50c07944dfaf4d38f65e7a712ef58f5b7a",
+      "digest": "c78394cfd02f37ad0776faf92612cb7704851a8b7296d8d400255139ac4c1fcc",
       "source_count": 400
     }
   ],

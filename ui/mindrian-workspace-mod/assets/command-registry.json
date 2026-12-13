@@ -1833,7 +1833,7 @@
       "visibility": null,
       "frameworks": [
         "PEST Analysis",
-        "Macro Trends/Macro Trending"
+        "Macro Trends"
       ],
       "produces": "room/**/trends/*",
       "executable": null,
@@ -2052,7 +2052,7 @@
       "visibility": null,
       "frameworks": [
         "Mullins Model",
-        "Macro Trends/Macro Trending"
+        "Macro Trends"
       ],
       "produces": "room/**/mullins/*",
       "executable": null,
@@ -3791,7 +3791,7 @@
     "PEST Analysis": [
       "/mos:macro-trends"
     ],
-    "Macro Trends/Macro Trending": [
+    "Macro Trends": [
       "/mos:macro-trends",
       "/mos:mullins"
     ],

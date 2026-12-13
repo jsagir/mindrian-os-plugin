@@ -3931,10 +3931,10 @@
       "name": "Lean Canvas"
     },
     {
-      "id": "framework:Macro Trends/Macro Trending",
+      "id": "framework:Macro Trends",
       "kind": "framework",
       "methodology_tier": "pws",
-      "name": "Macro Trends/Macro Trending"
+      "name": "Macro Trends"
     },
     {
       "id": "framework:MECE (Mutually Exclusive, Collectively Exhaustive)",
@@ -4852,7 +4852,7 @@
     {
       "type": "OPERATES",
       "from": "command:/mos:macro-trends",
-      "to": "framework:Macro Trends/Macro Trending"
+      "to": "framework:Macro Trends"
     },
     {
       "type": "OPERATES",
@@ -4872,7 +4872,7 @@
     {
       "type": "OPERATES",
       "from": "command:/mos:mullins",
-      "to": "framework:Macro Trends/Macro Trending"
+      "to": "framework:Macro Trends"
     },
     {
       "type": "OPERATES",
