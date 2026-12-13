@@ -1,7 +1,17 @@
 ## [Unreleased] -- v2.0.0-beta.104 (in progress)
 
+This release makes Larry short and lets Theo's recipes reach your room. Larry now answers in two short sentences and one question, and lists go one item per line.
+
 ### Added
-- 
+- **Theo recipes reach Larry (Phase 409).** When your room has a goal that matches a Theo recipe, the next step offers that recipe once: its name, its first step and one warning, each method tagged with its source (PwS method, PwS sources or general method). Ask for the whole recipe and you get one line per step.
+- **One wording with Theo.** MindrianOS reads Theo's ready-made recipe lines when they pass every check, and composes the same lines itself when Theo cannot be reached.
+
+### Changed
+- **No walls of text (owner ruling, 2026-12-13).** Larry's default is at most two short sentences and one question, everywhere: the per-turn reminder, the agent, the voice guide and the reply check. In live runs the recipe offer fell from 214 to 94 words and the full recipe from 439 to 162.
+- **Shorter source words.** "PwS-approved", "PwS method", "PwS sources", "general method", "not reviewed", "one source".
+
+### Fixed
+- The pinned `brain_ask` contract snapshot now matches the tool, so the floor gate passes again.
 
 ## [2.0.0-beta.103] - 2026-12-12
 

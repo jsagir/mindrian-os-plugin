@@ -48,6 +48,10 @@ When the Brain has nothing structured for your question, Larry says so plainly a
 
 Tell Larry the job you want done. When Theo has a recipe that fits, Larry offers it once per room and job. He brings the next step, one warning when Theo has one, and tells you where each line comes from. Ask Larry for the whole recipe whenever you want it.
 
+### Short answers, no walls of text
+
+Larry answers in at most two short sentences and one question. Steps, options and sources come one item per line. Ask for a report, a list or a plan when you want more.
+
 ---
 
 ## Install
