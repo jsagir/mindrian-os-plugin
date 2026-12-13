@@ -1,4 +1,4 @@
-## [Unreleased] -- v2.0.0-beta.106 (in progress)
+## [2.0.0-beta.107] - 2026-12-13
 
 This release fixes the Claude Desktop upload and makes sure a release only ships files that were reviewed.
 
