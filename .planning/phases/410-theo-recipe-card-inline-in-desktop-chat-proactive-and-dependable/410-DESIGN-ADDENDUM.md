@@ -199,3 +199,12 @@ Visual-first (section 10) confirmed by the owner, with two changes to the refere
 - Rounded corners on every shape (not square).
 - Simple shapes only: no spirals, no ornate or fussy geometry. Clarity over decoration.
 - Motion is optional: when motion is not possible (host cannot animate, reduced-motion setting, render budget), show the complete still version of the same diagram. A still diagram is a pass; text only is still a failure.
+
+## 13. Theo dependency status (2026-12-13, from the theo-context coordinator)
+| Item | Status |
+|---|---|
+| Stage 3 | SIGNED_PENDING_DESKTOP at theo-context 90e26d9 (GATE3I.md); earliest MindrianOS pin |
+| Renderer API | mountInstrument(container, spec, { citations }); R10 trusted proof path; worksheet answers bind only with the controller's own write proof |
+| Director order | 1 Stage 4 world and release (2,000 B); 2 G0 Claude Desktop probe (updateModelContext in chat and with a folder, ui/message, tool-input-partial); 3 recipe card and thinking workspace (5,500 B, CognitiveUI v1.1, stable workId, one live instance per workId, no A2UI); 4 tests in Theo and MindrianOS against the approved mockup, text-only fallback fails |
+| Effect on 410 waves | 410-01 G0 shares the Theo G0 probe (run once, both lanes read the record). 410-02 starts on the signed card-stage commit (CognitiveUI v1.1) |
+| Open Desktop follow-ups | Storage across restart; two-answer Review turn |
