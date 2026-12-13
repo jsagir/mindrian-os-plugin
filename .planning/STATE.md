@@ -3,9 +3,9 @@ gsd_state_version: 1.0
 milestone: v2.1.0
 milestone_name: milestone
 status: executing
-stopped_at: "Phase 409 built and live-verified (run16 12/12); owner ruling 2026-12-13 no walls of text applied (b5ee4f639); H1 to H4 person checks open"
+stopped_at: "Phase 410 designed and locked (EGM addendum, owner decisions); paused for Monday, resume from 410-HANDOFF-2026-12-13.md"
 last_updated: "2026-12-13T09:00:00.000Z"
-last_activity: "2026-12-13 - Phase 409 closed to human_needed; Larry default length cut to two short sentences and one question everywhere"
+last_activity: "2026-12-13 - 409 closed to human_needed; Theo recipe-offer@2 read; Phase 410 locked, waiting on theo-context Stage 4, G0 and the card stage"
 progress:
   total_phases: 175
   completed_phases: 84

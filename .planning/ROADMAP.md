@@ -4623,8 +4623,9 @@ Plans:
 **Goal:** On the offer turn the person sees the Theo recipe as an inline card in Claude Desktop chat without asking; the compact say lines are its text equivalent (see 410-CONTEXT.md)
 **Requirements**: owner input 2026-12-13 (dependable initiative), DESIGN-r4 (CognitiveUI v1), acceptance checks in 410-CONTEXT.md
 **Depends on:** Phase 409; theo-context Stage 2 pinned and its method_recipe card stage; G0 live inline render
-**Plans:** 0 plans
+**Plans:** 4 waves designed (410-01 G0, 410-02 pin and adapt, 410-03 working step, 410-04 release evidence); paused 2026-12-13, resume per 410-HANDOFF-2026-12-13.md
 
 Plans:
 
-- [ ] TBD (design addendum through EGM, then plan)
+- [x] Design: 410-CONTEXT.md, 410-DESIGN-ADDENDUM.md (EGM-reviewed, owner decisions taken)
+- [ ] 410-01 to 410-04 (wait on theo-context Stage 4, the shared G0 Desktop probe and the card stage)
