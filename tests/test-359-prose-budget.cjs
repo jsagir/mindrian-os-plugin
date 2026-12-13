@@ -71,7 +71,7 @@ const FROZEN_SHA = Object.freeze({
   // re-based 2026-12-13 (owner: two sentences too short, now 3-5 plus a question)
   // Rebased for the Desktop skill surface fences, closing rule and punctuation.
   // Rebased for the 2026-12-13 owner ruling ("Mindrian moves").
-  LARRY_OUTSIDE_GATES: '466777247b3cf7c86f5d020425cc85c0fe8a9f37a22890db81e42a5ccb4e4531',
+  LARRY_OUTSIDE_GATES: '4d4c81824a4e6d3a2ebe4c8950091805c329e3fab8fe0169e36e25a63f54fb17',
   // `## Post-Gate Handoff` section (up to `## Decision Gates`)
   // Rebased for the comma in the Post-Gate Handoff heading.
   POST_GATE_HANDOFF: 'f26b09d5c56cfaa73158dcc4fc51d02ff1c24473c63ab82bcee7a0d495769eef',

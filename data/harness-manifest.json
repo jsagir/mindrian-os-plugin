@@ -54,7 +54,7 @@
     {
       "role": "cli_agent",
       "path": "agents/larry-extended.md",
-      "digest": "9db6a4b6aaffa280616e689f0db40f463621ec295c59255294ce6fa604a6f615"
+      "digest": "1c5e2db91a01da40b42a163daf90fba74300a10888a4e5a39f0e0592f1f39836"
     },
     {
       "role": "personality_skill",

@@ -1,7 +1,22 @@
 ## [Unreleased] -- v2.0.0-beta.108 (in progress)
 
+This release makes Larry behave like MindrianOS, not only talk like it, and brings Theo's method content into his answers.
+
 ### Added
-- 
+- **A room from your first message.** When no room is open, Larry ends his first real reply with a card: make a room for your topic, or just talk for now.
+- **The room writes itself, with your yes.** At natural pauses Larry offers a filing card with the beliefs, reframes, decisions and next steps you worked out; only the items you tick are filed.
+- **Cards for choices.** Any question with two to four options is a card. If a card cannot show, Larry gives the choices in one line.
+- **Methods run, not explained.** Name a method (or let Theo name one) and Larry reads its steps from Theo in the same turn, says where they come from, applies step 1 to your material and names the command to run.
+
+### Changed
+- **No mid-conversation role questions.** Larry infers your role and stage from the conversation.
+- **Theo's method content reaches Larry.** The definition, core principle, job, why and how steps of a named method now come through with Theo's answer (Theo 2a0de3ca), and a method you name wins over Theo's chain ranking.
+- "Macro Trends" is the canonical method name (Theo canon).
+
+### Fixed
+- Older Theo answers keep their exact reply shape when no method is named.
+- The release now also runs the 408 test gate.
+
 
 ## [2.0.0-beta.107] - 2026-12-13
 
