@@ -1,7 +1,11 @@
 ## [Unreleased] -- v2.0.0-beta.106 (in progress)
 
-### Added
-- 
+This release fixes the Claude Desktop upload and makes sure a release only ships files that were reviewed.
+
+### Fixed
+- **Claude Desktop accepts the plugin again.** Desktop now refuses a plugin when a command and a skill share a name and either one grants tool permissions. The Desktop copy keeps both files and removes only the grant lines, so Desktop asks for tool permission the normal way.
+- **Releases ship only reviewed files.** beta.103 and beta.105 included files that were never part of the repository, among them a private user-research note. A new release check stops the cut when the package would include any file git does not track. Those two versions are withdrawn from npm.
+- The new README is in this release.
 
 ## [2.0.0-beta.105] - 2026-12-13
 

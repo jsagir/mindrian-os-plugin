@@ -464,6 +464,7 @@ if [ "$DRY_RUN" = "1" ]; then
   echo "  Step 2.4  : coverage gates + erasable TypeScript gate (npm --prefix tools/ts-check ci --ignore-scripts if absent, then node tools/ts-check/check.cjs; HARD ABORT; runs nothing under --dry-run)"
   echo "  Step 2.4  : UI shell freshness gate (Phase 369 plan 28: node scripts/build-ui-shell.cjs --check proves lib/ui-shell/dist matches ui/shell and ui/shared; HARD ABORT; release.sh never builds the UI; runs nothing under --dry-run)"
   echo "  Step 2.4  : Desktop payload gate (Phase 369.1 plan 14: node scripts/release-lib/build-desktop-artifact.cjs --check; at most 4,500 files, 180 MB, ratio 50:1, no bin/; HARD ABORT; offline; runs nothing under --dry-run)"
+  echo "  Step 2.45 : pack-tracked gate (every file npm would publish is tracked by git; HARD ABORT; runs nothing under --dry-run)"
   echo "  Step 2.5  : run mindrian-os doctor --acceptance --pre-flight (HARD ABORT; clean-tree gate before any mutation)"
   echo "  Step 2.6  : real-room receipt gate (RULE 10: a receipt for HEAD from node scripts/real-room-run.cjs --read-by \"<name>\"; HARD ABORT before any mutation; --no-real-room-check is the audited opt-out; local file read only)"
   mos_real_room_gate "$PLUGIN_DIR" "$DRY_RUN" "$NO_REAL_ROOM_CHECK" || true
@@ -719,6 +720,14 @@ echo -e "${GREEN}  coverage gates passed (no dark surface)${NC}"
 # it here in a new --pre-flight tier (strict subset of --pre-tag minus
 # in-flight-incompatible checks). HARD ABORT, no rollback needed because
 # nothing has been mutated yet.
+echo ""
+echo "=== Step 2.45: pack-tracked gate (every file npm would publish is tracked by git) ==="
+# 2026-12-13: beta.103 and beta.105 published untracked working-tree files, one naming real people. HARD ABORT before
+# any mutation when npm pack would include a file git does not track. Recovery: move the file out of the repo or commit it.
+if ! node "$PLUGIN_DIR/scripts/release-lib/check-pack-tracked.cjs" --source "$PLUGIN_DIR"; then
+  echo -e "${RED}ABORT: npm pack would publish untracked files (listed above). Move them out of the repo or commit them.${NC}"
+  exit 1
+fi
 echo ""
 echo "=== Step 2.5: doctor --acceptance --pre-flight ==="
 if ! node "$PLUGIN_DIR/scripts/doctor.cjs" --acceptance --pre-flight; then

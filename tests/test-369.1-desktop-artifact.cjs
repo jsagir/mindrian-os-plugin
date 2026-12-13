@@ -372,6 +372,9 @@ function armEquality() {
   check('equality', 'file list and sha256 per file equal an independent npm pack minus bin/ and lib/ui-shell/dist', () => {
     needBuild();
     const pkgDir = packAndExtract();
+    // 2026-12-13: the builder removes tool grants from command/skill pairs that share a name (claude.ai validator);
+    // apply the same documented transform to the independent copy, so any other drift still fails.
+    require(path.join(REPO_ROOT, 'scripts', 'release-lib', 'build-desktop-artifact.cjs')).stripDuplicateNameGrants(pkgDir);
     const want = new Map();
     for (const rel of walkFiles(pkgDir)) {
       if (rel === 'bin' || rel.startsWith('bin/')) continue;

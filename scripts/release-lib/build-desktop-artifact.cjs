@@ -153,6 +153,84 @@ function measureTree(dir) {
 // ---------------------------------------------------------------------------
 // checkPayload: every violation, never throws on a bad payload
 // ---------------------------------------------------------------------------
+
+// ---- Shared command/skill names must carry no tool grant (claude.ai validator, 2026-12-13) ----
+// "Skill name 'skill' appears in both 'skills/skill' and 'commands', and at least one copy declares a tool-permission
+// grant ... Use distinct names, or remove the grant declarations from both copies." The command files stay (runtime
+// code reads commands/*.md); only the allowed-tools / disallowed-tools frontmatter keys go, in both copies. Desktop then
+// asks for tool permission the normal way. The CLI payload keeps its grants.
+const GRANT_KEY_RE = /^(allowed-tools|disallowed-tools)\s*:/;
+function frontmatterBounds(lines) {
+  if (lines[0] !== '---') return null;
+  const end = lines.indexOf('---', 1);
+  return end === -1 ? null : end;
+}
+function fmName(text, fallback) {
+  const lines = text.split('\n');
+  const end = frontmatterBounds(lines);
+  if (end === null) return fallback;
+  for (let i = 1; i < end; i++) {
+    const m = /^name\s*:\s*["']?([^"'\s]+)["']?\s*$/.exec(lines[i]);
+    if (m) return m[1];
+  }
+  return fallback;
+}
+function hasGrant(text) {
+  const lines = text.split('\n');
+  const end = frontmatterBounds(lines);
+  if (end === null) return false;
+  for (let i = 1; i < end; i++) if (GRANT_KEY_RE.test(lines[i])) return true;
+  return false;
+}
+function stripGrants(text) {
+  const lines = text.split('\n');
+  const end = frontmatterBounds(lines);
+  if (end === null) return text;
+  const out = [lines[0]];
+  let skipping = false;
+  for (let i = 1; i < end; i++) {
+    const l = lines[i];
+    if (GRANT_KEY_RE.test(l)) { skipping = true; continue; }
+    if (skipping && /^(\s+|-\s)/.test(l)) continue; // YAML list or folded continuation of the grant key
+    skipping = false;
+    out.push(l);
+  }
+  return out.concat(lines.slice(end)).join('\n');
+}
+function sharedNamePairs(dir) {
+  const cmdDir = path.join(dir, 'commands');
+  const skillDir = path.join(dir, 'skills');
+  if (!fs.existsSync(cmdDir) || !fs.existsSync(skillDir)) return [];
+  const skills = new Map();
+  for (const e of fs.readdirSync(skillDir, { withFileTypes: true })) {
+    if (!e.isDirectory()) continue;
+    const f = path.join(skillDir, e.name, 'SKILL.md');
+    if (fs.existsSync(f)) skills.set(fmName(fs.readFileSync(f, 'utf8'), e.name), f);
+  }
+  const pairs = [];
+  for (const e of fs.readdirSync(cmdDir, { withFileTypes: true })) {
+    if (!e.isFile() || !e.name.endsWith('.md')) continue;
+    const f = path.join(cmdDir, e.name);
+    const name = fmName(fs.readFileSync(f, 'utf8'), e.name.slice(0, -3));
+    if (skills.has(name)) pairs.push({ name, files: [f, skills.get(name)] });
+  }
+  return pairs.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+}
+/** sharedNameGrantList(dir) -> names shared by commands/ and skills/ where either copy declares a tool grant. */
+function sharedNameGrantList(dir) {
+  return sharedNamePairs(dir).filter((p) => p.files.some((f) => hasGrant(fs.readFileSync(f, 'utf8')))).map((p) => p.name);
+}
+/** stripDuplicateNameGrants(dir) -> names whose grants were removed from both copies. */
+function stripDuplicateNameGrants(dir) {
+  const done = [];
+  for (const p of sharedNamePairs(dir)) {
+    if (!p.files.some((f) => hasGrant(fs.readFileSync(f, 'utf8')))) continue;
+    for (const f of p.files) fs.writeFileSync(f, stripGrants(fs.readFileSync(f, 'utf8')));
+    done.push(p.name);
+  }
+  return done;
+}
+
 function checkPayload(dir, options) {
   const opts = options || {};
   const limits = opts.limits || LIMITS;
@@ -164,6 +242,11 @@ function checkPayload(dir, options) {
   }
   if (fs.existsSync(path.join(dir, 'lib', 'ui-shell', 'dist'))) {
     add('ui-shell-dist', 'lib/ui-shell/dist exists; the Desktop copy never carries the workspace build (its Next build names break Desktop\'s zip validator)');
+  }
+
+  const dupGrants = sharedNameGrantList(dir);
+  if (dupGrants.length) {
+    add('duplicate-name-grant', dupGrants.length + ' command/skill name(s) shared with a tool grant (claude.ai refuses the plugin): ' + dupGrants.slice(0, 5).join(', '));
   }
 
   const entries = walkEntries(dir);
@@ -329,6 +412,7 @@ function buildDesktopPayload(args) {
     if (!fs.existsSync(root)) throw new Error('the tarball has no package/ root');
 
     for (const drop of DESKTOP_DROPS) fs.rmSync(path.join(root, drop), { recursive: true, force: true });
+    stripDuplicateNameGrants(root);
 
     const violations = checkPayload(root, { version, limits: LIMITS });
     if (violations.length) throw violationError(violations);
@@ -440,7 +524,7 @@ function main(argv) {
   }
 }
 
-module.exports = { buildDesktopPayload, checkPayload, assertSafeOutDir, LIMITS, RUNTIME_BIN_PATTERNS, DESKTOP_DROPS };
+module.exports = { buildDesktopPayload, checkPayload, assertSafeOutDir, LIMITS, RUNTIME_BIN_PATTERNS, DESKTOP_DROPS, stripDuplicateNameGrants, sharedNameGrantList };
 
 if (require.main === module) {
   process.exit(main(process.argv.slice(2)));
