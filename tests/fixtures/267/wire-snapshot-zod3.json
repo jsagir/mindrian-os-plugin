@@ -1796,9 +1796,10 @@
     "tools": [
       {
         "name": "brain_ask",
-        "description": "Ask the remote teaching graph a natural-language methodology question. Routing happens server-side. Returns a DirectiveEnvelope whose directive and next_gate are composed from the graph-grounded rows behind the answer plus a recommended framework chain; grounding.rows names the rows the answer stands on, and an empty grounding.rows means thin footing, not a clean answer. Reach for this first for an open methodology question; use brain_search when you already know the topic and want matching nodes directly. The optional shape argument is a closed-vocabulary problem shape; the value you pass is ignored: the shape that leaves this machine is built from the room bound to this session, never from the model, and no shape leaves when no session owns a room (Canon Part 8).",
+        "description": "Ask the remote teaching graph a natural-language methodology question. Routing happens server-side. Returns a DirectiveEnvelope whose directive and next_gate are composed from the graph-grounded rows behind the answer plus a recommended framework chain; grounding.rows names the rows the answer stands on, and an empty grounding.rows means thin footing, not a clean answer. Reach for this first for an open methodology question; use brain_search when you already know the topic and want matching nodes directly. The optional shape argument is a closed-vocabulary problem shape; the value you pass is ignored: the shape that leaves this machine is built from the room bound to this session, never from the model, and no shape leaves when no session owns a room (Canon Part 8). Optional method_view names a recipe title or a method name shown in an earlier method_context, to read that whole recipe or method; the name is matched on this machine, and only a pinned recipe id or a canonical method name is sent.",
         "inputSchema": {
           "type": "object",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "properties": {
             "question": {
               "type": "string",
@@ -1888,13 +1889,34 @@
                 "constraint_categories"
               ],
               "additionalProperties": false
+            },
+            "method_view": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "depth": {
+                  "type": "string",
+                  "enum": [
+                    "next_step",
+                    "full"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "depth"
+              ],
+              "additionalProperties": false
             }
           },
           "required": [
             "question"
           ],
-          "additionalProperties": false,
-          "$schema": "http://json-schema.org/draft-07/schema#"
+          "additionalProperties": false
         }
       },
       {
