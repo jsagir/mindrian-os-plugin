@@ -133,7 +133,7 @@ test('C2: the 4 renderings equal the goldens in key order, each with its say arr
     assert.ok(Array.isArray(r[name].say) && r[name].say.length > 0, name + ' has say');
   }
   // 2026-12-13 compact shape (owner: "walls of text"): three lines for an offer; the full view is one line per step
-  // title, one Sources line, one warning and one claim.
+  // title, one Sources line and one warning (no claim line since 2026-12-13, agreed with theo-context).
   assert.deepEqual(r.offer.say, [
     "Theo's Decision audit recipe (PwS-approved).",
     'Step 1: Recompute the starting case (Assumption Challenging, general method).',
@@ -141,14 +141,13 @@ test('C2: the 4 renderings equal the goldens in key order, each with its say arr
   ]);
   assert.equal(r.fw.say[0], "Assumption Challenging is step 1 of Theo's Decision audit recipe (PwS-approved).");
   assert.deepEqual(r.fw.say.slice(1), r.offer.say.slice(1));
-  assert.equal(r.full.say.length, 1 + DA.steps.length + 3, 'full: recipe, one line per step, Sources, one warning, one claim');
-  const tail = r.full.say.slice(-3);
+  assert.equal(r.full.say.length, 1 + DA.steps.length + 2, 'full: recipe, one line per step, Sources, one warning');
+  const tail = r.full.say.slice(-2);
   assert.deepEqual(tail, [
     'Sources: Assumption Challenging, Devils Advocacy, Consider-The-Opposite, Pre-mortem Analysis, Six Thinking Hats (general method); Red Teaming (PwS method); Opposite Plan, The Pyramid Principle (PwS sources).',
     'Watch for: The criterion first appears after the experiment. Avoid it: Specify the metric and thresholds before collecting results (a source states this, not reviewed, one source).',
-    'Identify evidence that could test the disputed premise (PwS sources, not reviewed, measured).',
   ]);
-  assert.deepEqual([M.measureBytes(r.offer), M.measureBytes(r.fw), M.measureBytes(r.fwShort), M.measureBytes(r.full)], [1360, 1511, 1230, 3606]); // 2026-12-13 compact (1,417 / 1,568 / 1,306 / 4,459 before)
+  assert.deepEqual([M.measureBytes(r.offer), M.measureBytes(r.fw), M.measureBytes(r.fwShort), M.measureBytes(r.full)], [1360, 1511, 1230, 3510]); // 2026-12-13 compact (1,417 / 1,568 / 1,306 / 4,459 before)
 });
 
 test('C3: no digit in a word field', () => {
@@ -551,7 +550,6 @@ test('C14: composeSayLines, line by line', () => {
     'Step 2: Put a serious objection on record.',
     'Sources: Red Teaming (PwS method); X (source not stated).',
     'Watch for: The sign. Avoid it: The fix (our reasoning, not reviewed).',
-    'A claim (PwS method notes, not reviewed, guidance).',
   ]);
   assert.deepEqual(M.composeSayLines({ status: 'unavailable' }), ["Theo's method material could not be read now."]);
   assert.deepEqual(M.composeSayLines({ status: 'unknown_name' }), ['Theo has no recipe or method by that name here.']);
@@ -594,7 +592,6 @@ test('C15: no voiced string outside say; every source phrase used is in say', ()
       ...new Set(steps.flatMap((step) => step.frameworks.map((method) => tiers[method.provenance_tier]))),
       'a source states this, not reviewed, one source',
     ];
-    if (name === 'full') expected.push('PwS sources, not reviewed, measured');
     for (const phrase of expected) assert.ok(sayText.includes(phrase), name + ' is missing ' + phrase);
   }
   // Every recipe and method phrase the renderings need is present in say: recipe approved, the method tiers shown.

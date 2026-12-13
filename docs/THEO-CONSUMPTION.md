@@ -77,7 +77,7 @@ The words (`SOURCE_WORDS`; `TIER_WORDS` above is not changed). Compact since 202
 - bias kinds hold `stated`: "a source states this, not reviewed"; only `inferred_from_mechanism`: "our reasoning, not reviewed"; empty or unknown: "basis not stated, not reviewed". A confirmed row drops ", not reviewed"; `row_count` 1 adds ", one source".
 - a claim: its tier words (owner on an unconfirmed claim reads "PwS method notes"), ", not reviewed" unless confirmed, then ", measured", ", guidance" or ", checked by a test" for `holds_by` measured, advice or code.
 
-The line shapes (2026-12-13). A next-step view says three lines: the recipe line, one step line with its methods and their tags in brackets, and one warning. A full view says the recipe line, one line per step title, one Sources line that groups the method names by tag, one warning and at most one claim. `how_to` caps Larry's own words at two short sentences and one question, with no note under a step.
+The line shapes (2026-12-13). A next-step view says three lines: the recipe line, one step line with its methods and their tags in brackets, and one warning. A full view says the recipe line, one line per step title, one Sources line that groups the method names by tag and one warning; no claim line (2026-12-13, one wording with Theo recipe-offer@2). `how_to` caps Larry's own words at two short sentences and one question, with no note under a step.
 
 ## Part 8
 
