@@ -1,3 +1,8 @@
+## [Unreleased] -- v2.0.0-beta.106 (in progress)
+
+### Added
+- 
+
 ## [2.0.0-beta.105] - 2026-12-13
 
 This release makes Larry short and lets Theo's recipes reach your room. Larry now answers in two short sentences and one question, and lists go one item per line.
