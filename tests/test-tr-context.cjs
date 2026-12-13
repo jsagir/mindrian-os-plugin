@@ -132,22 +132,23 @@ test('C2: the 4 renderings equal the goldens in key order, each with its say arr
     assert.equal(JSON.stringify(r[name]), gold, name + ' differs from its golden');
     assert.ok(Array.isArray(r[name].say) && r[name].say.length > 0, name + ' has say');
   }
+  // 2026-12-13 compact shape (owner: "walls of text"): three lines for an offer; the full view is one line per step
+  // title, one Sources line, one warning and one claim.
   assert.deepEqual(r.offer.say, [
-    "Theo's Decision audit recipe, its wording approved by the PwS owner.",
-    'Step 1: Recompute the starting case.',
-    'Assumption Challenging: general method knowledge, no PwS passage yet.',
-    'Watch for this: The criterion first appears after the experiment. To avoid it: Specify the metric and thresholds before collecting results. Basis: a source states this, not yet reviewed, from a single source row.',
+    "Theo's Decision audit recipe (PwS-approved).",
+    'Step 1: Recompute the starting case (Assumption Challenging, general method).',
+    'Watch for: The criterion first appears after the experiment. Avoid it: Specify the metric and thresholds before collecting results (a source states this, not reviewed, one source).',
   ]);
-  assert.equal(r.fw.say[0], "Assumption Challenging is step 1 of Theo's Decision audit recipe, its wording approved by the PwS owner.");
+  assert.equal(r.fw.say[0], "Assumption Challenging is step 1 of Theo's Decision audit recipe (PwS-approved).");
   assert.deepEqual(r.fw.say.slice(1), r.offer.say.slice(1));
-  const tail = r.full.say.slice(-4);
+  assert.equal(r.full.say.length, 1 + DA.steps.length + 3, 'full: recipe, one line per step, Sources, one warning, one claim');
+  const tail = r.full.say.slice(-3);
   assert.deepEqual(tail, [
-    'It works against Confirmation bias: a source states this, not yet reviewed, from a single source row.',
-    'It works against confirmation bias in chain of thought: our reasoning from how the method works, not yet reviewed, from a single source row.',
-    'Identify evidence that could test the disputed premise. Basis: backed by PwS source passages, not yet reviewed, measured.',
-    'Theo holds more claims on this method than were read.',
+    'Sources: Assumption Challenging, Devils Advocacy, Consider-The-Opposite, Pre-mortem Analysis, Six Thinking Hats (general method); Red Teaming (PwS method); Opposite Plan, The Pyramid Principle (PwS sources).',
+    'Watch for: The criterion first appears after the experiment. Avoid it: Specify the metric and thresholds before collecting results (a source states this, not reviewed, one source).',
+    'Identify evidence that could test the disputed premise (PwS sources, not reviewed, measured).',
   ]);
-  assert.deepEqual([M.measureBytes(r.offer), M.measureBytes(r.fw), M.measureBytes(r.fwShort), M.measureBytes(r.full)], [1417, 1568, 1306, 4459]); // P8: each full how_to view is 4 B less (1,421 / 1,572 / 4,463 before)
+  assert.deepEqual([M.measureBytes(r.offer), M.measureBytes(r.fw), M.measureBytes(r.fwShort), M.measureBytes(r.full)], [1360, 1511, 1230, 3606]); // 2026-12-13 compact (1,417 / 1,568 / 1,306 / 4,459 before)
 });
 
 test('C3: no digit in a word field', () => {
@@ -200,14 +201,14 @@ test('C6: caps and the drop order', () => {
   assert.equal(M.CAPS.next_step_short, 1434);
   assert.equal(M.CAPS.full, 6500);
   const r = renderings();
-  assert.equal(M.measureBytes(r.fw), 1568); // P8: the new how_to is 4 B shorter (1,572 before)
+  assert.equal(M.measureBytes(r.fw), 1511); // 2026-12-13 compact say lines (1,568 before)
   assert.equal(r.fw.other_options.length, 2, 'the P0 framework view keeps both options');
   assert.ok(M.measureBytes(r.full) <= M.CAPS.full);
 
   // Worst case on today's data (measure-worst.cjs of the r5 run): Minto step 5, Four Actions Framework / Blue Ocean
   // Strategy, the 2 longest options, the longest real watch line (262 B).
   const w = longestWatchRow();
-  assert.equal(w.bytes, 262);
+  assert.equal(w.bytes, 218); // 2026-12-13 compact watch line (262 before)
   const top2 = [
     { framework: 'MECE (Mutually Exclusive, Collectively Exhaustive)', recipe: 'Minto opportunity pyramid', step: 1 },
     { framework: 'Four Actions Framework / Blue Ocean Strategy', recipe: 'Minto opportunity pyramid', step: 5 },
@@ -226,19 +227,19 @@ test('C6: caps and the drop order', () => {
   const undropped = clone(M.buildMethodContext(Object.assign({}, args, { otherOptions: [] })));
   undropped.other_options = top2;
   assert.equal(undropped.recipe.has_more, false);
-  assert.equal(M.measureBytes(undropped), 1910); // P8: 1,914 before the 4 B shorter how_to
+  assert.equal(M.measureBytes(undropped), 1833); // 2026-12-13 compact say lines (1,910 before); still over the 1,700 cap
   const full = M.buildMethodContext(Object.assign({}, args, { howTo: M.HOW_TO }));
   assert.equal(full.other_options.length, 0, 'both options dropped');
-  assert.equal(M.measureBytes(full), 1691); // P8: 1,695 before the 4 B shorter how_to
+  assert.equal(M.measureBytes(full), 1614); // 2026-12-13 compact say lines (1,691 before)
   assert.ok(full.recipe.step.expected_output !== null, 'expected_output kept once under the cap');
   const short = M.buildMethodContext(Object.assign({}, args, { howTo: M.HOW_TO_SHORT }));
   assert.equal(short.other_options.length, 0);
-  assert.equal(M.measureBytes(short), 1429);
+  assert.equal(M.measureBytes(short), 1333); // 2026-12-13 compact say lines (1,429 before)
   for (const mc of [full, short]) {
-    assert.equal(mc.say.length, 5);
+    assert.equal(mc.say.length, 3);
     assert.ok(mc.say[0].indexOf(' is step 5 of Theo') !== -1, 'recipe line');
     assert.ok(mc.say[1].startsWith('Step 5: '), 'step line');
-    assert.equal(mc.say[4], w.line, 'watch line');
+    assert.equal(mc.say[2], w.line, 'watch line');
   }
   assert.deepEqual(kept(full).slice(0, 5), kept(short).slice(0, 5));
 
@@ -260,7 +261,7 @@ test('C6: caps and the drop order', () => {
     problemType: 'IllDefined', problemTypeSource: 'signal' });
   assert.equal(forced.other_options.length, 0);
   assert.equal(Object.prototype.hasOwnProperty.call(forced.recipe.step, 'variant'), false, 'variant dropped');
-  assert.equal(forced.say.length, 5, 'no line cut');
+  assert.equal(forced.say.length, 3, 'no line cut'); // 2026-12-13 compact: recipe, step, watch
 });
 
 test('C6b: multibyte recipe titles that exceed the cap return a bounded unavailable view', () => {
@@ -461,7 +462,8 @@ test('C11: the four how_to texts and their bytes equal Section 15', () => {
   const T = M.HOW_TO_TEXTS;
   const sizes = [T.Y.full, T.N.full, T.Y.short, T.N.short].map((t) => [Buffer.byteLength(t), Buffer.byteLength(JSON.stringify(t))]);
   // P8 (2026-12-12): the full texts now open with "This is the next step to give" and "in this turn" (CTO decision 2).
-  assert.deepEqual(sizes, [[500, 502], [457, 459], [238, 240], [232, 234]]);
+  // 2026-12-13: the heads cap Larry's own words at two short sentences and one question.
+  assert.deepEqual(sizes, [[530, 532], [487, 489], [249, 251], [243, 245]]);
   assert.ok(T.Y.full.startsWith('This is the next step to give: say every line in say word for word, in order, in this turn.'));
   assert.ok(T.N.full.startsWith('This is the next step to give: say every line in say word for word, in order, in this turn.'));
   assert.equal(M.HOW_TO, T.Y.full);
@@ -527,48 +529,37 @@ test('C14: composeSayLines, line by line', () => {
   ];
   const offer = M.composeSayLines({ view: 'next_step', kind: 'recipe_offer', status: 'served', recipe, shownStep, watchRows });
   assert.deepEqual(offer, [
-    "Theo's Decision audit recipe, its wording approved by the PwS owner.",
-    'Step 2: Put a serious objection on record.',
-    'Red Teaming: straight from the PwS method.',
-    'X: source not stated.',
-    'Watch for this: The sign. To avoid it: The fix! Basis: our reasoning from how the method works, not yet reviewed.',
+    "Theo's Decision audit recipe (PwS-approved).",
+    'Step 2: Put a serious objection on record (Red Teaming, PwS method; X, source not stated).',
+    'Watch for: The sign. Avoid it: The fix (our reasoning, not reviewed).',
   ]);
   const again = M.composeSayLines({ view: 'next_step', kind: 'recipe_offer', status: 'served', recipe, shownStep, watchRows });
   assert.equal(JSON.stringify(again), JSON.stringify(offer), 'same input, same bytes');
   const ref = M.composeSayLines({ view: 'next_step', kind: 'framework', status: 'served', recipe: { title: 'File a source', status: 'draft' },
     shownStep: practice, framework: 'Ackoff Pyramid' });
   assert.deepEqual(ref, [
-    "Ackoff Pyramid is step 1 of Theo's File a source recipe, its wording not yet approved by the PwS owner.",
-    'Step 1: Read the source.',
-    'This step is practice; Theo names no method for it.',
+    "Ackoff Pyramid is step 1 of Theo's File a source recipe (wording not yet PwS-approved).",
+    'Step 1: Read the source (practice, no method named).',
   ]);
   const full = M.composeSayLines({ view: 'full', kind: 'recipe_offer', status: 'served', recipe: { title: 'R', status: null },
     steps: [practice, shownStep], shownStep: practice, watchRows,
     counterRows: [{ bias: 'B1', row: { kinds: ['stated'], review_status: 'confirmed', row_count: 1 } }, { bias: 'B2', row: {} }, { bias: 'B3', row }, { bias: 'B4', row }],
     claim: { text: 'A claim', claim: { reviewStatus: 'proposed', provenance_tier: 'owner', holds_by: 'advice' }, truncated: true } });
   assert.deepEqual(full, [
-    "Theo's R recipe, its wording not yet approved by the PwS owner.",
+    "Theo's R recipe (wording not yet PwS-approved).",
     'Step 1: Read the source.',
-    'This step is practice; Theo names no method for it.',
     'Step 2: Put a serious objection on record.',
-    'Red Teaming: straight from the PwS method.',
-    'X: source not stated.',
-    'Watch for this: The sign. To avoid it: The fix! Basis: our reasoning from how the method works, not yet reviewed.',
-    'Watch for this: Second sign. To avoid it: Second fix. Basis: basis not stated, not yet reviewed, from a single source row.',
-    'Watch for this: Third sign. To avoid it: Third fix. Basis: a source states this.',
-    'It works against B1: a source states this, from a single source row.',
-    'It works against B2: basis not stated, not yet reviewed.',
-    'It works against B3: our reasoning from how the method works, not yet reviewed.',
-    'A claim. Basis: from the PwS method notes, not yet reviewed, guidance.',
-    'Theo holds more claims on this method than were read.',
+    'Sources: Red Teaming (PwS method); X (source not stated).',
+    'Watch for: The sign. Avoid it: The fix (our reasoning, not reviewed).',
+    'A claim (PwS method notes, not reviewed, guidance).',
   ]);
   assert.deepEqual(M.composeSayLines({ status: 'unavailable' }), ["Theo's method material could not be read now."]);
   assert.deepEqual(M.composeSayLines({ status: 'unknown_name' }), ['Theo has no recipe or method by that name here.']);
   assert.deepEqual(M.composeSayLines({ status: 'no_pin' }), ["The list of Theo's recipes is not installed here yet."]);
   // Claim words: confirmed owner, corpus with code, general with an unknown holds_by.
-  assert.equal(M.sourceWords({ kind: 'claim', claim: { reviewStatus: 'confirmed', provenance_tier: 'owner' } }), 'straight from the PwS method');
-  assert.equal(M.sourceWords({ kind: 'claim', claim: { reviewStatus: 'proposed', provenance_tier: 'corpus', holds_by: 'code' } }), 'backed by PwS source passages, not yet reviewed, checked by a test');
-  assert.equal(M.sourceWords({ kind: 'claim', claim: { provenance_tier: 'general', holds_by: 'other' } }), 'general method knowledge, no PwS passage yet, not yet reviewed');
+  assert.equal(M.sourceWords({ kind: 'claim', claim: { reviewStatus: 'confirmed', provenance_tier: 'owner' } }), 'PwS method');
+  assert.equal(M.sourceWords({ kind: 'claim', claim: { reviewStatus: 'proposed', provenance_tier: 'corpus', holds_by: 'code' } }), 'PwS sources, not reviewed, checked by a test');
+  assert.equal(M.sourceWords({ kind: 'claim', claim: { provenance_tier: 'general', holds_by: 'other' } }), 'general method, not reviewed');
   // The status objects.
   const un = M.buildMethodContext({ view: 'next_step', status: 'unknown_name', choices: ['Decision audit'], howTo: M.HOW_TO });
   assert.deepEqual(Object.keys(un), ['view', 'status', 'kind', 'framework', 'recipe', 'other_options', 'missing', 'choices', 'say', 'how_to']);
@@ -592,21 +583,18 @@ test('C15: no voiced string outside say; every source phrase used is in say', ()
     for (const p of phrases) assert.equal(outside.indexOf(p), -1, name + ': a source phrase outside say: ' + p);
     const sayText = mc.say.join('\n');
     const tiers = {
-      general: 'general method knowledge, no PwS passage yet',
-      owner: 'straight from the PwS method',
-      corpus: 'backed by PwS source passages',
+      general: 'general method',
+      owner: 'PwS method',
+      corpus: 'PwS sources',
     };
     assert.equal(DA.status, 'approved');
     const steps = name === 'full' ? DA.steps : DA.steps.slice(0, 1);
     const expected = [
-      'its wording approved by the PwS owner',
+      'PwS-approved',
       ...new Set(steps.flatMap((step) => step.frameworks.map((method) => tiers[method.provenance_tier]))),
-      'a source states this, not yet reviewed, from a single source row',
+      'a source states this, not reviewed, one source',
     ];
-    if (name === 'full') expected.push(
-      'our reasoning from how the method works, not yet reviewed, from a single source row',
-      'backed by PwS source passages, not yet reviewed, measured',
-    );
+    if (name === 'full') expected.push('PwS sources, not reviewed, measured');
     for (const phrase of expected) assert.ok(sayText.includes(phrase), name + ' is missing ' + phrase);
   }
   // Every recipe and method phrase the renderings need is present in say: recipe approved, the method tiers shown.

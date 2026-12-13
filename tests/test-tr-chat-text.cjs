@@ -33,14 +33,9 @@ const { measureFile } = require(path.join(ROOT, 'scripts', 'measure-larry-voice.
 
 const readRel = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
-// Section 15 piece 1 (633 B with its trailing blank line).
+// Section 15 piece 1 (690 B with its trailing blank line; 633 B before the 2026-12-13 compact rule).
 const VOICE_SECTION = '## Sourced Claims from Theo in chat\n\n'
-  + 'When you voice Theo method material in chat, say these source phrases, not the connector\'s tier text: '
-  + 'owner and confirmed, "straight from the PwS method"; owner otherwise, "from the PwS method notes, not yet reviewed"; '
-  + 'corpus, "backed by PwS source passages"; general, "general method knowledge, no PwS passage yet"; '
-  + 'a stated bias link, "a source states this, not yet reviewed"; an inferred one, '
-  + '"our reasoning from how the method works, not yet reviewed". Never say an id, a tier name, a score or a count. '
-  + 'Offer a recipe once in a conversation; when the person declines, do not offer it again.\n\n';
+  + 'When you voice Theo method material in chat, keep it compact: one line per step, its source as a short tag in brackets, at most one warning, and at most two short sentences and one question of your own; no note under a step. Use these tags, not the connector\'s tier text: owner and confirmed, "PwS method"; owner otherwise, "PwS method notes, not reviewed"; corpus, "PwS sources"; general, "general method"; a stated bias link, "a source states this, not reviewed"; an inferred one, "our reasoning, not reviewed". Never say an id, a tier name, a score or a count. Offer a recipe once in a conversation; when the person declines, do not offer it again.\n\n';
 
 // Section 15 piece 2 (95 B).
 const POINTER_LINE = '  - `theo-chat.md`: Desktop chat without MindrianOS tools: how to find and show a Theo recipe.\n';
@@ -69,7 +64,7 @@ const snake = (s) => Array.from(new Set(String(s).match(SNAKE_RE) || [])).sort()
 
 test('K1 the three texts are present byte for byte', () => {
   const skill = readRel(SKILL_REL);
-  assert.equal(Buffer.byteLength(VOICE_SECTION, 'utf8'), 633);
+  assert.equal(Buffer.byteLength(VOICE_SECTION, 'utf8'), 690);
   assert.equal(Buffer.byteLength(POINTER_LINE, 'utf8'), 95);
   assert.equal(Buffer.byteLength(THEO_CHAT, 'utf8'), 994);
   assert.equal(skill.split(VOICE_SECTION).length - 1, 1, 'the voice section appears once');

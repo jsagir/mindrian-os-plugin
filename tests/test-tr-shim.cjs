@@ -196,7 +196,7 @@ async function main() {
       assert.equal(mc.view, 'next_step');
       assert.equal(mc.kind, 'framework');
       assert.equal(mc.framework, 'Assumption Challenging');
-      assert.equal(mc.say[0], "Assumption Challenging is step 1 of Theo's Decision audit recipe, its wording approved by the PwS owner.");
+      assert.equal(mc.say[0], "Assumption Challenging is step 1 of Theo's Decision audit recipe (PwS-approved).");
       assert.equal(mc.how_to, M.HOW_TO, 'the first framework view of the process sends the full how_to');
       assert.deepEqual(Object.keys(mc), M.METHOD_CONTEXT_KEYS.filter((k) => k !== 'choices'));
       assert.equal(r.env.grounding.chain_status, 'ok');

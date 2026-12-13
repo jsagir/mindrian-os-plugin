@@ -54,12 +54,12 @@
     {
       "role": "cli_agent",
       "path": "agents/larry-extended.md",
-      "digest": "68cf0e0e5d9eaf6c1cbb5c6ab69fe7b4bb97409923e9ae53f2151b21cfe4ae8a"
+      "digest": "4f2c52b4bd4c045154cd8558f3400343c04b9bb99b7b19eeef9cf09a189e37be"
     },
     {
       "role": "personality_skill",
       "path": "skills/larry-personality/SKILL.md",
-      "digest": "4ad33b5f85aaa1bf0ec7ac46301ab5c0747812188ea25d2a7255bb03af673bb2"
+      "digest": "b6ab0d1b54314b833e9f0caa844eaca77f46d06edcfbc11929794cf7b4919bcf"
     },
     {
       "role": "desktop_cowork_wire",

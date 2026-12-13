@@ -67,7 +67,8 @@ const FROZEN_SHA = Object.freeze({
   // re-based by 383-06 (QA383-05, QA383-06, QA383-07), 2026-11-05: was c2adef6ed9bc...accc8 (the Your call line says a fork that ends in prose, a card copy line follows it, the SEED-117 sentence puts the plain three-line message first and the verbatim line into the bug seed and the log; two cuts pay for it (the cost-list examples of the Sourced Claims sentence, the rationale sentence of the failed-create section); the Decision Gates span is unchanged)
   // re-based by 406-P1 (OR-67 O-A), 2026-11-28: was a21e7ddaa966...2c86 (accepted: 09139519d quick 261108-es3 comment line; 426f473f1 SEED-147 correction of that line; 4b1b9bab1 400-03 job keys; 2a772e4db F1 CIRS comment line; the Decision Gates span is unchanged)
   // re-based by 409-P8 (live run 7 steps 8 to 10), 2026-12-12: was abeb94bf6dcd...2d5b (the Theo line names the mindrian-brain server, since the model called brain_ask on mindrian-os in 9 of 9 live turns; the Decision Gates span is unchanged)
-  LARRY_OUTSIDE_GATES: '6200ecce79d074e7f725e7a496b64c445b38b538f6df01b68b5dbbf1c6ada874',
+  // re-based 2026-12-13 (owner: "walls of text"): was 6200ecce79d0...a874 (Voice: two short sentences and one question by default)
+  LARRY_OUTSIDE_GATES: 'a91b6a6b842f72df49b311b93da8169f325ca0fe591542e8c13a0de467628033',
   // `## Post-Gate Handoff` section (up to `## Decision Gates`)
   POST_GATE_HANDOFF: '476d0b526bcac7f212abe7f8bdb52d7a7a0909a096c1f20dd5d0df4fa61d653c',
   // SKILL.md with the item-5 line removed (the Voice Signature residual and
@@ -79,7 +80,9 @@ const FROZEN_SHA = Object.freeze({
   // re-based by 406-P1 (OR-67 O-A), 2026-11-28: was 5c5ba25e4970...74e3 (accepted: 0ed2f6d41 386-43 Brain call pointer; 4b1b9bab1 400-03 job keys; 2a772e4db F1 CIRS comment line; the item-5 line is unchanged)
   // re-based by 404-04 Task 2 (OR-30, exception E1 of 406-P2), 2026-11-28: was 8b0989e84151...9154 (the run-and-label sentence of 404-DESIGN.md line 810, added after the paragraph of the stated refusal; nothing else in the skill changed)
   // re-based by Theo readers P7, 2026-12-12: was 26d4268e14a2...28f9 (the Sourced Claims from Theo voice section and one References pointer line)
-  SKILL_OUTSIDE_ITEM5: '866eb264dc3e31a726e7368508e65884b8e2ca760e93b32297fcd6085521c137',
+  // re-based 2026-12-13 (owner: "walls of text"): was 866eb264dc3e...c137 (the Sourced Claims from Theo voice section now asks for compact lines and short source tags)
+  // re-based again 2026-12-13: Investigative mode max two short sentences and the question
+  SKILL_OUTSIDE_ITEM5: 'c2056bd8244f3ed3825dff6d8061871f7a0c90f345baebc096c15cea1a967c76',
   // session-start with the NAV_CARD_FIRE_DOCTRINE line removed (re-pinned by quick 261029-lx3 for the 4 helper call lines, then after the 261029-sof TMPDIR change merged with lx3 on this branch; any later edit of session-start moves this pin again)
   // re-based by 369.6-07 (D-05, D-07, D-11), 2026-10-30: was 5be7b46dc897...2670 (the identity rule line spells PwS)
   // re-based at the origin/main merge (beta.77: c94 preflight floor lines, phase 381) on 2026-10-30

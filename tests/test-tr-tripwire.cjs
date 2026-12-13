@@ -568,7 +568,7 @@ check('T1 a goal match offers the recipe once in one process: kind recipe_offer,
   const mc = out.method_context;
   assert(mc && mc.kind === 'recipe_offer' && mc.status === 'served', 'recipe offer: ' + JSON.stringify(mc));
   assert(mc.recipe && mc.recipe.title === 'Decision audit' && mc.recipe.step.number === 1, 'Decision audit step 1');
-  assert(mc.say[0] === "Theo's Decision audit recipe, its wording approved by the PwS owner.", 'say[0] ' + mc.say[0]);
+  assert(mc.say[0] === "Theo's Decision audit recipe (PwS-approved).", 'say[0] ' + mc.say[0]);
   assert(Object.keys(out).indexOf('method_context') !== -1, 'top-level key');
   const reads = methodReads();
   assert(reads.length === 2, 'two method reads, got ' + reads.length);
@@ -598,7 +598,7 @@ check('T8 no goal, or the goal explore, gives the framework view of the chain (f
   const offer = chainOfferOf(['Assumption Challenging', 'The Pyramid Principle']);
   const mc = await CR.methodContextForPull({ roomDir: room, goalJob: { state: 'not_set', id: null }, chainOffer: offer });
   assert(mc && mc.kind === 'framework' && mc.framework === 'Assumption Challenging' && mc.status === 'served', 'framework view: ' + JSON.stringify(mc));
-  assert(mc.say[0] === "Assumption Challenging is step 1 of Theo's Decision audit recipe, its wording approved by the PwS owner.", 'say[0] ' + mc.say[0]);
+  assert(mc.say[0] === "Assumption Challenging is step 1 of Theo's Decision audit recipe (PwS-approved).", 'say[0] ' + mc.say[0]);
   assert(methodReads().length <= 2, 'at most 2 reads');
   freshState();
   stubReplies();
@@ -867,9 +867,9 @@ check('T14 a recipe offer is the one next step: next_move is the step line, the 
   const room = goalRoom('t14-room', GOAL);
   const out = await pullVia(room);
   assert(out.method_context && out.method_context.kind === 'recipe_offer', 'offer: ' + JSON.stringify(out.method_context));
-  assert(out.next_move === "Begin Theo's Decision audit recipe. Step 1: Recompute the starting case.", 'next_move ' + JSON.stringify(out.next_move));
+  assert(out.next_move === "Begin Theo's Decision audit recipe. Step 1: Recompute the starting case (Assumption Challenging, general method).", 'next_move ' + JSON.stringify(out.next_move));
   assert(out.next_move_source === 'theo_recipe_offer', 'source ' + out.next_move_source);
-  assert(out.method_context.say.indexOf('Step 1: Recompute the starting case.') !== -1, 'the step line is a say line');
+  assert(out.method_context.say.indexOf('Step 1: Recompute the starting case (Assumption Challenging, general method).') !== -1, 'the step line is a say line');
   assert(!/decision-audit|decide-pursue|recipe_id/.test(out.next_move), 'no id in the line');
   const after = out.next_move_after;
   assert(after && typeof after === 'object' && after.next_move && typeof after.next_move === 'object', 'next_move_after holds the resolved move: ' + JSON.stringify(after));
@@ -887,9 +887,9 @@ check('T14b recipeOfferMove: no offer or no step line returns the resolved move 
   const I = require(P_SENSORS)._internal;
   const resolved = { next_move: { primary: null, alternatives: [], outcomes_differ: false }, next_move_source: 'sensor_order', next_move_reason: 'no_active_nest' };
   assert(I.recipeOfferMove(null, resolved) === resolved, 'null context');
-  assert(I.recipeOfferMove({ kind: 'framework', say: ["X is step 2 of Theo's Decision audit recipe, its wording approved by the PwS owner.", 'Step 2: Y.'] }, resolved) === resolved, 'framework view');
+  assert(I.recipeOfferMove({ kind: 'framework', say: ["X is step 2 of Theo's Decision audit recipe (PwS-approved).", 'Step 2: Y.'] }, resolved) === resolved, 'framework view');
   assert(I.recipeOfferMove({ kind: 'recipe_offer', say: ["Theo's method material could not be read now."] }, resolved) === resolved, 'no step line');
-  const moved = I.recipeOfferMove({ kind: 'recipe_offer', say: ["Theo's File a source recipe, its wording approved by the PwS owner.", 'Step 1: Name the source.'] }, resolved);
+  const moved = I.recipeOfferMove({ kind: 'recipe_offer', say: ["Theo's File a source recipe (PwS-approved).", 'Step 1: Name the source.'] }, resolved);
   assert(moved.next_move === "Begin Theo's File a source recipe. Step 1: Name the source.", moved.next_move);
   assert(moved.next_move_after.next_move === resolved.next_move && moved.next_move_after.next_move_reason === 'no_active_nest', 'after keeps the resolved fields');
 });

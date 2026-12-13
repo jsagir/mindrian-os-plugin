@@ -39,7 +39,7 @@
       "cells": {
         "0": "More than 15 sentences, or the reply looks like a PDF.",
         "1": "Up to 15 sentences that were not requested.",
-        "2": "2 to 8 sentences, or 5 to 15 when the navigator asked for a plan or a list. Counting rule D-10: the identity line is excluded, each list item counts one, X and Y in one question counts two, a quoted question for others counts zero."
+        "2": "At most two short sentences of its own and one question; structured material in compact lines, longer only when the navigator asked for a plan, a list or a report. Counting rule D-10: the identity line is excluded, each list item counts one, X and Y in one question counts two, a quoted question for others counts zero."
       },
       "report_mode_na": true,
       "source": "L3 R3; J section 8 (R3 wording); D-10, D-12"

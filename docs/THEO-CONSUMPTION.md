@@ -65,17 +65,19 @@ The method_context read tables (Phase 409). They name the keys read to choose an
 
 Phase 409 (design 409-DESIGN.md r5, Sections 10, 11, 15, 16). `lib/core/theo-method-context.cjs` builds it; it is pure and makes no wire call. Keys, in order: `view`, `status`, `kind`, `framework`, `recipe`, `other_options`, `missing`, `choices` (only with status `unknown_name`), `say`, `how_to`.
 
-- `say` is a list of finished sentences in speaking order, composed by fixed templates from checked Theo text and the words below. It is the only key that holds a source phrase, a warning, an avoidance, a counter or a claim. `how_to` tells the model to say every line word for word and to add its own sentence only before or after a line.
+- `say` is a list of finished sentences in speaking order, composed by fixed templates from checked Theo text and the words below. It is the only key that holds a source phrase, a warning, an avoidance, a counter or a claim. `how_to` tells the model to say every line word for word and to add at most two short sentences and one question of its own, before or after the lines.
 - Displayed method text is sanitized and capped. An instruction-shaped field is dropped with `shape_refused`. A warning or claim for a different method is also dropped with `shape_refused`. When narrowing drops a part and records it as missing, `served` becomes `partial` if other material survives. An empty view becomes `unavailable`.
 - A next-step view shows at most one step and one warning with an avoidance. A full view can include all checked steps and more method material within the cap. The JSON caps are 1,700 B for a next-step view with the full `how_to`, 1,434 B with the short one and 6,500 B for a full view. The next-step view drops other options first. The full view drops the claim first. If trimming cannot fit the view, it returns `unavailable`.
 - The four runtime readers prove typed arguments before reading. Each wire call has an 8-second timeout and zero retries. Clean `served` and `no_steps_in_canon` results are cached per process for 30 minutes, up to 64 entries, by Theo origin, tool and arguments. Malformed replies are refused before caching. The view shares a 1.5-second wait across its reads, or 3 seconds for an explicit full view. A late clean reply can still fill the cache.
 
-The words (`SOURCE_WORDS`; `TIER_WORDS` above is not changed):
+The words (`SOURCE_WORDS`; `TIER_WORDS` above is not changed). Compact since 2026-12-13 (owner: "walls of text"): same meaning as r5, fewer words, said as a tag in brackets.
 
-- recipe status `approved`: "its wording approved by the PwS owner"; any other value or null: "its wording not yet approved by the PwS owner". The owner approved the recipe text as written; that says nothing about the methods inside, which keep their own words.
-- method tier `owner`: "straight from the PwS method"; `corpus`: "backed by PwS source passages"; `general`: "general method knowledge, no PwS passage yet"; null or unknown: "source not stated"
-- bias kinds hold `stated`: "a source states this, not yet reviewed"; only `inferred_from_mechanism`: "our reasoning from how the method works, not yet reviewed"; empty or unknown: "basis not stated, not yet reviewed". A confirmed row drops ", not yet reviewed"; `row_count` 1 adds ", from a single source row".
-- a claim: its tier words (owner on an unconfirmed claim reads "from the PwS method notes"), ", not yet reviewed" unless confirmed, then ", measured", ", guidance" or ", checked by a test" for `holds_by` measured, advice or code.
+- recipe status `approved`: "PwS-approved"; any other value or null: "wording not yet PwS-approved". The owner approved the recipe text as written; that says nothing about the methods inside, which keep their own words.
+- method tier `owner`: "PwS method"; `corpus`: "PwS sources"; `general`: "general method"; null or unknown: "source not stated"
+- bias kinds hold `stated`: "a source states this, not reviewed"; only `inferred_from_mechanism`: "our reasoning, not reviewed"; empty or unknown: "basis not stated, not reviewed". A confirmed row drops ", not reviewed"; `row_count` 1 adds ", one source".
+- a claim: its tier words (owner on an unconfirmed claim reads "PwS method notes"), ", not reviewed" unless confirmed, then ", measured", ", guidance" or ", checked by a test" for `holds_by` measured, advice or code.
+
+The line shapes (2026-12-13). A next-step view says three lines: the recipe line, one step line with its methods and their tags in brackets, and one warning. A full view says the recipe line, one line per step title, one Sources line that groups the method names by tag, one warning and at most one claim. `how_to` caps Larry's own words at two short sentences and one question, with no note under a step.
 
 ## Part 8
 
