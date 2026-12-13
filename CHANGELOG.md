@@ -1,4 +1,4 @@
-## [Unreleased] -- v2.0.0-beta.108 (in progress)
+## [2.0.0-beta.109] - 2026-12-14
 
 This release makes Larry behave like MindrianOS, not only talk like it, and brings Theo's method content into his answers.
 
