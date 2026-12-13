@@ -106,6 +106,7 @@ NEIGHBOURS=(
   tests/test-389-seed-cli.cjs
   tests/test-389-seed-egress.cjs
   tests/test-400-description-budget.cjs
+  tests/test-larry-skill.cjs
   tests/test-403-omit-claudemd.cjs
   tests/test-401-tool-grants.cjs
   tests/test-359-prose-budget.cjs
@@ -137,6 +138,7 @@ done
 # Born-wired, projection, mirror, registry, harness, render and shape checks.
 run "check: connector registry" node scripts/build-connector-registry.cjs --check
 run "check: orchestration projection" node scripts/build-orchestration-projection.cjs --check
+run "check: Larry skill" node scripts/build-larry-skill.cjs --check
 run "check: skill mirrors" node scripts/build-skill-mirrors.cjs --check
 run "check: command registry" node scripts/build-command-registry.cjs --check
 run "check: harness manifest" node scripts/build-harness-manifest.cjs --check

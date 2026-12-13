@@ -19,8 +19,8 @@
     {
       "role": "ranked_next_reach",
       "path": "data/brain-orchestration-projection.json",
-      "digest": "1e0fc180d631a17181413e2478e1f90d3a9c6e5ac2e27b606deac47ca8159ec8",
-      "source_count": 399
+      "digest": "a820669c30e51ac254f20c32b66b7e50c07944dfaf4d38f65e7a712ef58f5b7a",
+      "source_count": 400
     }
   ],
   "runtime_surfaces": [
@@ -54,12 +54,12 @@
     {
       "role": "cli_agent",
       "path": "agents/larry-extended.md",
-      "digest": "4f2c52b4bd4c045154cd8558f3400343c04b9bb99b7b19eeef9cf09a189e37be"
+      "digest": "4f6ad9a8224409d7940f743d744267d76a074fa4e938aefd896b78d33b6ececb"
     },
     {
       "role": "personality_skill",
       "path": "skills/larry-personality/SKILL.md",
-      "digest": "b6ab0d1b54314b833e9f0caa844eaca77f46d06edcfbc11929794cf7b4919bcf"
+      "digest": "69a76c79ceb1872c2c28dfb9de52037b9560d6a9b4a13466619d712158a6565d"
     },
     {
       "role": "desktop_cowork_wire",

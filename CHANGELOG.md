@@ -6,6 +6,8 @@ This release fixes the Claude Desktop upload and makes sure a release only ships
 - **Claude Desktop accepts the plugin again.** Desktop now refuses a plugin when a command and a skill share a name and either one grants tool permissions. The Desktop copy keeps both files and removes only the grant lines, so Desktop asks for tool permission the normal way.
 - **Releases ship only reviewed files.** beta.103 and beta.105 included files that were never part of the repository, among them a private user-research note. A new release check stops the cut when the package would include any file git does not track. Those two versions are withdrawn from npm.
 - The new README is in this release.
+- **The /m:os face panel stays in the plugin, for the Claude Code terminal.** It sends the framework name, the problem type and an optional short excerpt of your own words to Theo, and `/mos-words` turns the excerpt off. Desktop and Cowork do not draw it in this beta (Phase 380).
+- **Full Larry in Claude Desktop.** Desktop now loads Larry's full voice and reply rules as a skill, built from the same source as the terminal: three to five sentences and one question, and every reply ends on the next step.
 
 ## [2.0.0-beta.105] - 2026-12-13
 

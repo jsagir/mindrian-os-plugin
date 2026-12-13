@@ -68,9 +68,12 @@ const FROZEN_SHA = Object.freeze({
   // re-based by 406-P1 (OR-67 O-A), 2026-11-28: was a21e7ddaa966...2c86 (accepted: 09139519d quick 261108-es3 comment line; 426f473f1 SEED-147 correction of that line; 4b1b9bab1 400-03 job keys; 2a772e4db F1 CIRS comment line; the Decision Gates span is unchanged)
   // re-based by 409-P8 (live run 7 steps 8 to 10), 2026-12-12: was abeb94bf6dcd...2d5b (the Theo line names the mindrian-brain server, since the model called brain_ask on mindrian-os in 9 of 9 live turns; the Decision Gates span is unchanged)
   // re-based 2026-12-13 (owner: "walls of text"): was 6200ecce79d0...a874 (Voice: two short sentences and one question by default)
-  LARRY_OUTSIDE_GATES: 'a91b6a6b842f72df49b311b93da8169f325ca0fe591542e8c13a0de467628033',
+  // re-based 2026-12-13 (owner: two sentences too short, now 3-5 plus a question)
+  // Rebased for the Desktop skill surface fences, closing rule and punctuation.
+  LARRY_OUTSIDE_GATES: '0bc1e49bdaa165ec576d0581872edde3cfeadb72982a6026d0582cc3c154b866',
   // `## Post-Gate Handoff` section (up to `## Decision Gates`)
-  POST_GATE_HANDOFF: '476d0b526bcac7f212abe7f8bdb52d7a7a0909a096c1f20dd5d0df4fa61d653c',
+  // Rebased for the comma in the Post-Gate Handoff heading.
+  POST_GATE_HANDOFF: 'f26b09d5c56cfaa73158dcc4fc51d02ff1c24473c63ab82bcee7a0d495769eef',
   // SKILL.md with the item-5 line removed (the Voice Signature residual and
   // every other line are byte-untouched)
   // re-based by 369.6-07 (D-05, D-07, D-11), 2026-10-30: was ebd5ee398705...bb61 (PwS identity paragraph, punctuation line)
@@ -82,7 +85,7 @@ const FROZEN_SHA = Object.freeze({
   // re-based by Theo readers P7, 2026-12-12: was 26d4268e14a2...28f9 (the Sourced Claims from Theo voice section and one References pointer line)
   // re-based 2026-12-13 (owner: "walls of text"): was 866eb264dc3e...c137 (the Sourced Claims from Theo voice section now asks for compact lines and short source tags)
   // re-based again 2026-12-13: Investigative mode max two short sentences and the question
-  SKILL_OUTSIDE_ITEM5: 'c2056bd8244f3ed3825dff6d8061871f7a0c90f345baebc096c15cea1a967c76',
+  SKILL_OUTSIDE_ITEM5: '0379c8bc3b29f525fa4e532c89400f8084b1844e96986f3417008692989e64ff',
   // session-start with the NAV_CARD_FIRE_DOCTRINE line removed (re-pinned by quick 261029-lx3 for the 4 helper call lines, then after the 261029-sof TMPDIR change merged with lx3 on this branch; any later edit of session-start moves this pin again)
   // re-based by 369.6-07 (D-05, D-07, D-11), 2026-10-30: was 5be7b46dc897...2670 (the identity rule line spells PwS)
   // re-based at the origin/main merge (beta.77: c94 preflight floor lines, phase 381) on 2026-10-30

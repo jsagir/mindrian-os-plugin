@@ -262,7 +262,7 @@ function compareCounts(parsed, computed) {
 const PINNED_COUNTS = {
   'sentences-vocabulary': 20,
   'sentences-commands': 114,
-  'sentences-standalone-skills': 12,
+  'sentences-standalone-skills': 13, // 2026-12-13: + skills/larry-extended (Desktop Larry)
   'sentences-agents': 19,
   'sentences-mcp-tools': 64,
   'framework-statements': 184,

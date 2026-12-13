@@ -65,7 +65,7 @@ legWithFn('V2 probe-D is over length and not exempt', function () {
   if (v.ok !== false) faults.push('ok ' + v.ok + ', want false');
   if (!(v.hits || []).some(function (h) { return h && h.kind === 'over_length'; })) faults.push('no over_length hit');
   if (f.sentences !== 13) faults.push('sentences ' + f.sentences + ', want 13');
-  if (f.limit !== 3) faults.push('limit ' + f.limit + ', want 3'); // 2026-12-13 owner ruling: two short sentences and one question
+  if (f.limit !== 6) faults.push('limit ' + f.limit + ', want 6'); // 2026-12-13 owner ruling: two short sentences and one question
   if (f.exempt !== false) faults.push('exempt ' + f.exempt + ', want false');
   if (faults.length === 0) R.pass('V2 probe-D is over length and not exempt'); else R.fail('V2 probe-D is over length and not exempt', faults.join('; '));
 });
@@ -123,7 +123,7 @@ legWithFn('V5 a 12-sentence reply is exempt when the navigator asked for everyth
     const faults = [];
     if (lenD.length !== 1) faults.push('probe-D appended ' + lenD.length + ' voice-length row(s), want 1');
     else {
-      if (!/^sentences=\d+, limit=3$/.test(String(lenD[0].detail))) faults.push('detail ' + JSON.stringify(lenD[0].detail));
+      if (!/^sentences=\d+, limit=6$/.test(String(lenD[0].detail))) faults.push('detail ' + JSON.stringify(lenD[0].detail));
       const frag = d.text.trim().slice(0, 30);
       const leaked = Object.keys(lenD[0]).filter(function (k) { return typeof lenD[0][k] === 'string' && lenD[0][k].indexOf(frag) !== -1; });
       if (leaked.length) faults.push('reply text found in field(s) ' + leaked.join(','));

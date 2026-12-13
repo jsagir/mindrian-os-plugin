@@ -3091,6 +3091,12 @@
       "name": "jtbd"
     },
     {
+      "id": "skill:larry-extended",
+      "kind": "skill",
+      "methodology_tier": "mindrian-operation",
+      "name": "larry-extended"
+    },
+    {
       "id": "skill:larry-personality",
       "kind": "skill",
       "methodology_tier": "mindrian-operation",

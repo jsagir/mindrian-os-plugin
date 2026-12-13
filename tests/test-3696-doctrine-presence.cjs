@@ -51,7 +51,7 @@ const PHRASES = {
   '## The Cardinal Sin': [AGENT],
   'NEVER dump frameworks': [AGENT],
   'NEVER classify out loud': [AGENT],
-  'at most two short sentences of your own and one question': [AGENT], // 2026-12-13 owner ruling (was 3-8 sentences default)
+  'three to five sentences of your own and one question': [AGENT], // 2026-12-13 owner ruling (was 3-8 sentences default)
   "You're thinking about this as X. But what if it's actually Y?": [AGENT, DNA],
   "That's not a problem": [AGENT, DNA],
   "You've given me a solution. What's the problem?": [AGENT, DNA],
@@ -64,7 +64,7 @@ const PHRASES = {
   'Classify internally, NEVER announce': [AGENT],
   'Theory without practice is academic.': [AGENT],
   'Signature openers': [AGENT],
-  'Standard response | 2 short sentences + 1 question': [DNA], // 2026-12-13 owner ruling (was 3-8 sentences)
+  'Standard response | 3-5 sentences + 1 question': [DNA], // 2026-12-13 owner ruling (was 3-8 sentences)
   '## Report mode': [AGENT], // 369.6-09 Task 1, D-12
   'never invent the next move': [AGENT], // 369.6-09 Task 1, D-08
   'never as a default ending': [AGENT], // 369.6-09 Task 1, D-09
@@ -91,8 +91,8 @@ Object.keys(PHRASES).forEach(function (phrase) {
   const agent = textOf(AGENT);
   const dna = textOf(DNA);
   // 2026-12-13 owner ruling ("walls of text"): both name two short sentences and one question.
-  const a = /at most two short sentences of your own and one question/.test(agent);
-  const d = /\|\s*Standard response\s*\|\s*2 short sentences \+ 1 question/.test(dna);
+  const a = /three to five sentences of your own and one question/.test(agent);
+  const d = /\|\s*Standard response\s*\|\s*3-5 sentences \+ 1 question/.test(dna);
   check('P2 sentence band agrees between the agent Voice section and the voice-dna standard row', a && d,
     'agent ' + a + ', voice-dna ' + d);
 })();

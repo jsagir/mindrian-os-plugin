@@ -61,6 +61,7 @@
     "skill:mullins-scaffold": "HOW-layer substrate skill; Brain-driven cross-framework scaffold, declares no connector.",
     "skill:client-discovery-interview": "HOW-layer substrate skill; the discovery-interview substrate consumed by /mos:discover, declares no connector.",
     "skill:intelligence-orchestrator": "HOW-layer substrate skill; the orchestrator that READS the registry to dispatch, is not itself a wired connector.",
+    "skill:larry-extended": "Ambient always-on Larry persona for Desktop, Cowork and chat.",
     "skill:larry-personality": "HOW-layer substrate skill; the frozen reach + posture vocabulary source, declares no connector.",
     "skill:mos-deck-engine": "Output / export skill; renders plain-language deck messaging, fires no reach. Renamed from skill:MOSDeckEngine in Phase 234-04 (Agent Skills spec lowercase-hyphen charset); the legacy alias handle MOSDeckEngine in data/deck-aliases.json is a routing handle, not a surface id, and stays as it was.",
     "agent:framework-runner": "Out-of-spine agent (Phase 144.1-05); the act-to-file-to-cascade filing executor, dispatched by other connectors, declares no connector of its own.",

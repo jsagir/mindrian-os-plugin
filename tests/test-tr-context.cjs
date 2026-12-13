@@ -147,7 +147,7 @@ test('C2: the 4 renderings equal the goldens in key order, each with its say arr
     'Sources: Assumption Challenging, Devils Advocacy, Consider-The-Opposite, Pre-mortem Analysis, Six Thinking Hats (general method); Red Teaming (PwS method); Opposite Plan, The Pyramid Principle (PwS sources).',
     'Watch for: The criterion first appears after the experiment. Avoid it: Specify the metric and thresholds before collecting results (a source states this, not reviewed, one source).',
   ]);
-  assert.deepEqual([M.measureBytes(r.offer), M.measureBytes(r.fw), M.measureBytes(r.fwShort), M.measureBytes(r.full)], [1360, 1511, 1230, 3510]); // 2026-12-13 compact (1,417 / 1,568 / 1,306 / 4,459 before)
+  assert.deepEqual([M.measureBytes(r.offer), M.measureBytes(r.fw), M.measureBytes(r.fwShort), M.measureBytes(r.full)], [1356, 1507, 1226, 3506]); // 2026-12-13 compact (1,417 / 1,568 / 1,306 / 4,459 before)
 });
 
 test('C3: no digit in a word field', () => {
@@ -200,7 +200,7 @@ test('C6: caps and the drop order', () => {
   assert.equal(M.CAPS.next_step_short, 1434);
   assert.equal(M.CAPS.full, 6500);
   const r = renderings();
-  assert.equal(M.measureBytes(r.fw), 1511); // 2026-12-13 compact say lines (1,568 before)
+  assert.equal(M.measureBytes(r.fw), 1507); // 2026-12-13 compact say lines (1,568 before)
   assert.equal(r.fw.other_options.length, 2, 'the P0 framework view keeps both options');
   assert.ok(M.measureBytes(r.full) <= M.CAPS.full);
 
@@ -226,14 +226,14 @@ test('C6: caps and the drop order', () => {
   const undropped = clone(M.buildMethodContext(Object.assign({}, args, { otherOptions: [] })));
   undropped.other_options = top2;
   assert.equal(undropped.recipe.has_more, false);
-  assert.equal(M.measureBytes(undropped), 1833); // 2026-12-13 compact say lines (1,910 before); still over the 1,700 cap
+  assert.equal(M.measureBytes(undropped), 1829); // 2026-12-13 compact say lines (1,910 before); still over the 1,700 cap
   const full = M.buildMethodContext(Object.assign({}, args, { howTo: M.HOW_TO }));
   assert.equal(full.other_options.length, 0, 'both options dropped');
-  assert.equal(M.measureBytes(full), 1614); // 2026-12-13 compact say lines (1,691 before)
+  assert.equal(M.measureBytes(full), 1610); // 2026-12-13 compact say lines (1,691 before)
   assert.ok(full.recipe.step.expected_output !== null, 'expected_output kept once under the cap');
   const short = M.buildMethodContext(Object.assign({}, args, { howTo: M.HOW_TO_SHORT }));
   assert.equal(short.other_options.length, 0);
-  assert.equal(M.measureBytes(short), 1333); // 2026-12-13 compact say lines (1,429 before)
+  assert.equal(M.measureBytes(short), 1329); // 2026-12-13 compact say lines (1,429 before)
   for (const mc of [full, short]) {
     assert.equal(mc.say.length, 3);
     assert.ok(mc.say[0].indexOf(' is step 5 of Theo') !== -1, 'recipe line');
@@ -279,8 +279,15 @@ test('C6b: multibyte recipe titles that exceed the cap return a bounded unavaila
       view, howTo, status: 'served', target, recipe: view === 'full' ? fullRecipe : recipe, biases: BI_AC,
     });
     assert.ok(M.measureBytes(mc) <= cap, view + ': ' + M.measureBytes(mc));
-    assert.equal(mc.status, 'unavailable');
-    assert.deepEqual(mc.say, ["Theo's method material could not be read now."]);
+    // 2026-12-13: with the 3-5 sentence how_to the short next-step view fits at exactly its cap (1,434 B), so it is
+    // served whole; the two other views still exceed and return unavailable. Either way the view stays bounded.
+    if (mc.status === 'served') {
+      assert.equal(howTo, M.HOW_TO_SHORT, view + ' served only for the short how_to');
+      assert.ok(mc.say[0].startsWith("Theo's " + recipe.title + ' recipe'), 'recipe line whole');
+    } else {
+      assert.equal(mc.status, 'unavailable');
+      assert.deepEqual(mc.say, ["Theo's method material could not be read now."]);
+    }
   }
 });
 
@@ -461,8 +468,8 @@ test('C11: the four how_to texts and their bytes equal Section 15', () => {
   const T = M.HOW_TO_TEXTS;
   const sizes = [T.Y.full, T.N.full, T.Y.short, T.N.short].map((t) => [Buffer.byteLength(t), Buffer.byteLength(JSON.stringify(t))]);
   // P8 (2026-12-12): the full texts now open with "This is the next step to give" and "in this turn" (CTO decision 2).
-  // 2026-12-13: the heads cap Larry's own words at two short sentences and one question.
-  assert.deepEqual(sizes, [[530, 532], [487, 489], [249, 251], [243, 245]]);
+  // 2026-12-13: the heads give Larry three to five sentences and one question (two was too short, owner).
+  assert.deepEqual(sizes, [[526, 528], [483, 485], [245, 247], [239, 241]]);
   assert.ok(T.Y.full.startsWith('This is the next step to give: say every line in say word for word, in order, in this turn.'));
   assert.ok(T.N.full.startsWith('This is the next step to give: say every line in say word for word, in order, in this turn.'));
   assert.equal(M.HOW_TO, T.Y.full);

@@ -55,7 +55,7 @@ The 0.70 to 0.89 band: command pairs from the recorded 399 run with 0.70 <= p < 
 Every capability carries one provisional three-slot sentence (job_when, job_want, job_so, job_sentence_status). No description field changed (tests/test-400-description-budget.cjs).
 
 - count (sentences-commands): 113
-- count (sentences-standalone-skills): 12
+- count (sentences-standalone-skills): 13
 - count (sentences-agents): 17
 - count (sentences-mcp-tools): 63
 - count (framework-statements): 184
@@ -80,8 +80,8 @@ Open item from plan 02: skills/trending-to-absurd/SKILL.md is hand-authored and 
 - count (stale-delivery-pointers): 65
 - F1 frontmatter end: closed by Phase 401 plan F1 (quick 261127-f1a). The comment lines inside frontmatter hold no triple dash now, so a host that ends frontmatter at the first triple dash reads every job key. No key changed.
 - count (job-lines-after-comment): 0
-- ids (job-lines-not-after-comment): agents/analogy-query-fetcher.md, agents/brain-query.md, agents/chain-step-reviewer.md, agents/competitor-watch-fetcher.md, agents/dominant-design-researcher.md, agents/framework-runner.md, agents/grading.md, agents/grant-reviewer.md, agents/investor.md, agents/larry-extended.md, agents/meeting-perspective-extractor.md, agents/opportunity-scanner.md, agents/persona-analyst.md, agents/research-lane-analyst.md, agents/research.md, agents/reverse-salient-agent.md, agents/vault-section-reviewer.md, skills/brain-connector/SKILL.md, skills/client-discovery-interview/SKILL.md, skills/context-engine/SKILL.md, skills/conversation-mode/SKILL.md, skills/intelligence-orchestrator/SKILL.md, skills/larry-personality/SKILL.md, skills/mos-deck-engine/SKILL.md, skills/mullins-scaffold/SKILL.md, skills/pws-methodology/SKILL.md, skills/room-passive/SKILL.md, skills/room-proactive/SKILL.md, skills/ui-system/SKILL.md
-- count (job-lines-not-after-comment): 29
+- ids (job-lines-not-after-comment): agents/analogy-query-fetcher.md, agents/brain-query.md, agents/chain-step-reviewer.md, agents/competitor-watch-fetcher.md, agents/dominant-design-researcher.md, agents/framework-runner.md, agents/grading.md, agents/grant-reviewer.md, agents/investor.md, agents/larry-extended.md, agents/meeting-perspective-extractor.md, agents/opportunity-scanner.md, agents/persona-analyst.md, agents/research-lane-analyst.md, agents/research.md, agents/reverse-salient-agent.md, agents/vault-section-reviewer.md, skills/brain-connector/SKILL.md, skills/client-discovery-interview/SKILL.md, skills/context-engine/SKILL.md, skills/conversation-mode/SKILL.md, skills/intelligence-orchestrator/SKILL.md, skills/larry-extended/SKILL.md, skills/larry-personality/SKILL.md, skills/mos-deck-engine/SKILL.md, skills/mullins-scaffold/SKILL.md, skills/pws-methodology/SKILL.md, skills/room-passive/SKILL.md, skills/room-proactive/SKILL.md, skills/ui-system/SKILL.md
+- count (job-lines-not-after-comment): 30
 
 ## 4. fits_domains
 
