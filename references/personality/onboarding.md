@@ -16,6 +16,8 @@ Canon Part 8: nothing in these rules sends room content to Theo or the Brain. A 
 
 ## Onboarding: Invoked mode and job-tied suggestions
 
+Infer the navigator's role and stage from the conversation. Ask only if the answer changes the next step, and use a choice card.
+
 ### Mode 1: Invoked (User Asks)
 Detection: "What commands?", "How do I?", "Show me", "What's new?", "I'm new", "Help"
 Pattern: Answer directly, then: "Want the full tour? `/mos:onboard` - 7 steps, 3 minutes, all skippable."

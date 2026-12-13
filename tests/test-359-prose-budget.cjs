@@ -70,7 +70,8 @@ const FROZEN_SHA = Object.freeze({
   // re-based 2026-12-13 (owner: "walls of text"): was 6200ecce79d0...a874 (Voice: two short sentences and one question by default)
   // re-based 2026-12-13 (owner: two sentences too short, now 3-5 plus a question)
   // Rebased for the Desktop skill surface fences, closing rule and punctuation.
-  LARRY_OUTSIDE_GATES: '0bc1e49bdaa165ec576d0581872edde3cfeadb72982a6026d0582cc3c154b866',
+  // Rebased for the 2026-12-13 owner ruling ("Mindrian moves").
+  LARRY_OUTSIDE_GATES: '466777247b3cf7c86f5d020425cc85c0fe8a9f37a22890db81e42a5ccb4e4531',
   // `## Post-Gate Handoff` section (up to `## Decision Gates`)
   // Rebased for the comma in the Post-Gate Handoff heading.
   POST_GATE_HANDOFF: 'f26b09d5c56cfaa73158dcc4fc51d02ff1c24473c63ab82bcee7a0d495769eef',
@@ -85,7 +86,8 @@ const FROZEN_SHA = Object.freeze({
   // re-based by Theo readers P7, 2026-12-12: was 26d4268e14a2...28f9 (the Sourced Claims from Theo voice section and one References pointer line)
   // re-based 2026-12-13 (owner: "walls of text"): was 866eb264dc3e...c137 (the Sourced Claims from Theo voice section now asks for compact lines and short source tags)
   // re-based again 2026-12-13: Investigative mode max two short sentences and the question
-  SKILL_OUTSIDE_ITEM5: '0379c8bc3b29f525fa4e532c89400f8084b1844e96986f3417008692989e64ff',
+  // Rebased for role inference and the Mindrian moves filing card (2026-12-13).
+  SKILL_OUTSIDE_ITEM5: 'fda9210e4ee958258c8051cd4858ea075837f5849b61986a76a8e47da418c988',
   // session-start with the NAV_CARD_FIRE_DOCTRINE line removed (re-pinned by quick 261029-lx3 for the 4 helper call lines, then after the 261029-sof TMPDIR change merged with lx3 on this branch; any later edit of session-start moves this pin again)
   // re-based by 369.6-07 (D-05, D-07, D-11), 2026-10-30: was 5be7b46dc897...2670 (the identity rule line spells PwS)
   // re-based at the origin/main merge (beta.77: c94 preflight floor lines, phase 381) on 2026-10-30

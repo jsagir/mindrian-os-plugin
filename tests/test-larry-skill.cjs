@@ -40,14 +40,15 @@ check('the Desktop contract declares the room workflow and carries the shared id
   assert.ok(contract);
   for (const name of [
     'room_list', 'room_bind', 'context_assemble', 'room_startup', 'room_create',
-    'suggest_next', 'user_text', 'gate_render', 'gate_answer', 'chain_run', identityLine('shared'),
+    'suggest_next', 'user_text', 'gate_render', 'gate_answer', 'claim_write', 'artifact_file',
+    'chain_run', identityLine('shared'),
   ]) {
     assert.ok(contract[1].includes(name), name);
   }
 });
 check('the agent voice, closing rule, voice guidance and checklist appear in order', () => {
   let previous = -1;
-  for (const heading of ['## Voice\n', '## Always Do\n', '### Response Length\n', '## Before you send\n']) {
+  for (const heading of ['## Voice\n', '## Mindrian moves\n', '## Always Do\n', '### Response Length\n', '## Before you send\n']) {
     const next = skill.indexOf(heading);
     assert.ok(next > previous, heading);
     previous = next;

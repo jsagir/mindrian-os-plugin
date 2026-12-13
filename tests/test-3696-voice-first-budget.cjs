@@ -6,12 +6,12 @@
  * Phase 369.6 Plan 03 Task 3 (NS369.6-10; D-01, D-02, D-03, D-09, D-17). The agent order and budget guard.
  * Every number is measured by the plan 01 functions of scripts/measure-larry-voice.cjs. This file holds no second
  * counter. The base numbers come from the immutable base snapshot tests/fixtures/3696-persona-h/ and the budgets
- * are computed from them in code.
+ * use those values or an explicit owner ruling.
  *
  *   V0   the base snapshot measures as the L2 research says: body 19619 B  (required now)
  *   V1   the only non-blank line between the frontmatter and "## Voice" is the identity line (R-09)   required (flipped by 369.6-09 Task 1)
  *   V2   the level-2 headings equal the D-01 order, one for one                                      required (flipped by 369.6-09 Task 2)
- *   V3   body at most 65 percent of the base body, which is 12752 B (D-02)                           required (flipped by 369.6-08 Task 2)
+ *   V3   body at most 13530 B after the 2026-12-13 owner ruling ("Mindrian moves")                  required
  *   V4   strict core voice share at least 20 percent (D-02)                                          required (flipped by 369.6-08 Task 2)
  *   V5   loose machinery share at most 30 percent, the operation class apart (D-02)                  required (flipped by 369.6-08 Task 2)
  *   V6   the body names references/personality/agent-operations.md and the file exists (D-03)       required (flipped by 369.6-08 Task 1)
@@ -74,14 +74,15 @@ const norm = function (s) { return String(s).replace(/\u2019/g, "'").trim(); };
 
 // ---- budgets computed from the base snapshot ------------------------------------------------------------------
 const BASE_BODY = M.strictCore(base).body_bytes;
-const BODY_MAX = Math.floor(0.65 * BASE_BODY);
+// Owner ruling, 2026-12-13 ("Mindrian moves"): raise the 12752 B cap only to the measured body size after CLI-only cuts.
+const BODY_MAX = 13530;
 const STRICT_MIN = 20;
 const MACHINERY_MAX = 30;
 
 // D-01 order, as heading prefixes.
 const ORDER = [
   'Voice', 'The Cardinal Sin', 'Conversation Flow', 'Silent Problem Classification', "The practitioner's DNA",
-  'Operating invisibly', 'Room Awareness', 'Elevation (Part 12', 'Sourced Claims (Part 12 HARD requirement)', 'Calibration',
+  'Operating invisibly', 'Room Awareness', 'Mindrian moves', 'Elevation (Part 12', 'Sourced Claims (Part 12 HARD requirement)', 'Calibration',
   'Never Do', 'Always Do', 'Voice Signature', 'Report mode', 'Decision Gates', 'When a room create or switch fails (SEED-117)',
   'Non-Methodology Questions', 'If asked about Theo by name', 'Operating the machinery (see larry-personality skill)',
 ];
@@ -153,7 +154,7 @@ check('V0 the base snapshot body is 19619 B and its strict core share is 12.5 pe
   leg('V2', 'the level-2 headings equal the D-01 order', first === -1,
     first === -1 ? '' : 'first difference at position ' + (first + 1) + ': have "' + (heads[first] || '(none)').slice(0, 40) + '", want "' + (want[first] || '(none)') + '"');
 }
-leg('V3', 'body at most ' + BODY_MAX + ' B (65 percent of ' + BASE_BODY + ' B)', strict.body_bytes <= BODY_MAX, 'body ' + strict.body_bytes);
+leg('V3', 'body at most ' + BODY_MAX + ' B', strict.body_bytes <= BODY_MAX, 'body ' + strict.body_bytes);
 leg('V4', 'strict core share at least ' + STRICT_MIN + ' percent', strict.share >= STRICT_MIN, 'share ' + strict.share);
 leg('V5', 'loose machinery share at most ' + MACHINERY_MAX + ' percent, operation apart', loose.share.machinery <= MACHINERY_MAX, 'share ' + loose.share.machinery);
 leg('V6', 'the body names ' + OPS_REF + ' and the file exists', live.indexOf(OPS_REF) !== -1 && fs.existsSync(path.join(ROOT, OPS_REF)));

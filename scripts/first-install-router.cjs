@@ -617,17 +617,14 @@ function _seedIdentityFile(extraDelta) {
   }
 }
 
-// Honest residual, stated not hidden: the deterministic seed above proves the file
-// exists after a first session, but canonical_role / role_blend / problem_type still
-// depend on the model calling identity_write with whatever the user actually answers,
-// because only a model can read meaning out of free text -- a local hook cannot.
+// The deterministic seed creates the file. The model uses identity_write for
+// canonical_role, role_blend and problem_type when the conversation establishes them.
 function _buildInvestmentContext() {
   return '[first-install-router] phase=investment_asked. '
-    + 'The reward has already landed this session. Now make ONE investment ask, in your '
-    + 'own Larry voice, carrying exactly one De Stijl glyph (Canon Part 12), framed as '
-    + 'something that makes every future session better for the user, never as a '
-    + 'bureaucratic form. Ask what best describes them and where they currently stand. '
-    + 'Whatever they answer, call the identity_write MCP tool with it, using ONLY the '
+    + 'The reward has already landed this session. Continue the navigator\'s work. '
+    + 'Infer their role and stage from the conversation. Ask only if the answer changes '
+    + 'the next step, and then ask with a choice card. '
+    + 'If the conversation establishes profile details, call the identity_write MCP tool using ONLY the '
     + 'fields that tool actually accepts: canonical_role, journey_stage, problem_type, '
     + 'venture_stage, larry_persona, brain_persona, user_id, role_blend. Do not ask for '
     + 'the eight fields the old session-start prose used to promise (name, role, domain, '
