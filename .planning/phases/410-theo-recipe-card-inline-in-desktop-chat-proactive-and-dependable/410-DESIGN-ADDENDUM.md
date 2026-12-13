@@ -184,3 +184,12 @@ The intelligence layer never falls back to text only on a turn that needs a pict
 | A11 Count fallbacks | The live kit counts text-only fallbacks per run, like the brevity check; target 0. |
 | A12 One living diagram | The same entities keep identity across turns (one workId; layout transitions, not new cards); two short sentences and one question around it. |
 Effect on section 5: the no-App text mode and render-failure text remain as recovery, but each such turn is recorded as a failure, never as a pass.
+
+## 11. Owner decisions taken (2026-12-13, card)
+| Decision | Ruling |
+|---|---|
+| Step result | One room note, saved only after approval (r4 amendment); the named Inquiry object comes later |
+| Pilot | Decision audit; step 1 leaves the current answer in one line, its premises, and the missing evidence |
+| Approval route | The existing gate card in chat; the view shows what will be saved |
+| Room wording to the model | Allowed to the Claude model in the person's Desktop session; never to Theo (Part 8 unchanged) |
+| Dismissal scope (CTO default) | "Not now" hides that recipe for this room and job until the room's goal changes |
