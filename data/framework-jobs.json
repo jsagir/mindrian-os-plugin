@@ -1,8 +1,8 @@
 {
   "snapshot_note": "The job statements of each :Framework, read from Theo through lib/core/brain-client.cjs query (a fixed bucketed read). Owner ruling 22: only the job statements and their status marks are carried, no other Theo text. Ruling 21: a draft is shown as a draft and does not steer selection. Rulings 27 and 28: each statement carries one pws_backed mark; in this version the mark is shown and does not steer. Refresh with: node scripts/refresh-framework-names.cjs --live",
-  "snapshot_date": "2026-12-12",
+  "snapshot_date": "2026-12-13",
   "source": "theo brain_query (bucketed, fixed Cypher) via lib/core/brain-client.cjs query",
-  "source_sha256": "54834b1c60c1f809cd6a91c17f91e16d9e3a20b39f2ca0253929032eca45493e",
+  "source_sha256": "3cf268cb68b94eed44ca898addcb230471f6c9650561c121fab2b594c5220569",
   "counts": {
     "frameworks": 361,
     "ruled_main": 336,
@@ -11,7 +11,7 @@
     "with_drafts": 226,
     "drafts": 383,
     "with_basis": 116,
-    "aliases": 31,
+    "aliases": 33,
     "ruled_main_pws_backed": 183,
     "ruled_extra_pws_backed": 7,
     "drafts_pws_backed": 383
@@ -2420,6 +2420,11 @@
       ]
     },
     {
+      "name": "Five Whys",
+      "alias_of": "5 Whys Technique",
+      "jobs": []
+    },
+    {
       "name": "Five-Step Implementation Process",
       "jobs": [
         {
@@ -2489,6 +2494,11 @@
           "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
         }
       ]
+    },
+    {
+      "name": "Four Lenses",
+      "alias_of": "Four Lenses of Innovation",
+      "jobs": []
     },
     {
       "name": "Four Lenses Framework",
