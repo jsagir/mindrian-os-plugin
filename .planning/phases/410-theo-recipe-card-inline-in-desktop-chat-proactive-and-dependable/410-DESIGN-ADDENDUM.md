@@ -198,3 +198,4 @@ Effect on section 5: the no-App text mode and render-failure text remain as reco
 Visual-first (section 10) confirmed by the owner, with two changes to the reference mockup:
 - Rounded corners on every shape (not square).
 - Simple shapes only: no spirals, no ornate or fussy geometry. Clarity over decoration.
+- Motion is optional: when motion is not possible (host cannot animate, reduced-motion setting, render budget), show the complete still version of the same diagram. A still diagram is a pass; text only is still a failure.
