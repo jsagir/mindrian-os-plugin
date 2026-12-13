@@ -1,10 +1,10 @@
 {
   "schema": "mos.theo-method-pin/1",
   "theo_stamp": {
-    "mapped_by": "command-registry@2.0.0-beta.106",
+    "mapped_by": "command-registry@2.0.0-beta.108",
     "plugin_version": "2.0.0-beta.108",
-    "refreshed_at": "2026-12-13T18:25:30.432Z",
-    "build_sha": "928929b04d50ae9ef944e36fbb61ecff6cb3cdbc"
+    "refreshed_at": "2026-12-13T21:41:57.944Z",
+    "build_sha": "a3a00998a0590d1812386e1d36e425e3fabe6454"
   },
   "vocabulary_sha256": "62adc55bb853207ef328174d52c51c8d328d3f13201a13ea69b05fd93414e3da",
   "recipes": [
