@@ -4617,3 +4617,14 @@ Plans:
 Plans:
 
 - [x] P0 to P8 landed on main (3dc86181d .. da16d8858); 267 wire pins c80b51821; owner ruling "no walls of text" b5ee4f639 (see 409-SUMMARY.md)
+
+### Phase 410: Theo recipe card inline in Desktop chat, proactive and dependable (gen-UI M1 slice)
+
+**Goal:** On the offer turn the person sees the Theo recipe as an inline card in Claude Desktop chat without asking; the compact say lines are its text equivalent (see 410-CONTEXT.md)
+**Requirements**: owner input 2026-12-13 (dependable initiative), DESIGN-r4 (CognitiveUI v1), acceptance checks in 410-CONTEXT.md
+**Depends on:** Phase 409; theo-context Stage 2 pinned and its method_recipe card stage; G0 live inline render
+**Plans:** 0 plans
+
+Plans:
+
+- [ ] TBD (design addendum through EGM, then plan)
