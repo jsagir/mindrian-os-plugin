@@ -193,3 +193,8 @@ Effect on section 5: the no-App text mode and render-failure text remain as reco
 | Approval route | The existing gate card in chat; the view shows what will be saved |
 | Room wording to the model | Allowed to the Claude model in the person's Desktop session; never to Theo (Part 8 unchanged) |
 | Dismissal scope (CTO default) | "Not now" hides that recipe for this room and job until the room's goal changes |
+
+## 12. Owner amendment to the visual look (2026-12-13, direct)
+Visual-first (section 10) confirmed by the owner, with two changes to the reference mockup:
+- Rounded corners on every shape (not square).
+- Simple shapes only: no spirals, no ornate or fussy geometry. Clarity over decoration.
