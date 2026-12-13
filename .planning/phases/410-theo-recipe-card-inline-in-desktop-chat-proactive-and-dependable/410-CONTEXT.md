@@ -7,6 +7,13 @@ Opened 2026-12-13 on the owner's word ("proceed according to this"). First Mindr
 offering help on its own and they must manage the assistant ("talking to a wall"). Dependable initiative beats
 on-request features. Owner ruling the same day: no walls of text (b5ee4f639).
 
+## Vision (owner, 2026-12-13, second input)
+The UI is a workspace for developing thought: the user's question, alternatives, assumptions, evidence and decisions are
+the subject; Theo's methods shape which views and actions appear. The recipe card is an entrance, not the outcome: the
+next interaction must carry the user's problem into a working view and preserve it across turns.
+- /home/jsagi/release-logs/mos-genui/INPUT-2026-12-13-workspace-for-developing-thought.md
+- /home/jsagi/release-logs/mos-genui/RESEARCH-2026-12-13-generative-thinking-workspace.md (Tavily research, 8 queries)
+
 ## Goal
 On the offer turn, when the room's goal matches a Theo recipe, the person sees the recipe as an inline card in Claude
 Desktop chat without asking for it: recipe name and approval, the first step and why it fits, one warning, source tags,
@@ -39,6 +46,7 @@ and actions (Start step 1, See all steps, Not now). The compact say lines stay a
 | Working next step | Start step 1 begins the step with the room context |
 | User control | Not now is respected; no repeat offer |
 | Visible recovery | Render failure -> the compact text lines, a plain limitation, failure recorded |
+| Work carried forward | Start step 1 opens a working view on the user's own problem; its result is stored in the room and rebuilt on the next turn (not iframe state) |
 
 - Brevity check and card check stay separate.
 
