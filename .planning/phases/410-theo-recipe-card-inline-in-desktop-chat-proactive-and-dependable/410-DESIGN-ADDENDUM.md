@@ -208,3 +208,14 @@ Visual-first (section 10) confirmed by the owner, with two changes to the refere
 | Director order | 1 Stage 4 world and release (2,000 B); 2 G0 Claude Desktop probe (updateModelContext in chat and with a folder, ui/message, tool-input-partial); 3 recipe card and thinking workspace (5,500 B, CognitiveUI v1.1, stable workId, one live instance per workId, no A2UI); 4 tests in Theo and MindrianOS against the approved mockup, text-only fallback fails |
 | Effect on 410 waves | 410-01 G0 shares the Theo G0 probe (run once, both lanes read the record). 410-02 starts on the signed card-stage commit (CognitiveUI v1.1) |
 | Open Desktop follow-ups | Storage across restart; two-answer Review turn |
+
+## 14. A13: prove one complete interaction (owner, 2026-12-13; external review verified at theo-context fa4afca)
+Verified gaps in theo-context: play_method always returns a sort board; instrument decisions stay in local state; a redraw resets local values. Theo fixes them in its workspace stage (after Stage 4 and G0); this gate is its acceptance in both lanes.
+| Moment | What must visibly happen |
+|---|---|
+| I describe a problem | A useful provisional view (alternatives, relationships, evidence, assumptions, open questions); what I supplied vs what Theo proposes is marked |
+| I challenge an assumption in the view | The interface records exactly what I challenged, not as proof |
+| I continue in chat | Theo answers with that challenge in context; I do not repeat it |
+| Theo develops its answer | The same view changes coherently and keeps my earlier work (same workId, visible diff, no reset) |
+| I revisit an earlier alternative | Its reasoning and open questions are still there |
+Rule: demonstrate one complete interaction before polishing another opening screen. Sorting only where classification is the real task.
