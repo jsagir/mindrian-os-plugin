@@ -3,207 +3,140 @@
 
   # MindrianOS
 
-  **Talk to Larry. The room writes itself.**
-
-  **For founders stuck on a decision they can't name.**
-
-  A thinking partner that sits on top of your AI. You talk through a problem. Larry finds the real problem before you solve the wrong one, brings the right method at the right moment, pushes back when your confidence runs ahead of your evidence, and files the conversation into a folder on your own machine that is still there next time.
-
-  [![License](https://img.shields.io/badge/license-BSL_1.1-C8A43C)](LICENSE)
-  [![Works on](https://img.shields.io/badge/CLI_+_Desktop_+_Cowork-2D6B4A)](#three-surfaces)
+  **Decide where your research could help and what to test next.**
 
   [Website](https://mindrian-os.com) &middot;
   [Marketplace](https://github.com/jsagir/mindrian-marketplace) &middot;
   [Changelog](CHANGELOG.md)
 </div>
 
----
+## The job
 
-## The job you hire it for
+- If you do research, find who could use your discovery and what they need.
+- If you work in tech transfer or manage a research portfolio, decide which disclosures to back and why.
+- Talk it through with Larry in Claude. He helps you question your assumptions and choose what evidence to gather next.
 
-You have a Problem worth Solving (PwS): a venture, a research question, a decision you cannot get right alone. You are probably about to solve the wrong version of it.
+## What it looks like
 
-MindrianOS is hired to fix that, in this order:
+**You:** We built a cheaper water sensor. I think field crews will switch.
 
-1. **Find the real problem.** Larry's first move is usually a question that reframes what you walked in with.
-2. **Bring the right method, at the right time.** Not a list of frameworks. The one that fits your problem, and the order to use it in.
-3. **Keep you honest.** When you are sure and the evidence is thin, Larry says so. A raw AI will help you build a beautiful deck on a false premise. Larry will not.
-4. **Remember.** Every decision, rejection and meeting lands in a room that is waiting for you next session.
+**Larry:** Lower cost is a reason to look. Switching is a decision to test. What would make a crew replace its current sensor?
 
-It is not a note-taker and it is not a chatbot. It is the layer that makes your AI remember, judge, and hold you to your own reasoning.
+- Theo's Decision audit recipe (PwS-approved).
+- Step 1: Recompute the starting case (Assumption Challenging, general method).
+- Watch for: The criterion first appears after the experiment. Avoid it: Specify the metric and thresholds before collecting results (a source states this, not reviewed, one source).
 
----
+## What you get
 
-## How it works
+- **Larry, your thinking partner.** He asks questions that help you see where your reasoning needs evidence.
+  - Use `/mos:status --checks` to see which claims have been checked against a source.
+- **Theo recipes.** Theo brings the Problems worth Solving (PwS) method. Larry offers a fitting recipe once per room and job.
+  - The offer gives a first step, its source and a warning when one is available. Ask for the full recipe.
+- **A room that remembers.** Keep your notes, decisions and files together on your computer.
+  - Run `/mos:ignite` to start a room or resume it in a later session.
 
-1. **You talk.** Whatever is in your room (the venture, the decision, the meeting you just filed) becomes context.
-2. **Larry asks the Brain.** The Brain is a methodology graph that knows WHEN to use WHICH method, and in WHAT sequence. Only a generic question goes out, such as a framework name or a type of problem.
-3. **Larry joins the answer to your situation.** Your problem, run through real methodology, not a lecture.
-4. **You decide.** Approve, reject with a reason, or defer. Your call becomes part of the room.
-5. **The room remembers.** Next time it checks today's input against everything you decided before.
+## New in 2.0.0-beta.105
 
-When the Brain has nothing structured for your question, Larry says so plainly and queues the gap. He never improvises methodology. A session with no Brain key or no connection gets the same honest refusal and a visible way forward. It never gets a quiet imitation of an answer.
-
-### Get the next step from Theo
-
-Tell Larry the job you want done. When Theo has a recipe that fits, Larry offers it once per room and job. He brings the next step, one warning when Theo has one, and tells you where each line comes from. Ask Larry for the whole recipe whenever you want it.
-
-### Short answers, no walls of text
-
-Larry answers in at most two short sentences and one question. Steps, options and sources come one item per line. Ask for a report, a list or a plan when you want more.
-
----
+- Larry defaults to at most two short sentences and one question. Lists use one item per line.
+- When a recipe fits your goal, Larry offers the first step with its source. Ask to see the rest, one step per line.
+- MindrianOS checks Theo's recipe wording and can build the same lines locally when Theo is unavailable.
 
 ## Install
 
-You need Node.js 22.18.0 or newer and a Claude plan that can use plugins.
+### Claude Code terminal
+
+Use Node.js 22.18.0 or newer and a Claude plan or Console account that can run Claude Code.
 
 ```bash
 claude plugin marketplace add jsagir/mindrian-marketplace
 claude plugin install mos@mindrian-marketplace
 ```
 
-Restart Claude Code. Larry starts talking. The Brain is part of what installs: your install registers itself quietly in the background, so there is no key to paste and no account to make first. If you already have a Brain key, it wins and nothing changes.
+Restart Claude Code and run `/mos:ignite`. The one-command installer is `npx @mindrian_os/cli`. [Install guide](https://mindrian-os.com/docs/install)
 
-Prefer one command? `npx @mindrian_os/cli` does the same job. The full walkthrough is in the [install guide](https://mindrian-os.com/docs/install).
+### Claude Desktop
 
-**Optional: the Eureka engine.** After the install, `npx @mindrian_os/cli` offers one more step: set up the Eureka engine for the Eureka graph tools. It first shows what the step reaches and downloads, and the default answer is No. Add `--eureka` to see the card and the question even when the install would not ask, `--eureka --yes` to run the step after the card without the question (for scripts), or `--no-eureka` to skip it. With no terminal, `--eureka` alone shows the card and runs nothing. Inside Claude Code the same step is `/mos:eureka enable engine --setup`. MindrianOS works without it.
+In **Customize > Plugins**, add `jsagir/mindrian-marketplace` and install the `mos-desktop` entry. If you have a plugin ZIP, upload it there.
 
-**Quick start**
+Use Cowork or the Code tab for room work. The Desktop install path is still being tested. [Install guide](https://mindrian-os.com/docs/install#desktop-and-cowork)
 
-```text
-/mos:ignite        # start a room, or pick up where you left off
-```
+### Theo connector
 
-Then talk. Larry reaches for the right command for you.
+To try Theo on its own, open **Settings > Connectors > Add custom connector**. In Claude's Customize menu, look under **Connectors > Add**.
 
-Tell Larry the job you want done in a room, and he puts the move for that job first. He shows you the jobs to pick from; he never picks one for you. Each offer comes with the reason that decided it.
+Enter `https://theo-context.onrender.com/mcp` and choose no sign-in. [Claude connector guide](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp)
 
-**Update.** Third-party plugins do not update on their own, so run both lines:
+## Details
 
-```bash
-/plugin marketplace update                      # refreshes the catalog
-claude plugin update mos@mindrian-marketplace   # installs the latest version
-```
+<details>
+<summary>Commands and updates</summary>
 
-Something feels off? Run `/mos:doctor`. From a normal terminal, `mindrian-os doctor` does the same check.
+- `/mos:discover` explores who needs your work and what they need it for.
+- `/mos:beautiful-question` reframes the problem.
+- `/mos:file-meeting` files a transcript you provide.
+- `/mos:graph` asks a question about the links in your room.
+- `/mos:grade` checks an idea against examples from real ventures.
+- `/mos:structure-argument` turns one sentence into a one-page argument. It can start without a room or a search.
+- `/mos:structure-argument opportunity` maps opportunities and labels each point's source. It files your selections as proposals after you approve.
+- `/mos:commit` records a decision after you review objections from a fresh reader. If you skip the review, the room records that choice.
+- `/mos:research` shows each search before it runs and asks before filing findings. A failed search is reported as a failure.
+- Run `/mos:doctor` for help, or `mindrian-os doctor` from a terminal.
 
----
+To update, run `/plugin marketplace update` inside Claude Code. Then run `claude plugin update mos@mindrian-marketplace` in your terminal.
 
-## What you get
+</details>
 
-- **A room on your machine.** A structured folder (default `~/MindrianRooms/`) that holds your venture, decisions and files. It is yours.
-- **Larry, a teaching partner.** He asks before he tells, and he marks when an answer came from the Brain and when it is just conversation.
-- **Methods that fit.** Reframing a problem, running discovery, grading an idea against real ventures, mapping the weakest assumption in your plan.
-- **One sentence becomes a one-page argument.** Give `/mos:structure-argument` one sentence about your venture, and Larry writes the situation, the complication, the question and the answer on one page. It needs no room and no outside lookup. Outside evidence comes only after a card shows the exact search phrases and you say yes.
-- **A map of the opportunities around a stuck problem.** Run `/mos:structure-argument opportunity`. Larry builds a pyramid whose top is a question, not an answer, and whose groups are opportunity areas. Every point says where it came from: reasoning or a note in your room. Nothing is filed until you approve a card; then the opportunities you pick are saved as proposed ones.
-- **A decision you commit to has been argued with first.** When you want to pursue, adopt or recommend something, run `/mos:commit`. A fresh reader that has not seen your conversation argues against it, and you answer each point on its own card before you approve. You can skip the audit, but the skip is recorded.
-- **Claims you can trust.** A claim counts as confirmed only after it was checked against a source. Ask `/mos:status --checks` for the plain picture of your whole room.
-- **Research you approve.** `/mos:research` shows you every search before it is sent, runs only after you say yes, and files findings only when you say yes. A failed search never reads as "nothing found".
-- **Connections you did not ask about.** When your room changes in a way that matters, MindrianOS looks for links across your material and brings back at most one card, only when it holds up.
-- **Eureka, cross-domain opportunity finding.** See below.
+<details>
+<summary>Eureka</summary>
 
-### Eureka: where ideas from different fields meet
+### Eureka
 
-Most good opportunities sit between two fields that never talk to each other. `/mos:eureka` recalls pairs of ideas from different domains in your own room, plans the research for them, and files the pairs that survive your review as proposed opportunities. `/mos:eureka-portfolio` ranks the linked ideas in your room and tells you when the ranking moves.
+- `/mos:eureka` looks for links between ideas from different fields in your room. It needs no engine and files proposed opportunities after review.
+- `/mos:eureka-portfolio` ranks linked ideas. Install its local measuring tool with `/mos:eureka enable` (about 380 MB).
+- The plugin does not download or include the Eureka engine by default. It lists 24 Eureka tools, and 22 of them need the engine.
+- Run `/mos:eureka enable engine --setup` to see what the setup contacts and downloads before you approve it. Use `/mos:eureka enable engine --path` to point to an engine you already have.
+- Setup needs uv, Python 3.11 or newer and a model. Some tools also need Node.js 22 or newer.
+- After setup, the plugin starts the engine offline. The engine never installs anything by itself.
+- The engine sees only the items you select, and your room text stays on your machine.
+- Use `/mos:doctor` to check setup. A live check of the engine itself is still open.
 
-Be clear about what each part needs:
+The installer can offer engine setup as an extra step. Its default answer is No. [Eureka engine guide](docs/integrations/mindrian-eureka-engine.md#set-up-the-engine)
 
-- `/mos:eureka` works on a plain install. It needs no engine and no extra install. It needs a room with ideas from more than one area.
-- `/mos:eureka-portfolio` ranks your linked ideas with a measuring tool on your computer. `/mos:eureka enable` installs it (about 380 MB). Without it, the command tells you what is missing instead of guessing.
-- The Eureka engine tools are an advanced extra. The server lists 24 Eureka tools (the runtime count), and 22 of them need the engine. The engine is a separate, public project. This plugin does not download or include the engine on its own. You have two ways to add it. `/mos:eureka enable engine --setup` does the whole setup in one step, only after you approve a card that says what it reaches (GitHub, the Python package sites and Hugging Face) and what it downloads (a meaning model of about 90 MB; about 1.3 GB on disk in all). The setup steps are pinned to the version tested for this MindrianOS release, but the engine code that they get is the newest public version of the engine, not a pinned copy. Or `/mos:eureka enable engine --path` followed by a folder that you already have saves it.
-- Setup has three parts. First, the Python packages: the one-step setup installs them, or run `/mos:eureka enable engine --sync` after you approve a card that lists every website it will contact. Second, a model folder: the one-step setup downloads it, or you place one yourself (the engine never downloads one by itself). Third, Node.js 22 or newer for some tools. The check also needs uv and Python 3.11 or newer.
-- After setup the plugin starts the engine offline, and it never lets the engine install anything by itself. It sees only the items you select, and your room text stays on your machine. A test of the engine itself, run by you, is still open.
-- If a tool needs a package group, a model or Node.js that you do not have, it says which, with one fix line. `/mos:doctor` shows one line named eureka-engine-readiness: not set up (fine), ready, or what is missing.
-- Claude Desktop on the same computer reads the saved setting. Where the setting is not found, the engine tools say the engine is not set up.
+</details>
 
----
-
-## Three surfaces
-
-Same Larry, same room, wherever Claude works.
-
-| Surface | What it gives you |
-|---------|-------------------|
-| **Claude Code CLI** | Full power. Hooks fire, scripts run, the room is on disk, Larry teaches with visible structure. |
-| **Claude Desktop** | Conversation first. Your room shows up as inline panels (dashboard, wiki, knowledge graph). Connector setup is in [`docs/install/BRAIN-SETUP.md`](docs/install/BRAIN-SETUP.md). |
-| **Cowork** | Same plugin, shared room. Daily briefings, persistent perspectives, more than one person. |
-
----
+<details>
+<summary>Privacy and permissions</summary>
 
 ## Your room stays on your machine
 
-This is the promise, and it is a rule in the project's constitution ([`docs/MINDRIAN-CANON.md`](docs/MINDRIAN-CANON.md), Part 8):
+- Under [Part 8](docs/MINDRIAN-CANON.md#part-8---the-graph-boundary-security-constitution), your notes, decisions and meetings stay out of the Brain.
+- The Brain receives generic method requests, such as a framework name or problem type, and returns methods.
+- A short, plain method question may go to the Brain. The plugin replaces pasted text with `[pasted text kept local]` and blocks passwords, keys and words from your room.
+- MindrianOS makes the embeddings for room search on your machine without a network call.
+- When you use `/mos:file-meeting --audio`, the audio file leaves your machine and goes to Modulate (Velma). It does not go to the Brain.
+- The Brain uses a random 32-character identifier to recognize your installation. The plugin stores it locally and the identifier does not tell the Brain who you are. [Install identity](docs/THEO-INSTALL-ID.md)
+- MindrianOS saves room content under `~/MindrianRooms/` by default and keeps session state in `./.mindrian/`.
+- Claude Code can ask you to approve shell commands. Set which commands it can run in `~/.claude/settings.json`. [Permissions template](docs/settings-template.json)
 
-- **Your room never goes to the Brain.** Your notes, decisions and meetings stay local.
-- **Only generic methodology crosses.** A framework name or a type of problem goes out. Methodology comes back.
-- **A short question can go. Pasted text stays.** A plain methodology question of one or two sentences may go to the Brain. If you paste a quote or a block of text into it, that part is swapped for the note `[pasted text kept local]` and only the rest goes out. Passwords, keys and words from your room are still blocked.
-- **Search stays home.** The embeddings that power semantic search are made on your machine, with no network egress.
-- **Audio is the one thing you send on purpose.** If you transcribe a recording with /mos:file-meeting --audio, the audio file leaves your machine and goes to Modulate (Velma). It does not go to the Brain.
-- **The only per-install thing the Brain sees** is a random 32-character identifier, minted once and stored locally. It tells the Brain one install from another. It does not tell the Brain who you are. See [`docs/THEO-INSTALL-ID.md`](docs/THEO-INSTALL-ID.md).
+</details>
 
-MindrianOS writes only to your rooms (default `~/MindrianRooms/`) and to session state (`./.mindrian/`).
+<details>
+<summary>How it works</summary>
 
----
+- **Plugin.** This repository ships Larry, the commands and the skills that run in Claude.
+- **Brain.** Larry asks Theo's remote service for a method, then applies it locally. If no method is available, Larry says so.
+- **Room.** You own the files. You can approve, reject with a reason, or defer a proposed decision.
+- The first method request registers the installation automatically. A manual Brain key takes priority. [Brain setup](docs/install/BRAIN-SETUP.md)
+- You can connect your own Neo4j Aura instance for an optional room graph. [Architecture guide](docs/ARCHITECTURE-DEEP-DIVE.md#connector-awareness)
+- Claude Code runs hooks and local scripts. In Claude Desktop, use Cowork or the Code tab for the local room. [Brain architecture](docs/THE-BRAIN.md)
 
-## The three layers
+</details>
 
-| Layer | What it is | Who owns it |
-|-------|-----------|-------------|
-| **Plugin** | The skills, commands, agents and hooks that run the conversation | Open, in this repo |
-| **Brain** | Theo, the methodology graph, served over MCP (the standard way Claude reaches an outside service) | Served remotely, never distributed |
-| **Room** | Your venture, your decisions, your files | You, on your machine |
+<details>
+<summary>License</summary>
 
-Theo is the Brain's current engine and runs at `theo-mcp.onrender.com`. You never talk to it directly; Larry does, for you. A live census dated 2026-10-01 counts 28,131 nodes and 457 frameworks in the graph ([census](docs/BRAIN-GRAPH-CENSUS.generated.md)). More: [`docs/THE-BRAIN.md`](docs/THE-BRAIN.md).
+MindrianOS is source-available under the Business Source License 1.1 (BSL 1.1).
 
----
+See the [license](LICENSE) for the copyright notice, permitted uses and commercial license terms.
 
-## Optional extras
-
-Neither of these is needed to start. They are separate things, so keep them apart.
-
-- **Your own room graph on Neo4j Aura.** If you want your room's graph in a database you own, you can point it at your own Aura instance (the free tier is enough). It is your data on your instance.
-- **A manual Brain key.** The silent registration is the default. A manual key is the override for an operator identity, a paid tier, or troubleshooting. Request one at [mindrian-os.com/brain-access](https://mindrian-os.com/brain-access), then follow [`docs/install/BRAIN-SETUP.md`](docs/install/BRAIN-SETUP.md).
-
----
-
-## Commands are shortcuts
-
-Talk. That is the interface. These are here for when you already know what you want:
-
-```text
-/mos:ignite               # the front door: start or resume a room
-/mos:discover             # client, product and jobs-to-be-done discovery
-/mos:beautiful-question   # reframe the problem before solving it
-/mos:file-meeting         # paste a transcript, Larry files it
-/mos:graph "what is the weakest assumption in my financial model?"
-/mos:grade                # an honest assessment against real ventures
-/mos:research             # planned, gated research you approve first
-/mos:status --checks      # the plain-words state of your room
-```
-
-This is a slice of what ships: 114 commands, 126 skills, 19 agents and 4 pipelines, with hooks on 12 session events. If you do not know which one to run, that is normal. Just talk.
-
----
-
-## Permissions
-
-Claude Code asks you to approve each shell command as it runs. Choose "always allow" on the ones you are happy with. For granular control, copy the matcher set from [`docs/settings-template.json`](docs/settings-template.json) into `~/.claude/settings.json`. The read and write surface is bounded to your workspace and your rooms.
-
----
-
-## Links
-
-- **Website:** [mindrian-os.com](https://mindrian-os.com)
-- **Install guide:** [mindrian-os.com/docs/install](https://mindrian-os.com/docs/install)
-- **Marketplace:** [github.com/jsagir/mindrian-marketplace](https://github.com/jsagir/mindrian-marketplace)
-- **Changelog:** [CHANGELOG.md](CHANGELOG.md)
-- **The Brain:** [docs/THE-BRAIN.md](docs/THE-BRAIN.md), [docs/install/BRAIN-SETUP.md](docs/install/BRAIN-SETUP.md)
-
----
-
-## License
-
-Source-available under BSL 1.1. Copyright Jonathan Sagir and PwS / Mindrian.
-
-This is a source-available license. It is not an open source license.
+</details>

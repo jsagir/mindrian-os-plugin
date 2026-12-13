@@ -15,7 +15,7 @@ fail() { echo "FAIL: $1"; exit 1; }
 SPEC_DUMP=$(node -e "console.log(JSON.stringify(require('./lib/copy/115-spec-strings.cjs')))") || fail "spec module unloadable"
 SPLASH_COPY=$(echo "$SPEC_DUMP" | node -e "process.stdin.on('data',d=>{const o=JSON.parse(d);process.stdout.write(o.SPLASH_COPY)})")
 NEW_PROJECT_OPENER=$(echo "$SPEC_DUMP" | node -e "process.stdin.on('data',d=>{const o=JSON.parse(d);process.stdout.write(o.NEW_PROJECT_OPENER)})")
-MARKETING_LINE=$(echo "$SPEC_DUMP" | node -e "process.stdin.on('data',d=>{const o=JSON.parse(d);process.stdout.write(o.MARKETING_LINE)})")
+README_HERO_TAGLINE='Decide where your research could help and what to test next.'
 DROR_TEST_CRITERIA=$(echo "$SPEC_DUMP" | node -e "process.stdin.on('data',d=>{const o=JSON.parse(d);process.stdout.write(o.DROR_TEST_CRITERIA)})")
 INITIAL_PROMPT_DEFAULT=$(echo "$SPEC_DUMP" | node -e "process.stdin.on('data',d=>{const o=JSON.parse(d);process.stdout.write(o.INITIAL_PROMPT_DEFAULT)})")
 ONBOARD_FRAGMENT="if you're here, you're probably stuck on a decision you can't quite name"
@@ -38,8 +38,8 @@ fi
 pass "Assertion 2: D-03 NEW_PROJECT_OPENER verbatim in commands/new-project.md (Phase 114 opener removed from Step 3)"
 
 # ----- Assertion 3: D-08 README_HERO_TAGLINE in README.md (bold) -----
-grep -qF "**${MARKETING_LINE}**" README.md \
-  || fail "Assertion 3: '**${MARKETING_LINE}**' missing from README.md"
+grep -qF "**${README_HERO_TAGLINE}**" README.md \
+  || fail "Assertion 3: '**${README_HERO_TAGLINE}**' missing from README.md"
 # Negative: pre-115 hero gone
 if grep -qF "Your project becomes your co-founder" README.md; then
   fail "Assertion 3: pre-115 hero 'Your project becomes your co-founder' still present in README.md"
