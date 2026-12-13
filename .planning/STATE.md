@@ -3,9 +3,9 @@ gsd_state_version: 1.0
 milestone: v2.1.0
 milestone_name: milestone
 status: executing
-stopped_at: "Completed 408-10-PLAN.md (Phase 408 verified 20 of 20 must-haves, status human_needed: 7 human checks; run-all-408 PASSED=57 FAILED=0 KNOWN=5; live run 25 of 25 on a scratch room)"
-last_updated: "2026-12-11T20:15:00.000Z"
-last_activity: "2026-12-11 - Phase 408 (Minto opportunity mode) built, 10 of 10 plans, verified; checkpoint minto-opportunity-mode closed; cut 2.0.0-beta.102 pre-checks next"
+stopped_at: "Phase 409 built and live-verified (run16 12/12); owner ruling 2026-12-13 no walls of text applied (b5ee4f639); H1 to H4 person checks open"
+last_updated: "2026-12-13T09:00:00.000Z"
+last_activity: "2026-12-13 - Phase 409 closed to human_needed; Larry default length cut to two short sentences and one question everywhere"
 progress:
   total_phases: 175
   completed_phases: 84

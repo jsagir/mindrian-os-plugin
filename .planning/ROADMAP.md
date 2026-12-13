@@ -4609,11 +4609,11 @@ Plans:
 
 ### Phase 409: Theo readers: recipes, biases and sourced claims reach Larry (additive readers, bypass, cosmetics)
 
-**Goal:** [To be planned]
-**Requirements**: TBD
+**Goal:** Theo recipes, biases and sourced claims reach Larry as compact, sourced lines (design 409-DESIGN.md r5)
+**Requirements**: 409-DESIGN.md r5 Sections 6 to 23
 **Depends on:** Phase 408
-**Plans:** 0 plans
+**Plans:** waves W0 to W8 (P0, PR, P1 to P8), built from the EGM design; status human_needed (H1 to H4)
 
 Plans:
 
-- [ ] TBD (run /gsd-plan-phase 409 to break down)
+- [x] P0 to P8 landed on main (3dc86181d .. da16d8858); 267 wire pins c80b51821; owner ruling "no walls of text" b5ee4f639 (see 409-SUMMARY.md)
