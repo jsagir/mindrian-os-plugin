@@ -4629,3 +4629,23 @@ Plans:
 
 - [x] Design: 410-CONTEXT.md, 410-DESIGN-ADDENDUM.md (EGM-reviewed, owner decisions taken)
 - [ ] 410-01 to 410-04 (wait on theo-context Stage 4, the shared G0 Desktop probe and the card stage)
+
+### Phase 411: Theo meaning search in MindrianOS: read Theo Phase 58 hybrid answers right (meaning and recipe rows, confident pick, choice card, honest fallback, next methods from neighbours, did-you-mean names) and ask in the generic job sentence Part 8 already allows
+
+**Goal:** MindrianOS reads Theo Phase 58 answers right in all three kinds (lexical, hybrid, fallback): a meaning row is a lead, never a named method; one sure pick runs on the person's own ask (off switch MINDRIAN_MEANING_DIRECTIVE=0); unsure leads become one choice card; next methods come from Theo's neighbours; a fallback claims no meaning match; an unknown name gets did-you-mean leads; Larry asks in the generic job sentence Part 8 allows; an answer with no hybrid-only key stays byte-identical (411-DESIGN.md r2, OR-411-1 to OR-411-3)
+**Requirements**: MEAN-01 to MEAN-20 (411-DESIGN.md section 15)
+**Depends on:** Phase 410
+**Plans:** 10 plans in 5 waves
+
+Plans:
+
+- [ ] 411-01-PLAN.md - W1: invented fixtures, 9 base goldens captured at 272d8dbdb, red envelope tests B1 to B6, P1 to P6, M1 to M12 (MEAN-01, 02, 04, 05, 06, 12)
+- [ ] 411-03-PLAN.md - W1: red tests for did-you-mean (R1 to R7), Part 8 ask pins, Larry text L1 to L3 (MEAN-11, 13, 15, 16, 20)
+- [ ] 411-02-PLAN.md - W2: red tests for the directive, claims target, source check, shim path S1 to S7 and the live contract replay (MEAN-03, 07 to 10, 14, 17, 18)
+- [ ] 411-04-PLAN.md - W2: brain-client row projection, hybrid top-level delete, grounding.meaning (MEAN-01, 02, 04, 05, 06, 12)
+- [ ] 411-06-PLAN.md - W2: canon release did_you_mean leads, never a match (MEAN-11)
+- [ ] 411-07-PLAN.md - W2: Larry move 4 "named or sure pick", larry-personality line, Brain query references, act mirror, test-359 re-base (MEAN-13, 15, 20)
+- [ ] 411-05-PLAN.md - W3: named-mention filter, meaning directive with opt-in and off switch, claims target, auto method context, shim opt-in (MEAN-03, 07, 08, 09, 10, 17)
+- [ ] 411-08-PLAN.md - W4: brain_ask description rules (design 8.2) and the 267 wire pins (MEAN-14, 16)
+- [ ] 411-09-PLAN.md - W4: live leg against local Theo with THEO_HYBRID_SEARCH=1 and a forced fallback; contract fixtures or a recorded reason (MEAN-18)
+- [ ] 411-10-PLAN.md - W5: run-all-411 joins RELEASE_GATE_SUITES, CHANGELOG and README bullets, full sweep on the final commit (MEAN-19, 20)
