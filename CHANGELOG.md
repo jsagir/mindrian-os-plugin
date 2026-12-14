@@ -4,6 +4,7 @@ This release brings Theo's claims about a method into Larry's answer.
 
 ### Added
 - **Method claims with the method.** When you name a method, Theo's answer now carries up to five claims about it, the method owner's own claims first, each with the step it belongs to. If Theo is slow or has none, the answer comes without them and nothing else changes.
+- **Methods found by what you mean.** When Theo finds a method by its meaning instead of its name, Larry treats it as a lead, not a match: one sure match runs in the same turn, close matches come as one choice card, a method name Theo does not know gets a short "did you mean" list, and when Theo cannot search by meaning Larry claims no meaning match. A method you name still wins, nothing new leaves your machine, and `MINDRIAN_MEANING_DIRECTIVE=0` turns the sure-match step off. It takes effect when Theo's meaning search is on; older Theo answers keep their exact shape.
 
 ### Changed
 - Theo's method list and the method snapshot are stamped at this version.
