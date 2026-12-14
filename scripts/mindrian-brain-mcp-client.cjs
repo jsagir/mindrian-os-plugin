@@ -319,7 +319,8 @@ server.registerTool(
     // Phase 409 P5: the method_view read starts before ask() and runs beside it.
     const mvPromise = method_view !== undefined ? startMethodView(method_view, roomDir) : null;
     const finish = async (env) => asContent(mvPromise ? await attachMethodView(env, mvPromise, method_view) : await attachAuto(env, roomDir));
-    const raw = await brainClient.ask(question, roomShape.shape ? { shape: roomShape.shape } : {});
+    // Phase 411 (design 4.3): the person's own ask opts in to the meaning directive (local only, never sent).
+    const raw = await brainClient.ask(question, Object.assign(roomShape.shape ? { shape: roomShape.shape } : {}, { meaningDirective: true }));
     if (raw == null) {
       // Phase 250-01 (HONEST-01): a transport failure is an honest
       // `unreachable` refusal -- wrap refusalResponse('unreachable', ...) in
