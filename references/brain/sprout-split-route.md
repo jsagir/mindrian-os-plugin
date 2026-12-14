@@ -4,7 +4,7 @@ Internal rule for any model that composes a Brain call. Nothing here is said to 
 
 ## The rule
 
-A Brain call carries sprouts and never a body. A sprout is a framework name, a problem type or a few keywords, at most 12 words, with no names, numbers, places, quotes or room terms. A full body of text never leaves the room. Credentials, emails, phone-like and ID-like strings and room terms never leave either.
+A Brain call carries sprouts and never a body. When no method name fits, one general job sentence in the third person, at most 30 words, is the second form. A sprout is a framework name, a problem type or a few keywords, at most 12 words, with no names, numbers, places, quotes or room terms. A full body of text never leaves the room. Credentials, emails, phone-like and ID-like strings and room terms never leave either.
 
 ## When a long text or a private claim needs the Brain
 

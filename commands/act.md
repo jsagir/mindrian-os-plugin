@@ -167,7 +167,7 @@ If Brain MCP is available, ask for framework recommendations using natural langu
    - "recommend a framework for a [problem-type] venture that has already applied [current frameworks]"
    - "what frameworks chain from [seed framework] for a [problem-type] problem?"
 2. Read `next_gate.options[].framework` from the response for the ranked chain.
-   `directive.guided.framework` carries the matched anchor framework.
+   `directive.guided.framework` carries the matched anchor framework. A row with `matched_via` `meaning` is a lead, not a match.
 3. Brain returns ranked frameworks with confidence scores and problem-type alignment.
 
 ### Local Fallback

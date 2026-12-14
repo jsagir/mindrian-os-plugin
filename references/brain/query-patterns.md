@@ -13,6 +13,7 @@ Agents and skills read this file on demand. To execute a pattern:
    (or `mcp__pinecone-brain__search-records` as fallback).
 4. A Brain call carries sprouts and never a body. A sprout is a framework name, a problem type
    or a few keywords, at most 12 words, with no names, numbers, places, quotes or room terms.
+   When no method name fits, one general job sentence is the second form: third person, at most 30 words, with no names, numbers, places, quotes or room terms.
    When a long text or a private claim needs the Brain, break it into claims (fact, causal,
    heuristic, anomaly_cue, mental_model or assumption), keep the room claims in the room as
    proposed claims with `claim_write`, call the Brain with the sprouts only (route `sprout_call`),
@@ -59,6 +60,7 @@ recommend a framework for a wicked problem venture that has already applied
   call: one call names one problem type. Do not describe partial coverage as thin grounding. The
   strength of a chain comes from `chain_tier`, `evidence` and `chain_coverage`.
 - `directive.guided.framework` -- the matched anchor framework Brain selected
+- `grounding.meaning` -- the meaning-search pick, choices and next methods; a pick or a choice is a lead
 
 **Graceful degradation:** if `brain_ask` is unavailable, use the local routing table at
 `references/methodology/problem-types.md` -- match the problem type cell, exclude already-applied
