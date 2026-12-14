@@ -32,7 +32,7 @@
 #
 # Phase 366 Plan 06 (EPV366-01). Hyphens only.
 
-RELEASE_GATE_SUITES=(tests/run-all-366.sh tests/run-all-395.sh tests/run-all-408.sh) # 2026-12-13: +408 (beta.107 shipped an old-build envelope change only 408 catches)
+RELEASE_GATE_SUITES=(tests/run-all-366.sh tests/run-all-395.sh tests/run-all-408.sh tests/run-all-411.sh) # 2026-12-13: +408 (beta.107 shipped an old-build envelope change only 408 catches); 2026-12-14: +411 (Theo meaning search: the envelope reads lexical, hybrid and fallback answers)
 
 # mos_suite_gate(plugin_dir, dry_run, no_check)
 mos_suite_gate() {
