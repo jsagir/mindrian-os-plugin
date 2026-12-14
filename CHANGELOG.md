@@ -1,7 +1,12 @@
 ## [Unreleased] -- v2.0.0-beta.110 (in progress)
 
+This release brings Theo's claims about a method into Larry's answer.
+
 ### Added
-- 
+- **Method claims with the method.** When you name a method, Theo's answer now carries up to five claims about it, the method owner's own claims first, each with the step it belongs to. If Theo is slow or has none, the answer comes without them and nothing else changes.
+
+### Changed
+- Theo's method list and the method snapshot are stamped at this version.
 
 ## [2.0.0-beta.109] - 2026-12-14
 

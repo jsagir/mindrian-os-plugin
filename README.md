@@ -35,11 +35,11 @@
 - **A room that remembers.** Keep your notes, decisions and files together on your computer.
   - Run `/mos:ignite` to start a room or resume it in a later session.
 
-## New in 2.0.0-beta.105
+## New in 2.0.0-beta.111
 
-- Larry defaults to at most two short sentences and one question. Lists use one item per line.
-- When a recipe fits your goal, Larry offers the first step with its source. Ask to see the rest, one step per line.
-- MindrianOS checks Theo's recipe wording and can build the same lines locally when Theo is unavailable.
+- When you name a method, Larry brings Theo's checked claims about it, your own method notes first.
+- Larry opens a room card from your first message and offers a filing card at natural pauses; only what you tick is filed.
+- Choices come as cards. A named method runs with Theo in the same turn: its steps, their source and step 1 applied to your material.
 
 ## Install
 
