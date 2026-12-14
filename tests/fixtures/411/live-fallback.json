@@ -1,0 +1,102 @@
+{
+  "question": "what method helps a team decide",
+  "captured_at": "2026-12-14T23:00:10.721Z",
+  "theo_build_stamp": {
+    "sha": "1eae3bc2dfac468604129bfd563aef96c53f1972",
+    "builtAt": "2026-12-14T22:14:20.995Z",
+    "dirty": true
+  },
+  "reply": {
+    "answer_mode": "structured_rows",
+    "rows": [
+      {
+        "chapterId": "sciroad",
+        "section": "FRAMEWORK",
+        "score": 2.833059549331665,
+        "snippet": "The method runs in seven steps. Read them as a descent: the first three decide what you're mapping and on which rung; the middle two decide who maps it and what paths exist; the last two find the cons"
+      },
+      {
+        "chapterId": "lean",
+        "section": "CONCEPT",
+        "score": 2.7413086891174316,
+        "snippet": "Start with Ries's own definition of a startup, because it's stranger and more useful than \"a small company\": a startup is a human institution designed to create something new under conditions of extre"
+      },
+      {
+        "chapterId": "ch02b",
+        "section": "CASE",
+        "score": 2.3494606018066406,
+        "snippet": "Scenario planning's founding case is still the sharpest one on record, and it's worth knowing in more than outline. Royal Dutch Shell set up a Group Planning department in London in the 1960s, and by "
+      },
+      {
+        "chapterId": "redteam",
+        "section": "FRAMEWORK",
+        "score": 2.320462703704834,
+        "snippet": "Here's the plain mechanic underneath the metaphor. You take something your organization currently treats as settled, a dominant product, a winning strategy, a plan already headed for launch, and you d"
+      },
+      {
+        "chapterId": "ch06",
+        "section": "CASE",
+        "score": 2.1797292232513428,
+        "snippet": "Watch the mechanics work first on something that can't hurt you. Larry teaches loops on a video by a systems-thinking hobbyist named Gene Bellinger, \"How to Reduce Frustration in Your Life.\" Start the"
+      },
+      {
+        "chapterId": "growth",
+        "section": "CONCEPT",
+        "score": 2.17618727684021,
+        "snippet": "Go back to the ladder from Week 1: Un-Defined, explore for opportunities, high uncertainty, long horizon. Ill-Defined, build a bank of opportunities. Well-Defined, solve it, low uncertainty, near term"
+      },
+      {
+        "chapterId": "sciroad",
+        "section": "CONCEPT",
+        "score": 2.129040002822876,
+        "snippet": "Start with the word. A scientific roadmap is not a timeline and not a literature review. A timeline says when things will happen. A literature review says what already happened. A roadmap says what co"
+      },
+      {
+        "chapterId": "ch11",
+        "section": "FRAMEWORK",
+        "score": 2.1211941242218018,
+        "snippet": "Call it the Validation Ladder. Rung one is the Proof of Concept, and its only job is technical feasibility -- can this work at all. A POC doesn't need to look good, doesn't need to scale, and its audi"
+      }
+    ],
+    "search_mode": "lexical",
+    "query_terms": "what method helps a team decide",
+    "effective_top_k": 8,
+    "encoder": {
+      "model": "Xenova/bge-small-en-v1.5",
+      "revision": "ea104dacec62c0de699686887e3f920caeb4f3e3",
+      "dtype": "q8"
+    },
+    "vector_unavailable": {
+      "reason": "encoder_files_missing"
+    },
+    "diagnostics": {
+      "hasWarning": true,
+      "notifications": [
+        {
+          "code": "Neo.ClientNotification.Statement.FeatureDeprecationWarning",
+          "severityLevel": "WARNING",
+          "category": "DEPRECATION",
+          "title": "This feature is deprecated and will be removed in future versions.",
+          "description": "The query used a deprecated procedure. ('db.index.fulltext.queryNodes' has been replaced by 'SEARCH')"
+        }
+      ],
+      "gqlStatusObjects": [
+        {
+          "gqlStatus": "01N01",
+          "statusDescription": "warn: feature deprecated with replacement. db.index.fulltext.queryNodes is deprecated. It is replaced by SEARCH.",
+          "severity": "WARNING",
+          "classification": "DEPRECATION"
+        },
+        {
+          "gqlStatus": "00000",
+          "statusDescription": "note: successful completion",
+          "severity": "UNKNOWN",
+          "classification": "UNKNOWN"
+        }
+      ],
+      "warningGqlStatuses": [
+        "01N01"
+      ]
+    }
+  }
+}

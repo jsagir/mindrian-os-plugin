@@ -1,0 +1,394 @@
+{
+  "question": "which method helps find the root cause of a recurring problem",
+  "captured_at": "2026-12-14T23:00:10.720Z",
+  "theo_build_stamp": {
+    "sha": "1eae3bc2dfac468604129bfd563aef96c53f1972",
+    "builtAt": "2026-12-14T22:14:20.995Z",
+    "dirty": true
+  },
+  "reply": {
+    "answer_mode": "structured_rows",
+    "rows": [
+      {
+        "kind": "framework",
+        "name": "Root Cause Analysis",
+        "tier": "owner",
+        "matched_via": "meaning",
+        "match": {
+          "vector": {
+            "rank": 1,
+            "score": 0.8909228444099426,
+            "anchor_kind": "name",
+            "anchor_status": "ruled",
+            "contribution": 0.01639344262295082
+          },
+          "fulltext": {
+            "rank": 1,
+            "score": 6.010735034942627,
+            "anchor_kind": "name",
+            "anchor_status": "ruled",
+            "contribution": 0.01639344262295082
+          },
+          "rrf_score": 0.03278688524590164
+        },
+        "definition": "Tracing a problem back through its chain of causes to find the real source, for example by asking why repeatedly (5 Whys), so the problem statement points at the cause and not a symptom.",
+        "definition_from": "pws_definition",
+        "job": "When a problem keeps coming back, I want to trace it down to its real cause, so I can fix the cause and not only the symptom.",
+        "source_chunks": 55,
+        "sources": 3,
+        "read_next": {
+          "framework": "Root Cause Analysis",
+          "tools": [
+            "method_claims",
+            "method_recipe",
+            "framework_step"
+          ]
+        }
+      },
+      {
+        "kind": "framework",
+        "name": "System Archetypes",
+        "tier": "general",
+        "matched_via": "meaning",
+        "match": {
+          "vector": {
+            "rank": 2,
+            "score": 0.8737083077430725,
+            "anchor_kind": "job",
+            "anchor_status": "ruled",
+            "contribution": 0.016129032258064516
+          },
+          "fulltext": {
+            "rank": 2,
+            "score": 5.330477714538574,
+            "anchor_kind": "description",
+            "anchor_status": "ruled",
+            "contribution": 0.016129032258064516
+          },
+          "rrf_score": 0.03225806451612903
+        },
+        "definition": "Common, recurring patterns of behavior in systems, found across many fields, that help explain why the same problem keeps coming back.",
+        "definition_from": "pws_definition",
+        "job": "When the same problem keeps returning, I want to match it to a known system pattern, so I can find the real cause and the right point to act.",
+        "source_chunks": 0,
+        "sources": 0,
+        "read_next": {
+          "framework": "System Archetypes",
+          "tools": [
+            "method_claims",
+            "method_recipe",
+            "framework_step"
+          ]
+        }
+      },
+      {
+        "kind": "framework",
+        "name": "Issue Trees",
+        "tier": "general",
+        "matched_via": "meaning",
+        "match": {
+          "vector": {
+            "rank": 3,
+            "score": 0.8557898998260498,
+            "anchor_kind": "job",
+            "anchor_status": "draft",
+            "contribution": 0.015873015873015872
+          },
+          "fulltext": {
+            "rank": 4,
+            "score": 3.9221577644348145,
+            "anchor_kind": "job",
+            "anchor_status": "draft",
+            "contribution": 0.015625
+          },
+          "rrf_score": 0.03149801587301587
+        },
+        "definition": "PWS methodology framework: Issue trees",
+        "definition_from": "description",
+        "source_chunks": 0,
+        "sources": 0,
+        "read_next": {
+          "framework": "Issue Trees",
+          "tools": [
+            "method_claims",
+            "method_recipe",
+            "framework_step"
+          ]
+        }
+      },
+      {
+        "kind": "framework",
+        "name": "Fishbone Diagrams",
+        "tier": "general",
+        "matched_via": "meaning",
+        "match": {
+          "vector": {
+            "rank": 8,
+            "score": 0.8342404365539551,
+            "anchor_kind": "job",
+            "anchor_status": "draft",
+            "contribution": 0.014705882352941176
+          },
+          "fulltext": {
+            "rank": 6,
+            "score": 3.7587890625,
+            "anchor_kind": "job",
+            "anchor_status": "draft",
+            "contribution": 0.015151515151515152
+          },
+          "rrf_score": 0.029857397504456328
+        },
+        "source_chunks": 0,
+        "sources": 0,
+        "read_next": {
+          "framework": "Fishbone Diagrams",
+          "tools": [
+            "method_claims",
+            "method_recipe",
+            "framework_step"
+          ]
+        }
+      },
+      {
+        "kind": "framework",
+        "name": "Systems Thinking",
+        "tier": "corpus",
+        "matched_via": "meaning",
+        "match": {
+          "vector": {
+            "rank": 6,
+            "score": 0.8391808271408081,
+            "anchor_kind": "job",
+            "anchor_status": "ruled",
+            "contribution": 0.015151515151515152
+          },
+          "fulltext": {
+            "rank": 15,
+            "score": 2.6524314880371094,
+            "anchor_kind": "job",
+            "anchor_status": "ruled",
+            "contribution": 0.013333333333333334
+          },
+          "rrf_score": 0.028484848484848488
+        },
+        "definition": "Seeing how parts of a system interact over time through feedback loops, instead of treating problems as isolated events.",
+        "definition_from": "pws_definition",
+        "job": "When a problem keeps coming back no matter which part I fix, I want to map the elements, links and purpose of the whole system, so I can find where the system itself has to change.",
+        "source_chunks": 101,
+        "sources": 17,
+        "read_next": {
+          "framework": "Systems Thinking",
+          "tools": [
+            "method_claims",
+            "method_recipe",
+            "framework_step"
+          ]
+        }
+      },
+      {
+        "chapterId": "ch08",
+        "section": "FRAMEWORK",
+        "score": 5.649857044219971,
+        "snippet": "Getting from opportunity to well-defined problem is a research process before it's a writing exercise. Start by gathering the story with the 5 W's (What, Who, Why, Where, When, plus a bonus How that e"
+      },
+      {
+        "chapterId": "ch08",
+        "section": "CASE",
+        "score": 5.374125003814697,
+        "snippet": "In May 1915 a German U-boat sank the Lusitania off the Irish coast, and the New York Times ran it across the entire front page. The problem it left behind was clean: find a submarine underwater, some "
+      },
+      {
+        "chapterId": "fastdiag",
+        "section": "FRAMEWORK",
+        "score": 4.854179382324219,
+        "snippet": "Five Whys. You've already met this tool once, in Week 8, chasing a root cause underneath a wetsuit that turned out not to be the real problem. Here's the part that paragraph didn't have room for: the "
+      },
+      {
+        "chapterId": "ch07",
+        "section": "EXERCISE",
+        "score": 4.305907726287842,
+        "snippet": "The deliverable follows the deck's own rubric, run three separate times, once each for Reverse Salients, Life Cycles, and Core Technology Extension. Teams form around domain relevance. Each team produ"
+      },
+      {
+        "chapterId": "ch06",
+        "section": "CASE",
+        "score": 4.086322784423828,
+        "snippet": "Watch the mechanics work first on something that can't hurt you. Larry teaches loops on a video by a systems-thinking hobbyist named Gene Bellinger, \"How to Reduce Frustration in Your Life.\" Start the"
+      },
+      {
+        "chapterId": "ch08",
+        "section": "EXERCISE",
+        "score": 3.7655014991760254,
+        "snippet": "Take your Week 7 opportunity and push it through the whole pipeline. Build the 5 W story. Pick a root-cause technique, or two, and use it until asking \"why\" stops teaching you anything new. Write the "
+      },
+      {
+        "chapterId": "fastdiag",
+        "section": "CASE",
+        "score": 3.6060116291046143,
+        "snippet": "Start where the discipline actually began. In the 1930s, Sakichi Toyoda, the industrialist behind Toyota's founding technology, pushed a simple habit into what would become the Toyota Production Syste"
+      },
+      {
+        "chapterId": "fastdiag",
+        "section": "CONCEPT",
+        "score": 3.4061851501464844,
+        "snippet": "Quick question: where do these four tools live on the ladder you've been climbing since Week 1? Trick question. They don't live on a rung at all. Five Whys, 10-10-10, the Opposite Plan, and the Future"
+      }
+    ],
+    "search_mode": "hybrid",
+    "encoder": {
+      "model": "Xenova/bge-small-en-v1.5",
+      "revision": "ea104dacec62c0de699686887e3f920caeb4f3e3",
+      "dtype": "q8"
+    },
+    "fusion": {
+      "method": "weighted_rrf",
+      "k": 60,
+      "weights": {
+        "vector": 1,
+        "fulltext": 1
+      },
+      "source_k": 20,
+      "final_k": 5
+    },
+    "candidates": {
+      "vector": 16,
+      "fulltext": 15
+    },
+    "neighbours": [
+      {
+        "of": "Root Cause Analysis",
+        "via": "FEEDS_INTO",
+        "direction": "out",
+        "kind": "framework",
+        "names": [
+          "Problem Definition Transformation Framework",
+          "Systems Thinking"
+        ]
+      },
+      {
+        "of": "Root Cause Analysis",
+        "via": "FEEDS_INTO",
+        "direction": "in",
+        "kind": "framework",
+        "names": [
+          "Causal Loop Diagrams",
+          "Issue Trees"
+        ]
+      },
+      {
+        "of": "Root Cause Analysis",
+        "via": "COMPLEMENTS",
+        "direction": "both",
+        "kind": "framework",
+        "names": [
+          "Cynefin Framework",
+          "Six Thinking Hats"
+        ]
+      },
+      {
+        "of": "Root Cause Analysis",
+        "via": "PREREQUISITE",
+        "direction": "out",
+        "kind": "framework",
+        "names": [
+          "Causal Loop Diagrams"
+        ]
+      },
+      {
+        "of": "Root Cause Analysis",
+        "via": "PREREQUISITE",
+        "direction": "in",
+        "kind": "framework",
+        "names": [
+          "Problem Definition Transformation Framework"
+        ]
+      },
+      {
+        "of": "Root Cause Analysis",
+        "via": "NEXT_IN_RECIPE",
+        "direction": "out",
+        "kind": "framework",
+        "names": [
+          "Root Cause Analysis"
+        ]
+      },
+      {
+        "of": "Root Cause Analysis",
+        "via": "CONCEPT_OF",
+        "direction": "in",
+        "kind": "concept",
+        "names": [
+          "Root Cause"
+        ]
+      },
+      {
+        "of": "System Archetypes",
+        "via": "CONCEPT_OF",
+        "direction": "in",
+        "kind": "concept",
+        "names": [
+          "Archetypes"
+        ]
+      },
+      {
+        "of": "Issue Trees",
+        "via": "ALIAS_OF",
+        "direction": "in",
+        "kind": "framework",
+        "names": [
+          "Issue tree"
+        ]
+      },
+      {
+        "of": "Issue Trees",
+        "via": "FEEDS_INTO",
+        "direction": "out",
+        "kind": "framework",
+        "names": [
+          "Root Cause Analysis"
+        ]
+      },
+      {
+        "of": "Issue Trees",
+        "via": "FEEDS_INTO",
+        "direction": "in",
+        "kind": "framework",
+        "names": [
+          "Opportunity Bank Framework/Creation Process"
+        ]
+      }
+    ],
+    "query_truncated": false,
+    "query_terms": "which method helps find the root cause of a recurring problem",
+    "effective_top_k": 8,
+    "diagnostics": {
+      "hasWarning": true,
+      "notifications": [
+        {
+          "code": "Neo.ClientNotification.Statement.FeatureDeprecationWarning",
+          "severityLevel": "WARNING",
+          "category": "DEPRECATION",
+          "title": "This feature is deprecated and will be removed in future versions.",
+          "description": "The query used a deprecated procedure. ('db.index.fulltext.queryNodes' has been replaced by 'SEARCH')"
+        }
+      ],
+      "gqlStatusObjects": [
+        {
+          "gqlStatus": "01N01",
+          "statusDescription": "warn: feature deprecated with replacement. db.index.fulltext.queryNodes is deprecated. It is replaced by SEARCH.",
+          "severity": "WARNING",
+          "classification": "DEPRECATION"
+        },
+        {
+          "gqlStatus": "00000",
+          "statusDescription": "note: successful completion",
+          "severity": "UNKNOWN",
+          "classification": "UNKNOWN"
+        }
+      ],
+      "warningGqlStatuses": [
+        "01N01"
+      ]
+    }
+  }
+}
