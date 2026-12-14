@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v2.1.0
 milestone_name: milestone
-status: executing
-stopped_at: "Phase 410 designed and locked (EGM addendum, owner decisions); paused for Monday, resume from 410-HANDOFF-2026-12-13.md"
-last_updated: "2026-12-13T09:00:00.000Z"
-last_activity: "2026-12-13 - 409 closed to human_needed; Theo recipe-offer@2 read; Phase 410 locked, waiting on theo-context Stage 4, G0 and the card stage"
+status: verifying
+stopped_at: Completed 408-10-PLAN.md
+last_updated: "2026-12-14T23:18:55.232Z"
+last_activity: 2026-12-14
 progress:
-  total_phases: 175
-  completed_phases: 84
-  total_plans: 1109
-  completed_plans: 1055
-  percent: 94
+  total_phases: 179
+  completed_phases: 87
+  total_plans: 1130
+  completed_plans: 1077
+  percent: 49
 ---
 
 <!-- NOTE (267-01 execute-plan, 2026-09-24, resync-clobber pattern, same class as every other
@@ -5423,8 +5423,8 @@ See: .planning/PROJECT.md (updated 2026-04-09)
 
 ## Current Position
 
-Phase: 408 (Minto opportunity mode of /mos:structure-argument, SEED-174) - BUILT AND VERIFIED (human checks open)
-Plan: 10 of 10 complete (408-01 to 408-09, plus gap plan 408-10)
+Phase: 411
+Plan: Not started
 Status: Verified 2026-12-11 by hand edit (no gsd-tools state write). 408-VERIFICATION.md: 20 of 20 must-haves (MOM-01 to MOM-16, OR-1 to OR-4), status human_needed. Open human checks: the reasoner dispatched by the Agent tool inside a real Claude Code session, the S14 card, a person at the cards, the Desktop surfaces. Gap plan 408-10 (owner ruling: keep the full record): record key thoughts became worksheet after the live model refused the first wording; live rerun 25 of 25 (one sample). Known warnings: review-lists known red grew by one agent (W3); run-all-408 opens real rooms read-only through test-341 (W4, pre-existing test). Next: cut 2.0.0-beta.102 (owner ruling: cut after Phase 408).
 Previously: Phase 407 (decision audit v1, the commit door) - complete, verified, live-tested and pushed; quick tasks 261211-j90, k2m, m7q, n4v complete.
 Phase 407 detail follows.
@@ -6013,7 +6013,7 @@ Status: Phase closed. Full gate sweep green (bash tests/run-all-344.sh PASS=13 F
   and docs/OPEN-HANDOFFS.md for the resume step). Tracked close-out record landed at
   docs/2026-09-14-PHASE-344-LAYER-CONTRACT-CLOSE-OUT.md; ROADMAP Phase 344 entry finalized (9/9
   plans, one handoff line added under Phase 340 naming docs/2026-09-14-CANON-APPENDIX-B-PROPOSED-AMENDMENT.md).
-Last activity: 2026-11-08 - Completed quick task 261108-ekl: beta.81 install-test defects
+Last activity: 2026-12-14
   fresh and green (bash tests/run-all-344.sh PASS=13 FAIL=0 SKIP=0 at 1.08s, node
   scripts/check-layer-declaration.cjs and --json, the four build-*.cjs --check generators, node
   scripts/check-render-coverage.cjs, node scripts/check-help-coverage.cjs, node
@@ -7071,7 +7071,7 @@ Progress: [█████████░] 86%
 
 **Velocity:**
 
-- Total plans completed: 93
+- Total plans completed: 103
 - Average duration: --
 - Total execution time: 0 hours
 
@@ -7477,6 +7477,7 @@ Progress: [█████████░] 86%
 | Phase 407 P06 | 40min | 2 tasks | 4 files |
 | Phase 407 P09 | 30min | 2 tasks | 3 files |
 | Phase 407 P10 | 45min | 3 tasks | 25 files |
+| 411 | 10 | - | - |
 
 ## Accumulated Context
 
