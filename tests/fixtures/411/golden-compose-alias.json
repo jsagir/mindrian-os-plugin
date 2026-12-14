@@ -1,0 +1,76 @@
+{
+  "answer_mode": "structured_rows",
+  "rows": [
+    {
+      "kind": "framework",
+      "name": "Fixture Method Alias",
+      "tier": "corpus",
+      "matched_via": "alias"
+    },
+    {
+      "chapterId": "ch-fx-01",
+      "section": "METHOD",
+      "score": 2.5,
+      "snippet": "an invented passage about testing an assumption"
+    }
+  ],
+  "search_mode": "lexical",
+  "effective_top_k": 8,
+  "directive": {
+    "guided": {
+      "questions": [],
+      "framework": "Fixture Method Alias",
+      "stage": "IllDefined",
+      "framework_source": "named",
+      "chain_framework": "Fixture Lens Alpha"
+    }
+  },
+  "next_gate": {
+    "sub_shape": "F.1",
+    "options": [
+      {
+        "framework": "Fixture Lens Alpha",
+        "confidence": 0.9,
+        "commands": [],
+        "theo_rank": 1,
+        "has_command": false
+      },
+      {
+        "framework": "Fixture Lens Beta",
+        "confidence": 0.8,
+        "commands": [],
+        "theo_rank": 2,
+        "has_command": false
+      }
+    ]
+  },
+  "grounding": {
+    "source": "theo",
+    "answer_mode": "structured_rows",
+    "rows": [
+      {
+        "kind": "framework",
+        "name": "Fixture Method Alias",
+        "tier": "corpus",
+        "matched_via": "alias"
+      },
+      {
+        "chapterId": "ch-fx-01",
+        "section": "METHOD",
+        "score": 2.5,
+        "snippet": "an invented passage about testing an assumption"
+      }
+    ],
+    "problem_type": "IllDefined",
+    "problem_type_source": "signal",
+    "rung_source": "structured",
+    "coverage": null,
+    "chain_coverage": null,
+    "coverage_label": "unknown",
+    "evidence": null,
+    "grounding_order": "lexical",
+    "chain_status": "ok",
+    "confidence_source": "theo_rank_blend",
+    "option_order": "theo_rank"
+  }
+}

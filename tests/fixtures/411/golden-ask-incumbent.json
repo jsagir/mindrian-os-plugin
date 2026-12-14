@@ -1,0 +1,13 @@
+{
+  "directive": {
+    "guided": {
+      "questions": [],
+      "framework": "Fixture Lens Alpha",
+      "stage": "IllDefined"
+    }
+  },
+  "next_gate": {
+    "sub_shape": "F.1",
+    "options": []
+  }
+}

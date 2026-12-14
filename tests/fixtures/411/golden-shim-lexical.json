@@ -1,0 +1,79 @@
+{
+  "packet_version": "1.0",
+  "packet_type": "DirectiveEnvelope",
+  "mode": "GUIDED",
+  "mode_rationale": "default_guided_pedagogical_canon",
+  "directive": {
+    "guided": {
+      "questions": [],
+      "framework": "Fixture Method Named",
+      "stage": "IllDefined",
+      "framework_source": "named",
+      "chain_framework": "Fixture Lens Alpha"
+    }
+  },
+  "user_override": {
+    "just tell me": "switch to AUTONOMOUS, run framework end-to-end",
+    "let me think": "switch to GUIDED, ask the next reframing question",
+    "stop": "halt, return control"
+  },
+  "next_gate": {
+    "sub_shape": "F.1",
+    "options": [
+      {
+        "framework": "Fixture Lens Alpha",
+        "confidence": 0.9,
+        "commands": [],
+        "theo_rank": 1,
+        "has_command": false
+      },
+      {
+        "framework": "Fixture Lens Beta",
+        "confidence": 0.8,
+        "commands": [],
+        "theo_rank": 2,
+        "has_command": false
+      }
+    ]
+  },
+  "grounding": {
+    "source": "theo",
+    "answer_mode": "structured_rows",
+    "rows": [
+      {
+        "kind": "framework",
+        "name": "Fixture Method Named",
+        "tier": "corpus",
+        "matched_via": "exact",
+        "definition": "An invented definition.",
+        "definition_from": "definition",
+        "job": "An invented job.",
+        "read_next": {
+          "framework": "Fixture Method Named",
+          "tools": [
+            "method_claims"
+          ]
+        }
+      },
+      {
+        "chapterId": "ch-fx-01",
+        "section": "METHOD",
+        "score": 2.5,
+        "snippet": "an invented passage about testing an assumption"
+      }
+    ],
+    "problem_type": "IllDefined",
+    "problem_type_source": "heuristic",
+    "rung_source": "inferred",
+    "coverage": null,
+    "chain_coverage": null,
+    "coverage_label": "unknown",
+    "evidence": null,
+    "grounding_order": "lexical",
+    "chain_status": "ok",
+    "confidence_source": "theo_rank_blend",
+    "option_order": "theo_rank",
+    "shape_source": "none",
+    "lexicon_scope": "machine_global"
+  }
+}

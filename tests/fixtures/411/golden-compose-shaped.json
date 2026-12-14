@@ -1,0 +1,77 @@
+{
+  "answer_mode": "structured_rows",
+  "rows": [
+    {
+      "chapterId": "ch-fx-01",
+      "section": "METHOD",
+      "score": 2.5,
+      "snippet": "an invented passage about testing an assumption"
+    },
+    {
+      "chapterId": "ch-fx-02",
+      "section": "METHOD",
+      "score": 1.75,
+      "snippet": "an invented passage about a chain of methods"
+    }
+  ],
+  "search_mode": "lexical",
+  "effective_top_k": 8,
+  "grounding_order": "shape_boosted",
+  "directive": {
+    "guided": {
+      "questions": [],
+      "framework": "Fixture Lens Alpha",
+      "stage": "IllDefined"
+    }
+  },
+  "next_gate": {
+    "sub_shape": "F.1",
+    "options": [
+      {
+        "framework": "Fixture Lens Alpha",
+        "confidence": 0.9,
+        "commands": [],
+        "theo_rank": 1,
+        "has_command": false
+      },
+      {
+        "framework": "Fixture Lens Beta",
+        "confidence": 0.8,
+        "commands": [],
+        "theo_rank": 2,
+        "has_command": false
+      }
+    ]
+  },
+  "grounding": {
+    "source": "theo",
+    "answer_mode": "structured_rows",
+    "rows": [
+      {
+        "chapterId": "ch-fx-01",
+        "section": "METHOD",
+        "score": 2.5,
+        "snippet": "an invented passage about testing an assumption"
+      },
+      {
+        "chapterId": "ch-fx-02",
+        "section": "METHOD",
+        "score": 1.75,
+        "snippet": "an invented passage about a chain of methods"
+      }
+    ],
+    "problem_type": "IllDefined",
+    "problem_type_source": "signal",
+    "rung_source": "signal",
+    "coverage": null,
+    "chain_coverage": null,
+    "coverage_label": "unknown",
+    "evidence": null,
+    "grounding_order": "shape_boosted",
+    "chain_status": "ok",
+    "confidence_source": "theo_rank_blend",
+    "option_order": "theo_rank",
+    "shape_source": "room",
+    "lexicon_scope": "session"
+  }
+}
