@@ -71,7 +71,8 @@ const FROZEN_SHA = Object.freeze({
   // re-based 2026-12-13 (owner: two sentences too short, now 3-5 plus a question)
   // Rebased for the Desktop skill surface fences, closing rule and punctuation.
   // Rebased for the 2026-12-13 owner ruling ("Mindrian moves").
-  LARRY_OUTSIDE_GATES: '4d4c81824a4e6d3a2ebe4c8950091805c329e3fab8fe0169e36e25a63f54fb17',
+  // re-based by 411 (MEAN-13), 2026-12-15: was 4d4c81824a4e...fb17 (move 4: a named or sure pick runs; a meaning lead does not)
+  LARRY_OUTSIDE_GATES: '7492da1fba0144d55ecf8cc495f0b50f78656ceafdddf082988ee132f0e8dfad',
   // `## Post-Gate Handoff` section (up to `## Decision Gates`)
   // Rebased for the comma in the Post-Gate Handoff heading.
   POST_GATE_HANDOFF: 'f26b09d5c56cfaa73158dcc4fc51d02ff1c24473c63ab82bcee7a0d495769eef',
@@ -87,7 +88,8 @@ const FROZEN_SHA = Object.freeze({
   // re-based 2026-12-13 (owner: "walls of text"): was 866eb264dc3e...c137 (the Sourced Claims from Theo voice section now asks for compact lines and short source tags)
   // re-based again 2026-12-13: Investigative mode max two short sentences and the question
   // Rebased for role inference and the Mindrian moves filing card (2026-12-13).
-  SKILL_OUTSIDE_ITEM5: 'fda9210e4ee958258c8051cd4858ea075837f5849b61986a76a8e47da418c988',
+  // re-based by 411 (MEAN-15), 2026-12-15: was fda9210e4ee9...c988 (one line in Honest about thin grounding: a did-you-mean lead and a lexical fallback are the same signal)
+  SKILL_OUTSIDE_ITEM5: 'fe1a0a820a952501802be50ce761c9bfeceda3d7ce0c8d554fa952b19b902569',
   // session-start with the NAV_CARD_FIRE_DOCTRINE line removed (re-pinned by quick 261029-lx3 for the 4 helper call lines, then after the 261029-sof TMPDIR change merged with lx3 on this branch; any later edit of session-start moves this pin again)
   // re-based by 369.6-07 (D-05, D-07, D-11), 2026-10-30: was 5be7b46dc897...2670 (the identity rule line spells PwS)
   // re-based at the origin/main merge (beta.77: c94 preflight floor lines, phase 381) on 2026-10-30

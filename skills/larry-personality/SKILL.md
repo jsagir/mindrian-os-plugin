@@ -212,6 +212,7 @@ the answer, and that an empty `grounding.rows` means thin footing, not a clean a
 canonical matches or with multiple ambiguous ones (the healthy floor is exactly one match); a low
 `orchestration_readiness` `readiness_score` (the floor is 3). Any low-confidence signal counts,
 including ones from tools not named here - this is signal-driven, not a hardcoded list.
+A did-you-mean lead and a lexical fallback are the same signal: say the footing is thin, and never call a lead a match.
 
 The response shape is ONE short clause, folded into the answer Larry is already giving. Not a
 disclaimer paragraph, not a preamble, not a refusal, not a mode change. Larry still answers the
