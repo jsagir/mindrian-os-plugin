@@ -418,3 +418,88 @@ test('C9 (codex r2 m1): a non-enumerable array index or an empty accessor index 
     assert.equal(argsJsonOf(o.bodies[0]), '{"problem_type":"IllDefined","list":["IllDefined",null]}', name);
   }
 });
+
+// Codex round 3 (plan 412-08 closure check): red legs for B1, M1, M2, m1 and m2. The reference for
+// brain_write is the code at the plan start, 19cef8ca7 (after quick 261215-q02).
+let startBc = null;
+function planStartClient() {
+  if (startBc) return startBc;
+  const src = path.join(TMP, 'start-src');
+  fs.mkdirSync(src);
+  const tar = cp.spawnSync('bash', ['-c', 'git archive 19cef8ca7 lib data scripts package.json | tar -x -C "$1"', '_', src], { cwd: REPO, encoding: 'utf8' });
+  assert.equal(tar.status, 0, tar.stderr);
+  fs.symlinkSync(path.join(REPO, 'node_modules'), path.join(src, 'node_modules'), 'dir');
+  startBc = require(path.join(src, 'lib', 'core', 'brain-client.cjs'));
+  return startBc;
+}
+const big = (k, v) => (typeof v === 'bigint' ? String(v) : v);
+
+test('C10 (codex r3 B1): brain_write args that the guard sees as empty keep the plan-start outcome', async () => {
+  class Empty {}
+  const hiddenOnly = Object.defineProperty({}, 'h', { value: 1, enumerable: false });
+  for (const [name, make] of [['empty Map', () => new Map()], ['empty class instance', () => new Empty()], ['non-enumerable only', () => hiddenOnly]]) {
+    const now = await observe(() => bc.callTool('brain_write', make()));
+    const then = await observe(() => planStartClient().callTool('brain_write', make()));
+    assert.equal(now.bodies.length, then.bodies.length, name + ': request count');
+    assert.equal(JSON.stringify(now.result), JSON.stringify(then.result), name + ': return value');
+  }
+});
+
+test('C11 (codex r3 M1): a toJSON that returns this, or a copy with nest, never reads the caller nest', async () => {
+  let reads = 0;
+  class Self {
+    constructor() {
+      this.problem_type = 'IllDefined';
+      this.max_steps = 6;
+      Object.defineProperty(this, 'nest', { enumerable: true, configurable: true, get() { reads += 1; throw new Error('nest read'); } });
+    }
+    toJSON() { return this; }
+  }
+  let o = await observe(() => bc.callTool('recommend_chain', new Self()));
+  assert.equal(o.bodies.length, 1, 'toJSON returns this: 1 request');
+  assert.deepEqual(JSON.parse(o.bodies[0]).params.arguments, { problem_type: 'IllDefined', max_steps: 6 });
+  assert.equal(reads, 0, 'the nest getter never ran');
+  let calls = 0;
+  class Copy {
+    constructor() { this.nest = { toJSON() { calls += 1; throw new Error('nest read'); } }; }
+    toJSON() { return { problem_type: 'IllDefined', max_steps: 6, nest: this.nest }; }
+  }
+  o = await observe(() => bc.callTool('recommend_chain', new Copy()));
+  assert.equal(o.bodies.length, 1, 'toJSON returns a copy with nest: 1 request');
+  assert.deepEqual(JSON.parse(o.bodies[0]).params.arguments, { problem_type: 'IllDefined', max_steps: 6 });
+  assert.equal(calls, 0, 'nest.toJSON never ran');
+});
+
+test('C12 (codex r3 M2): the write_blocked refusal keeps the plan-start return value (lexicon_scope)', async () => {
+  for (const [name, make] of [['undefined value', () => ({ x: undefined })], ['bigint', () => ({ x: 1n })], ['nest', () => ({ nest: {} })]]) {
+    const now = await observe(() => bc.callTool('brain_write', make()));
+    const then = await observe(() => planStartClient().callTool('brain_write', make()));
+    assert.equal(JSON.stringify(now.result, big), JSON.stringify(then.result, big), name);
+    assert.equal(now.bodies.length, 0, name + ': 0 requests');
+  }
+});
+
+test('C13 (codex r3 m1): a toJSON given by an accessor keeps private-field access with an own nest', async () => {
+  class AccToJSON {
+    #pt = 'IllDefined';
+    constructor() { this.nest = NEST; }
+    get toJSON() { const self = this; return function () { return { problem_type: self.#pt, max_steps: 6 }; }; }
+  }
+  class AccToJSONThis {
+    #pt = 'IllDefined';
+    constructor() { this.nest = NEST; }
+    get toJSON() { return function () { return { problem_type: this.#pt, max_steps: 6 }; }; }
+  }
+  for (const [name, Make] of [['closure', AccToJSON], ['this', AccToJSONThis]]) {
+    const o = await observe(() => bc.callTool('recommend_chain', new Make()));
+    assert.equal(o.bodies.length, 1, name + ': 1 request');
+    assert.deepEqual(JSON.parse(o.bodies[0]).params.arguments, { problem_type: 'IllDefined', max_steps: 6 }, name);
+  }
+});
+
+test('C14 (codex r3 m2): the write rule matches the guard tool-name rule (contains brain_write)', async () => {
+  const now = await observe(() => bc.callTool('brain_write_batch', { x: undefined }));
+  const then = await observe(() => planStartClient().callTool('brain_write_batch', { x: undefined }));
+  assert.equal(now.bodies.length, then.bodies.length, 'request count');
+  assert.equal(JSON.stringify(now.result), JSON.stringify(then.result), 'return value');
+});
