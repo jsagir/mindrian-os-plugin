@@ -15,6 +15,9 @@
  *   2. A synthetic tree that uses the REAL "files" array, with Python caches in
  *      scripts/lib/__pycache__/, lib/core/__pycache__/ and a stray scripts/x.pyc,
  *      packs no __pycache__ path and no .pyc file, and still packs the .py source.
+ *   3. (quick 261215-x0l) The Step 2.45 pack-tracked gate (check-pack-tracked.cjs) passes on a
+ *      git repo with the real "files" array and untracked caches; a control without the
+ *      negations reports the caches, so the arm can fail.
  *
  * Offline: `npm pack --dry-run --json --ignore-scripts` in os.tmpdir().
  * House rule: hyphens only, no em-dashes.
@@ -62,6 +65,53 @@ try {
   check('arm 2: lib code still ships', files.includes('lib/core/m.cjs'), JSON.stringify(files));
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });
+}
+
+// Arm 3 (quick 261215-x0l): the Step 2.45 pack-tracked gate itself. A git repo with the REAL
+// "files" array, tracked sources and UNTRACKED Python caches (git ignores __pycache__, which is
+// exactly the beta.111 shape): untrackedPacked() must report nothing. The control repeats the
+// tree with the two negations removed and must report the caches, so this arm can fail.
+const { untrackedPacked } = require(path.join(REPO_ROOT, 'scripts', 'release-lib', 'check-pack-tracked.cjs'));
+const GIT_ENV = Object.assign({}, process.env, {
+  GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.invalid',
+  GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.invalid',
+  GIT_CONFIG_NOSYSTEM: '1', GIT_TERMINAL_PROMPT: '0',
+});
+function gateTree(files) {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'mos-pack-gate-'));
+  const put = (rel, body) => {
+    fs.mkdirSync(path.dirname(path.join(d, rel)), { recursive: true });
+    fs.writeFileSync(path.join(d, rel), body);
+  };
+  put('package.json', JSON.stringify({ name: 'pack-gate-probe', version: '0.0.0', files }, null, 2));
+  put('.gitignore', '__pycache__/\n*.pyc\n');
+  put('scripts/lib/ensure_ml_deps.py', 'print(1)\n');
+  put('lib/core/m.cjs', 'module.exports = 1;\n');
+  const g = (args) => spawnSync('git', args, { cwd: d, encoding: 'utf8', env: GIT_ENV });
+  g(['init', '--quiet']);
+  g(['add', '.']);
+  g(['commit', '--quiet', '-m', 'init']);
+  put('scripts/lib/__pycache__/ensure_ml_deps.cpython-312.pyc', 'x');
+  put('lib/core/__pycache__/x.pyc', 'x');
+  return d;
+}
+{
+  const d = gateTree(pkg.files);
+  try {
+    const bad = untrackedPacked(d);
+    check('arm 3: pack-tracked gate passes with untracked Python caches present', bad.length === 0, JSON.stringify(bad));
+  } finally {
+    fs.rmSync(d, { recursive: true, force: true });
+  }
+  const ctl = gateTree(pkg.files.filter((f) => f !== '!**/__pycache__' && f !== '!**/*.pyc'
+    && !/__pycache__|\.pyc/.test(f)));
+  try {
+    const bad = untrackedPacked(ctl);
+    check('arm 3 control: without the negations the gate reports the caches',
+      bad.some((f) => /__pycache__\/.*\.pyc$/.test(f)), JSON.stringify(bad));
+  } finally {
+    fs.rmSync(ctl, { recursive: true, force: true });
+  }
 }
 
 console.log('\n' + PASS + ' passed, ' + FAIL + ' failed');

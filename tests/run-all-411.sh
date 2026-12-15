@@ -141,6 +141,11 @@ for t in pin readers context shim tripwire chat-text offer-read; do
   run "Theo readers: $t" node "tests/test-tr-$t.cjs"
 done
 
+# 411 follow-ups (quick 261215-x0l): release checks found at the beta.111 cut. They run here
+# because this suite is in the release suite gate (scripts/release-lib/suite-gate.sh).
+run "411 follow-up: npm pack ships no Python cache (pack-tracked gate)" node tests/test-release-pack-no-pycache.cjs
+run "411 follow-up: Step 9.6b website leg (main line bump, no false deploy claim)" node tests/test-release-website-sync-branch.cjs
+
 # Gates.
 run "check: Larry skill" node scripts/build-larry-skill.cjs --check
 run "check: skill mirrors" node scripts/build-skill-mirrors.cjs --check
