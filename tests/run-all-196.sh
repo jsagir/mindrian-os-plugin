@@ -98,6 +98,16 @@ run_if "386-04 B2 brain_write blocked at the guard, hook and callTool" \
   node tests/test-386-b2-brain-write-blocked.cjs
 
 # ---------------------------------------------------------------------------
+# Quick 261215-q02 (owner ruling 2026-12-15, "do not block anything"): the
+# hook and the in-process belts proceed on every guard verdict and write 1
+# disclosure line; brain_write keeps its refusal (owner ruling 2026-11-08).
+# One switch: RUNTIME_BLOCKS in lib/core/part8-disposition.cjs.
+# ---------------------------------------------------------------------------
+run_if "261215-q02 Part 8 log-only (hook and in-process)" \
+  scripts/part8-egress-guard-hook.cjs \
+  node tests/test-261215-q02-part8-log-only.cjs
+
+# ---------------------------------------------------------------------------
 # PB8-02: no private FORBIDDEN_PATTERNS copy. The classifier MUST import the
 # pattern set from rs-egress-prompts (re-exported byte-for-byte from
 # cross-room-aggregator); a private local copy silently drifts and defeats the
