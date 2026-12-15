@@ -122,8 +122,12 @@ check('S3 a nested leaf (meta.deep.text) beside a generic question is scanned an
 check('S4 the generic question alone, and with a generic sibling handle, still allows', function () {
   const alone = guard.classify({ question: GENERIC }, opts);
   assert.strictEqual(alone.verdict, 'allow', 'generic question alone: ' + JSON.stringify(alone));
+  // Phase 412 plan 04 (design 5.1 step R, rule 3): a job key on brain_ask (a
+  // words-leg tool) now blocks schema_invalid extra_key before any allow.
   const withJob = guard.classify({ question: 'swot analysis', job: 'select_methodology' }, opts);
-  assert.strictEqual(withJob.verdict, 'allow', 'generic question with a job key: ' + JSON.stringify(withJob));
+  assert.strictEqual(withJob.verdict, 'block', 'generic question with a job key: ' + JSON.stringify(withJob));
+  assert.strictEqual(withJob.class, 'schema_invalid', 'generic question with a job key: ' + JSON.stringify(withJob));
+  assert.strictEqual(withJob.code, 'extra_key', 'generic question with a job key: ' + JSON.stringify(withJob));
   const withHandle = guard.classify({ question: GENERIC, framework: 'jobs to be done' }, opts);
   assert.strictEqual(withHandle.verdict, 'allow', 'generic question with a framework handle: ' + JSON.stringify(withHandle));
 });

@@ -217,10 +217,19 @@ async function main() {
     tool_input: { a: 1 },
     session_id: 's4u',
   });
+  // Phase 412 plan 04 (design 5.1 step R, rule 3): job and packet_version on
+  // brain_ask (a words-leg tool) now block schema_invalid extra_key, so the
+  // unproven packet that stays ambiguous rides on brain_query; the brain_ask
+  // copy (ASK_PACKET) is asserted to block below.
   const AMBIGUOUS_PACKET = envelope({
-    tool_name: ASK_TOOL_NAME,
+    tool_name: QUERY_TOOL_NAME,
     tool_input: { packet_version: '1.0', job: 'not_a_shipped_job', summary: 'raw prose' },
     session_id: 's4p',
+  });
+  const ASK_PACKET = envelope({
+    tool_name: ASK_TOOL_NAME,
+    tool_input: { packet_version: '1.0', job: 'not_a_shipped_job', summary: 'raw prose' },
+    session_id: 's4q',
   });
   // Threat T3 (Phase 239, widened by quick task 260906-gr1): DELIBERATE
   // hand-typed literal. A foreign MCP server whose name merely resembles the
@@ -347,6 +356,15 @@ async function main() {
     (function pb8_08_degrade() {
       const r = runHook(AMBIGUOUS_PACKET, { PART8_FORCE_BRAIN_AVAILABLE: '0' });
       assert.strictEqual(r.status, 0, 'PB8-08: ambiguous + Brain-less must exit 0 (LOCAL-log, no gate)');
+    })();
+
+    // Phase 412 plan 04: the same packet on brain_ask is a block, not an
+    // ambiguous call, with and without the Brain (step R, JOBK-41).
+    (function pb8_412_ask_packet_blocks() {
+      ['1', '0'].forEach(function (avail) {
+        const r = runHook(ASK_PACKET, { PART8_FORCE_BRAIN_AVAILABLE: avail });
+        assert.strictEqual(r.status, 2, '412-04: a packet on brain_ask must exit 2 (Brain available ' + avail + ')');
+      });
     })();
 
     // PB8-07 contract: the F.1 gate offers {Reformulate, Cancel} and NO send-anyway

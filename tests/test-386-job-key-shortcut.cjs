@@ -7,6 +7,11 @@
  *
  * Parity arms compare the verdict and class with and without the job key, so
  * they hold whatever the final sprout thresholds are. Synthetic strings only.
+ *
+ * Phase 412 plan 04 (design 5.1 step R, rule 3, JOBK-41): on brain_ask (a
+ * words-leg tool) a job key now blocks schema_invalid extra_key before every
+ * other rule. That is stricter than parity, so J1, J3, J7 and J8 assert the
+ * block on brain_ask; J2 (brain_query) keeps the parity check.
  * The fake credential is built at run time. No network.
  */
 
@@ -38,6 +43,18 @@ const STRINGS = {
   lexicon: 'tell me about ilvane trosk theory',
 };
 
+// The 412-04 rule on brain_ask: with a job key the verdict is block
+// schema_invalid extra_key for every string, whatever the plain verdict is.
+function jobBlocks(label, key, tool, extra) {
+  const bad = [];
+  Object.keys(STRINGS).forEach(function (name) {
+    const withJob = {}; withJob[key] = STRINGS[name]; withJob.job = JOB;
+    const b = cls(withJob, tool, extra);
+    if (b.verdict !== 'block' || b.class !== 'schema_invalid' || b.code !== 'extra_key') bad.push(name + ': job=' + show(b));
+  });
+  ok(label, bad.length === 0, bad.join('; '));
+}
+
 function parity(label, key, tool, extra) {
   const bad = [];
   Object.keys(STRINGS).forEach(function (name) {
@@ -51,8 +68,8 @@ function parity(label, key, tool, extra) {
 }
 
 // J1 brain_ask parity on the plugin and direct prefixes (lexicon through the test seam).
-parity('J1 brain_ask with a job key = without (plugin prefix)', 'question', PLUGIN + 'brain_ask', { lexicon: LEX });
-parity('J1 brain_ask with a job key = without (direct prefix)', 'question', DIRECT + 'brain_ask', { lexicon: LEX });
+jobBlocks('J1 brain_ask with a job key blocks schema_invalid (plugin prefix)', 'question', PLUGIN + 'brain_ask', { lexicon: LEX });
+jobBlocks('J1 brain_ask with a job key blocks schema_invalid (direct prefix)', 'question', DIRECT + 'brain_ask', { lexicon: LEX });
 // J2 brain_query parity (string in the cypher key).
 parity('J2 brain_query with a job key = without', 'cypher', PLUGIN + 'brain_query', { lexicon: LEX });
 // J3 parity under a bound synthetic room: lexicon from a fixture room.
@@ -65,11 +82,10 @@ parity('J2 brain_query with a job key = without', 'cypher', PLUGIN + 'brain_quer
     fs.writeFileSync(path.join(dir, 'ROOM.md'), '---\nventure_name: Ilvane Trosk\n---\n# Fixture room\n');
     const bad = [];
     Object.keys(STRINGS).forEach(function (name) {
-      const a = cls({ question: STRINGS[name] }, PLUGIN + 'brain_ask', { roomDir: dir });
       const b = cls({ question: STRINGS[name], job: JOB }, PLUGIN + 'brain_ask', { roomDir: dir });
-      if (a.verdict !== b.verdict || a.class !== b.class) bad.push(name + ': plain=' + show(a) + ' job=' + show(b));
+      if (b.verdict !== 'block' || b.class !== 'schema_invalid') bad.push(name + ': job=' + show(b));
     });
-    ok('J3 parity under a bound synthetic room', bad.length === 0, bad.join('; '));
+    ok('J3 a job key blocks under a bound synthetic room', bad.length === 0, bad.join('; '));
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -119,13 +135,17 @@ parity('J2 brain_query with a job key = without', 'cypher', PLUGIN + 'brain_quer
 // J7 an email-like string plus a job key is block content_set.
 (function () {
   const r = cls({ question: 'contact someone' + '@' + 'example.test about swot', job: JOB }, PLUGIN + 'brain_ask');
-  ok('J7 deny-list string plus job is block content_set', r.verdict === 'block' && r.class === 'content_set', show(r));
+  ok('J7 deny-list string plus job is block (schema_invalid since 412-04)', r.verdict === 'block' && r.class === 'schema_invalid', show(r));
+  const plain = cls({ question: 'contact someone' + '@' + 'example.test about swot' }, PLUGIN + 'brain_ask');
+  ok('J7b the same string alone is block content_set', plain.verdict === 'block' && plain.class === 'content_set', show(plain));
 })();
 
-// J8 swot analysis plus a job key is allow.
+// J8 swot analysis plus a job key blocks since 412-04; alone it is allow.
 (function () {
   const r = cls({ question: 'swot analysis', job: JOB }, PLUGIN + 'brain_ask');
-  ok('J8 swot analysis plus job is allow', r.verdict === 'allow', show(r));
+  ok('J8 swot analysis plus job is block schema_invalid', r.verdict === 'block' && r.class === 'schema_invalid', show(r));
+  const plain = cls({ question: 'swot analysis' }, PLUGIN + 'brain_ask');
+  ok('J8b swot analysis alone is allow', plain.verdict === 'allow', show(plain));
 })();
 
 if (failed) {

@@ -150,8 +150,15 @@ function leg0ClassifierUnchanged() {
 
   // What is still ambiguous: payloads that are not free-form strings.
   const unproven = r0Packet();
+  // Phase 412 plan 04 (design 5.1 step R, rule 3): job and packet_version on
+  // brain_ask (a words-leg tool) block schema_invalid extra_key; P1 moved from
+  // ambiguous to that block.
+  (function () {
+    const r = guard.classify(unproven, { toolName: TRUSTED_ASK });
+    check('LEG0-P1', r && r.verdict === 'block' && r.class === 'schema_invalid' && r.code === 'extra_key',
+      'LEG0-P1: expected block/schema_invalid extra_key (412-04 step R), got ' + JSON.stringify(r));
+  })();
   [
-    ['P1', unproven, TRUSTED_ASK, 'unproven_packet'],
     ['P2', unproven, DIRECT_SEARCH, 'unproven_packet'],
     ['U1', { a: 1 }, DIRECT_SEARCH, 'unknown'],
     ['U2', { a: 1 }, PROJECT_SEARCH, 'unknown'],
