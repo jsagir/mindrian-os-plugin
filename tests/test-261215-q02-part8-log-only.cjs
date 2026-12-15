@@ -435,3 +435,11 @@ test('W4: an outage of the persona reader search guard (screen cannot load, run 
   assert.equal(lines.length, 1, JSON.stringify(lines));
   assert.match(lines[0], new RegExp('^' + ISO + ' reader_hook websearch outage reader_search_screen_unavailable none proceeded$'));
 });
+
+test('H12: brain_write keeps its refusal on the deadline path too (owner ruling 2026-11-08)', () => {
+  const r = runHook('mcp__plugin_mos_mindrian-brain__brain_write', { cypher: 'CREATE (n:X)' },
+    { MOS_HOOK_DEADLINE_TEST_STALL_MS: '10000', MOS_HOOK_DEADLINE_TEST_MS: '1500' });
+  assert.equal(r.status, 2, 'a stalled brain_write check still refuses');
+  assert.equal(r.lines.length, 1, JSON.stringify(r.lines));
+  assert.match(r.lines[0], / hook brain_write outage write_blocked none refused$/);
+});
