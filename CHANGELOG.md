@@ -1,3 +1,8 @@
+## [Unreleased] -- v2.0.0-beta.112 (in progress)
+
+### Added
+- 
+
 ## [2.0.0-beta.111] - 2026-12-15
 
 This release brings Theo's claims about a method into Larry's answer.
