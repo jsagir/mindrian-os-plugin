@@ -1,0 +1,52 @@
+{
+  "mode": "ok",
+  "quarantineCode": null,
+  "quarantineDetail": null,
+  "remediation": null,
+  "instanceUri": "neo4j+s://5b8df33f.databases.neo4j.io",
+  "serverAgent": "Neo4j/5.27-aura",
+  "detectedAt": "2026-12-15T09:23:27.730Z",
+  "readOnlyRoleAvailable": false,
+  "apocTriggerAvailable": false,
+  "showRolesProbe": "unavailable: Neo.ClientError.Security.Forbidden",
+  "build_stamp": {
+    "sha": "7e28c4ad5f14f1ba16118588abece1d4f1bcb858",
+    "builtAt": "2026-12-15T09:22:45.742Z",
+    "dirty": false
+  },
+  "sync_drift": {
+    "baseline_stamp": "command-registry@2.0.0-beta.100",
+    "canon_stamps": [
+      "command-registry@2.0.0-beta.110",
+      "command-registry@2.0.0-beta.82"
+    ],
+    "releases_cut_since": 6,
+    "payloads_applied_since": null,
+    "payloads_emitted_since": 3,
+    "materiality": "not-measured",
+    "finding": "not-measured",
+    "measured_at": "2026-12-15T09:22:48.609Z"
+  },
+  "watcher_coverage": {
+    "frameworks_with_watcher": 6,
+    "frameworks_total": 479,
+    "frameworks_with_problem_type": 118,
+    "status": "measured"
+  },
+  "served_as": "hosted",
+  "endpoint": "https://theo-mcp.onrender.com/mcp",
+  "plugin_only_tools": [
+    "room_bind",
+    "graph_write",
+    "gate_render",
+    "gate_answer",
+    "chain_run"
+  ],
+  "nest_contract": {
+    "version": 1,
+    "supported_versions": [
+      1
+    ],
+    "canon_sha256": "198cffa85325413864f85087b425bd63fb08179bda3904e3aea61a15c615eb3c"
+  }
+}

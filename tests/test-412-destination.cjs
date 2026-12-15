@@ -1,0 +1,228 @@
+#!/usr/bin/env node
+'use strict';
+/*
+ * Copyright (c) 2026 Mindrian. BSL 1.1.
+ *
+ * Phase 412 plan 05: the verified Theo destination (design 412-DESIGN.md
+ * section 5.2 "Verified destination", section 8 row E9, requirement JOBK-27
+ * verdict and cache half; stage 9 resolution B3; D-09).
+ *
+ * destinationVerdict(health, brainUrl) passes only for the hosted origin,
+ * served_as hosted, build_stamp.dirty false, nest_no_forwarding.attested true
+ * and nest_no_forwarding.build_sha equal to build_stamp.sha. The first failure
+ * wins and has one code. _destinationCheckCached() reads theo_health with
+ * retryMax 0, rateLimitRetries 0 and timeoutMs 1500 and caches pass or fail
+ * for 60 seconds per process.
+ *
+ * These are verdicts. No call is refused here. Plan 11 uses the verdict to
+ * decide what a call carries (owner rulings 2026-12-15, quick 261215-q02).
+ *
+ * LEGS (numbered so plans 11 and 14 append D10 and up)
+ *   D1   a non-hosted brainUrl -> origin (an env override cannot pass)
+ *   D2   served_as stdio -> not_hosted
+ *   D3   build_stamp.dirty true -> dirty
+ *   D4   nest_no_forwarding.attested false -> not_attested
+ *   D5   the recorded 7e28c4ad health -> not_attested (E9 negative half)
+ *   D6   nest_no_forwarding.build_sha not equal to build_stamp.sha -> attestation_sha
+ *   D7   null or non-object health -> health_unreachable
+ *   D8   the attested fixture and the hosted origin -> ok
+ *   D9   the cached check against a local server set as the hosted origin
+ *        (a) 2 checks within 60 s make 1 theo_health request
+ *        (b) a pass older than 60 s is re-read
+ *        (c) a fail is cached 60 s, then re-read
+ *        (d) a reply delayed past 1500 ms -> health_unreachable
+ *        (e) a 500 -> health_unreachable after exactly 1 request
+ *        (f) the default hosted origin with an overridden brainUrl -> origin, 0 requests
+ *        (g) the capped read options are in the source
+ *
+ * No room text. theo_health is a generic health read.
+ */
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { test, before, after } = require('node:test');
+
+// Isolate HOME and the rooms home before any plugin module loads.
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'mos412-dest-'));
+const HOME = path.join(TMP, 'home');
+const ROOMS = path.join(TMP, 'rooms');
+fs.mkdirSync(HOME);
+fs.mkdirSync(ROOMS);
+process.env.HOME = HOME;
+process.env.USERPROFILE = HOME;
+process.env.MINDRIAN_ROOMS_HOME = ROOMS;
+delete process.env.CLAUDE_ACTIVE_ROOM;
+delete process.env.CLAUDE_CODE_SESSION_ID;
+delete process.env.MINDRIAN_BRAIN_TIMEOUT_MS;
+delete process.env.MINDRIAN_BRAIN_RETRY_MAX;
+
+const REPO = path.resolve(__dirname, '..');
+const CLIENT_PATH = path.join(REPO, 'lib', 'core', 'brain-client.cjs');
+const H7E = require('./fixtures/412/health-7e28c4ad.json');
+const HATT = require('./fixtures/412/health-attested.json');
+const S = require('./helpers/brain-capture-server.cjs');
+
+const HOSTED = 'https://theo-mcp.onrender.com';
+
+function clone(x) { return JSON.parse(JSON.stringify(x)); }
+
+let srv = null;
+let b = null;
+let clock = 1_000_000;
+const now = () => clock;
+
+before(async () => {
+  srv = await S.startCaptureServer();
+  // BRAIN_URL is read at require time: point it at the local server first.
+  process.env.MINDRIAN_BRAIN_URL = srv.url;
+  delete require.cache[CLIENT_PATH];
+  b = require(CLIENT_PATH);
+});
+
+after(async () => {
+  if (b && typeof b._resetDestinationForTest === 'function') b._resetDestinationForTest({});
+  S.setToolReplies(null);
+  S.resetToolScript();
+  if (srv) await S.stopCaptureServer(srv.server);
+  fs.rmSync(TMP, { recursive: true, force: true });
+});
+
+function verdict(h, url) {
+  assert.equal(typeof b.destinationVerdict, 'function', 'destinationVerdict is exported');
+  return b.destinationVerdict(h, url);
+}
+
+function sse(obj) {
+  return 'data: ' + JSON.stringify({ jsonrpc: '2.0', id: 1, result: { content: [{ type: 'text', text: JSON.stringify(obj) }] } }) + '\n';
+}
+
+function useLocal(health, extra) {
+  S.resetToolScript();
+  S.setToolReplies({ theo_health: Object.assign({ status: 200, body: health === undefined ? undefined : sse(health) }, extra || {}) });
+  clock = 1_000_000;
+  b._resetDestinationForTest({ now: now, hostedOrigin: srv.url });
+}
+
+// ---------- D1 to D8: the pure verdict ----------
+
+test('D1 a non-hosted brainUrl fails origin; a trailing slash on the hosted origin passes', () => {
+  assert.deepEqual(verdict(clone(HATT), 'http://127.0.0.1:9'), { ok: false, reason: 'origin' });
+  assert.deepEqual(verdict(clone(HATT), 'https://theo-mcp.onrender.com.evil.example'), { ok: false, reason: 'origin' });
+  assert.deepEqual(verdict(clone(HATT), undefined), { ok: false, reason: 'origin' });
+  assert.deepEqual(verdict(clone(HATT), HOSTED + '/'), { ok: true });
+  assert.equal(b.HOSTED_THEO_ORIGIN, HOSTED, 'the hosted origin is a module constant');
+});
+
+test('D2 served_as stdio fails not_hosted', () => {
+  const h = clone(HATT); h.served_as = 'stdio';
+  assert.deepEqual(verdict(h, HOSTED), { ok: false, reason: 'not_hosted' });
+});
+
+test('D3 build_stamp.dirty true fails dirty; a missing dirty flag fails dirty', () => {
+  const h = clone(HATT); h.build_stamp.dirty = true;
+  assert.deepEqual(verdict(h, HOSTED), { ok: false, reason: 'dirty' });
+  const h2 = clone(HATT); delete h2.build_stamp.dirty;
+  assert.deepEqual(verdict(h2, HOSTED), { ok: false, reason: 'dirty' });
+  const h3 = clone(HATT); delete h3.build_stamp;
+  assert.deepEqual(verdict(h3, HOSTED), { ok: false, reason: 'dirty' });
+});
+
+test('D4 nest_no_forwarding.attested false fails not_attested; a truthy non-boolean fails too', () => {
+  const h = clone(HATT); h.nest_no_forwarding.attested = false;
+  assert.deepEqual(verdict(h, HOSTED), { ok: false, reason: 'not_attested' });
+  const h2 = clone(HATT); h2.nest_no_forwarding.attested = 'true';
+  assert.deepEqual(verdict(h2, HOSTED), { ok: false, reason: 'not_attested' });
+});
+
+test('D5 the recorded 7e28c4ad health fails not_attested', () => {
+  assert.ok(String(H7E.build_stamp.sha).startsWith('7e28c4ad'), 'the fixture is the 7e28c4ad build');
+  assert.equal(H7E.nest_no_forwarding, undefined, 'the 7e28c4ad build has no attestation');
+  assert.deepEqual(verdict(clone(H7E), HOSTED), { ok: false, reason: 'not_attested' });
+});
+
+test('D6 an attestation for another build fails attestation_sha', () => {
+  const h = clone(HATT); h.nest_no_forwarding.build_sha = '7e28c4ad5f14f1ba16118588abece1d4f1bcb858';
+  assert.deepEqual(verdict(h, HOSTED), { ok: false, reason: 'attestation_sha' });
+});
+
+test('D7 a null or non-object health fails health_unreachable', () => {
+  for (const h of [null, undefined, 'ok', 7, [], [HATT]]) {
+    assert.deepEqual(verdict(h, HOSTED), { ok: false, reason: 'health_unreachable' }, 'health ' + JSON.stringify(h));
+  }
+});
+
+test('D8 the attested fixture and the hosted origin pass', () => {
+  assert.deepEqual(verdict(clone(HATT), HOSTED), { ok: true });
+});
+
+// ---------- D9: the capped, cached check ----------
+
+test('D9a 2 checks within 60 s make 1 theo_health request', async () => {
+  useLocal(HATT);
+  const r1 = await b._destinationCheckCached();
+  clock += 59_000;
+  const r2 = await b._destinationCheckCached();
+  assert.equal(r1.ok, true, 'first check passes: ' + JSON.stringify(r1));
+  assert.equal(r2.ok, true);
+  assert.equal(S.getToolCallCount(), 1);
+});
+
+test('D9b a pass older than 60 s is re-read', async () => {
+  useLocal(HATT);
+  await b._destinationCheckCached();
+  clock += 60_001;
+  const r = await b._destinationCheckCached();
+  assert.equal(r.ok, true);
+  assert.equal(S.getToolCallCount(), 2);
+});
+
+test('D9c a fail is cached 60 s, then re-read', async () => {
+  useLocal(H7E);
+  const r1 = await b._destinationCheckCached();
+  assert.equal(r1.ok, false);
+  assert.equal(r1.reason, 'not_attested');
+  clock += 30_000;
+  const r2 = await b._destinationCheckCached();
+  assert.equal(r2.reason, 'not_attested');
+  assert.equal(S.getToolCallCount(), 1, 'the fail is cached');
+  clock += 30_001;
+  await b._destinationCheckCached();
+  assert.equal(S.getToolCallCount(), 2, 'the fail is re-read after 60 s');
+});
+
+test('D9d a reply delayed past 1500 ms gives health_unreachable', async () => {
+  useLocal(HATT, { delayMs: 2600 });
+  const t0 = Date.now();
+  const r = await b._destinationCheckCached();
+  const ms = Date.now() - t0;
+  assert.equal(r.ok, false);
+  assert.equal(r.reason, 'health_unreachable');
+  assert.ok(ms < 2500, 'the read stops near 1500 ms, took ' + ms + ' ms');
+  assert.equal(S.getToolCallCount(), 1, 'no retry after the timeout');
+});
+
+test('D9e a theo_health 500 gives health_unreachable after exactly 1 request', async () => {
+  useLocal(undefined, { status: 500, body: 'internal error' });
+  const r = await b._destinationCheckCached();
+  assert.equal(r.ok, false);
+  assert.equal(r.reason, 'health_unreachable');
+  assert.equal(S.getToolCallCount(), 1, 'retryMax 0');
+});
+
+test('D9f the default hosted origin with an overridden brainUrl fails origin and reads nothing', async () => {
+  S.resetToolScript();
+  S.setToolReplies({ theo_health: { status: 200, body: sse(HATT) } });
+  clock = 1_000_000;
+  b._resetDestinationForTest({ now: now });
+  const r = await b._destinationCheckCached();
+  assert.deepEqual({ ok: r.ok, reason: r.reason }, { ok: false, reason: 'origin' });
+  assert.equal(S.getToolCallCount(), 0, 'no theo_health read for a non-hosted origin');
+});
+
+test('D9g the cached check uses the capped read options', () => {
+  const src = fs.readFileSync(CLIENT_PATH, 'utf8');
+  assert.match(src, /callTool\('theo_health', \{\}, \{ retryMax: 0, rateLimitRetries: 0, timeoutMs: 1500 \}\)/);
+  assert.match(src, /DESTINATION_CACHE_MS = 60000/);
+});
