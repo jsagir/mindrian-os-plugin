@@ -4655,7 +4655,7 @@ Plans:
 **Goal:** MindrianOS asks the re-ordered Theo properly from start to finish: the person's job (picked per call from the chat turn, the active nest, then the room goal) reaches Theo's two ranked reads as three closed handles minted only by callTool, only from an eligible room and only to an attested hosted build; tag leads, claims, biases, recipes and job-fit come back to Larry as plain sourced lines with no score; the pin matches live Theo (nest_contract, persona enums); the words leg is built and refused while off; the entry 45 job-key channel turns on only after the owner signs the evidence pack (412-DESIGN.md r7, OR-412-1 to OR-412-7, D-01 to D-09)
 **Requirements**: JOBK-01 to JOBK-41 (412-DESIGN.md section 9; JOBK-33 and JOBK-34 removed)
 **Depends on:** Phase 411; Theo lane commits up to 43fff39d (origin/phase412-ci)
-**Plans:** 8/20 plans executed
+**Plans:** 9/20 plans executed
 
 Plans:
 
@@ -4667,7 +4667,7 @@ Plans:
 - [x] 412-06-PLAN.md - W2: method context sourced claim line, bias line parts, next_move_line word for word (JOBK-17, 19, 25)
 - [x] 412-07-PLAN.md - W3: guard step 1f and needTextVerdict, words leg inert while words_leg is false (JOBK-22, 23, 39)
 - [x] 412-08-PLAN.md - W3: callTool sends the bytes the guard decided (front check, plain snapshot, one guard run, one body), baseline at 0ac2c2c81 (JOBK-08, 36, 37, 39)
-- [ ] 412-09-PLAN.md - W3: Larry skill rules quoting the 412 constants, pinned by test (JOBK-16, 18)
+- [x] 412-09-PLAN.md - W3: Larry skill rules quoting the 412 constants, pinned by test (JOBK-16, 18)
 - [ ] 412-10-PLAN.md - W3: doctor live checks: destination_verified, sha drift, section-job-canon-drift (JOBK-13)
 - [ ] 412-11-PLAN.md - W4: scoped dispatch in callTool: scope decision, minting, shape drop, retry restore, no redirects, onScope (JOBK-05, 06, 08, 27, 28, 32, 38)
 - [ ] 412-12-PLAN.md - W5: FeyMinto jobScopeFor, scopedWithFallback, nest_provenance and face job lines (JOBK-07, 09, 11, 21, 28, 29)
