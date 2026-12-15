@@ -289,3 +289,31 @@ test('S0: meaningDirective appears only in brain-client.cjs and the brain_ask sh
   const files = r.stdout.split('\n').map((s) => s.trim()).filter(Boolean).sort();
   assert.deepEqual(files, ['lib/core/brain-client.cjs', 'scripts/mindrian-brain-mcp-client.cjs']);
 });
+
+test('anchor_fulltext suggestions never act as explicit mentions or trigger claims', async () => {
+  const rows = F.confidentRows().map(row => ({ ...row, matched_via: 'anchor_text',
+    match: { fulltext: row.match.fulltext } }));
+  const payload = { search_mode: 'anchor_fulltext', rows };
+  const out = await compose(payload, OPT());
+  assert.equal(out.directive.guided.framework, CHAIN1);
+  assert.equal(out.grounding.meaning.search_mode, 'anchor_fulltext');
+  assert.equal(out.grounding.meaning.pick.confident, false);
+  assert.equal(out.grounding.meaning.choices.length, 3);
+  assert.equal(out.grounding.rows[0].matched_via, 'anchor_text');
+  assert.equal(out.grounding.rows[0].match, undefined);
+  const spy = claimsSpy();
+  await bc._test._attachFrameworkClaims(out, { methodClaims: spy.fn });
+  assert.deepEqual(spy.calls, []);
+  const named = await compose({ ...payload, rows: [...rows, F.NAME_ROW_EXACT] }, OPT());
+  assert.equal(named.directive.guided.framework, NAMED);
+  assert.deepEqual(named.grounding.meaning, { search_mode: 'anchor_fulltext' });
+  await bc._test._attachFrameworkClaims(named, { methodClaims: spy.fn });
+  assert.deepEqual(spy.calls, [NAMED]);
+});
+
+test('anchor failure retains the lexical answer and suppresses backend diagnostics', async () => {
+  const out = await compose({ search_mode: 'lexical', rows: [F.CHUNK_A],
+    anchor_unavailable: { reason: 'anchor_read_timeout' } }, OPT());
+  assert.deepEqual(out.grounding.meaning, { search_mode: 'lexical' });
+  assert.equal(out.anchor_unavailable, undefined);
+});
