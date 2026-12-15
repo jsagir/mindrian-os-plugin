@@ -70,7 +70,7 @@ function seams(extra) {
     mockAvailable: () => true,
     mockSchema: async () => ({ ok: true }),
     mockSpawn: async () => ({ ok: true }),
-    mockStats: async () => ({ ok: true }),
+    mockStats: async () => ({ nodes: 30000 }),
     mockQuery: async () => ({ ok: true }),
   }, extra);
 }
@@ -167,6 +167,7 @@ test('L5: the personas drift is its own point; theo-method-pin-live stays ok', a
 test('L6: a rejected and a hung theo_health give health_unreachable and never change the smoke verdict', async () => {
   const { pin, pinPath } = writePin();
   const good = await checkBrainSmoke(healthy(pinPath, pin, { cap: 200 }));
+  assert.strictEqual(good.ok, true, 'the healthy baseline passes every layer');
   const verdict = (res) => ({ ok: res.ok, layers: res.layers.map((l) => l.id + ':' + l.ok) });
 
   const rejected = await checkBrainSmoke(healthy(pinPath, pin, { cap: 200, health: async () => { throw new Error('down'); } }));
@@ -183,6 +184,93 @@ test('L6: a rejected and a hung theo_health give health_unreachable and never ch
   assert.strictEqual(hung.destination_verified, 'health_unreachable');
   assert.deepStrictEqual(verdict(hung), verdict(good));
   assert.ok(hung.points && hung.points['theo-method-pin-live'], 'the pin point is still reported');
+});
+
+test('L3b: a build sha drift through class-m gives theo-method-pin-live warn naming the live Theo build', async () => {
+  const { pin, pinPath } = writePin();
+  const health = JSON.parse(JSON.stringify(HEALTH_ATTESTED));
+  health.build_stamp.sha = 'f'.repeat(40);
+  health.nest_no_forwarding.build_sha = 'f'.repeat(40);
+  const r = await checkBrainSmoke(healthy(pinPath, pin, { health: async () => health }));
+  assert.strictEqual(r.destination_verified, 'pass');
+  const live = point(r, 'theo-method-pin-live');
+  assert.strictEqual(live.status, 'warn');
+  assert.match(live.detail, /live Theo build ffffffffffff differs/);
+});
+
+test('L6b: a failed vocabulary_snapshot is reported as a not-run compare and never changes the verdict', async () => {
+  const { pin, pinPath } = writePin();
+  const good = await checkBrainSmoke(healthy(pinPath, pin, { cap: 200 }));
+  assert.strictEqual(good.ok, true, 'the healthy baseline passes every layer');
+  for (const snap of [async () => { throw new Error('down'); }, () => new Promise(() => {}), async () => ({ status: 'theo_timeout', data: null })]) {
+    const r = await checkBrainSmoke(healthy(pinPath, pin, { cap: 200, snapshot: snap }));
+    assert.strictEqual(r.destination_verified, 'pass');
+    assert.strictEqual(r.ok, good.ok);
+    const live = point(r, 'theo-method-pin-live');
+    assert.strictEqual(live.status, 'warn');
+    assert.match(live.detail, /vocabulary sha could not be read/);
+  }
+});
+
+test('L8: the production read path makes 1 capped theo_health and 1 uncached vocabulary_snapshot call with {}', async () => {
+  const { pin, pinPath } = writePin();
+  const calls = [];
+  const fakeCallTool = async (tool, args, opts) => {
+    calls.push({ tool, args, opts });
+    if (tool === 'theo_health') return JSON.parse(JSON.stringify(HEALTH_ATTESTED));
+    if (tool === 'vocabulary_snapshot') return { vocabulary_sha256: pin.vocabulary_sha256 };
+    throw new Error('unexpected tool ' + tool);
+  };
+  const base = seams({ mockCallTool: fakeCallTool, pinCheckCtx: { pinPath: pinPath, _refresh: stubRefresh(pinPath) }, liveReadCapMs: 300 });
+  const r = await checkBrainSmoke(base);
+  assert.deepStrictEqual(calls.map((c) => c.tool), ['theo_health', 'vocabulary_snapshot']);
+  for (const c of calls) {
+    assert.deepStrictEqual(c.args, {}, 'each read sends {}');
+    assert.strictEqual(c.opts.retryMax, 0);
+    assert.strictEqual(c.opts.rateLimitRetries, 0);
+    assert.strictEqual(c.opts.redirect, 'error');
+    assert.strictEqual(c.opts.toolErrorNull, true);
+    assert.strictEqual(c.opts.timeoutMs, 300);
+    assert.ok(c.opts.signal instanceof AbortSignal);
+  }
+  assert.strictEqual(r.destination_verified, 'pass');
+  assert.strictEqual(point(r, 'theo-method-pin-live').status, 'ok');
+
+  await checkBrainSmoke(base);
+  assert.strictEqual(calls.filter((c) => c.tool === 'vocabulary_snapshot').length, 2, 'a second run reads the vocabulary again');
+
+  // A tool error result is null through toolErrorNull: health_unreachable, never pass.
+  const nullRun = await checkBrainSmoke(seams({ mockCallTool: async () => null, pinCheckCtx: base.pinCheckCtx, liveReadCapMs: 300 }));
+  assert.strictEqual(nullRun.destination_verified, 'health_unreachable');
+
+  // A hung call is aborted at the cap.
+  const signals = [];
+  const t0 = Date.now();
+  const hung = await checkBrainSmoke(seams({
+    mockCallTool: (tool, args, opts) => { signals.push(opts.signal); return new Promise(() => {}); },
+    pinCheckCtx: base.pinCheckCtx,
+    liveReadCapMs: 200,
+  }));
+  assert.ok(Date.now() - t0 < 5000);
+  assert.strictEqual(hung.destination_verified, 'health_unreachable');
+  assert.strictEqual(signals.length, 1, 'no vocabulary read after an unreachable theo_health');
+  assert.strictEqual(signals[0].aborted, true, 'the hung theo_health call is aborted at the cap');
+});
+
+test('L9: the pin is read once per run', async () => {
+  const { pin, pinPath } = writePin();
+  const realRead = fs.readFileSync;
+  let reads = 0;
+  fs.readFileSync = function (p) {
+    if (p === pinPath) reads++;
+    return realRead.apply(fs, arguments);
+  };
+  try {
+    await checkBrainSmoke(healthy(pinPath, pin));
+  } finally {
+    fs.readFileSync = realRead;
+  }
+  assert.strictEqual(reads, 1);
 });
 
 test('L7: L1 to L6 open no socket under the net-guard-381 preload', { skip: CHILD }, () => {
