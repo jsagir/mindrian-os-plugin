@@ -356,3 +356,82 @@ test('C10: callTool brain_write keeps its refusal (owner ruling 2026-11-08), 0 t
   assert.equal(res.egress_class, 'write_blocked');
   assert.equal(calls().length, 0);
 }));
+
+// ---------------------------------------------------------------------------
+// Orchestrator addition (quick 261215-q02): the deadline, outage and crash
+// paths of the web-credential guard and the persona reader search guard are
+// log-only. A real credential hit still blocks.
+// ---------------------------------------------------------------------------
+const WEB_HOOK = path.join(ROOT, 'scripts', 'web-credential-guard-hook.cjs');
+const READER_HOOK = path.join(ROOT, 'scripts', 'persona-reader-search-guard-hook.cjs');
+
+function spawnGuard(script, payload, extraEnv, preArgs) {
+  const home = tempHome();
+  const res = spawnSync(process.execPath, (preArgs || []).concat([script]), {
+    input: JSON.stringify(payload),
+    env: hookEnv(home, extraEnv || {}),
+    encoding: 'utf8',
+    timeout: 30000,
+  });
+  return { status: res.status, stderr: res.stderr || '', lines: readLines(home), home: home };
+}
+
+function throwingPreload(pattern) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'q02-pre-'));
+  const file = path.join(dir, 'throw.cjs');
+  fs.writeFileSync(file, [
+    "const M = require('node:module');",
+    'const orig = M._load;',
+    'M._load = function (request) {',
+    '  if (' + pattern + '.test(String(request))) throw new Error(\'double: load\');',
+    '  return orig.apply(this, arguments);',
+    '};',
+    '',
+  ].join('\n'));
+  return file;
+}
+
+test('W1: a forced deadline of the web-credential guard exits 0 and logs 1 line', () => {
+  const r = spawnGuard(WEB_HOOK, { tool_name: 'WebSearch', tool_input: { query: 'graph databases' } },
+    { MOS_HOOK_DEADLINE_TEST_STALL_MS: '10000', MOS_HOOK_DEADLINE_TEST_MS: '1500' });
+  assert.equal(r.status, 0, 'stderr: ' + r.stderr.slice(0, 200));
+  assert.ok(!/Canon Part 8/.test(r.stderr));
+  assert.equal(r.lines.length, 1, JSON.stringify(r.lines));
+  assert.match(r.lines[0], new RegExp('^' + ISO + ' web_hook websearch outage web_credential_check_deadline none proceeded$'));
+});
+
+test('W2: an outage of the web-credential guard (gate cannot load) exits 0 and logs 1 line', () => {
+  const pre = throwingPreload('/web-path-gate(\\.cjs)?$/');
+  const r = spawnGuard(WEB_HOOK, { tool_name: 'WebSearch', tool_input: { query: 'graph databases' } }, {}, ['--require', pre]);
+  assert.equal(r.status, 0, 'stderr: ' + r.stderr.slice(0, 200));
+  assert.ok(!/Canon Part 8/.test(r.stderr));
+  assert.ok(r.lines.some(function (l) { return / web_hook websearch outage web_credential_check_unavailable none proceeded$/.test(l); }), JSON.stringify(r.lines));
+});
+
+test('W3: a real credential hit still blocks (unchanged)', () => {
+  const key = ['sk', 'ant', 'api03', 'Zq8Lm2Vx9Rt4Wc7Bn5Yd1Hf3'].join('-');
+  const r = spawnGuard(WEB_HOOK, { tool_name: 'WebSearch', tool_input: { query: 'topic ' + key } }, {});
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /credential_shaped/);
+  assert.equal(r.lines.length, 0);
+});
+
+test('W4: an outage of the persona reader search guard (screen cannot load, run open) exits 0 and logs 1 line', () => {
+  const pre = throwingPreload('/persona-reader-screen(\\.cjs)?$/');
+  const home = tempHome();
+  const mhome = path.join(home, '.mindrian');
+  const dir = path.join(mhome, 'persona-hats', 'reader-search');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, '20261215-120000-abcd.json'), '{}');
+  const res = spawnSync(process.execPath, ['--require', pre, READER_HOOK], {
+    input: JSON.stringify({ tool_name: 'WebSearch', tool_input: { query: 'graph databases' } }),
+    env: hookEnv(home, { MINDRIAN_HOME: mhome }),
+    encoding: 'utf8',
+    timeout: 30000,
+  });
+  const lines = readLines(home);
+  assert.equal(res.status, 0, 'stderr: ' + String(res.stderr).slice(0, 200));
+  assert.ok(!/Canon Part 8/.test(String(res.stderr)));
+  assert.equal(lines.length, 1, JSON.stringify(lines));
+  assert.match(lines[0], new RegExp('^' + ISO + ' reader_hook websearch outage reader_search_screen_unavailable none proceeded$'));
+});
