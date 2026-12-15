@@ -16,7 +16,15 @@
  *   S5  a 503 then a 200: two byte-identical bodies.
  *   S6  the return value keys equal those of the 0ac2c2c81 archive copy.
  *
- * Plan 11 appends the scoped legs. Switch-true technique: tests/test-261215-q02-part8-log-only.cjs H8
+ * Plan 11 (the scoped dispatch, channel bit on in the test seam only; owner rulings 2026-12-15):
+ *   S7  (JOBK-05) a scoped recommend_chain sends {problem_type, max_steps, nest}, nest last, no shape.
+ *   S8  (JOBK-06) no prov value on the wire; the return value keys are unchanged.
+ *   S9  (JOBK-38) one request_id per dispatch (UUID v4); a 503 then a 200 sends 2 identical bodies.
+ *   S11 jobScope on another tool is ignored; job_not_pinned; the D-01 section of 2 more jobs.
+ *   S12 a guard block on a scoped snapshot is sent and logged; with the switch true, the sentinel.
+ *   S10 (E6) every scoped body recorded here passes classify (wire, mintedNest) and the egress audit.
+ *
+ * Switch-true technique: tests/test-261215-q02-part8-log-only.cjs H8
  * (a compiled copy of lib/core/part8-disposition.cjs in require.cache, removed in finally).
  * node:test, CJS. Fixtures are invented and hold no room text. No em-dashes.
  */
@@ -508,4 +516,234 @@ test('C14 (codex r3 m2): the write rule matches the guard tool-name rule (contai
   const then = await observe(() => planStartClient().callTool('brain_write_batch', { x: undefined }));
   assert.equal(now.bodies.length, then.bodies.length, 'request count');
   assert.equal(JSON.stringify(now.result), JSON.stringify(then.result), 'return value');
+});
+
+// ---------------------------------------------------------------------------
+// Plan 412-11: the scoped dispatch (design 5.2 steps 2 and 3, rules 1, 2, 5, 7).
+// The channel bit is on only through the guard seam; data/ is never written.
+// ---------------------------------------------------------------------------
+
+const scope = require('./fixtures/412/scope-fixtures.cjs');
+const { stateWith } = require('./fixtures/412/room-fixtures.cjs');
+const HATT = require('./fixtures/412/health-attested.json');
+
+const JOB = Object.freeze({ job_id: 'design-solution', job_source: 'chat' });
+// Every scoped tools/call body this file records, for S10.
+const SCOPED_BODIES = [];
+
+function keepScoped(bodies) {
+  for (const b of bodies) {
+    const a = scope.argsOf(b);
+    if (a && typeof a === 'object' && Object.prototype.hasOwnProperty.call(a, 'nest')) SCOPED_BODIES.push(b);
+  }
+}
+
+// Bit on (unless o.bit is false), an eligible bound room (domain unknown), the pin fixture, an
+// attested health at the local server as the hosted origin, the shape capability on.
+async function withScope(o, fn) {
+  const guard = require(GUARD_PATH);
+  scope.channel(guard, TMP, o.bit !== false);
+  process.env.CLAUDE_ACTIVE_ROOM = makeRoom(ROOMS, { state: stateWith(['domain: unknown']) });
+  process.env.MINDRIAN_BRAIN_SHAPE = '1';
+  capture.setToolReplies(Object.assign({ theo_health: { status: 200, body: scope.sse(o.health || HATT) } }, o.replies || {}));
+  bc._resetDestinationForTest({ hostedOrigin: started.url });
+  try {
+    return await fn();
+  } finally {
+    scope.channelReset(guard);
+    delete process.env.CLAUDE_ACTIVE_ROOM;
+    delete process.env.MINDRIAN_BRAIN_SHAPE;
+    capture.setToolReplies(null);
+    capture.resetToolScript();
+    bc._resetDestinationForTest({});
+  }
+}
+
+test('S7 (JOBK-05): a scoped recommend_chain sends problem_type, max_steps and nest last, and drops the shape', async () => {
+  await withScope({}, async () => {
+    const provs = [];
+    const o = await observe(() => bc.recommendChain('IllDefined', 6, { shape: scope.SHAPE, jobScope: JOB, onScope: (p) => provs.push(p) }));
+    const rc = scope.bodiesFor(o.bodies, 'recommend_chain');
+    assert.equal(rc.length, 1, '1 recommend_chain request');
+    keepScoped(rc);
+    const a = scope.argsOf(rc[0]);
+    assert.deepEqual(Object.keys(a), ['problem_type', 'max_steps', 'nest'], 'exactly 3 keys, nest last, no shape');
+    assert.equal(a.problem_type, 'IllDefined');
+    assert.equal(a.max_steps, 6);
+    assert.deepEqual(Object.keys(a.nest), ['section_kind', 'job_id', 'request_id']);
+    assert.equal(a.nest.section_kind, 'solution-design', 'the D-01 section of the job');
+    assert.equal(a.nest.job_id, 'design-solution');
+    assert.match(a.nest.request_id, scope.UUID_V4);
+    // The guard got the minted block for this dispatch.
+    const g = o.seen.filter((s) => s.opts && s.opts.toolName === 'recommend_chain');
+    assert.equal(g.length, 1, 'the guard runs once for the dispatch');
+    assert.deepEqual(g[0].opts.mintedNest, a.nest, 'mintedNest is the block on the wire');
+    assert.equal(linesOf(o.lines, 'nest_not_minted').length, 0);
+    assert.equal(o.result.ok, true, 'the answer comes back');
+    assert.equal(o.result.egress_disclosure, undefined, 'no disclosure on a clean scoped call');
+    assert.equal(provs.length, 1, 'onScope is called once');
+    assert.deepEqual(provs[0], {
+      tool: 'recommend_chain', job_id: 'design-solution', job_source: 'chat', section_kind: 'solution-design',
+      shape_dropped: true, scoped_any_attempt: true, scoped_final: true, reason: null,
+    });
+    assert.deepEqual(Object.keys(provs[0]), scope.PROV_KEYS.slice());
+  });
+});
+
+test('S8 (JOBK-06): no prov value reaches the wire; the return value is unchanged', async () => {
+  const answer = scope.sse({ chain: ['explore'], count: 1 });
+  await withScope({ replies: { recommend_chain: { body: answer }, commands_for_problem_type: { body: answer } } }, async () => {
+    const provs = [];
+    const onScope = (p) => provs.push(p);
+    const scoped = await observe(() => bc.recommendChain('IllDefined', 6, { jobScope: JOB, onScope }));
+    const notPinned = await observe(() => bc.callTool('commands_for_problem_type', { problem_type: 'IllDefined' }, { jobScope: { job_id: 'not-a-job', job_source: 'chat' }, onScope }));
+    const plain = await observe(() => bc.recommendChain('IllDefined', 6));
+    keepScoped(scoped.bodies);
+    assert.equal(provs.length, 2);
+    const all = scoped.bodies.concat(notPinned.bodies, plain.bodies);
+    assert.ok(all.length >= 3);
+    for (const b of all) {
+      for (const v of ['chat', 'job_not_pinned', 'job_source', 'scoped_final', 'shape_dropped']) {
+        assert.ok(!b.includes(v), 'no prov value or key on the wire: ' + v);
+      }
+    }
+    assert.deepEqual(Object.keys(scoped.result).sort(), Object.keys(plain.result).sort(), 'the same keys as an unscoped call');
+    assert.deepEqual(scoped.result, plain.result);
+    assert.deepEqual(notPinned.result, plain.result);
+  });
+});
+
+test('S9 (JOBK-38): one request_id per dispatch; a 503 then a 200 sends two identical bodies', async () => {
+  let n = 0;
+  const flaky = () => { n += 1; return n === 1 ? { status: 503, body: '' } : { status: 200 }; };
+  await withScope({}, async () => {
+    const provs = [];
+    const o1 = await observe(() => bc.recommendChain('IllDefined', 6, { jobScope: JOB, onScope: (p) => provs.push(p) }));
+    const o2 = await observe(() => bc.recommendChain('IllDefined', 6, { jobScope: JOB, onScope: (p) => provs.push(p) }));
+    const b1 = scope.bodiesFor(o1.bodies, 'recommend_chain');
+    const b2 = scope.bodiesFor(o2.bodies, 'recommend_chain');
+    keepScoped(b1.concat(b2));
+    const r1 = scope.argsOf(b1[0]).nest.request_id;
+    const r2 = scope.argsOf(b2[0]).nest.request_id;
+    assert.match(r1, scope.UUID_V4);
+    assert.match(r2, scope.UUID_V4);
+    assert.notEqual(r1, r2, 'two dispatches carry two request ids');
+    for (const p of provs) assert.equal(Object.prototype.hasOwnProperty.call(p, 'request_id'), false, 'prov has no request_id');
+  });
+  await withScope({ replies: { recommend_chain: flaky } }, async () => {
+    const provs = [];
+    const o = await observe(() => bc.recommendChain('IllDefined', 6, { jobScope: JOB, onScope: (p) => provs.push(p) }));
+    const rc = scope.bodiesFor(o.bodies, 'recommend_chain');
+    keepScoped(rc);
+    assert.equal(rc.length, 2, 'a 503 then a 200');
+    assert.equal(rc[0], rc[1], 'the retry sends the same bytes (one request_id)');
+    assert.ok(scope.argsOf(rc[1]).nest, 'the retry is still scoped (the destination still passes)');
+    assert.equal(o.result.ok, true);
+    assert.equal(provs.length, 1, 'onScope once per dispatch, after the last attempt');
+    assert.equal(provs[0].scoped_final, true);
+  });
+});
+
+test('S11: jobScope on another tool is ignored; an unpinned job is unscoped; the D-01 section of 2 more jobs', async () => {
+  await withScope({}, async () => {
+    const provs = [];
+    const onScope = (p) => provs.push(p);
+    let o = await observe(() => bc.callTool('find_frameworks_for_problem_type', { problem_type: 'IllDefined' }, { jobScope: JOB, onScope }));
+    let b = scope.bodiesFor(o.bodies, 'find_frameworks_for_problem_type');
+    assert.equal(b.length, 1);
+    assert.equal(argsJsonOf(b[0]), '{"problem_type":"IllDefined"}');
+    assert.equal(provs.length, 0, 'onScope is not called for find_frameworks_for_problem_type');
+    assert.equal(scope.bodiesFor(o.bodies, 'theo_health').length, 0, 'no destination read for an ignored scope');
+
+    o = await observe(() => bc.callTool('commands_for_problem_type', { problem_type: 'IllDefined' }, { jobScope: { job_id: 'not-a-job', job_source: 'chat' }, onScope }));
+    b = scope.bodiesFor(o.bodies, 'commands_for_problem_type');
+    assert.equal(argsJsonOf(b[0]), '{"problem_type":"IllDefined"}', 'an unpinned job sends the original bytes');
+    assert.equal(scope.bodiesFor(o.bodies, 'theo_health').length, 0, 'the destination read comes last');
+    assert.equal(provs.length, 1);
+    assert.deepEqual(provs[0], {
+      tool: 'commands_for_problem_type', job_id: 'not-a-job', job_source: 'chat', section_kind: null,
+      shape_dropped: false, scoped_any_attempt: false, scoped_final: false, reason: 'job_not_pinned',
+    });
+
+    for (const [job, section] of [['prepare-pitch', 'strategy'], ['understand-market', 'market-analysis']]) {
+      o = await observe(() => bc.callTool('commands_for_problem_type', { problem_type: 'IllDefined' }, { jobScope: { job_id: job, job_source: 'chat' }, onScope }));
+      b = scope.bodiesFor(o.bodies, 'commands_for_problem_type');
+      keepScoped(b);
+      const a = scope.argsOf(b[0]);
+      assert.deepEqual(Object.keys(a), ['problem_type', 'nest'], job);
+      assert.equal(a.nest.section_kind, section, job + ' mints ' + section);
+      assert.equal(a.nest.job_id, job);
+    }
+  });
+});
+
+// A classify stub that blocks a scoped snapshot (a snapshot with own key nest).
+function stubBlockScoped() {
+  const guard = require(GUARD_PATH);
+  const original = guard.classify;
+  guard.classify = function (payload, opts) {
+    if (payload && typeof payload === 'object' && Object.prototype.hasOwnProperty.call(payload, 'nest')) {
+      return { verdict: 'block', class: 'nest_not_minted', reason: 'stub' };
+    }
+    return original.apply(this, arguments);
+  };
+  return () => { guard.classify = original; };
+}
+
+test('S12 (no refusal): a guard block on a scoped snapshot is sent and logged; switch true gives the sentinel', async () => {
+  await withScope({}, async () => {
+    await bc._destinationCheckCached();
+    const restore = stubBlockScoped();
+    try {
+      const o = await observe(() => bc.callTool('recommend_chain', { problem_type: 'IllDefined', max_steps: 6 }, { jobScope: JOB }));
+      const rc = scope.bodiesFor(o.bodies, 'recommend_chain');
+      assert.equal(rc.length, 1, '1 tools/call request');
+      assert.ok(scope.argsOf(rc[0]).nest, 'the minted nest is sent');
+      const l = linesOf(o.lines, 'nest_not_minted');
+      assert.equal(l.length, 1, '1 disclosure line nest_not_minted');
+      assert.ok(/ calltool recommend_chain block nest_not_minted \S+ proceeded$/.test(l[0]), l[0]);
+      assert.equal(o.result.egress_disclosure && o.result.egress_disclosure.egress_class, 'nest_not_minted');
+    } finally {
+      restore();
+    }
+  });
+  await withSwitchTrue(async () => {
+    await withScope({}, async () => {
+      await bc._destinationCheckCached();
+      const restore = stubBlockScoped();
+      try {
+        const o = await observe(() => bc.callTool('recommend_chain', { problem_type: 'IllDefined', max_steps: 6 }, { jobScope: JOB }));
+        assert.deepEqual(o.result, { error: 'egress_blocked', tool: 'recommend_chain', egress_class: 'nest_not_minted' });
+        assert.equal(scope.bodiesFor(o.bodies, 'recommend_chain').length, 0, '0 requests');
+      } finally {
+        restore();
+      }
+    });
+  });
+});
+
+test('S10 (E6 wire scan): every scoped body recorded here passes classify with mintedNest and the egress audit', async () => {
+  const guard = require(GUARD_PATH);
+  const { auditQueryObject } = require(path.join(REPO, 'lib', 'core', 'rs-egress-prompts.cjs'));
+  // Two more scoped bodies of each ranked read, recorded here.
+  await withScope({}, async () => {
+    for (const job of ['design-solution', 'find-problem']) {
+      const o1 = await observe(() => bc.recommendChain('IllDefined', 6, { jobScope: { job_id: job, job_source: 'chat' } }));
+      const o2 = await observe(() => bc.callTool('commands_for_problem_type', { problem_type: 'IllDefined' }, { jobScope: { job_id: job, job_source: 'chat' } }));
+      keepScoped(scope.bodiesFor(o1.bodies, 'recommend_chain').concat(scope.bodiesFor(o2.bodies, 'commands_for_problem_type')));
+    }
+  });
+  assert.ok(SCOPED_BODIES.length >= 10, 'scoped bodies were recorded: ' + SCOPED_BODIES.length);
+  scope.channel(guard, TMP, true);
+  try {
+    for (const b of SCOPED_BODIES) {
+      const parsed = JSON.parse(b);
+      const a = parsed.params.arguments;
+      const v = guard.classify(a, { toolName: parsed.params.name, wire: true, mintedNest: a.nest });
+      assert.equal(v.verdict, 'allow', parsed.params.name + ': ' + JSON.stringify(v));
+      assert.doesNotThrow(() => auditQueryObject(a, 'test-412-11'));
+    }
+  } finally {
+    scope.channelReset(guard);
+  }
 });

@@ -40,6 +40,15 @@
  *        (k) a redirected reply -> health_unreachable; the redirect target gets 0 requests
  *        (l) an MCP isError result -> health_unreachable; plain callTool is unchanged
  *
+ * Plan 11 (the scoped dispatch, channel bit on in the test seam only; owner rulings 2026-12-15):
+ *   D10  a cached pass older than 60 s is re-read; a failing re-read sends unscoped
+ *   D11  two scoped dispatches within 60 s make 1 theo_health read
+ *   D12  a 503 on a scoped attempt, then the destination fails: the retry restores the
+ *        original args (shape included), the guard runs again, scoped_final false
+ *   D13  (the committed switch) a 307 on a scoped attempt is not followed with the nest;
+ *        the next attempt goes unscoped at once with the default fetch options, no retry slot used
+ *   D13s (switch true) the 307 fails the scoped attempt as a transport failure; the target gets 0
+ *
  * No room text. theo_health is a generic health read.
  */
 
@@ -365,4 +374,230 @@ test('D9l an MCP tool error result gives health_unreachable; plain callTool keep
   useLocal(undefined, { status: 200, body: errBody(JSON.stringify({ served_as: 'hosted' })) });
   const plain = await b.callTool('theo_health', {});
   assert.equal(plain && plain.served_as, 'hosted', 'callTool without the option is unchanged');
+});
+
+// ---------- D10 to D13s: the scoped dispatch (plan 11) ----------
+
+const Module = require('node:module');
+const http = require('node:http');
+const GUARD_PATH = path.join(REPO, 'lib', 'core', 'part8-egress-guard.cjs');
+const DISP = path.join(REPO, 'lib', 'core', 'part8-disposition.cjs');
+const scope = require('./fixtures/412/scope-fixtures.cjs');
+const { makeRoom, stateWith } = require('./fixtures/412/room-fixtures.cjs');
+const { disclosureLines } = require('./helpers/part8-log-only.cjs');
+
+const JOB = Object.freeze({ job_id: 'design-solution', job_source: 'chat' });
+let healthNow = HATT;
+
+// Bit on, the pin fixture, an eligible bound room, the local server as the hosted origin, the
+// clock seam, a theo_health reply that follows healthNow, and fast transport retries.
+function useScoped(health, replies) {
+  const guard = require(GUARD_PATH);
+  scope.channel(guard, TMP, true);
+  process.env.CLAUDE_ACTIVE_ROOM = makeRoom(ROOMS, { state: stateWith(['domain: unknown']) });
+  process.env.MINDRIAN_BRAIN_RETRY_BASE_MS = '1';
+  healthNow = health;
+  S.resetToolScript();
+  S.resetCaptured();
+  S.setToolReplies(Object.assign({ theo_health: () => ({ status: 200, body: sse(healthNow) }) }, replies || {}));
+  clock = 1_000_000;
+  b._resetDestinationForTest({ now: now, hostedOrigin: srv.url });
+}
+
+function endScoped() {
+  scope.channelReset(require(GUARD_PATH));
+  delete process.env.CLAUDE_ACTIVE_ROOM;
+  delete process.env.MINDRIAN_BRAIN_RETRY_BASE_MS;
+  delete process.env.MINDRIAN_BRAIN_RETRY_MAX;
+  delete process.env.MINDRIAN_BRAIN_SHAPE;
+  S.setToolReplies(null);
+  S.resetToolScript();
+  b._resetDestinationForTest({});
+}
+
+const callsOf = (name) => S.captured.filter((c) => c.name === name);
+const hasNest = (a) => a !== null && typeof a === 'object' && Object.prototype.hasOwnProperty.call(a, 'nest');
+
+// Count the guard runs per tool name.
+function countGuard() {
+  const guard = require(GUARD_PATH);
+  const original = guard.classify;
+  const runs = {};
+  guard.classify = function (payload, opts) {
+    const k = opts && opts.toolName;
+    runs[k] = (runs[k] || 0) + 1;
+    return original.apply(this, arguments);
+  };
+  return { runs, restore: () => { guard.classify = original; } };
+}
+
+// A local redirect target: records every request body, answers one SSE marker.
+async function startTarget() {
+  const seen = [];
+  const server = http.createServer((req, res) => {
+    let body = '';
+    req.on('data', (c) => { body += c; });
+    req.on('end', () => {
+      seen.push(body);
+      res.writeHead(200, { 'Content-Type': 'text/event-stream' });
+      res.end(sse({ via: 'target' }));
+    });
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  return {
+    seen,
+    url: 'http://127.0.0.1:' + server.address().port + '/mcp',
+    close: async () => {
+      if (typeof server.closeAllConnections === 'function') server.closeAllConnections();
+      await new Promise((r) => server.close(() => r()));
+    },
+  };
+}
+
+// The switch-true seam (tests/test-261215-q02-part8-log-only.cjs H8): a compiled copy of
+// part8-disposition.cjs with RUNTIME_BLOCKS true in require.cache, removed in finally (T-412-SW3).
+async function withSwitchTrue(fn) {
+  const src = fs.readFileSync(DISP, 'utf8');
+  assert.ok(src.includes('RUNTIME_BLOCKS = false'), 'the shipped switch is false');
+  delete require.cache[DISP];
+  const m = new Module(DISP, null);
+  m.filename = DISP;
+  m.paths = Module._nodeModulePaths(path.dirname(DISP));
+  m._compile(src.replace('RUNTIME_BLOCKS = false', 'RUNTIME_BLOCKS = true'), DISP);
+  m.loaded = true;
+  require.cache[DISP] = m;
+  try {
+    assert.equal(require(DISP).RUNTIME_BLOCKS, true);
+    return await fn();
+  } finally {
+    delete require.cache[DISP];
+    assert.equal(require(DISP).RUNTIME_BLOCKS, false, 'the switch is false again');
+  }
+}
+
+test('D10 a cached pass older than 60 s is re-read; a failing re-read sends unscoped', async () => {
+  useScoped(HATT);
+  try {
+    const provs = [];
+    const onScope = (p) => provs.push(p);
+    await b.recommendChain('IllDefined', 6, { jobScope: JOB, onScope });
+    assert.ok(hasNest(callsOf('recommend_chain')[0].arguments), 'the first dispatch is scoped');
+    healthNow = H7E;
+    clock += 60_001;
+    await b.recommendChain('IllDefined', 6, { jobScope: JOB, onScope });
+    const rc = callsOf('recommend_chain');
+    assert.equal(rc.length, 2);
+    assert.deepEqual(rc[1].arguments, { problem_type: 'IllDefined', max_steps: 6 }, 'the original bytes, no nest');
+    assert.equal(callsOf('theo_health').length, 2, 'the stale pass was re-read');
+    assert.equal(provs[1].reason, 'destination_unverified:not_attested');
+    assert.equal(provs[1].scoped_any_attempt, false);
+    assert.equal(provs[1].scoped_final, false);
+  } finally {
+    endScoped();
+  }
+});
+
+test('D11 two scoped dispatches within 60 s make 1 theo_health read', async () => {
+  useScoped(HATT);
+  try {
+    await b.recommendChain('IllDefined', 6, { jobScope: JOB });
+    clock += 30_000;
+    await b.callTool('commands_for_problem_type', { problem_type: 'IllDefined' }, { jobScope: JOB });
+    assert.equal(callsOf('theo_health').length, 1);
+    assert.ok(hasNest(callsOf('recommend_chain')[0].arguments));
+    assert.ok(hasNest(callsOf('commands_for_problem_type')[0].arguments));
+  } finally {
+    endScoped();
+  }
+});
+
+test('D12 a retry after the destination fails restores the original args with the shape and re-runs the guard', async () => {
+  let n = 0;
+  const flaky = () => {
+    n += 1;
+    if (n === 1) {
+      clock += 61_000;
+      healthNow = H7E;
+      return { status: 503, body: '' };
+    }
+    return { status: 200 };
+  };
+  useScoped(HATT, { recommend_chain: flaky });
+  process.env.MINDRIAN_BRAIN_SHAPE = '1';
+  const g = countGuard();
+  try {
+    const provs = [];
+    const r = await b.recommendChain('IllDefined', 6, { shape: scope.SHAPE, jobScope: JOB, onScope: (p) => provs.push(p) });
+    const rc = callsOf('recommend_chain');
+    assert.equal(rc.length, 2, 'a 503, then the retry');
+    assert.ok(hasNest(rc[0].arguments), 'the first attempt is scoped');
+    assert.equal(Object.prototype.hasOwnProperty.call(rc[0].arguments, 'shape'), false, 'no shape beside the nest');
+    assert.deepEqual(rc[1].arguments, { problem_type: 'IllDefined', max_steps: 6, shape: scope.SHAPE }, 'the original args, shape included');
+    assert.equal(g.runs.recommend_chain, 2, 'the guard ran again on the restored snapshot');
+    assert.equal(r.ok, true);
+    assert.equal(provs.length, 1);
+    assert.deepEqual(
+      { a: provs[0].scoped_any_attempt, f: provs[0].scoped_final, d: provs[0].shape_dropped, r: provs[0].reason },
+      { a: true, f: false, d: true, r: 'destination_unverified:not_attested' }
+    );
+  } finally {
+    g.restore();
+    endScoped();
+  }
+});
+
+test('D13 a 307 on a scoped attempt is not followed with the nest; the call goes on unscoped at once', async () => {
+  const target = await startTarget();
+  const redirect = () => ({ status: 307, headers: { Location: target.url }, body: '' });
+  useScoped(HATT, { recommend_chain: redirect });
+  // No transport retry: the fallback attempt must not use a retry slot.
+  process.env.MINDRIAN_BRAIN_RETRY_MAX = '0';
+  const linesBefore = disclosureLines(HOME).length;
+  try {
+    const provs = [];
+    const r = await b.recommendChain('IllDefined', 6, { jobScope: JOB, onScope: (p) => provs.push(p) });
+    const rc = callsOf('recommend_chain');
+    assert.equal(rc.length, 2, 'the scoped attempt, then the unscoped attempt');
+    assert.ok(hasNest(rc[0].arguments), 'the first attempt was scoped');
+    assert.deepEqual(rc[1].arguments, { problem_type: 'IllDefined', max_steps: 6 }, 'the original bytes');
+    // The unscoped attempt uses the default fetch options: the redirect is followed.
+    assert.equal(target.seen.length, 1, 'the target got the unscoped attempt only');
+    for (const body of target.seen) assert.ok(!body.includes('"nest"'), 'no nest at the redirect target');
+    assert.equal(r && r.via, 'target', 'the call returns that answer');
+    assert.equal(provs.length, 1);
+    assert.deepEqual(
+      { a: provs[0].scoped_any_attempt, f: provs[0].scoped_final, r: provs[0].reason },
+      { a: true, f: false, r: 'scoped_redirect' }
+    );
+    const lines = disclosureLines(HOME).slice(linesBefore).filter((l) => l.split(' ')[4] === 'scoped_redirect');
+    assert.equal(lines.length, 1, '1 disclosure line scoped_redirect');
+    assert.ok(/ calltool recommend_chain block scoped_redirect \S+ proceeded$/.test(lines[0]), lines[0]);
+  } finally {
+    endScoped();
+    await target.close();
+  }
+});
+
+test('D13s (switch true) a 307 fails the scoped attempt through the transport error path; the target gets 0', async () => {
+  const target = await startTarget();
+  const redirect = () => ({ status: 307, headers: { Location: target.url }, body: '' });
+  try {
+    await withSwitchTrue(async () => {
+      useScoped(HATT, { recommend_chain: redirect });
+      try {
+        const provs = [];
+        const r = await b.recommendChain('IllDefined', 6, { jobScope: JOB, onScope: (p) => provs.push(p) });
+        assert.equal(r, null, 'the transport failure result');
+        const rc = callsOf('recommend_chain');
+        assert.equal(rc.length, 3, '3 attempts (2 transport retries), all scoped');
+        for (const c of rc) assert.ok(hasNest(c.arguments));
+        assert.equal(target.seen.length, 0, 'the redirect target gets 0 requests');
+        assert.equal(provs[0].scoped_final, true);
+      } finally {
+        endScoped();
+      }
+    });
+  } finally {
+    await target.close();
+  }
 });

@@ -23,7 +23,16 @@
  *       domain healthcare, biotech, pharma -> ok (d: near-synonyms are not excluded);
  *       domain unknown -> ok (e)
  *
- * Synthetic rooms only. No network.
+ * Plan 11 (E7 b to e, outbound bytes; channel bit on in the test seam only), against a local
+ * capture server set as the hosted origin with an attested health:
+ *   K6  domain medicine: recommend_chain and commands_for_problem_type send no nest (clinical_room)
+ *   K7  no bound room (room_unbound, no theo_health read), no STATE.md frontmatter (room_no_state),
+ *       one malformed line beside domain unknown (room_state_malformed): no nest
+ *   K8  domain "" with industry medicine: no nest (clinical_room, c2)
+ *   K9  domain healthcare sends the nest block (d: near-synonyms are not excluded)
+ *   K10 domain unknown sends the nest block (e: the rule, not a dead path)
+ *
+ * Synthetic rooms only. K1 to K5 make no network call; K6 to K10 call a local server only.
  */
 
 const assert = require('node:assert/strict');
@@ -148,4 +157,118 @@ test('K5 the clinical rule: medicine only, first non-empty of domain, industry, 
   assert.deepEqual(elig('bound', unk), { ok: true });
   const noKey = makeRoom(ROOMS, { state: stateWith(['stage: Phase1']) });
   assert.deepEqual(elig('bound', noKey), { ok: true });
+});
+
+// ---------- K6 to K10: outbound bytes with the channel bit on (plan 11) ----------
+
+const { before } = require('node:test');
+const capture = require('./helpers/brain-capture-server.cjs');
+const { recordFetch } = require('./fixtures/412/capture-baseline.cjs');
+const scope = require('./fixtures/412/scope-fixtures.cjs');
+const HATT = require('./fixtures/412/health-attested.json');
+const GUARD_PATH = path.join(REPO, 'lib', 'core', 'part8-egress-guard.cjs');
+const CLIENT_PATH = path.join(REPO, 'lib', 'core', 'brain-client.cjs');
+const JOB = Object.freeze({ job_id: 'design-solution', job_source: 'chat' });
+const RANKED = ['recommend_chain', 'commands_for_problem_type'];
+
+let started = null;
+let bc = null;
+
+before(async () => {
+  started = await capture.startCaptureServer();
+  process.env.MINDRIAN_BRAIN_URL = started.url;
+  process.env.MINDRIAN_BRAIN_KEY = 'synthetic-412-clinical-key';
+  delete require.cache[CLIENT_PATH];
+  bc = require(CLIENT_PATH);
+});
+
+after(async () => {
+  if (bc) bc._resetDestinationForTest({});
+  if (started) await capture.stopCaptureServer(started.server);
+});
+
+// Run the two ranked reads with a job scope from the given room (null: no bound room).
+// Returns {bodies: {tool: args}, healthReads, provs}.
+async function ranked(roomDir) {
+  const guard = require(GUARD_PATH);
+  scope.channel(guard, TMP, true);
+  if (roomDir) process.env.CLAUDE_ACTIVE_ROOM = roomDir;
+  else delete process.env.CLAUDE_ACTIVE_ROOM;
+  capture.setToolReplies({ theo_health: { status: 200, body: scope.sse(HATT) } });
+  bc._resetDestinationForTest({ hostedOrigin: started.url });
+  const provs = [];
+  const onScope = (p) => provs.push(p);
+  const rec = recordFetch();
+  try {
+    await bc.recommendChain('IllDefined', 6, { jobScope: JOB, onScope });
+    await bc.callTool('commands_for_problem_type', { problem_type: 'IllDefined' }, { jobScope: JOB, onScope });
+  } finally {
+    rec.restore();
+    scope.channelReset(guard);
+    delete process.env.CLAUDE_ACTIVE_ROOM;
+    capture.setToolReplies(null);
+    bc._resetDestinationForTest({});
+  }
+  const bodies = {};
+  for (const t of RANKED) {
+    const b = scope.bodiesFor(rec.bodies, t);
+    assert.equal(b.length, 1, t + ': 1 request');
+    bodies[t] = b[0];
+  }
+  return { bodies, healthReads: scope.bodiesFor(rec.bodies, 'theo_health').length, provs };
+}
+
+function assertNoNest(r, reason, label) {
+  for (const t of RANKED) {
+    assert.ok(!r.bodies[t].includes('"nest"'), label + ': ' + t + ' bytes hold no nest key');
+    assert.equal(Object.prototype.hasOwnProperty.call(scope.argsOf(r.bodies[t]), 'nest'), false);
+  }
+  assert.equal(r.provs.length, 2, label + ': onScope once per ranked read');
+  for (const p of r.provs) {
+    assert.equal(p.reason, reason, label);
+    assert.equal(p.scoped_any_attempt, false, label);
+  }
+}
+
+function assertNest(r, label) {
+  for (const t of RANKED) {
+    const a = scope.argsOf(r.bodies[t]);
+    assert.ok(a.nest, label + ': ' + t + ' sends the nest block');
+    assert.equal(a.nest.section_kind, 'solution-design');
+  }
+  for (const p of r.provs) {
+    assert.equal(p.reason, null, label);
+    assert.equal(p.scoped_final, true, label);
+  }
+}
+
+test('K6 (E7 b) a medicine room sends no nest key on recommend_chain and commands_for_problem_type', async () => {
+  const r = await ranked(makeRoom(ROOMS, { state: stateWith(['domain: medicine']) }));
+  assertNoNest(r, 'clinical_room', 'medicine');
+  assert.equal(r.healthReads, 0, 'the room rule comes before the destination read');
+});
+
+test('K7 (E7 c) no bound room, no STATE.md frontmatter, a malformed line: no nest key', async () => {
+  let r = await ranked(null);
+  assertNoNest(r, 'room_unbound', 'unbound');
+  assert.equal(r.healthReads, 0, 'no bound room never triggers a theo_health read');
+  r = await ranked(makeRoom(ROOMS, { state: '# State\n\nno frontmatter here\n' }));
+  assertNoNest(r, 'room_no_state', 'no frontmatter');
+  r = await ranked(makeRoom(ROOMS, { state: stateWith(['domain: unknown', 'stray words']) }));
+  assertNoNest(r, 'room_state_malformed', 'malformed');
+});
+
+test('K8 (E7 c2) domain "" with industry medicine: no nest key', async () => {
+  const r = await ranked(makeRoom(ROOMS, { state: stateWith(['domain: ""', 'industry: medicine']) }));
+  assertNoNest(r, 'clinical_room', 'c2');
+});
+
+test('K9 (E7 d) domain healthcare sends the nest block: near-synonyms are not excluded', async () => {
+  const r = await ranked(makeRoom(ROOMS, { state: stateWith(['domain: healthcare']) }));
+  assertNest(r, 'healthcare');
+});
+
+test('K10 (E7 e) domain unknown sends the nest block: the rule, not a dead path', async () => {
+  const r = await ranked(makeRoom(ROOMS, { state: stateWith(['domain: unknown']) }));
+  assertNest(r, 'unknown');
 });
