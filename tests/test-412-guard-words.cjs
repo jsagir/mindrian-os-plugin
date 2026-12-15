@@ -20,6 +20,7 @@
  *        requests, and the hook exits 2.
  *   G2   JOBK-23: needTextVerdict, every check in order.
  *   G2b  Codex round 1 B1: normalized variants meet checks 7 to 11.
+ *   G2c  Codex round 2 B2: no grammar relaxation when a script row is needed.
  *   G3   NB2: needTextVerdict never calls the object scanner.
  *   G4   bit true: shape, extra key, need_text_refused.
  *   G5   JOBK-39 guard half: the find_bottlenecks, find_whitespace and
@@ -296,6 +297,26 @@ test('G2b Codex B1: a zero-width or fullwidth variant meets checks 7 to 11', () 
     isBlock(cls({ question: text }, 'mcp__theo__find_bottlenecks', bound()), want, 'G2b classify ' + label);
   }
   isAllowNeed(ntv('I need to show investors the market\u200b is real'), 'G2b a zero-width in a clean need');
+});
+
+// Codex round 2 B2: the script-proof rows (Latin letters outside ASCII) mix
+// protected words and names with grammar, so the grammar relaxation of check
+// 12 applies only to a text that needs no script row (D-08: an English need).
+test('G2c Codex B2: no grammar relaxation for a text that needs a script row', () => {
+  setBits({ job_key_channel: false, words_leg: true });
+  const cases = [
+    ['a Spanish protected word', 'informaci\u00f3n confidencial'],
+    ['an accented proper name', 'How can we ask \u00c1lvaro about the market for a new product and validate demand with buyers next week?'],
+  ];
+  for (const [label, text] of cases) {
+    const v = ntv(text);
+    assert.equal(v.verdict, 'block', 'G2c ' + label + ': ' + JSON.stringify(v));
+    const c = cls({ question: text }, 'mcp__theo__find_whitespace', bound());
+    assert.equal(c.verdict, 'block', 'G2c classify ' + label + ': ' + JSON.stringify(c));
+  }
+  // The ASCII grammar relaxation is unchanged.
+  isAllowNeed(ntv(NEED), 'G2c the canonical need sentence');
+  isAllowNeed(ntv('our market size'), 'G2c our market size');
 });
 
 test('G3 NB2: needTextVerdict never calls the object scanner', () => {
