@@ -4655,7 +4655,7 @@ Plans:
 **Goal:** MindrianOS asks the re-ordered Theo properly from start to finish: the person's job (picked per call from the chat turn, the active nest, then the room goal) reaches Theo's two ranked reads as three closed handles minted only by callTool, only from an eligible room and only to an attested hosted build; tag leads, claims, biases, recipes and job-fit come back to Larry as plain sourced lines with no score; the pin matches live Theo (nest_contract, persona enums); the words leg is built and refused while off; the entry 45 job-key channel turns on only after the owner signs the evidence pack (412-DESIGN.md r7, OR-412-1 to OR-412-7, D-01 to D-09)
 **Requirements**: JOBK-01 to JOBK-41 (412-DESIGN.md section 9; JOBK-33 and JOBK-34 removed)
 **Depends on:** Phase 411; Theo lane commits up to 43fff39d (origin/phase412-ci)
-**Plans:** 4/20 plans executed
+**Plans:** 5/20 plans executed
 
 Plans:
 
@@ -4663,7 +4663,7 @@ Plans:
 - [x] 412-02-PLAN.md - W1: Theo layer constants and pick-lists, statementTag, tierWords without counts, tag lead anchors, tag_miss, claim evidence projection, confidence check (JOBK-14 to 18, 25, 31)
 - [x] 412-03-PLAN.md - W1: file-a-source by flow at file-meeting, vault import and research file, mirrors, Desktop parity (JOBK-20)
 - [x] 412-04-PLAN.md - W2: guard raw payload, step R, step 0d, wire-only nest rules step 1e (JOBK-01 to 05, 36, 41)
-- [ ] 412-05-PLAN.md - W2: roomEligibility with a strict STATE.md parse (clinical rule) and the verified destination with a capped cached theo_health read (JOBK-27, 32)
+- [x] 412-05-PLAN.md - W2: roomEligibility with a strict STATE.md parse (clinical rule) and the verified destination with a capped cached theo_health read (JOBK-27, 32)
 - [ ] 412-06-PLAN.md - W2: method context sourced claim line, bias line parts, next_move_line word for word (JOBK-17, 19, 25)
 - [ ] 412-07-PLAN.md - W3: guard step 1f and needTextVerdict, words leg inert while words_leg is false (JOBK-22, 23, 39)
 - [ ] 412-08-PLAN.md - W3: callTool sends the bytes the guard decided (front check, plain snapshot, one guard run, one body), baseline at 0ac2c2c81 (JOBK-08, 36, 37, 39)

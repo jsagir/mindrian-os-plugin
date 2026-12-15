@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 412-04-PLAN.md - step R, step 0d and the wire-only nest rules
-last_updated: "2026-12-15T16:41:04.693Z"
-last_activity: 2026-12-15 -- Phase 412 execution continuing (412-04 complete)
+stopped_at: Completed 412-05-PLAN.md - room predicate and verified Theo destination
+last_updated: "2026-12-15T19:14:14.757Z"
+last_activity: 2026-12-15 -- Phase 412 execution continuing (412-05 complete)
 progress:
-  total_phases: 180
+  total_phases: 182
   completed_phases: 87
   total_plans: 1150
-  completed_plans: 1081
+  completed_plans: 1082
   percent: 48
 ---
 
@@ -5424,7 +5424,7 @@ See: .planning/PROJECT.md (updated 2026-04-09)
 ## Current Position
 
 Phase: 412 (use the re-ordered Theo) — EXECUTING
-Plan: 5 of 20
+Plan: 6 of 20
 Status: Ready to execute
 Phase 412-04 (2026-12-15, COMPLETE): guard step R decides nest, need_text, job and packet_version before every early allow; step 1e (wire-only nest rules, _proveNestBlock, minted equality) and step 0d (need_text mark) decide on the raw payload. JOBK-01 to 05, 36, 41 green. Codex round 1 FAIL (M1, M2), round 2 PASS. Commits 7661a40b5 to c1e218389.
 Phase 412-03 (2026-12-15, COMPLETE): file-meeting Step 2a, vault import Step 1b and research Stage 6b ask the guarded brain_ask shim for method_view file-a-source next_step with a fixed generic question; the MCP meeting reference response carries the same step (FILE_A_SOURCE_STEP). JOBK-20 green.
@@ -6016,7 +6016,7 @@ Status: Phase closed. Full gate sweep green (bash tests/run-all-344.sh PASS=13 F
   and docs/OPEN-HANDOFFS.md for the resume step). Tracked close-out record landed at
   docs/2026-09-14-PHASE-344-LAYER-CONTRACT-CLOSE-OUT.md; ROADMAP Phase 344 entry finalized (9/9
   plans, one handoff line added under Phase 340 naming docs/2026-09-14-CANON-APPENDIX-B-PROPOSED-AMENDMENT.md).
-Last activity: 2026-12-15 -- Phase 412 execution continuing (412-03 complete)
+Last activity: 2026-12-15 -- Phase 412 execution continuing (412-05 complete)
   fresh and green (bash tests/run-all-344.sh PASS=13 FAIL=0 SKIP=0 at 1.08s, node
   scripts/check-layer-declaration.cjs and --json, the four build-*.cjs --check generators, node
   scripts/check-render-coverage.cjs, node scripts/check-help-coverage.cjs, node
@@ -7482,6 +7482,7 @@ Progress: [█████████░] 86%
 | Phase 407 P10 | 45min | 3 tasks | 25 files |
 | 411 | 10 | - | - |
 | Phase 412 P01 | 25min | 3 tasks | 10 files |
+| Phase 412 P05 | 25 min | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -8191,6 +8192,8 @@ Progress: [█████████░] 86%
 
 ### Decisions
 
+- [Phase 412] 412-05: roomEligibility and destinationVerdict are verdicts only; they refuse no call; plan 11 routes any would-be refusal through decide() (owner ruling 2026-12-15).
+- [Phase 412] 412-05: the destination read uses one 1500 ms deadline over the whole check (session init included), a shared in-flight read, and opt-in callTool options redirect 'error' and toolErrorNull, off by default (Codex M1 to M4).
 - [Phase 412] 412-04: a job or packet_version key on brain_ask (a words-leg tool) now blocks schema_invalid extra_key before every other rule; four suites that pinned the old E-JOB parity were re-pinned to design rule 3.
 - [Phase 412] 412-04: step 0a never allows a nest pending payload, whatever the class table says (Codex M2); a verdict marked need text keeps only closed fields (Codex M1).
 - [Phase 412] 412-03: the file-a-source step names a fixed generic question ("file a source") and forbids source words in the call (Part 8); Desktop parity via FILE_A_SOURCE_STEP in the meeting reference response, held equal to the command by test F6.
@@ -9538,8 +9541,8 @@ Progress: [█████████░] 86%
 **Phase 399 plan 10 (2026-11-24, hand-written):** three commits, a2a2b4bc5 (scripts/bench-decision-routing.cjs, tests/test-399-bench.cjs: top-3 recall, AUC, ECE, Brier, 5 folds by command, a view without the 26 circular D-07 labels, 4 shuffled option orders for Jev and 1 for Gemini, provider mode refuses with egress_line_off), 49a7982a7 (runner runs 5 phase-owned checks) and dda98c8f1 (dash check in the vocabulary test as escapes). Decision: the advisor stays opt-in; the numbers (73.6% per-command top-3 recall excluding the 26 labels, 31.9% random; ECE 0.027) are internal and partly circular. Gates: doctor acceptance 25/25, drift 0 findings, connector OK, shape 55 WARN, 395/36925/3696 failures match base. NEXT: owner README refresh and release-ceremony wiring of the table check.
 
 Last activity: 2026-10-19 - beta.71 cut in progress: Theo command-layer sync applied and verified by the navigator; quicks gct, k22, kl4, ksf landed; Codex's Phase 371 reviewed (371-CLAUDE-RELEASE-REVIEW.md, BLOCK then fixed by ksf); Codex's eureka-adapter wave held in stash@{0} until the cut; SEED-134 (Holonic Focus and Discovery Architecture) planted as critical next with ICM and Neo4j consults and a four-seat council on mindrian-eureka. Earlier: 2026-10-13 - RELEASED v2.0.0-beta.67 (tag at origin, npm latest and next, marketplace synced, website version pushed; post-release doctor --acceptance 24/24 after the eval refresh); placeholder now 2.0.0-beta.68; the cut needed four runs, each stop a real gate: Theo command-layer sync, registry-drift deprecation door (quick 261013-60k), section-command-ledger rebuild, then the post-publish eval refresh
-Last session: 2026-12-15T16:41:04.407Z
-Stopped at: Completed 412-02-PLAN.md - Theo layer constants, tag leads, tag miss and claim evidence
+Last session: 2026-12-15T19:14:11.627Z
+Stopped at: Completed 412-05-PLAN.md - room predicate and verified Theo destination
 
 **Quick 261108-asx (2026-11-08, hand-written; no gsd-tools state write used):** Phase 391 has 8 plans, summaries 01 to 06 (391-04 ended at owner cards C1 to C6, PENDING; 391-07 and 391-08 wait for owner tokens). Phase 389 has 14 plans, summaries 01 to 05 (389-02 ended at owner cards D1 to D11, PENDING; 389-06 to 389-13 are gated on owner tokens). Phase 390 has 5 plans, all with summaries (Wave 0 complete; 390-05 ended at group answers G1 to G6, PENDING; no cut executed). Release: v2.0.0-beta.81 is cut (tag 8455416a5 on origin, npm latest); repo is 2.0.0-beta.82 in progress; Phase 383 shipped partial, plan 383-11 (Windows retest) pending the owner; website step skipped on purpose. The frontmatter `stopped_at` above is the newer pointer.
 
