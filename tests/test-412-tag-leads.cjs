@@ -103,6 +103,26 @@ test('T1c: a vector meaning row and a named row gain no anchor field', async () 
   assert.equal(has(named.grounding.rows[0], 'anchor_kind'), false);
 });
 
+// Codex review 412-02 round 1, M2: a recipe tag lead is a tag lead too (JOBK-14 has no framework-only exception).
+test('T1d (JOBK-14): a recipe tag lead carries anchor_kind and anchor_status in their enums', async () => {
+  const row = F.recipeRow('Fixture Recipe Tag', 'recipe-fx-1', { fRank: 1, fScore: 2 });
+  row.matched_via = 'anchor_text';
+  row.match = { fulltext: { anchor_kind: 'job', anchor_status: 'draft', rank: 1, score: 2 } };
+  const r = (await compose(anchorPayload([row], { fulltext: 1 }))).grounding.rows[0];
+  assert.equal(r.kind, 'recipe');
+  assert.equal(r.anchor_kind, 'job');
+  assert.equal(r.anchor_status, 'draft');
+  for (const k of ['rank', 'score', 'match']) assert.equal(has(r, k), false, 'recipe row holds ' + k);
+  const off = F.recipeRow('Fixture Recipe Off', 'recipe-fx-2', { fRank: 1, fScore: 2 });
+  off.matched_via = 'anchor_text';
+  off.match = { fulltext: { anchor_kind: 'other', anchor_status: 'final' } };
+  const o = (await compose(anchorPayload([off]))).grounding.rows[0];
+  assert.equal(has(o, 'anchor_kind'), false);
+  assert.equal(has(o, 'anchor_status'), false);
+  const vec = (await compose(F.hybridPayload([F.recipeRow('Fixture Recipe Vec', 'recipe-fx-3', { vRank: 1, vScore: 0.9, fRank: 1, fScore: 2 })]))).grounding.rows[0];
+  assert.equal(has(vec, 'anchor_kind'), false, 'a vector recipe lead gained an anchor field');
+});
+
 // ---- T2 -------------------------------------------------------------------------------------------------------
 
 test('T2 (JOBK-15): a tag hit and a named row with zero leads have no tag_miss key', async () => {
@@ -157,4 +177,14 @@ test('T2e: a hybrid answer never carries tag_miss', async () => {
   assert.equal(has(empty.grounding.meaning, 'tag_miss'), false);
   const full = await compose(F.hybridPayload(F.confidentRows()));
   assert.equal(has(full.grounding.meaning, 'tag_miss'), false);
+});
+
+// Codex review 412-02 round 1, M3: a hit is a hit even when its name fails the projection cap; never a false miss.
+test('T2f (JOBK-15): a named row or a lead whose name is over the cap is still a hit, not a tag miss', async () => {
+  const longNamed = Object.assign({}, F.NAME_ROW_EXACT, { name: 'N'.repeat(129) });
+  const a = await compose(anchorPayload([longNamed], { fulltext: 0 }));
+  assert.equal(has(a.grounding.meaning, 'tag_miss'), false, 'oversized named row gave tag_miss');
+  const longLead = leadRow('L'.repeat(129), { anchor_kind: 'job', anchor_status: 'ruled', rank: 1, score: 1 });
+  const b = await compose(anchorPayload([longLead], { fulltext: 0 }));
+  assert.equal(has(b.grounding.meaning, 'tag_miss'), false, 'oversized lead gave tag_miss');
 });
