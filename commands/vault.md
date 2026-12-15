@@ -164,6 +164,12 @@ This mode is the reverse of export. It converts any Obsidian vault or folder of 
 - `--topic <slug>` override the auto-extracted main-topic slug
 - `--undo <import-id>` reverse a previously completed import
 
+### Step 1b: Ask Theo how to file this source
+
+Before filing, ask Theo how to file this source: call the guarded `brain_ask` with `question: "file a source"` and `method_view {name: "file-a-source", depth: "next_step"}` (the mindrian-brain shim). Put no words from the source in the call. Say Theo's returned lines word for word. A step with no method reads "practice, no method named". A lesson claim from this source reads "owner tier, proposed", never confirmed. If Theo cannot be read, say so in one line and continue filing.
+
+This step runs by flow, not by job match: the recipe's jobs do not name this flow, so no job match offers it (Phase 412, D-05).
+
 ### Step 2: Run the pipeline
 
 Invoke directly:

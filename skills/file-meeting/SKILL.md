@@ -333,6 +333,12 @@ Do not surface routine or weak emotions. Only notable emotional signals that pro
 
 ---
 
+## Step 2a: Ask Theo how to file this source
+
+Before filing, ask Theo how to file this source: call the guarded `brain_ask` with `question: "file a source"` and `method_view {name: "file-a-source", depth: "next_step"}` (the mindrian-brain shim). Put no words from the source in the call. Say Theo's returned lines word for word. A step with no method reads "practice, no method named". A lesson claim from this source reads "owner tier, proposed", never confirmed. If Theo cannot be read, say so in one line and continue filing.
+
+This step runs by flow, not by job match: the recipe's jobs do not name this flow, so no job match offers it (Phase 412, D-05).
+
 ## Step 2b: Name the meeting and file its transcript
 
 Settle the meeting before any claim exists, so every claim Step 3b writes can link to its

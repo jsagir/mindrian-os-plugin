@@ -328,6 +328,12 @@ returns `{ envelope, options }` with the five closed-vocabulary filing verbs:
 Empty candidate sections degrade to a Defer/Reject-only selector. Present the
 envelope; collect the user's decision.
 
+## Stage 6b -- Ask Theo how to file this source
+
+Before filing, ask Theo how to file this source: call the guarded `brain_ask` with `question: "file a source"` and `method_view {name: "file-a-source", depth: "next_step"}` (the mindrian-brain shim). Put no words from the source in the call. Say Theo's returned lines word for word. A step with no method reads "practice, no method named". A lesson claim from this source reads "owner tier, proposed", never confirmed. If Theo cannot be read, say so in one line and continue filing.
+
+This step runs by flow, not by job match: the recipe's jobs do not name this flow, so no job match offers it (Phase 412, D-05).
+
 ## Stage 7 -- WIRING (findings-wirer)
 
 Route the user's decision to the wirer (one of three paths). Each takes a
@@ -522,7 +528,7 @@ Show the result as the updated perspective and pyramid, in the four zones. Every
 
 ### Filing (F.8, only on approval)
 
-Findings file only when the navigator picks them. Build the basket:
+Findings file only when the navigator picks them. Before you build the basket, run the Theo step of Stage 6b once. Build the basket:
 
 ```
 node "${CLAUDE_PLUGIN_ROOT}/scripts/research-planner.cjs" basket <run_id> --room <room dir>
