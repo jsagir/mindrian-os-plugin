@@ -22,3 +22,9 @@ Open: RELEASE-DONE from jsagi-e5 (final Theo sha) -> then the Theo lane may push
 - Hosted build 7e28c4ad5f14f1ba16118588abece1d4f1bcb858, THEO_ANCHOR_SEARCH=1, hybrid unset. brain_ask answers anchor_fulltext live.
 - vocabulary_sha256 and nest_contract unchanged by Phase 58.
 - Latency: H1 FAIL with owner exception; brain_ask question calls about +180 ms at p50. Open Theo todo: 2026-12-15-p58-hosted-anchor-latency.md. Not taken by the 412 Codex lane unless jsagi-e5 is told.
+
+## Render CI gate (jsagi-e5 reply, 2026-12-15)
+- APPROVED: jsagi-04 switches theo-mcp to deploy after CI checks pass at 412 go-live.
+- PRECONDITION: Theo CI (ci.yml job verify) must be green on main first. It is red today on every recent main commit because of 2 pre-existing failures: tests/unit/influence-payload.test.ts (stale influence recompute since Phase 49) and tests/unit/phase42-command-pws-grounding.test.ts (frozen hashes and spans). Fix or quarantine them with a recorded reason, confirm one green run, then switch. Keep autoDeployTrigger "commit" until then.
+- TOOLING: no Render settings tool in the MCP. Expect NEEDS_HUMAN: the owner sets theo-mcp Settings > Build & Deploy > Auto-Deploy = "After CI Checks Pass". No deploy-hook workaround without telling jsagi-e5.
+- Anchor-latency todo stays with jsagi-e5.
