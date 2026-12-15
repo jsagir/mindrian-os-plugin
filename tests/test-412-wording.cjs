@@ -379,14 +379,13 @@ test('W9 (JOBK-18, JOBK-40, design 5.11): no words-leg rule, no draft-as-ruled r
   const sec = skillSection();
   assert.equal(/\d/.test(sec), false, 'a digit in the Sourced Claims section');
   assert.equal(/words[-_ ]leg/i.test(sec), false, 'a words-leg rule in the section');
-  // Codex 412-09 r1 and r2 M2: the prohibitions are pinned word for word. A clause (split on ; and .) may name a score,
-  // rank or count, or a draft as ruled, only inside one of these exact prohibitions.
+  // Codex 412-09 r1 to r3 M2: the prohibitions are pinned as whole clauses. A clause (split on ; and .) that names a
+  // score, rank or count, or a draft as ruled, must be one of these exact prohibitions and nothing more.
   const PROHIBITIONS = ['Never say an id, a tier name, a score or a count', 'never say a score, rank or count', 'never quote a draft statement as ruled'];
   for (const p of PROHIBITIONS) assert.equal(countOf(sec, p), 1, 'the prohibition is missing: ' + p);
   for (const clause of sec.split(/[;.\n]/)) {
-    const rest = PROHIBITIONS.reduce((c, p) => c.split(p).join(''), clause);
-    assert.equal(/\b(score|rank|count)s?\b/i.test(rest), false, 'a score, rank or count outside a prohibition: ' + clause);
-    assert.equal(/draft/i.test(rest) && /\bruled\b/i.test(rest), false, 'a draft and ruled clause outside a prohibition: ' + clause);
+    const named = /\b(score|rank|count)s?\b/i.test(clause) || (/draft/i.test(clause) && /\bruled\b/i.test(clause));
+    if (named) assert.ok(PROHIBITIONS.includes(clause.trim()), 'a score, rank, count or draft-as-ruled clause that is not an exact prohibition: ' + clause.trim());
   }
 });
 
