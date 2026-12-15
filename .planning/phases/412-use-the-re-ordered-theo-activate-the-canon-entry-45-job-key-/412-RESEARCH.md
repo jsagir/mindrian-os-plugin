@@ -84,7 +84,9 @@ Probe = a read-only `node -e` call to `lib/core/part8-egress-guard.cjs classify(
 - A room sentence on brain_ask blocks `sprouts_required`. PROVEN by probe.
 - So the plugin already sends a person's question when it reads as a generic methodology question (the 240 character shaped cap at :1334, the 256 content cap at :1022). The words leg is the step past that: the person's own need text, which can hold room context.
 - Every brain_ask question already reaches Aura as Lucene text and word grams; hybrid mode also sends a vector. PROVEN (Codex): Theo C/brain-ask.ts:625-638, :817-827, :1373-1390; R/hybrid.ts:741-744, :780.
-- GUESS: the words leg needs no new Theo key. It can ride on the existing `question` keys, marked by a local call option, so the hook path (model-issued calls) never gets the wider allow.
+- GUESS: the words leg needs no new Theo key. It can ride on the existing `question` keys, marked locally. The only model-issued caller is the plugin's own brain_ask shim (scripts/mindrian-brain-mcp-client.cjs:287-320), so the hook must honor the mark on the shim scope only, as it already does for `method_view` (part8-egress-guard.cjs:2591-2596).
+- PROVEN (stage 5 review B2): the brain_ask free-text key is blanked before `scanForContent` (part8-egress-guard.cjs:2452-2471, :2603-2606) and decided only in theoVerdict (:2660-2664). A words-leg rule must run the scan on the key itself.
+- PROVEN: no plugin code path names a clinical route. `grep -rniE clinical lib commands skills agents` finds lib/mcp/app-views.cjs:83, lib/core/shallow-doc-parser.cjs:93-96 and :257, agents/framework-runner.md:47 and test files, none of them a Theo sender.
 
 ## 3. Job resolution: chat, then nest, then room
 
