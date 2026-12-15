@@ -4655,11 +4655,11 @@ Plans:
 **Goal:** MindrianOS asks the re-ordered Theo properly from start to finish: the person's job (picked per call from the chat turn, the active nest, then the room goal) reaches Theo's two ranked reads as three closed handles minted only by callTool, only from an eligible room and only to an attested hosted build; tag leads, claims, biases, recipes and job-fit come back to Larry as plain sourced lines with no score; the pin matches live Theo (nest_contract, persona enums); the words leg is built and refused while off; the entry 45 job-key channel turns on only after the owner signs the evidence pack (412-DESIGN.md r7, OR-412-1 to OR-412-7, D-01 to D-09)
 **Requirements**: JOBK-01 to JOBK-41 (412-DESIGN.md section 9; JOBK-33 and JOBK-34 removed)
 **Depends on:** Phase 411; Theo lane commits up to 43fff39d (origin/phase412-ci)
-**Plans:** 20 plans in 11 waves
+**Plans:** 1/20 plans executed
 
 Plans:
 
-- [ ] 412-01-PLAN.md - W1: guard activation reader and committed bits (both false), pin enums (D-01 section map, persona enums), exact schemas with fixed codes, recommend_chain shape key, nest_contract row (JOBK-05, 28, 35)
+- [x] 412-01-PLAN.md - W1: guard activation reader and committed bits (both false), pin enums (D-01 section map, persona enums), exact schemas with fixed codes, recommend_chain shape key, nest_contract row (JOBK-05, 28, 35)
 - [ ] 412-02-PLAN.md - W1: Theo layer constants and pick-lists, statementTag, tierWords without counts, tag lead anchors, tag_miss, claim evidence projection, confidence check (JOBK-14 to 18, 25, 31)
 - [ ] 412-03-PLAN.md - W1: file-a-source by flow at file-meeting, vault import and research file, mirrors, Desktop parity (JOBK-20)
 - [ ] 412-04-PLAN.md - W2: guard raw payload, step R, step 0d, wire-only nest rules step 1e (JOBK-01 to 05, 36, 41)
