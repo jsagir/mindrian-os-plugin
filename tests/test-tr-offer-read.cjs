@@ -135,7 +135,11 @@ test('The fixture matches the local composer up to the OR-412-7 parts', () => {
     const watchAt = theo.findIndex((l) => l.startsWith('Watch for: '));
     assert.equal(watchAt, theo.length - 1, 'the warning is the last Theo line');
     assert.deepEqual(local.slice(0, watchAt), theo.slice(0, watchAt));
-    assert.ok(local[watchAt].startsWith(theo[watchAt] + ' How it works: '), 'the local warning extends Theo\'s');
+    // 412-09 (Part 12, rule 8): the local words drop the row_count phrase ', one source'; Theo's recipe-offer@2 line
+    // still carries it (the Theo side owns that wording). Apart from that phrase the local warning extends Theo's.
+    assert.ok(theo[watchAt].includes(', one source'), 'Theo\'s warning line carries its own count phrase');
+    assert.equal(local[watchAt].includes('one source'), false, 'the local warning says no count phrase');
+    assert.ok(local[watchAt].startsWith(theo[watchAt].split(', one source').join('') + ' How it works: '), 'the local warning extends Theo\'s');
     assert.equal(local.length, view === 'full' ? theo.length + 1 : theo.length);
     if (view === 'full') assert.ok(local[local.length - 1].includes('; source: '), 'the claim line');
     // JOBK-19: Theo's offer is said word for word, with next_move_line when the turn has one.

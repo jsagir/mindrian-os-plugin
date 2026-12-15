@@ -144,7 +144,7 @@ test('C2: the 4 renderings equal the goldens in key order, each with its say arr
   // 2026-12-13 compact shape (owner: "walls of text"): three lines for an offer; the full view is one line per step
   // title, one Sources line, one warning and, since OR-412-7 (owner 2026-12-15, plan 412-06, replacing the
   // 2026-12-13 no-claim rule), one sourced claim line. The warning is BIAS_LINE: Theo's how follows the watch line.
-  const WATCH = 'Watch for: The criterion first appears after the experiment. Avoid it: Specify the metric and thresholds before collecting results (a source states this, not reviewed, one source). How it works: Attachment to a premise can lead the reviewer to choose the decision threshold after seeing results.';
+  const WATCH = 'Watch for: The criterion first appears after the experiment. Avoid it: Specify the metric and thresholds before collecting results (a source states this, not reviewed). How it works: Attachment to a premise can lead the reviewer to choose the decision threshold after seeing results.';
   assert.deepEqual(r.offer.say, [
     "Theo's Decision audit recipe (PwS-approved).",
     'Step 1: Recompute the starting case (Assumption Challenging, general method).',
@@ -161,7 +161,8 @@ test('C2: the 4 renderings equal the goldens in key order, each with its say arr
     'Identify evidence that could test the disputed premise. (PwS sources, not reviewed, measured; source: source not stated; held by Assumption Challenging)',
   ]);
   // OR-412-7 (412-06): the how part and the claim line (1,356 / 1,507 / 1,226 / 3,506 at 2026-12-13 compact).
-  assert.deepEqual([M.measureBytes(r.offer), M.measureBytes(r.fw), M.measureBytes(r.fwShort), M.measureBytes(r.full)], [1471, 1622, 1341, 3776]);
+  // 412-09 (rule 8): the row_count phrase ', one source' (12 B) left the warning line (1,471 / 1,622 / 1,341 / 3,776 before).
+  assert.deepEqual([M.measureBytes(r.offer), M.measureBytes(r.fw), M.measureBytes(r.fwShort), M.measureBytes(r.full)], [1459, 1610, 1329, 3764]);
 });
 
 test('C3: no digit in a word field', () => {
@@ -214,7 +215,7 @@ test('C6: caps and the drop order', () => {
   assert.equal(M.CAPS.next_step_short, 1434);
   assert.equal(M.CAPS.full, 6500);
   const r = renderings();
-  assert.equal(M.measureBytes(r.fw), 1622); // OR-412-7 how part (1,507 at 2026-12-13 compact, 1,568 before)
+  assert.equal(M.measureBytes(r.fw), 1610); // 412-09 no count phrase (1,622 with it); OR-412-7 how part (1,507 at 2026-12-13 compact, 1,568 before)
   assert.equal(r.fw.other_options.length, 2, 'the P0 framework view keeps both options');
   assert.ok(M.measureBytes(r.full) <= M.CAPS.full);
 
@@ -617,7 +618,8 @@ test('C15: no voiced string outside say; every source phrase used is in say', ()
     const expected = [
       'PwS-approved',
       ...new Set(steps.flatMap((step) => step.frameworks.map((method) => tiers[method.provenance_tier]))),
-      'a source states this, not reviewed, one source',
+      // 412-09 (Part 12, rule 8): the row_count phrase ', one source' is gone from the local words.
+      'a source states this, not reviewed',
     ];
     for (const phrase of expected) assert.ok(sayText.includes(phrase), name + ' is missing ' + phrase);
   }
