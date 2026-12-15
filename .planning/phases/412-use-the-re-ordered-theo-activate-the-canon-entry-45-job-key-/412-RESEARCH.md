@@ -118,22 +118,22 @@ Probe = a read-only `node -e` call to `lib/core/part8-egress-guard.cjs classify(
 
 ## 6. theo-additive-keys pick-lists
 
-PROVEN at lib/core/theo-additive-keys.cjs:24-36:
+PROVEN at lib/core/theo-additive-keys.cjs:24-38:
 - `THEO_STEP_ADDITIVE_KEYS` = watchers, provenance_tier, tier_n_chunks, tier_n_sources.
 - `THEO_CHAIN_ADDITIVE_KEYS` = chain_tier. Drops `ranking`, `nest`.
 - `THEO_RECIPE_KEYS` drops jtbd, user_jobs, never. `THEO_RECIPE_STEP_KEYS` drops instruction, transition, transition_kind. `THEO_RECIPE_OFFER_TURN_KEYS` = say only: drops next_move_line, warning_absent_reason, trimmed.
 - `THEO_BIAS_ROW_KEYS` drops family, quote, how, step_refs, held_by, general_evidence_count.
 - `THEO_ANATOMY_KEYS` = claim_text, knowledge_type, step_ref, confidence. Drops perspective, conditions, counter_conditions, quote, origin, contested_by.
 - The tripwire: arm 8 of tests/test-396-compose-envelope.cjs blocks an unnamed key from reaching grounding. PROVEN: theo-additive-keys.cjs:13-15.
-- `tierWords(tier, counts)` prints "backed by N PwS passages from M sources" on the side panel face. PROVEN: theo-additive-keys.cjs:84-93. OR-412-7 says Larry never shows a count. The panel line is outside Larry's words; flag it for the owner (design open item).
+- `tierWords(tier, counts)` prints "backed by N PwS passages from M sources" on the side panel face. PROVEN: theo-additive-keys.cjs:105-115 (counts branch :108-113). OR-412-7 says Larry never shows a count. The panel line is outside Larry's words; flag it for the owner (design open item).
 
 ## 7. Claim, bias and recipe projections to Larry (digest gaps 5, 7, 8, 9, 10)
 
 - Gap 5 (Minto recipe step frameworks empty): REFUTED at HEAD. The pin holds methods on all 5 Minto steps. PROVEN: `node -e` read of data/theo-method-pin.json (refreshed 2026-12-14T17:35Z, commit bbc369526). The digest line is stale. `file-a-source` keeps 4 empty step lists of 7 (practice steps). PROVEN: same read.
 - Gap 7 (recipe): `next_move_line`, `never`, `instruction` dropped (section 6). No plugin file reads next_move_line. PROVEN by digest grep; re-grep in this session found none.
-- Gap 8 (claims): brain_ask path `_projectFrameworkClaims` keeps text, from (owner or source), kind, step, status; it drops anchors, contested_by, conditions, counter_conditions, quote. PROVEN: brain-client.cjs:1971-1993. The method_context path picks one claim (`pickClaim`, theo-method-context.cjs:446-470) and says no claim line by a CTO decision of 2026-12-13. PROVEN: theo-method-context.cjs:411-413. OR-412-7 (owner, later) reverses that decision for claim and bias lines with their evidence.
+- Gap 8 (claims): brain_ask path `_projectFrameworkClaims` keeps text, from (owner or source), kind, step, status; it drops anchors, contested_by, conditions, counter_conditions, quote. PROVEN: brain-client.cjs:1973-1993. The method_context path picks one claim (`pickClaim`, theo-method-context.cjs:446-470) and says no claim line by a CTO decision of 2026-12-13. PROVEN: theo-method-context.cjs:401-403. OR-412-7 (owner, later) reverses that decision for claim and bias lines with their evidence.
 - Gap 9 (biases): one watch line only, from `rankWatchRows` (theo-method-context.cjs:418-444). quote, how, step_refs dropped.
-- Gap 10 (brain_ask row): `match.fulltext.anchor_kind` and `anchor_status` dropped by `_projectGroundingRow` (brain-client.cjs:1833-1845); `candidates` stripped by `HYBRID_TOP_KEYS` (:1885).
+- Gap 10 (brain_ask row): `match.fulltext.anchor_kind` and `anchor_status` dropped by `_projectGroundingRow` (brain-client.cjs:1833-1845); `candidates` stripped by `HYBRID_TOP_KEYS` (:1889).
 - Existing local orderings: `pickClaim` and `rankWatchRows` sort by review status, kinds and audience. They choose ONE line to say; they do not re-rank Theo's chain. They pre-date 412. 412 adds no new sort. A Goldfish may still raise them against "no second ranker"; the design states the boundary.
 - F.1 option `confidence` 0.5 to 0.9 (`_blendConfidence`, brain-client.cjs:1750-1756): whether it reaches the person is UNVERIFIED.
 
@@ -156,8 +156,8 @@ PROVEN at lib/core/theo-additive-keys.cjs:24-36:
 
 ## 10. Tag-miss detection
 
-- `_meaningBlock` returns null for a plain lexical answer (byte identity), `{search_mode: 'lexical'}` for a fallback with `vector_unavailable` or `anchor_unavailable`, and `{search_mode, pick: null}` for an `anchor_fulltext` answer with no lead. PROVEN: brain-client.cjs:1934-1960.
-- The fallback drops `anchor_unavailable.reason`. `HYBRID_TOP_KEYS` strips `anchor_unavailable` and `candidates`. PROVEN: :1885, :1937-1940.
+- `_meaningBlock` returns null for a plain lexical answer (byte identity), `{search_mode: 'lexical'}` for a fallback with `vector_unavailable` or `anchor_unavailable`, and `{search_mode, pick: null}` for an `anchor_fulltext` answer with no lead. PROVEN: brain-client.cjs:1939-1967.
+- The fallback drops `anchor_unavailable.reason`. `HYBRID_TOP_KEYS` strips `anchor_unavailable` and `candidates`. PROVEN: :1889, :1941-1945.
 - A named row present returns `{search_mode}` with no pick. PROVEN: :1945. So "no anchor_text row and no named row" maps to the `pick: null` branch.
 - `tag_miss` does not exist anywhere. PROVEN by grep.
 
@@ -243,3 +243,20 @@ PROVEN in this session unless marked.
 - `nest_no_forwarding.attested` is true on a clean f2a3c046 build; typecheck clean; unit 4,579 pass, 0 fail. Codex report; UNVERIFIED in this session (not re-run).
 - Round 3 (CI green on main: tests/unit/influence-payload.test.ts and phase42-command-pws-grounding.test.ts) is running. jsagi-e5 approved the Render switch (T7) only after one green CI run on main; the owner flips the dashboard setting.
 - The 16 bullet "It fails on question markers (137d523d), so attested is false on these commits" describes dd8a5221 and is superseded by b6b0d4bc.
+
+### 16.2 Stage 9 verified facts (added for design r6; plugin at f6db39e3e, Theo local main 4a22a2c9)
+
+PROVEN in this session unless marked.
+- Theo local main is 4a22a2c9, 16 commits ahead of origin/main 7e28c4ad (git status -sb); the newest three are CI fixes 6da942fe, 562854e4, 4a22a2c9.
+- Theo vocabulary_snapshot does not serve the persona enums: grep of src/mcp/content/vocabulary-snapshot.ts for persona, hats or archetypes finds nothing. PERSONA_HATS (Theo C/persona-card.ts:55), PERSONA_ARCHETYPES (:58), PERSONA_TEXT_MAX = 200 (:82). FIND_BOTTLENECKS_QUESTION_MAX and FIND_WHITESPACE_QUESTION_MAX are 500 (Theo C/find-bottlenecks.ts:138, C/find-whitespace.ts:151).
+- Theo claim anchors on the wire are `{anchorLabel, anchorId, label}`; anchorLabel is one of PwsChunk, MethodologyChunk, Chunk, BrainRecord (Theo C/method-claims.ts:179-185, :247, :294-301). It is a node kind, not readable text.
+- theo_health carries `nest_contract {version, supported_versions, canon_sha256}` (Theo src/mcp/health.ts:407-413, :465).
+- Guard early allows before any typed arm: operational and auth (part8-egress-guard.cjs:2558-2564), empty payload (:2618-2620), packet arm keyed on `job` or `packet_version` (`_looksLikePacket`, :158-161; used at :2668-2672).
+- `_hasPrivateMarker` (:2125-2128) fires on PRIVATE_WORD (:2121), POSSESSIVE_MARKER (:2122), FIRST_PERSON_CLAUSE_MARKER (:2123), PRIVATE_POSSESSIVE (:1795) or a first-person statement shape. So a first-person need sentence trips it.
+- callTool (brain-client.cjs:452) runs the guard on `args` (:528) and serializes `args` again inside each attempt (:619-631). The fetch sets no `redirect` option (grep finds none), so the default follows redirects.
+- `deriveDomainTag` reads `domain`, `industry`, `sector` in that order (brain-shape-packet.cjs:309-319); `buildShapePacket` maps a missing or unreadable STATE.md to defaults (:344-364); `readTextOrNull` (:146-153), `readFrontmatter` (:185-189).
+- `handles_on_wire` is a string list read by theo-face.cjs:195 and :445, brief.cjs:475 and next-move.cjs:734.
+- The nest read in resolveNextMoveCore is inline (sensors.cjs:386-395) and needs `sessionId`; the goal-job-mapped nest is at :418-430.
+- The doctor `--brain-smoke` path calls `checkBrainSmoke` (scripts/doctor.cjs:4425-4433, :4683); class-m reads theo_health (class-m-brain-smoke.cjs:249-256) and no module fills `ctx.theoBuildSha` today (grep).
+- `refresh-framework-names.cjs` runCheck returns 1 on a failure (the 412-DESIGN r5 "exit 4" was wrong).
+- `vocabularySnapshot` exists (brain-client.cjs:3249). The skill mirror check is `node scripts/build-skill-mirrors.cjs --check` (tests/run-all-411.sh:144). The watch template is at theo-method-context.cjs:83.
