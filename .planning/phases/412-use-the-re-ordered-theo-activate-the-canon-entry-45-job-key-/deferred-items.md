@@ -107,6 +107,17 @@ From plan 412-13 (2026-12-16). Codex round 1 (the only round) found 7 Blockers a
 - Major M11 (tests/test-412-canon-text.cjs): X7 and X8 check wording and two constants, not the runtime claims. The runtime claims are proven by the 412-04 to 412-12 suites; a cross-reference leg is optional.
 - Owner wording at the plan 20 reading (design text, not rewritten by plan 13; NEEDS_HUMAN): B1 "each on its own" in entry 48 (the guard stops at the first failed check); B3 "the mark never goes on the wire" and "no other free value rides with the sentence" (a need_text argument that the AI model writes is sent under RUNTIME_BLOCKS false); B4 "written down in the Phase 412 evidence pack" (true only after plan 19); B5 in the brief "one HTTPS request" and "a random ticket number that changes for every request" (a session initialize can come first; a retry reuses the minted request_id; the install header can be absent).
 
+From plan 412-14 (2026-12-16). Codex round 1 (the only round) found 0 Blockers. Plan 412-14 did not fix the 1 Major and 2 Minors below. Full text: reviews/412-14-codex.md. Line numbers are at 7d1049a2e.
+
+- Major M12 (lib/core/brain-client.cjs:1050, 1164, 1203): a direct callTool(tool, args, {need_text: true}) sends every field the caller passed. callTool('persona_card', {hat, question, name, surname, shape}, {need_text: true}) put all 5 fields on the wire (the guard logs need_text_with_shape or schema_invalid extra_key and the call goes on, RUNTIME_BLOCKS false). needTextCall applies the 4.6 copy rules; a direct marked call does not. No production caller marks a need in 412 (NS1). Fix: apply the 4.6 field copy rules to a marked call inside callTool (drop the fields, log them), with no new refusal; add a leg.
+- Minor M13 (tests/test-412-clinical-off.cjs K11): K11 covers a marked need only from a domain medicine room. Fix: add the no-frontmatter, malformed and domain "" with industry medicine rooms to K11, under both switch settings.
+- Minor M14 (tests/test-412-words-callers.cjs WC1, WC3, WC4, WC5): the disclosure legs check that a line exists, not the count or the site. Fix: assert the count and the site (calltool or ask_gate) of each would-be refusal.
+
+Carries closed or moved by plan 412-14:
+- 412-07 NEXT, roomDir: callTool already passed the room inputs for find_bottlenecks, find_whitespace and persona_card since plan 08 (_ROOM_INPUT_TOOLS); plan 14 adds them for every need_text call. Closed.
+- 412-07 NEXT, paste cut: needTextCall and ask(question, {need_text: true}) cut pasted spans before the wire (leg WC6). The shim sender ships only in the activation commit (design 5.11) and must call ask() with need_text, which cuts. Closed for 412.
+- 412-13 M9 (no medicine-domain check in the words-leg sentence check): still open in the guard, but every plugin need sender now runs roomEligibility first (need_text_clinical, leg K11). A model call straight to a Theo connector goes through the hook (step R and step 1f), which has no medicine check. Keep M9 open for the sweep.
+
 Pre-existing failures seen in the plan 13 targeted sweep. Each failed with the same lines before the first plan 13 edit (baseline run at 2fbfcf65e). Plan 412-13 did not cause them and did not fix them.
 
 - tests/test-canon-crossref-completeness.cjs: expects a "### Part 9 (proposed)" heading and a canon without Part 9 (Phase 108 era legs).
