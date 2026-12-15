@@ -264,3 +264,48 @@ test('C5 (plan 06 leg C3, JOBK-17): the claim line never says an anchorId, a cla
     assert.equal(text.includes(banned), false, 'the method context shows ' + banned);
   }
 });
+
+// ---- Plan 412-09 orchestrator decision 2 (Part 12 "words, no scores or counts", design 5.9, OR-412-7) -----------
+// 412-02 removed the Theo confidence number from the act text. The local route (local heuristic, routing table)
+// still printed '**Confidence:** NN%'. No act output shows a confidence number for any recommendation now. The leg
+// runs the real orchestration handler with brain-router recommend and validateChain stubbed.
+test('C6 (decision 2): act, act-chain, act-dry-run and act-swarm show no confidence number, local or Theo', async () => {
+  const tr = require(path.join(REPO, 'lib', 'mcp', 'tool-router.cjs'));
+  const br = require(path.join(REPO, 'lib', 'mcp', 'brain-router.cjs'));
+  const registered = new Map();
+  const server = {
+    registerTool(name, config, handler) { registered.set(name, handler); },
+    server: { getClientCapabilities() { return {}; } },
+  };
+  const roomDir = path.join(ROOMS, 'room-412-09');
+  fs.mkdirSync(roomDir, { recursive: true });
+  tr.registerRouterTools(server, roomDir, REPO, null, 'cli');
+  const handler = registered.get('orchestration');
+  assert.equal(typeof handler, 'function');
+  const saved = { recommend: br.recommend, validateChain: br.validateChain };
+  const provenance = { provider: 'brain', method: 'brain_ask_ranked_options' };
+  const recs = [
+    { source: 'local-fallback', confidence: 0.6, chain: ['Assumption Challenging'], reasoning: 'routing table' },
+    { source: 'local', confidence: 0.85, chain: ['Assumption Challenging'], reasoning: 'local heuristic' },
+    { source: 'brain', confidence: 0.73, chain: ['Assumption Challenging'], reasoning: 'ranked', provenance },
+  ];
+  try {
+    br.validateChain = () => ({ valid: true });
+    for (const rec of recs) {
+      br.recommend = async () => rec;
+      const pct = (rec.confidence * 100).toFixed(0) + '%';
+      for (const command of ['act', 'act-chain', 'act-dry-run', 'act-swarm']) {
+        const res = await handler({ command }, {});
+        const text = res.content.map((c) => c.text).join('\n');
+        assert.ok(text.includes('**Source:** ' + rec.source), command + ' ran the act branch for ' + rec.source);
+        assert.equal(/confidence/i.test(text.split('### ')[0]), false, command + ' (' + rec.source + ') names a confidence');
+        assert.equal(text.includes(pct), false, command + ' (' + rec.source + ') shows ' + pct);
+      }
+    }
+  } finally {
+    br.recommend = saved.recommend;
+    br.validateChain = saved.validateChain;
+  }
+  const src = fs.readFileSync(path.join(REPO, 'lib', 'mcp', 'tool-router.cjs'), 'utf8');
+  assert.equal(/rec\.confidence/.test(src), false, 'tool-router reads rec.confidence for person text');
+});
