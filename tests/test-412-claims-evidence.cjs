@@ -166,3 +166,93 @@ test('C3: a Brain-ranked recommendation shows no confidence number; a local one 
   const src = fs.readFileSync(path.join(REPO, 'lib', 'mcp', 'tool-router.cjs'), 'utf8');
   assert.equal((src.match(/rec\.confidence \* 100/g) || []).length, 1, 'a second site formats rec.confidence');
 });
+
+// ---- Plan 412-06 (design 5.4 CLAIM_LINE, 5.9, OR-412-7, JOBK-17 render half, JOBK-25) ---------------------------
+// The method context (lib/core/theo-method-context.cjs) says at most one claim line, built from CLAIM_LINE. These
+// legs are the plan 06 legs C2 and C3; they carry the numbers C4 and C5 here because plan 02 already used C2 and C3.
+const MC = require(path.join(REPO, 'lib', 'core', 'theo-method-context.cjs'));
+const K412 = require(path.join(REPO, 'lib', 'core', 'theo-additive-keys.cjs'));
+const FX409 = path.join(__dirname, 'fixtures', '409-theo-readers');
+const DA_LOCAL = (() => {
+  const { offer, ...rest } = JSON.parse(fs.readFileSync(path.join(FX409, 'method_recipe.decision-audit.offer-v2.json'), 'utf8')).recipes[0];
+  return rest;
+})();
+const BI_AC_412 = JSON.parse(fs.readFileSync(path.join(FX409, 'method_biases.Assumption-Challenging.json'), 'utf8'));
+const OFFER_TARGET = { kind: 'recipe_offer', recipe_id: 'decision-audit' };
+
+function methodClaim(text, extra, anatomyExtra) {
+  return Object.assign({
+    claimId: 'mclaim::fx412::' + text.length,
+    reviewStatus: 'proposed',
+    anchors: [],
+    provenance_tier: 'corpus',
+    holds_by: null,
+    held_by: null,
+    anatomy: Object.assign({ claim_text: text, knowledge_type: 'heuristic', step_ref: null, conditions: null,
+      counter_conditions: null, confidence: 0.5, contested_by: null }, anatomyExtra || {}),
+  }, extra || {});
+}
+function claimsAnswer(claims) {
+  return { method: 'Assumption Challenging', resolvedMethod: { name: 'Assumption Challenging' }, truncated: false, claims };
+}
+function fullView(claims) {
+  return MC.buildMethodContext({ view: 'full', status: 'served', target: OFFER_TARGET, recipe: DA_LOCAL, biases: BI_AC_412,
+    claim: claimsAnswer(claims), howTo: MC.HOW_TO });
+}
+const claimLines = (mc) => mc.say.filter((l) => l.includes('; source: '));
+
+test('C4 (plan 06 leg C2, JOBK-17 render): one claim line from CLAIM_LINE; parts only when Theo filled them; no number', () => {
+  const full = methodClaim('Customers hire a product to make progress.', {
+    anchors: [{ anchorLabel: 'ExternalSource', anchorId: 'x1' }, { anchorLabel: 'PwsChunk', anchorId: 'p1' }],
+    held_by: 'Owner team',
+  }, { conditions: 'the market exists', counter_conditions: 'a regulated buyer', contested_by: null, confidence: 0.987654 });
+  full.tier_n_chunks = 4242;
+  const other = methodClaim('A second claim that is never said.', { tier_n_sources: 31337 }, { confidence: 0.123456 });
+  const mc = fullView([full, other]);
+  const lines = claimLines(mc);
+  assert.equal(lines.length, 1, 'exactly one claim line: ' + JSON.stringify(mc.say));
+  const want = 'Customers hire a product to make progress. (PwS sources, not reviewed; source: a PwS book passage; held by Owner team; holds when the market exists; not when a regulated buyer)';
+  assert.equal(lines[0], want);
+  // The same line from the constants (rule 10: no copy of the string in the method context).
+  const filled = K412.CLAIM_LINE
+    .replace('{claim}', 'Customers hire a product to make progress.')
+    .replace('{source_tag}', 'PwS sources, not reviewed')
+    .replace('{source_kind}', K412.SOURCE_KIND_WORDS.PwsChunk)
+    .replace('{held}', K412.CLAIM_LINE_PARTS.held.replace('{held_by}', 'Owner team'))
+    .replace('{holds}', K412.CLAIM_LINE_PARTS.holds.replace('{holds_when}', 'the market exists'))
+    .replace('{not_holds}', K412.CLAIM_LINE_PARTS.not_holds.replace('{not_when}', 'a regulated buyer'))
+    .replace('{contested}', '');
+  assert.equal(lines[0], filled);
+  // The claim line follows the warning line.
+  const watchAt = mc.say.findIndex((l) => l.startsWith('Watch for: '));
+  assert.ok(watchAt !== -1 && mc.say.indexOf(lines[0]) === watchAt + 1, 'the claim line follows the warning line');
+  // No number from Theo reaches a say line.
+  const said = mc.say.join('\n');
+  for (const n of ['987', '0.98', '4242', '31337', '123']) assert.equal(said.includes(n), false, 'a say line holds ' + n);
+  assert.equal(/\d/.test(lines[0]), false, 'the claim line holds a digit');
+
+  // A contest is said when Theo filled it; a held_by over its cap (120) is dropped whole, not cut.
+  const contested = methodClaim('Price signals value.', { held_by: 'h'.repeat(121) }, { contested_by: 'A behavioural school' });
+  assert.deepEqual(claimLines(fullView([contested])),
+    ['Price signals value. (PwS sources, not reviewed; source: source not stated; contested by A behavioural school)']);
+
+  // A claim with only its text.
+  const bare = methodClaim('Only the claim text.');
+  assert.deepEqual(claimLines(fullView([bare])), ['Only the claim text. (PwS sources, not reviewed; source: source not stated)']);
+});
+
+test('C5 (plan 06 leg C3, JOBK-17): the claim line never says an anchorId, a claim id or a quote', () => {
+  const c = methodClaim('Claims carry their evidence.', {
+    claimId: 'mclaim::CLAIM-ID-412-06',
+    anchors: [{ anchorLabel: 'MethodologyChunk', anchorId: 'ANCHOR-ID-412-06', label: 'ANCHOR-LABEL-412-06' }],
+    held_by: 'Method team',
+  }, { quote: 'QUOTE-412-06 from the source' });
+  const mc = fullView([c]);
+  const lines = claimLines(mc);
+  assert.equal(lines.length, 1);
+  assert.equal(lines[0], 'Claims carry their evidence. (PwS sources, not reviewed; source: a method text passage; held by Method team)');
+  const text = JSON.stringify(mc);
+  for (const banned of ['CLAIM-ID-412-06', 'ANCHOR-ID-412-06', 'ANCHOR-LABEL-412-06', 'QUOTE-412-06', 'mclaim']) {
+    assert.equal(text.includes(banned), false, 'the method context shows ' + banned);
+  }
+});
