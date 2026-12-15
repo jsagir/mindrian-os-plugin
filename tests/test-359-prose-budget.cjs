@@ -89,7 +89,8 @@ const FROZEN_SHA = Object.freeze({
   // re-based again 2026-12-13: Investigative mode max two short sentences and the question
   // Rebased for role inference and the Mindrian moves filing card (2026-12-13).
   // re-based by 411 (MEAN-15), 2026-12-15: was fda9210e4ee9...c988 (one line in Honest about thin grounding: a did-you-mean lead and a lexical fallback are the same signal)
-  SKILL_OUTSIDE_ITEM5: 'fe1a0a820a952501802be50ce761c9bfeceda3d7ce0c8d554fa952b19b902569',
+  // re-based by 412-09 (design 5.9, JOBK-16 SKILL half), 2026-12-15: was fe1a0a820a95...2569 (eight one-line 412 rules after the Sourced Claims from Theo paragraph; the paragraph and the item-5 line are unchanged)
+  SKILL_OUTSIDE_ITEM5: 'fc01f4c55329963467f3b877ec1a21b22765a202855d103ae0cc9dc3d3112fc4',
   // session-start with the NAV_CARD_FIRE_DOCTRINE line removed (re-pinned by quick 261029-lx3 for the 4 helper call lines, then after the 261029-sof TMPDIR change merged with lx3 on this branch; any later edit of session-start moves this pin again)
   // re-based by 369.6-07 (D-05, D-07, D-11), 2026-10-30: was 5be7b46dc897...2670 (the identity rule line spells PwS)
   // re-based at the origin/main merge (beta.77: c94 preflight floor lines, phase 381) on 2026-10-30

@@ -262,10 +262,15 @@ const NON_TOOL_GROUPS = Object.freeze({
   // Theo readers P7, 2026-12-12: theo-chat.md (in scope by the references/personality glob) names the theo-context connector for Desktop chat.
   'a theo-context connector tool or input field, named for Desktop chat in references/personality/theo-chat.md': [
     'glossary_taxonomy', 'job_tags', 'recipe_id', 'theo_explain_method', 'theo_find_job', 'theo_method_step', 'theo_search_sources'],
+  // 412-09, 2026-12-15: the Sourced Claims rules of skills/larry-personality/SKILL.md quote the 412 wording constants
+  // (lib/core/theo-additive-keys.cjs) with their slots, and name the Theo result fields Larry reads.
+  'a 412 Theo result field or wording slot quoted in the Sourced Claims rules of skills/larry-personality/SKILL.md': [
+    'job_fit_words', 'job_label', 'next_move_line', 'not_holds', 'source_kind', 'source_tag', 'tag_miss', 'warning_sign'],
 });
 // Pinned count: a new NON_TOOL entry changes this number in the same reviewed diff, with its reason.
 // 2026-12-12 Theo readers P7: 53 to 60, the 7 theo-context connector names of references/personality/theo-chat.md.
-const NON_TOOL_FROZEN_COUNT = 60;
+// 2026-12-15 412-09: 60 to 68, the 8 Theo result fields and wording slots of the 412 Larry rules.
+const NON_TOOL_FROZEN_COUNT = 68;
 
 // ---- KNOWN table: every name unresolved at the base (plan 369.6-03), keyed by kind and name --------------------
 // closes_in: the plan that rewrites that text. route: a runtime fact or a file outside this phase, routed to a quick task.

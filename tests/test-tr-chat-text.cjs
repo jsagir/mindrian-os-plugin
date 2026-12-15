@@ -5,7 +5,7 @@
  * Phase 409 P7 (Theo readers): Larry's words for Theo method material in Desktop chat.
  * Design 409-DESIGN.md r5, Sections 14, 15, 16 and 21 (P7).
  *
- *   K1  the three texts are present byte for byte: the SKILL.md voice section (before
+ *   K1  the three texts are present byte for byte: the SKILL.md voice section (before the 412 rule list and
  *       "## Thinking Trace (on request)"), the References pointer line (after the onboarding.md
  *       item), and references/personality/theo-chat.md.
  *   K2  each snake_case token of theo-chat.md is a theo-context tool, input field or vocabulary
@@ -68,7 +68,13 @@ test('K1 the three texts are present byte for byte', () => {
   assert.equal(Buffer.byteLength(POINTER_LINE, 'utf8'), 95);
   assert.equal(Buffer.byteLength(THEO_CHAT, 'utf8'), 994);
   assert.equal(skill.split(VOICE_SECTION).length - 1, 1, 'the voice section appears once');
-  assert.ok(skill.includes(VOICE_SECTION + '## Thinking Trace (on request)\n'), 'the voice section sits right before Thinking Trace');
+  // 412-09 (design 5.9, JOBK-16 SKILL half): the 412 rule list follows the voice paragraph, one rule per line, then
+  // Thinking Trace. tests/test-412-wording.cjs W7 to W9 pin the list to the wording constants.
+  const afterVoice = skill.slice(skill.indexOf(VOICE_SECTION) + VOICE_SECTION.length);
+  const trace = afterVoice.indexOf('\n## Thinking Trace (on request)\n');
+  assert.ok(trace !== -1, 'Thinking Trace follows the voice section');
+  const list = afterVoice.slice(0, trace).split('\n').filter((l) => l !== '');
+  assert.ok(list.length > 0 && list.every((l) => l.startsWith('- ')), 'only the 412 rule list sits between the voice paragraph and Thinking Trace');
   assert.ok(skill.includes(POINTER_AFTER + POINTER_LINE), 'the pointer line follows the onboarding.md item');
   const refs = skill.slice(skill.indexOf('\n## References\n'));
   assert.ok(refs.includes(POINTER_LINE), 'the pointer line is under ## References');
