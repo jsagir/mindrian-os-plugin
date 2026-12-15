@@ -19,6 +19,10 @@
  *   R3  step 0d with the words_leg bit on: need_text_refused on a non-shim
  *       tool, on the wire and for a value other than true; the shim brain_ask
  *       without the wire is not blocked by 0d and the verdict carries the mark.
+ *   R4  Codex M1: a marked verdict echoes no key name from the payload (the
+ *       shape field and the sibling leaf_path are dropped).
+ *   R5  Codex M2: a nest pending payload is never allowed by step 0a, even
+ *       when a ranked read is classed operational or auth.
  *
  * Generic methodology handles only. No room text.
  */
@@ -235,4 +239,44 @@ test('R3 step 0d with the words_leg bit on', () => {
   // need_text on other tools is refused after the bit check.
   const e = v({ query: 'jobs to be done', need_text: true }, 'brain_search');
   assert.equal(e.class, 'need_text_refused', 'R3 brain_search: ' + JSON.stringify(e));
+});
+
+test('R4 Codex M1: a marked verdict echoes no key name from the payload', () => {
+  setBits({ job_key_channel: false, words_leg: true });
+  const shim = 'mcp__plugin_mos_mindrian-brain__brain_ask';
+  const q = 'what is jobs to be done';
+  const para = 'Clientalpha wrote the first draft of the plan. The second paragraph covers the market size. The third paragraph covers the pricing tiers and the launch.';
+  const a = v({ question: q, need_text: true, shape: { clientalpha: 1 } }, shim);
+  assert.equal(a.verdict, 'block', 'R4 shape: ' + JSON.stringify(a));
+  assert.equal(a.need_text, true, 'R4 shape mark: ' + JSON.stringify(a));
+  assert.ok(JSON.stringify(a).indexOf('clientalpha') === -1, 'R4 shape key echoed: ' + JSON.stringify(a));
+  const b = v({ question: q, need_text: true, clientalpha: para }, shim);
+  assert.equal(b.verdict, 'block', 'R4 sibling: ' + JSON.stringify(b));
+  assert.equal(b.need_text, true, 'R4 sibling mark: ' + JSON.stringify(b));
+  assert.ok(JSON.stringify(b).toLowerCase().indexOf('clientalpha') === -1, 'R4 sibling key echoed: ' + JSON.stringify(b));
+});
+
+test('R5 Codex M2: step 0a never allows a nest pending payload', () => {
+  assert.equal(typeof g._resetToolClassTableForTest, 'function', 'the class table seam exists');
+  setBits({ job_key_channel: true, words_leg: false });
+  const table = JSON.parse(fs.readFileSync(path.join(REPO, 'data', 'theo-tool-classes.json'), 'utf8'));
+  ['operational', 'auth'].forEach((cls) => {
+    table.classes.recommend_chain = cls;
+    table.classes.commands_for_problem_type = cls;
+    const p = path.join(TMP, 'classes-' + cls + '.json');
+    fs.writeFileSync(p, JSON.stringify(table));
+    g._resetToolClassTableForTest(p);
+    try {
+      const n = nest();
+      const r = v({ problem_type: 'IllDefined', max_steps: 6, nest: n }, 'recommend_chain', { wire: true, mintedNest: JSON.parse(JSON.stringify(n)) });
+      assert.equal(r.verdict, 'allow', 'R5 ' + cls + ': ' + JSON.stringify(r));
+      assert.equal(r.class, 'known_tool_shape', 'R5 ' + cls + ' class: ' + JSON.stringify(r));
+      assert.equal(r.reason, 'nest: closed handles', 'R5 ' + cls + ' reason: ' + JSON.stringify(r));
+      const n2 = nest();
+      const c = v({ problem_type: 'IllDefined', nest: n2 }, 'commands_for_problem_type', { wire: true, mintedNest: JSON.parse(JSON.stringify(n2)) });
+      assert.equal(c.reason, 'nest: closed handles', 'R5 ' + cls + ' commands: ' + JSON.stringify(c));
+    } finally {
+      g._resetToolClassTableForTest(path.join(TMP, 'theo-tool-classes.json'));
+    }
+  });
 });

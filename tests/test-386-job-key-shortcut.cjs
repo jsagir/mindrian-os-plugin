@@ -83,7 +83,7 @@ parity('J2 brain_query with a job key = without', 'cypher', PLUGIN + 'brain_quer
     const bad = [];
     Object.keys(STRINGS).forEach(function (name) {
       const b = cls({ question: STRINGS[name], job: JOB }, PLUGIN + 'brain_ask', { roomDir: dir });
-      if (b.verdict !== 'block' || b.class !== 'schema_invalid') bad.push(name + ': job=' + show(b));
+      if (b.verdict !== 'block' || b.class !== 'schema_invalid' || b.code !== 'extra_key') bad.push(name + ': job=' + show(b));
     });
     ok('J3 a job key blocks under a bound synthetic room', bad.length === 0, bad.join('; '));
   } finally {
@@ -135,7 +135,7 @@ parity('J2 brain_query with a job key = without', 'cypher', PLUGIN + 'brain_quer
 // J7 an email-like string plus a job key is block content_set.
 (function () {
   const r = cls({ question: 'contact someone' + '@' + 'example.test about swot', job: JOB }, PLUGIN + 'brain_ask');
-  ok('J7 deny-list string plus job is block (schema_invalid since 412-04)', r.verdict === 'block' && r.class === 'schema_invalid', show(r));
+  ok('J7 deny-list string plus job is block (schema_invalid since 412-04)', r.verdict === 'block' && r.class === 'schema_invalid' && r.code === 'extra_key', show(r));
   const plain = cls({ question: 'contact someone' + '@' + 'example.test about swot' }, PLUGIN + 'brain_ask');
   ok('J7b the same string alone is block content_set', plain.verdict === 'block' && plain.class === 'content_set', show(plain));
 })();
@@ -143,7 +143,7 @@ parity('J2 brain_query with a job key = without', 'cypher', PLUGIN + 'brain_quer
 // J8 swot analysis plus a job key blocks since 412-04; alone it is allow.
 (function () {
   const r = cls({ question: 'swot analysis', job: JOB }, PLUGIN + 'brain_ask');
-  ok('J8 swot analysis plus job is block schema_invalid', r.verdict === 'block' && r.class === 'schema_invalid', show(r));
+  ok('J8 swot analysis plus job is block schema_invalid', r.verdict === 'block' && r.class === 'schema_invalid' && r.code === 'extra_key', show(r));
   const plain = cls({ question: 'swot analysis' }, PLUGIN + 'brain_ask');
   ok('J8b swot analysis alone is allow', plain.verdict === 'allow', show(plain));
 })();

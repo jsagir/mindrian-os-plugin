@@ -17,6 +17,9 @@
  *                schema_invalid problem_type; a snapshot not equal to the
  *                minted block blocks nest_not_minted.
  *   T1           trippedBy() names a fitting category for every new block class.
+ *   N7           Codex m1: the nest allow sits after the step 1 scan of the
+ *                whole payload in _classifyUnscoped, and no step 0a allow
+ *                returns for a nest pending payload (source order).
  *
  * Generic methodology handles only. No room text. No network.
  */
@@ -256,4 +259,25 @@ test('T1 trippedBy names a fitting category for each new block class', () => {
     assert.notEqual(t.code, 'private_detail', 'class ' + r.class + ' maps to private_detail');
     assert.equal(typeof t.label, 'string');
   });
+});
+
+test('N7 Codex m1: the nest allow comes only after the step 1 scan (source order)', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'lib', 'core', 'part8-egress-guard.cjs'), 'utf8');
+  const start = src.indexOf('\nfunction _classifyUnscoped(');
+  assert.ok(start !== -1, 'the body exists');
+  const end = src.indexOf('\n}\n', start);
+  const body = src.slice(start, end);
+  const stepR = body.indexOf('_stepReserved(');
+  const scan = body.indexOf('scanForContent(payload)');
+  const allow = body.indexOf("reason: 'nest: closed handles'");
+  const opAllow = body.indexOf("class: 'operational_tool'");
+  assert.ok(stepR !== -1 && scan !== -1 && allow !== -1 && opAllow !== -1, 'markers ' + [stepR, scan, allow, opAllow].join(','));
+  assert.ok(stepR < opAllow, 'step R runs before the step 0a allows');
+  assert.ok(scan < allow, 'the nest allow is after the step 1 scan');
+  // Each step 0a allow is guarded by the nest pending mark.
+  const opLine = body.slice(body.lastIndexOf('\n', opAllow - 1) - 200, opAllow);
+  assert.ok(/nestPending/.test(opLine), 'the operational allow checks nestPending');
+  const authAllow = body.indexOf("class: 'auth_tool'");
+  const authLine = body.slice(body.lastIndexOf('\n', authAllow - 1) - 200, authAllow);
+  assert.ok(/nestPending/.test(authLine), 'the auth allow checks nestPending');
 });
