@@ -75,6 +75,15 @@ Base commit c53f2de66 (HEAD before plan 412-05). Each item below shows the same 
 - The class-m sweep (every tests/*.cjs that names class-m-brain-smoke or theo-method-pin) has 2 failures. Each shows the same failure lines in a clean worktree at 49697bdc9 (the red commit, no code change): tests/test-252-guard-census.cjs census.1 and census.5b (recorded under 412-01) and tests/test-l8g-theo-bare.cjs A4 (recorded under 412-02). Plan 412-10 did not cause them and did not fix them.
 - Open, not a failure: the committed data/theo-method-pin.json has no nest_contract until plan 18. On a live run, theo-method-pin-live warns "canon sha not pinned" and section-job-canon-drift reports "not comparable (no pinned sections)". Both are true until plan 18 writes the pin.
 
+## From plan 412-12 (2026-12-16)
+
+Pre-existing failures. Each one shows the same failing arms in a clean worktree at 61ca761c5 (the commit before plan 412-12). Plan 412-12 did not cause them and did not fix them.
+
+- tests/test-36925-brief-wiring.cjs BW2, BW3, BW4, BW5: the on-stop hook passes its 3000 ms budget on this machine (15 s at HEAD, 39 s at the base), so the settling stop does not finish. The base run also timed out at 280 s.
+- tests/test-brain-md-tier-rise.cjs NAV-02 "with BRAIN.md present, brain_md_tier_mode rises above tier_0".
+- tests/test-36925-next-move.cjs X5 (recorded under 412-01).
+- Load-dependent, pass when run alone: tests/test-36925-injection.cjs J6 and tests/test-36925-practical.cjs P2 and P6 failed only inside the parallel test-36925 sweep; tests/test-3692-theo-verdict.cjs V6 (p95 timing, recorded under 412-09).
+
 ## 412 sweep at plan 16
 
 From plan 412-11 (2026-12-16). Codex round 1 (the only round, owner direction 2026-12-16) found 0 Blockers. Plan 412-11 did not fix the 3 Majors and 2 Minors below. Full text: reviews/412-11-codex.md. Line numbers are at 738f6fae1.
@@ -84,3 +93,9 @@ From plan 412-11 (2026-12-16). Codex round 1 (the only round, owner direction 20
 - Major M3 (tests/test-412-calltool-scoped.cjs:532-537, 698-701, 725-745; tests/test-412-destination.cjs:533, 561; tests/test-412-clinical-off.cjs:233, 268, 273): the E6 wire scan (S10) checks a file-local list only. It does not check the scoped body of S12 or the scoped bodies of the destination and clinical suites. Fix: put the classify and auditQueryObject assertion in a shared recording helper that every suite uses.
 - Minor M4 (tests/test-412-calltool-scoped.cjs:590-617): S8 checks selected prov strings only. Fix: use distinct canary values and check every callback-only field on every recorded attempt, the fallback attempt included.
 - Minor M5 (lib/core/brain-client.cjs:4235-4238): the recommendChain docblock names only opts.shape. Fix: document opts.jobScope and opts.onScope.
+
+From plan 412-12 (2026-12-16). Codex round 1 (the only round) found 0 Blockers. Plan 412-12 did not fix the 1 Major and 2 Minors below. Full text: reviews/412-12-codex.md. Line numbers are at 367e0a6b0.
+
+- Major M6 (lib/core/feyminto/theo-ask.cjs:459, lib/core/feyminto/theo-face.cjs:248): the nest_provenance record of a ranked step is kept when the scoped answer is null, a transport failure or a refusal (tier_denied, timeout). The prov can hold scoped_final true and reason null, so the face says the sent line ("put the methods that serve it first") though no scoped answer was kept. Fix: in askTheoForNest, give the record a reason such as no_answer (or skip the sent rule) when res is null or isRefusal(res); in faceJobLine, require a kept answer for the sent line; add a leg with a 403 and a null on both ranked reads.
+- Minor M7 (lib/core/feyminto/theo-face.cjs:252, lib/core/brain-client.cjs:1215): the callTool reason scoped_redirect has no FACE_JOB_LINES key, so the face prints no job line for it. Fix: map scoped_redirect to destination_unverified (or add a key through theo-additive-keys.cjs with an owner-approved text).
+- Minor M8 (lib/core/feyminto/theo-face.cjs:392): the why-it-fits job clause "; this nest's job is <job_id>" stays (kept so the unchanged leg F5 of test-36925-theo-face still names the job). Design 5.8 says the clause is replaced. Fix: drop the clause and change F5 in the same commit, or record the clause as a deliberate local display.
