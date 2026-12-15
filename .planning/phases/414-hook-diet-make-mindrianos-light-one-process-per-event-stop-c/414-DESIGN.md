@@ -1,318 +1,198 @@
 ---
 phase: 414
 kind: EGM Elephant design
-revision: r2 (Goldfish r1 resolved; see egm-review/414-goldfish-r1-resolution.md)
+revision: r3 (small, deletion first; Goldfish r2 resolved in egm-review/414-goldfish-r2-resolution.md)
 date: 2026-12-15
 plugin_head: 5459f7d0d
-reads: 414-CONTEXT.md (OR-414-1..7 and the CTO decision on Stop, LOCKED), 414-RESEARCH.md (R, F and section numbers below point there), egm-review/414-goldfish-r1.md
-canon_parts: [8, 9, 11, 12]
-status: design r2, waiting for Goldfish r2
+reads: 414-CONTEXT.md (OR-414-1..7, CTO decision), 414-RESEARCH.md, egm-review/414-goldfish-r1.md and r2.md with their resolutions
+canon_parts: [9, 11, 12]
+status: design r3, waiting for Goldfish r3
 ---
 
-# 414 Design: one process per event
+# 414 Design r3: a smaller hook diet, deletion first
 
-## Change log r1 to r2
+## Change log r2 to r3
 
-- Stop (3.1): no early exit on `stop_hook_active`; the card check gets the flag and runs its terminal pass (B2). The close-out child has two tiers: a per-turn tier on every Stop in a room session (transcript intake with `MINDRIAN_TRANSCRIPT_PATH`, Part 8 telemetry drain with the Stop payload, recipe offers, ambient, last-session.md, graph catch-up, track-analytics) and a change-gated tier (B1). Room resolution keeps the cwd `.room-root` leg (B3). The lock moves inside `closeOutRoom` and reuses `lib/core/job-lock.cjs` (M1). The change stamp is named (M2). A quiet Stop prints the `silentSuccess` envelope; no guardian "seen" state (M15). Desktop keeps subprocess timeouts (M8). Each close-out step has a surface condition (M7).
-- SessionStart (3.3): no new boot file; the coordinator gains a sequential pre-phase and a reserved block (M3). The install race claim is narrowed (M4).
-- Voice (3.4): automatic revert, a room field on voice rows, a turn index through run options, a compact reset (M5, M6, OR-414-7).
-- New shared module `lib/core/hook-dispatch.cjs` with an event parameter (M11), on top of `lib/core/hook-io.cjs` (M12).
-- No field rollback switch; rollback is a revert of the one wiring commit (M10).
-- Every new hooks.json entry has its exact JSON, timeout and internal deadline (M9).
-- Bash is resolved through `platform.resolveHookShell` (M14).
-- The harness extends `scripts/measure-hook-cold-start.cjs` (M16).
-- Corrected: entry counts (m1), untouched ranges (m2), rulings (m3), post-write line refs (M17, m12), token arithmetic (m9).
+Orchestrator decision 2026-12-15 (CTO, OR-414-1): r2 was too big (0 lines deleted, about 9 new files, 1065 unwired lines kept). r3 keeps 5 moves and drops the rest to a Deferred section.
+- Kept and reshaped: the PostToolUse write dispatcher (now a reuse of `scripts/userprompt-dispatch.cjs` `dispatch()`, no new shared module); the voice cadence with an automatic revert computed from existing per-version rates (no new row field, no stored baseline); the bash hop dropped for write-scope-check by a command-line change only; the fail-closed audit.
+- New: deletion of the Stop `MINDRIAN_MCP_FIRST` branch (measured slower, and it skips conversation intake, section 3.1); deletion of `scripts/gsd-artifact-graph-hook.cjs` (a per-write full reconcile that the session-start reconcile already runs).
+- Dropped (section 6): the Stop close-out rewrite and the detached child, tier A and tier B, the close-out lock and stamp, the SessionStart merge, the in-process derive drain, the agentshield gate, `lib/core/hook-dispatch.cjs`, the close-out helpers, the PreToolUse merge, `run()` on check-card-fire, check-voice-style and write-scope-check.
 
-## 0. Read this first
+## 0. Rulings
 
-### 0.1 Plain picture
+OR-414-1 lightness first. OR-414-2 no block for slowness, a crash or doubt. OR-414-3 EGM. OR-414-4 no Part 8 guard files, no brain-client, no 413 matchers. OR-414-5 measure before and after. OR-414-6 keep the write-scope room isolation. OR-414-7 voice reminder in room sessions on prompt 1, after a compact and every 5th prompt, with an automatic revert. CTO decision on Stop: one close-out code path; r3 meets it by deleting the second (daemon) path on the CLI.
 
-Today every hook is its own program. One reply ends, and 5 programs start. One file is written, and 9 programs start. Each program pays a cold start (about 50 to 130 ms idle, seconds under load, RESEARCH 1.2). The fix is the one Phase 400.5 proved on the prompt event: one program per event, which loads each check as a module and runs them in a fixed order inside itself (RESEARCH F7). Work the user does not need to wait for runs after the turn, in one detached child.
+## 1. Goals
 
-### 0.2 Locked rulings, one line each
+- G1. Fewer hook processes per session, measured (T1).
+- G2. Net shipped lines deleted greater than shipped lines added (T2).
+- G3. Part 9 conversation intake runs on every Stop of a room session, on both values of `MINDRIAN_MCP_FIRST` (T3).
+- G4. No hook in scope refuses a call for slowness, a crash or doubt (T7).
 
-- OR-414-1: lightness first; MCP form second.
-- OR-414-2: no hook blocks because it is slow, crashed or unsure. Kept refusals: a real credential in a web query, a Brain write, the write-scope room isolation.
-- OR-414-3: EGM before plan.
-- OR-414-4: do not touch the Part 8 guard files, brain-client, or the Phase 413 matchers.
-- OR-414-5: measure before and after on an idle host; done only at the stated target.
-- OR-414-6: keep all write-scope room-isolation blocks (bound room, sealed room, loose files in the rooms folder).
-- OR-414-7: voice reminder only in room sessions, on prompt 1, after a compact and every 5th prompt; automatic revert if the glyph-miss rate doubles.
-- CTO decision (Q1): the Stop close-out is one code path, run in a detached child after the turn on the CLI and through `stop_gate_check` on Desktop.
+## 2. Layout
 
-## 1. Goals and non-goals
-
-Goals:
-- G1. At most 1 hook process per event firing for Stop, PostToolUse write and PreToolUse write; 2 for SessionStart.
-- G2. Stop parent wait (the time the host waits for the hook) under 250 ms median idle with no room, under 400 ms with a room, changed or not. The detached child is not in G2.
-- G3. One card owner on Stop, the same on both values of `MINDRIAN_MCP_FIRST`.
-- G4. One close-out code (`closeOutRoom`) for CLI and Desktop, with per-step surface conditions (section 3.1.3) and the skip rule.
-- G5. One census harness in the repo that reports the CPU sum and the user wait.
-
-Non-goals: Part 8 guard logic and its entries; a node port of the bash `session-start` or `post-write` (later phase); JAZ; Canon text; removing `MINDRIAN_MCP_FIRST` (section 7.3).
-
-## 2. Target hook layout
-
-### 2.1 Entries in hooks/hooks.json
-
-| event | before | after | change |
+| event | entries before | after | change |
 |---|---|---|---|
-| SessionStart | 9 | 2 | 8 node entries -> the extended `scripts/sessionstart-coordinator.cjs`; bash `session-start` stays |
-| UserPromptSubmit | 1 | 1 | voice cadence (3.4) |
-| PreToolUse | 6 | 5 | write-scope-check and review-contract-hook -> `scripts/pretool-write-dispatch.cjs` |
-| PostToolUse | 10 | 4 | 7 write entries -> `scripts/posttool-write-dispatch.cjs` |
-| Stop | 5 | 1 | 5 entries -> `scripts/stop-dispatch.cjs` |
-| PreCompact, PostCompact, SessionEnd, FileChanged, CwdChanged, SubagentStop, TaskCompleted | 7 | 7 | unchanged |
-| total | 38 | 20 | |
+| SessionStart | 9 | 9 | none |
+| UserPromptSubmit | 1 | 1 | voice cadence |
+| PreToolUse | 6 | 6 | write-scope-check runs `node` directly |
+| PostToolUse | 10 | 4 | 7 write entries -> 1 dispatcher; gsd-artifact-graph-hook deleted |
+| Stop | 5 | 5 | the flag branches inside on-stop, check-card-fire and ambient-stop are deleted |
+| other 7 events | 7 | 7 | none |
+| total | 38 | 32 | |
 
-RESEARCH 0 and 3.5 said "11 PostToolUse entries"; the file holds 10 (`hooks/hooks.json` 258-359).
+Top-level hook processes per typical session (RESEARCH 1.4 model): PostToolUse write 105 -> 15; everything else unchanged. Total 297 -> 207. Stop children on the owner machine fall because the daemon wake and query (`on-stop` 70-95, 3 `node` launches plus an HTTP round trip) no longer run.
 
-### 2.2 Top-level hook processes per typical session (RESEARCH 1.4 model)
-
-| event | before | after |
-|---|---|---|
-| SessionStart | 9 | 2 |
-| UserPromptSubmit | 20 | 20 |
-| Stop | 100 | 20 |
-| PreToolUse write (15 Write or Edit, 8 Write) | 23 | 15 |
-| PreToolUse other | 12 | 12 |
-| PostToolUse write | 105 | 15 |
-| PostToolUse other | 20 | 20 |
-| other events | 8 | 8 |
-| total | 297 | 112 |
-
-Children are counted separately (T4). A room-session Stop starts 1 detached child; a no-room Stop starts none (3.1.2). The legacy on-stop started up to 24 `node` children per Stop (RESEARCH 3.4).
-
-### 2.3 hooks.json ranges
-
-414 edits only 3-111 (SessionStart), 137-184 (Stop), 197-206 and 247-256 (PreToolUse write), 259-328 (PostToolUse write). Untouched: 112-136, 185-196, 207-246, 329-418.
+hooks.json entries are found by command string, not by line number, at the start of the wiring commit (`grep -n` on each command string), so a 413 edit that shifts lines does not matter.
 
 ## 3. The moves
 
-### 3.0 Shared dispatch rules
+### 3.1 D1: delete the Stop flag branch (CLI)
 
-- New `lib/core/hook-dispatch.cjs`, extracted from `scripts/userprompt-dispatch.cjs` (raceDeadline 141-150, restoreEnv 152-155, hostView 73-101, mergeViews 105-134) with an `event` parameter. Per event: UserPromptSubmit keeps today's rules (block = exit 2 with stderr). Stop: a check stdout of `{decision:'block', ...}` passes through as stdout with exit 0; it does not stop later checks. PreToolUse: a block writes the stdout line first, then stderr, then exits 2 (`write-scope-check.cjs` 331-349). PostToolUse and SessionStart: `additionalContext` joined in check order with `hookEventName` set per event, `systemMessage` joined with a newline. `userprompt-dispatch.cjs` imports the module; `tests/test-400.4-dispatch-parity.cjs` and `tests/test-400.5-dispatch-notes.cjs` guard that its output does not change.
-- Every new `run()` uses `lib/core/hook-io.cjs` (HookExit, makeSink, finishCli, lines 5-55): `run()` never calls `process.exit` and never reads fd 0; the CLI `main()` is `finishCli(run(stdin))` behind `require.main === module`. Precedent: `scripts/intent-classifier.cjs` `run()` (400.4 plan 12, exports 3820-3825).
-- Each dispatcher holds one string-literal `require` per check (for `tests/test-369-hook-require-graph.cjs`).
-- A budget drops output, not time. A synchronous check cannot be preempted (`userprompt-dispatch.cjs` 18-20); the dispatcher deadline sits below the host timeout minus an output reserve so the envelope always goes out. Every spawned child has a spawn timeout with kill; the dispatcher waits on `exit`, never on stdout close.
-- Each dispatcher states "hook plumbing only, not an invocable surface (Canon Part 11)" (as `userprompt-dispatch.cjs` 30), and enters `data/hooks-markers.json` for `lib/mcp/hook-adapter-audit.cjs`.
-- Bash is found through `lib/core/platform.cjs` `resolveHookShell` (491+): Git Bash fixed paths first on Windows. With no bash, the bash step is skipped with a stderr note.
-- Spawned children use `process.execPath`, `windowsHide: true`; detached children also `detached: true`, stdio ignore (except a stdin pipe when stated), `unref()`.
+What: delete `scripts/on-stop` lines 58-148 (the `MINDRIAN_MCP_FIRST` thin adapter); delete the flag no-op in `scripts/check-card-fire.cjs` `main()` (comment 1829-1841, check 1842-1846); delete the stand-down in `scripts/ambient-stop.cjs` (header 26-53, code 108-118); delete the on-stop entry of `data/hooks-markers.json` `_mcpFirst198Migrated` (16-18) and the on-stop budget of `lib/mcp/hook-adapter-audit.cjs` (37-80, the on-stop parts).
 
-### 3.0.1 New hooks.json entries (exact)
+Why:
+- Measured: the flag branch costs 1181 to 3237 ms per Stop against 417 to 1123 ms for the legacy body, no room (RESEARCH 1.3).
+- Part 9 defect, PROVEN in code: on the flag branch the close-out runs in the daemon. `_closeOutMemoryLifecycle` spawns `memory-lifecycle.cjs stop` with the daemon's environment (`lib/mcp/stop-gate-handler.cjs` 119-128), and conversation intake reads only `process.env.MINDRIAN_TRANSCRIPT_PATH` (`scripts/memory-lifecycle.cjs` 271). The daemon never sets it; the Stop hook sets it only in its own process (`on-stop` 44). So on a flag-on CLI no conversation turn reaches room.db from Stop. The legacy body sets it and runs intake (`on-stop` 44, 344-346).
+- One code path per surface: the CLI Stop runs the legacy body for every user; Desktop keeps `stop_gate_check` -> `closeOutRoom` unchanged.
 
-| event | JSON | dispatcher deadline |
+Effect on the owner machine (the only known host with the flag): Stop behaves as it does for every npm user. check-card-fire owns the card (its side-file caps bound the blocks); ambient-stop owns the evaluator. The statusline and the SessionStart coordinator keep their flag branches (out of scope).
+
+Risk: a model that also calls the `stop_gate_check` tool on the CLI (`lib/mcp/runtime-instructions.cjs` 37) runs a second card predicate. This already happens for every user with the flag unset; D1 does not add it (Goldfish r2 M-01, contested in the resolution).
+
+Rollback: revert the D1 commit.
+
+Tests:
+- T3 (Part 9, G3), new `tests/test-414-stop-intake.cjs`: a fixture room, a fixture transcript with 2 new turns, the Stop payload piped into `bash scripts/on-stop` with `MINDRIAN_MCP_FIRST=cli` and then unset; both runs add the new user and assistant fragments to room.db; a third Stop with no new turns adds none.
+- `tests/test-414-stop-flag-gone.cjs`: with `MINDRIAN_MCP_FIRST=cli`, check-card-fire returns the same verdict as with the flag unset on the existing card-fire fixtures, and ambient-stop reaches its evaluator (dry-run capture).
+- The test-198 legs that pin the CLI flag branch are deleted or re-pinned to the legacy body; the plan lists them from `grep -ln MINDRIAN_MCP_FIRST tests/*.cjs` (RESEARCH and r2 review name test-198-stop-gate-retry-ceiling, test-241-guardian-tripolar-parity, test-3551-concurrency among 10).
+
+### 3.2 D2: delete `scripts/gsd-artifact-graph-hook.cjs`
+
+What: delete the file (219 lines) and its hooks.json entry (PostToolUse, command `node "${CLAUDE_PLUGIN_ROOT}/scripts/gsd-artifact-graph-hook.cjs"`), and its legs in `tests/test-261029-qef-hook-timeouts.cjs` and `tests/test-224-resolver-fallback.cjs`.
+
+Why: on every `.planning/*.md` write it runs the FULL idempotent planning reconcile (its header lines 16-23). The session-start reconcile runs the same `reconcilePlanningArtifacts` in one process (`scripts/session-start` 1569-1573, `scripts/session-start-reconcile.cjs`) and is the "universal net" by the hook's own header (12-13). It works only in a repo with `.planning/` (census class C). Effect: planning nodes reach the graph at the next session start, not at the write.
+
+`scripts/memory-artifact-graph-hook.cjs` stays: the room cortex is read mid-session (context_assemble cortex leg), so its immediacy has a reader.
+
+Rollback: revert the D2 commit.
+
+### 3.3 M2: PostToolUse write, 7 processes to 1, by reuse
+
+New `scripts/posttool-write-dispatch.cjs`, about 90 lines, built on the exported `dispatch()` of `scripts/userprompt-dispatch.cjs` (export line 393-397). No new shared module.
+
+Changes to `scripts/userprompt-dispatch.cjs` (byte-identical output for UserPromptSubmit, guarded by `tests/test-400.4-dispatch-parity.cjs` and `tests/test-400.5-dispatch-notes.cjs`):
+- `dispatch(input, opts)` accepts `opts.event` (default `'UserPromptSubmit'`) and passes it to `mergeViews`, which writes it as `hookEventName` (today hard-coded at 131).
+- `dispatch` accepts `opts.deadlineMs` (default `DEADLINE_MS`, 2500) for `stopAt` (168).
+
+The dispatcher:
+1. Reads stdin, takes `tool_input.file_path`, normalises backslashes as `post-write` does (258-271).
+2. Classifies once: inside a `.room-root` tree (walk as `post-write` 25-55); a STATE.md above (379-395, no hop cap, kept for parity); a `*/room/*` or `*/rooms/*` path (360-373); a memory basename. None true: prints `{}` and exits before any check loads.
+3. Calls `dispatch(stdin, {checks, event:'PostToolUse', deadlineMs: 8500})` with checks in this order:
+   - `post-write`: a check whose `run()` spawns `bash scripts/post-write` (bash through `lib/core/platform.cjs` `resolveHookShell`; skipped for kind `wsl-launcher` or no bash) with the same stdin, spawn timeout 5000 ms with kill, stdout collected on `close`; returns `{code:0, stdout, stderr}`.
+   - frontmatter validator, auto-commit, memory-completion-detector, auto-explore fingerprint, memory-artifact-graph-hook: each a `run(input)` export that returns `{code, stdout, stderr}`.
+4. Prints the envelope.
+
+`run()` exports: `frontmatter-schema-validator.cjs`, `async-artifact-auto-commit.cjs`, `auto-explore-fingerprint.cjs` have top-level code today (no `require.main` guard); each moves its body into `run(input)` and keeps a guarded CLI `main()`. `memory-completion-detector.cjs` and `memory-artifact-graph-hook.cjs` already have a guard and exports (224, 254); each gains a small `run()`. None of these five has a `try { } catch` around a verdict, so no HookExit hazard (Goldfish r2 M-12 applied only to write-scope-check, which r3 does not convert).
+
+Effect: the completion detector now reads the final `last-cascade.json` of the same write (RESEARCH R5 fixed). A killed post-write leaves its `pending` record; the detector skips a pending record (detector 56-59).
+
+Wait model: the host waited for the slowest of 7 parallel hooks (RESEARCH 1.4: 132 ms); now it waits for the sum of in-process checks. T5 and T6 guard both cases.
+
+Rollback: revert the M2 wiring commit (the 5 scripts keep working as CLIs).
+
+Tests (`tests/test-414-posttool-dispatch.cjs`): envelope parity against the 6 remaining scripts run one by one in order, for fixtures in `tests/fixtures/414/`: room `.md`, room binary, STATE.md, memory MD, `*/rooms/*` path, a dev-repo source file (no room, no STATE.md above), a Windows-style path; the fast path loads no check module; the detector sees the final record of the same write; a throwing check does not stop later checks; a post-write that hangs past 5 s is killed and the envelope still goes out. Regression: `tests/run-all-400.4.sh`, `tests/run-all-400.5.sh`, `tests/test-369-hook-require-graph.cjs` (one string-literal `require` per check).
+
+### 3.4 M4: voice cadence (OR-414-7) with an automatic revert from existing data
+
+Rule, `lib/hmi/larry-identity.cjs` `shouldEmitVoiceReminder(promptText, env, ctx)`:
+- `ctx.mode === 'every'` or `env.MINDRIAN_VOICE_REMINDER === 'every'`: today's rule.
+- Default: emit when `ctx.roomBound` is true and `ctx.promptIndex % 5 === 1` (prompts 1, 6, 11, 16: this design reads "every 5th prompt" as every 5 prompts starting at prompt 1). `promptIndex` null: emit when `roomBound`.
+- `MINDRIAN_VOICE_REMINDER=0`: off.
+- `VERSION` moves from 7 to 8 in the same commit (the template version is the cadence marker for the revert).
+
+Channels:
+- `promptIndex`: the turn marker of `scripts/userprompt-dispatch.cjs` gains `nc`, the count of prompts whose first non-space character is not `/`. `beginTurn` increments it; `writeMarker` (255-265) and `endTurn` (301-308) carry it; `readMarker` tolerates its absence (old markers). `dispatch` passes `{promptIndex: nc}` in the run options (199).
+- Compact reset: the SessionStart coordinator, when its stdin payload has `source: 'compact'`, creates the empty file `~/.mindrian/userprompt-turns/<session>.compact` (its only writer). `beginTurn` sees it, sets `nc` to 0 before incrementing, and deletes it. The coordinator reads stdin for this (today it reads none, 225-237).
+- `roomBound`: in `scripts/intent-classifier.cjs` the session room resolution (`resolveSessionRoomDir`, 1201, called at 3898) moves above `emitVoiceReminder` (3856), and its result is reused by the navigation block. The voice line keeps its D-16 place (right after `main()`, before GRAPH FINDINGS, 3828-3831). Null or the no-room sentinel means not bound.
+
+Automatic revert:
+- `lib/hmi/voice-style-log.cjs` already computes per-template-version rates (`computeRates`, 289-323) from `readVoiceStyleRows` (268).
+- One check at SessionStart, as a coordinator contributor that returns no text (about 30 lines, in `scripts/sessionstart-coordinator.cjs`): read the rows, take `voice-glyph-present` for version 8 and version 7. Revert when version 8 has at least 200 evaluated turns and at least 5 glyph misses, and its rate is more than 2 times the version 7 rate. Revert = write `~/.mindrian/voice-reminder-mode.json` `{mode:'every', at, v8_rate, v7_rate}`; the prompt hook reads it (absent file = cadence). The file has one writer and no stored baseline; the baseline is the live version 7 rate from rows that exist today (RESEARCH 6.4: 487 + 6246 evaluated, 0.6 to 0.8 %).
+- Known limit, stated: version 7 rows mix room and no-room sessions; there is no room field and r3 adds none. A wrong revert costs only the old 75 tokens per prompt.
+
+Saving: a 20-turn room session sends 4 lines, saving 1200 tokens; a no-room session sends 0, saving 1500.
+
+Tests (`tests/test-414-voice-cadence.cjs`): truth table (bound, index 1 to 20, null index, compact reset, modes, env); revert at 2.1 times and not at 1.9 times; not under 200 evaluated or under 5 misses; the D-16 order (voice line before GRAPH FINDINGS); `tests/test-3696-operation-doctrine.cjs` and the larry-identity carrier tests stay green.
+
+### 3.5 M5: write-scope-check without the bash hop
+
+hooks.json PreToolUse command `"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd" write-scope-check` -> `node "${CLAUDE_PLUGIN_ROOT}/scripts/write-scope-check.cjs"`; delete the 12-line bash wrapper `scripts/write-scope-check`. No code change in `write-scope-check.cjs`.
+
+Windows: `node` direct is the form 30 other entries already use. On Windows without Git Bash the guard runs for the first time (`run-hook.cmd` 54-56 exited 0 there) and can block a cross-room write: this is OR-414-6 isolation working. Stated as a decided cross-platform change.
+
+Test: `tests/test-414-write-scope-direct.cjs` runs the 4 verdict fixtures and the allow fixtures through the new command and the old one and compares exit code, stdout and stderr.
+
+### 3.6 M7: fail-closed audit
+
+`tests/test-414-no-fail-closed.cjs` scans every script named in hooks.json (excluding the q02 and 412 files of RESEARCH 9) for `exit(2)`, `exitCode = 2`, `permissionDecision` and `decision: 'block'`, and allows them only on named verdict paths: write-scope verdicts, review-contract enforce mode, card-fire intercept, card-before-answer deny, admin-command gate. RESEARCH 7 found no other path today.
+
+## 4. What keeps blocking
+
+Unchanged from r2 section 4: write-scope verdicts (OR-414-6), card-fire intercept, card-before-answer deny, admin-command gate, review-contract enforce (off), web credential hit and brain_write (q02 files).
+
+## 5. Measurement and acceptance
+
+Harness: `scripts/measure-hook-cold-start.cjs` (reads hooks.json, sandboxes HOME, n runs, p50 and p95). Additions for 414 (contract; mechanics in the plan): the payloads and fixtures of `tests/fixtures/414/`; both flag values; the 1-minute load average recorded, and a run counts as idle only at 1.0 or less on 12 cores; the session model of RESEARCH 1.4. `tests/fixtures/369/hook-cold-start-baseline.json` is regenerated in the wiring commit.
+
+| id | metric | target |
 |---|---|---|
-| SessionStart | `{"matcher":"startup|clear|compact","hooks":[{"type":"command","command":"node \"${CLAUDE_PLUGIN_ROOT}/scripts/sessionstart-coordinator.cjs\"","timeout":190,"async":false,"statusMessage":"Loading room context..."}]}` | pre-phase: npm reconcile its own 150 s budget only when out of sync, preflight 10 s; then the coordinator 35 s |
-| SessionStart | the `session-start` entry, unchanged (timeout 180) | n/a |
-| Stop | `{"hooks":[{"type":"command","command":"node \"${CLAUDE_PLUGIN_ROOT}/scripts/stop-dispatch.cjs\"","timeout":10}]}` | 8000 ms, reserve 200 ms |
-| PreToolUse | `{"matcher":"Write|Edit|MultiEdit","hooks":[{"type":"command","command":"node \"${CLAUDE_PLUGIN_ROOT}/scripts/pretool-write-dispatch.cjs\"","timeout":5}]}` | 4000 ms, reserve 100 ms |
-| PostToolUse | `{"matcher":"Write|Edit|MultiEdit","hooks":[{"type":"command","command":"node \"${CLAUDE_PLUGIN_ROOT}/scripts/posttool-write-dispatch.cjs\"","timeout":10}]}` | 8500 ms, reserve 200 ms; post-write child spawn timeout 5000 ms |
+| T1 | top-level hook processes per session | before (Wave 0, expected 297) minus 90 or more; after expected 207 |
+| T2 | shipped lines | deleted greater than added; both reported from `git diff --numstat` over non-test files |
+| T3 | Part 9 intake | `tests/test-414-stop-intake.cjs` green on both flag values |
+| T4 | Stop wait p50, no room, flag cli | at or below the flag-unset Wave 0 value |
+| T5 | write wait p50, dev-repo file | 100 ms or less |
+| T6 | write wait p50, room `.md` file | at or below Wave 0 (today the slowest of 7) |
+| T7 | fail-closed audit | green |
+| T8 | reminder tokens per 20-turn session | 0 no room, 300 room |
 
-### 3.1 M1: Stop, 5 processes to 1
+Line ledger (ASSUMED estimates; the plan counts exactly):
 
-#### 3.1.1 `scripts/stop-dispatch.cjs` (parent; the host waits for it)
-
-1. Read stdin once. No early exit on `stop_hook_active` (B2).
-2. Card check: `run(input, {transcriptTail})` of `scripts/check-card-fire.cjs`, on both flag values. The `isMcpFirst('cli')` no-op (line 1845) stays in the legacy `main()` only. With `stop_hook_active: true` the terminal pass at 1865-1879 runs (clears both counters, consumes reached-gate records). A block yields `{decision:'block', reason, systemMessage}` with the 402 K4 texts; it does not cancel steps 3 to 5.
-3. Voice log: `run()` of `scripts/check-voice-style.cjs`, on every Stop including `stop_hook_active` (today's behaviour, lines 259-322). The transcript tail is read once (`lib/hmi/turn-text.cjs`) and passed to steps 2 and 3. If the voice leg is skipped by the deadline, the dispatcher appends one `voice-turn-skipped` row so the rate (3.4) does not count it.
-4. Resolve rooms once, before any use (B3):
-   - derive room: `resolveRoomDir()` exported by `scripts/gsd-graph-derive-sweep.cjs` (77-90: cwd `.room-root` walk-up, then registry active), unchanged; then `enqueueDerive(roomDir)` (137).
-   - close-out room: `resolveSessionRoom({sessionId, cwd: payload.cwd, requireOwnership: true})` of `lib/core/resolve-active-room.cjs` (legs: session binding, `.room-root` at or above cwd, registry active with the ownership gate; 450-500). This is the precedence the F.1 card already uses (400.4 plan 14). It differs from on-stop's bash `resolve-room "$PWD"` only when another live session owns the registry active room; then no close-out runs for this session, which is the bleed fix of that RCA.
-5. If a close-out room resolved, spawn one detached child `scripts/stop-closeout.cjs --room <dir> --session <id> --transcript <path> --stop-hook-active <bool>` with the Stop payload piped on stdin, and return. If no room resolved, spawn nothing; queued Part 8 telemetry is drained by the `--sweep` that SessionStart already starts (`part8-egress-telemetry-drain.cjs` header 14-17). Decided timing change: in a no-room session the drain waits for the next session start.
-6. Output: a card block prints the block envelope. Every other Stop prints exactly `{"continue":true,"suppressOutput":true}` (the `silentSuccess` shape, `check-card-fire.cjs` 1510-1511). No per-turn `systemMessage` (RESEARCH R11). Decided behaviour changes: the "session snapshot saved ..." line, the "SESSION SUMMARY" voice-tail line (on-stop 353-370, 655-667) and the per-turn guardian line are gone. The guardian report still reaches the user through SessionStart and heal (`feynman-minto-guardian.cjs` session-start check, `heal-command.cjs` 761-769).
-
-#### 3.1.2 `scripts/stop-closeout.cjs` (detached child, CLI only)
-
-Sets `MINDRIAN_TRANSCRIPT_PATH` from `--transcript` and calls `closeOutRoom(room, session, {surface:'cli', transcriptPath, stopHookActive, stopPayload})`. Exits 0 on every path.
-
-#### 3.1.3 `closeOutRoom` in `lib/mcp/stop-gate-handler.cjs` (one code, two surfaces)
-
-Tier A, every call, no lock (each step already writes through its own lock or is append-only):
-
-| # | step | source today | CLI child | Desktop `stop_gate_check` |
-|---|---|---|---|---|
-| A1 | memory-lifecycle stop (transcript intake, summary upsert, voice_log row) | handler 119-128; on-stop 344-346 | spawn `memory-lifecycle.cjs stop <room>` with `MINDRIAN_TRANSCRIPT_PATH` set (the script has no exports and no `require.main` guard, so it stays a child; it holds no user wait) | `execFileSync` 2 s, as today (M8); intake is a no-op without a transcript |
-| A2 | recipe offers | handler 407-423 | yes | yes |
-| A3 | Part 8 telemetry drain, Stop payload on stdin | on-stop 53 | spawn `part8-egress-telemetry-drain.cjs --stop` (file not edited, OR-414-4) | no: the Part 8 hook that fills the queue runs only where hooks run |
-| A4 | graph catch-up | on-stop 56 | detached spawn, as today | no: every governed MCP call already spawns it (`lib/mcp/graph-catchup-spawn.cjs` 4-7, 106) |
-| A5 | last-session.md with the session baseline stamp | on-stop 228-337 | yes, node port `lib/core/closeout-last-session.cjs`, same template | yes (needs no transcript) |
-| A6 | track-analytics session-stop | on-stop 160 | spawn via `resolveHookShell`; skip with no bash | no (bash) |
-| A7 | ambient trigger | handler 247-255 | yes, skipped when `stopHookActive` (`ambient-stop.cjs` 134-137) | yes |
-| A8 | Eureka fire-once | handler 280-302 | yes | yes |
-
-Tier B, change-gated, under the lock:
-- Lock: `lib/core/job-lock.cjs` `acquire(<room>/.mindrian/closeout.lock)` (O_EXCL, pid liveness, boot guard, heartbeat; no age reclaim, lines 14-30). Taken inside `closeOutRoom`, so the CLI child and `stop_gate_check` share it. Not acquired means skip tier B and leave the stamp unchanged; the next close-out sees the change and runs (M2). Tier B runs only when `<room>/.mindrian/` exists; no step creates `.mindrian` for the lock (on-stop-state DD-2, 64-69).
-- Change check `lib/core/closeout-change.cjs`: one bounded walk with the prune list of `scripts/on-stop-state` 28-60 (hidden entries pruned; plugin-generated files FEYNMAN.md, MINTO.md, BRIEF.md, MEETINGS-INTELLIGENCE.md, action-items.md, TEAM-STATE.md ignored; ROOM.md and USER.md also ignored here because tier B itself rewrites ROOM.md through recompile, handler 304-318). Compared against the stamp `<room>/.mindrian/closeout-stamp.json` `{v:1, at_ms, session_id}`, written by tier B after success. Kept triggers from on-stop-state: STATE.md missing or empty, rooms registry newer than STATE.md, STATE.md older than 24 h (43-69).
-- Order (on-stop order, m8): B1 STATE.md compute-state (CLI child: synchronous under the lock via `resolveHookShell`, no 2 s cap, no detach since the child is already detached; Desktop: synchronous `execFileSync` 2 s as today, but only when the check says changed); B2 recompile (in-process, 304-323); B3 folder-memory snapshot (336-390); B4 BRIEF.md render with `MINDRIAN_BRIEF_ONSTOP_BUDGET_MS` (on-stop 514-552; CLI child only, so Desktop is not slower); B5 student learning-progress and user archetype (on-stop 164-226; node port `lib/core/closeout-learning-progress.cjs`; both surfaces); B6 guardian (CLI child: in-process require of `feynman-minto-guardian.cjs` exports 676; Desktop: `execFileSync` 3 s as today, M8); write the stamp.
-- Dropped, decided: the voice-tail summary line (no reader after the turn; m6).
-
-Desktop latency: `stop_gate_check` on an unchanged room skips tier B, so it is faster than today; on a changed room it runs the same steps as today plus B5 (a few file reads). Row T7 in section 5.
-
-#### 3.1.4 Risks, tests
-
-- K1. STATE.md is written after the turn. on-stop-state already detaches it on the flag-off path (19-23). Test T-M1-4.
-- K2. Owner machine loses the daemon in-memory dedup (handler 532-538, 712-724); the side-file caps of check-card-fire bound the blocks, as for every npm user.
-- K4. Two sessions in one room: tier A runs for both; tier B runs once per change (lock plus stamp).
-- K5. Windows: survival of a detached child after the hook process exits is UNVERIFIED (Phase 367 S1 covered the MCP server only). GUESS: it survives with `detached: true`. Test on the Windows leg before release; if it fails, the CLI child runs tier A and B synchronously on Windows only.
-
-Tests (fixtures in `tests/fixtures/414/`):
-- T-M1-1 parity: for each check-card-fire fixture transcript, the dispatcher's card result equals `check-card-fire.cjs main()` with the flag unset.
-- T-M1-2 one owner: same card result with `MINDRIAN_MCP_FIRST=cli` and unset.
-- T-M1-3 terminal pass: a block, then a `stop_hook_active: true` Stop clears both counters and consumes the reached-gate records (K4-R4).
-- T-M1-4 chat-only turn: unchanged room, new transcript turns; the child ingests the turns into room.db, drains a queued telemetry row, writes last-session.md, and skips tier B.
-- T-M1-5 changed room: tier B files (STATE.md, session-snapshot.json, minto-stale.json, BRIEF.md, invariant-report.json, learning-progress.md) match the legacy on-stop, timestamps masked.
-- T-M1-6 Desktop: `stop_gate_check` on the same fixtures writes the tier A and B files of its surface column.
-- T-M1-7 concurrency: the child and `stop_gate_check` on one room; tier B runs once, the stamp is written once, no error.
-- T-M1-8 resolvers: cwd in room A with registry active B owned by another live session; no binding with cwd in a room; a sub-room cwd (derive enqueues the sub-room).
-- T-M1-9 deadline: an async stub over budget and a sync stub over budget; exit 0, envelope present, no block.
-- T-M1-10 quiet output: a non-block Stop prints exactly `{"continue":true,"suppressOutput":true}`.
-
-Rollback: revert the one wiring commit (Wave 2). The old scripts stay in the tree, unwired, for 1 release.
-
-### 3.2 M2: PostToolUse write, 7 processes to 1
-
-`scripts/posttool-write-dispatch.cjs`:
-1. Read stdin; take `tool_input.file_path`.
-2. Classify once: `inRoom` (`.room-root` walk, 12 hops, drive and UNC stops, `post-write` 25-55); `hasStateMd` (the STATE.md walk, `post-write` 379-395; no hop cap, kept for parity, so in this repo a `.planning/*.md` write runs the cascade as it does today); `roomsPath` (`*/room/*` or `*/rooms/*`, `post-write` 360-373); `isPlanningMd`; `isMemoryMd`. All false: print `{}` and exit before any check module loads.
-3. If `inRoom`, `hasStateMd` or `roomsPath`: spawn `bash scripts/post-write` (through `resolveHookShell`) with the same stdin, spawn timeout 5000 ms with kill, wait on `exit`. A killed post-write leaves its `pending` record; the completion detector skips a pending record (detector 56-59), so nothing is counted wrongly.
-4. Then in order: frontmatter validator, auto-commit, memory-completion-detector, auto-explore fingerprint (`run()` each). The detector now reads the final record of the same write (fixes RESEARCH R5).
-5. `isPlanningMd`: gsd-artifact-graph `run()`. `isMemoryMd`: memory-artifact-graph `run()`.
-6. One envelope.
-
-Risks: K6 the write wait is the sum of the checks in-process (GUESS under 300 ms idle for a room file; measured in Wave 3). K7 completions count at once (intended, Phase 103-05). post-write's foreground can wait 11 to 14 s on write.lock (m4); the 5 s kill bounds the hook.
-
-Tests: T-M2-1 envelope parity against the 7 old scripts run in order, fixtures: room `.md`, room binary, STATE.md, `.planning/x.md` under a STATE.md, memory MD, a `*/rooms/*` path, a dev-repo source file (`scripts/x.cjs` in a git repo with no room and no STATE.md above). T-M2-2 the fast path loads no check module. T-M2-3 the detector sees the final record of the same write. T-M2-4 a throwing check does not stop later checks. T-M2-5 a post-write that hangs past 5 s is killed and the envelope still goes out.
-
-### 3.3 M3: SessionStart, 9 processes to 2
-
-Extend `scripts/sessionstart-coordinator.cjs` (no new boot file):
-- Export `run(input)` that returns the envelope and never exits; `main()` wraps it (today `main()` exits at 232, 236).
-- Pre-phase, sequential, on both flag values: npm reconcile (`run()` export; its own budget), then post-update preflight (`run()` export, 10 s). Preflight's `systemMessage` banner is kept in the envelope (preflight 317, 337).
-- Then today's path: `runAll()` (contributors in parallel through `Promise.all`, 1500 ms cap each, 2000-char compressor, coordinator 121-152) or `runThinAdapter()` under the flag (189-223).
-- Reserved block, on both flag values, outside the compressor, after the main body: pending breakthrough, pending ambiguous, agentshield (run only when the plugin version differs from the version of its last scan). Each is a `run()` with its 1500 ms cap, output kept byte for byte.
-- Background, on both flag values: reference-now seed and the derive drain (both requireable today, 133 and 995) start after the envelope is computed and before exit, in-process, with a 3 s cap.
-- `lib/sessionstart/precedence-ladder.cjs` is unchanged (the new legs are not ladder contributors).
-
-M4 residual: the bash `session-start` stays a parallel entry, so on the first session after a version change it may load modules while `npm install` runs. The race between the 8 node hooks is fixed; the `session-start` race remains until its port (later phase). Section 6 says so.
-
-Tests: T-M3-1 byte parity per old hook output (pre-phase, contributors, reserved block); T-M3-2 order trace (reconcile first); T-M3-3 agentshield skipped on an unchanged version; T-M3-4 the reserved block and the pre-phase appear under `MINDRIAN_MCP_FIRST=cli`.
-
-### 3.4 M4: voice reminder (OR-414-7)
-
-Rule (`lib/hmi/larry-identity.cjs` `shouldEmitVoiceReminder`, new inputs `roomBound`, `promptIndex`, `mode`):
-- `mode` `every`: today's rule.
-- `mode` `cadence` (default): emit when `roomBound` and `promptIndex % 5 === 1`. `promptIndex` counts non-command prompts of the session from 1. A compact resets it to 0, so the next prompt is 1 and emits.
-- `promptIndex` null (no session id, marker write failed): emit when `roomBound`.
-- `MINDRIAN_VOICE_REMINDER=0` turns it off; `=every` forces `every`.
-
-Channels (M6):
-- `scripts/userprompt-dispatch.cjs`: the turn marker gains `nc` (non-command prompt count), written by `writeMarker` (255-265) and read by `readMarker` (243-253, extra field tolerated); `beginTurn` increments `nc` only for a prompt whose first non-space character is not `/`; the dispatcher passes `{promptIndex: nc}` in the run options (199).
-- Compact reset: the SessionStart coordinator, when the payload `source` is `compact`, sets `nc` to 0 in `~/.mindrian/userprompt-turns/<session>.json`.
-- `roomBound`: `scripts/intent-classifier.cjs` already resolves the session room (resolveSessionRoomDir with cwd and ownership, line 1201, used near 3880). The voice line moves after that resolution and uses its result (null or the no-room sentinel means not bound).
-
-Automatic revert (M5):
-- Voice rows gain `room_bound: true|false` (`lib/hmi/voice-style-log.cjs` row builder 290-301), set by the Stop dispatcher from the close-out room resolution.
-- Check: `lib/hmi/voice-reminder-guard.cjs`, run by the SessionStart coordinator as a background step. It reads `~/.mindrian/voice-style.jsonl` (tail 5 MB), takes room-bound rows since the mode switch time, needs at least 100 `voice-turn-evaluated` rows, and computes `voice-glyph-present / voice-turn-evaluated`. Baseline: the same ratio over the last 500 room-bound rows written under `every`, stored once in `~/.mindrian/voice-reminder-mode.json` at the switch; if fewer than 100 such rows exist, baseline 0.8 % (RESEARCH 6.4). If the rate is more than 2 times the baseline, it writes `mode: every` with the reason and the time. The mode file is read by the prompt hook (one small file read).
-- Skipped voice evaluations are logged as `voice-turn-skipped` and never enter the rate.
-
-Saving: a 20-turn room session sends 4 lines (prompts 1, 6, 11, 16), saving 16 x 75 = 1200 tokens; a no-room session sends 0, saving 1500.
-
-Tests: T-M4-1 truth table (bound, index, null index, compact reset, modes, env); T-M4-2 the guard flips to `every` on a fixture log at 2.1 times baseline and not at 1.9 times, and not under 100 samples; T-M4-3 the larry-identity carrier tests and `tests/test-3696-operation-doctrine.cjs` stay green.
-
-### 3.5 M5: no bash hop
-
-M6 calls node directly for the write guard. Stop and PostToolUse lose the hop through M1 and M2; bash remains inside `post-write` and `compute-state`, resolved through `resolveHookShell`. Bash scripts of other events stay. Cross-platform effect: on Windows without Git Bash, write-scope-check starts to run and can block a cross-room write that was silently allowed (RESEARCH R7); this is OR-414-6 isolation working. The bash-only steps (post-write cascade, compute-state, track-analytics) skip with a note there.
-
-### 3.6 M6: PreToolUse write, 2 processes to 1
-
-`scripts/pretool-write-dispatch.cjs`: write-scope-check `run()` (all 4 verdicts kept per OR-414-6; output order stdout line, stderr, exit 2); on allow and tool `Write`, review-contract-hook `run()`. A throw in either check allows.
-
-Tests: T-M6-1 the 4 verdicts and the allow paths give the same exit code, stdout and stderr as the old hook; T-M6-2 review-contract runs only for Write; T-M6-3 a throw allows.
-
-### 3.7 M7: fail-closed audit
-
-T-M7-1 scans the 3 new dispatchers and the coordinator for `exit(2)`, `exitCode = 2`, `permissionDecision` and `decision: 'block'` and allows them only on the named verdict paths: write-scope verdicts, review-contract enforce mode, card-fire intercept.
-
-## 4. What keeps blocking, and why (OR-414-2, OR-414-6)
-
-| site | stays | why |
+| change | shipped lines added | shipped lines deleted |
 |---|---|---|
-| write-scope: sealed room, rooms-root file, outside bound set, not active room | yes | OR-414-6 |
-| card-fire intercept (Stop `decision: block`) | yes | continues the turn so a card shows; refuses no call; capped; silent on error |
-| card-before-answer deny | yes, untouched | Part 9 human answer; fail-open; no server record keyed by gate (RESEARCH 5) |
-| admin-command gate | yes, untouched | positive verdict; fail-open |
-| review-contract enforce | yes, off today | owner switch O6B |
-| web credential hit, brain_write | yes, untouched | OR-414-2; q02 files |
+| D1 on-stop branch, check-card-fire no-op, ambient-stop stand-down, hooks-markers entry, adapter-audit budget | 0 | about 175 |
+| D2 gsd-artifact-graph-hook.cjs | 0 | 219 |
+| M5 bash wrapper | 0 | 12 |
+| hooks.json (7 write entries and the gsd entry out, 1 in) | about 10 | about 70 |
+| M2 dispatcher, 5 `run()` exports, 2 options in userprompt-dispatch | about 200 | 0 |
+| M4 rule, marker `nc`, compact file, resolution move, revert contributor | about 75 | 0 |
+| total | about 285 | about 476 |
 
-## 5. Measurement plan and target (OR-414-5)
+Tests are reported apart: deleted flag-branch and gsd-hook legs, added 5 test files.
 
-### 5.1 Harness
+## 6. Deferred (not in 414)
 
-Extend `scripts/measure-hook-cold-start.cjs` (369 plan 03; it already reads hooks.json, sandboxes HOME and rooms home, spawns each command n times and reports p50, p95, max). Additions, as a contract (mechanics go to the plan):
-- payloads and a fixture room committed in `tests/fixtures/414/`, including a 2 MiB fixture transcript and a no-room case;
-- both values of `MINDRIAN_MCP_FIRST`;
-- an idle gate with the load recorded before and after; a loaded run is marked, never reported as idle;
-- child exec counts from a `NODE_OPTIONS=--require` preload that logs `child_process` spawns (catches `process.execPath`) plus a PATH shim for bash-launched commands;
-- the session model of RESEARCH 1.4; output: top-level processes, child execs, CPU sum, user wait (max of parallel sync hooks per event, summed over firings), injected tokens (chars / 4);
-- the Stop rows split into parent wait and child time.
-- `tests/fixtures/369/hook-cold-start-baseline.json` is regenerated in the Wave 2 commit.
+- The Stop merge into one process, the close-out rewrite, the detached child, tiers, lock and stamp (r1 and r2 3.1).
+- The SessionStart merge and the npm reconcile order (r2 3.3), including the R6 install race.
+- The in-process derive drain; the agentshield once-per-version gate.
+- A shared dispatch module; the PreToolUse write merge.
+- The node ports of `session-start` and `post-write`.
+- The `MINDRIAN_MCP_FIRST` branches of the statusline and the SessionStart coordinator.
 
-### 5.2 Targets
+## 7. Sequencing and rollback
 
-Wave 0 measures the baseline at HEAD, idle. The r2 column is a reference only (load 3.8, flag cli, no room).
-
-| id | metric | r2 reference | target (idle, both flag values) |
-|---|---|---|---|
-| T1 | top-level hook processes per session | 297 | 115 or fewer |
-| T2 | user wait per session, no room | 94.1 s | 30 % of the Wave 0 baseline or less |
-| T3a | Stop parent wait, median, no room | 3841 ms (flag cli) | 250 ms or less |
-| T3b | Stop parent wait, median, room unchanged | not measured | 400 ms or less |
-| T3c | Stop parent wait, median, room changed | not measured | 400 ms or less (tier B is in the child) |
-| T4 | child execs per session, room fixture | not measured | 40 % of the Wave 0 baseline or less |
-| T5 | reminder tokens per 20-turn session | 1500 | 0 no room; 300 room |
-| T6 | write wait, dev-repo source file | 132 ms | 100 ms or less |
-| T7 | `stop_gate_check` latency, room unchanged | Wave 0 | at or below Wave 0 |
-
-Done rule: T1, T2, T3a to T3c, T6 and T7 met on both flag values; T4 met on the room fixture; T5 checked once; every parity test green.
-
-## 6. Three-surface effect
-
-| move | CLI and Desktop Code local | Cowork | Desktop chat |
-|---|---|---|---|
-| M1 Stop | parent wait drops; one card owner; tier A every turn; tier B after the turn | same (GUESS: bash present in the VM) | `stop_gate_check` gains the skip rule, last-session.md, learning-progress and the shared lock; never slower on an unchanged room (T7) |
-| M2 write | wait drops; completion race fixed | same | none |
-| M3 boot | fewer processes; node-hook install race fixed; `session-start` race remains (M4 residual) | same | none |
-| M4 reminder | fewer tokens; automatic revert | same | none |
-| M5, M6 | node direct; Windows without bash gains the write guard | none | none |
-
-## 7. Sequencing
-
-### 7.1 Waves
-
-- Wave 0: harness extension and the idle baseline. Touches `scripts/measure-hook-cold-start.cjs`, `tests/fixtures/414/`.
-- Wave 1 (parallel with 412 and 413): `lib/core/hook-dispatch.cjs`, the `run()` exports, the 3 dispatchers, the coordinator extension, `stop-closeout.cjs`, `closeOutRoom` changes, the closeout helpers, the voice changes. No hooks.json edit. Before Wave 1, re-check the 413 plan file list for `stop-gate-handler.cjs`, `intent-classifier.cjs`, `userprompt-dispatch.cjs` and `sessionstart-coordinator.cjs`.
-- Wave 2: one wiring commit on the ranges of 2.3, after q02 has its SUMMARY and its last hooks.json commit, and after the 413 commit that edits hooks.json lines 208 and 340. The same commit moves the hooks.json pins of the 70 tests (RESEARCH 8; the plan lists them from `grep -l hooks.json tests/*.cjs`), updates `data/hooks-markers.json`, `data/arbitration-rule-catalogue.json` (74, 87, 100, 126) and the 369 baseline.
-- Wave 3: after-measure; the SUMMARY records T1 to T7.
-
-### 7.2 Rollback
-
-Revert the Wave 2 commit. The old scripts stay unwired for 1 release; their own unit tests stay (they now call `run()`); a later phase deletes them.
-
-### 7.3 What `MINDRIAN_MCP_FIRST=cli` still controls after 414
-
-The statusline dispatch and the coordinator thin adapter. On Stop it no longer changes anything: the on-stop flag branch (58-148) is unwired code, removed with on-stop in the later phase.
+- Wave 0: harness additions and the idle baseline.
+- Wave 1, one commit per move (D1, D2, M2 code, M4, M5): each is independent and each rolls back by its own revert. M2 code lands without wiring.
+- Wave 2: the hooks.json commit (M2 wiring, D2 entry, M5 command), after q02 has its SUMMARY. If 413 has not landed, go ahead; entries are found by command string. The same commit re-pins the hooks.json tests and regenerates the 369 baseline. `data/arbitration-rule-catalogue.json` needs no change: the Stop entries and their scripts stay (test-346 lines 221-230 still hold).
+- Wave 3: after-measure; SUMMARY records T1 to T8 and the line ledger.
 
 ## 8. Files
 
-Create: `lib/core/hook-dispatch.cjs`, `scripts/stop-dispatch.cjs`, `scripts/stop-closeout.cjs`, `scripts/posttool-write-dispatch.cjs`, `scripts/pretool-write-dispatch.cjs`, `lib/core/closeout-change.cjs`, `lib/core/closeout-last-session.cjs`, `lib/core/closeout-learning-progress.cjs`, `lib/hmi/voice-reminder-guard.cjs`, `tests/fixtures/414/*`, the tests of section 3, `tests/run-all-414.sh`.
-
-Modify, add `run()` through hook-io and guard `main()`: `scripts/check-card-fire.cjs`, `scripts/check-voice-style.cjs`, `scripts/frontmatter-schema-validator.cjs`, `scripts/async-artifact-auto-commit.cjs`, `scripts/auto-explore-fingerprint.cjs`, `scripts/review-contract-hook.cjs`, `scripts/write-scope-check.cjs` (top-level `main()` at 459-464), `scripts/memory-completion-detector.cjs`, `scripts/gsd-artifact-graph-hook.cjs`, `scripts/memory-artifact-graph-hook.cjs`, `scripts/gsd-graph-derive-sweep.cjs` (export `resolveRoomDir` already; no change if `enqueueDerive` suffices), `scripts/gsd-graph-derive-drain.cjs`, `scripts/sessionstart-reference-now-seed.cjs`, `scripts/sessionstart-npm-reconcile.cjs`, `scripts/sessionstart-post-update-preflight.cjs`, `scripts/check-pending-breakthrough.cjs`, `scripts/check-pending-ambiguous.cjs`, `scripts/agentshield-sessionstart-scan.cjs`, `scripts/sessionstart-coordinator.cjs`.
-
-Modify, logic: `lib/mcp/stop-gate-handler.cjs`, `scripts/userprompt-dispatch.cjs` (hook-dispatch import, `nc`, run options), `scripts/intent-classifier.cjs` (voice line placement), `lib/hmi/larry-identity.cjs`, `lib/hmi/voice-style-log.cjs` (`room_bound`), `hooks/hooks.json`, `data/hooks-markers.json`, `lib/mcp/hook-adapter-audit.cjs`, `data/arbitration-rule-catalogue.json`, `scripts/measure-hook-cold-start.cjs`, `tests/fixtures/369/hook-cold-start-baseline.json`.
-
+Delete: `scripts/gsd-artifact-graph-hook.cjs`, `scripts/write-scope-check` (bash wrapper).
+Create: `scripts/posttool-write-dispatch.cjs`, `tests/test-414-*.cjs` (5), `tests/fixtures/414/*`, `tests/run-all-414.sh`.
+Modify: `scripts/on-stop`, `scripts/check-card-fire.cjs`, `scripts/ambient-stop.cjs`, `data/hooks-markers.json`, `lib/mcp/hook-adapter-audit.cjs`, `scripts/userprompt-dispatch.cjs`, `scripts/frontmatter-schema-validator.cjs`, `scripts/async-artifact-auto-commit.cjs`, `scripts/auto-explore-fingerprint.cjs`, `scripts/memory-completion-detector.cjs`, `scripts/memory-artifact-graph-hook.cjs`, `lib/hmi/larry-identity.cjs`, `scripts/intent-classifier.cjs`, `scripts/sessionstart-coordinator.cjs`, `hooks/hooks.json`, `scripts/measure-hook-cold-start.cjs`, `tests/fixtures/369/hook-cold-start-baseline.json`, the pinned tests.
 Do not modify: RESEARCH 9 list.
 
 ## 9. Open questions
 
-None. Q1 to Q3 of r1 are answered (OR-414-6, OR-414-7, CTO decision).
+None.
