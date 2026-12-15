@@ -28,3 +28,4 @@ Open: RELEASE-DONE from jsagi-e5 (final Theo sha) -> then the Theo lane may push
 - PRECONDITION: Theo CI (ci.yml job verify) must be green on main first. It is red today on every recent main commit because of 2 pre-existing failures: tests/unit/influence-payload.test.ts (stale influence recompute since Phase 49) and tests/unit/phase42-command-pws-grounding.test.ts (frozen hashes and spans). Fix or quarantine them with a recorded reason, confirm one green run, then switch. Keep autoDeployTrigger "commit" until then.
 - TOOLING: no Render settings tool in the MCP. Expect NEEDS_HUMAN: the owner sets theo-mcp Settings > Build & Deploy > Auto-Deploy = "After CI Checks Pass". No deploy-hook workaround without telling jsagi-e5.
 - Anchor-latency todo stays with jsagi-e5.
+- WRITER-READY received from jsagi-e5 (theo-context 83d2df0 accepts snapshot v1 or v2).
