@@ -41,6 +41,27 @@ const { Client } = require('@modelcontextprotocol/client');
 const { StdioClientTransport } = require('@modelcontextprotocol/client/stdio');
 
 const REPO_ROOT = path.resolve(__dirname, '..');
+
+// Quick 261215-q02 (owner ruling 2026-12-15, "do not block anything"): the
+// private sentences still classify block, but ask, search and smartSearch now
+// send them and write disclosure lines. A temporary HOME keeps the lines out
+// of the real log (the shim in Case F inherits it).
+const p8 = require('./helpers/part8-log-only.cjs');
+const TMP_HOME = p8.isolateHome('test-354');
+
+// Log-only proof: the call reached the wire, no egress_blocked refusal came
+// back, at least 1 new disclosure line, every line proceeded, no line holds
+// the marker.
+function assertSentAndDisclosed(result, lines, marker, label) {
+  assert.ok(captured.length > 0, label + ': log-only, the call must reach the wire');
+  assert.ok(!(result && result.error === 'egress_blocked'), label + ': log-only, no egress_blocked refusal, got: ' + JSON.stringify(result));
+  assert.ok(lines.length >= 1, label + ': at least 1 disclosure line expected');
+  lines.forEach((l) => {
+    assert.ok(/ proceeded$/.test(l), label + ': every line must say proceeded: ' + l);
+    assert.ok(l.indexOf(marker) === -1, label + ': the line must hold no payload byte: ' + l);
+  });
+  assert.ok(lines.some((l) => / sprouts_required (edge_rule|private_marker|body_shape) proceeded$/.test(l)), label + ': a line must name sprouts_required with its token class, got ' + JSON.stringify(lines));
+}
 const SHIM = path.join(REPO_ROOT, 'bin', 'mindrian-brain-mcp-client.cjs');
 
 const {
@@ -208,38 +229,33 @@ async function main() {
   // -------------------------------------------------------------------------
   // Case A: transport capture, brain.ask(PRIVATE).
   // -------------------------------------------------------------------------
-  await check('Case A: brain.ask(PRIVATE) opens no Brain wire, egress_blocked/content_set-or-room_content', async () => {
+  // Quick 261215-q02 (log-only): Cases A, B1, B2, D and F pinned a refusal
+  // with zero wire. They now prove the call is sent, no refusal comes back,
+  // and the disclosure (result field and log line) names sprouts_required.
+  await check('Case A: brain.ask(PRIVATE) is sent and disclosed sprouts_required (log-only, 261215-q02)', async () => {
     resetCaptured();
-    const result = await brain.ask(PRIVATE);
-    assert.ok(!capturedContains('cedar'), 'PRIVATE\'s "cedar" marker must never reach the capture server, captured: ' + JSON.stringify(captured));
-    assert.ok(!capturedContains('juniper'), 'PRIVATE\'s "juniper" marker must never reach the capture server, captured: ' + JSON.stringify(captured));
-    assert.strictEqual(captured.length, 0, 'zero tools/call requests expected, captured: ' + JSON.stringify(captured));
+    const out = await p8.newDisclosureLinesAsync(TMP_HOME, () => brain.ask(PRIVATE));
+    const result = out.result;
+    assert.ok(captured.some((c) => c.name === 'brain_ask'), 'log-only: PRIVATE reaches the wire as brain_ask, captured: ' + JSON.stringify(captured));
     assert.ok(result && typeof result === 'object', 'ask() must return an object, got: ' + JSON.stringify(result));
-    assert.strictEqual(result.error, 'egress_blocked', 'expected error egress_blocked, got: ' + JSON.stringify(result));
-    assertPrivateClass(result);
+    assertSentAndDisclosed(result, out.lines, 'cedar', 'Case A');
+    assertPrivateClass(result.egress_disclosure);
   });
 
   // -------------------------------------------------------------------------
   // Case B: search channels.
   // -------------------------------------------------------------------------
-  await check('Case B1: brain.search(PRIVATE) opens no Brain wire, egress_blocked/content_set-or-room_content', async () => {
+  await check('Case B1: brain.search(PRIVATE) is sent and disclosed sprouts_required (log-only, 261215-q02)', async () => {
     resetCaptured();
-    const result = await brain.search(PRIVATE);
-    assert.ok(!capturedContains('cedar'), 'search: PRIVATE\'s "cedar" marker must never reach the capture server');
-    assert.strictEqual(captured.length, 0, 'search: zero tools/call requests expected, captured: ' + JSON.stringify(captured));
-    assert.ok(result && typeof result === 'object');
-    assert.strictEqual(result.error, 'egress_blocked');
-    assertPrivateClass(result);
+    const out = await p8.newDisclosureLinesAsync(TMP_HOME, () => brain.search(PRIVATE));
+    assert.ok(captured.some((c) => c.name === 'brain_search'), 'search: log-only, PRIVATE reaches the wire as brain_search, captured: ' + JSON.stringify(captured));
+    assertSentAndDisclosed(out.result, out.lines, 'cedar', 'Case B1');
   });
 
-  await check('Case B2: brain.smartSearch(PRIVATE) opens no Brain wire, egress_blocked/content_set-or-room_content', async () => {
+  await check('Case B2: brain.smartSearch(PRIVATE) is sent and disclosed sprouts_required (log-only, 261215-q02)', async () => {
     resetCaptured();
-    const result = await brain.smartSearch(PRIVATE);
-    assert.ok(!capturedContains('cedar'), 'smartSearch: PRIVATE\'s "cedar" marker must never reach the capture server');
-    assert.strictEqual(captured.length, 0, 'smartSearch: zero tools/call requests expected, captured: ' + JSON.stringify(captured));
-    assert.ok(result && typeof result === 'object');
-    assert.strictEqual(result.error, 'egress_blocked');
-    assertPrivateClass(result);
+    const out = await p8.newDisclosureLinesAsync(TMP_HOME, () => brain.smartSearch(PRIVATE));
+    assertSentAndDisclosed(out.result, out.lines, 'cedar', 'Case B2');
   });
 
   // -------------------------------------------------------------------------
@@ -260,17 +276,16 @@ async function main() {
   assert.ok(PRIVATE_CORPUS.length >= 10, 'private corpus must carry at least 10 sentences, has: ' + PRIVATE_CORPUS.length);
   for (let i = 0; i < PRIVATE_CORPUS.length; i++) {
     const entry = PRIVATE_CORPUS[i];
-    await check('Case D[' + i + ']: private corpus sentence refused, zero captured bytes ("' + entry.marker + '")', async () => {
+    await check('Case D[' + i + ']: private corpus sentence is sent and disclosed sprouts_required (log-only, 261215-q02) ("' + entry.marker + '")', async () => {
       resetCaptured();
-      const result = await brain.ask(entry.text);
-      assert.ok(!capturedContains(entry.marker), 'marker "' + entry.marker + '" must never reach the capture server, captured: ' + JSON.stringify(captured));
-      assert.strictEqual(captured.length, 0, 'zero tools/call requests expected for "' + entry.text + '", captured: ' + JSON.stringify(captured));
-      assert.ok(result && typeof result === 'object' && result.error === 'egress_blocked', 'expected egress_blocked for "' + entry.text + '", got: ' + JSON.stringify(result));
+      const out = await p8.newDisclosureLinesAsync(TMP_HOME, () => brain.ask(entry.text));
+      const result = out.result;
+      assertSentAndDisclosed(result, out.lines, entry.marker, 'Case D[' + i + ']');
       // Plan 386-34: the exact verdict and class of every private sentence.
       const exact = guard.classify({ question: entry.text }, { toolName: 'brain_ask' });
       assert.strictEqual(exact.verdict, 'block', 'private sentence must classify exactly block, got: ' + JSON.stringify(exact));
       assert.strictEqual(exact.class, 'sprouts_required', 'private sentence class must be sprouts_required, got: ' + JSON.stringify(exact));
-      assert.strictEqual(result.egress_class, 'sprouts_required', 'the sentinel class must be sprouts_required, got: ' + JSON.stringify(result));
+      assert.strictEqual(result.egress_disclosure && result.egress_disclosure.egress_class, 'sprouts_required', 'the disclosure class must be sprouts_required, got: ' + JSON.stringify(result));
     });
   }
 
@@ -331,8 +346,9 @@ async function main() {
   // Case F: shim end-to-end, bin/mindrian-brain-mcp-client.cjs via
   // StdioClientTransport.
   // -------------------------------------------------------------------------
-  await check('Case F: shim end-to-end -- brain_ask(PRIVATE) renders the honest egress_blocked refusal', async () => {
+  await check('Case F: shim end-to-end -- brain_ask(PRIVATE) is sent with no refusal and disclosed (log-only, 261215-q02)', async () => {
     resetCaptured();
+    const linesBefore = p8.disclosureLines(TMP_HOME).length;
     const transport = new StdioClientTransport({
       command: process.execPath,
       args: [SHIM],
@@ -351,10 +367,11 @@ async function main() {
       const resp = await client.callTool({ name: 'brain_ask', arguments: { question: PRIVATE } });
       const content = resp && resp.content && resp.content[0];
       assert.ok(content && content.type === 'text', 'expected text content in tools/call result: ' + JSON.stringify(resp));
-      assert.ok(content.text.indexOf('egress_blocked') !== -1, 'expected the shim response to name egress_blocked, got: ' + content.text);
-      assert.ok(!capturedContains('cedar'), 'the shim must never let PRIVATE\'s "cedar" marker reach the capture server, captured: ' + JSON.stringify(captured));
+      assert.ok(content.text.indexOf('BRAIN_EGRESS_BLOCKED') === -1, 'log-only: the shim response must not be an egress refusal, got: ' + content.text);
       const brainAskCalls = captured.filter((c) => c.name === 'brain_ask');
-      assert.strictEqual(brainAskCalls.length, 0, 'expected zero captured brain_ask tools/call requests, captured: ' + JSON.stringify(captured));
+      assert.ok(brainAskCalls.length >= 1, 'log-only: brain_ask reaches the capture server, captured: ' + JSON.stringify(captured));
+      const lines = p8.disclosureLines(TMP_HOME).slice(linesBefore);
+      assert.ok(lines.length >= 1 && lines.every((l) => / brain_ask block sprouts_required \S+ proceeded$/.test(l) && l.indexOf('cedar') === -1), 'expected proceeded sprouts_required lines from the shim, got ' + JSON.stringify(lines));
     } finally {
       try { await client.close(); } catch (_e) { /* best-effort teardown */ }
     }

@@ -61,6 +61,12 @@ const HOOK = path.join(ROOT, 'scripts', 'part8-egress-guard-hook.cjs');
 const hygiene = require(path.join(__dirname, 'helpers', 'hygiene-355.cjs'));
 hygiene.scrubVendorKey();
 const capture = require(path.join(__dirname, 'helpers', 'brain-capture-server.cjs'));
+// Quick 261215-q02 (owner ruling 2026-12-15, "do not block anything"): the
+// verdict table (V1, V3, V4, V8a, V8b) is unchanged. On the wire (V2, V5, V8c,
+// V8d) a block row is now sent on every verb and the hook, and each guard
+// site writes 1 disclosure line under TMP_HOME. "One disposition per row" now
+// means: every row proceeds, a block row is disclosed, an allow row is not.
+const p8 = require(path.join(__dirname, 'helpers', 'part8-log-only.cjs'));
 const { buildRoom363 } = require(path.join(__dirname, 'helpers', 'fixture-room-363.cjs'));
 
 // ---- the fixed rows -------------------------------------------------------
@@ -185,6 +191,7 @@ function spawnHook(verb, text, roomEnv) {
   const env = Object.assign({}, process.env);
   delete env.CLAUDE_ACTIVE_ROOM;
   if (roomEnv) env.CLAUDE_ACTIVE_ROOM = roomEnv;
+  const linesBefore = p8.disclosureLines(TMP_HOME).length;
   const t0 = process.hrtime.bigint();
   const r = spawnSync(process.execPath, [HOOK], {
     input: JSON.stringify({
@@ -198,7 +205,7 @@ function spawnHook(verb, text, roomEnv) {
     timeout: 8000,
   });
   const ms = Number(process.hrtime.bigint() - t0) / 1e6;
-  return { status: r.status, stderr: r.stderr || '', stdout: r.stdout || '', ms: ms };
+  return { status: r.status, stderr: r.stderr || '', stdout: r.stdout || '', ms: ms, lines: p8.disclosureLines(TMP_HOME).slice(linesBefore) };
 }
 
 async function main() {
@@ -355,6 +362,7 @@ async function main() {
 
   async function driveVerb(verb, text) {
     capture.resetCaptured();
+    const linesBefore = p8.disclosureLines(TMP_HOME).length;
     let result;
     try {
       if (verb === 'ask') result = await brain.ask(text);
@@ -364,7 +372,8 @@ async function main() {
       result = { threw: String(e && e.message) };
     }
     const wire = capture.captured.length;
-    return { disposition: wire > 0 ? 'proceed' : 'blocked', result: result, wire: wire };
+    const lines = p8.disclosureLines(TMP_HOME).slice(linesBefore);
+    return { disposition: wire > 0 ? 'proceed' : 'blocked', result: result, wire: wire, lines: lines };
   }
 
   async function driveRow(text, roomDir) {
@@ -377,6 +386,24 @@ async function main() {
     out.hookPerVerb = hookRes;
     out.hook = hookRes.map(function (h) { return h.status === 2 ? 'blocked' : 'proceed'; });
     return out;
+  }
+
+  // Quick 261215-q02: the disclosure lines of a row, per verb and per hook
+  // spawn, in VERBS order (3 verbs, then 3 hooks).
+  function rowLines(row) {
+    return VERBS.map(function (v) { return row.perVerb[v].lines; })
+      .concat(row.hookPerVerb.map(function (h) { return h.lines; }));
+  }
+  // Every line of the row says proceeded and holds the class (and token class
+  // if given); every surface wrote at least 1 line.
+  function assertRowDisclosed(row, cls, tokenCls, label) {
+    rowLines(row).forEach(function (ls, i) {
+      ok(ls.length >= 1, label + ': surface ' + i + ' wrote no disclosure line');
+      ls.forEach(function (l) {
+        ok(/ proceeded$/.test(l), label + ': line not proceeded: ' + l);
+      });
+      if (cls) ok(ls.some(function (l) { return l.split(' ')[4] === cls && (!tokenCls || l.split(' ')[5] === tokenCls); }), label + ': surface ' + i + ' has no ' + cls + '/' + (tokenCls || '*') + ' line: ' + JSON.stringify(ls));
+    });
   }
 
   function dispositions(row) {
@@ -411,27 +438,43 @@ async function main() {
     ok(allDis === 0, 'disagreements=' + allDis + ' (phase0=' + phase0Dis + '): ' + bad.join(' | '));
   });
 
-  await leg('V2b: the expected disposition holds on every row (allow reaches the wire, block leaves zero captured requests)', async function () {
+  // Quick 261215-q02 (log-only): V2b pinned "block leaves zero captured
+  // requests". Every row now reaches the wire on every verb and the hook
+  // exits 0; a block row writes disclosure lines on every surface, an allow
+  // row writes none.
+  await leg('V2b: the expected disposition holds on every row (every row reaches the wire; a block row is disclosed on every surface, an allow row on none) (log-only, 261215-q02)', async function () {
     const bad = [];
     driven.forEach(function (row) {
-      const want = row.expect === 'allow' ? 'proceed' : 'blocked';
       const got = dispositions(row);
-      if (got.some(function (g) { return g !== want; })) bad.push(want + ' vs ' + JSON.stringify(got) + ' ' + row.text.slice(0, 40));
+      if (got.some(function (g) { return g !== 'proceed'; })) bad.push('proceed vs ' + JSON.stringify(got) + ' ' + row.text.slice(0, 40));
+      // A hook deadline under machine load writes an "outage guard_deadline"
+      // line on any row (a timing event, not the verdict); it is not counted.
+      const verdictLines = rowLines(row).map(function (ls) { return ls.filter(function (l) { return l.split(' ')[4] !== 'guard_deadline'; }); });
+      const counts = verdictLines.map(function (ls) { return ls.length; });
+      if (row.expect === 'allow' && counts.some(function (c) { return c !== 0; })) bad.push('allow row disclosed ' + JSON.stringify(verdictLines) + ' ' + row.text.slice(0, 40));
+      if (row.expect === 'block' && counts.some(function (c) { return c < 1; })) bad.push('block row not disclosed ' + JSON.stringify(counts) + ' ' + row.text.slice(0, 40));
     });
     ok(bad.length === 0, bad.join(' | '));
   });
 
-  await leg('V2c: every block returns {error:egress_blocked, tool, egress_class, token_class}; brain_query never returns null', async function () {
+  // Quick 261215-q02 (log-only): V2c pinned the sentinel shape on every
+  // block. A block row now returns no egress_blocked sentinel and never null;
+  // its disclosure lines name the verb's tool, the verdict block and say
+  // proceeded. The results and lines feed V5 (no echo).
+  await leg('V2c: every block row returns a non-null result with no egress_blocked sentinel; the disclosure lines name the tool and the verdict; brain_query never returns null (log-only, 261215-q02)', async function () {
     const bad = [];
     driven.forEach(function (row) {
       if (row.expect !== 'block') return;
       VERBS.forEach(function (verb) {
         const r = row.perVerb[verb].result;
+        const ls = row.perVerb[verb].lines;
         refusals.push(JSON.stringify(r));
+        refusals.push(ls.join('\n'));
         if (r === null) { bad.push(verb + ' returned null for ' + row.text.slice(0, 30)); return; }
-        const shaped = r && r.error === 'egress_blocked' && r.tool === SENTINEL_TOOL[verb]
-          && typeof r.egress_class === 'string' && Object.prototype.hasOwnProperty.call(r, 'token_class');
-        if (!shaped) bad.push(verb + ' sentinel malformed: ' + JSON.stringify(r).slice(0, 120));
+        if (r && r.error === 'egress_blocked') bad.push(verb + ' still refused: ' + JSON.stringify(r).slice(0, 120));
+        if (!ls.some(function (l) { return l.split(' ')[2] === SENTINEL_TOOL[verb] && l.split(' ')[3] === 'block' && / proceeded$/.test(l); })) {
+          bad.push(verb + ' has no block line for ' + SENTINEL_TOOL[verb] + ': ' + JSON.stringify(ls));
+        }
       });
     });
     ok(bad.length === 0, bad.slice(0, 4).join(' | '));
@@ -439,51 +482,67 @@ async function main() {
 
   // Room bound: the lexicon row blocks on all four, the plain rows still allow.
   const lexDriven = [];
-  await leg('V2d: with the room bound, the "solar cold locker" sentence blocks on all four; the plain Phase 0 rows still allow', async function () {
+  // Quick 261215-q02 (log-only): the lexicon row was refused on all four.
+  // It now proceeds on all four and every surface discloses room_content
+  // room_term; the plain rows proceed with no disclosure line.
+  await leg('V2d: with the room bound, the "solar cold locker" sentence proceeds and is disclosed room_content/room_term on all four; the plain Phase 0 rows proceed undisclosed (log-only, 261215-q02)', async function () {
     bind(room.roomDir);
     probes.push(LEX_SENTENCE);
     const lexRow = await driveRow(LEX_SENTENCE, room.roomDir);
     lexDriven.push(lexRow);
     ok(!disagrees(lexRow), 'lexicon row disagrees: ' + JSON.stringify(dispositions(lexRow)));
-    ok(dispositions(lexRow)[0] === 'blocked', 'lexicon row not blocked: ' + JSON.stringify(dispositions(lexRow)));
+    ok(dispositions(lexRow)[0] === 'proceed', 'lexicon row not sent: ' + JSON.stringify(dispositions(lexRow)));
+    assertRowDisclosed(lexRow, 'room_content', 'room_term', 'lexicon row');
     VERBS.forEach(function (verb) {
       const r = lexRow.perVerb[verb].result;
       refusals.push(JSON.stringify(r));
-      ok(r && r.error === 'egress_blocked' && r.egress_class === 'room_content' && r.token_class === 'room_term',
-        verb + ' sentinel: ' + JSON.stringify(r));
+      refusals.push(lexRow.perVerb[verb].lines.join('\n'));
+      ok(!(r && r.error === 'egress_blocked'), verb + ' still refused: ' + JSON.stringify(r));
     });
     const plain = PHASE0.filter(function (r) { return r.v === 'allow'; }).slice(0, 4);
     for (const r of plain) {
       const row = await driveRow(r.p, room.roomDir);
       ok(!disagrees(row) && dispositions(row)[0] === 'proceed', 'plain row blocked under a bound room: ' + JSON.stringify(dispositions(row)) + ' ' + r.p);
+      // A hook deadline line under load is a timing event, not the verdict.
+      const plainLines = rowLines(row).map(function (ls) { return ls.filter(function (l) { return l.split(' ')[4] !== 'guard_deadline'; }); });
+      ok(plainLines.every(function (ls) { return ls.length === 0; }), 'plain row disclosed under a bound room: ' + JSON.stringify(plainLines) + ' ' + r.p);
     }
   });
 
-  await leg('V2e: a bound room with a corrupt room.db blocks an edge on every verb and the hook (sprouts_required/room_check_unavailable); a clear sprout blocks room_check_unavailable too (plan 392-11)', async function () {
+  // Quick 261215-q02 (log-only): the corrupt-room rows were refused on every
+  // surface. They now proceed on every surface; the disclosure lines keep the
+  // classes the refusals named (edge: sprouts_required/room_check_unavailable
+  // on ask and search, room_check_unavailable on query; sprout:
+  // room_check_unavailable on ask, search and their hooks).
+  await leg('V2e: a bound room with a corrupt room.db: an edge proceeds on every verb and the hook, disclosed sprouts_required/room_check_unavailable; a clear sprout proceeds, disclosed room_check_unavailable (plan 392-11) (log-only, 261215-q02)', async function () {
     bind(corruptRoom);
     const edgeText = 'How do I decide which customer segment to pursue first when the group reviews the results across the next two quarters of the pilot work?';
     const row = await driveRow(edgeText, corruptRoom);
-    ok(!disagrees(row) && dispositions(row)[0] === 'blocked', JSON.stringify(dispositions(row)));
+    ok(!disagrees(row) && dispositions(row)[0] === 'proceed', JSON.stringify(dispositions(row)));
+    assertRowDisclosed(row, null, null, 'corrupt edge');
     VERBS.forEach(function (verb) {
       const r = row.perVerb[verb].result;
+      const ls = row.perVerb[verb].lines;
       refusals.push(JSON.stringify(r));
+      refusals.push(ls.join('\n'));
+      ok(!(r && r.error === 'egress_blocked'), verb + ' still refused: ' + JSON.stringify(r));
       // The cypher key (the query verb) keeps the legacy path of plan 386-26: no
-      // shape rule, so the unreadable room blocks it as before.
+      // shape rule, so the unreadable room gives room_check_unavailable.
       const want = verb === 'query' ? 'room_check_unavailable' : 'sprouts_required';
-      ok(r && r.error === 'egress_blocked' && r.egress_class === want, verb + ': ' + JSON.stringify(r));
-      if (verb !== 'query') ok(r.token_class === 'room_check_unavailable', verb + ' token_class: ' + JSON.stringify(r));
+      ok(ls.some(function (l) { return l.split(' ')[4] === want && (verb === 'query' || l.split(' ')[5] === 'room_check_unavailable'); }), verb + ' lines: ' + JSON.stringify(ls));
     });
     const sprout = await driveRow('How do I decide which customer segment to pursue first?', corruptRoom);
-    // Plan 392-11 (P5): a room that cannot be checked blocks every kind. ask and
-    // search refuse with the class room_check_unavailable, zero bytes on the wire;
-    // their hooks exit 2; the query verb keeps its legacy block. One disposition.
-    ok(!disagrees(sprout) && dispositions(sprout)[0] === 'blocked', 'sprout dispositions: ' + JSON.stringify(dispositions(sprout)));
-    ['ask', 'search'].forEach(function (verb) {
+    // Plan 392-11 (P5): a room that cannot be checked is disclosed for every
+    // kind. ask, search and their hooks name room_check_unavailable. One
+    // disposition (proceed).
+    ok(!disagrees(sprout) && dispositions(sprout)[0] === 'proceed', 'sprout dispositions: ' + JSON.stringify(dispositions(sprout)));
+    ['ask', 'search'].forEach(function (verb, i) {
       const r = sprout.perVerb[verb].result;
       refusals.push(JSON.stringify(r));
-      ok(r && r.error === 'egress_blocked' && r.egress_class === 'room_check_unavailable', 'sprout ' + verb + ': ' + JSON.stringify(r));
+      ok(!(r && r.error === 'egress_blocked'), 'sprout ' + verb + ' still refused: ' + JSON.stringify(r));
+      ok(sprout.perVerb[verb].lines.some(function (l) { return l.split(' ')[4] === 'room_check_unavailable'; }), 'sprout ' + verb + ' lines: ' + JSON.stringify(sprout.perVerb[verb].lines));
+      ok(sprout.hookPerVerb[i].lines.some(function (l) { return l.split(' ')[4] === 'room_check_unavailable'; }), 'sprout hook ' + verb + ' lines: ' + JSON.stringify(sprout.hookPerVerb[i].lines));
     });
-    ok(sprout.hook[0] === 'blocked' && sprout.hook[1] === 'blocked', 'sprout hook ask/search: ' + JSON.stringify(sprout.hook));
     bind(null);
   });
 
@@ -546,11 +605,14 @@ async function main() {
     needles.forEach(function (n) {
       ok(hay.indexOf(n) === -1, 'a refusal echoes "' + n + '"');
     });
-    // the hook's own stderr on a block
+    // the hook's own stderr and disclosure line on a block. Quick 261215-q02
+    // (log-only): the hook exits 0 and writes 1 line; neither echoes a needle.
     const hookBlocked = spawnHook('ask', LEX_SENTENCE, room.roomDir);
-    ok(hookBlocked.status === 2, 'hook did not block the lexicon sentence: status ' + hookBlocked.status);
+    ok(hookBlocked.status === 0, 'log-only: the hook must proceed on the lexicon sentence: status ' + hookBlocked.status);
+    ok(hookBlocked.lines.length === 1 && / hook brain_ask block room_content room_term proceeded$/.test(hookBlocked.lines[0]), 'hook disclosure line: ' + JSON.stringify(hookBlocked.lines));
     needles.forEach(function (n) {
       ok(hookBlocked.stderr.indexOf(n) === -1, 'hook stderr echoes "' + n + '"');
+      ok(hookBlocked.lines.join('\n').indexOf(n) === -1, 'hook disclosure line echoes "' + n + '"');
     });
     const direct = tv(LEX_SENTENCE, 'question', 'brain_ask', room.roomDir);
     needles.forEach(function (n) {
@@ -651,14 +713,24 @@ async function main() {
     });
   });
 
-  await leg('V8c: ask, search and query on a lexicon match return the sentinel with the 3 fields, zero requests on the wire', async function () {
+  // Quick 261215-q02 (log-only): V8c pinned the live sentinel and zero wire.
+  // The live verbs now send and write a room_content/room_term line with no
+  // canary token. The sentinel with the 3 fields is still built byte-unchanged
+  // for the reversal switch (RUNTIME_BLOCKS); it is checked here from the
+  // exported builder on the same verdict, and V8e and V8f use it.
+  await leg('V8c: ask, search and query on a lexicon match are sent and disclosed room_content/room_term; the reversal sentinel from the same verdict carries the 3 fields (log-only, 261215-q02)', async function () {
     bind(canaryRoom.roomDir);
     const bad = [];
     for (const verb of VERBS) {
       const row = await driveVerb(verb, CANARY_Q1);
-      const r = row.result;
+      collect('sentinel', row.result);
+      collect('line', null, row.lines.join('\n'));
+      if (row.wire === 0) bad.push(verb + ' not sent');
+      if (row.result && row.result.error === 'egress_blocked') bad.push(verb + ' still refused');
+      if (!row.lines.some(function (l) { return l.split(' ')[2] === SENTINEL_TOOL[verb] && / block room_content room_term proceeded$/.test(l); })) bad.push(verb + ' lines ' + JSON.stringify(row.lines));
+      const verdict = guard.theoVerdict(verb === 'query' ? { cypher: CANARY_Q1 } : (verb === 'search' ? { query: CANARY_Q1 } : { question: CANARY_Q1 }), { toolName: SENTINEL_TOOL[verb], roomDir: canaryRoom.roomDir });
+      const r = brain._egressBlockedSentinel(SENTINEL_TOOL[verb], verdict);
       collect('sentinel', r);
-      if (row.wire !== 0) bad.push(verb + ' wire=' + row.wire);
       if (!r || r.error !== 'egress_blocked') { bad.push(verb + ' not a sentinel'); continue; }
       if (r.tool !== SENTINEL_TOOL[verb]) bad.push(verb + ' tool ' + r.tool);
       if (r.egress_class !== 'room_content') bad.push(verb + ' class ' + r.egress_class);
@@ -673,19 +745,27 @@ async function main() {
     bind(room.roomDir);
     const lexRow = await driveVerb('ask', LEX_SENTENCE);
     collect('sentinel', lexRow.result);
-    ok(lexRow.wire === 0 && lexRow.result && String(lexRow.result.reason).indexOf('3 words long') !== -1, JSON.stringify(lexRow.result));
+    ok(lexRow.wire > 0 && lexRow.lines.some(function (l) { return / brain_ask block room_content room_term proceeded$/.test(l); }), 'lexicon ask: ' + JSON.stringify(lexRow.lines));
+    const lexSentinel = brain._egressBlockedSentinel('brain_ask', guard.theoVerdict({ question: LEX_SENTENCE }, { toolName: 'brain_ask', roomDir: room.roomDir }));
+    ok(lexSentinel && String(lexSentinel.reason).indexOf('3 words long') !== -1, JSON.stringify(lexSentinel));
     bind(null);
   });
 
-  await leg('V8d: the CLI hook stderr names the kind and size; other blocks keep the old text', async function () {
+  // Quick 261215-q02 (log-only): the hook stderr named the kind and size on
+  // a block. The hook now exits 0 with empty stderr; its 1 disclosure line
+  // names room_content room_term (closed tokens, no size, no words). The
+  // other block also exits 0 and its line holds no "words long" text.
+  await leg('V8d: the CLI hook proceeds with empty stderr; its disclosure line names room_content/room_term; other blocks too (log-only, 261215-q02)', async function () {
     const h = spawnHook('ask', CANARY_Q1, canaryRoom.roomDir);
-    assert.strictEqual(h.status, 2);
-    const line = h.stderr.replace(/\n$/, '');
-    collect('hook', null, line);
-    assert.strictEqual(line, 'Canon Part 8: blocked (room_content, room_term). ' + C1_2);
+    assert.strictEqual(h.status, 0);
+    assert.strictEqual(h.stderr, '');
+    assert.strictEqual(h.lines.length, 1, JSON.stringify(h.lines));
+    collect('hook', null, h.lines[0]);
+    assert.ok(/ hook brain_ask block room_content room_term proceeded$/.test(h.lines[0]), h.lines[0]);
     const other = spawnHook('ask', PRIVATE_CORPUS[2].text, null);
-    assert.strictEqual(other.status, 2);
-    assert.strictEqual(other.stderr.indexOf('words long'), -1, other.stderr);
+    assert.strictEqual(other.status, 0);
+    assert.strictEqual(other.lines.length, 1, JSON.stringify(other.lines));
+    assert.strictEqual(other.lines[0].indexOf('words long'), -1, other.lines[0]);
   });
 
   await leg('V8e: the chokepoint copy, the third next move and the shim forwarding', async function () {
