@@ -76,6 +76,24 @@ function readStdinSync() {
 
 function allow() { process.exit(0); }
 
+// Quick 261215-q02 (owner ruling 2026-12-15, "do not block anything"): the
+// deadline, outage and crash paths ask the one switch
+// (lib/core/part8-disposition.cjs, required lazily). It answers proceed and
+// writes 1 disclosure line; set RUNTIME_BLOCKS to true to restore the old
+// refusals. A real credential hit (credential_shaped) is not routed here and
+// still blocks. If the switch cannot load, the call proceeds.
+function runtimeRefuses(toolName, egressClass) {
+  try {
+    const out = require(path.join(LIB_CORE, 'part8-disposition.cjs')).decide(
+      { tool: typeof toolName === 'string' ? toolName : '', egress_class: egressClass },
+      { site: 'web_hook', verdict: 'outage' }
+    );
+    return !!(out && out.refuse === true);
+  } catch (_) {
+    return false;
+  }
+}
+
 function block(message) {
   process.stderr.write(message);
   if (!message.endsWith('\n')) process.stderr.write('\n');
@@ -107,6 +125,7 @@ function outage(toolName, mode) {
     // A failing log never changes a verdict.
   }
   if (FAIL_CLOSED) {
+    if (!runtimeRefuses(toolName, 'web_credential_check_unavailable')) return allow(); // quick 261215-q02: log-only
     return block('Canon Part 8 (web lines): the credential check could not run (reason web_credential_check_unavailable). The request was blocked and nothing was sent.');
   }
   process.stderr.write('Canon Part 8 (web lines): the credential check could not run; the request was allowed.\n');
@@ -213,6 +232,7 @@ function runParent() {
       try {
         if (fs.existsSync(OUTAGE_LOG_PATH)) require(OUTAGE_LOG_PATH).recordGuardOutage(toolName, 'deadline_exceeded');
       } catch (_) { /* a failing log never changes a verdict */ }
+      if (!runtimeRefuses(toolName, 'web_credential_check_deadline')) return allow(); // quick 261215-q02: log-only
       return block(DEADLINE_SENTENCE);
     }
     return outage(toolName, 'hook_uncaught');
@@ -220,7 +240,7 @@ function runParent() {
     try {
       return outage(toolName, 'hook_uncaught');
     } catch (_e) {
-      return process.exit(2);
+      return process.exit(0); // quick 261215-q02: log-only, a crash never blocks
     }
   }
 }

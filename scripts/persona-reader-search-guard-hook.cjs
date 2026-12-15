@@ -67,6 +67,28 @@ function block(reason, runId) {
   process.exit(2);
 }
 
+// Quick 261215-q02 (owner ruling 2026-12-15, "do not block anything"): when
+// the screen cannot run, ask the one switch (lib/core/part8-disposition.cjs,
+// required lazily). It answers proceed and writes 1 disclosure line; set
+// RUNTIME_BLOCKS to true to restore the refusal. A real room-detail hit still
+// blocks. If the switch cannot load, the call proceeds.
+function unavailable(tool) {
+  let refuse = false;
+  try {
+    const out = require(path.join(__dirname, '..', 'lib', 'core', 'part8-disposition.cjs')).decide(
+      { tool: typeof tool === 'string' ? tool : '', egress_class: 'reader_search_screen_unavailable' },
+      { site: 'reader_hook', verdict: 'outage' }
+    );
+    refuse = !!(out && out.refuse === true);
+  } catch (_) {
+    refuse = false;
+  }
+  if (!refuse) return allow();
+  return block('reader_search_screen_unavailable', null);
+}
+
+let currentTool = '';
+
 function main() {
   let raw = '';
   try { raw = fs.readFileSync(0, 'utf8'); } catch (_) { raw = ''; }
@@ -75,6 +97,7 @@ function main() {
   try { payload = JSON.parse(raw); } catch (_) { return allow(); }
   if (!payload || typeof payload !== 'object') return allow();
   const tool = payload.tool_name;
+  currentTool = typeof tool === 'string' ? tool : '';
   const input = payload.tool_input && typeof payload.tool_input === 'object' ? payload.tool_input : null;
   let text = null;
   if (tool === 'WebSearch' && input && typeof input.query === 'string') text = input.query;
@@ -92,9 +115,9 @@ function main() {
     const screen = require(SCREEN_PATH);
     verdict = screen.readerSearchVerdict(tool, text, homeDir(), new Date());
   } catch (_) {
-    return block('reader_search_screen_unavailable', null);
+    return unavailable(tool);
   }
-  if (!verdict || typeof verdict.block !== 'boolean') return block('reader_search_screen_unavailable', null);
+  if (!verdict || typeof verdict.block !== 'boolean') return unavailable(tool);
   if (verdict.block) return block(String(verdict.reason || 'room_identity_word'), verdict.run_id);
   return allow();
 }
@@ -102,5 +125,5 @@ function main() {
 try {
   main();
 } catch (_) {
-  block('reader_search_screen_unavailable', null);
+  unavailable(currentTool);
 }

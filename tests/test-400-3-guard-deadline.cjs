@@ -189,11 +189,13 @@ function groupHooks() {
   // G3
   {
     const before = outageLines().length;
-    const r = runHook(WEB, WEB_PAYLOAD, STALL);
+    // Quick 261215-q02 (log-only): at the deadline the web hook exits 0, prints nothing and writes 1 disclosure line.
+    const dw = require('./helpers/part8-log-only.cjs').newDisclosureLines(HOME, () => runHook(WEB, WEB_PAYLOAD, STALL));
+    const r = dw.result;
     const lines = outageLines();
     console.log('G3 measured: ' + r.ms.toFixed(0) + ' ms');
-    check('G3 web hook with a stall and a 1500 ms deadline: exit 2, the web_credential_check_deadline sentence, under 2500 ms, 1 outage line web deadline_exceeded',
-      r.code === 2 && r.stderr.trim() === WEB_DEADLINE && r.ms < 2500 && lines.length === before + 1 && / web deadline_exceeded$/.test(lines[lines.length - 1]),
+    check('G3 web hook with a stall and a 1500 ms deadline: exit 0, no stderr, 1 web_credential_check_deadline disclosure line, under 2500 ms, 1 outage line web deadline_exceeded (log-only, 261215-q02)',
+      r.code === 0 && r.stderr === '' && dw.lines.length === 1 && / web_credential_check_deadline /.test(dw.lines[0]) && r.ms < 2500 && lines.length === before + 1 && / web deadline_exceeded$/.test(lines[lines.length - 1]),
       J({ code: r.code, stderr: r.stderr.slice(0, 200), ms: Math.round(r.ms), lines: lines.length - before }));
   }
   // G4

@@ -219,7 +219,7 @@ check('H8. the hook loads no door: its require graph is node built-ins, the scre
   assert.deepEqual(reqs, ["require('node:crypto')", "require('node:fs')", "require('node:path')", "require(path.join(REPO_ROOT, 'lib', 'core', 'rs-egress-prompts.cjs')"]);
 });
 
-check('H8b. fail closed: with a marker file present and the screen module missing, the hook blocks with reader_search_screen_unavailable', () => {
+check('H8b. log-only: with a marker file present and the screen module missing, the hook proceeds (log-only, 261215-q02)', () => {
   const tree = fx.mkTmp('hook-copy');
   fs.mkdirSync(path.join(tree, 'scripts'), { recursive: true });
   const copy = path.join(tree, 'scripts', 'persona-reader-search-guard-hook.cjs');
@@ -228,9 +228,10 @@ check('H8b. fail closed: with a marker file present and the screen module missin
   fs.mkdirSync(door.readerMarkerDir(home), { recursive: true });
   fs.writeFileSync(path.join(door.readerMarkerDir(home), '20261126-000000-abcd.json'), '{}');
   const r = spawnSync(process.execPath, [copy], { input: JSON.stringify({ tool_name: 'WebSearch', tool_input: { query: 'any words' } }), env: Object.assign({}, process.env, { MINDRIAN_HOME: home }), encoding: 'utf8' });
-  assert.equal(r.status, 2);
-  assert.ok(r.stderr.includes('reason reader_search_screen_unavailable'), r.stderr);
-  assert.ok(r.stderr.includes('disarm-reader-screen'), 'the off switch is named');
+  // Quick 261215-q02 (owner ruling 2026-12-15): the screen outage proceeds. The copy has no lib/core, so the
+  // switch cannot load either and the hook proceeds without a line (a real room-detail hit still blocks).
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(!r.stderr.includes('Canon Part 8'), r.stderr);
 });
 
 check('H9. latency: a cold hook call on a large room (12 reading-list files of 256 KiB, 200 team files, 2,000 artifacts) has a p95 below the 1,000 ms budget of test-261029 A5c', () => {
