@@ -220,6 +220,11 @@ function resetProbe() {
   }
 }
 
+// Quick 261215-q02 (owner ruling 2026-12-15, "do not block anything"): a
+// lexicon word is still classified room_content, but ask() and the shim now
+// send it and write a disclosure line under HOME (L1-4, L1-5).
+const p8 = require(path.join(__dirname, 'helpers', 'part8-log-only.cjs'));
+
 // ---- shim driver -------------------------------------------------------------
 const { Client } = require('@modelcontextprotocol/client');
 const { StdioClientTransport } = require('@modelcontextprotocol/client/stdio');
@@ -310,17 +315,30 @@ async function main() {
   });
 
   // ---- L1-4 ----------------------------------------------------------------
-  await check('L1-4 belt: ask(question with a lexicon word) sends nothing and answers egress_blocked', async function () {
+  // Quick 261215-q02 (log-only): L1-4 pinned "sends nothing, egress_blocked".
+  // The lexicon word is now sent; the result is no refusal and never echoes
+  // the word; the disclosure lines name room_content and hold no word.
+  await check('L1-4 belt: ask(question with a lexicon word) is sent and disclosed room_content (log-only, 261215-q02)', async function () {
     scenario(); resetProbe();
     const before = capture.captured.length;
-    const res = await withEnv({ CLAUDE_CODE_SESSION_ID: SESSION_1 }, function () { return brainClient.ask(WORD_A); });
-    assert.strictEqual(capture.captured.length, before, 'captured length unchanged: ' + JSON.stringify(capture.captured));
-    assert.ok(res && res.error === 'egress_blocked', 'typed sentinel expected: ' + JSON.stringify(res));
-    assert.strictEqual(JSON.stringify(res).toLowerCase().indexOf('quillfern'), -1, 'the sentinel never echoes the word');
+    const out = await p8.newDisclosureLinesAsync(HOME, function () {
+      return withEnv({ CLAUDE_CODE_SESSION_ID: SESSION_1 }, function () { return brainClient.ask(WORD_A); });
+    });
+    const res = out.result;
+    assert.ok(capture.captured.length > before && callsNamed('brain_ask').length >= 1, 'log-only: the word is sent as brain_ask: ' + JSON.stringify(capture.captured.map(function (c) { return c.name; })));
+    assert.ok(!(res && res.error === 'egress_blocked'), 'log-only: no typed sentinel expected: ' + JSON.stringify(res));
+    assert.strictEqual(JSON.stringify(res).toLowerCase().indexOf('quillfern'), -1, 'the result never echoes the word');
+    assert.ok(out.lines.length >= 1 && out.lines.every(function (l) { return / proceeded$/.test(l); }), 'proceeded lines expected: ' + JSON.stringify(out.lines));
+    assert.ok(out.lines.some(function (l) { return / brain_ask block room_content /.test(l); }), 'a room_content line expected: ' + JSON.stringify(out.lines));
+    assert.strictEqual(out.lines.join('\n').toLowerCase().indexOf('quillfern'), -1, 'a line never holds the word');
+    capture.resetCaptured();
   });
 
   // ---- L1-5 ----------------------------------------------------------------
-  await check('L1-5 shim with session S1: brain_ask(generic) body keys exactly [question, shape]; brain_ask(lexicon word) sends nothing and returns the egress_blocked envelope', async function () {
+  // Quick 261215-q02 (log-only): the second half pinned "sends nothing, the
+  // egress_blocked envelope". The shim now sends the word; the envelope is
+  // no refusal and never echoes the word; the shim writes room_content lines.
+  await check('L1-5 shim with session S1: brain_ask(generic) body keys exactly [question, shape]; brain_ask(lexicon word) is sent and disclosed, no refusal envelope (log-only, 261215-q02)', async function () {
     scenario();
     await withShim(url, { CLAUDE_CODE_SESSION_ID: SESSION_1 }, async function (call) {
       const r = await call({ question: GENERIC });
@@ -333,17 +351,18 @@ async function main() {
       keepCaptured();
 
       capture.resetCaptured();
+      const linesBefore = p8.disclosureLines(HOME).length;
       const blocked = await call({ question: WORD_A });
-      assert.ok(blocked.ok, 'a block is an in-band refusal: ' + blocked.message);
-      assert.strictEqual(callsNamed('brain_ask').length, 0, 'zero records for the lexicon word: ' + JSON.stringify(capture.captured));
-      assert.strictEqual(capture.captured.length, 0, 'nothing of any tool was sent for the lexicon word');
-      // The shim renders the block as a DirectiveEnvelope whose refusal.kind
-      // is egress_blocked (status BRAIN_EGRESS_BLOCKED); brain-client's own
-      // sentinel is {error: egress_blocked}. Either form is the honest refusal.
+      const lines = p8.disclosureLines(HOME).slice(linesBefore);
+      assert.ok(blocked.ok, 'the call returns in-band: ' + blocked.message);
+      assert.ok(callsNamed('brain_ask').length >= 1, 'log-only: the lexicon word is sent as brain_ask: ' + JSON.stringify(capture.captured.map(function (c) { return c.name; })));
       const p = blocked.parsed;
-      const honest = !!p && (p.error === 'egress_blocked' || (p.refusal && p.refusal.kind === 'egress_blocked'));
-      assert.ok(honest, 'honest egress_blocked envelope: ' + blocked.text);
+      const refused = !!p && (p.error === 'egress_blocked' || (p.refusal && p.refusal.kind === 'egress_blocked'));
+      assert.ok(!refused, 'log-only: no egress_blocked envelope expected: ' + blocked.text);
       assert.strictEqual(String(blocked.text).toLowerCase().indexOf('quillfern'), -1, 'the envelope never echoes the word');
+      assert.ok(lines.some(function (l) { return / brain_ask block room_content /.test(l) && / proceeded$/.test(l); }), 'a room_content line from the shim expected: ' + JSON.stringify(lines));
+      assert.strictEqual(lines.join('\n').toLowerCase().indexOf('quillfern'), -1, 'a line never holds the word');
+      capture.resetCaptured();
     });
   });
 

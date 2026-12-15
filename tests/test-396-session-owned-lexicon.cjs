@@ -424,16 +424,30 @@ async function main() {
     lex._resetLexiconCache();
     return Promise.resolve().then(fn).finally(function () { delete process.env.CLAUDE_CODE_SESSION_ID; });
   }
+  // Quick 261215-q02 (owner ruling 2026-12-15, "do not block anything"):
+  // L10a, L10d, L10e (first half) and L10f pinned a refusal with zero bytes.
+  // The call is now sent; egress_disclosure keeps the class and the
+  // lexicon_scope; the disclosure lines (under HOME) keep the class and hold
+  // no word and no id.
+  const p8 = require(path.join(REPO_ROOT, 'tests', 'helpers', 'part8-log-only.cjs'));
+  function assertSentDisclosed(r, lines, cls, scope, label) {
+    assert.ok(!(r && r.error === 'egress_blocked'), label + ': log-only, still refused: ' + JSON.stringify(r));
+    const d = r && r.egress_disclosure;
+    assert.ok(d && d.egress_class === cls && d.disposition === 'proceeded', label + ': disclosure: ' + JSON.stringify(r));
+    if (scope) assert.strictEqual(d.lexicon_scope, scope, label + ' scope: ' + JSON.stringify(d));
+    assert.ok(lines.length >= 1 && lines.every(function (l) { return / proceeded$/.test(l); }), label + ': lines: ' + JSON.stringify(lines));
+    assert.ok(lines.some(function (l) { return l.split(' ')[4] === cls; }), label + ': no ' + cls + ' line: ' + JSON.stringify(lines));
+    assert.ok(noIds(lines.join('\n')) && lines.join('\n').indexOf('dravi') === -1, label + ': a line carries text or an id');
+  }
   try {
-    await checkAsync('L10a session B: ask(room B word) refuses room_content with lexicon_scope session, zero bytes on the wire', async function () {
+    await checkAsync('L10a session B: ask(room B word) is sent and disclosed room_content with lexicon_scope session (log-only, 261215-q02)', async function () {
       await withSession(SESSION_B, async function () {
         capture.resetCaptured();
-        const r = await brain.ask(WORD_B);
-        assert.ok(r && r.error === 'egress_blocked', 'not refused: ' + JSON.stringify(r));
-        assert.strictEqual(r.egress_class, 'room_content', JSON.stringify(r));
-        assert.strictEqual(r.lexicon_scope, 'session', JSON.stringify(r));
-        assert.strictEqual(capture.captured.length, 0, 'wire received ' + capture.captured.length);
-        assert.ok(JSON.stringify(r).indexOf('dravi') === -1 && noIds(JSON.stringify(r)), 'the refusal carries text or an id');
+        const out = await p8.newDisclosureLinesAsync(HOME, function () { return brain.ask(WORD_B); });
+        const r = out.result;
+        assertSentDisclosed(r, out.lines, 'room_content', 'session', 'L10a');
+        assert.ok(capture.captured.length >= 1, 'log-only: wire received ' + capture.captured.length);
+        assert.ok(JSON.stringify(r.egress_disclosure).indexOf('dravi') === -1 && noIds(JSON.stringify(r.egress_disclosure)), 'the disclosure carries text or an id');
       });
     });
     await checkAsync('L10b session B: ask(room A word) reaches the wire (room A\'s lexicon is not consulted)', async function () {
@@ -451,43 +465,44 @@ async function main() {
         assert.strictEqual(capture.captured.length, 1, 'wire received ' + capture.captured.length);
       });
     });
-    await checkAsync('L10d corrupt binding: ask, search, query and the callTool belt refuse room_check_unavailable with lexicon_scope session, zero bytes', async function () {
+    await checkAsync('L10d corrupt binding: ask, search, query and the callTool belt are sent and disclosed room_check_unavailable with lexicon_scope session (log-only, 261215-q02)', async function () {
       await withSession(SESSION_CORRUPT, async function () {
         capture.resetCaptured();
-        const a = await brain.ask(GENERIC);
-        assert.ok(a && a.error === 'egress_blocked' && a.egress_class === 'room_check_unavailable', 'ask: ' + JSON.stringify(a));
-        assert.strictEqual(a.lexicon_scope, 'session', 'ask scope: ' + JSON.stringify(a));
-        const s = await brain.search(SPROUT3);
-        assert.ok(s && s.error === 'egress_blocked' && s.egress_class === 'room_check_unavailable', 'search: ' + JSON.stringify(s));
-        assert.strictEqual(s.lexicon_scope, 'session', 'search scope: ' + JSON.stringify(s));
-        const q = await brain.query('MATCH (f:Framework) RETURN f.name LIMIT 5');
-        assert.ok(q && q.error === 'egress_blocked' && q.egress_class === 'room_check_unavailable', 'query: ' + JSON.stringify(q));
-        const belt = await brain.callTool('brain_ask', { question: GENERIC });
-        assert.ok(belt && belt.error === 'egress_blocked' && belt.egress_class === 'room_check_unavailable', 'belt: ' + JSON.stringify(belt));
-        assert.strictEqual(belt.lexicon_scope, 'session', 'belt scope: ' + JSON.stringify(belt));
-        assert.strictEqual(capture.captured.length, 0, 'wire received ' + capture.captured.length);
+        const ao = await p8.newDisclosureLinesAsync(HOME, function () { return brain.ask(GENERIC); });
+        assertSentDisclosed(ao.result, ao.lines, 'room_check_unavailable', 'session', 'ask');
+        const so = await p8.newDisclosureLinesAsync(HOME, function () { return brain.search(SPROUT3); });
+        assert.ok(!(so.result && so.result.error === 'egress_blocked'), 'search: still refused ' + JSON.stringify(so.result));
+        assert.ok(so.lines.some(function (l) { return / brain_search /.test(l) && l.split(' ')[4] === 'room_check_unavailable'; }), 'search lines: ' + JSON.stringify(so.lines));
+        const qo = await p8.newDisclosureLinesAsync(HOME, function () { return brain.query('MATCH (f:Framework) RETURN f.name LIMIT 5'); });
+        assert.ok(!(qo.result && qo.result.error === 'egress_blocked'), 'query: still refused ' + JSON.stringify(qo.result));
+        assert.ok(qo.lines.some(function (l) { return / query brain_query /.test(l) && l.split(' ')[4] === 'room_check_unavailable'; }), 'query lines: ' + JSON.stringify(qo.lines));
+        const bo = await p8.newDisclosureLinesAsync(HOME, function () { return brain.callTool('brain_ask', { question: GENERIC }); });
+        assertSentDisclosed(bo.result, bo.lines, 'room_check_unavailable', 'session', 'belt');
+        assert.ok(capture.captured.length >= 4, 'log-only: every surface reaches the wire, received ' + capture.captured.length);
+        assert.ok(noIds(ao.lines.concat(so.lines, qo.lines, bo.lines).join('\n')), 'a line carries an id');
       });
     });
-    await checkAsync('L10e no session id: ask(room A word) refuses room_content with lexicon_scope machine_global; ask(room B word) reaches the wire', async function () {
+    await checkAsync('L10e no session id: ask(room A word) is sent and disclosed room_content with lexicon_scope machine_global (log-only, 261215-q02); ask(room B word) reaches the wire undisclosed', async function () {
       await withSession(undefined, async function () {
         capture.resetCaptured();
-        const r = await brain.ask(WORD_A);
-        assert.ok(r && r.error === 'egress_blocked' && r.egress_class === 'room_content', JSON.stringify(r));
-        assert.strictEqual(r.lexicon_scope, 'machine_global', JSON.stringify(r));
-        assert.strictEqual(capture.captured.length, 0, 'wire received ' + capture.captured.length);
-        await brain.ask(WORD_B);
-        assert.strictEqual(capture.captured.length, 1, 'wire received ' + capture.captured.length);
+        const out = await p8.newDisclosureLinesAsync(HOME, function () { return brain.ask(WORD_A); });
+        assertSentDisclosed(out.result, out.lines, 'room_content', 'machine_global', 'L10e room A word');
+        const sentA = capture.captured.length;
+        assert.ok(sentA >= 1, 'log-only: wire received ' + sentA);
+        const outB = await p8.newDisclosureLinesAsync(HOME, function () { return brain.ask(WORD_B); });
+        assert.strictEqual(capture.captured.length, sentA + 1, 'room B word: wire received ' + (capture.captured.length - sentA));
+        assert.strictEqual(outB.lines.length, 0, 'room B word is not disclosed: ' + JSON.stringify(outB.lines));
       });
     });
     if (IS_ROOT) {
       skip('L10f unreadable room via brain-client', 'chmod 000 does not stop root');
     } else {
-      await checkAsync('L10f unreadable room: ask(generic) refuses room_check_unavailable, zero bytes', async function () {
+      await checkAsync('L10f unreadable room: ask(generic) is sent and disclosed room_check_unavailable (log-only, 261215-q02)', async function () {
         await withSession(SESSION_UNREADABLE, async function () {
           capture.resetCaptured();
-          const r = await brain.ask(GENERIC);
-          assert.ok(r && r.error === 'egress_blocked' && r.egress_class === 'room_check_unavailable', JSON.stringify(r));
-          assert.strictEqual(capture.captured.length, 0, 'wire received ' + capture.captured.length);
+          const out = await p8.newDisclosureLinesAsync(HOME, function () { return brain.ask(GENERIC); });
+          assertSentDisclosed(out.result, out.lines, 'room_check_unavailable', null, 'L10f');
+          assert.ok(capture.captured.length >= 1, 'log-only: wire received ' + capture.captured.length);
         });
       });
     }

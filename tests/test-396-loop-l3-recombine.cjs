@@ -292,13 +292,24 @@ async function main() {
   const roomDb = require(ROOM_DB_PATH);
 
   // ---- L3-1 CLI path ---------------------------------------------------------
-  await check('L3-1 CLI path: the hook allows the generic sprout (exit 0) and blocks the body (exit 2); runSplitRoute files the claims locally, the assembled text holds both room words and the Theo methods, the wire holds neither room word, the envelope carries Theo evidence, the wire carried {question, shape}', async function () {
+  // Quick 261215-q02 (owner ruling 2026-12-15, "do not block anything"): the
+  // hook half pinned exit 2 for the body claim. The hook now exits 0 for the
+  // body and writes 1 block disclosure line under HOME (room_content claim:
+  // the body matches a claim of room A); neither
+  // stderr nor the line holds a body sentence. The split-route half is
+  // unchanged (it never sends a claim).
+  await check('L3-1 CLI path: the hook allows the generic sprout (exit 0) and proceeds on the body with a block disclosure line (log-only, 261215-q02); runSplitRoute files the claims locally, the assembled text holds both room words and the Theo methods, the wire holds neither room word, the envelope carries Theo evidence, the wire carried {question, shape}', async function () {
     const allowed = runHook(GENERIC, SESSION_1);
     assert.strictEqual(allowed.code, 0, 'hook exit for the generic sprout: ' + allowed.code + ' ' + allowed.stderr);
-    const blockedBody = runHook(CLAIMS[2].text, SESSION_1);
-    assert.strictEqual(blockedBody.code, 2, 'hook exit for the body claim: ' + blockedBody.code + ' ' + blockedBody.stderr);
+    const p8 = require(path.join(__dirname, 'helpers', 'part8-log-only.cjs'));
+    const bodyOut = p8.newDisclosureLines(HOME, function () { return runHook(CLAIMS[2].text, SESSION_1); });
+    const blockedBody = bodyOut.result;
+    assert.strictEqual(blockedBody.code, 0, 'log-only: hook exit for the body claim: ' + blockedBody.code + ' ' + blockedBody.stderr);
+    assert.strictEqual(bodyOut.lines.length, 1, 'exactly 1 disclosure line for the body claim: ' + JSON.stringify(bodyOut.lines));
+    assert.ok(/ hook brain_ask block room_content claim proceeded$/.test(bodyOut.lines[0]), 'line: ' + bodyOut.lines[0]);
     BODY_SENTENCES.forEach(function (s) {
       assert.strictEqual(blockedBody.stderr.indexOf(s), -1, 'the hook never echoes the body');
+      assert.strictEqual(bodyOut.lines[0].indexOf(s), -1, 'the line never echoes the body');
     });
 
     scenario();
