@@ -207,6 +207,7 @@ test('C4 (plan 06 leg C2, JOBK-17 render): one claim line from CLAIM_LINE; parts
     held_by: 'Owner team',
   }, { conditions: 'the market exists', counter_conditions: 'a regulated buyer', contested_by: null, confidence: 0.987654 });
   full.tier_n_chunks = 4242;
+  full.tier_n_sources = 5151; // Codex r1 m1: the counts sit on the claim that is said
   const other = methodClaim('A second claim that is never said.', { tier_n_sources: 31337 }, { confidence: 0.123456 });
   const mc = fullView([full, other]);
   const lines = claimLines(mc);
@@ -228,7 +229,14 @@ test('C4 (plan 06 leg C2, JOBK-17 render): one claim line from CLAIM_LINE; parts
   assert.ok(watchAt !== -1 && mc.say.indexOf(lines[0]) === watchAt + 1, 'the claim line follows the warning line');
   // No number from Theo reaches a say line.
   const said = mc.say.join('\n');
-  for (const n of ['987', '0.98', '4242', '31337', '123']) assert.equal(said.includes(n), false, 'a say line holds ' + n);
+  for (const n of ['987', '0.98', '4242', '5151', '31337', '123']) assert.equal(said.includes(n), false, 'a say line holds ' + n);
+  // Codex r1 m1: a bias row count of 7 and a bias confidence are not said either.
+  const biases = structuredClone(BI_AC_412);
+  for (const v of biases.vulnerabilities) { v.row_count = 7; v.confidence = 0.777; v.general_evidence_count = 8888; }
+  const mcB = MC.buildMethodContext({ view: 'full', status: 'served', target: OFFER_TARGET, recipe: DA_LOCAL, biases,
+    claim: claimsAnswer([full]), howTo: MC.HOW_TO });
+  const saidB = mcB.say.filter((l) => !/^Step \d+: /.test(l)).join('\n');
+  assert.equal(/\d/.test(saidB), false, 'a digit outside a step position: ' + saidB);
   assert.equal(/\d/.test(lines[0]), false, 'the claim line holds a digit');
 
   // A contest is said when Theo filled it; a held_by over its cap (120) is dropped whole, not cut.

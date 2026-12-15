@@ -296,3 +296,25 @@ test('W6 (JOBK-19, D-06): the recipe offer says turn1 say and next_move_line wor
   full.offer.turn2.next_move_line = 'Begin with step one.';
   assert.deepEqual(build(full, 'full').say, offer.turn2.say.concat(['Begin with step one.']));
 });
+
+// Codex round 1 M2 (412-06): near the byte cap the missing record must not push Theo's offer out. The say lines
+// win over the record (the pattern of "A refusal reason preserves a fallback at the byte cap", test-tr-offer-read).
+test('W6b (JOBK-19, Codex r1 M2): a refused next_move_line at the byte cap keeps Theo\'s say lines', () => {
+  const offer = OFFER_REPLY.recipes[0].offer;
+  const args = (recipe, howTo) => ({ view: 'next_step', status: 'served', target: OFFER_TARGET, recipe, howTo });
+  const plain = structuredClone(OFFER_REPLY.recipes[0]);
+  delete plain.offer.turn1.next_move_line;
+  const spare = MCX.CAPS.next_step - MCX.measureBytes(MCX.buildMethodContext(args(plain, MCX.HOW_TO)));
+  assert.ok(spare > 0);
+  const howTo = MCX.HOW_TO + ' '.repeat(spare);
+  assert.equal(MCX.measureBytes(MCX.buildMethodContext(args(plain, howTo))), MCX.CAPS.next_step, 'at the cap exactly');
+  const bad = structuredClone(OFFER_REPLY.recipes[0]);
+  bad.offer.turn1.next_move_line += ' \u2014 now';
+  const mc = MCX.buildMethodContext(args(bad, howTo));
+  assert.deepEqual(mc.say, offer.turn1.say, 'Theo\'s say lines, not the local composer');
+  assert.ok(MCX.measureBytes(mc) <= MCX.CAPS.next_step);
+  // A good next_move_line that does not fit is dropped alone; the say lines stay.
+  const good = structuredClone(OFFER_REPLY.recipes[0]);
+  const mcGood = MCX.buildMethodContext(args(good, howTo));
+  assert.deepEqual(mcGood.say, offer.turn1.say);
+});
