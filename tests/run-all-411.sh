@@ -131,8 +131,10 @@ persona_drift_known_only() {
 }
 run_known "neighbour: tests/test-3696-persona-drift.cjs (pre-411 R1 method_view)" "PRE411_DRIFT_ONLY_RED: R1 method_view (and the local-file R2) are the only FAILs" persona_drift_known_only
 
-# The known red (red at the 411 base 272d8dbdb with the same signature).
-run_known "neighbour: tests/test-339-theo-ask-compose.cjs" "'tripped_by'" node tests/test-339-theo-ask-compose.cjs
+# The known red. Red at the 411 base 272d8dbdb (signature 'tripped_by'). Re-pinned
+# 2026-12-15 (412-06): after quick 261215-q02 (log-only guard) leg 7 Arm 3a fails with
+# a null result; the same output at c53f2de66 in a clean worktree (412-05 deferred-items.md).
+run_known "neighbour: tests/test-339-theo-ask-compose.cjs" "not ok 7 - Arm 3a: an egress_blocked sentinel passes through ask() unchanged, zero network" node tests/test-339-theo-ask-compose.cjs
 
 # Theo reader checks.
 for t in pin readers context shim tripwire chat-text offer-read; do
