@@ -19,3 +19,23 @@ These suites fail at the base commit 841dfc432 (checked in a clean worktree at t
 - tests/test-386-key-shapes-and-money.cjs: K8.
 - tests/test-386-web-credential-hook.cjs: WH4.
 - tests/test-354-theo-live-contract.cjs and tests/test-364-live-smoke.cjs exit 77 (live network legs, skipped).
+
+## From plan 412-02 (2026-12-15)
+
+These suites fail at 0b1598c6d (the commit before the 412-02 green step; checked in a clean worktree) with the same failure lines as after 412-02. Plan 412-02 did not cause them and did not fix them.
+
+- tests/test-158-reach-orchestrator-pure.cjs
+- tests/test-221-envelopes.cjs
+- tests/test-247-brain-client-403.cjs
+- tests/test-354-framework-command-ledger.cjs
+- tests/test-358-b2-part8.cjs
+- tests/test-365-never-do-gate.cjs
+- tests/test-3692-w1-closure.cjs
+- tests/test-check-render-coverage.cjs
+- tests/test-connector-part8-boundary.cjs
+- tests/test-connector-tier-d-hooks.cjs
+- tests/test-l8g-theo-bare.cjs
+- tests/test-new-surface-generator.cjs
+- tests/test-reader-184.cjs
+
+Open item, not a failure: the act outputs of lib/mcp/tool-router.cjs still show "**Confidence:** NN%" for a local recommendation (local heuristic, routing table). Plan 412-02 removed only the Theo number (_blendConfidence, design 5.9). Whether Part 12 also removes the local number is an owner or planner choice.
