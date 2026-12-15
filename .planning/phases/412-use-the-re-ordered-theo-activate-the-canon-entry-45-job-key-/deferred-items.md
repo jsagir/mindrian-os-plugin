@@ -1,0 +1,21 @@
+# Phase 412 deferred items
+
+## From plan 412-01 (2026-12-15)
+
+These suites fail at the base commit 841dfc432 (checked in a clean worktree at that commit). Plan 412-01 did not cause them, and plan 412-01 did not fix them.
+
+- tests/test-339-theo-ask-compose.cjs Arm 3a: the brain_ask sentinel now carries `tripped_by`; the key list in the test does not have it.
+- tests/test-36925-next-move.cjs X5: the count of formatSuggestedNext( in lib/mcp/tool-router.cjs is 68; the test pins 67.
+- tests/test-399-problem-axes.cjs A8: the guard diff against the pin c26c5f24b is not empty at the base commit. Plan 412-01 adds to the guard diff; a re-pin needs a decision on the new base.
+- tests/test-205-grill-engine.cjs: the bias-shape brain_ask egress does not clear the guard.
+- tests/test-240.1-ctxl-fixture.cjs
+- tests/test-252-guard-census.cjs census.1 and census.5b.
+- tests/test-260906-fda-known-tool-shapes.cjs: find_connections shape under the find_bottlenecks name is allow generic_question.
+- tests/test-261029-qef-hook-timeouts.cjs
+- tests/test-369.26-part8.cjs: the canary leg (isCanonicalHandle and the guard agree on every canon name).
+- tests/test-3692-closure.cjs: leg WL quick.
+- tests/test-3696-holds-by.cjs: H1, H2, H3.
+- tests/test-3696-persona-drift.cjs: R1, R2.
+- tests/test-386-key-shapes-and-money.cjs: K8.
+- tests/test-386-web-credential-hook.cjs: WH4.
+- tests/test-354-theo-live-contract.cjs and tests/test-364-live-smoke.cjs exit 77 (live network legs, skipped).
