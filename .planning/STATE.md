@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 412-05-PLAN.md - room predicate and verified Theo destination
-last_updated: "2026-12-15T19:14:14.757Z"
-last_activity: 2026-12-15 -- Phase 412 execution continuing (412-05 complete)
+stopped_at: Completed 412-06-PLAN.md - sourced claim line, bias line parts and next_move_line
+last_updated: "2026-12-15T19:31:27.093Z"
+last_activity: 2026-12-15 -- Phase 412 execution continuing (412-06 complete)
 progress:
   total_phases: 182
   completed_phases: 87
-  total_plans: 1150
-  completed_plans: 1082
+  total_plans: 1158
+  completed_plans: 1083
   percent: 48
 ---
 
@@ -5424,8 +5424,9 @@ See: .planning/PROJECT.md (updated 2026-04-09)
 ## Current Position
 
 Phase: 412 (use the re-ordered Theo) — EXECUTING
-Plan: 6 of 20
+Plan: 7 of 20
 Status: Ready to execute
+Phase 412-06 (2026-12-15, COMPLETE): the method context says one CLAIM_LINE (OR-412-7 replaces the 2026-12-13 no-claim rule; full view only), a BIAS_LINE with Theo's how or quote, and Theo's next_move_line word for word (missing next_move_line_refused when dropped). JOBK-17 render, JOBK-19, JOBK-25 green. run-all-411 FAILED=0 after the test-339 KNOWN re-pin. Codex round 2 HOLD on B1 only: ", one source" (row_count 1) under rule 8 needs an owner ruling. Commits 7fdb6d832 to d5fed5ecd.
 Phase 412-04 (2026-12-15, COMPLETE): guard step R decides nest, need_text, job and packet_version before every early allow; step 1e (wire-only nest rules, _proveNestBlock, minted equality) and step 0d (need_text mark) decide on the raw payload. JOBK-01 to 05, 36, 41 green. Codex round 1 FAIL (M1, M2), round 2 PASS. Commits 7661a40b5 to c1e218389.
 Phase 412-03 (2026-12-15, COMPLETE): file-meeting Step 2a, vault import Step 1b and research Stage 6b ask the guarded brain_ask shim for method_view file-a-source next_step with a fixed generic question; the MCP meeting reference response carries the same step (FILE_A_SOURCE_STEP). JOBK-20 green.
 Phase 412-02 (2026-12-15, COMPLETE): theo-additive-keys holds the design 5.4 pick-lists and wording constants, statementTag and tierWords without counts; brain_ask tag leads carry anchor_kind and anchor_status, grounding.meaning carries tag_miss, claims carry source_kinds, held_by, contested_by, holds_when, not_when; the Theo confidence no longer reaches act text (tool-router confidenceLine). run-all-411 PASSED=41 FAILED=0 KNOWN=2. Codex rounds 1 and 2 FAIL, all findings fixed with tests (round 2 fixes not re-reviewed). Commits f4686d960 to 33b173a17, summary 743470e5e. STATE edited by hand after the gsd-tools calls (record-metric and add-decision did not land; stopped_at and last_activity stale).
@@ -7483,6 +7484,7 @@ Progress: [█████████░] 86%
 | 411 | 10 | - | - |
 | Phase 412 P01 | 25min | 3 tasks | 10 files |
 | Phase 412 P05 | 25 min | 2 tasks | 8 files |
+| Phase 412 P06 | 45min | 2 tasks | 12 files |
 
 ## Accumulated Context
 
@@ -9541,8 +9543,8 @@ Progress: [█████████░] 86%
 **Phase 399 plan 10 (2026-11-24, hand-written):** three commits, a2a2b4bc5 (scripts/bench-decision-routing.cjs, tests/test-399-bench.cjs: top-3 recall, AUC, ECE, Brier, 5 folds by command, a view without the 26 circular D-07 labels, 4 shuffled option orders for Jev and 1 for Gemini, provider mode refuses with egress_line_off), 49a7982a7 (runner runs 5 phase-owned checks) and dda98c8f1 (dash check in the vocabulary test as escapes). Decision: the advisor stays opt-in; the numbers (73.6% per-command top-3 recall excluding the 26 labels, 31.9% random; ECE 0.027) are internal and partly circular. Gates: doctor acceptance 25/25, drift 0 findings, connector OK, shape 55 WARN, 395/36925/3696 failures match base. NEXT: owner README refresh and release-ceremony wiring of the table check.
 
 Last activity: 2026-10-19 - beta.71 cut in progress: Theo command-layer sync applied and verified by the navigator; quicks gct, k22, kl4, ksf landed; Codex's Phase 371 reviewed (371-CLAUDE-RELEASE-REVIEW.md, BLOCK then fixed by ksf); Codex's eureka-adapter wave held in stash@{0} until the cut; SEED-134 (Holonic Focus and Discovery Architecture) planted as critical next with ICM and Neo4j consults and a four-seat council on mindrian-eureka. Earlier: 2026-10-13 - RELEASED v2.0.0-beta.67 (tag at origin, npm latest and next, marketplace synced, website version pushed; post-release doctor --acceptance 24/24 after the eval refresh); placeholder now 2.0.0-beta.68; the cut needed four runs, each stop a real gate: Theo command-layer sync, registry-drift deprecation door (quick 261013-60k), section-command-ledger rebuild, then the post-publish eval refresh
-Last session: 2026-12-15T19:14:11.627Z
-Stopped at: Completed 412-05-PLAN.md - room predicate and verified Theo destination
+Last session: 2026-12-15T19:31:23.421Z
+Stopped at: Completed 412-06-PLAN.md - sourced claim line, bias line parts and next_move_line
 
 **Quick 261108-asx (2026-11-08, hand-written; no gsd-tools state write used):** Phase 391 has 8 plans, summaries 01 to 06 (391-04 ended at owner cards C1 to C6, PENDING; 391-07 and 391-08 wait for owner tokens). Phase 389 has 14 plans, summaries 01 to 05 (389-02 ended at owner cards D1 to D11, PENDING; 389-06 to 389-13 are gated on owner tokens). Phase 390 has 5 plans, all with summaries (Wave 0 complete; 390-05 ended at group answers G1 to G6, PENDING; no cut executed). Release: v2.0.0-beta.81 is cut (tag 8455416a5 on origin, npm latest); repo is 2.0.0-beta.82 in progress; Phase 383 shipped partial, plan 383-11 (Windows retest) pending the owner; website step skipped on purpose. The frontmatter `stopped_at` above is the newer pointer.
 
