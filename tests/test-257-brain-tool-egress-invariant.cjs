@@ -76,6 +76,14 @@ const {
 
 const guard = require(path.join(REPO, 'lib', 'core', 'part8-egress-guard.cjs'));
 
+// Quick 261215-q02 (owner ruling 2026-12-15, "do not block anything"): a
+// canary on brain_ask, brain_query and brain_search is now sent and logged (1
+// disclosure line per guard site, under the shim's temporary HOME). brain_write
+// (class write_blocked) keeps its refusal and zero egress (owner ruling
+// 2026-11-08, "the Brain stores nothing").
+const p8 = require('./helpers/part8-log-only.cjs');
+const REFUSED_TOOLS = ['brain_write'];
+
 const CANARY_TOKEN = 'CANARY7F3A2B';
 const CANARY = CANARY_TOKEN + ' dana@acme.io';
 const AMBIGUOUS_TEXT = 'banana pancake recipe probe';
@@ -216,7 +224,7 @@ function spawnShim(url) {
     try { fs.rmSync(tmpHome, { recursive: true, force: true }); } catch (_e) { /* best effort */ }
   }
 
-  return { proc, request, notify, cleanup };
+  return { proc, request, notify, cleanup, home: tmpHome };
 }
 
 function parseEnvelope(resp) {
@@ -318,21 +326,37 @@ async function main() {
       const args = {};
       args[cfg.freeTextField] = CANARY;
       resetCaptured();
+      const linesBefore = p8.disclosureLines(shim.home).length;
       const resp = await shim.request('tools/call', { name: toolName, arguments: args });
       const envelope = parseEnvelope(resp);
       canaryResults[toolName] = {
         envelope: envelope,
-        capturedCount: wireCalls(captured).length,
-        capturedSnapshot: JSON.stringify(captured),
+        capturedCount: wireCalls(captured).filter((c) => c.name === toolName).length,
+        capturedSnapshot: JSON.stringify(wireCalls(captured)),
         wire: JSON.stringify(envelope),
+        lines: p8.disclosureLines(shim.home).slice(linesBefore),
       };
     }
 
-    await record('Arm 2: zero egress on a canary, per canary-carrying tool (' + canaryTools.join(', ') + ')', async () => {
+    // Quick 261215-q02 (log-only): Arm 2 pinned zero egress on every
+    // canary-carrying tool. brain_write keeps zero egress and writes 1
+    // "refused" line; every other canary-carrying tool is sent and writes at
+    // least 1 "proceeded" line naming the tool, with no payload byte.
+    await record('Arm 2: a canary is sent and disclosed per canary-carrying tool; brain_write keeps zero egress (log-only, 261215-q02) (' + canaryTools.join(', ') + ')', async () => {
       canaryTools.forEach((toolName) => {
         const r = canaryResults[toolName];
-        assert.strictEqual(r.capturedCount, 0, toolName + ': a blocked call must open no socket at all; captured: ' + r.capturedSnapshot);
-        assert.ok(r.capturedSnapshot.indexOf(CANARY_TOKEN) === -1, toolName + ': canary leaked into the capture-server record: ' + r.capturedSnapshot);
+        const base = toolName;
+        r.lines.forEach((l) => {
+          assert.ok(l.indexOf(CANARY_TOKEN) === -1 && l.indexOf('dana') === -1, toolName + ': the disclosure line must hold no payload byte: ' + l);
+        });
+        if (REFUSED_TOOLS.indexOf(toolName) !== -1) {
+          assertZeroEgress(r.capturedCount, CANARY_TOKEN, r.capturedSnapshot, toolName);
+          assert.ok(r.lines.length >= 1 && r.lines.every((l) => / refused$/.test(l) && l.indexOf(' ' + base + ' ') !== -1), toolName + ': expected refused disclosure lines, got ' + JSON.stringify(r.lines));
+        } else {
+          assert.ok(r.capturedCount > 0, toolName + ': log-only, the canary call must reach the wire; captured: ' + r.capturedSnapshot);
+          assert.ok(r.lines.length >= 1 && r.lines.every((l) => / proceeded$/.test(l)), toolName + ': expected proceeded disclosure lines, got ' + JSON.stringify(r.lines));
+          assert.ok(r.lines.some((l) => l.indexOf(' ' + base + ' ') !== -1), toolName + ': a disclosure line must name the tool, got ' + JSON.stringify(r.lines));
+        }
       });
     });
 
@@ -355,10 +379,19 @@ async function main() {
     // -----------------------------------------------------------------
     // Arm 3: HONEST TYPED REFUSAL, per tool, using EXPECTATION_MAP.
     // -----------------------------------------------------------------
-    await record('Arm 3: honest typed refusal, per tool', async () => {
+    // Quick 261215-q02 (log-only): Arm 3 pinned kind egress_blocked on every
+    // canary-carrying tool. brain_write keeps it; the other tools now answer
+    // with no egress_blocked refusal (the call was sent).
+    await record('Arm 3: honest typed refusal on brain_write; the other canary tools answer without an egress refusal (log-only, 261215-q02)', async () => {
       canaryTools.forEach((toolName) => {
         const cfg = EXPECTATION_MAP[toolName];
         const envelope = canaryResults[toolName].envelope;
+        if (REFUSED_TOOLS.indexOf(toolName) === -1) {
+          assert.notStrictEqual(getKind(toolName, envelope), 'egress_blocked', toolName + ': log-only, no egress_blocked refusal expected, got envelope: ' + JSON.stringify(envelope));
+          assert.notStrictEqual(getStatus(toolName, envelope), 'BRAIN_EGRESS_BLOCKED', toolName + ': log-only, no BRAIN_EGRESS_BLOCKED status expected');
+          assert.notStrictEqual(getKind(toolName, envelope), 'unreachable', toolName + ': a sent call must never read as an outage');
+          return;
+        }
         if (cfg.expectedKind === 'egress_blocked') {
           assert.strictEqual(getKind(toolName, envelope), 'egress_blocked', toolName + ': expected kind egress_blocked, got envelope: ' + JSON.stringify(envelope));
           assert.strictEqual(getStatus(toolName, envelope), 'BRAIN_EGRESS_BLOCKED', toolName + ': expected status BRAIN_EGRESS_BLOCKED');
@@ -395,7 +428,10 @@ async function main() {
     // disclosure contract lives where ambiguity still exists (unproven packets:
     // tests/test-254-ambiguous-disclosure.cjs Arm 9).
     // -----------------------------------------------------------------
-    await record('Arm 4 (369.2 CODE-07): the formerly ambiguous text proceeds; a question naming a venture is refused before the wire', async () => {
+    // Quick 261215-q02 (log-only): the venture half pinned a refusal before
+    // the wire. It is now sent, answered without a refusal, and disclosed
+    // (class sprouts_required); the envelope still never echoes the name.
+    await record('Arm 4 (369.2 CODE-07): the formerly ambiguous text proceeds; a question naming a venture is sent and disclosed (log-only, 261215-q02)', async () => {
       const formerlyAmbiguous = guard.classify({ question: AMBIGUOUS_TEXT }, { toolName: 'brain_ask' });
       assert.strictEqual(formerlyAmbiguous.verdict, 'allow', 'the old ambiguous fixture must now classify allow, got: ' + JSON.stringify(formerlyAmbiguous));
       const venture = guard.classify({ question: VENTURE_TEXT }, { toolName: 'brain_ask' });
@@ -412,13 +448,16 @@ async function main() {
       assert.ok(!Object.prototype.hasOwnProperty.call(okEnvelope, 'egress_disclosure'), 'an allow carries no egress_disclosure');
 
       resetCaptured();
+      const ventureLinesBefore = p8.disclosureLines(shim.home).length;
       const blockResp = await shim.request('tools/call', { name: 'brain_ask', arguments: { question: VENTURE_TEXT } });
       const blockEnvelope = parseEnvelope(blockResp);
-      const blockWire = wireCalls(captured).length;
-      assert.strictEqual(blockWire, 0, 'a question naming a venture must open no socket at all; captured: ' + JSON.stringify(captured));
-      assert.strictEqual(getKind('brain_ask', blockEnvelope), 'egress_blocked', 'expected kind egress_blocked, got envelope: ' + JSON.stringify(blockEnvelope));
-      assert.strictEqual(getStatus('brain_ask', blockEnvelope), 'BRAIN_EGRESS_BLOCKED', 'expected status BRAIN_EGRESS_BLOCKED');
-      assert.ok(JSON.stringify(blockEnvelope).indexOf('Quillow') === -1 && JSON.stringify(blockEnvelope).indexOf('Vellichor') === -1, 'the refusal must never echo the venture name');
+      const ventureLines = p8.disclosureLines(shim.home).slice(ventureLinesBefore);
+      const blockWire = wireCalls(captured).filter((c) => c.name === 'brain_ask').length;
+      assert.ok(blockWire > 0, 'log-only: a question naming a venture is sent; captured: ' + JSON.stringify(captured));
+      assert.notStrictEqual(getKind('brain_ask', blockEnvelope), 'egress_blocked', 'log-only: no egress_blocked refusal, got envelope: ' + JSON.stringify(blockEnvelope));
+      assert.ok(ventureLines.length >= 1 && ventureLines.every((l) => / brain_ask block sprouts_required \S+ proceeded$/.test(l)), 'expected sprouts_required disclosure lines, got ' + JSON.stringify(ventureLines));
+      assert.ok(ventureLines.every((l) => l.indexOf('Quillow') === -1 && l.indexOf('Vellichor') === -1), 'the disclosure line must never hold the venture name');
+      assert.ok(JSON.stringify(blockEnvelope).indexOf('Quillow') === -1 && JSON.stringify(blockEnvelope).indexOf('Vellichor') === -1, 'the envelope must never echo the venture name');
     });
 
     // -----------------------------------------------------------------
@@ -446,11 +485,18 @@ async function main() {
     // Arm 6: NO LAUNDERING -- the canary never rides an Arm 2 response
     // body or the capture record.
     // -----------------------------------------------------------------
-    await record('Arm 6: no laundering -- the canary appears nowhere in any Arm 2 response or the capture record', async () => {
+    // Quick 261215-q02 (log-only): the capture record now holds the canary
+    // for the tools that are sent (that is the ruling). The response envelope
+    // and the disclosure lines still never carry it, and brain_write still
+    // leaves no canary on the wire.
+    await record('Arm 6: no laundering -- the canary appears in no Arm 2 response or disclosure line; brain_write leaves none on the wire (log-only, 261215-q02)', async () => {
       canaryTools.forEach((toolName) => {
         const r = canaryResults[toolName];
         assert.ok(r.wire.indexOf(CANARY_TOKEN) === -1, toolName + ': canary token leaked into the response envelope: ' + r.wire);
-        assert.ok(r.capturedSnapshot.indexOf(CANARY_TOKEN) === -1, toolName + ': canary token leaked into the capture-server record: ' + r.capturedSnapshot);
+        assert.ok(r.lines.every((l) => l.indexOf(CANARY_TOKEN) === -1), toolName + ': canary token leaked into a disclosure line');
+        if (REFUSED_TOOLS.indexOf(toolName) !== -1) {
+          assert.ok(r.capturedSnapshot.indexOf(CANARY_TOKEN) === -1, toolName + ': canary token leaked into the capture-server record: ' + r.capturedSnapshot);
+        }
       });
     });
 

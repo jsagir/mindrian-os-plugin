@@ -58,6 +58,13 @@ const path = require('node:path');
 
 const REPO = path.resolve(__dirname, '..');
 
+// Quick 261215-q02 (owner ruling 2026-12-15, "do not block anything"): a
+// block on ask() and on the callTool belt is now sent and logged (1
+// disclosure line per guard site). A temporary HOME keeps those lines out of
+// the real log.
+const p8 = require('./helpers/part8-log-only.cjs');
+const TMP_HOME = p8.isolateHome('test-254');
+
 const {
   startCaptureServer,
   captured,
@@ -167,7 +174,11 @@ async function main() {
   // -------------------------------------------------------------------------
   // Arm 2: block unchanged (regression pin -- must pass before AND after Task 2).
   // -------------------------------------------------------------------------
-  await record('Arm 2: a block verdict stays byte-unchanged, no disclosure', async () => {
+  // Quick 261215-q02 (log-only): Arm 2 pinned the refusal sentinel and zero
+  // sockets. The block is now sent; the result carries egress_disclosure with
+  // the class and no payload byte; the ask gate and the callTool belt each
+  // write 1 disclosure line.
+  await record('Arm 2: a block verdict is sent and disclosed (log-only, 261215-q02)', async () => {
     const brain = freshBrainClient(url);
     resetCaptured();
     resetToolScript();
@@ -176,20 +187,20 @@ async function main() {
     assert.strictEqual(verdict.verdict, 'block', 'fixture payload must classify block before use on the wire');
     assert.strictEqual(verdict.class, 'content_set', 'fixture class must be exactly content_set, got ' + JSON.stringify(verdict)); // plan 386-34
 
-    const result = await brain.ask(BLOCK_TEXT);
+    const out = await p8.newDisclosureLinesAsync(TMP_HOME, () => brain.ask(BLOCK_TEXT));
+    const result = out.result;
 
-    assert.strictEqual(captured.length, 0, 'a blocked payload must open no socket at all');
-    // 369.2-08 (CODE-07, 2026-10-05): the block sentinel is the one Theo
-    // vocabulary {error, tool, egress_class, token_class, reason}; it was the
-    // three-key shape before plan 01. Still a sentinel, still no disclosure,
-    // still no echo of the payload.
-    assert.strictEqual(result.error, 'egress_blocked');
-    assert.strictEqual(result.tool, 'brain_ask');
-    assert.strictEqual(result.egress_class, 'content_set');
-    assert.strictEqual(result.token_class, null, 'a CONTENT-SET hit names no token class');
-    assert.ok(typeof result.reason === 'string' && result.reason.length > 0, 'the sentinel must carry a plain-language reason');
-    assert.ok(JSON.stringify(result).indexOf('jane@startup.com') === -1, 'the sentinel must never echo the blocked content');
-    assert.ok(!Object.prototype.hasOwnProperty.call(result, 'egress_disclosure'), 'a sentinel must never carry a disclosure');
+    assert.ok(captured.some((c) => c.name === 'brain_ask'), 'log-only: the block must reach the wire as brain_ask, captured: ' + JSON.stringify(captured));
+    assert.ok(result && typeof result === 'object' && result.error === undefined, 'log-only: no refusal sentinel, got ' + JSON.stringify(result));
+    assert.ok(result.egress_disclosure, 'the success result must carry egress_disclosure');
+    assert.strictEqual(result.egress_disclosure.verdict, 'block');
+    assert.strictEqual(result.egress_disclosure.egress_class, 'content_set');
+    assert.strictEqual(result.egress_disclosure.tool, 'brain_ask');
+    assert.strictEqual(result.egress_disclosure.disposition, 'proceeded');
+    assert.ok(JSON.stringify(result.egress_disclosure).indexOf('jane') === -1, 'the disclosure must never echo the blocked content');
+    const sites = out.lines.map((l) => l.split(' ')[1]).sort();
+    assert.deepStrictEqual(sites, ['ask_gate', 'calltool'], 'expected 1 line at ask_gate and 1 at calltool, got ' + JSON.stringify(out.lines));
+    out.lines.forEach((l) => assert.ok(/ brain_ask block content_set none proceeded$/.test(l) && l.indexOf('jane') === -1, 'bad disclosure line: ' + l));
   });
 
   // -------------------------------------------------------------------------
@@ -287,7 +298,10 @@ async function main() {
   // a block payload with NO key gets the egress_blocked sentinel and opens no
   // socket, and the same payload with a key gets the same sentinel.
   // -------------------------------------------------------------------------
-  await record('Arm 7 (369.2 CODE-07): the belt is first with no key gate -- a block is refused the same with or without a key', async () => {
+  // Quick 261215-q02 (log-only): Arm 7 pinned the same refusal with and
+  // without a key. The same block is now sent the same way with and without a
+  // key, and each run writes its disclosure lines (no key gate in front).
+  await record('Arm 7 (369.2 CODE-07): the belt is first with no key gate -- a block is sent and disclosed the same with or without a key (log-only, 261215-q02)', async () => {
     resetCaptured();
     resetToolScript();
 
@@ -307,10 +321,11 @@ async function main() {
     process.chdir(tmpHome);
     try {
       const brainNoKey = freshBrainClient(url, null);
-      const resultNoKey = await brainNoKey.ask(BLOCK_TEXT);
-      assert.ok(resultNoKey && resultNoKey.error === 'egress_blocked', 'no key -> the belt still refuses the block (no key gate in front of it), got ' + JSON.stringify(resultNoKey));
-      assert.strictEqual(resultNoKey.egress_class, 'content_set');
-      assert.strictEqual(captured.length, 0, 'no transport call should have been made');
+      const outNoKey = await p8.newDisclosureLinesAsync(tmpHome, () => brainNoKey.ask(BLOCK_TEXT));
+      const resultNoKey = outNoKey.result;
+      assert.ok(!(resultNoKey && resultNoKey.error === 'egress_blocked'), 'no key -> log-only, no refusal sentinel, got ' + JSON.stringify(resultNoKey));
+      assert.ok(captured.some((c) => c.name === 'brain_ask'), 'no key -> the block is sent (no key gate in front of the belt)');
+      assert.ok(outNoKey.lines.length >= 1 && outNoKey.lines.every((l) => / brain_ask block content_set none proceeded$/.test(l)), 'no key -> disclosure lines expected, got ' + JSON.stringify(outNoKey.lines));
     } finally {
       process.chdir(prevCwd);
       if (prevHome === undefined) delete process.env.HOME; else process.env.HOME = prevHome;
@@ -322,11 +337,12 @@ async function main() {
     // Sub-case B: same block payload, WITH a key, returns the same sentinel.
     const brainWithKey = freshBrainClient(url, 'test-key-not-real');
     resetCaptured();
-    const resultWithKey = await brainWithKey.ask(BLOCK_TEXT);
-    assert.strictEqual(resultWithKey.error, 'egress_blocked');
-    assert.strictEqual(resultWithKey.tool, 'brain_ask');
-    assert.strictEqual(resultWithKey.egress_class, 'content_set');
-    assert.strictEqual(captured.length, 0, 'a blocked payload must open no socket at all');
+    const outWithKey = await p8.newDisclosureLinesAsync(TMP_HOME, () => brainWithKey.ask(BLOCK_TEXT));
+    const resultWithKey = outWithKey.result;
+    assert.ok(resultWithKey && resultWithKey.error === undefined, 'with a key -> log-only, no refusal sentinel, got ' + JSON.stringify(resultWithKey));
+    assert.strictEqual(resultWithKey.egress_disclosure && resultWithKey.egress_disclosure.egress_class, 'content_set');
+    assert.ok(captured.some((c) => c.name === 'brain_ask'), 'with a key -> the block is sent');
+    assert.ok(outWithKey.lines.length >= 1 && outWithKey.lines.every((l) => / brain_ask block content_set none proceeded$/.test(l)), 'with a key -> disclosure lines expected, got ' + JSON.stringify(outWithKey.lines));
   });
 
   // -------------------------------------------------------------------------
@@ -428,7 +444,10 @@ async function main() {
   // call. A body or an edge payload gets the typed result with the class
   // sprouts_required, the route and the 5 line split guide, and 0 wire calls. A
   // sprout-only payload proceeds with the egress_disclosure and a wire call.
-  await record('Arm 11 (plan 386-27 outcome): an ambiguous body or edge payload is answered sprouts_required with 0 wire; a sprout-only payload proceeds with the disclosure', async () => {
+  // Quick 261215-q02 (log-only): Arm 11 first half pinned sprouts_required
+  // with 0 wire. The body payload is now sent; the disclosure names
+  // sprouts_required (verdict ambiguous) and 1 calltool line is written.
+  await record('Arm 11 (plan 386-27 outcome): an ambiguous body or edge payload is sent and disclosed sprouts_required (log-only, 261215-q02); a sprout-only payload proceeds with the disclosure', async () => {
     const brain = freshBrainClient(url);
     const BODY = 'The pilot ran for three weeks. The team liked the interface a lot. The next step is a wider trial with more users.';
     const bodyVerdict = guard.classify({ a: BODY }, { toolName: PACKET_TOOL });
@@ -436,14 +455,16 @@ async function main() {
     assert.strictEqual(bodyVerdict.class, 'unknown', 'the body fixture class must be exactly unknown, got ' + JSON.stringify(bodyVerdict));
     resetCaptured();
     resetToolScript();
-    const blocked = await brain.callTool(PACKET_TOOL, { a: BODY });
-    assert.strictEqual(blocked.error, 'egress_blocked');
-    assert.strictEqual(blocked.egress_class, 'sprouts_required');
-    assert.strictEqual(blocked.outcome, 'sprouts_required');
-    assert.strictEqual(blocked.route, 'sprout_call');
-    assert.ok(Array.isArray(blocked.split_guide) && blocked.split_guide.length === 5, 'split_guide must hold 5 lines, got ' + JSON.stringify(blocked.split_guide));
-    assert.strictEqual(captured.length, 0, 'zero wire calls expected, captured: ' + JSON.stringify(captured));
-    assert.ok(JSON.stringify(blocked).indexOf('pilot ran') === -1, 'the result must not echo the payload');
+    const bodyOut = await p8.newDisclosureLinesAsync(TMP_HOME, () => brain.callTool(PACKET_TOOL, { a: BODY }));
+    const sent = bodyOut.result;
+    assert.ok(sent && sent.error === undefined, 'log-only: no refusal sentinel, got ' + JSON.stringify(sent));
+    assert.strictEqual(sent.egress_disclosure && sent.egress_disclosure.egress_class, 'sprouts_required');
+    assert.strictEqual(sent.egress_disclosure.verdict, 'ambiguous');
+    assert.strictEqual(sent.egress_disclosure.disposition, 'proceeded');
+    assert.ok(captured.length > 0, 'log-only: the body payload reaches the wire');
+    assert.ok(JSON.stringify(sent.egress_disclosure).indexOf('pilot ran') === -1, 'the disclosure must not echo the payload');
+    assert.strictEqual(bodyOut.lines.length, 1, 'exactly 1 disclosure line expected, got ' + JSON.stringify(bodyOut.lines));
+    assert.ok(/ calltool brain_packet_probe ambiguous sprouts_required \S+ proceeded$/.test(bodyOut.lines[0]), 'bad disclosure line: ' + bodyOut.lines[0]);
 
     const sproutVerdict = guard.classify({ a: 'swot analysis' }, { toolName: PACKET_TOOL });
     assert.strictEqual(sproutVerdict.verdict, 'ambiguous');

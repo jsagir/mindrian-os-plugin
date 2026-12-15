@@ -46,4 +46,23 @@ function newDisclosureLines(home, fn) {
   return { result: result, lines: disclosureLines(home).slice(before) };
 }
 
-module.exports = { hookProceeded, envelopeVerdict, disclosureLines, newDisclosureLines, GUARD };
+// The async form: await fn() and return the disclosure lines it added.
+async function newDisclosureLinesAsync(home, fn) {
+  const before = disclosureLines(home).length;
+  const result = await fn();
+  return { result: result, lines: disclosureLines(home).slice(before) };
+}
+
+// Make a temporary HOME (and USERPROFILE) for a suite that set none, so the
+// disclosure lines never go to the real ~/.mindrian/telemetry log. Call it
+// before any plugin module is required. Returns the new HOME path.
+function isolateHome(prefix) {
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), (prefix || 'p8-log-only') + '-home-'));
+  process.env.HOME = home;
+  process.env.USERPROFILE = home;
+  return home;
+}
+
+module.exports = { hookProceeded, envelopeVerdict, disclosureLines, newDisclosureLines, newDisclosureLinesAsync, isolateHome, GUARD };

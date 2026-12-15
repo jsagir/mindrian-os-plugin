@@ -36,6 +36,35 @@ const path = require('node:path');
 
 const REPO = path.resolve(__dirname, '..');
 
+// Quick 261215-q02 (owner ruling 2026-12-15, "do not block anything"): the
+// raw-field belts now classify, send and log 1 disclosure line per non-allow
+// field. A temporary HOME keeps those lines out of the real log.
+const p8 = require('./helpers/part8-log-only.cjs');
+const TMP_HOME = p8.isolateHome('test-239-canary');
+
+// The fields of a payload that do not classify allow (1 disclosure line each).
+function nonAllowCount(fields) {
+  const g = require(path.join(REPO, 'lib/core/part8-egress-guard.cjs'));
+  return fields.filter((f) => g.classify({ question: String(f || '') }, { toolName: 'brain_ask' }).verdict !== 'allow').length;
+}
+
+// Assert the new disclosure lines: the expected count at the belt site (the
+// downstream query and calltool belts add their own lines for the assembled
+// cypher), the tool base brain_ask, the disposition proceeded on every line,
+// and no payload byte on any line.
+function assertDisclosed(lines, site, want, forbidden) {
+  assert.ok(want >= 1, 'fixture: at least 1 field must be non-allow');
+  const atSite = lines.filter((l) => l.split(' ')[1] === site);
+  assert.strictEqual(atSite.length, want, 'expected ' + want + ' disclosure line(s) at site ' + site + ', got ' + JSON.stringify(lines));
+  atSite.forEach((l) => {
+    assert.ok(new RegExp('^\\S+ ' + site + ' brain_ask (block|ambiguous|outage) \\S+ \\S+ proceeded$').test(l), 'bad disclosure line: ' + l);
+  });
+  lines.forEach((l) => {
+    assert.ok(/ proceeded$/.test(l), 'every line must say proceeded: ' + l);
+    (forbidden || []).forEach((f) => assert.ok(l.indexOf(f) === -1, 'the disclosure line must hold no payload byte: ' + l));
+  });
+}
+
 const {
   startCaptureServer,
   captured,
@@ -110,21 +139,20 @@ async function main() {
   // -------------------------------------------------------------------------
   // LEG 1: opportunity-field canary (SC2 door one).
   // -------------------------------------------------------------------------
-  await record('LEG 1: opportunity.domain canary caught before the wire', async () => {
+  // Quick 261215-q02 (log-only): LEG 1 to LEG 3 were "caught before the
+  // wire". The belt still classifies the raw field, then sends and writes 1
+  // disclosure line per non-allow field (site validation or hat).
+  await record('LEG 1: opportunity.domain canary is classified, sent and disclosed (log-only, 261215-q02)', async () => {
     resetCaptured();
     const opp = {
       problem: 'CANARY7F3A2B validation problem',
       domain: CONTENT_CANARY,
       knight_position: 'uncertainty',
     };
-    const result = await brain.suggestValidationSteps(opp);
-    assert.strictEqual(result, null, 'suggestValidationSteps must return null on a blocked canary');
-    const wire = JSON.stringify(captured);
-    assert.ok(
-      !wire.includes(CONTENT_CANARY),
-      'LEG 1 FAILED: canary crossed the wire: ' + wire
-    );
-    process.stdout.write('    LEG 1 captured (must be empty of canary): ' + wire + '\n');
+    const out = await p8.newDisclosureLinesAsync(TMP_HOME, () => brain.suggestValidationSteps(opp));
+    assert.ok(captured.length > 0, 'log-only: the call must reach the wire');
+    assertDisclosed(out.lines, 'validation', nonAllowCount([opp.domain, opp.problem]), [CONTENT_CANARY]);
+    process.stdout.write('    LEG 1 disclosure lines: ' + JSON.stringify(out.lines) + '\n');
   });
 
   // -------------------------------------------------------------------------
@@ -134,7 +162,7 @@ async function main() {
   // blueNotes entry and blocks specifically on THAT field, not incidentally
   // on problemType.
   // -------------------------------------------------------------------------
-  await record('LEG 2: Blue Hat methodology_notes canary caught before the wire', async () => {
+  await record('LEG 2: Blue Hat methodology_notes canary is classified, sent and disclosed (log-only, 261215-q02)', async () => {
     resetCaptured();
     const room = mkRoomWithDb();
     const saved = hatPersistence.saveHatState(room, 'blue', {
@@ -142,14 +170,10 @@ async function main() {
     });
     assert.ok(saved && saved.saved === true, 'fixture setup: Blue Hat note did not save');
 
-    const result = await brain.hatAwareRecommend(room, 'framework selection');
-    assert.strictEqual(result, null, 'hatAwareRecommend must return null on a blocked canary');
-    const wire = JSON.stringify(captured);
-    assert.ok(
-      !wire.includes(CONTENT_CANARY),
-      'LEG 2 FAILED: canary crossed the wire: ' + wire
-    );
-    process.stdout.write('    LEG 2 captured (must be empty of canary): ' + wire + '\n');
+    const out = await p8.newDisclosureLinesAsync(TMP_HOME, () => brain.hatAwareRecommend(room, 'framework selection'));
+    assert.ok(captured.length > 0, 'log-only: the call must reach the wire');
+    assertDisclosed(out.lines, 'hat', nonAllowCount(['framework selection', CONTENT_CANARY + ' was not useful for this room']), [CONTENT_CANARY]);
+    process.stdout.write('    LEG 2 disclosure lines: ' + JSON.stringify(out.lines) + '\n');
   });
 
   // -------------------------------------------------------------------------
@@ -157,22 +181,21 @@ async function main() {
   // canary. Asserts zero occurrences of BOTH the raw PII and its sanitized
   // form (a sanitized leak is still a leak).
   // -------------------------------------------------------------------------
-  await record('LEG 3: PII canary (jane@startup.com) caught before the wire', async () => {
+  await record('LEG 3: PII canary (jane@startup.com) is classified, sent and disclosed (log-only, 261215-q02)', async () => {
     resetCaptured();
     const opp = {
       problem: 'validate this PII-adjacent opportunity',
       domain: PII_CANARY,
       knight_position: 'uncertainty',
     };
-    const result = await brain.suggestValidationSteps(opp);
-    assert.strictEqual(result, null, 'suggestValidationSteps must return null on a blocked PII canary');
+    const out = await p8.newDisclosureLinesAsync(TMP_HOME, () => brain.suggestValidationSteps(opp));
     const wire = JSON.stringify(captured);
-    assert.ok(!wire.includes(PII_CANARY), 'LEG 3 FAILED: raw PII crossed the wire: ' + wire);
-    assert.ok(
-      !wire.includes(PII_CANARY_SANITIZED),
-      'LEG 3 FAILED: sanitized PII crossed the wire (a sanitized leak is still a leak): ' + wire
-    );
-    process.stdout.write('    LEG 3 captured (must be empty of both PII forms): ' + wire + '\n');
+    assert.ok(captured.length > 0, 'log-only: the call must reach the wire');
+    // The sanitizer still runs after classify (LEG 5): the raw form never
+    // reaches the wire, the sanitized form does under log-only.
+    assert.ok(!wire.includes(PII_CANARY), 'LEG 3: the raw PII must not cross the wire (sanitizer order): ' + wire);
+    assertDisclosed(out.lines, 'validation', nonAllowCount([opp.domain, opp.problem]), ['jane', 'startup']);
+    process.stdout.write('    LEG 3 disclosure lines: ' + JSON.stringify(out.lines) + '\n');
   });
 
   // -------------------------------------------------------------------------

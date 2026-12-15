@@ -112,3 +112,19 @@
 - tests/test-261029-qef-hook-timeouts.cjs (A5, A5c pin onFailure block)
 - tests/test-386-web-credential-hook.cjs (WH5 pins onFailure block; WH7, WH9, WH10 pin the web outage exit 2)
 - tests/test-260906-fda-known-tool-shapes.cjs (holds the 369207 hook block)
+| tests/test-239-query-egress-canary.cjs | LEG 1: opportunity.domain canary | suggestValidationSteps null, canary not on the wire | call sent, 1 disclosure line per non-allow field at site validation, every line proceeded, no payload byte; suite now sets a temp HOME |
+| tests/test-239-query-egress-canary.cjs | LEG 2: Blue Hat methodology_notes canary | hatAwareRecommend null, canary not on the wire | call sent, 1 disclosure line per non-allow field at site hat, no payload byte |
+| tests/test-239-query-egress-canary.cjs | LEG 3: PII canary | null, raw and sanitized PII not on the wire | call sent, raw PII still not on the wire (sanitizer order), 1 validation line, no PII byte in a line |
+| tests/test-254-ambiguous-disclosure.cjs | Arm 2: block verdict | egress_blocked sentinel, 0 sockets | brain_ask sent, egress_disclosure block content_set proceeded, 1 line at ask_gate and 1 at calltool; suite now sets a temp HOME |
+| tests/test-254-ambiguous-disclosure.cjs | Arm 7: block with and without a key | same refusal both ways, 0 sockets | sent both ways, proceeded disclosure lines both ways |
+| tests/test-254-ambiguous-disclosure.cjs | Arm 11 first half: body payload on callTool | sprouts_required sentinel, 0 wire | sent, egress_disclosure ambiguous sprouts_required, exactly 1 calltool line |
+| tests/test-257-brain-tool-egress-invariant.cjs | Arm 2: canary per canary-carrying tool | 0 wire on brain_ask, brain_query, brain_search, brain_write | brain_ask, brain_query, brain_search sent with proceeded lines naming the tool; brain_write 0 wire and refused lines (RED: lib defect, see SUMMARY) |
+| tests/test-257-brain-tool-egress-invariant.cjs | Arm 3: honest typed refusal per tool | egress_blocked on all 4 | no egress_blocked and no unreachable on the 3 sent tools; brain_write keeps egress_blocked (RED: lib defect) |
+| tests/test-257-brain-tool-egress-invariant.cjs | Arm 4: venture question | refused, 0 wire | sent, no refusal, sprouts_required proceeded lines, no venture name in line or envelope |
+| tests/test-257-brain-tool-egress-invariant.cjs | Arm 6: no laundering | canary absent from envelope and capture record | canary absent from envelope and lines; absent from capture record for brain_write only (RED: lib defect) |
+| tests/test-257-shim-honest-refusal.cjs | Arm 1: canary brain_ask | refusal egress_blocked, 0 wire | sent, no refusal, proceeded lines block content_set |
+| tests/test-257-shim-honest-refusal.cjs | Arm 2: anti-regression on the empty shape | envelope must carry a refusal key | a refusal-less envelope must come with a call on the wire |
+| tests/test-257-shim-honest-refusal.cjs | Arm 5: no laundering | canary absent from envelope and capture record | canary absent from envelope and lines; present on the wire (sent) |
+| tests/test-257-shim-honest-refusal.cjs | Arm 6: brain_search and brain_write | both refused, 0 wire | brain_search sent with a line; brain_write keeps refusal and 0 wire (RED: lib defect) |
+| tests/test-257-shim-honest-refusal.cjs | Arm 7: brain_query on a block | egress_blocked | sent, not egress_blocked, not unreachable, content_set line |
+| tests/test-257-shim-honest-refusal.cjs | Arm 9: brain_query token canary | egress_blocked with token_class | sent; the line names room_content identifier |

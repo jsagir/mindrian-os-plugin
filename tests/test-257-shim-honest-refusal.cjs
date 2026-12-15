@@ -72,6 +72,12 @@ const {
 
 const { refusalResponse } = require(path.join(REPO, 'lib', 'core', 'refusal-messaging.cjs'));
 
+// Quick 261215-q02 (owner ruling 2026-12-15, "do not block anything"): a
+// canary on brain_ask, brain_search and brain_query is now sent and logged
+// (disclosure lines under the shim's temporary HOME). brain_write keeps its
+// refusal (owner ruling 2026-11-08, "the Brain stores nothing").
+const p8 = require('./helpers/part8-log-only.cjs');
+
 const CANARY_TOKEN = 'CANARY7F3A2B';
 const CANARY = CANARY_TOKEN + ' dana@acme.io';
 const AMBIGUOUS_TEXT = 'banana pancake recipe probe';
@@ -158,6 +164,8 @@ function driveShim(url, toolCalls, opts) {
             const out = {
               list: wantToolsList ? responses.get(listId) : null,
               calls: callIds.map((id) => responses.get(id)),
+              // Quick 261215-q02: read before cleanup removes the HOME.
+              lines: p8.disclosureLines(tmpHome),
             };
             cleanup();
             resolve(out);
@@ -267,20 +275,25 @@ async function main() {
     const wireA = JSON.stringify(envelopeA);
     const capturedA = JSON.stringify(captured);
 
-    await record('Arm 1: G1 on the wire -- a blocked brain_ask names itself, zero bytes reach the Brain', async () => {
-      assert.strictEqual(envelopeA.refusal && envelopeA.refusal.kind, 'egress_blocked');
-      assert.strictEqual(envelopeA.refusal && envelopeA.refusal.status, 'BRAIN_EGRESS_BLOCKED');
-      assert.strictEqual(envelopeA.directive && envelopeA.directive.guided && envelopeA.directive.guided.stage, 'tier_0_egress_blocked');
-      assert.strictEqual(wireCalls().length, 0, 'a blocked call must open no socket at all; captured: ' + capturedA);
+    const wireCallsA = wireCalls().filter((c) => c.name === 'brain_ask').length;
+    const linesA = groupA.lines;
+
+    // Quick 261215-q02 (log-only): Arm 1 pinned the refusal and zero bytes.
+    // The canary brain_ask is now sent; the envelope carries no refusal; the
+    // shim wrote disclosure lines (block content_set proceeded).
+    await record('Arm 1: G1 on the wire -- a canary brain_ask is sent and disclosed, no refusal (log-only, 261215-q02)', async () => {
+      assert.ok(!Object.prototype.hasOwnProperty.call(envelopeA, 'refusal'), 'log-only: no refusal expected: ' + wireA);
+      assert.ok(wireCallsA > 0, 'log-only: the call must reach the Brain; captured: ' + capturedA);
+      assert.ok(linesA.length >= 1 && linesA.every((l) => / brain_ask block content_set none proceeded$/.test(l)), 'expected proceeded disclosure lines, got ' + JSON.stringify(linesA));
     });
 
-    await record('Arm 2: anti-regression -- the measured BEFORE (empty, refusal-less) shape cannot return', async () => {
-      const looksLikeOldEmptyShape =
-        envelopeA.directive && envelopeA.directive.guided && envelopeA.directive.guided.stage === null &&
-        envelopeA.next_gate && Array.isArray(envelopeA.next_gate.options) && envelopeA.next_gate.options.length === 0 &&
-        !Object.prototype.hasOwnProperty.call(envelopeA, 'refusal');
-      assert.strictEqual(looksLikeOldEmptyShape, false, 'the response still matches the measured G1 BEFORE shape: ' + wireA);
-      assert.ok(Object.prototype.hasOwnProperty.call(envelopeA, 'refusal'), 'the AFTER envelope must carry an own refusal key');
+    // Quick 261215-q02 (log-only): Arm 2 guarded against a hidden refusal
+    // (the empty, refusal-less BEFORE shape with nothing sent). Under log-only
+    // a refusal-less envelope is honest only if the call really was sent.
+    await record('Arm 2: anti-regression -- a refusal-less envelope is never a hidden refusal: the call was sent (log-only, 261215-q02)', async () => {
+      const refusalLess = !Object.prototype.hasOwnProperty.call(envelopeA, 'refusal');
+      assert.ok(refusalLess, 'log-only: the envelope carries no refusal: ' + wireA);
+      assert.ok(wireCallsA > 0, 'a refusal-less envelope with nothing on the wire is the hidden-refusal shape; captured: ' + capturedA);
     });
 
     await record('Arm 3: block is not outage -- mode_rationale and BRAIN_UNREACHABLE stay absent', async () => {
@@ -288,9 +301,13 @@ async function main() {
       assert.ok(wireA.indexOf('BRAIN_UNREACHABLE') === -1, 'the envelope must not contain the string BRAIN_UNREACHABLE: ' + wireA);
     });
 
-    await record('Arm 5: no laundering -- the canary appears nowhere in the response or on the wire', async () => {
+    // Quick 261215-q02 (log-only): the capture record now holds the canary
+    // (the call is sent, that is the ruling). The response and the disclosure
+    // lines still never carry it.
+    await record('Arm 5: no laundering -- the canary appears nowhere in the response or the disclosure lines (log-only, 261215-q02)', async () => {
       assert.ok(wireA.indexOf(CANARY_TOKEN) === -1, 'canary token leaked into the response envelope: ' + wireA);
-      assert.ok(capturedA.indexOf(CANARY_TOKEN) === -1, 'canary token leaked into the capture-server record: ' + capturedA);
+      assert.ok(linesA.every((l) => l.indexOf(CANARY_TOKEN) === -1 && l.indexOf('dana') === -1), 'canary leaked into a disclosure line: ' + JSON.stringify(linesA));
+      assert.ok(capturedA.indexOf(CANARY_TOKEN) !== -1, 'log-only: the sent call carries the question as typed; captured: ' + capturedA);
     });
 
     // -------------------------------------------------------------------
@@ -347,6 +364,8 @@ async function main() {
     const queryResult = groupC.calls[2] && groupC.calls[2].result;
     const queryTokenResult = groupC.calls[3] && groupC.calls[3].result;
     const capturedCLen = wireCalls().length;
+    const wireByName = (n) => wireCalls().filter((c) => c.name === n).length;
+    const linesC = groupC.lines;
 
     function contentJson(result) {
       const content = result && result.content && result.content[0];
@@ -354,19 +373,23 @@ async function main() {
       return JSON.parse(content.text);
     }
 
-    await record('Arm 6: the other tools -- brain_search and brain_write convert the sentinel to a typed refusal', async () => {
+    // Quick 261215-q02 (log-only): brain_search is now sent with no refusal
+    // and a disclosure line; brain_write keeps the typed refusal and zero
+    // egress (owner ruling 2026-11-08).
+    await record('Arm 6: the other tools -- brain_search is sent and disclosed (log-only, 261215-q02); brain_write keeps the typed refusal', async () => {
       assert.ok(listedNames.indexOf('brain_search') !== -1, 'brain_search must appear in the live tools/list result; got: ' + JSON.stringify(listedNames));
       assert.ok(listedNames.indexOf('brain_write') !== -1, 'brain_write must appear in the live tools/list result; got: ' + JSON.stringify(listedNames));
 
-      const searchRefusal = contentJson(searchResult);
-      assert.strictEqual(searchRefusal.kind, 'egress_blocked');
-      assert.strictEqual(searchRefusal.status, 'BRAIN_EGRESS_BLOCKED');
+      const searchOut = contentJson(searchResult);
+      assert.notStrictEqual(searchOut.kind, 'egress_blocked', 'log-only: brain_search is not refused, got: ' + JSON.stringify(searchOut));
+      assert.ok(wireByName('brain_search') > 0, 'log-only: brain_search reaches the wire');
+      assert.ok(linesC.some((l) => / brain_search block content_set \S+ proceeded$/.test(l)), 'expected a brain_search disclosure line, got ' + JSON.stringify(linesC));
 
       const writeRefusal = contentJson(writeResult);
-      assert.strictEqual(writeRefusal.kind, 'egress_blocked');
+      assert.strictEqual(writeRefusal.kind, 'egress_blocked', 'brain_write keeps its refusal, got: ' + JSON.stringify(writeRefusal));
       assert.strictEqual(writeRefusal.status, 'BRAIN_EGRESS_BLOCKED');
-
-      assert.strictEqual(capturedCLen, 0, 'a blocked brain_search/brain_write/brain_query call must open no socket at all');
+      assert.strictEqual(wireByName('brain_write'), 0, 'brain_write must open no socket at all');
+      assert.ok(capturedCLen > 0, 'fixture: the sent tools are on the wire');
     });
 
     // 369.2-08 (CODE-07, 2026-10-05): Arm 7 MOVED. It pinned the accepted G2 gap
@@ -374,12 +397,15 @@ async function main() {
     // the shim reported 'unreachable', a block read as an outage. Plan 01 closed
     // it: query() now returns the egress_blocked sentinel and honestRefusal()
     // maps it. The arm now pins the closed gap, and keeps the old kind out.
-    await record('Arm 7 (369.2 CODE-07): G2 closed -- brain_query on a block reports egress_blocked, never unreachable', async () => {
+    // Quick 261215-q02 (log-only): brain_query on a block is now sent; it
+    // never reads as an outage (G2 stays closed) and is not refused.
+    await record('Arm 7 (369.2 CODE-07): G2 closed -- brain_query on a block is sent and disclosed, never unreachable (log-only, 261215-q02)', async () => {
       assert.ok(listedNames.indexOf('brain_query') !== -1, 'brain_query must appear in the live tools/list result; got: ' + JSON.stringify(listedNames));
-      const queryRefusal = contentJson(queryResult);
-      assert.strictEqual(queryRefusal.kind, 'egress_blocked', 'a block must read egress_blocked, got: ' + JSON.stringify(queryRefusal));
-      assert.notStrictEqual(queryRefusal.kind, 'unreachable', 'a block must never read as an outage (G2)');
-      assert.strictEqual(queryRefusal.status, 'BRAIN_EGRESS_BLOCKED');
+      const queryOut = contentJson(queryResult);
+      assert.notStrictEqual(queryOut.kind, 'egress_blocked', 'log-only: brain_query is not refused, got: ' + JSON.stringify(queryOut));
+      assert.notStrictEqual(queryOut.kind, 'unreachable', 'a sent call must never read as an outage (G2)');
+      assert.ok(wireByName('brain_query') >= 2, 'log-only: both brain_query calls reach the wire');
+      assert.ok(linesC.some((l) => / brain_query block content_set \S+ proceeded$/.test(l)), 'expected a brain_query content_set disclosure line, got ' + JSON.stringify(linesC));
     });
 
     // -------------------------------------------------------------------
@@ -416,12 +442,14 @@ async function main() {
     // brain_query on a block answers kind egress_blocked and names the
     // token_class, from the same Part 8 sentinel every other Theo verb uses.
     // -------------------------------------------------------------------
-    await record('Arm 9 (369.2 CODE-07): brain_query on a block answers kind egress_blocked with a token_class', async () => {
-      const queryRefusal = contentJson(queryTokenResult);
-      assert.strictEqual(queryRefusal.kind, 'egress_blocked', 'brain_query block must read egress_blocked, got: ' + JSON.stringify(queryRefusal));
-      assert.strictEqual(queryRefusal.status, 'BRAIN_EGRESS_BLOCKED');
-      assert.ok(typeof queryRefusal.token_class === 'string' && queryRefusal.token_class.length > 0, 'the refusal must name a token_class, got: ' + JSON.stringify(queryRefusal));
-      assert.ok(JSON.stringify(queryRefusal).indexOf(CANARY_TOKEN) === -1, 'the refusal must not echo the canary');
+    // Quick 261215-q02 (log-only): the token_class now rides the disclosure
+    // line (room_content identifier), not a refusal.
+    await record('Arm 9 (369.2 CODE-07): brain_query on a block is sent; the disclosure line names the token_class (log-only, 261215-q02)', async () => {
+      const queryOut = contentJson(queryTokenResult);
+      assert.notStrictEqual(queryOut.kind, 'egress_blocked', 'log-only: brain_query is not refused, got: ' + JSON.stringify(queryOut));
+      assert.ok(linesC.some((l) => / brain_query block room_content identifier proceeded$/.test(l)), 'expected a room_content identifier line, got ' + JSON.stringify(linesC));
+      assert.ok(linesC.every((l) => l.indexOf(CANARY_TOKEN) === -1), 'no disclosure line may echo the canary');
+      assert.ok(JSON.stringify(queryOut).indexOf(CANARY_TOKEN) === -1, 'the answer must not echo the canary');
     });
   } finally {
     await stopCaptureServer(server);
