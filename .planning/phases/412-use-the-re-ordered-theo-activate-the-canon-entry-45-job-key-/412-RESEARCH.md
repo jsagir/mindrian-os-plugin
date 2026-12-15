@@ -84,7 +84,8 @@ Probe = a read-only `node -e` call to `lib/core/part8-egress-guard.cjs classify(
 - A room sentence on brain_ask blocks `sprouts_required`. PROVEN by probe.
 - So the plugin already sends a person's question when it reads as a generic methodology question (the 240 character shaped cap at :1334, the 256 content cap at :1022). The words leg is the step past that: the person's own need text, which can hold room context.
 - Every brain_ask question already reaches Aura as Lucene text and word grams; hybrid mode also sends a vector. PROVEN (Codex): Theo C/brain-ask.ts:625-638, :817-827, :1373-1390; R/hybrid.ts:741-744, :780.
-- GUESS: the words leg needs no new Theo key. It can ride on the existing `question` keys, marked locally. The only model-issued caller is the plugin's own brain_ask shim (scripts/mindrian-brain-mcp-client.cjs:287-320), so the hook must honor the mark on the shim scope only, as it already does for `method_view` (part8-egress-guard.cjs:2591-2596).
+- GUESS: the words leg needs no new Theo key. It can ride on the existing `question` keys (and persona_card `mission`), marked locally. The only model-issued caller is the plugin's own brain_ask shim (scripts/mindrian-brain-mcp-client.cjs:287-320), so the hook must honor the mark on the shim scope only, as it already does for `method_view` (part8-egress-guard.cjs:2591-2596). find_bottlenecks, find_whitespace and persona_card have no plugin caller today; their callers are plugin commands, not the model.
+- PROVEN: Theo find_bottlenecks and find_whitespace accept an optional `question` but the handlers do not read it (Theo C/find-bottlenecks.ts:356-357, :389-393, :400; C/find-whitespace.ts:376-377, :434-438, :445). persona_card requires `name`, a domain handle (Theo C/persona-card.ts:109-117); PERSONA_HATS and PERSONA_ARCHETYPES are at :55 and :58.
 - PROVEN (stage 5 review B2): the brain_ask free-text key is blanked before `scanForContent` (part8-egress-guard.cjs:2452-2471, :2603-2606) and decided only in theoVerdict (:2660-2664). A words-leg rule must run the scan on the key itself.
 - PROVEN: no plugin code path names a clinical route. `grep -rniE clinical lib commands skills agents` finds lib/mcp/app-views.cjs:83, lib/core/shallow-doc-parser.cjs:93-96 and :257, agents/framework-runner.md:47 and test files, none of them a Theo sender.
 
@@ -222,5 +223,23 @@ PROVEN in this session unless marked.
 - The edge_rule causes in theoVerdict: a prose pattern (`_hasProseHit`, part8-egress-guard.cjs:2130, used at :2176), a first-person statement (part8-sprout-shape.cjs:761), PRIVATE_POSSESSIVE (:1795), PRIVATE_CONFIDENTIAL (:1796), an unknown proper name (:1945) and the script name rule (:1907), at :2259-2265. The room lexicon matcher is exported as `matchLexicon` (part8-room-lexicon.cjs:766).
 - No doctor event log exists. grep of lib/core/doctor and scripts/doctor.cjs for a run-time event file found none; lib/core/part8-outage-log.cjs writes ~/.mindrian/telemetry/part8-guard-outage.log (:21, :48-49) and no doctor module reads it.
 - The suggest_next `hitl_why` declares "no write of any kind" (lib/mcp/tools/sensors.cjs:855).
-- Theo CI exists (.github/workflows/ci.yml). tests/unit/storage-audit.test.ts mocks the driver (codex_critic_report.md Major 2). Whether Render deploys only after CI passes: UNVERIFIED (render.yaml has no autoDeploy key).
+- Theo CI exists (.github/workflows/ci.yml). Before commit 8c9b4098, tests/unit/storage-audit.test.ts mocked the driver (codex_critic_report.md Major 2). Render does NOT wait for CI: theo-mcp has autoDeploy=yes with trigger commit on main (412-THEO-LANE-BUILD.md, read-only service metadata; render.yaml has no autoDeploy key). See section 16.
 - The Theo working tree on 2026-12-15 has uncommitted changes in .github/workflows/ci.yml, src/connection/errors.ts and src/connection/executor.ts (Codex lane in progress). Theo line numbers cited from that tree can move.
+
+## 16. Theo lane build facts (added for design r5, 2026-12-15)
+
+- Theo local main is 8 commits ahead of origin/main (git status -sb): f06b07e6, 3da466c5, 8c9b4098, aba52e7e, 137d523d, cc7e3c9e, fd7483e1, dd8a5221. origin/main is 7e28c4ad. PROVEN (git log, git status in this session).
+- theo_health now carries `nest_no_forwarding {attested, test, build_sha}`; `attested` requires an audit proof whose sha and build time equal the build stamp, a clean build and a clean proof, and a 40-hex sha (Theo src/mcp/health.ts:298, :444, :561-567). PROVEN.
+- The audit runs MCP through the real executor and a recording driver for the three scoped reads and brain_ask (tests/unit/storage-audit.test.ts:990-1107 per 412-THEO-LANE-BUILD.md). It fails on question markers (137d523d), so `attested` is false on these commits. UNVERIFIED here: not re-run in this session.
+- The brain_ask question marker reached the driver on success, timeout, driver failure and close failure in lexical, anchor and hybrid modes (412-THEO-LANE-BUILD.md; Theo C/brain-ask.ts:817-824, :1373-1411; src/retrieval/hybrid.ts:718-743, :884-894).
+- Render theo-mcp: autoDeploy=yes, trigger commit on main; it does not wait for CI (412-THEO-LANE-BUILD.md "Verification and deployment"). A push of Theo main deploys at once.
+- Live Aura parity and response size of the local ranking, and a hosted green CI run of these commits: UNVERIFIED (412-THEO-LANE-BUILD.md).
+
+### 16.1 Theo round 2 (import, 2026-12-15)
+
+- Theo local main is f2a3c046, 13 commits ahead of origin/main 7e28c4ad, not pushed. PROVEN (git log, git status -sb in this session).
+- b6b0d4bc: the audit requires nest-only evidence, with question markers as positive controls (D-09). dd0baf4c and f2a3c046: tests for question controls, local ranking and nameless cards. PROVEN by git log.
+- 2d908b75: find_bottlenecks and find_whitespace rank locally by the question's words before the limit. 74c47fd7: persona_card renders without a name; `name` is optional and `hat` stays required (Theo C/persona-card.ts:109-115). PROVEN by git log and a schema read.
+- `nest_no_forwarding.attested` is true on a clean f2a3c046 build; typecheck clean; unit 4,579 pass, 0 fail. Codex report; UNVERIFIED in this session (not re-run).
+- Round 3 (CI green on main: tests/unit/influence-payload.test.ts and phase42-command-pws-grounding.test.ts) is running. jsagi-e5 approved the Render switch (T7) only after one green CI run on main; the owner flips the dashboard setting.
+- The 16 bullet "It fails on question markers (137d523d), so attested is false on these commits" describes dd8a5221 and is superseded by b6b0d4bc.
