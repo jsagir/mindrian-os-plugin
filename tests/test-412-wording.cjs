@@ -383,7 +383,8 @@ test('W9 (JOBK-18, JOBK-40, design 5.11): no words-leg rule, no draft-as-ruled r
   // score, rank or count, or a draft as ruled, must be one of these exact prohibitions and nothing more.
   const PROHIBITIONS = ['Never say an id, a tier name, a score or a count', 'never say a score, rank or count', 'never quote a draft statement as ruled'];
   for (const p of PROHIBITIONS) assert.equal(countOf(sec, p), 1, 'the prohibition is missing: ' + p);
-  for (const clause of sec.split(/[;.\n]/)) {
+  // Codex r4: split on ; and . only, so a line break cannot end a clause early.
+  for (const clause of sec.split(/[;.]/)) {
     const named = /\b(score|rank|count)s?\b/i.test(clause) || (/draft/i.test(clause) && /\bruled\b/i.test(clause));
     if (named) assert.ok(PROHIBITIONS.includes(clause.trim()), 'a score, rank, count or draft-as-ruled clause that is not an exact prohibition: ' + clause.trim());
   }
