@@ -314,6 +314,8 @@ test('anchor_fulltext suggestions never act as explicit mentions or trigger clai
 test('anchor failure retains the lexical answer and suppresses backend diagnostics', async () => {
   const out = await compose({ search_mode: 'lexical', rows: [F.CHUNK_A],
     anchor_unavailable: { reason: 'anchor_read_timeout' } }, OPT());
-  assert.deepEqual(out.grounding.meaning, { search_mode: 'lexical' });
+  // Phase 412 plan 02 (412-DESIGN.md r7 5.2, JOBK-15): an unreadable tag index is a tag miss with its reason. A
+  // vector-only fallback stays {search_mode: 'lexical'} (tests/test-412-tag-leads.cjs T2d).
+  assert.deepEqual(out.grounding.meaning, { search_mode: 'lexical', tag_miss: true, tag_miss_reason: 'anchor_read_timeout' });
   assert.equal(out.anchor_unavailable, undefined);
 });

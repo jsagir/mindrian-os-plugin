@@ -142,3 +142,27 @@ test('C2: a tag lead alone gets no claims read; a named row does', async () => {
   const row = named.grounding.rows.find((r) => r.kind === 'framework');
   assert.ok(Array.isArray(row.claims) && has(row.claims[0], 'source_kinds'), 'the named row claims lack source_kinds');
 });
+
+// ---- C3 (design 5.9, OR-412-7, Part 12): the F.1 option confidence never reaches person-facing text ---------------
+// Traced path: brain-client _blendConfidence -> next_gate.options[].confidence -> lib/mcp/brain-router.cjs topConf
+// (rec.confidence of a Brain-ranked recommendation) -> the '**Confidence:** NN%' line of the act, act-chain,
+// act-dry-run and act-swarm outputs in lib/mcp/tool-router.cjs. That line is now empty for a Brain-ranked
+// recommendation, fresh (source brain) or cached (source cache, provenance.method brain_ask_ranked_options).
+test('C3: a Brain-ranked recommendation shows no confidence number; a local one keeps its line', () => {
+  const tr = require(path.join(REPO, 'lib', 'mcp', 'tool-router.cjs'));
+  const { confidenceLine } = tr._test;
+  const conf = bc._test._blendConfidence(1, NaN, 4, false);
+  assert.equal(typeof conf, 'number');
+  const pct = (conf * 100).toFixed(0);
+  const provenance = { provider: 'brain', method: 'brain_ask_ranked_options' };
+  for (const rec of [{ source: 'brain', confidence: conf, provenance }, { source: 'cache', confidence: conf, provenance }]) {
+    const line = confidenceLine(rec);
+    assert.equal(line, '', 'source ' + rec.source);
+    assert.equal(/\d/.test(line), false);
+    assert.equal(line.includes(pct), false);
+  }
+  assert.equal(confidenceLine({ source: 'local-fallback', confidence: 0.6 }), '**Confidence:** 60%');
+  // Every act output reads the line through confidenceLine; no other site formats rec.confidence.
+  const src = fs.readFileSync(path.join(REPO, 'lib', 'mcp', 'tool-router.cjs'), 'utf8');
+  assert.equal((src.match(/rec\.confidence \* 100/g) || []).length, 1, 'a second site formats rec.confidence');
+});

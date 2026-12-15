@@ -28,7 +28,9 @@ const env = () => ({ grounding: { rows: [{ kind: 'framework', name: 'Trending to
   let asked = null;
   const e = await _attachFrameworkClaims(env(), { methodClaims: async (name) => { asked = name; return served([claim('o1', true)])(); } });
   assert.strictEqual(asked, 'Trending to the Absurd');
-  assert.deepStrictEqual(e.grounding.rows[0].claims, [{ text: 'o1', from: 'owner', kind: 'heuristic', status: 'proposed' }]);
+  // Phase 412 plan 02 (412-DESIGN.md r7 5.2, OR-412-7, JOBK-17): each claim also carries its evidence fields.
+  assert.deepStrictEqual(e.grounding.rows[0].claims, [{ text: 'o1', from: 'owner', kind: 'heuristic', status: 'proposed',
+    source_kinds: [], held_by: null, contested_by: null }]);
   assert.ok(!('claims' in e.grounding.rows[1])); pass++;
 
   // 3. no framework row: envelope untouched, no read
