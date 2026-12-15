@@ -99,17 +99,26 @@ test('C1: named keys only, a canary in an unnamed key never passes', () => {
   recipe.steps[0].transition = CANARY;
   recipe.steps[0].frameworks[0].note = CANARY;
   const biases = clone(BI_AC);
-  biases.vulnerabilities[0].quote = CANARY;
-  biases.vulnerabilities[0].how = CANARY;
+  // OR-412-7 (412-06): a bias row's quote and how are named keys since 412-02 and BIAS_LINE says them, so they left
+  // this canary set. held_by on a bias row is still not read.
   biases.vulnerabilities[0].held_by = [CANARY];
   biases.targets[0].family = CANARY;
   biases.extra = CANARY;
   const claim = clone(CL_AC);
-  for (const c of claim.claims) { c.anatomy.quote = CANARY; c.held_by = CANARY; c.decidedBy = CANARY; }
+  // OR-412-7 (412-06): a claim's quote, decidedBy, claim id and anchorId stay banned; its held_by is read for the
+  // claim line and may appear there only, capped (120).
+  const HELD = 'HELD-412-claim-holder';
+  for (const c of claim.claims) {
+    c.anatomy.quote = CANARY; c.decidedBy = CANARY; c.claimId = CANARY; c.held_by = HELD;
+    for (const an of c.anchors) an.anchorId = CANARY;
+  }
   const target = M.selectMethodTarget({ goalJobId: GOAL, frameworks: [], pin: PIN, isOffered: () => false });
   for (const view of ['next_step', 'full']) {
     const mc = M.buildMethodContext({ view, status: 'served', target, recipe, biases, claim, howTo: M.HOW_TO });
     assert.equal(JSON.stringify(mc).indexOf(CANARY), -1, view + ' carries an unnamed key value');
+    const heldAt = mc.say.filter((l) => l.indexOf(HELD) !== -1);
+    assert.deepEqual(heldAt.map((l) => l.indexOf('; held by ' + HELD) !== -1), view === 'full' ? [true] : [], view + ': held_by only in the claim line');
+    assert.equal(JSON.stringify(mc).split(HELD).length - 1, heldAt.length, view + ': held_by outside say');
     assert.deepEqual(Object.keys(mc), M.METHOD_CONTEXT_KEYS.filter((k) => k !== 'choices'));
     for (const k of Object.keys(mc.recipe)) assert.ok(M.RECIPE_VIEW_KEYS.indexOf(k) !== -1, 'recipe key ' + k);
     for (const k of Object.keys(mc.recipe.step)) assert.ok(M.STEP_VIEW_KEYS.indexOf(k) !== -1, 'step key ' + k);
@@ -133,21 +142,26 @@ test('C2: the 4 renderings equal the goldens in key order, each with its say arr
     assert.ok(Array.isArray(r[name].say) && r[name].say.length > 0, name + ' has say');
   }
   // 2026-12-13 compact shape (owner: "walls of text"): three lines for an offer; the full view is one line per step
-  // title, one Sources line and one warning (no claim line since 2026-12-13, agreed with theo-context).
+  // title, one Sources line, one warning and, since OR-412-7 (owner 2026-12-15, plan 412-06, replacing the
+  // 2026-12-13 no-claim rule), one sourced claim line. The warning is BIAS_LINE: Theo's how follows the watch line.
+  const WATCH = 'Watch for: The criterion first appears after the experiment. Avoid it: Specify the metric and thresholds before collecting results (a source states this, not reviewed, one source). How it works: Attachment to a premise can lead the reviewer to choose the decision threshold after seeing results.';
   assert.deepEqual(r.offer.say, [
     "Theo's Decision audit recipe (PwS-approved).",
     'Step 1: Recompute the starting case (Assumption Challenging, general method).',
-    'Watch for: The criterion first appears after the experiment. Avoid it: Specify the metric and thresholds before collecting results (a source states this, not reviewed, one source).',
+    WATCH,
   ]);
   assert.equal(r.fw.say[0], "Assumption Challenging is step 1 of Theo's Decision audit recipe (PwS-approved).");
   assert.deepEqual(r.fw.say.slice(1), r.offer.say.slice(1));
-  assert.equal(r.full.say.length, 1 + DA.steps.length + 2, 'full: recipe, one line per step, Sources, one warning');
-  const tail = r.full.say.slice(-2);
+  assert.equal(r.full.say.length, 1 + DA.steps.length + 3, 'full: recipe, one line per step, Sources, one warning, one claim (OR-412-7)');
+  const tail = r.full.say.slice(-3);
   assert.deepEqual(tail, [
     'Sources: Assumption Challenging, Devils Advocacy, Consider-The-Opposite, Pre-mortem Analysis, Six Thinking Hats (general method); Red Teaming (PwS method); Opposite Plan, The Pyramid Principle (PwS sources).',
-    'Watch for: The criterion first appears after the experiment. Avoid it: Specify the metric and thresholds before collecting results (a source states this, not reviewed, one source).',
+    WATCH,
+    // OR-412-7: the highest-confidence claim (#004); its anchor is ExternalSource, outside SOURCE_KIND_WORDS, so unknown.
+    'Identify evidence that could test the disputed premise. (PwS sources, not reviewed, measured; source: source not stated; held by Assumption Challenging)',
   ]);
-  assert.deepEqual([M.measureBytes(r.offer), M.measureBytes(r.fw), M.measureBytes(r.fwShort), M.measureBytes(r.full)], [1356, 1507, 1226, 3506]); // 2026-12-13 compact (1,417 / 1,568 / 1,306 / 4,459 before)
+  // OR-412-7 (412-06): the how part and the claim line (1,356 / 1,507 / 1,226 / 3,506 at 2026-12-13 compact).
+  assert.deepEqual([M.measureBytes(r.offer), M.measureBytes(r.fw), M.measureBytes(r.fwShort), M.measureBytes(r.full)], [1471, 1622, 1341, 3776]);
 });
 
 test('C3: no digit in a word field', () => {
@@ -200,14 +214,14 @@ test('C6: caps and the drop order', () => {
   assert.equal(M.CAPS.next_step_short, 1434);
   assert.equal(M.CAPS.full, 6500);
   const r = renderings();
-  assert.equal(M.measureBytes(r.fw), 1507); // 2026-12-13 compact say lines (1,568 before)
+  assert.equal(M.measureBytes(r.fw), 1622); // OR-412-7 how part (1,507 at 2026-12-13 compact, 1,568 before)
   assert.equal(r.fw.other_options.length, 2, 'the P0 framework view keeps both options');
   assert.ok(M.measureBytes(r.full) <= M.CAPS.full);
 
   // Worst case on today's data (measure-worst.cjs of the r5 run): Minto step 5, Four Actions Framework / Blue Ocean
   // Strategy, the 2 longest options, the longest real watch line (262 B).
   const w = longestWatchRow();
-  assert.equal(w.bytes, 218); // 2026-12-13 compact watch line (262 before)
+  assert.equal(w.bytes, 312); // OR-412-7 (412-06): BIAS_LINE adds Theo's how (218 at 2026-12-13 compact, 262 before)
   const top2 = [
     { framework: 'MECE (Mutually Exclusive, Collectively Exhaustive)', recipe: 'Minto opportunity pyramid', step: 1 },
     { framework: 'Four Actions Framework / Blue Ocean Strategy', recipe: 'Minto opportunity pyramid', step: 5 },
@@ -226,14 +240,18 @@ test('C6: caps and the drop order', () => {
   const undropped = clone(M.buildMethodContext(Object.assign({}, args, { otherOptions: [] })));
   undropped.other_options = top2;
   assert.equal(undropped.recipe.has_more, false);
-  assert.equal(M.measureBytes(undropped), 1829); // 2026-12-13 compact say lines (1,910 before); still over the 1,700 cap
+  assert.equal(M.measureBytes(undropped), 1781); // OR-412-7 how part (1,829 at 2026-12-13 compact, 1,910 before); still over the 1,700 cap
   const full = M.buildMethodContext(Object.assign({}, args, { howTo: M.HOW_TO }));
   assert.equal(full.other_options.length, 0, 'both options dropped');
-  assert.equal(M.measureBytes(full), 1610); // 2026-12-13 compact say lines (1,691 before)
-  assert.ok(full.recipe.step.expected_output !== null, 'expected_output kept once under the cap');
+  assert.equal(M.measureBytes(full), 1562); // OR-412-7 how part (1,610 at 2026-12-13 compact, 1,691 before)
+  // OR-412-7 (412-06): with the longer watch line the 11.4 drop order also takes expected_output of the shown step
+  // under the full how_to; the short how_to keeps it. No say line is cut.
+  assert.equal(full.recipe.step.expected_output, null, 'expected_output dropped under the full how_to');
+  assert.ok(M.measureBytes(full) <= M.CAPS.next_step);
   const short = M.buildMethodContext(Object.assign({}, args, { howTo: M.HOW_TO_SHORT }));
   assert.equal(short.other_options.length, 0);
-  assert.equal(M.measureBytes(short), 1329); // 2026-12-13 compact say lines (1,429 before)
+  assert.equal(M.measureBytes(short), 1423); // OR-412-7 how part (1,329 at 2026-12-13 compact, 1,429 before)
+  assert.ok(short.recipe.step.expected_output !== null, 'expected_output kept under the short how_to');
   for (const mc of [full, short]) {
     assert.equal(mc.say.length, 3);
     assert.ok(mc.say[0].indexOf(' is step 5 of Theo') !== -1, 'recipe line');
@@ -557,6 +575,8 @@ test('C14: composeSayLines, line by line', () => {
     'Step 2: Put a serious objection on record.',
     'Sources: Red Teaming (PwS method); X (source not stated).',
     'Watch for: The sign. Avoid it: The fix (our reasoning, not reviewed).',
+    // OR-412-7 (owner 2026-12-15, plan 412-06): one sourced claim line replaces the 2026-12-13 no-claim rule.
+    'A claim (PwS method notes, not reviewed, guidance; source: source not stated)',
   ]);
   assert.deepEqual(M.composeSayLines({ status: 'unavailable' }), ["Theo's method material could not be read now."]);
   assert.deepEqual(M.composeSayLines({ status: 'unknown_name' }), ['Theo has no recipe or method by that name here.']);

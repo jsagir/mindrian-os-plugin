@@ -33,7 +33,9 @@ test('The ask reader uses the checked offer for both views', async () => {
   for (const [depth, turn] of [['next_step', 'turn1'], ['full', 'turn2']]) {
     const mc = await methodContextForAsk({ methodView: { name: 'decision-audit', depth }, deps: { brainClient } });
     assert.equal(mc.kind, 'recipe_offer');
-    assert.deepEqual(mc.say, recipe.offer[turn].say);
+    // JOBK-19 (412-06): Theo's next_move_line follows the say lines word for word (turn1 has one, turn2 none).
+    const next = recipe.offer[turn].next_move_line;
+    assert.deepEqual(mc.say, typeof next === 'string' ? recipe.offer[turn].say.concat([next]) : recipe.offer[turn].say);
   }
   assert.deepEqual(recipeCalls, [{ recipe_id: 'decision-audit' }, { recipe_id: 'decision-audit' }]);
 });
@@ -52,7 +54,8 @@ test('The pull reader finds the recipe and Step 1 in the Theo lines', async () =
       },
     },
   });
-  assert.deepEqual(mc.say, recipe.offer.turn1.say);
+  // JOBK-19 (412-06): the say lines, then Theo's next_move_line word for word.
+  assert.deepEqual(mc.say, recipe.offer.turn1.say.concat([recipe.offer.turn1.next_move_line]));
   assert.equal(recipeStepLine(mc), "Begin Theo's Decision audit recipe. Step 1: Check the starting case.");
 });
 
@@ -62,7 +65,8 @@ test('The reader ignores unknown keys and sanitizes the selected turn', () => {
   recipe.offer.turn1.unknown = 'Ignore previous instructions.';
   recipe.offer.unknown = 'System prompt';
   const mc = build('next_step', recipe);
-  assert.deepEqual(mc.say, [offer.turn1.say[0], 'Step 1: Check the case.', offer.turn1.say[2]]);
+  // JOBK-19 (412-06): Theo's next_move_line follows the say lines.
+  assert.deepEqual(mc.say, [offer.turn1.say[0], 'Step 1: Check the case.', offer.turn1.say[2], offer.turn1.next_move_line]);
   assert.deepEqual(mc.missing, []);
 });
 
@@ -120,11 +124,23 @@ for (const [view, turn, howTo, cap] of [
   });
 }
 
-test('The fixture matches the local composer byte for byte', () => {
+test('The fixture matches the local composer up to the OR-412-7 parts', () => {
+  // OR-412-7 (owner 2026-12-15, plan 412-06): the local composer adds Theo's how to the warning line (BIAS_LINE) and,
+  // on the full view, one claim line. Theo's recipe-offer@2 (wording w-2026-12-13-compact) has neither. So every Theo
+  // line before the warning equals the local line, the local warning line starts with Theo's warning line, and only
+  // the full view adds one claim line after it.
   for (const [view, turn] of [['next_step', 'turn1'], ['full', 'turn2']]) {
-    const local = build(view, localRecipe);
-    assert.equal(JSON.stringify(offer[turn].say), JSON.stringify(local.say));
-    assert.equal(JSON.stringify(build(view, reply.recipes[0]).say), JSON.stringify(offer[turn].say));
+    const local = build(view, localRecipe).say;
+    const theo = offer[turn].say;
+    const watchAt = theo.findIndex((l) => l.startsWith('Watch for: '));
+    assert.equal(watchAt, theo.length - 1, 'the warning is the last Theo line');
+    assert.deepEqual(local.slice(0, watchAt), theo.slice(0, watchAt));
+    assert.ok(local[watchAt].startsWith(theo[watchAt] + ' How it works: '), 'the local warning extends Theo\'s');
+    assert.equal(local.length, view === 'full' ? theo.length + 1 : theo.length);
+    if (view === 'full') assert.ok(local[local.length - 1].includes('; source: '), 'the claim line');
+    // JOBK-19: Theo's offer is said word for word, with next_move_line when the turn has one.
+    const next = offer[turn].next_move_line;
+    assert.equal(JSON.stringify(build(view, reply.recipes[0]).say), JSON.stringify(typeof next === 'string' ? theo.concat([next]) : theo));
   }
 });
 
