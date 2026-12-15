@@ -19,3 +19,9 @@
 
 ## Next decision
 Run /gsd-plan-phase 412 from 412-DESIGN.md r7.
+
+## Update (planning done)
+- Plans: 20 plans, 11 waves (37947b11e), checker 0 blockers / 3 warnings, plan 20 fixed (75d06a73a).
+- Theo CI GREEN on phase412-ci (run 49514833719). WRITER-READY received (theo-context 83d2df0).
+- Render theo-mcp still autoDeployTrigger "commit" at the last check (owner said switched; the service record did not show it). Re-check with the Render get_service tool before any push of Theo origin/main.
+- Next: /gsd-execute-phase 412 (waves 1-7 autonomous; wave 8 = Theo go-live gate).
