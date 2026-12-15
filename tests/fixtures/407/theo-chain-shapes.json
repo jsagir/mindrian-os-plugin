@@ -358,7 +358,7 @@
     }
   },
   "expected": {
-    "_note": "Captured from the code at HEAD before plan 407-12 Task 2 (unchanged brain-client.cjs, chain-recommender.cjs, theo-ask.cjs, theo-face.cjs). Never regenerate after Task 2 starts.",
+    "_note": "Captured from the code at HEAD before plan 407-12 Task 2 (unchanged brain-client.cjs, chain-recommender.cjs, theo-ask.cjs, theo-face.cjs). Never regenerate after Task 2 starts. Phase 412 plan 02 (412-DESIGN.md r7 5.4) re-pins one named key: THEO_CHAIN_ADDITIVE_KEYS gains ranking, so the old build grounding, offer and theo-ask result carry ranking pedagogical (the old build reply already sent it). Nothing else changed.",
     "old_build_envelope": {
       "answer_mode": "structured_rows",
       "rows": [
@@ -466,7 +466,8 @@
         "grounding_order": "shape_boosted",
         "chain_status": "ok",
         "confidence_source": "theo_rank_blend",
-        "option_order": "theo_rank"
+        "option_order": "theo_rank",
+        "ranking": "pedagogical"
       }
     },
     "old_build_offer": {
@@ -498,7 +499,8 @@
         "Jobs to Be Done (JTBD)",
         "Red Teaming"
       ],
-      "note": null
+      "note": null,
+      "ranking": "pedagogical"
     },
     "old_build_ask_result": {
       "asked": true,
@@ -543,7 +545,10 @@
             "degree": 40
           }
         ],
-        "neighborhoods": []
+        "neighborhoods": [],
+        "route_chain": {
+          "ranking": "pedagogical"
+        }
       }
     },
     "old_build_face_body": "## Provenance\n\nAsked Theo (http://127.0.0.1:1) at 2026-12-11T00:00:00.000Z with these handles: lens IllDefined. 3 queries, 3 rows, refusals: none.\n\n## FeyMinto: what Theo suggests for this nest\n\nFrameworks (the route in order, then any neighborhood framework not in the route):\n- Step 1: Four Lenses - capability stub (framework) (source: theo recommend_chain)\n- Step 2: Jobs to Be Done (JTBD) - capability stub (framework) (source: theo recommend_chain)\n- Step 3: Red Teaming - capability stub (framework) (source: theo recommend_chain)\nOperations: Theo returned none.\nCommands: Theo returned none.\n\n## Command sources for this nest\n\nLedger sequence: see [CONTEXT.md section 2](CONTEXT.md) (2 names; 1 agree with another source; stamp fixture-stamp) (source: ledger, see CONTEXT.md section 2)\nListed by two or more sources:\n- /mos:diagnose - capability stub (command) (source: contract; navigator table; ledger, see CONTEXT.md section 2)\n1 more name is only in the ledger sequence; see CONTEXT.md section 2 (source: ledger, see CONTEXT.md section 2)\n\n## Why it fits the unresolved question\n\nFour Lenses: Theo lists it for the IllDefined lens; the open question this nest is working on is in [BRIEF.md](BRIEF.md#the-question-that-matters-now).\nJobs to Be Done (JTBD): Theo lists it for the IllDefined lens; the open question this nest is working on is in [BRIEF.md](BRIEF.md#the-question-that-matters-now).\nRed Teaming: Theo lists it for the IllDefined lens; the open question this nest is working on is in [BRIEF.md](BRIEF.md#the-question-that-matters-now).\n\n## Limitations\n\nTheo answered for the lens, not for this nest: its problem-type reads take no section or job (THEO-PREP item 1).\nrecommend_chain does not know which frameworks this nest already used (THEO-PREP item 2).\nTheo listed 0 chapters for this lens; the total chapter count was not returned to this face.\nA suggestion here has not run. Runnable here means a command exists on this install, not that it was used.\n",

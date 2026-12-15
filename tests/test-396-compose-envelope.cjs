@@ -437,10 +437,13 @@ test('Arm 8 (Part 8): only the named Theo fields are copied into grounding; a ca
     query: async () => ({ diagnostics: { note: CANARY }, records: [] }),
   }, { rung: 'IllDefined' });
   assert.equal(JSON.stringify(composed.grounding).includes(CANARY), false, 'grounding copies only the named fields');
+  // Phase 412 plan 02 (412-DESIGN.md r7 5.4, JOBK-25): ranking is a named chain key now (THEO_CHAIN_ADDITIVE_KEYS);
+  // the reply above sends it, so it is the one new grounding key. The canary rule is unchanged.
   assert.deepEqual(Object.keys(composed.grounding).sort(), [
     'answer_mode', 'chain_coverage', 'chain_status', 'confidence_source', 'coverage', 'coverage_label',
-    'evidence', 'grounding_order', 'option_order', 'problem_type', 'problem_type_source', 'rows', 'rung_source', 'source',
+    'evidence', 'grounding_order', 'option_order', 'problem_type', 'problem_type_source', 'ranking', 'rows', 'rung_source', 'source',
   ]);
+  assert.equal(composed.grounding.ranking, 'pedagogical');
 });
 
 // ---------------------------------------------------------------------------

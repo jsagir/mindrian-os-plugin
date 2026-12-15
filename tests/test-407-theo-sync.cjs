@@ -190,14 +190,16 @@ function leg(id, label, fn) { LEGS.push({ id, label: id + ' ' + label, fn }); }
 leg('S1', 'the key tables are named, frozen and never collide with a plugin key', async () => {
   const k = keysMod();
   assert.deepStrictEqual(k.THEO_STEP_ADDITIVE_KEYS.slice(), ['watchers', 'provenance_tier', 'tier_n_chunks', 'tier_n_sources']);
-  assert.deepStrictEqual(k.THEO_CHAIN_ADDITIVE_KEYS.slice(), ['chain_tier']);
-  assert.deepStrictEqual(k.THEO_CLAIM_ADDITIVE_KEYS.slice(), ['provenance_tier', 'holds_by']);
+  // Phase 412 plan 02 (412-DESIGN.md r7 5.4): ranking on the chain; anchors and held_by on a claim (OR-412-7).
+  assert.deepStrictEqual(k.THEO_CHAIN_ADDITIVE_KEYS.slice(), ['chain_tier', 'ranking']);
+  assert.deepStrictEqual(k.THEO_CLAIM_ADDITIVE_KEYS.slice(), ['provenance_tier', 'holds_by', 'anchors', 'held_by']);
   assert.deepStrictEqual(k.TIER_ORDER.slice(), ['general', 'corpus', 'owner']);
   // Phase 409 P4 (409-DESIGN.md r5 Section 10, r2 5.4): the four method_context read tables.
-  assert.deepStrictEqual(k.THEO_RECIPE_KEYS.slice(), ['recipe_id', 'version', 'title', 'status', 'purpose', 'chain_complete']);
-  assert.deepStrictEqual(k.THEO_RECIPE_STEP_KEYS.slice(), ['step_index', 'step_id', 'title', 'expected_output', 'variants', 'frameworks', 'bias_countered']);
-  assert.deepStrictEqual(k.THEO_BIAS_ROW_KEYS.slice(), ['bias_id', 'bias', 'audience', 'kinds', 'provenance_tier', 'review_status', 'row_count', 'confidence', 'warning_signs', 'avoidances']);
-  assert.deepStrictEqual(k.THEO_ANATOMY_KEYS.slice(), ['claim_text', 'knowledge_type', 'step_ref', 'confidence']);
+  // Phase 412 plan 02 (412-DESIGN.md r7 5.4) widens each of the four (never, instruction, quote and how, the conditions).
+  assert.deepStrictEqual(k.THEO_RECIPE_KEYS.slice(), ['recipe_id', 'version', 'title', 'status', 'purpose', 'chain_complete', 'never']);
+  assert.deepStrictEqual(k.THEO_RECIPE_STEP_KEYS.slice(), ['step_index', 'step_id', 'title', 'expected_output', 'variants', 'frameworks', 'bias_countered', 'instruction']);
+  assert.deepStrictEqual(k.THEO_BIAS_ROW_KEYS.slice(), ['bias_id', 'bias', 'audience', 'kinds', 'provenance_tier', 'review_status', 'row_count', 'confidence', 'warning_signs', 'avoidances', 'quote', 'how']);
+  assert.deepStrictEqual(k.THEO_ANATOMY_KEYS.slice(), ['claim_text', 'knowledge_type', 'step_ref', 'confidence', 'conditions', 'counter_conditions', 'contested_by']);
   for (const n of ['THEO_STEP_ADDITIVE_KEYS', 'THEO_CHAIN_ADDITIVE_KEYS', 'THEO_CLAIM_ADDITIVE_KEYS', 'TIER_ORDER', 'TIER_WORDS',
     'THEO_RECIPE_KEYS', 'THEO_RECIPE_STEP_KEYS', 'THEO_BIAS_ROW_KEYS', 'THEO_ANATOMY_KEYS']) {
     assert.ok(Object.isFrozen(k[n]), n + ' is not frozen');
@@ -246,10 +248,11 @@ leg('S3', 'tierWords gives the four plain phrases and null for absent', async ()
   }
   assert.equal(tierWords(undefined), null);
   // Counts (face only). tier_n_sources counts direct framework-level source links only, so 0 is never printed.
-  assert.equal(tierWords('corpus', { tier_n_chunks: 12, tier_n_sources: 3 }), 'backed by 12 PwS passages from 3 sources');
-  assert.equal(tierWords('corpus', { tier_n_chunks: 17, tier_n_sources: 0 }), 'backed by 17 PwS passages');
-  assert.equal(tierWords('corpus', { tier_n_chunks: 1, tier_n_sources: 1 }), 'backed by 1 PwS passage from 1 source');
-  assert.equal(tierWords('corpus', { tier_n_chunks: 5 }), 'backed by 5 PwS passages');
+  // OR-412-7, JOBK-31: counts are ignored; the side panel says the tier words only.
+  assert.equal(tierWords('corpus', { tier_n_chunks: 12, tier_n_sources: 3 }), PHRASE.corpus);
+  assert.equal(tierWords('corpus', { tier_n_chunks: 17, tier_n_sources: 0 }), PHRASE.corpus);
+  assert.equal(tierWords('corpus', { tier_n_chunks: 1, tier_n_sources: 1 }), PHRASE.corpus);
+  assert.equal(tierWords('corpus', { tier_n_chunks: 5 }), PHRASE.corpus);
   for (const bad of [undefined, null, {}, { tier_n_chunks: 0, tier_n_sources: 2 }, { tier_n_chunks: 2.5 }, { tier_n_chunks: -1 }, { tier_n_chunks: NaN }]) {
     assert.equal(tierWords('corpus', bad), PHRASE.corpus, 'corpus counts ' + JSON.stringify(bad));
   }
@@ -395,21 +398,25 @@ leg('S10', 'the chain offer carries the chain keys and the chain words; old buil
   assert.equal(o.offer.chain_tier, 'general');
   assert.equal(o.offer.chain_tier_words, PHRASE.general);
   const old = await runOffer('old_build');
-  assert.deepStrictEqual(Object.keys(old.offer), OLD_OFFER_KEYS);
+  // Phase 412 plan 02 (design 5.4): the old build reply already sent ranking; the offer now carries it after the old keys.
+  assert.deepStrictEqual(Object.keys(old.offer), OLD_OFFER_KEYS.concat(['ranking']));
+  assert.equal(old.offer.ranking, 'pedagogical');
 });
 
 leg('S11', 'theo-ask carries route_chain; the face says each step tier and the weakest-step line', async () => {
   const a = await runAskAndFace('phase53');
-  assert.deepStrictEqual(a.ask.results.route_chain, { chain_tier: 'general' });
+  // Phase 412 plan 02 (design 5.4): route_chain also carries ranking, which every fixture reply sends.
+  assert.deepStrictEqual(a.ask.results.route_chain, { chain_tier: 'general', ranking: 'pedagogical' });
   const old = await runAskAndFace('old_build');
-  assert.ok(!Object.prototype.hasOwnProperty.call(old.ask.results, 'route_chain'), 'old build gained route_chain');
+  assert.deepStrictEqual(old.ask.results.route_chain, { ranking: 'pedagogical' }, 'old build route_chain holds only ranking');
   const sugg = sectionText(a.face.body, H_SUGG);
   assert.ok(sugg, 'no suggestion section');
   const lines = sugg.split('\n');
   for (const s of a.reply.chain) {
     const line = lines.find((l) => /^- Step \d+: /.test(l) && l.indexOf(': ' + s.framework + ' - ') !== -1);
     assert.ok(line, 'no route line for ' + s.framework);
-    const words = s.provenance_tier === 'corpus' ? 'backed by 12 PwS passages from 3 sources' : PHRASE[s.provenance_tier];
+    // OR-412-7, JOBK-31: the face says the tier words only, never a count.
+    const words = PHRASE[s.provenance_tier];
     assert.ok(line.indexOf(words) !== -1, s.framework + ' line lacks its tier words: ' + line);
     if (s.provenance_tier === 'general') assert.ok(line.indexOf(PHRASE.owner) === -1, 'general step called owner: ' + line);
   }
@@ -417,17 +424,17 @@ leg('S11', 'theo-ask carries route_chain; the face says each step tier and the w
   const lim = sectionText(a.face.body, H_LIM);
   assert.ok(lim && lim.indexOf('A source tier says where a route step comes from, not whether it fits this nest.') !== -1, 'limitation line');
   assert.deepStrictEqual(Object.keys(a.face.frontmatter).sort(), Object.keys(old.face.frontmatter).sort());
-  // Singular counts: one passage, one source.
+  // OR-412-7, JOBK-31: one passage and one source, or zero sources: the tier words only, no count.
   const single = clone(a.ask);
   single.results.route[1].tier_n_chunks = 1;
   single.results.route[1].tier_n_sources = 1;
-  const r1 = require(THEO_FACE).renderTheoFace(faceInput(single));
-  assert.ok(sectionText(r1.body, H_SUGG).indexOf('backed by 1 PwS passage from 1 source') !== -1, 'singular counts');
-  // Zero sources: the passage count only, never "0 sources".
+  const r1 = sectionText(require(THEO_FACE).renderTheoFace(faceInput(single)).body, H_SUGG);
+  assert.ok(r1.indexOf(PHRASE.corpus + ' - ') !== -1, 'single count line: ' + r1);
+  assert.ok(!/PwS passages? from|\bbacked by \d/.test(r1), 'a count reached the face: ' + r1);
   const zero = clone(a.ask);
   zero.results.route[1].tier_n_sources = 0;
   const r0 = sectionText(require(THEO_FACE).renderTheoFace(faceInput(zero)).body, H_SUGG);
-  assert.ok(r0.indexOf('backed by 12 PwS passages - ') !== -1, 'zero sources line: ' + r0);
+  assert.ok(r0.indexOf(PHRASE.corpus + ' - ') !== -1, 'zero sources line: ' + r0);
   assert.ok(!/\b0 sources?\b/.test(r0), '0 sources printed');
   // Larry's tier_words stays count-free (Part 12): the corpus option says the plain phrase.
   const c53 = await runCompose('phase53');
@@ -511,8 +518,9 @@ leg('S14', 'probe_live: every table key in a real Theo reply reaches the options
   // The real corpus steps carry tier_n_sources 0: the face says the passage count and never "0 sources".
   const faceSugg = sectionText(a.face.body, H_SUGG);
   for (const s of r.chain.filter((x) => x.provenance_tier === 'corpus')) {
-    const want = 'backed by ' + s.tier_n_chunks + ' PwS ' + (s.tier_n_chunks === 1 ? 'passage' : 'passages');
-    assert.ok(faceSugg.indexOf(s.framework + ' - ' + want) !== -1, 'probe_live corpus line for ' + s.framework);
+    // OR-412-7, JOBK-31: the tier words only, never the passage count.
+    assert.ok(faceSugg.indexOf(s.framework + ' - ' + PHRASE.corpus) !== -1, 'probe_live corpus line for ' + s.framework);
+    assert.ok(faceSugg.indexOf('backed by ' + s.tier_n_chunks + ' ') === -1, 'probe_live count for ' + s.framework);
   }
   assert.ok(!/\b0 sources?\b/.test(faceSugg), 'probe_live face printed 0 sources');
 });

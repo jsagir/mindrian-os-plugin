@@ -34,15 +34,24 @@ Theo's own usage contract for MindrianOS is `docs/THEO-FOR-MINDRIANOS.md` in the
 The additive key tables live in `lib/core/theo-additive-keys.cjs`. Readers also use the explicit reply and routing fields named above.
 
 - `THEO_STEP_ADDITIVE_KEYS` (per `recommend_chain` step): `watchers`, `provenance_tier`, `tier_n_chunks`, `tier_n_sources`
-- `THEO_CHAIN_ADDITIVE_KEYS` (on the `recommend_chain` reply): `chain_tier`
-- `THEO_CLAIM_ADDITIVE_KEYS` (per `method_claims` claim): `provenance_tier`, `holds_by`
+- `THEO_CHAIN_ADDITIVE_KEYS` (on the `recommend_chain` reply): `chain_tier`, `ranking` (phase 412: the name of Theo's order rule, a fixed string; no score and no rank)
+- `THEO_CLAIM_ADDITIVE_KEYS` (per `method_claims` claim): `provenance_tier`, `holds_by`, `anchors`, `held_by` (phase 412: read for the claim line, OR-412-7; only the `anchorLabel` of an anchor is kept)
 
-The method_context read tables (Phase 409). They name the keys read to choose and to pick words; ids, `confidence` and `row_count` are then dropped and never reach the model. `held_by` is not read.
+Phase 412 (412-DESIGN.md r7 5.4) adds the tables of the nest block and of a tag lead. The counts `steps_serving` and `steps_total`, and `section_kind` and `request_id`, are never copied back to the model.
 
-- `THEO_RECIPE_KEYS` (per `method_recipe` recipe): `recipe_id`, `version`, `title`, `status`, `purpose`, `chain_complete`
-- `THEO_RECIPE_STEP_KEYS` (per recipe step): `step_index`, `step_id`, `title`, `expected_output`, `variants`, `frameworks`, `bias_countered` (read to match a warning to the step, never shown)
-- `THEO_BIAS_ROW_KEYS` (per `method_biases` target or vulnerability row): `bias_id`, `bias`, `audience`, `kinds`, `provenance_tier`, `review_status`, `row_count`, `confidence`, `warning_signs`, `avoidances`
-- `THEO_ANATOMY_KEYS` (per `method_claims` anatomy): `claim_text`, `knowledge_type`, `step_ref`, `confidence`
+- `THEO_NEST_KEYS` (the `nest` block of a scoped `recommend_chain` reply): `status`, `reason`, `job_id`, `job_match`
+- `THEO_JOB_MATCH_KEYS` (in `job_match`): `basis`, `by_step`
+- `THEO_BY_STEP_KEYS` (per `by_step` row): `step`, `job_fit`, `fit_source`, `statement_fit`, `statement`
+- `THEO_STATEMENT_KEYS` (per `statement`): `status`, `pws_jtbd`, `pws_jtbd_pws_backed`, `via`
+- `THEO_ANCHOR_MATCH_KEYS` (the `match.fulltext` of a `brain_ask` tag lead row): `anchor_kind`, `anchor_status`, each kept only when it is in its enum
+
+The method_context read tables (Phase 409). They name the keys read to choose and to pick words; ids, `confidence` and `row_count` are then dropped and never reach the model. `held_by` is read for the claim line (phase 412, OR-412-7) through `THEO_CLAIM_ADDITIVE_KEYS` only.
+
+- `THEO_RECIPE_KEYS` (per `method_recipe` recipe): `recipe_id`, `version`, `title`, `status`, `purpose`, `chain_complete`, `never` (phase 412)
+- `THEO_RECIPE_STEP_KEYS` (per recipe step): `step_index`, `step_id`, `title`, `expected_output`, `variants`, `frameworks`, `bias_countered` (read to match a warning to the step, never shown), `instruction` (phase 412)
+- `THEO_RECIPE_OFFER_TURN_KEYS` (per offer turn): `say`, `next_move_line` (phase 412; Theo's own line, quoted word for word)
+- `THEO_BIAS_ROW_KEYS` (per `method_biases` target or vulnerability row): `bias_id`, `bias`, `audience`, `kinds`, `provenance_tier`, `review_status`, `row_count`, `confidence`, `warning_signs`, `avoidances`, `quote`, `how` (phase 412, for the bias line)
+- `THEO_ANATOMY_KEYS` (per `method_claims` anatomy): `claim_text`, `knowledge_type`, `step_ref`, `confidence`, `conditions`, `counter_conditions`, `contested_by` (phase 412, for the claim line)
 
 ## The rules
 
@@ -57,7 +66,7 @@ The method_context read tables (Phase 409). They name the keys read to choose an
    - any other present value, including null: "source not stated"
 5. A chain is only as strong as its weakest step. When some steps carry a tier and some do not, or a tier value is unknown, the chain words are "source not stated".
 6. A general, unknown or missing tier is never shown as coming from the PwS method. A missing tier means "unknown" (Theo's rule): it is never shown as general and gets no words of its own.
-7. Larry gets words and no scores (Part 12). The passage and source counts (`tier_n_chunks`, `tier_n_sources`) appear only on the side panel face, for corpus steps: "backed by N PwS passages", plus "from M sources" only when `tier_n_sources` is more than 0. Never print "0 sources": Theo dev (2026-12-11) says `tier_n_sources` counts only direct framework-level source links today, so 0 means "no direct framework-level source link", not "no source". Theo will correct the values later with the same keys and types.
+7. Larry and the side panel get words and no scores or counts (Part 12; phase 412, OR-412-7, JOBK-31). The passage and source counts (`tier_n_chunks`, `tier_n_sources`) are read and then dropped: `tierWords` ignores them, so a corpus step says "backed by PwS source passages" on the side panel too. Until phase 412 the face said "backed by N PwS passages". Theo dev (2026-12-11) notes that `tier_n_sources` counts only direct framework-level source links today.
 8. `decidedBy` on a `method_claims` claim is not evidence. Theo dev: it reads "owner" on every claim, including unreviewed imports. Never show it as an owner ruling.
 9. Partial `coverage` is normal, not thin grounding. On a matched call `recommend_chain` always reports `coverage` as 1 of 4 problem types with status `partial`, because one call names one problem type (Theo dev, 2026-12-11). Larry never describes it as a weak or thin answer. The strength of a chain comes from `chain_tier`, `evidence` and `chain_coverage` (with its derived `coverage_label`).
 
@@ -112,7 +121,7 @@ The CLI Stop hook checks the last 8 MB of the transcript for `recipe_offer` befo
 - `method_claims` claim keys received: `claimId`, `claimType`, `reviewStatus`, `basis`, `strength`, `decidedBy`, `role`, `others`, `scope`, `anchors`, `materialisedEdge`, `provenance_tier`, `holds_by`. This probe predated the Phase 409 reader.
 - Keys absent: none of the table keys. The final key names equal the three tables, so no table line changed.
 - One real reply from this run is the `probe_live` fixture; leg S14 of `tests/test-407-theo-sync.cjs` checks that every table key in it reaches the options, the grounding, the offer and `results.route_chain`.
-- Both corpus steps arrived with `tier_n_sources` 0 (17 and 26 passages). Theo dev's answer: the count covers direct framework-level source links only. The face now shows "backed by 17 PwS passages" (rule 7).
+- Both corpus steps arrived with `tier_n_sources` 0 (17 and 26 passages). Theo dev's answer: the count covers direct framework-level source links only. The face showed "backed by 17 PwS passages" until phase 412; it now shows the tier words only (rule 7).
 - Not yet run: the hosted probe. The hosted Theo runs the old build until the owner approves the Theo push and Render redeploys.
 
 Theo's rules from the same delivery, which the plugin follows: `chain_tier` is present only when the chain is not empty and every step has a tier, and an absent `chain_tier` means the strength is unknown (the plugin never shows it as general); an absent `provenance_tier` means unknown; `method_claims` `provenance_tier` and `holds_by` can be null (a null tier reads "source not stated").
