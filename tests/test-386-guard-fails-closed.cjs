@@ -197,8 +197,11 @@ async function main() {
     fetchCalls = 0;
     const bc = freshBrainClient(THROWING_GUARD);
     const r = await bc.callTool('brain_ask', { question: QUESTION });
-    check('FC5: callTool with a throwing guard returns egress_guard_unavailable and makes 0 fetch calls',
-      isTyped(r, 'brain_ask') && fetchCalls === 0, 'fetch=' + fetchCalls);
+    // Quick 261215-q02 (log-only): the guard outage is sent and disclosed.
+    const dl = require('./helpers/part8-log-only.cjs').disclosureLines(home);
+    check('FC5: callTool with a throwing guard sends the call and writes 1 disclosure line "calltool brain_ask outage guard_unavailable", no payload bytes (log-only, 261215-q02)',
+      !isTyped(r, 'brain_ask') && fetchCalls > 0 && dl.length === 1 && / calltool brain_ask outage guard_unavailable none proceeded$/.test(dl[0]) && noLeak(dl.join('\n')),
+      'fetch=' + fetchCalls + ' lines=' + JSON.stringify(dl));
     restoreGuard();
   }
 
@@ -225,8 +228,12 @@ async function main() {
     fetchCalls = 0;
     const bc = freshBrainClient(THROWING_GUARD);
     const r = await bc.query('MATCH (f:Framework) RETURN f.name', {});
-    check('FC7: query() with a throwing guard returns the typed result and makes 0 fetch calls',
-      isTyped(r, 'brain_query') && fetchCalls === 0, 'fetch=' + fetchCalls);
+    // Quick 261215-q02 (log-only): query() sends; its own outage line comes
+    // first, then the callTool belt (same throwing guard) writes its own.
+    const dl = require('./helpers/part8-log-only.cjs').disclosureLines(home);
+    check('FC7: query() with a throwing guard sends the call and writes a "query brain_query outage" disclosure line (log-only, 261215-q02)',
+      !isTyped(r, 'brain_query') && fetchCalls > 0 && dl.length >= 1 && / query brain_query outage guard_unavailable none proceeded$/.test(dl[0]) && dl.every((l) => / proceeded$/.test(l)),
+      'fetch=' + fetchCalls + ' lines=' + JSON.stringify(dl));
     restoreGuard();
   }
 
@@ -243,10 +250,14 @@ async function main() {
     const blockedCalls = fetchCalls;
     fetchCalls = 0;
     const q = await bc.query('MATCH (f:Framework) RETURN f.name', {});
-    check('FC8: with the real guard callTool and query() keep their verdicts',
-      sent > 0 && !(a && a.error) && b && b.error === 'egress_blocked' && blockedCalls === 0 &&
+    // Quick 261215-q02 (log-only): the content hit is sent and disclosed
+    // (block content_set); the verdict itself is unchanged.
+    const dl = require('./helpers/part8-log-only.cjs').disclosureLines(home);
+    check('FC8: with the real guard callTool and query() keep their verdicts; the content hit is sent with 1 block line (log-only, 261215-q02)',
+      sent > 0 && !(a && a.error) && !(b && b.error === 'egress_blocked') && blockedCalls > 0 &&
+      dl.length === 1 && / calltool brain_ask block content_set none proceeded$/.test(dl[0]) && dl[0].indexOf('jane') === -1 &&
       !(q && q.error === 'egress_guard_unavailable') && fetchCalls > 0,
-      'sent=' + sent + ' blocked=' + blockedCalls + ' query=' + fetchCalls);
+      'sent=' + sent + ' blocked=' + blockedCalls + ' query=' + fetchCalls + ' lines=' + JSON.stringify(dl));
     restoreGuard();
   }
 
@@ -301,9 +312,12 @@ async function main() {
     await bc.query('MATCH (f:Framework) RETURN f.name', {});
     const lb = readLines(homeB);
     restoreGuard();
-    check('FC12: callTool and query() each append exactly 1 line (brain classify_threw) and make 0 fetch calls',
+    // Quick 261215-q02 (log-only): both calls are now sent. callTool appends
+    // 1 outage line; query() appends 2 (its own check, then the callTool belt
+    // it now reaches, with the same throwing guard). Every line is strict.
+    check('FC12: callTool appends exactly 1 outage line and query() 2 (query plus its callTool belt), all brain classify_threw, and both send (log-only, 261215-q02)',
       la.length === 1 && / brain classify_threw$/.test(la[0]) && LINE_RE.test(la[0]) &&
-      lb.length === 1 && / brain classify_threw$/.test(lb[0]) && LINE_RE.test(lb[0]) && fetchCalls === 0,
+      lb.length === 2 && lb.every((l) => / brain classify_threw$/.test(l) && LINE_RE.test(l)) && fetchCalls > 0,
       'callTool=' + la.length + ' query=' + lb.length + ' fetch=' + fetchCalls);
   }
 
@@ -318,8 +332,10 @@ async function main() {
     const bc = freshBrainClient(THROWING_GUARD);
     const t = await bc.callTool('brain_ask', { question: QUESTION });
     restoreGuard();
-    check('FC14: with an unwritable log the hook still exits 0 and callTool still returns the typed result (log-only, 261215-q02)',
-      r.code === 0 && isTyped(t, 'brain_ask') && fetchCalls === 0,
+    // Quick 261215-q02 (log-only): callTool now sends; a failing log write
+    // never changes that outcome.
+    check('FC14: with an unwritable log the hook still exits 0 and callTool still sends (log-only, 261215-q02)',
+      r.code === 0 && !isTyped(t, 'brain_ask') && fetchCalls > 0,
       'exit=' + r.code + ' fetch=' + fetchCalls);
   }
 

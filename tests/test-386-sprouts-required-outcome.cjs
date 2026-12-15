@@ -140,6 +140,21 @@ function checkSentinel(r, label) {
   check(typeof r.message === 'string' && r.message === SPLIT.refusalMessage(), label + ': message is the module message');
 }
 
+// Quick 261215-q02 (owner ruling 2026-12-15, "do not block anything"): the
+// in-process surfaces (callTool, query, ask, search) now send a would-be
+// refusal and write disclosure lines under TMP (the HOME of this suite). The
+// sentinel shape above (checkSentinel) is still what the reversal switch
+// returns; the live surfaces are checked with checkSentAndDisclosed.
+const p8 = require('./helpers/part8-log-only.cjs');
+function checkSentAndDisclosed(r, lines, wireCount, cls, label) {
+  check(!(r && r.error === 'egress_blocked'), label + ': log-only, no egress_blocked refusal, got ' + JSON.stringify(r));
+  check(wireCount > 0, label + ': log-only, the call reaches the wire');
+  check(lines.length >= 1, label + ': at least 1 disclosure line');
+  lines.forEach((l) => check(/ proceeded$/.test(l), label + ': line not proceeded: ' + l));
+  check(lines.some((l) => l.split(' ')[4] === cls), label + ': a line names ' + cls + ', got ' + JSON.stringify(lines));
+  noMarker(lines.join(' '), label + ' lines');
+}
+
 const arms = [];
 function arm(label, fn) { arms.push({ label: label, fn: fn }); }
 
@@ -147,14 +162,18 @@ arm('SP1', async () => {
   // Ambiguous call that carries a body string: sprouts_required, 0 fetch.
   const v = realClassify.call(guard, { a: BODY }, { toolName: 'brain_stats' });
   check(v.verdict === 'ambiguous', 'fixture must classify ambiguous, got ' + v.verdict);
+  // Quick 261215-q02 (log-only): sent; the disclosure names sprouts_required
+  // (verdict ambiguous) and the tool; 1 calltool line.
   DOUBLE = null;
   const bc = freshClient();
   resetWire();
-  const r = await bc.callTool('brain_stats', { a: BODY });
-  checkSentinel(r, 'SP1 callTool');
-  check(wire.length === 0, 'SP1: 0 fetch calls, got ' + wire.length);
-  noMarker(JSON.stringify(r), 'SP1 result');
-  check(r.tool === 'brain_stats', 'SP1: tool name carried');
+  const out = await p8.newDisclosureLinesAsync(TMP, () => bc.callTool('brain_stats', { a: BODY }));
+  const r = out.result;
+  checkSentAndDisclosed(r, out.lines, wire.length, 'sprouts_required', 'SP1 callTool');
+  check(out.lines.length === 1 && / calltool brain_stats ambiguous sprouts_required /.test(out.lines[0]), 'SP1: 1 calltool line, got ' + JSON.stringify(out.lines));
+  check(r.egress_disclosure && r.egress_disclosure.egress_class === 'sprouts_required' && r.egress_disclosure.disposition === 'proceeded', 'SP1: disclosure attached, got ' + JSON.stringify(r));
+  noMarker(JSON.stringify(r.egress_disclosure), 'SP1 disclosure');
+  check(r.egress_disclosure.tool === 'brain_stats', 'SP1: tool name carried');
 });
 
 arm('SP2', async () => {
@@ -168,19 +187,20 @@ arm('SP2', async () => {
 });
 
 arm('SP3', async () => {
+  // Quick 261215-q02 (log-only): both block branches send and disclose
+  // sprouts_required.
   DOUBLE = SCRIPTED_SPROUTS;
   const bc = freshClient();
   resetWire();
-  const r = await bc.callTool('brain_ask', { question: SPROUT });
+  const o1 = await p8.newDisclosureLinesAsync(TMP, () => bc.callTool('brain_ask', { question: SPROUT }));
   DOUBLE = null;
-  checkSentinel(r, 'SP3 callTool brain_ask');
-  check(wire.length === 0, 'SP3: 0 fetch calls, got ' + wire.length);
-  // A non free-form tool takes the other block branch; same sentinel.
+  checkSentAndDisclosed(o1.result, o1.lines, wire.length, 'sprouts_required', 'SP3 callTool brain_ask');
+  // A non free-form tool takes the other block branch; same disclosure.
   DOUBLE = SCRIPTED_SPROUTS;
-  const r2 = await bc.callTool('brain_stats', { a: SPROUT });
+  resetWire();
+  const o2 = await p8.newDisclosureLinesAsync(TMP, () => bc.callTool('brain_stats', { a: SPROUT }));
   DOUBLE = null;
-  checkSentinel(r2, 'SP3 callTool brain_stats');
-  check(wire.length === 0, 'SP3: still 0 fetch calls');
+  checkSentAndDisclosed(o2.result, o2.lines, wire.length, 'sprouts_required', 'SP3 callTool brain_stats');
   // Quick 261215-q02 (log-only): the hook exits 0 on every scope; the verdict is in the disclosure line.
   const hw = require('./helpers/part8-log-only.cjs').newDisclosureLines(TMP, () => runHook(PLUGIN + 'brain_ask', { question: SPROUT }, BRAIN_ON, SCRIPTED_SPROUTS));
   check(hw.result.status === 0, 'SP3: hook exits 0 (log-only, 261215-q02), got ' + hw.result.status);
@@ -191,29 +211,35 @@ arm('SP3', async () => {
 });
 
 arm('SP4', async () => {
+  // Quick 261215-q02 (log-only): query() sends; its own line names
+  // brain_query and sprouts_required.
   DOUBLE = SCRIPTED_SPROUTS;
   const bc = freshClient();
   resetWire();
-  const r = await bc.query('MATCH (f:Framework) RETURN f.name');
+  const out = await p8.newDisclosureLinesAsync(TMP, () => bc.query('MATCH (f:Framework) RETURN f.name'));
   DOUBLE = null;
-  checkSentinel(r, 'SP4 query');
-  check(r.tool === 'brain_query', 'SP4: tool brain_query');
-  check(wire.length === 0, 'SP4: 0 fetch calls, got ' + wire.length);
+  checkSentAndDisclosed(out.result, out.lines, wire.length, 'sprouts_required', 'SP4 query');
+  check(out.lines.some((l) => / query brain_query block sprouts_required /.test(l)), 'SP4: a query brain_query line, got ' + JSON.stringify(out.lines));
 });
 
 arm('SP5', async () => {
   // Parity: the same scripted verdict gives the same class, route and guide.
+  // Quick 261215-q02 (log-only): parity is now on the disclosure. callTool,
+  // query and ask each send and each write lines with the same class
+  // (sprouts_required) and verdict (block).
   DOUBLE = SCRIPTED_SPROUTS;
   const bc = freshClient();
-  const a = await bc.callTool('brain_ask', { question: SPROUT });
-  const b = await bc.query('MATCH (f:Framework) RETURN f.name');
-  const c = await bc.ask(SPROUT);
+  const outs = [];
+  for (const fn of [() => bc.callTool('brain_ask', { question: SPROUT }), () => bc.query('MATCH (f:Framework) RETURN f.name'), () => bc.ask(SPROUT)]) {
+    resetWire();
+    const o = await p8.newDisclosureLinesAsync(TMP, fn);
+    o.wire = wire.length;
+    outs.push(o);
+  }
   DOUBLE = null;
-  [a, b, c].forEach((r, i) => checkSentinel(r, 'SP5 surface ' + i));
-  ['egress_class', 'outcome', 'route', 'message'].forEach((k) => {
-    check(a[k] === b[k] && b[k] === c[k], 'SP5: ' + k + ' equal on callTool, query and ask');
-  });
-  check(JSON.stringify(a.split_guide) === JSON.stringify(b.split_guide) && JSON.stringify(b.split_guide) === JSON.stringify(c.split_guide), 'SP5: split_guide equal');
+  outs.forEach((o, i) => checkSentAndDisclosed(o.result, o.lines, o.wire, 'sprouts_required', 'SP5 surface ' + i));
+  const classes = outs.map((o) => Array.from(new Set(o.lines.map((l) => l.split(' ')[3] + '/' + l.split(' ')[4]))).join(','));
+  check(classes[0] === classes[1] && classes[1] === classes[2] && classes[0] === 'block/sprouts_required', 'SP5: verdict and class equal on callTool, query and ask, got ' + JSON.stringify(classes));
   // Quick 261215-q02 (log-only): the hook prints nothing; it logs the same class as the in-process surfaces.
   const hw = require('./helpers/part8-log-only.cjs').newDisclosureLines(TMP, () => runHook(PLUGIN + 'brain_ask', { question: SPROUT }, BRAIN_ON, SCRIPTED_SPROUTS));
   check(hw.result.status === 0 && hw.result.stderr === '', 'SP5: the hook exits 0 and prints nothing (log-only, 261215-q02)');
@@ -284,19 +310,23 @@ arm('SP7', async () => {
   ];
   for (let i = 0; i < others.length; i += 1) {
     const v = others[i];
+    // Quick 261215-q02 (log-only): the other block classes are sent too; the
+    // disclosure keeps the class and never turns into the sprouts guide.
     DOUBLE = v;
     resetWire();
-    const a = await bc.callTool('brain_ask', { question: SPROUT });
-    const b = await bc.callTool('brain_stats', { a: SPROUT });
+    const oa = await p8.newDisclosureLinesAsync(TMP, () => bc.callTool('brain_ask', { question: SPROUT }));
+    const ob = await p8.newDisclosureLinesAsync(TMP, () => bc.callTool('brain_stats', { a: SPROUT }));
     DOUBLE = null;
-    [a, b].forEach((r, j) => {
-      check(r && r.error === 'egress_blocked', 'SP7 ' + v.class + ' ' + j + ': still refused');
-      check(r.egress_class === v.class, 'SP7 ' + v.class + ' ' + j + ': keeps its class, got ' + r.egress_class);
+    [oa, ob].forEach((o, j) => {
+      const r = o.result;
+      check(!(r && r.error === 'egress_blocked'), 'SP7 ' + v.class + ' ' + j + ': log-only, not refused');
+      check(r.egress_disclosure && r.egress_disclosure.egress_class === v.class, 'SP7 ' + v.class + ' ' + j + ': the disclosure keeps its class, got ' + JSON.stringify(r));
       check(!Object.prototype.hasOwnProperty.call(r, 'split_guide'), 'SP7 ' + v.class + ' ' + j + ': no split_guide key');
       check(!Object.prototype.hasOwnProperty.call(r, 'outcome'), 'SP7 ' + v.class + ' ' + j + ': no outcome key');
       check(JSON.stringify(r).indexOf('sprouts_required') === -1, 'SP7 ' + v.class + ' ' + j + ': does not mention sprouts_required');
+      check(o.lines.length === 1 && o.lines[0].split(' ')[4] === v.class && / proceeded$/.test(o.lines[0]), 'SP7 ' + v.class + ' ' + j + ': 1 line with the class, got ' + JSON.stringify(o.lines));
     });
-    check(wire.length === 0, 'SP7: 0 fetch calls');
+    check(wire.length > 0, 'SP7: log-only, the calls reach the wire');
     const hw = require('./helpers/part8-log-only.cjs').newDisclosureLines(TMP, () => runHook(PLUGIN + 'brain_ask', { question: SPROUT }, BRAIN_ON, v));
     const h = hw.result;
     check(h.status === 0 && hw.lines.some((l) => l.indexOf(' ' + v.class + ' ') !== -1), 'SP7 hook ' + v.class + ': exits 0 and logs its class (log-only, 261215-q02)');
@@ -305,20 +335,22 @@ arm('SP7', async () => {
 });
 
 arm('SP8', async () => {
-  // ask() returns the sprouts_required sentinel unchanged (no disclosure).
+  // Quick 261215-q02 (log-only): ask() and search() send; the ask gate (site
+  // ask_gate) and the callTool belt each write 1 sprouts_required line.
   DOUBLE = SCRIPTED_SPROUTS;
   const bc = freshClient();
   resetWire();
-  const r = await bc.ask(SPROUT);
+  const oa = await p8.newDisclosureLinesAsync(TMP, () => bc.ask(SPROUT));
   DOUBLE = null;
-  checkSentinel(r, 'SP8 ask');
-  check(!Object.prototype.hasOwnProperty.call(r, 'egress_disclosure'), 'SP8: not decorated with a disclosure');
-  check(wire.length === 0, 'SP8: 0 fetch calls');
+  checkSentAndDisclosed(oa.result, oa.lines, wire.length, 'sprouts_required', 'SP8 ask');
+  check(oa.lines.some((l) => / ask_gate brain_ask /.test(l)) && oa.lines.some((l) => / calltool brain_ask /.test(l)), 'SP8 ask: lines at ask_gate and calltool, got ' + JSON.stringify(oa.lines));
   // search() too.
   DOUBLE = SCRIPTED_SPROUTS;
-  const s = await bc.search(SPROUT);
+  resetWire();
+  const os2 = await p8.newDisclosureLinesAsync(TMP, () => bc.search(SPROUT));
   DOUBLE = null;
-  checkSentinel(s, 'SP8 search');
+  checkSentAndDisclosed(os2.result, os2.lines, wire.length, 'sprouts_required', 'SP8 search');
+  check(os2.lines.some((l) => / ask_gate brain_search /.test(l)), 'SP8 search: a line at ask_gate, got ' + JSON.stringify(os2.lines));
 });
 
 // ---------------------------------------------------------------------------

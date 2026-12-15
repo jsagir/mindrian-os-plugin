@@ -67,6 +67,10 @@ const loader = require('./helpers/audit-probe-loader.cjs');
 const shapeMod = require('../lib/core/part8-sprout-shape.cjs');
 const SPLIT = require('../lib/core/part8-split-route.cjs');
 const net = loader.blockNetwork();
+// Quick 261215-q02 (log-only): PG33S now sends its live calls; their stub
+// attempts are counted here and excluded from the final zero-network check.
+const p8 = require('./helpers/part8-log-only.cjs');
+let sentAttempts = 0;
 
 const IS_ROOT = typeof process.getuid === 'function' && process.getuid() === 0;
 const FIXDIR = loader.FIXTURE_DIR;
@@ -200,6 +204,19 @@ function checkSurfaceOutcome(res, input) {
     else if (JSON.stringify(r.split_guide) !== JSON.stringify(SPLIT.SPLIT_GUIDE)) fails.push('call: split_guide differs from the module guide');
     if (res.wire !== undefined && res.wire !== 0) fails.push('call: ' + res.wire + ' network attempts, expected 0');
     noEcho(JSON.stringify(r), 'call result');
+  } else if (res.kind === 'sent') {
+    // Quick 261215-q02 (log-only, owner ruling 2026-12-15): the live callTool
+    // surface sends the call and writes the disclosure line. res = { kind:
+    // 'sent', result, wire, lines }. The 'call' kind above still describes the
+    // reversal sentinel (RUNTIME_BLOCKS) and is pinned by PGX2 and --replay.
+    const r = res.result || {};
+    if (r.error === 'egress_blocked') fails.push('sent: still refused with egress_blocked');
+    if (!(res.wire >= 1)) fails.push('sent: ' + res.wire + ' network attempts, expected at least 1');
+    const lines = Array.isArray(res.lines) ? res.lines : [];
+    if (lines.length !== 1) fails.push('sent: ' + lines.length + ' disclosure lines, expected 1');
+    if (!lines.some(function (l) { return / calltool brain_ask \S+ sprouts_required \S+ proceeded$/.test(l); })) fails.push('sent: no calltool sprouts_required proceeded line: ' + JSON.stringify(lines));
+    noEcho(lines.join('\n'), 'disclosure line');
+    noEcho(JSON.stringify(r), 'sent result');
   } else if (res.kind === 'hook') {
     // Quick 261215-q02 (log-only): the hook proceeds and prints nothing; the verdict stays in classify().
     if (res.status !== 0) fails.push('hook: exit ' + res.status + ', expected 0 (log-only, 261215-q02)');
@@ -404,9 +421,12 @@ arm('PG33S', async function () {
   for (let i = 0; i < SURFACE_CASES.length; i++) {
     const sc = SURFACE_CASES[i];
     const before = net.count();
-    const result = await bc.callTool('brain_ask', { question: sc.text });
+    // Quick 261215-q02 (log-only): the call is sent (the stub counts the
+    // attempt) and 1 disclosure line is written under the temporary HOME.
+    const sentOut = await p8.newDisclosureLinesAsync(HOME_DIR, () => bc.callTool('brain_ask', { question: sc.text }));
     const wire = net.count() - before;
-    checkSurfaceOutcome({ kind: 'call', result: result, wire: wire }, sc.text).forEach(function (f) { fails.push(sc.label + ' ' + f); });
+    sentAttempts += wire;
+    checkSurfaceOutcome({ kind: 'sent', result: sentOut.result, wire: wire, lines: sentOut.lines }, sc.text).forEach(function (f) { fails.push(sc.label + ' ' + f); });
     checkSurfaceOutcome(runHook(sc.text), sc.text).forEach(function (f) { fails.push(sc.label + ' ' + f); });
   }
   return fails.length ? { fails: fails } : undefined;
@@ -573,10 +593,11 @@ arm('PGM', async function () {
       res.fails.slice(0, 60).forEach(function (f) { emit('  - ' + f); });
     } else ok(a.label);
   }
-  if (net.count() !== 0 && !REPLAY) {
-    // The loader counts attempts; the surface checks use no network at all.
+  if (net.count() !== sentAttempts && !REPLAY) {
+    // The loader counts attempts. Quick 261215-q02 (log-only): only the PG33S
+    // live calls may attempt the network; every other arm uses none.
     failed += 1;
-    emit('FAIL - network attempts ' + net.count() + ', expected 0');
+    emit('FAIL - network attempts ' + net.count() + ', expected ' + sentAttempts + ' (the PG33S sent calls only)');
   }
   net.restore();
   try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (_e) { /* best effort */ }
