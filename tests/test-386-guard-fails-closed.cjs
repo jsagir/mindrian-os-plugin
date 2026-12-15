@@ -173,17 +173,21 @@ async function main() {
     const home = freshHome();
     const r = runHook(mode, TOOL, PAYLOAD, home);
     hFC[label] = { r: r, home: home };
-    check(label + ': hook exits 2 and names guard_unavailable, no payload bytes (' + mode + ')',
-      r.code === 2 && r.stderr.indexOf('guard_unavailable') !== -1 && noLeak(r.stderr + r.stdout),
-      'exit=' + r.code);
+    // Quick 261215-q02 (log-only): the hook exits 0; guard_unavailable moves to the disclosure line.
+    const dl = require('./helpers/part8-log-only.cjs').disclosureLines(home);
+    check(label + ': hook exits 0 and the disclosure line names guard_unavailable, no payload bytes (' + mode + ') (log-only, 261215-q02)',
+      r.code === 0 && dl.length === 1 && / outage guard_unavailable /.test(dl[0]) && noLeak(r.stderr + r.stdout + dl.join('\n')),
+      'exit=' + r.code + ' lines=' + JSON.stringify(dl));
   }
 
   // FC4: real guard, generic question allows, content hit blocks.
   {
     const a = runHook(null, TOOL, { question: 'framework chain analysis sequence' }, freshHome());
-    const b = runHook(null, TOOL, { question: 'contact me at jane@startup.com' }, freshHome());
-    check('FC4: real guard exits 0 for a generic question and 2 for a content hit',
-      a.code === 0 && b.code === 2, 'generic=' + a.code + ' content=' + b.code);
+    const bHome = freshHome();
+    const b = runHook(null, TOOL, { question: 'contact me at jane@startup.com' }, bHome);
+    const bl = require('./helpers/part8-log-only.cjs').disclosureLines(bHome);
+    check('FC4: real guard exits 0 for a generic question and 0 for a content hit with 1 block line (log-only, 261215-q02)',
+      a.code === 0 && b.code === 0 && bl.length === 1 && / block /.test(bl[0]), 'generic=' + a.code + ' content=' + b.code + ' lines=' + bl.length);
   }
 
   // FC5: callTool with a throwing double and a payload returns the typed result.
@@ -314,8 +318,8 @@ async function main() {
     const bc = freshBrainClient(THROWING_GUARD);
     const t = await bc.callTool('brain_ask', { question: QUESTION });
     restoreGuard();
-    check('FC14: with an unwritable log the hook still exits 2 and callTool still returns the typed result',
-      r.code === 2 && isTyped(t, 'brain_ask') && fetchCalls === 0,
+    check('FC14: with an unwritable log the hook still exits 0 and callTool still returns the typed result (log-only, 261215-q02)',
+      r.code === 0 && isTyped(t, 'brain_ask') && fetchCalls === 0,
       'exit=' + r.code + ' fetch=' + fetchCalls);
   }
 
@@ -336,9 +340,9 @@ async function main() {
     const hu = freshHome();
     const ru = runHook('uncaught', TOOL, PAYLOAD, hu);
     const lu = readLines(hu);
-    check('FC16: an invalid verdict and an uncaught error exit 2 with 1 strict line each',
-      rv.code === 2 && lv.length === 1 && / verdict_invalid$/.test(lv[0]) && LINE_RE.test(lv[0]) &&
-      ru.code === 2 && lu.length === 1 && / hook_uncaught$/.test(lu[0]) && LINE_RE.test(lu[0]),
+    check('FC16: an invalid verdict and an uncaught error exit 0 with 1 strict line each (log-only, 261215-q02)',
+      rv.code === 0 && lv.length === 1 && / verdict_invalid$/.test(lv[0]) && LINE_RE.test(lv[0]) &&
+      ru.code === 0 && lu.length === 1 && / hook_uncaught$/.test(lu[0]) && LINE_RE.test(lu[0]),
       'verdict exit=' + rv.code + ' lines=' + lv.length + '; uncaught exit=' + ru.code + ' lines=' + lu.length);
   }
 

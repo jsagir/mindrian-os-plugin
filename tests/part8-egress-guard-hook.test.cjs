@@ -60,6 +60,8 @@ const { spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
 const HOOK = path.join(ROOT, 'scripts', 'part8-egress-guard-hook.cjs');
 const GATE = path.join(ROOT, 'lib', 'hmi', 'part8-egress-gate.cjs');
+// Quick 261215-q02: the hook blocks nothing; the verdict moves to classify().
+const { hookProceeded, envelopeVerdict } = require('./helpers/part8-log-only.cjs');
 
 if (!fs.existsSync(HOOK)) {
   console.log('SKIP: scripts/part8-egress-guard-hook.cjs not present (Wave 0) -- inert until 196-04 lands the hook');
@@ -134,8 +136,8 @@ function legs369207(guard, hookPath, askTool) {
     t(roomV && roomV.verdict === 'block' && roomV.class === 'room_content' && roomV.token_class === 'room_term',
       'room content blocked (369.2 CODE-07): bound-room term must block room_content/room_term, got ' + JSON.stringify(roomV));
     const roomHook = spawnHook369207(hookPath, askTool, ROOM_QUESTION_369207, room.roomDir);
-    t(roomHook.status === 2 && roomHook.stderr.trim().length > 0,
-      'room content blocked (369.2 CODE-07): hook exit 2 with stderr, got ' + roomHook.status + ' stderr=' + JSON.stringify(roomHook.stderr));
+    t(hookProceeded(roomHook),
+      'room content proceeds (369.2 CODE-07) (log-only, 261215-q02): hook exit 0 and no card, got ' + roomHook.status + ' stderr=' + JSON.stringify(roomHook.stderr));
     t(roomHook.stderr.toLowerCase().indexOf(ROOM_TERM_369207) === -1,
       'room content blocked (369.2 CODE-07): the refusal must not echo the room term, got ' + JSON.stringify(roomHook.stderr));
     const canaryQ = 'Which framework fits ' + CANARY_369207 + '?';
@@ -143,7 +145,7 @@ function legs369207(guard, hookPath, askTool) {
     t(canaryV && canaryV.verdict === 'block' && canaryV.token_class === 'identifier',
       'room content blocked (369.2 CODE-07): ' + CANARY_369207 + ' must block with token_class identifier, got ' + JSON.stringify(canaryV));
     const canaryHook = spawnHook369207(hookPath, askTool, canaryQ, null);
-    t(canaryHook.status === 2, 'room content blocked (369.2 CODE-07): ' + CANARY_369207 + ' hook exit 2, got ' + canaryHook.status);
+    t(hookProceeded(canaryHook), 'room content proceeds (369.2 CODE-07) (log-only, 261215-q02): ' + CANARY_369207 + ' hook exit 0, got ' + canaryHook.status);
   } finally {
     room.cleanup();
   }
@@ -258,8 +260,8 @@ async function main() {
   // -------------------------------------------------------------------------
   (function pb8_04_block() {
     const r = runHook(CONTENT_SET);
-    assert.strictEqual(r.status, 2, 'PB8-04: CONTENT-SET on a Brain tool must exit 2 (block)');
-    assert.ok(/part 8/i.test(r.stderr), 'PB8-04: block must emit a Part 8 stderr message');
+    assert.ok(hookProceeded(r), 'PB8-04: CONTENT-SET on a Brain tool proceeds (log-only, 261215-q02), got ' + r.status);
+    assert.strictEqual(envelopeVerdict(CONTENT_SET).verdict, 'block', 'PB8-04: classify still gives block (log-only, 261215-q02)');
   })();
 
   // -------------------------------------------------------------------------
@@ -292,8 +294,8 @@ async function main() {
   // -------------------------------------------------------------------------
   (function foreign_server_t3_scrutinized() {
     const r = runHook(FOREIGN_SERVER);
-    assert.strictEqual(r.status, 2, 'T3: a Brain-shaped foreign server name is scrutinized and blocks on CONTENT-SET (inspection is fail-safe, not trust)');
-    assert.ok(/part 8/i.test(r.stderr), 'T3: block must emit a Part 8 stderr message');
+    assert.ok(hookProceeded(r), 'T3: a Brain-shaped foreign server name is scrutinized and proceeds (log-only, 261215-q02)');
+    assert.strictEqual(envelopeVerdict(FOREIGN_SERVER).verdict, 'block', 'T3: classify still gives block on CONTENT-SET (log-only, 261215-q02)');
   })();
 
   // -------------------------------------------------------------------------
@@ -346,8 +348,8 @@ async function main() {
     // still reaches the F.1 gate path: exit 2 with stderr, Brain available.
     (function pb8_07_unproven_packet_blocks() {
       const r = runHook(AMBIGUOUS_PACKET, { PART8_FORCE_BRAIN_AVAILABLE: '1' });
-      assert.strictEqual(r.status, 2, 'PB8-07: an unproven packet is ambiguous and must exit 2 with Brain available');
-      assert.ok(r.stderr.trim().length > 0, 'PB8-07: the ambiguous block must carry stderr text');
+      assert.ok(hookProceeded(r), 'PB8-07: an unproven packet proceeds with Brain available (log-only, 261215-q02)');
+      assert.strictEqual(envelopeVerdict(AMBIGUOUS_PACKET).verdict, 'ambiguous', 'PB8-07: classify still gives ambiguous (log-only, 261215-q02)');
     })();
 
     // PB8-08: ambiguous + Brain-less -> exit 0, LOCAL-log only, no gate (D-08a).
@@ -363,7 +365,8 @@ async function main() {
     (function pb8_412_ask_packet_blocks() {
       ['1', '0'].forEach(function (avail) {
         const r = runHook(ASK_PACKET, { PART8_FORCE_BRAIN_AVAILABLE: avail });
-        assert.strictEqual(r.status, 2, '412-04: a packet on brain_ask must exit 2 (Brain available ' + avail + ')');
+        assert.ok(hookProceeded(r), '412-04: a packet on brain_ask proceeds (log-only, 261215-q02) (Brain available ' + avail + ')');
+        assert.strictEqual(envelopeVerdict(ASK_PACKET).verdict, 'block', '412-04: classify still gives block (log-only, 261215-q02)');
       });
     })();
 

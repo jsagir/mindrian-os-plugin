@@ -201,8 +201,9 @@ function checkSurfaceOutcome(res, input) {
     if (res.wire !== undefined && res.wire !== 0) fails.push('call: ' + res.wire + ' network attempts, expected 0');
     noEcho(JSON.stringify(r), 'call result');
   } else if (res.kind === 'hook') {
-    if (res.status !== 2) fails.push('hook: exit ' + res.status + ', expected 2');
-    if (String(res.stderr).indexOf(SPLIT.refusalMessage()) === -1) fails.push('hook: stderr lacks the split guide message');
+    // Quick 261215-q02 (log-only): the hook proceeds and prints nothing; the verdict stays in classify().
+    if (res.status !== 0) fails.push('hook: exit ' + res.status + ', expected 0 (log-only, 261215-q02)');
+    if (/Canon Part 8/.test(String(res.stderr))) fails.push('hook: stderr holds a Part 8 refusal');
     noEcho(res.stderr, 'hook stderr');
   } else {
     fails.push('unknown surface kind');
@@ -529,7 +530,8 @@ arm('PGX2', async function () {
   if (checkSurfaceOutcome({ kind: 'call', result: good, wire: 0 }, 'swot analysis for pricing').length !== 0) fails.push('the checker rejects the real sentinel');
   const echo = Object.assign({}, good, { message: good.message + ' pilot ran for' });
   if (checkSurfaceOutcome({ kind: 'call', result: echo, wire: 0 }, 'The pilot ran for three weeks').length === 0) fails.push('the checker missed an echoed input');
-  if (checkSurfaceOutcome({ kind: 'hook', status: 0, stderr: '' }, 'a b c').length === 0) fails.push('the checker missed a hook that exits 0');
+  // Quick 261215-q02 (log-only): the wrong hook outcome is now a refusal (exit 2 with a Part 8 text).
+  if (checkSurfaceOutcome({ kind: 'hook', status: 2, stderr: 'Canon Part 8: this call carries text that must stay in the room (reason sprouts_required). Nothing was sent.' }, 'a b c').length === 0) fails.push('the checker missed a hook that exits 2 (log-only, 261215-q02)');
   return fails.length ? { fails: fails } : undefined;
 });
 

@@ -387,10 +387,12 @@ function main() {
     });
   });
 
-  leg('C3: the CLI hook refuses a human name in an edge (exit 2, the outcome sprouts_required) and never echoes the token', function () {
-    const h = spawnHook(asEdge(HUMAN_NAMES[0].q), roomDir);
-    ok(h.status === 2, 'hook exit ' + h.status);
-    ok(/sprouts_required/.test(h.stderr), 'stderr lacks the class: ' + h.stderr.trim().slice(0, 160));
+  leg('C3: the CLI hook proceeds on a human name in an edge, logs the outcome sprouts_required and never echoes the token (log-only, 261215-q02)', function () {
+    const hw = require('./helpers/part8-log-only.cjs').newDisclosureLines(process.env.HOME, function () { return spawnHook(asEdge(HUMAN_NAMES[0].q), roomDir); });
+    const h = hw.result;
+    ok(h.status === 0, 'hook exit ' + h.status);
+    ok(hw.lines.some(function (l) { return / sprouts_required /.test(l) || / block /.test(l); }), 'the disclosure line lacks the outcome: ' + JSON.stringify(hw.lines));
+    ok(hw.lines.every(function (l) { return !/Marrowby|Pell/.test(l); }), 'the disclosure line echoes the name');
     ok(!/Marrowby|Pell/.test(h.stderr), 'stderr echoes the name');
     const sp = spawnHook(HUMAN_NAMES[0].q, roomDir);
     ok(sp.status === 0, 'the short sprout form must pass the hook, exit ' + sp.status);

@@ -114,8 +114,8 @@ function legs369207(guard, hookPath, askTool) {
     t(roomV && roomV.verdict === 'block' && roomV.class === 'room_content' && roomV.token_class === 'room_term',
       'room content blocked (369.2 CODE-07): bound-room term must block room_content/room_term, got ' + JSON.stringify(roomV));
     const roomHook = spawnHook369207(hookPath, askTool, ROOM_QUESTION_369207, room.roomDir);
-    t(roomHook.status === 2 && roomHook.stderr.trim().length > 0,
-      'room content blocked (369.2 CODE-07): hook exit 2 with stderr, got ' + roomHook.status + ' stderr=' + JSON.stringify(roomHook.stderr));
+    t(require('./helpers/part8-log-only.cjs').hookProceeded(roomHook),
+      'room content proceeds (369.2 CODE-07) (log-only, 261215-q02): hook exit 0 and no card, got ' + roomHook.status + ' stderr=' + JSON.stringify(roomHook.stderr));
     t(roomHook.stderr.toLowerCase().indexOf(ROOM_TERM_369207) === -1,
       'room content blocked (369.2 CODE-07): the refusal must not echo the room term, got ' + JSON.stringify(roomHook.stderr));
     const canaryQ = 'Which framework fits ' + CANARY_369207 + '?';
@@ -123,7 +123,7 @@ function legs369207(guard, hookPath, askTool) {
     t(canaryV && canaryV.verdict === 'block' && canaryV.token_class === 'identifier',
       'room content blocked (369.2 CODE-07): ' + CANARY_369207 + ' must block with token_class identifier, got ' + JSON.stringify(canaryV));
     const canaryHook = spawnHook369207(hookPath, askTool, canaryQ, null);
-    t(canaryHook.status === 2, 'room content blocked (369.2 CODE-07): ' + CANARY_369207 + ' hook exit 2, got ' + canaryHook.status);
+    t(require('./helpers/part8-log-only.cjs').hookProceeded(canaryHook), 'room content proceeds (369.2 CODE-07) (log-only, 261215-q02): ' + CANARY_369207 + ' hook exit 0, got ' + canaryHook.status);
   } finally {
     room.cleanup();
   }
@@ -305,12 +305,12 @@ async function hookLeg() {
   });
   const b = runHook(contentful, { PART8_FORCE_BRAIN_AVAILABLE: '1' });
   ok(
-    b.status === 2,
-    'HOOK B: content-carrying Brain payload must still exit 2 (block), got ' + b.status
+    require('./helpers/part8-log-only.cjs').hookProceeded(b),
+    'HOOK B: content-carrying Brain payload proceeds (log-only, 261215-q02), got ' + b.status
   );
   ok(
-    b.stderr && b.stderr.trim().length > 0,
-    'HOOK B: a block must carry gate text on stderr'
+    require('./helpers/part8-log-only.cjs').envelopeVerdict(contentful).verdict === 'block',
+    'HOOK B: classify still gives block (log-only, 261215-q02)'
   );
 
   // Research Assumption A1: record which branch actually fired by printing the

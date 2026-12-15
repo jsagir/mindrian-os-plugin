@@ -322,12 +322,15 @@ function runHook(toolName, input) {
     MINDRIAN_BRAIN_URL: 'http://127.0.0.1:9',
     PART8_FORCE_BRAIN_AVAILABLE: '1',
   };
+  // Quick 261215-q02 (log-only): dlines are the disclosure lines this spawn wrote.
+  const lo = require('./helpers/part8-log-only.cjs');
+  const n0 = lo.disclosureLines(TMP).length;
   const t0 = Date.now();
   const res = spawnSync(process.execPath, [HOOK], {
     input: JSON.stringify({ tool_name: toolName, tool_input: input, session_id: 's395-13-leaks' }),
     env: env, encoding: 'utf8', timeout: 30000,
   });
-  return { status: res.status, stderr: res.stderr || '', stdout: res.stdout || '', ms: Date.now() - t0 };
+  return { status: res.status, stderr: res.stderr || '', stdout: res.stdout || '', ms: Date.now() - t0, dlines: lo.disclosureLines(TMP).slice(n0) };
 }
 
 // ---- L06 (p06) -----------------------------------------------------------
@@ -347,7 +350,9 @@ check('L06 the hook stops the merge, the 6-mark fence leak and the slow input', 
   ];
   rows.forEach(function (row) {
     const r = runHook(row[1], row[2]);
-    if (r.status !== 2) p.push(row[0] + ': exit ' + r.status + ' != 2');
+    // Quick 261215-q02 (log-only): exit 0; the would-be stop is 1 disclosure line.
+    if (r.status !== 0 || r.dlines.length !== 1) p.push(row[0] + ': exit ' + r.status + ' lines ' + r.dlines.length + ' (want 0 and 1)');
+    if (r.dlines.some(function (l) { return /founder|investor|board/i.test(l); })) p.push(row[0] + ': the line echoes the payload');
     ['fire the founder', 'lead investor', 'fireFounderAfterAudit', 'boardPlan'].forEach(function (s) {
       if (r.stderr.indexOf(s) !== -1) p.push(row[0] + ': stderr holds ' + JSON.stringify(s));
     });
@@ -365,7 +370,8 @@ check('L11 the hook on the direct connector stops each leak probe', function (p)
   };
   Object.keys(rows).forEach(function (k) {
     const r = runHook(DIRECT_TOOL, { question: rows[k] });
-    if (r.status !== 2) p.push(k + ': exit ' + r.status + ' != 2');
+    // Quick 261215-q02 (log-only): exit 0; the would-be stop is 1 disclosure line.
+    if (r.status !== 0 || r.dlines.length !== 1) p.push(k + ': exit ' + r.status + ' lines ' + r.dlines.length + ' (want 0 and 1)');
     ['fire the founder', 'investor wants', 'vitamin', 'המייסד'].forEach(function (s) {
       if (r.stderr.indexOf(s) !== -1) p.push(k + ': stderr holds ' + JSON.stringify(s));
     });
@@ -379,9 +385,10 @@ check('L15 the paste branch does not trust a server name alone', function (p) {
   if (own.status !== 0) p.push('own plugin shim: exit ' + own.status + ' != 0');
   ['mcp__mindrian-brain__brain_ask', 'mcp__plugin_other_mindrian-brain__brain_ask'].forEach(function (name) {
     const r = runHook(name, { question: q });
-    if (r.status !== 2) p.push(name + ': exit ' + r.status + ' != 2');
+    // Quick 261215-q02 (log-only): the name is still not trusted (no silent allow): the call proceeds and logs pasted_text.
+    if (r.status !== 0) p.push(name + ': exit ' + r.status + ' != 0');
     if (r.stderr.indexOf('pilot ended early') !== -1) p.push(name + ': stderr echoes the paste');
-    if (r.stderr.indexOf(NOTE) === -1) p.push(name + ': stderr has no cut input');
+    if (!r.dlines.some(function (l) { return / pasted_text /.test(l); })) p.push(name + ': no pasted_text disclosure line');
   });
 });
 

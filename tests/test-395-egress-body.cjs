@@ -277,18 +277,23 @@ function runHook(question, toolName) {
   });
   delete env.MINDRIAN_BRAIN_KEY;
   const stdin = JSON.stringify({ tool_name: toolName || TOOL, tool_input: { question: question }, session_id: 's395-13' });
+  // Quick 261215-q02 (log-only): dlines are the disclosure lines this spawn wrote.
+  const lo = require('./helpers/part8-log-only.cjs');
+  const n0 = lo.disclosureLines(TMP).length;
   const res = spawnSync(process.execPath, [HOOK], { input: stdin, env: env, encoding: 'utf8', timeout: 30000 });
-  return { status: res.status, stdout: res.stdout || '', stderr: res.stderr || '' };
+  return { status: res.status, stdout: res.stdout || '', stderr: res.stderr || '', dlines: lo.disclosureLines(TMP).slice(n0) };
 }
-check('E12 the hook script allows 2 sentences and stops 3 sentences and a credential', function (p) {
+check('E12 the hook script allows 2 sentences and logs 3 sentences and a credential (log-only, 261215-q02)', function (p) {
   const a = runHook(Q2_LONG);
   if (a.status !== 0) p.push('2 sentences: exit ' + a.status + ' != 0');
   const b = runHook(Q3);
-  if (b.status !== 2) p.push('3 sentences: exit ' + b.status + ' != 2');
-  if (b.stderr.indexOf('sprouts_required') === -1) p.push('3 sentences: stderr has no sprouts_required');
+  if (b.status !== 0) p.push('3 sentences: exit ' + b.status + ' != 0');
+  if (!b.dlines.some(function (l) { return / sprouts_required /.test(l); })) p.push('3 sentences: no sprouts_required disclosure line');
+  if (b.dlines.some(function (l) { return /reverse salient/.test(l); })) p.push('3 sentences: the line echoes the payload');
   if (b.stderr.indexOf('reverse salient') !== -1) p.push('3 sentences: stderr echoes the payload');
   const c = runHook('Which framework checks the key ' + FAKE_KEY + '? How is it rotated?');
-  if (c.status !== 2) p.push('credential: exit ' + c.status + ' != 2');
+  if (c.status !== 0) p.push('credential: exit ' + c.status + ' != 0');
+  if (c.dlines.length !== 1 || / allow /.test(c.dlines[0] || '')) p.push('credential: expected 1 would-be-block disclosure line, got ' + JSON.stringify(c.dlines));
 });
 
 // ---- P1 -------------------------------------------------------------------
@@ -371,21 +376,21 @@ check('P4 the rules decide the rest', function (p) {
 });
 
 // ---- P5 -------------------------------------------------------------------
-check('P5 the hook: shim route proceeds; other route gets the cut input; no rewrite', function (p) {
+check('P5 the hook: shim route proceeds; other route proceeds and logs pasted_text; no rewrite (log-only, 261215-q02)', function (p) {
   const shim = runHook(Q_PASTE, TOOL);
   if (shim.status !== 0) p.push('shim route: exit ' + shim.status + ' != 0');
   if (shim.stdout.trim() !== '') p.push('shim route: stdout is not empty');
   const other = runHook(Q_PASTE, NO_SHIM_TOOL);
-  if (other.status !== 2) p.push('no-shim route: exit ' + other.status + ' != 2');
-  if (other.stderr.indexOf('pasted_text') === -1) p.push('no-shim route: stderr has no pasted_text');
-  if (other.stderr.indexOf(JSON.stringify({ question: Q_PASTE_CUT })) === -1) p.push('no-shim route: stderr has no cut input');
+  if (other.status !== 0) p.push('no-shim route: exit ' + other.status + ' != 0');
+  if (!other.dlines.some(function (l) { return / pasted_text /.test(l); })) p.push('no-shim route: no pasted_text disclosure line');
+  if (other.dlines.some(function (l) { return l.indexOf(PASTED) !== -1; })) p.push('no-shim route: the line echoes the paste');
   if (other.stderr.indexOf(PASTED) !== -1) p.push('no-shim route: stderr echoes the paste');
   const resend = runHook(Q_PASTE_CUT, NO_SHIM_TOOL);
   if (resend.status !== 0) p.push('no-shim resend: exit ' + resend.status + ' != 0');
   const key = runHook('What is wrong here? "the key is ' + FAKE_KEY + ' today" Which method fits?', TOOL);
-  if (key.status !== 2) p.push('key in paste, shim route: exit ' + key.status + ' != 2');
+  if (key.status !== 0 || key.dlines.length !== 1) p.push('key in paste, shim route: exit ' + key.status + ' lines ' + key.dlines.length + ' (want 0 and 1)');
   const body = runHook('Explain this note:\n> ' + PASTED + '\nWhat is it? How is it found? When is it used?', NO_SHIM_TOOL);
-  if (!(body.status === 2 && body.stderr.indexOf('sprouts_required') !== -1)) p.push('rest of 3 sentences: exit ' + body.status);
+  if (!(body.status === 0 && body.dlines.some(function (l) { return / sprouts_required /.test(l); }))) p.push('rest of 3 sentences: exit ' + body.status + ' lines ' + JSON.stringify(body.dlines));
   const src = fs.readFileSync(HOOK, 'utf8');
   if (src.indexOf('updatedInput') !== -1) p.push('the hook source names updatedInput');
 });

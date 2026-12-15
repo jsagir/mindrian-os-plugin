@@ -341,10 +341,14 @@ function main() {
     ok(n1.status === 0, 'N1 hook exit ' + n1.status + ', expected 0');
     const n5 = spawnHook(NAMED[4], roomDir);
     ok(n5.status === 0, 'N5 hook exit ' + n5.status + ', expected 0');
-    const person = spawnHook(RETENTION[0].q, roomDir);
-    ok(person.status === 2, 'person question hook exit ' + person.status + ', expected 2');
-    const x2 = spawnHook(NEGATIVES[1].q, roomDir);
-    ok(x2.status === 2, 'X2 hook exit ' + x2.status + ', expected 2');
+    // Quick 261215-q02 (log-only): the hook proceeds on a block; the block verdict is in 1 disclosure line.
+    const lo = require('./helpers/part8-log-only.cjs');
+    const pw = lo.newDisclosureLines(process.env.HOME, function () { return spawnHook(RETENTION[0].q, roomDir); });
+    ok(pw.result.status === 0, 'person question hook exit ' + pw.result.status + ', expected 0 (log-only, 261215-q02)');
+    ok(pw.lines.some(function (l) { return / block /.test(l); }), 'person question wrote no block disclosure line');
+    const xw = lo.newDisclosureLines(process.env.HOME, function () { return spawnHook(NEGATIVES[1].q, roomDir); });
+    ok(xw.result.status === 0, 'X2 hook exit ' + xw.result.status + ', expected 0 (log-only, 261215-q02)');
+    ok(xw.lines.some(function (l) { return / block /.test(l); }), 'X2 wrote no block disclosure line');
   });
 
   leg('L8: no network call was made', function () {

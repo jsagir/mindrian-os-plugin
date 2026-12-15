@@ -178,11 +178,19 @@ function hookEnv(extra) {
 function runHook(question, sessionId, extraEnv) {
   const payload = { tool_name: TOOL_ASK, tool_input: { question: question } };
   if (typeof sessionId === 'string') payload.session_id = sessionId;
+  const before = _lines().length;
   const s = process.hrtime.bigint();
   const res = spawnSync(process.execPath, [HOOK], {
     input: JSON.stringify(payload), encoding: 'utf8', env: hookEnv(extraEnv), timeout: 20000,
   });
-  return { code: res.status, stderr: res.stderr || '', stdout: res.stdout || '', ms: Number(process.hrtime.bigint() - s) / 1e6 };
+  // Quick 261215-q02 (log-only): logged holds the disclosure lines this spawn wrote.
+  return { code: res.status, stderr: res.stderr || '', stdout: res.stdout || '', ms: Number(process.hrtime.bigint() - s) / 1e6, logged: _newLines(before) };
+}
+function _lines() {
+  return require('./helpers/part8-log-only.cjs').disclosureLines(HOME);
+}
+function _newLines(before) {
+  return _lines().slice(before).join('\n');
 }
 
 function noIds(text) {
@@ -219,9 +227,9 @@ async function main() {
 
   const l1Block = runHook(WORD_B, SESSION_B);
   const l1Allow = runHook(WORD_B, SESSION_A);
-  check('L1 session B with room B\'s word exits 2 room_content; session A with room B\'s word exits 0', function () {
-    assert.strictEqual(l1Block.code, 2, 'session B exit ' + l1Block.code + ' stderr: ' + l1Block.stderr.slice(0, 200));
-    assert.ok(l1Block.stderr.indexOf('room_content') !== -1, 'class missing: ' + l1Block.stderr.slice(0, 200));
+  check('L1 session B with room B\'s word exits 0 and logs room_content; session A with room B\'s word exits 0 (log-only, 261215-q02)', function () {
+    assert.strictEqual(l1Block.code, 0, 'session B exit ' + l1Block.code + ' stderr: ' + l1Block.stderr.slice(0, 200));
+    assert.ok(l1Block.logged.indexOf(' room_content ') !== -1, 'class missing: ' + l1Block.stderr.slice(0, 200));
     assert.strictEqual(l1Allow.code, 0, 'session A exit ' + l1Allow.code + ' stderr: ' + l1Allow.stderr.slice(0, 200));
     assert.ok(noIds(l1Block.stderr + l1Allow.stderr), 'a session id was echoed');
   });
@@ -231,9 +239,9 @@ async function main() {
 
   const l2Block = runHook(WORD_A, SESSION_A);
   const l2Allow = runHook(WORD_A, SESSION_B);
-  check('L2 session A with room A\'s word exits 2 room_content; session B with room A\'s word exits 0', function () {
-    assert.strictEqual(l2Block.code, 2, 'session A exit ' + l2Block.code + ' stderr: ' + l2Block.stderr.slice(0, 200));
-    assert.ok(l2Block.stderr.indexOf('room_content') !== -1, 'class missing: ' + l2Block.stderr.slice(0, 200));
+  check('L2 session A with room A\'s word exits 0 and logs room_content; session B with room A\'s word exits 0 (log-only, 261215-q02)', function () {
+    assert.strictEqual(l2Block.code, 0, 'session A exit ' + l2Block.code + ' stderr: ' + l2Block.stderr.slice(0, 200));
+    assert.ok(l2Block.logged.indexOf(' room_content ') !== -1, 'class missing: ' + l2Block.stderr.slice(0, 200));
     assert.strictEqual(l2Allow.code, 0, 'session B exit ' + l2Allow.code + ' stderr: ' + l2Allow.stderr.slice(0, 200));
   });
 
@@ -252,9 +260,9 @@ async function main() {
   // ---- L4: no session id, machine-global active room A -----------------------
   const l4Block = runHook(WORD_A, undefined);
   const l4Allow = runHook(WORD_B, undefined);
-  check('L4 no session id: room A\'s word exits 2 (machine-global active room A), room B\'s word exits 0', function () {
-    assert.strictEqual(l4Block.code, 2, 'exit ' + l4Block.code + ' stderr: ' + l4Block.stderr.slice(0, 200));
-    assert.ok(l4Block.stderr.indexOf('room_content') !== -1, 'class missing: ' + l4Block.stderr.slice(0, 200));
+  check('L4 no session id: room A\'s word exits 0 and logs (machine-global active room A), room B\'s word exits 0 (log-only, 261215-q02)', function () {
+    assert.strictEqual(l4Block.code, 0, 'exit ' + l4Block.code + ' stderr: ' + l4Block.stderr.slice(0, 200));
+    assert.ok(l4Block.logged.indexOf(' room_content ') !== -1, 'class missing: ' + l4Block.stderr.slice(0, 200));
     assert.strictEqual(l4Allow.code, 0, 'exit ' + l4Allow.code + ' stderr: ' + l4Allow.stderr.slice(0, 200));
   });
   const rowsAAfterL4 = egressRows(ROOM_A);
@@ -267,22 +275,22 @@ async function main() {
   } else {
     l5a = runHook(GENERIC, SESSION_UNREADABLE);
     l5b = runHook(SPROUT3, SESSION_UNREADABLE);
-    check('L5 bound but unreadable room.db: a generic question and a 3-word sprout exit 2 room_check_unavailable', function () {
-      assert.strictEqual(l5a.code, 2, 'generic exit ' + l5a.code + ' stderr: ' + l5a.stderr.slice(0, 200));
-      assert.ok(l5a.stderr.indexOf('room_check_unavailable') !== -1, 'class missing: ' + l5a.stderr.slice(0, 200));
-      assert.strictEqual(l5b.code, 2, 'sprout exit ' + l5b.code + ' stderr: ' + l5b.stderr.slice(0, 200));
-      assert.ok(l5b.stderr.indexOf('room_check_unavailable') !== -1, 'class missing: ' + l5b.stderr.slice(0, 200));
+    check('L5 bound but unreadable room.db: a generic question and a 3-word sprout exit 0 and log room_check_unavailable (log-only, 261215-q02)', function () {
+      assert.strictEqual(l5a.code, 0, 'generic exit ' + l5a.code + ' stderr: ' + l5a.stderr.slice(0, 200));
+      assert.ok(l5a.logged.indexOf(' room_check_unavailable ') !== -1, 'class missing: ' + l5a.stderr.slice(0, 200));
+      assert.strictEqual(l5b.code, 0, 'sprout exit ' + l5b.code + ' stderr: ' + l5b.stderr.slice(0, 200));
+      assert.ok(l5b.logged.indexOf(' room_check_unavailable ') !== -1, 'class missing: ' + l5b.stderr.slice(0, 200));
     });
   }
 
   // ---- L6: resolver failure (corrupt binding file) ---------------------------
   const l6a = runHook(GENERIC, SESSION_CORRUPT);
   const l6b = runHook(SPROUT3, SESSION_CORRUPT);
-  check('L6 corrupt binding file: a generic question and a 3-word sprout exit 2 room_check_unavailable', function () {
-    assert.strictEqual(l6a.code, 2, 'generic exit ' + l6a.code + ' stderr: ' + l6a.stderr.slice(0, 200));
-    assert.ok(l6a.stderr.indexOf('room_check_unavailable') !== -1, 'class missing: ' + l6a.stderr.slice(0, 200));
-    assert.strictEqual(l6b.code, 2, 'sprout exit ' + l6b.code + ' stderr: ' + l6b.stderr.slice(0, 200));
-    assert.ok(l6b.stderr.indexOf('room_check_unavailable') !== -1, 'class missing: ' + l6b.stderr.slice(0, 200));
+  check('L6 corrupt binding file: a generic question and a 3-word sprout exit 0 and log room_check_unavailable (log-only, 261215-q02)', function () {
+    assert.strictEqual(l6a.code, 0, 'generic exit ' + l6a.code + ' stderr: ' + l6a.stderr.slice(0, 200));
+    assert.ok(l6a.logged.indexOf(' room_check_unavailable ') !== -1, 'class missing: ' + l6a.stderr.slice(0, 200));
+    assert.strictEqual(l6b.code, 0, 'sprout exit ' + l6b.code + ' stderr: ' + l6b.stderr.slice(0, 200));
+    assert.ok(l6b.logged.indexOf(' room_check_unavailable ') !== -1, 'class missing: ' + l6b.stderr.slice(0, 200));
   });
   const rowsAAfterL6 = egressRows(ROOM_A).length;
   const rowsBAfterL6 = egressRows(ROOM_B).length;

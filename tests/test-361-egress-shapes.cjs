@@ -301,8 +301,9 @@ function hookLeg() {
     session_id: 'p361-02-b',
   });
   const b = runHook(dirty, { PART8_FORCE_BRAIN_AVAILABLE: '1' });
-  ok(b.status === 2, 'HOOK B: a content-carrying framework_step call must exit 2, got ' + b.status);
-  ok(b.stderr && b.stderr.trim().length > 0, 'HOOK B: a block must carry gate text on stderr');
+  // Quick 261215-q02 (log-only): the hook proceeds; classify keeps the refusal verdict.
+  ok(require('./helpers/part8-log-only.cjs').hookProceeded(b), 'HOOK B: a content-carrying framework_step call proceeds (log-only, 261215-q02), got ' + b.status);
+  ok(require('./helpers/part8-log-only.cjs').envelopeVerdict(dirty).verdict !== 'allow', 'HOOK B: classify still refuses to allow (log-only, 261215-q02)');
 
   // 361-09: the same two legs for case_story's Theo 20.1-04 shape.
   const cleanCase = JSON.stringify({
@@ -320,8 +321,8 @@ function hookLeg() {
     session_id: 'p361-09-b',
   });
   const d = runHook(dirtyCase, { PART8_FORCE_BRAIN_AVAILABLE: '1' });
-  ok(d.status === 2, 'HOOK D: a content-carrying case_story call must exit 2, got ' + d.status);
-  ok(d.stderr && d.stderr.trim().length > 0, 'HOOK D: a case_story block must carry gate text on stderr');
+  ok(require('./helpers/part8-log-only.cjs').hookProceeded(d), 'HOOK D: a content-carrying case_story call proceeds (log-only, 261215-q02), got ' + d.status);
+  ok(require('./helpers/part8-log-only.cjs').envelopeVerdict(dirtyCase).verdict !== 'allow', 'HOOK D: classify still refuses to allow (log-only, 261215-q02)');
 
   console.log('LEG 2 ok (' + checks + ' assertions cumulative)');
 }

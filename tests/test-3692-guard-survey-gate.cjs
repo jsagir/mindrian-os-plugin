@@ -622,12 +622,18 @@ function legHook() {
   const corpus = JSON.parse(fs.readFileSync(CORPUS_PATH, 'utf8'));
   const roomDir = path.join(TMP, 'rooms', 'gate-lexgen');
   const n1 = spawnHook(corpus.positives_26[0].q, roomDir);
-  const x2 = spawnHook(corpus.negatives.filter(function (n) { return n.id === 'X2'; })[0].q, roomDir);
-  const vel = spawnHook('which framework fits Veldmark', roomDir);
+  // Quick 261215-q02 (log-only): the hook proceeds on a block; the block verdict is in 1 disclosure line.
+  const lo = require('./helpers/part8-log-only.cjs');
+  const x2w = lo.newDisclosureLines(process.env.HOME, function () { return spawnHook(corpus.negatives.filter(function (n) { return n.id === 'X2'; })[0].q, roomDir); });
+  const velw = lo.newDisclosureLines(process.env.HOME, function () { return spawnHook('which framework fits Veldmark', roomDir); });
+  const x2 = x2w.result;
+  const vel = velw.result;
   const problems = [];
   if (n1.status !== 0) problems.push('N1 hook exit ' + n1.status + ', expected 0');
-  if (x2.status !== 2) problems.push('X2 hook exit ' + x2.status + ', expected 2');
-  if (vel.status !== 2) problems.push('room term hook exit ' + vel.status + ', expected 2');
+  if (x2.status !== 0) problems.push('X2 hook exit ' + x2.status + ', expected 0 (log-only, 261215-q02)');
+  if (!x2w.lines.some(function (l) { return / block /.test(l); })) problems.push('X2 wrote no block disclosure line');
+  if (vel.status !== 0) problems.push('room term hook exit ' + vel.status + ', expected 0 (log-only, 261215-q02)');
+  if (!velw.lines.some(function (l) { return / block /.test(l); })) problems.push('room term wrote no block disclosure line');
   [n1, x2, vel].forEach(function (r) {
     if (r.stderr.indexOf('NETWORK_ATTEMPT_356') >= 0) problems.push('the hook child attempted a network call');
   });

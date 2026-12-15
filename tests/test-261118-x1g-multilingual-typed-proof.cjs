@@ -1043,8 +1043,11 @@ if (want('hook')) {
     if (a.status !== 0) p.push('ru short exit ' + a.status + ' ' + a.stderr.slice(0, 160));
     const b = runHook('mcp__theo__brain_ask', { question: L.ko.short });
     if (b.status !== 0) p.push('ko short exit ' + b.status + ' ' + b.stderr.slice(0, 160));
-    const c = runHook('mcp__theo__brain_ask', { question: L.ru.short + ' ' + L.ru.email });
-    if (c.status !== 2) p.push('ru short with an email exit ' + c.status);
+    // Quick 261215-q02 (log-only): the email row proceeds; its block verdict is in 1 disclosure line.
+    const cw = require('./helpers/part8-log-only.cjs').newDisclosureLines(TMP, function () { return runHook('mcp__theo__brain_ask', { question: L.ru.short + ' ' + L.ru.email }); });
+    const c = cw.result;
+    if (c.status !== 0) p.push('ru short with an email exit ' + c.status + ' (log-only, 261215-q02)');
+    if (!cw.lines.some(function (l) { return / hook brain_ask block /.test(l); })) p.push('ru short with an email wrote no block disclosure line (log-only, 261215-q02)');
     if (c.stderr.indexOf(L.ru.email) !== -1) p.push('the hook echoes the email');
   });
 }

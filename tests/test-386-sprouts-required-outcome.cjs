@@ -158,11 +158,13 @@ arm('SP1', async () => {
 });
 
 arm('SP2', async () => {
-  const r = runHook(PLUGIN + 'brain_stats', { a: BODY }, BRAIN_ON);
-  check(r.status === 2, 'SP2: hook exits 2, got ' + r.status + ' stderr=' + JSON.stringify(r.stderr));
-  check(r.stderr.indexOf(SPLIT.refusalMessage()) !== -1, 'SP2: stderr holds the refusal message');
-  check(r.stderr.indexOf('sprouts_required') !== -1, 'SP2: stderr names the reason');
-  noMarker(r.stderr, 'SP2 stderr');
+  // Quick 261215-q02 (log-only): the hook exits 0; the reason moves to the disclosure line.
+  const rw = require('./helpers/part8-log-only.cjs').newDisclosureLines(TMP, () => runHook(PLUGIN + 'brain_stats', { a: BODY }, BRAIN_ON));
+  const r = rw.result;
+  check(r.status === 0, 'SP2: hook exits 0 (log-only, 261215-q02), got ' + r.status + ' stderr=' + JSON.stringify(r.stderr));
+  check(r.stderr.indexOf('Canon Part 8') === -1, 'SP2: stderr holds no refusal');
+  check(rw.lines.some((l) => / sprouts_required /.test(l)), 'SP2: the disclosure line names the reason');
+  noMarker(r.stderr + rw.lines.join(' '), 'SP2 stderr and line');
 });
 
 arm('SP3', async () => {
@@ -179,12 +181,13 @@ arm('SP3', async () => {
   DOUBLE = null;
   checkSentinel(r2, 'SP3 callTool brain_stats');
   check(wire.length === 0, 'SP3: still 0 fetch calls');
-  const h = runHook(PLUGIN + 'brain_ask', { question: SPROUT }, BRAIN_ON, SCRIPTED_SPROUTS);
-  check(h.status === 2, 'SP3: hook exits 2, got ' + h.status);
-  check(h.stderr.indexOf(SPLIT.refusalMessage()) !== -1, 'SP3: hook stderr holds the guide message');
+  // Quick 261215-q02 (log-only): the hook exits 0 on every scope; the verdict is in the disclosure line.
+  const hw = require('./helpers/part8-log-only.cjs').newDisclosureLines(TMP, () => runHook(PLUGIN + 'brain_ask', { question: SPROUT }, BRAIN_ON, SCRIPTED_SPROUTS));
+  check(hw.result.status === 0, 'SP3: hook exits 0 (log-only, 261215-q02), got ' + hw.result.status);
+  check(hw.lines.some((l) => / sprouts_required /.test(l)), 'SP3: the hook disclosure line names sprouts_required');
   // The block verdict applies to every scope, the direct connector too.
-  const h2 = runHook(DIRECT + 'brain_ask', { question: SPROUT }, BRAIN_ON, SCRIPTED_SPROUTS);
-  check(h2.status === 2 && h2.stderr.indexOf(SPLIT.refusalMessage()) !== -1, 'SP3: direct scope exits 2 with the guide');
+  const h2w = require('./helpers/part8-log-only.cjs').newDisclosureLines(TMP, () => runHook(DIRECT + 'brain_ask', { question: SPROUT }, BRAIN_ON, SCRIPTED_SPROUTS));
+  check(h2w.result.status === 0 && h2w.lines.some((l) => / sprouts_required /.test(l)), 'SP3: direct scope exits 0 and logs sprouts_required (log-only, 261215-q02)');
 });
 
 arm('SP4', async () => {
@@ -211,9 +214,10 @@ arm('SP5', async () => {
     check(a[k] === b[k] && b[k] === c[k], 'SP5: ' + k + ' equal on callTool, query and ask');
   });
   check(JSON.stringify(a.split_guide) === JSON.stringify(b.split_guide) && JSON.stringify(b.split_guide) === JSON.stringify(c.split_guide), 'SP5: split_guide equal');
-  const h = runHook(PLUGIN + 'brain_ask', { question: SPROUT }, BRAIN_ON, SCRIPTED_SPROUTS);
-  SPLIT.SPLIT_GUIDE.forEach((line) => check(h.stderr.indexOf(line) !== -1, 'SP5: hook stderr holds guide line: ' + line.slice(0, 20)));
-  check(h.stderr.indexOf(a.message) !== -1, 'SP5: hook stderr holds the same message');
+  // Quick 261215-q02 (log-only): the hook prints nothing; it logs the same class as the in-process surfaces.
+  const hw = require('./helpers/part8-log-only.cjs').newDisclosureLines(TMP, () => runHook(PLUGIN + 'brain_ask', { question: SPROUT }, BRAIN_ON, SCRIPTED_SPROUTS));
+  check(hw.result.status === 0 && hw.result.stderr === '', 'SP5: the hook exits 0 and prints nothing (log-only, 261215-q02)');
+  check(hw.lines.some((l) => / sprouts_required /.test(l)), 'SP5: the hook disclosure line names sprouts_required (log-only, 261215-q02)');
 });
 
 arm('SP6', async () => {
@@ -239,8 +243,8 @@ arm('SP6', async () => {
   const re = await bc.callTool('brain_stats', {});
   check(re && re.error !== 'egress_blocked' && wire.length > 0, 'SP6: empty payload allows');
   // The direct connector still blocks an ambiguous payload.
-  const hd = runHook(DIRECT + 'brain_stats', { a: SPROUT }, BRAIN_ON);
-  check(hd.status === 2, 'SP6: direct connector exits 2 on ambiguity, got ' + hd.status);
+  const hdw = require('./helpers/part8-log-only.cjs').newDisclosureLines(TMP, () => runHook(DIRECT + 'brain_stats', { a: SPROUT }, BRAIN_ON));
+  check(hdw.result.status === 0 && hdw.lines.some((l) => / ambiguous /.test(l)), 'SP6: direct connector exits 0 on ambiguity and logs it (log-only, 261215-q02), got ' + hdw.result.status);
   // Brain-less hook path still allows, even with a body.
   const hb = runHook(PLUGIN + 'brain_stats', { a: BODY }, BRAIN_OFF);
   check(hb.status === 0, 'SP6: Brain-less hook path exits 0, got ' + hb.status);
@@ -293,8 +297,9 @@ arm('SP7', async () => {
       check(JSON.stringify(r).indexOf('sprouts_required') === -1, 'SP7 ' + v.class + ' ' + j + ': does not mention sprouts_required');
     });
     check(wire.length === 0, 'SP7: 0 fetch calls');
-    const h = runHook(PLUGIN + 'brain_ask', { question: SPROUT }, BRAIN_ON, v);
-    check(h.status === 2, 'SP7 hook ' + v.class + ': exits 2');
+    const hw = require('./helpers/part8-log-only.cjs').newDisclosureLines(TMP, () => runHook(PLUGIN + 'brain_ask', { question: SPROUT }, BRAIN_ON, v));
+    const h = hw.result;
+    check(h.status === 0 && hw.lines.some((l) => l.indexOf(' ' + v.class + ' ') !== -1), 'SP7 hook ' + v.class + ': exits 0 and logs its class (log-only, 261215-q02)');
     check(h.stderr.indexOf('sprouts_required') === -1 && h.stderr.indexOf('claim_write') === -1, 'SP7 hook ' + v.class + ': no guide in stderr');
   }
 });

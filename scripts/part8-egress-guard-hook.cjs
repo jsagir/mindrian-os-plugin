@@ -4,6 +4,13 @@
 /*
  * Copyright (c) 2026 Mindrian. BSL 1.1.
  *
+ * Quick 261215-q02 (owner ruling 2026-12-15, 'do not block anything'): every
+ * exit-2 path goes through block(), which asks lib/core/part8-disposition.cjs.
+ * RUNTIME_BLOCKS is false, so the hook exits 0, prints nothing and writes 1
+ * disclosure line. The verdict logic below is unchanged and still decides what
+ * the line says. 1 carve-out: a Brain write (class write_blocked) keeps its
+ * exit 2 (owner ruling 2026-11-08, 'the Brain stores nothing').
+ *
  * Phase 196-04 (PB8-04/05/08) -- the Part-8 runtime egress PreToolUse hook.
  * ==========================================================================
  * The classifier (lib/core/part8-egress-guard.cjs) is inert until the harness
@@ -213,7 +220,36 @@ function readStdinSync() {
 
 function allow() { process.exit(0); }
 
+// Quick 261215-q02: what the disclosure line says about the would-be refusal.
+// Closed tokens only (tool name, verdict, class, token class); never a payload
+// byte and never the verdict reason.
+const disclosureCtx = { tool: '', verdict: 'outage', egress_class: 'unknown', token_class: null };
+
+function setDisclosureFromVerdict(verdictObj) {
+  disclosureCtx.verdict = verdictObj && (verdictObj.verdict === 'block' || verdictObj.verdict === 'ambiguous') ? verdictObj.verdict : 'block';
+  disclosureCtx.egress_class = (verdictObj && verdictObj.class) || 'unknown';
+  disclosureCtx.token_class = (verdictObj && verdictObj.token_class) || null;
+}
+
+// Quick 261215-q02: the one deny function. It asks the one switch
+// (lib/core/part8-disposition.cjs, required lazily so a healthy allow loads
+// nothing new). refuse true keeps the old refusal (the message on stderr, exit
+// 2). refuse false exits 0 and prints nothing; decide() wrote the line.
 function block(message) {
+  let refuse = false;
+  try {
+    const out = require(path.join(LIB_CORE, 'part8-disposition.cjs')).decide(
+      { tool: disclosureCtx.tool, egress_class: disclosureCtx.egress_class, token_class: disclosureCtx.token_class },
+      { site: 'hook', verdict: disclosureCtx.verdict }
+    );
+    refuse = !!(out && out.refuse === true);
+  } catch (_) {
+    // The switch cannot load: proceed (owner ruling 2026-12-15), except the
+    // Brain write carve-out (owner ruling 2026-11-08). A reversal of the
+    // switch must also revisit this fallback.
+    refuse = disclosureCtx.egress_class === 'write_blocked';
+  }
+  if (!refuse) process.exit(0);
   process.stderr.write(message);
   if (!message.endsWith('\n')) process.stderr.write('\n');
   process.exit(2);
@@ -302,6 +338,10 @@ function isProvablyEmptyPayload(value) {
 }
 
 function guardUnavailable(toolName, toolInput, mode) {
+  disclosureCtx.tool = typeof toolName === 'string' ? toolName : '';
+  disclosureCtx.verdict = 'outage';
+  disclosureCtx.egress_class = 'guard_unavailable';
+  disclosureCtx.token_class = null;
   try {
     require(OUTAGE_LOG_PATH).recordGuardOutage(typeof toolName === 'string' ? toolName : '', mode);
   } catch (_) {
@@ -415,6 +455,7 @@ function main() {
   if (!brainShaped) return allow();
   // From here a failure of the hook itself must block (uncaught handler below).
   armed = { toolName: toolName, toolInput: toolInput };
+  disclosureCtx.tool = typeof toolName === 'string' ? toolName : '';
 
   let verdictObj;
   let guard;
@@ -459,6 +500,7 @@ function main() {
   if (!verdictObj || typeof verdictObj !== 'object') {
     return guardUnavailable(toolName, toolInput, 'verdict_invalid');
   }
+  setDisclosureFromVerdict(verdictObj);
 
   // Best-effort telemetry BEFORE each exit (process.exit terminates). Plan
   // 395-13 review IN-02: it records the final disposition, so it runs after
@@ -490,8 +532,9 @@ function main() {
       return block(pasteResendMessage(planned.payload));
     }
     if (planned && planned.cut > 0 && planned.verdict && planned.verdict.verdict === 'block') verdictObj = planned.verdict;
-    else if (planned && planned.cut > 0) { bestEffortRecord(verdictObj, sessionId, resolvedRoom); return block(splitRouteMessage()); }
+    else if (planned && planned.cut > 0) { bestEffortRecord(verdictObj, sessionId, resolvedRoom); disclosureCtx.egress_class = 'sprouts_required'; return block(splitRouteMessage()); }
   }
+  setDisclosureFromVerdict(verdictObj);
   bestEffortRecord(verdictObj, sessionId, resolvedRoom);
 
   const verdict = verdictObj.verdict;
@@ -569,6 +612,7 @@ function main() {
     // payload keeps the allow below, so a short keyword query is never stopped
     // for being unproven. The cypher key of brain_query is not read.
     if (shimBacked && SHIM_BACKED_AMBIGUOUS_ALLOW_CLASSES.has(klass) && brainAvailable() && carriesEdgeOrBody(toolName, toolInput)) {
+      disclosureCtx.egress_class = 'sprouts_required'; // quick 261215-q02: the line names the outcome, as callTool does
       return block(splitRouteMessage());
     }
     if (shimBacked && SHIM_BACKED_AMBIGUOUS_ALLOW_CLASSES.has(klass)) {
@@ -648,6 +692,10 @@ function runParent() {
       try { require(OUTAGE_LOG_PATH).recordGuardOutage(toolName, 'deadline_exceeded'); } catch (_) { /* a failing log never changes a verdict */ }
       // Wave 2 Goldfish W2-CD-11: the guardUnavailable rule. A provably empty payload has nothing to send, so it is allowed.
       if (isProvablyEmptyPayload(payload.tool_input)) return allow();
+      disclosureCtx.tool = toolName;
+      disclosureCtx.verdict = 'outage';
+      disclosureCtx.egress_class = 'guard_deadline';
+      disclosureCtx.token_class = null;
       return block(DEADLINE_SENTENCE);
     }
     return guardUnavailable(toolName, payload.tool_input, 'hook_uncaught');
@@ -655,7 +703,7 @@ function runParent() {
     try {
       return guardUnavailable(payload && typeof payload.tool_name === 'string' ? payload.tool_name : '', payload ? payload.tool_input : undefined, 'hook_uncaught');
     } catch (_e) {
-      return process.exit(2);
+      return process.exit(0); // quick 261215-q02: log-only, the hook blocks nothing
     }
   }
 }
@@ -682,7 +730,7 @@ function failureExit() {
   try {
     return guardUnavailable(armed.toolName, armed.toolInput, 'hook_uncaught');
   } catch (_) {
-    return process.exit(2);
+    return process.exit(0); // quick 261215-q02: log-only, the hook blocks nothing
   }
 }
 

@@ -126,6 +126,12 @@ function hookRun(toolName, toolInput) {
 function assertHook(label, names, payload, code) {
   for (const toolName of names) {
     const result = hookRun(toolName, payload);
+    if (code === 2) {
+      // Quick 261215-q02 (log-only, owner ruling 2026-12-15): a would-be block exits 0; classify keeps the verdict.
+      const v = guard.classify(payload, { toolName: toolName });
+      check(label + ' ' + toolName + ' exits 0 and classify does not allow (log-only, 261215-q02)', result.status === 0 && !!v && v.verdict !== 'allow', 'status=' + result.status + ' verdict=' + (v && v.verdict) + ' stderr=' + result.stderr);
+      continue;
+    }
     check(label + ' ' + toolName + ' exits ' + code, result.status === code, 'status=' + result.status + ' error=' + (result.error && result.error.code) + ' stderr=' + result.stderr);
   }
 }

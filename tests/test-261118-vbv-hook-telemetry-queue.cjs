@@ -162,9 +162,10 @@ function claimFiles(roomDir) {
   try { return fs.readdirSync(mdir(roomDir)).filter(function (n) { return /\.claim$/.test(n); }); } catch (_e) { return []; }
 }
 function expectedExit(v) {
-  // The hook exits 2 on a block. On this shim-backed tool name an ambiguous
-  // verdict of these classes proceeds (SHIM_BACKED_AMBIGUOUS_ALLOW_CLASSES).
-  if (v.verdict === 'block') return 2;
+  // Quick 261215-q02 (log-only, owner ruling 2026-12-15): the hook exits 0 on
+  // every guard verdict; only a Brain write (class write_blocked) keeps exit 2.
+  // The queued verdict still equals classify() (asserted in each leg).
+  if (v.verdict === 'block' && v.class === 'write_blocked') return 2;
   return 0;
 }
 function queueMod() {
@@ -202,7 +203,8 @@ leg('Q1 hot path: 0 new rows and exactly 1 queue line for each hook spawn; exit 
     assert.strictEqual(rec.lexicon_scope, 'session');
     q1Queued.push(rec);
   });
-  assert.deepStrictEqual(q1Codes, [0, 2], 'the two inputs: a plain question proceeds, a room word blocks');
+  // Quick 261215-q02 (log-only): both proceed; the room word is still queued as block (asserted above).
+  assert.deepStrictEqual(q1Codes, [0, 0], 'the two inputs: a plain question proceeds, a room word proceeds too (log-only, 261215-q02)');
 });
 
 leg('Q2 module load: the hook process never loads part8-egress-ontology.cjs or navigation.cjs and never calls openRoomDb', function () {
@@ -231,7 +233,7 @@ leg('Q2 module load: the hook process never loads part8-egress-ontology.cjs or n
     try { fs.unlinkSync(opens); } catch (_e) { /* none */ }
     try { fs.unlinkSync(out); } catch (_e) { /* none */ }
     const h = runHook(q, SESSION.A, ['-r', spy]);
-    assert.strictEqual(h.code, q === GENERIC ? 0 : 2, 'hook exit ' + h.code);
+    assert.strictEqual(h.code, 0, 'hook exit ' + h.code + ' (log-only, 261215-q02)');
     const keys = [].concat.apply([], fs.readFileSync(out, 'utf8').split('\n').filter(Boolean).map(function (l) { return JSON.parse(l); }));
     assert.ok(keys.some(function (k) { return /part8-egress-guard-hook\.cjs$/.test(k); }), 'the spy did not see the hook');
     ['part8-egress-ontology.cjs', 'navigation.cjs'].forEach(function (m) {

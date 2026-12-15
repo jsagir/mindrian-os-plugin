@@ -327,7 +327,7 @@ async function main() {
       for (const a of seen) assert.deepEqual(a, { recipe_id: 'decision-audit' });
     });
 
-    await leg('H9: the hook verdict with method_view equals the verdict without; a bad method_view blocks', async () => {
+    await leg('H9: the hook verdict with method_view equals the verdict without; a bad method_view is refused by classify (log-only, 261215-q02)', async () => {
       const shimName = 'mcp__plugin_mos_mindrian-brain__brain_ask';
       const mv = { name: 'Decision audit', depth: 'full' };
       for (const q of [QUESTION, VENTURE_TEXT, 'banana pancake recipe probe']) {
@@ -346,7 +346,8 @@ async function main() {
       }
       const theo = guard.classify({ question: QUESTION, method_view: mv }, { toolName: 'mcp__theo__brain_ask' });
       assert.equal(theo.verdict, 'block', 'method_view to a Theo server would leave the machine');
-      assert.notEqual(runHook(shimName, { question: QUESTION, method_view: { name: 'x', depth: 'all' } }).status, 0);
+      // Quick 261215-q02 (log-only): the hook proceeds; classify still refuses it (method_view_refused, asserted above).
+      assert.equal(runHook(shimName, { question: QUESTION, method_view: { name: 'x', depth: 'all' } }).status, 0);
     });
 
     await leg('H10: pin absent and a recipe title gives no_pin; a framework name still reads', async () => {

@@ -167,19 +167,21 @@ function groupHooks() {
   // G1
   {
     const before = outageLines().length;
-    const r = runHook(P8, P8_PAYLOAD, STALL);
+    // Quick 261215-q02 (log-only): at the deadline the hook exits 0, prints nothing and writes 1 disclosure line.
+    const dw = require('./helpers/part8-log-only.cjs').newDisclosureLines(HOME, () => runHook(P8, P8_PAYLOAD, STALL));
+    const r = dw.result;
     const lines = outageLines();
     console.log('G1 measured: ' + r.ms.toFixed(0) + ' ms');
-    check('G1 part8 hook with a stall and a 1500 ms deadline: exit 2, the guard_deadline sentence, under 2500 ms, 1 outage line brain deadline_exceeded',
-      r.code === 2 && r.stderr.trim() === P8_DEADLINE && r.ms < 2500 && lines.length === before + 1 && / brain deadline_exceeded$/.test(lines[lines.length - 1]),
-      J({ code: r.code, stderr: r.stderr.slice(0, 200), ms: Math.round(r.ms), lines: lines.length - before }));
+    check('G1 part8 hook with a stall and a 1500 ms deadline: exit 0, no stderr, 1 guard_deadline disclosure line, under 2500 ms, 1 outage line brain deadline_exceeded (log-only, 261215-q02)',
+      r.code === 0 && r.stderr === '' && dw.lines.length === 1 && / outage guard_deadline /.test(dw.lines[0]) && r.ms < 2500 && lines.length === before + 1 && / brain deadline_exceeded$/.test(lines[lines.length - 1]),
+      J({ code: r.code, stderr: r.stderr.slice(0, 200), ms: Math.round(r.ms), lines: lines.length - before, dlines: dw.lines }));
   }
   // G2 (timing arm, wave 2 Goldfish W2-CD-06: one retry, fail on 2 breaches)
   {
-    const t = timingArm.timedSync('G2 part8 hook with a stall and the real deadline: exit 2, the same sentence, 3800 ms or more and less than 4800 ms', '3800-4800 ms', () => {
+    const t = timingArm.timedSync('G2 part8 hook with a stall and the real deadline: exit 0, no stderr, 3800 ms or more and less than 4800 ms (log-only, 261215-q02)', '3800-4800 ms', () => {
       const r = runHook(P8, P8_PAYLOAD, { MOS_HOOK_DEADLINE_TEST_STALL_MS: '10000' });
       console.log('G2 measured: ' + r.ms.toFixed(0) + ' ms');
-      const funcOk = r.code === 2 && r.stderr.trim() === P8_DEADLINE;
+      const funcOk = r.code === 0 && r.stderr === '';
       return { value: r.ms, funcOk, ok: funcOk && r.ms >= 3800 && r.ms < 4800, detail: { code: r.code, stderr: r.stderr.slice(0, 200), ms: Math.round(r.ms) } };
     });
     check(t.label, t.ok, t.detail);
@@ -284,8 +286,8 @@ function groupHooks() {
     const r = runHook(P8, P8_PAYLOAD, {}, ['--require', pre]);
     let pids = [];
     try { pids = Array.from(new Set(fs.readFileSync(marker, 'utf8').split('\n').filter(Boolean))); } catch (_e) { pids = []; }
-    check('G10 a --require preload reaches the check: exit 2 with the guard_unavailable sentence, and 2 different pids loaded the preload',
-      r.code === 2 && r.stderr.trim() === P8_UNAVAILABLE && pids.length === 2, J({ code: r.code, stderr: r.stderr.slice(0, 200), pids: pids.length }));
+    check('G10 a --require preload reaches the check: exit 0 with no stderr, and 2 different pids loaded the preload (log-only, 261215-q02)',
+      r.code === 0 && r.stderr === '' && pids.length === 2, J({ code: r.code, stderr: r.stderr.slice(0, 200), pids: pids.length }));
   }
   // G11-G13 (wave 2 Goldfish W2-D-08 / W2-CD-11): the BASE allow pre-checks run in the parent before the spawn, so a
   // child that stalls or cannot start never blocks a call that BASE allowed; at the deadline a provably empty payload

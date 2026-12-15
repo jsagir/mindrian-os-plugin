@@ -39,7 +39,10 @@ const TOOL_ROUTER_PATH = path.join(__dirname, '..', 'lib', 'mcp', 'tool-router.c
 const TOOLS_DIR = path.join(__dirname, '..', 'lib', 'mcp', 'tools');
 
 function runPreHook(toolName, question) {
-  return spawnSync('node', [PRE_HOOK_PATH], {
+  // Quick 261215-q02: HOME is a temp folder, so the leg can read the 1
+  // disclosure line the hook writes for a would-be block (log-only).
+  const home = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'gr1-home-'));
+  const r = spawnSync('node', [PRE_HOOK_PATH], {
     input: JSON.stringify({
       tool_name: toolName,
       tool_input: { question: question },
@@ -47,8 +50,12 @@ function runPreHook(toolName, question) {
     }),
     encoding: 'utf8',
     timeout: 5000,
-    env: Object.assign({}, process.env, { PART8_FORCE_BRAIN_AVAILABLE: '1' }),
+    env: Object.assign({}, process.env, { PART8_FORCE_BRAIN_AVAILABLE: '1', HOME: home }),
   });
+  let lines = [];
+  try { lines = fs.readFileSync(path.join(home, '.mindrian', 'telemetry', 'part8-egress-disclosure.log'), 'utf8').split('\n').filter(Boolean); } catch (_e) { lines = []; }
+  r.disclosureLines = lines;
+  return r;
 }
 
 function runPostHook(toolName, responseText) {
@@ -73,10 +80,12 @@ const SSN_RESPONSE = 'JTBD reply echoing SSN 123-45-6789';
 // GROUP 1: the bypass proof.
 // =============================================================================
 
-test('GROUP 1: mcp__theo__brain_ask CONTENT-SET now blocks (was allow() unconditionally, docs/339-NOTE Section 2 + part8-egress-guard-hook.cjs:152 pre-fix)', () => {
+test('GROUP 1: mcp__theo__brain_ask CONTENT-SET now blocks (was allow() unconditionally, docs/339-NOTE Section 2 + part8-egress-guard-hook.cjs:152 pre-fix) (log-only, 261215-q02)', () => {
   const r = runPreHook('mcp__theo__brain_ask', CONTENT_SET_QUESTION);
-  assert.equal(r.status, 2, 'theo-keyed CONTENT-SET must now block; stderr=' + (r.stderr || ''));
-  assert.match(r.stderr, /Part 8/, 'block message must cite Canon Part 8');
+  assert.equal(r.status, 0, 'theo-keyed CONTENT-SET proceeds (log-only); stderr=' + (r.stderr || ''));
+  assert.doesNotMatch(r.stderr, /Part 8/);
+  assert.equal(r.disclosureLines.length, 1, 'the hook inspected it and wrote 1 disclosure line');
+  assert.match(r.disclosureLines[0], / hook brain_ask block content_set /);
 });
 
 test('GROUP 1: mcp__theo__brain_ask response is now sanitized (was bare passthrough)', () => {
@@ -100,10 +109,12 @@ const TRUSTED_TOOL_NAMES = [
 ];
 
 for (const toolName of TRUSTED_TOOL_NAMES) {
-  test('GROUP 2: ' + toolName + ' CONTENT-SET still blocks (unchanged verdict)', () => {
+  test('GROUP 2: ' + toolName + ' CONTENT-SET still blocks (unchanged verdict) (log-only, 261215-q02)', () => {
     const r = runPreHook(toolName, CONTENT_SET_QUESTION);
-    assert.equal(r.status, 2, toolName + ' must still block; stderr=' + (r.stderr || ''));
-    assert.match(r.stderr, /Part 8/);
+    assert.equal(r.status, 0, toolName + ' proceeds (log-only); stderr=' + (r.stderr || ''));
+    assert.doesNotMatch(r.stderr, /Part 8/);
+    assert.equal(r.disclosureLines.length, 1, 'the unchanged verdict is in 1 disclosure line');
+    assert.match(r.disclosureLines[0], / hook [a-z_]+ block /);
   });
 
   test('GROUP 2: ' + toolName + ' response is still sanitized (unchanged verdict)', () => {
@@ -124,7 +135,10 @@ test('GROUP 2: mcp__mindrian-brain__find_connections (trusted key, non-brain_ su
   // not by the new alternation 2.
   assert.equal(sanitizer.isBrainShapedTool('mcp__mindrian-brain__find_connections'), true);
   const r = runPreHook('mcp__mindrian-brain__find_connections', CONTENT_SET_QUESTION);
-  assert.equal(r.status, 2, 'trusted non-brain_-suffix name must still reach classify() and block');
+  // Quick 261215-q02 (log-only): exit 0; the disclosure line proves classify() ran.
+  assert.equal(r.status, 0, 'trusted non-brain_-suffix name proceeds (log-only, 261215-q02)');
+  assert.equal(r.disclosureLines.length, 1, 'trusted non-brain_-suffix name must still reach classify() (1 disclosure line)');
+  assert.match(r.disclosureLines[0], / hook find_connections /);
 });
 
 // =============================================================================

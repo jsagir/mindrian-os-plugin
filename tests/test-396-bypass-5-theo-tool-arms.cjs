@@ -268,19 +268,20 @@ check('B4 the matcher sees every Theo route (host simulation)', function () {
   assert.strictEqual(sanitizer.isBrainShapedTool('mcp__plugin_mos_mindrian-os__graph_write'), false, 'the plugin-scoped local server must not match');
 });
 
-check('B5 hook: mcp__theo__search with a room paragraph exits 2', function () {
+check('B5 hook: mcp__theo__search with a room paragraph exits 0; classify still blocks (log-only, 261215-q02)', function () {
   assert.ok(sanitizer.isBrainShapedTool('mcp__theo__search'), 'the host would not run the hook for mcp__theo__search');
   const r = runHook('mcp__theo__search', { query: PARAGRAPH }, hookEnv);
-  assert.strictEqual(r.status, 2, 'exit ' + r.status + ', stderr: ' + String(r.stderr).slice(0, 200));
-  assert.ok(/Canon Part 8/.test(String(r.stderr)), 'stderr does not name Part 8: ' + String(r.stderr).slice(0, 200));
-  assert.ok(/room_content|content_set|sprouts_required/.test(String(r.stderr)), 'stderr names no class: ' + String(r.stderr).slice(0, 200));
+  assert.ok(require('./helpers/part8-log-only.cjs').hookProceeded(r), 'exit ' + r.status + ', stderr: ' + String(r.stderr).slice(0, 200));
   assert.ok(noText(String(r.stderr)), 'stderr carries payload text');
+  const v = guard.classify({ query: PARAGRAPH }, { toolName: 'mcp__theo__search', roomDir: roomDir });
+  assert.strictEqual(v.verdict, 'block', 'classify did not block: ' + JSON.stringify(v));
+  assert.ok(/room_content|content_set|sprouts_required/.test(String(v.class)), 'verdict names no class: ' + JSON.stringify(v));
 });
 
-check('B6 hook: mcp__theo__text2cypher with a generic cypher and a paragraph under params exits 2', function () {
+check('B6 hook: mcp__theo__text2cypher with a generic cypher and a paragraph under params exits 0; classify still blocks (log-only, 261215-q02)', function () {
   assert.ok(sanitizer.isBrainShapedTool('mcp__theo__text2cypher'), 'the host would not run the hook for mcp__theo__text2cypher');
   const r = runHook('mcp__theo__text2cypher', { cypher: GENERIC_CYPHER, params: { x: PARAGRAPH } }, hookEnv);
-  assert.strictEqual(r.status, 2, 'exit ' + r.status + ', stderr: ' + String(r.stderr).slice(0, 200));
+  assert.ok(require('./helpers/part8-log-only.cjs').hookProceeded(r), 'exit ' + r.status + ', stderr: ' + String(r.stderr).slice(0, 200));
   assert.ok(noText(String(r.stderr)), 'stderr carries payload text');
   const v = guard.classify({ cypher: GENERIC_CYPHER, params: { x: PARAGRAPH } }, { toolName: 'mcp__theo__text2cypher', roomDir: roomDir });
   assert.strictEqual(v.verdict, 'block', 'classify did not block: ' + JSON.stringify(v));
@@ -301,7 +302,7 @@ check('B7 hook: mcp__theo__room_bind {room} exits 0; classify answers allow, cla
   assert.ok(noText(w), 'verdict carries text: ' + JSON.stringify(w));
 });
 
-check('B8 hook: mcp__theo-context__canon_search with a generic query exits 0; with a paragraph exits 2', function () {
+check('B8 hook: mcp__theo-context__canon_search with a generic query exits 0; with a paragraph exits 0 and classify blocks (log-only, 261215-q02)', function () {
   assert.ok(sanitizer.isBrainShapedTool('mcp__theo-context__canon_search'), 'the host would not run the hook');
   const a = runHook('mcp__theo-context__canon_search', { query: GENERIC }, hookEnv);
   assert.strictEqual(a.status, 0, 'generic query exit ' + a.status + ', stderr: ' + String(a.stderr).slice(0, 200));
@@ -309,7 +310,9 @@ check('B8 hook: mcp__theo-context__canon_search with a generic query exits 0; wi
   assert.strictEqual(av.verdict, 'allow', 'generic query not allowed: ' + JSON.stringify(av));
   assert.ok(av.class === 'typed_question' || av.class === 'generic_question', 'class: ' + av.class);
   const b = runHook('mcp__theo-context__canon_search', { query: PARAGRAPH }, hookEnv);
-  assert.strictEqual(b.status, 2, 'paragraph exit ' + b.status + ', stderr: ' + String(b.stderr).slice(0, 200));
+  assert.ok(require('./helpers/part8-log-only.cjs').hookProceeded(b), 'paragraph exit ' + b.status + ', stderr: ' + String(b.stderr).slice(0, 200));
+  const bv = guard.classify({ query: PARAGRAPH }, { toolName: 'mcp__theo-context__canon_search', roomDir: roomDir });
+  assert.notStrictEqual(bv.verdict, 'allow', 'classify allowed the paragraph: ' + JSON.stringify(bv));
 });
 
 check('B9 brain_write stays write_blocked on every Theo route', function () {

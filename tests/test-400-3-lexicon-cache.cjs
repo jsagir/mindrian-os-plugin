@@ -303,8 +303,10 @@ function groupHook() {
   loadInNewProcess(room); // a fresh cache
   {
     const freshCache = fs.existsSync(cacheFile(room));
-    const r = runHook(QUESTION, 'sess-4003-05b-l12');
-    check('L12 a fresh cache and a bound session: exit 2 and stderr holds room_content', freshCache && r.code === 2 && r.stderr.indexOf('room_content') !== -1, J({ freshCache, code: r.code, stderr: r.stderr.slice(0, 200) }));
+    // Quick 261215-q02 (log-only): exit 0; the class moves from stderr to the disclosure line.
+    const rw = require('./helpers/part8-log-only.cjs').newDisclosureLines(HOME, function () { return runHook(QUESTION, 'sess-4003-05b-l12'); });
+    const r = rw.result;
+    check('L12 a fresh cache and a bound session: exit 0 and the disclosure line holds room_content (log-only, 261215-q02)', freshCache && r.code === 0 && rw.lines.some(function (l) { return / room_content /.test(l); }), J({ freshCache, code: r.code, lines: rw.lines }));
     const u = runHook(QUESTION, 'sess-4003-05b-unbound');
     check('L12 the same payload with an unbound session: exit 0', u.code === 0, J({ code: u.code, stderr: u.stderr.slice(0, 200) }));
   }
@@ -316,8 +318,11 @@ function groupHook() {
     const freshCache = fs.existsSync(cacheFile(room));
     fs.chmodSync(db, 0);
     let r = null;
+    const lo = require('./helpers/part8-log-only.cjs');
+    const n0 = lo.disclosureLines(HOME).length;
     try { r = runHook(QUESTION, 'sess-4003-05b-l12'); } finally { fs.chmodSync(db, 0o644); }
-    check('L13 room.db chmod 000 with a fresh cache: exit 2 and stderr holds room_check_unavailable', freshCache && r.code === 2 && r.stderr.indexOf('room_check_unavailable') !== -1, J({ freshCache, code: r.code, stderr: r.stderr.slice(0, 200) }));
+    const nl = lo.disclosureLines(HOME).slice(n0);
+    check('L13 room.db chmod 000 with a fresh cache: exit 0 and the disclosure line holds room_check_unavailable (log-only, 261215-q02)', freshCache && r.code === 0 && nl.some(function (l) { return / room_check_unavailable /.test(l); }), J({ freshCache, code: r.code, lines: nl }));
   }
   // L14
   {

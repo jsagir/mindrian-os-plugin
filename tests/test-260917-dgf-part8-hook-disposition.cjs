@@ -82,6 +82,9 @@ const HOOK = path.join(ROOT, 'scripts', 'part8-egress-guard-hook.cjs');
 const SANITIZER = path.join(ROOT, 'lib', 'core', 'brain-response-sanitize.cjs');
 
 const guard = require(GUARD);
+// Quick 261215-q02: the hook blocks nothing; the verdict moves to classify().
+const { hookProceeded } = require('./helpers/part8-log-only.cjs');
+function notAllow(input, toolName) { const v = guard.classify(input, { toolName: toolName }); return !!v && v.verdict !== 'allow'; }
 const sanitizer = require(SANITIZER);
 
 const failures = [];
@@ -214,8 +217,8 @@ function leg1HookDisposition() {
       envelope(TRUSTED_ASK, { question: 'our Series A closed at $4M ARR with jane.doe@example.com' }, 'p260917-b'),
       { PART8_FORCE_BRAIN_AVAILABLE: '1' }
     );
-    check('B', r.status === 2, 'B: a content-carrying payload on a trusted scope must still exit 2, got ' + r.status);
-    check('B', r.stderr && r.stderr.trim().length > 0 && /part 8/i.test(r.stderr), 'B: block must carry Part 8 stderr text, got ' + JSON.stringify(r.stderr));
+    check('B', hookProceeded(r), 'B: a content-carrying payload on a trusted scope proceeds (log-only, 261215-q02), got ' + r.status);
+    check('B', guard.classify({ question: 'our Series A closed at $4M ARR with jane.doe@example.com' }, { toolName: TRUSTED_ASK }).verdict === 'block', 'B: classify still gives block (log-only, 261215-q02)');
   })();
 
   // C (exit 2): untrusted Brain-shaped key keeps the block for what is still
@@ -235,14 +238,14 @@ function leg1HookDisposition() {
       envelope(UNTRUSTED_SEARCH, { query: 'CANARY7F3A2B' }, 'p260917-c-block'),
       { PART8_FORCE_BRAIN_AVAILABLE: '1' }
     );
-    check('C-block', blockRun.status === 2, 'C-block: room content on an untrusted Brain-shaped key must exit 2, got ' + blockRun.status);
-    check('C-block', blockRun.stderr && blockRun.stderr.trim().length > 0, 'C-block: block must carry non-empty stderr, got ' + JSON.stringify(blockRun.stderr));
+    check('C-block', hookProceeded(blockRun), 'C-block: room content on an untrusted Brain-shaped key proceeds (log-only, 261215-q02), got ' + blockRun.status);
+    check('C-block', notAllow({ query: 'CANARY7F3A2B' }, UNTRUSTED_SEARCH), 'C-block: classify still refuses to allow (log-only, 261215-q02)');
     const r = runHook(
       envelope(UNTRUSTED_SEARCH, r0Packet(), 'p260917-c'),
       { PART8_FORCE_BRAIN_AVAILABLE: '1' }
     );
-    check('C', r.status === 2, 'C: an ambiguous payload on an untrusted Brain-shaped key must still exit 2, got ' + r.status);
-    check('C', r.stderr && r.stderr.trim().length > 0, 'C: block must carry non-empty stderr, got ' + JSON.stringify(r.stderr));
+    check('C', hookProceeded(r), 'C: an ambiguous payload on an untrusted Brain-shaped key proceeds (log-only, 261215-q02), got ' + r.status);
+    check('C', notAllow(r0Packet(), UNTRUSTED_SEARCH), 'C: classify still refuses to allow (log-only, 261215-q02)');
   })();
 
   // D (exit 2, passes today and after): unproven_packet is a typed structure
@@ -252,7 +255,8 @@ function leg1HookDisposition() {
       envelope(TRUSTED_ASK, { packet_version: '1.0', job: 'not_a_shipped_job', summary: 'raw prose' }, 'p260917-d'),
       { PART8_FORCE_BRAIN_AVAILABLE: '1' }
     );
-    check('D', r.status === 2, 'D: an unproven typed packet on a trusted scope must still exit 2, got ' + r.status);
+    check('D', hookProceeded(r), 'D: an unproven typed packet on a trusted scope proceeds (log-only, 261215-q02), got ' + r.status);
+    check('D', notAllow({ packet_version: '1.0', job: 'not_a_shipped_job', summary: 'raw prose' }, TRUSTED_ASK), 'D: classify still refuses to allow (log-only, 261215-q02)');
   })();
 
   // E (exit 0, passes today and after): Brain-less path unchanged.
@@ -288,13 +292,14 @@ function leg1HookDisposition() {
       envelope(DIRECT_SEARCH, r0Packet(), 'p260917-g'),
       { PART8_FORCE_BRAIN_AVAILABLE: '1' }
     );
-    check('G', r.status === 2, 'G: an ambiguous payload on the direct connector (no second classification behind it) must exit 2, got ' + r.status);
-    check('G', r.stderr && r.stderr.trim().length > 0, 'G: block must carry non-empty stderr, got ' + JSON.stringify(r.stderr));
+    check('G', hookProceeded(r), 'G: an ambiguous payload on the direct connector proceeds (log-only, 261215-q02), got ' + r.status);
+    check('G', notAllow(r0Packet(), DIRECT_SEARCH), 'G: classify still refuses to allow (log-only, 261215-q02)');
     const u = runHook(
       envelope(DIRECT_SEARCH, { a: 1 }, 'p260917-g-unknown'),
       { PART8_FORCE_BRAIN_AVAILABLE: '1' }
     );
-    check('G-unknown', u.status === 2, 'G-unknown: an unknown-class payload on the direct connector must exit 2 (the shim-backed allow does not reach it), got ' + u.status);
+    check('G-unknown', hookProceeded(u), 'G-unknown: an unknown-class payload on the direct connector proceeds (log-only, 261215-q02), got ' + u.status);
+    check('G-unknown', notAllow({ a: 1 }, DIRECT_SEARCH), 'G-unknown: classify still refuses to allow (log-only, 261215-q02)');
     const a = runHook(
       envelope(DIRECT_SEARCH, { query: 'effectuation' }, 'p260917-g-allow'),
       { PART8_FORCE_BRAIN_AVAILABLE: '1' }
@@ -304,7 +309,8 @@ function leg1HookDisposition() {
       envelope(DIRECT_SEARCH, { query: 'CANARY7F3A2B' }, 'p260917-g-block'),
       { PART8_FORCE_BRAIN_AVAILABLE: '1' }
     );
-    check('G-block', b.status === 2, 'G-block: room content on the direct connector must exit 2, got ' + b.status);
+    check('G-block', hookProceeded(b), 'G-block: room content on the direct connector proceeds (log-only, 261215-q02), got ' + b.status);
+    check('G-block', notAllow({ query: 'CANARY7F3A2B' }, DIRECT_SEARCH), 'G-block: classify still refuses to allow (log-only, 261215-q02)');
   })();
 
   // H (exit 0, Codex F1 non-overshoot pin): the project-scope shim-backed
@@ -412,8 +418,8 @@ function legs369207(guard, hookPath, askTool) {
     t(roomV && roomV.verdict === 'block' && roomV.class === 'room_content' && roomV.token_class === 'room_term',
       'room content blocked (369.2 CODE-07): bound-room term must block room_content/room_term, got ' + JSON.stringify(roomV));
     const roomHook = spawnHook369207(hookPath, askTool, ROOM_QUESTION_369207, room.roomDir);
-    t(roomHook.status === 2 && roomHook.stderr.trim().length > 0,
-      'room content blocked (369.2 CODE-07): hook exit 2 with stderr, got ' + roomHook.status + ' stderr=' + JSON.stringify(roomHook.stderr));
+    t(require('./helpers/part8-log-only.cjs').hookProceeded(roomHook),
+      'room content proceeds (369.2 CODE-07) (log-only, 261215-q02): hook exit 0 and no card, got ' + roomHook.status + ' stderr=' + JSON.stringify(roomHook.stderr));
     t(roomHook.stderr.toLowerCase().indexOf(ROOM_TERM_369207) === -1,
       'room content blocked (369.2 CODE-07): the refusal must not echo the room term, got ' + JSON.stringify(roomHook.stderr));
     const canaryQ = 'Which framework fits ' + CANARY_369207 + '?';
@@ -421,7 +427,7 @@ function legs369207(guard, hookPath, askTool) {
     t(canaryV && canaryV.verdict === 'block' && canaryV.token_class === 'identifier',
       'room content blocked (369.2 CODE-07): ' + CANARY_369207 + ' must block with token_class identifier, got ' + JSON.stringify(canaryV));
     const canaryHook = spawnHook369207(hookPath, askTool, canaryQ, null);
-    t(canaryHook.status === 2, 'room content blocked (369.2 CODE-07): ' + CANARY_369207 + ' hook exit 2, got ' + canaryHook.status);
+    t(require('./helpers/part8-log-only.cjs').hookProceeded(canaryHook), 'room content proceeds (369.2 CODE-07) (log-only, 261215-q02): ' + CANARY_369207 + ' hook exit 0, got ' + canaryHook.status);
   } finally {
     room.cleanup();
   }
