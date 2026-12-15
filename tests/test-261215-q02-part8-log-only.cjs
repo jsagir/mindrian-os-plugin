@@ -198,3 +198,19 @@ test('H10: brain_write keeps its refusal (owner ruling 2026-11-08) and logs 1 re
   assert.match(r.lines[0], new RegExp('^' + ISO + ' hook brain_write block write_blocked none refused$'));
 });
 
+
+test('H11: no hooks.json entry carries onFailure block (a guard timeout or crash never blocks a call)', () => {
+  // Orchestrator revision of D3 (quick 261215-q02, owner ruling 2026-12-15):
+  // a host timeout or crash of a guard hook must not refuse the call. The
+  // timeouts stay; the guard's own verdict logic is unchanged.
+  const doc = JSON.parse(fs.readFileSync(path.join(ROOT, 'hooks', 'hooks.json'), 'utf8'));
+  const blockers = [];
+  for (const [event, groups] of Object.entries(doc.hooks || {})) {
+    for (const g of groups || []) {
+      for (const h of g.hooks || []) {
+        if (h && h.onFailure === 'block') blockers.push(event + ' ' + String(h.command || '').slice(-50));
+      }
+    }
+  }
+  assert.deepEqual(blockers, [], 'entries with onFailure block: ' + JSON.stringify(blockers));
+});
