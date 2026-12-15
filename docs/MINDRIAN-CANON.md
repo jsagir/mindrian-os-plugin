@@ -1,6 +1,6 @@
 # Mindrian Canon
 
-Version: 1.30
+Version: 1.31
 Date: 2026-11-27
 Status: Active
 Author: Jonathan Sagir with Claude-as-Larry
@@ -883,9 +883,35 @@ This canon was forged in conversation between Jonathan Sagir (founder) and Claud
 
 45. **Part 8 job-key channel: one read-only Theo route with five fixed fields (navigator lock 2026-12-02; counsel determination signed 2026-12-02; ACTIVATION PENDING CONDITIONS, not in force).** Counsel (name and licence number on file with the navigator), State of Israel, approved the route with conditions. Scope: one designated read-only Theo route accepting a versioned schema of fixed values: `job_id` (one of the 20 closed job ids), `phase_id`, `framework_id`, `problem_type` (the canon's four values: Undefined, Ill-Defined, Well-Defined, Wicked) and `cynefin_domain` (the five canonical values; omitted when unknown; `disorder` only on explicit classification). Room text, summaries and identifiers stay local. Theo may process the values in memory to return generic methodology. The route may create no graph writes and may neither retain nor forward the values. Any field or combination linkable to a person or confidential matter returns to counsel as a specific case. Activation is blocked until: production evidence of no retention or forwarding; documented operational metadata and Render retention; guard tests; boundary scan; Canon Custodian review; the clinical route disabled by default. Part 8 text is unchanged by this entry; the LOCAL -> BRAIN: NO invariant stands for every other flow.
 
+    DRAFT pending Canon Custodian signature (plan 412-20)
+
+    **Amendment 1 (Phase 412, 2026-12-15, owner as Canon Custodian; ACTIVATION PENDING CONDITIONS).**
+
+    *Route.* The designated route is Theo's existing nest scope. Theo accepts it on three read-only reads: `recommend_chain`, `commands_for_problem_type` and `find_frameworks_for_problem_type`. The plugin sends it only on the first two.
+
+    *Values.* The scope is one optional object `nest` with exactly three values. `job_id` is one of the 20 closed job ids, pinned from Theo `nest_contract`. `section_kind` is one of the 12 closed section kinds, pinned from Theo `nest_contract`, derived from `job_id` alone and never from the person's current work. `request_id` is a random UUID version 4 that the plugin mints per request and never stores; Theo's schema requires it and echoes it; it identifies no person and no matter. These values ride beside the `problem_type` that Part 8 already allows. A request carries the scope or the closed shape packet of the 2026-11-08 ruling, never both, unless counsel later rules otherwise. `phase_id`, `framework_id` and `cynefin_domain` are not sent in this amendment.
+
+    *Plugin controls.* The plugin picks the job by a fixed order of sources (the turn, then the active section, then the room goal) and keeps that choice local. Only the plugin's request function builds the scope, at the moment of sending. It does not send a scope that a caller supplies; that request goes on without it. The plugin guard checks the scope before any other rule, on the exact bytes that are sent. It records a scope off the plugin's own request path, any other key, any value outside the pinned lists and any scope on another read in one disclosure line, and does not stop the request (owner ruling 2026-12-15). The plugin sends the scope only from a room that is bound, has a readable state file and is not in the medicine domain. Before each scoped request, and before each retry, the plugin checks that the destination is the hosted Theo, a build made from committed code, and a build that carries the attestation below. The check result is reused for at most 60 seconds. A scoped request does not follow a redirect; the plugin sends the request again without the scope.
+
+    *Theo controls.* Theo uses `job_id` in process memory to order and mark results. Theo's audit records every value Theo hands to its database driver and checks Theo's logs, files and error text; in that audit the scope values never appear, and a synthetic question marker does appear, which shows the recorder sees outbound values. Only a build that passed the audit carries the attestation. Each scoped read checks the serving build's own attestation and refuses the scope without it. Render and Aura handling of requests is written down in the Phase 412 evidence pack.
+
+    *Activation.* The route turns on only after the owner signs the Phase 412 evidence pack, including the residual risk it states. Part 8 text is unchanged.
+
 46. **Part 9 version-close rule: a prior confirmed version may be closed only after a human confirms its replacement (navigator-LOCKED 2026-12-02).** A prior confirmed version of a claim may be closed by the system (`invalidated_at` and `valid_to` set) only when a human has confirmed its replacement in the same gate answer. Closing a version never sets `review_status` to `superseded`. The `superseded` status stays human-only (Part 9, Appendix D entry 41).
 
 47. **Part 9 retrieval contract: current-view reads hide closed versions; the as-of read is a supported navigation read (navigator-LOCKED 2026-12-02).** Current-view retrieval hides invalidated versions by default. An as-of read is a supported navigation read through the Phase 109 chokepoint (`lib/core/navigation.cjs`). This reverses the earlier decision, recorded in `lib/mcp/tools/graph-reason.cjs`, not to expose `queryAsOf` over MCP.
+
+48. **Part 8 need-text channel: the person's own sentence on Theo question keys (owner ruling OR-412-3 and its clarification, 2026-12-15; ACTIVATION PENDING COUNSEL, not in force).**
+
+    DRAFT pending Canon Custodian signature (plan 412-20)
+
+    *Scope.* The sentence the person writes to describe what they need, sent to find methods by meaning: the `question` of `brain_ask`, `find_bottlenecks` and `find_whitespace`, and the `question` and `mission` of `persona_card`, which is called without a person's name. Since the owner ruling of 2026-12-15 the plugin guard stops no request: when such text does not read as a generic methodology question, the guard records it in one disclosure line and the request goes on. This channel is the plugin's own typed route for a first-person need sentence.
+
+    *Controls while built.* One plugin switch (`words_leg`), shipped off. It can be turned on only by a commit to the plugin source that ships in a plugin release; a user setting can only turn it off. While it is off, the model is shown no part of the channel and no plugin tool marks a sentence. The plugin guard records any marked sentence, and any such field on the three non-search tools, in one disclosure line; it does not stop the request (owner ruling 2026-12-15). Only the plugin's own tools can mark a request, and the mark never goes on the wire. No shape packet and no other free value rides with the sentence. A sentence from a room that is not bound, has no readable state file or is in the medicine domain is recorded in one disclosure line, and the request goes on. On each sentence the plugin runs, each on its own: a Latin-script check, a length cap (240 characters, 200 on the persona card), the full default-deny scan (place names, emails, identifiers and the other content patterns), the credential rule, the protected-word rule (confidential, secret, proprietary, undisclosed, internal only, under NDA), the unknown-proper-name rule and the room-vocabulary rule. It relaxes only the rules that flag first-person or possessive grammar. A check that fails is recorded in one disclosure line and does not stop the request. No room artifact, file, meeting text or identifier is attached.
+
+    *Known processing.* On `brain_ask`, Theo sends question terms and word grams, and in meaning mode a vector derived from the question, to its graph database, a Theo subprocessor (412-THEO-LANE-READINESS.md; 412-THEO-LANE-BUILD.md). On `find_bottlenecks` and `find_whitespace`, Theo ranks locally by the question's words, and its audit shows the text does not reach the database driver. The Theo attestation of entry 45 does not cover question text.
+
+    *Activation.* Blocked until counsel rules on: the data that may be sent, the subprocessor processing (or an in-memory alternative of the counsel brief), retention, and the clinical and regulated personas of Part 8. Activating entry 45 does not activate this entry. Part 8 text is unchanged by this entry; the LOCAL -> BRAIN: NO invariant stands for every other flow.
 
 Conversation transcript reference: session 2026-04-20, branch `ui/destijl-rebuild`. First canon draft shipped at commit 528abdd; cross-references at b7d95bd; amendment at this commit. Part 9 (Memory Locality and Interpretation) ratified at the Phase 109 release gate (2026-05-12).
 
@@ -941,6 +967,6 @@ The navigator always decides.
 
 ---
 
-_Mindrian Canon v1.30 - MindrianOS Plugin_
+_Mindrian Canon v1.31 - MindrianOS Plugin_
 
 _Version history is maintained inline in docs/CANON-PHASE-MAP.md (Version history table)._
