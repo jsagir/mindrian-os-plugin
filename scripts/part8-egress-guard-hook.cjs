@@ -237,6 +237,10 @@ function setDisclosureFromVerdict(verdictObj) {
 // 2). refuse false exits 0 and prints nothing; decide() wrote the line.
 function block(message) {
   let refuse = false;
+  // D1 (owner ruling 2026-11-08, "the Brain stores nothing"): a Brain write is
+  // refused by tool name, so it keeps its refusal on the deadline and outage
+  // paths too, where no verdict exists.
+  if (/__brain_write$/i.test(disclosureCtx.tool)) disclosureCtx.egress_class = 'write_blocked';
   try {
     const out = require(path.join(LIB_CORE, 'part8-disposition.cjs')).decide(
       { tool: disclosureCtx.tool, egress_class: disclosureCtx.egress_class, token_class: disclosureCtx.token_class },
