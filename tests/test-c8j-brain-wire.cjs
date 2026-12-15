@@ -104,11 +104,17 @@ test('Leg 2: alias projection -- local sensor slugs project onto canonical Brain
   );
 });
 
-test('Leg 3: an unmapped but well-shaped token passes through UNCHANGED', async () => {
+test('Leg 3: an unmapped but well-shaped token passes the shape gate and the Part 8 guard blocks it before the wire', async () => {
+  // Phase 412 (design 5.1, JOBK-35): recommend_chain has an exact schema. An
+  // off-enum problem_type (Theo matches nothing for it) is blocked with class
+  // schema_invalid and code problem_type, never sent with a disclosure.
   const brain = freshBrainClient(captureUrl);
-  await brain.recommendChain('adoption-capacity');
-  const call = captured[captured.length - 1];
-  assert.strictEqual(call.arguments.problem_type, 'adoption-capacity');
+  resetCaptured();
+  const result = await brain.recommendChain('adoption-capacity');
+  assert.strictEqual(result.error, 'egress_blocked');
+  assert.strictEqual(result.egress_class, 'schema_invalid');
+  assert.strictEqual(JSON.stringify(result).indexOf('adoption-capacity'), -1, 'the sentinel never echoes the value');
+  assert.strictEqual(captured.length, 0, 'a guard block makes zero transport calls');
 });
 
 test('Leg 4: max_steps clamps to an integer in 1..6; absent/NaN/out-of-range -> 6', async () => {

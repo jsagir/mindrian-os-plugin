@@ -197,7 +197,14 @@ function armB() {
   // Tool-name isolation: the new shape must not travel onto the existing arms.
   expectNotAllow({ framework: 'Dominant Design' }, FIND, 'framework shape under find_connections tool name');
   expectNotAllow({ framework: 'Dominant Design' }, TAX, 'framework shape under taxonomy_ladder tool name');
-  expectNotAllow({ framework: 'Dominant Design' }, RECOMMEND, 'framework shape under recommend_chain tool name');
+  // Phase 412 (design rule 3, JOBK-35): recommend_chain is a job-bearing read,
+  // so a payload outside its exact schema BLOCKS with class schema_invalid and
+  // a fixed code; it is no longer declined to ambiguous/unknown.
+  (function () {
+    const r = verdictOf({ framework: 'Dominant Design' }, RECOMMEND);
+    ok(r.verdict === 'block' && r.class === 'schema_invalid' && r.code === 'extra_key',
+      'framework shape under recommend_chain tool name: must block schema_invalid extra_key, got ' + JSON.stringify(r));
+  })();
   expectNotAllow({ framework_name: 'Dominant Design' }, FRAMEWORK_STEP, 'case_story framework_name shape under framework_step tool name');
   expectNotAllow({ framework_name: 'Dominant Design' }, FRAMEWORK_TECHNIQUES, 'case_story framework_name shape under framework_techniques tool name');
   expectNotAllow({ case_name: 'Betamax vs VHS' }, FIND, 'case_story case_name shape under find_connections tool name');

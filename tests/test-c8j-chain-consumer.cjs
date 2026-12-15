@@ -236,9 +236,20 @@ test('chainOfferForReach: companion present, tier_denied sentinel -> disclosure 
 test('chainOfferForReach: companion present, unknown problem type (grounded:false, empty chain) -> note unknown_problem_type', async () => {
   const cr = freshModules(mockUrl);
   state.toolResponses.recommend_chain = { body: { tool: 'recommend_chain', grounded: false, chain: [] } };
-  const offer = await cr.chainOfferForReach({ companions: ['brain_framework_chain:adoption-capacity'] }, {});
+  // Phase 412 (JOBK-35): an off-enum type no longer reaches the Brain (next
+  // test), so the Brain's grounded:false answer is driven with an on-enum type.
+  const offer = await cr.chainOfferForReach({ companions: ['brain_framework_chain:Wicked'] }, {});
   assert.strictEqual(offer.grounded, false);
   assert.strictEqual(offer.note, 'unknown_problem_type');
+});
+
+test('chainOfferForReach: an off-enum problem type is blocked by the Part 8 guard before the wire (Phase 412, JOBK-35)', async () => {
+  const cr = freshModules(mockUrl);
+  state.captured.length = 0;
+  const offer = await cr.chainOfferForReach({ companions: ['brain_framework_chain:adoption-capacity'] }, {});
+  assert.strictEqual(offer.grounded, false);
+  assert.strictEqual(offer.note, 'egress_blocked');
+  assert.strictEqual(state.captured.filter((c) => c.name === 'recommend_chain').length, 0, 'no recommend_chain call reaches the wire');
 });
 
 test('chainOfferForReach: Brain answers -> grounded offer carrying chain + chain_input + unmapped_count', async () => {

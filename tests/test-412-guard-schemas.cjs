@@ -329,6 +329,12 @@ test('S5 nest_contract has a handle row and {} allows', () => {
   PREFIXES.forEach((p) => {
     const r = v({}, p + 'nest_contract');
     assert.equal(r.verdict, 'allow', JSON.stringify(r));
+    // nest_contract takes no arguments: a key blocks, never ambiguous.
+    const k = v({ note: 'our launch plan is confidential' }, p + 'nest_contract');
+    assert.equal(k.verdict, 'block', JSON.stringify(k));
+    assert.equal(k.class, 'schema_invalid', JSON.stringify(k));
+    assert.equal(k.code, 'extra_key', JSON.stringify(k));
+    assert.ok(JSON.stringify(k).indexOf('note') === -1, 'the verdict names no key');
   });
 });
 

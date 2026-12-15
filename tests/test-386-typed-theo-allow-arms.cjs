@@ -128,7 +128,7 @@ function declines(label, payload, tool) {
   ok(label, r.class !== 'typed_read_shape', r.verdict + '/' + r.class);
 }
 
-ok('TR0 TYPED_READ_TOOLS has 15 rows (7 before Phase 409 P2, 8 added)', Object.keys(g.TYPED_READ_TOOLS).length === 15,
+ok('TR0 TYPED_READ_TOOLS has 16 rows (7 before Phase 409 P2, 8 added, nest_contract added by Phase 412 D-02)', Object.keys(g.TYPED_READ_TOOLS).length === 16,
   String(Object.keys(g.TYPED_READ_TOOLS).length));
 ['method_recipe', 'method_biases', 'method_claims', 'vocabulary_snapshot', 'theo_find_job', 'theo_method_step', 'theo_explain_method', 'theo_search_sources']
   .forEach(function (n) {
