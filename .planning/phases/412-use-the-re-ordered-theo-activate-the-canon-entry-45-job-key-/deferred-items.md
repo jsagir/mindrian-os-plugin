@@ -48,3 +48,11 @@ A sweep of 288 test files that load the guard or brain-client ran after the 412-
 - Two files are new to this list. They fail with the same lines at 954b8e79c: lib/core/llm-name-suggester.test.cjs (tests 5, 7, 8: the HAIKU_MODEL_ID pin and suggestRoomName) and lib/core/research-corpus.test.cjs.
 - tests/test-369.26-part8.cjs and tests/test-3692-closure.cjs time out at 120 s on both sides, so the failure lines differ only by where the run was cut.
 - tests/test-3696-persona-drift.cjs R2 fails in the main tree and not in the clean worktree. The cause is the untracked file .planning/research/cool-ui-style-reference.md, which only the main tree has. The guard change does not touch it.
+
+## From plan 412-05 (2026-12-15)
+
+Base commit c53f2de66 (HEAD before plan 412-05). Each item below shows the same failure lines in a clean worktree at c53f2de66. Plan 412-05 did not cause them and did not fix them.
+
+- tests/test-339-theo-ask-compose.cjs leg 7 (Arm 3a, an egress_blocked sentinel through ask()). In run-all-411 this neighbour is now FAILED, not KNOWN, because the recorded signature 'tripped_by' is no longer in its output. After 412-02 it was KNOWN. The q02 log-only change (the egress_blocked sentinel no longer returns by default) is the likely cause; the run-all-411 KNOWN signature needs a re-pin by the owner of that runner. run-all-411 is PASSED=41 FAILED=1 KNOWN=1 at HEAD for this reason only.
+- tests/test-261006-0hl-close-loop-cli.cjs leg A (node and edge counts of a first close).
+- tests/test-259-brain-call-errorkind.cjs leg 2 (a closed port classifies as hard_error).
