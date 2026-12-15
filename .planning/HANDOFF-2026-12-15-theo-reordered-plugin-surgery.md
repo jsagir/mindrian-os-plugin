@@ -229,3 +229,16 @@ First command to run:
 1. Meaning on miss: keep option 3 (generic question plus shape only, no guard change), or open a Part 8 review for option 1 (need text to Theo) or option 2 (a local vector to Theo)? Recommendation: option 3 now; review the other two only if the blind test shows option 3 leaves real misses.
 2. Theo side: should Theo run the vector search only on a tag miss, behind its own gate, so the latency cost lands only on misses?
 3. Should the face and Larry show the job-fit reason ("it serves your job") on every next move, or only when the fit mark changes the first step?
+
+## 6. Owner correction 2026-12-15: the job comes from the work, not only from the room
+
+The room goal job is too stiff to be the only source. The job is the context key: it picks which methods Theo puts first, and it locks the answer to what the person is doing now.
+Item 2 changes. Resolve the job per call, by relevance, in this order:
+1. Chat: the job the person is doing in this turn. The model maps the need to one of the 20 closed job ids, locally. No room text goes to Theo to find it.
+2. ICM nest: the job of the active nest (its BRIEF or ROOM.md job, for example design-solution) when the turn works inside that nest.
+3. Room: the goal job, only as the fallback.
+4. None of the above: the unscoped call, byte-identical to today.
+Record the source locally as job_source (chat, nest or room) in handles_on_wire provenance. The wire still carries only the closed job_id, section_kind and request_id, so Item 0 and Part 8 do not change.
+When a chat job and the nest job disagree, the chat job wins for that turn; the nest job does not change.
+Check during 412-04 which Theo reads accept nest besides recommend_chain and commands_for_problem_type (brain_ask in particular). Do not send nest to a read that does not take it.
+Tests: chat beats nest beats room; an inferred id outside user_job_ids falls through to the next source; job_source never reaches the wire.
