@@ -4649,3 +4649,14 @@ Plans:
 - [x] 411-08-PLAN.md - W4: brain_ask description rules (design 8.2) and the 267 wire pins (MEAN-14, 16)
 - [x] 411-09-PLAN.md - W4: live leg against local Theo with THEO_HYBRID_SEARCH=1 and a forced fallback; contract fixtures or a recorded reason (MEAN-18)
 - [x] 411-10-PLAN.md - W5: run-all-411 joins RELEASE_GATE_SUITES, CHANGELOG and README bullets, full sweep on the final commit (MEAN-19, 20)
+
+### Phase 412: Use the re-ordered Theo: activate the canon entry 45 job-key channel (job by relevance from chat, ICM nest, room), tag leads, re-pin, English-only and file-a-source
+
+**Goal:** [To be planned]
+**Requirements**: TBD
+**Depends on:** Phase 411
+**Plans:** 0 plans
+
+Plans:
+
+- [ ] TBD (run /gsd-plan-phase 412 to break down)
