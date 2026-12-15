@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 412-12-PLAN.md
-last_updated: "2026-12-15T23:11:14.475Z"
-last_activity: 2026-12-16 -- Phase 412 executing, plans 01-12 complete
+stopped_at: Completed 412-13-PLAN.md
+last_updated: "2026-12-15T23:32:21.700Z"
+last_activity: 2026-12-16 -- Phase 412 executing, plans 01-13 complete
 progress:
   total_phases: 182
   completed_phases: 87
   total_plans: 1158
-  completed_plans: 1089
+  completed_plans: 1090
   percent: 48
 ---
 
@@ -5424,8 +5424,9 @@ See: .planning/PROJECT.md (updated 2026-04-09)
 ## Current Position
 
 Phase: 412 (use the re-ordered Theo) — EXECUTING
-Plan: 13 of 20
+Plan: 14 of 20
 Status: Ready to execute
+Phase 412-13 (2026-12-16, COMPLETE): canon v1.31 drafts, each marked DRAFT pending Canon Custodian signature (plan 412-20): entry 45 Amendment 1 (R1, R2), entry 48 need-text channel (R3 to R6, pending counsel), entry 49 the owner rulings of 2026-12-15 (RUNTIME_BLOCKS false; kept refusals brain_write, web credential hit, persona reader room-detail hit, OR-414-6 write scope); counsel brief docs/legal/412-counsel-brief.md; Part 8 byte-unchanged. JOBK-24 green (X1 to X8). Codex round 1 HOLD: 4 Blockers fixed in-plan, 3 design-text Blockers (B1 half, B3, B4, B5) for the owner at plan 20, Majors M9 to M11 deferred. Commits 2e17eccb5 to 37f70cd2e.
 Phase 412-09 (2026-12-15, COMPLETE): Larry's skill holds eight one-line 412 rules (tag lead, tag miss, statement tags, job fit, claim, bias, non-English need, recipes), each 412 line quoted from theo-additive-keys and pinned by W7 to W9. Orchestrator decisions: ', one source' (row_count) left MindrianOS's own words (Theo's verbatim offer lines still carry it; Theo side to change), and no act output shows a confidence number, local or Theo. JOBK-16 SKILL half and JOBK-18 green. Codex rounds 1 to 4 HOLD on test strength only (each fixed with a test and a mutation run); decisions 1 and 2 PASS. Commits c97c68fbd to c7933e337.
 Phase 412-08 (2026-12-15, COMPLETE): callTool sends the bytes the guard decided: front check (a caller nest is never read or sent, logged nest_not_accepted), _plainSnapshot (non-plain args logged args_not_plain and sent from one serialization), one guard run with wire true on the deep-frozen snapshot, one body string for every attempt, needsRoom for the three words-leg tools. 8 unscoped bodies byte-equal to the 0ac2c2c81 baseline. RUNTIME_BLOCKS false, no new refusal; brain_write keeps its plan-start refusal. JOBK-08, 36, 37, 39 green. Codex rounds 1 to 3 HOLD (fixed tests first), round 4 PASS with 4 Minors. Commits 003eb0ee1 to bdc4e50b8.
 Phase 412-07 (2026-12-15, COMPLETE): guard step 1f and needTextVerdict (12 ordered checks, _safeAudit on the string, raw and normalized views, grammar relaxation only for ASCII English); step R routes question or mission on find_bottlenecks, find_whitespace, persona_card. With words_leg false every need gets need_text_inactive, sent and logged (RUNTIME_BLOCKS false, no new refusal). JOBK-22, 23, 39 guard halves green. Codex round 1 HOLD (B1), round 2 HOLD (B2), round 3 PASS. Commits 1e1acd134 to d6bcdddeb.
@@ -7494,6 +7495,7 @@ Progress: [█████████░] 86%
 | Phase 412 P10 | 15 min | 2 tasks | 6 files |
 | Phase 412 P11 | 45min | 3 tasks | 7 files |
 | Phase 412 P12 | 95 min | 3 tasks | 8 files |
+| Phase 412 P13 | 70 min | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -9302,6 +9304,7 @@ Progress: [█████████░] 86%
 - [Phase 412]: 412-12: jobScopeFor tries chatJobId, intentJobIds[0], nestJobId, goalJob.id (set), goalNestJobId; every invalid id falls through
 - [Phase 412]: 412-12: nest_provenance has one record per ranked step; no job scope gives no_job, or job_not_pinned for a job outside the pin
 - [Phase 412]: 412-12: {job_label} is the job vocabulary summary through section-registry jobOffer, final period removed
+- [Phase 412]: 412-13: canon text drafted (entry 45 Amendment 1, entry 48, entry 49 the 2026-12-15 rulings), all DRAFT pending the plan 20 signature; 3 design-text Codex Blockers go to the owner at plan 20
 
 ### Pending Todos
 
@@ -9562,8 +9565,8 @@ Progress: [█████████░] 86%
 **Phase 399 plan 10 (2026-11-24, hand-written):** three commits, a2a2b4bc5 (scripts/bench-decision-routing.cjs, tests/test-399-bench.cjs: top-3 recall, AUC, ECE, Brier, 5 folds by command, a view without the 26 circular D-07 labels, 4 shuffled option orders for Jev and 1 for Gemini, provider mode refuses with egress_line_off), 49a7982a7 (runner runs 5 phase-owned checks) and dda98c8f1 (dash check in the vocabulary test as escapes). Decision: the advisor stays opt-in; the numbers (73.6% per-command top-3 recall excluding the 26 labels, 31.9% random; ECE 0.027) are internal and partly circular. Gates: doctor acceptance 25/25, drift 0 findings, connector OK, shape 55 WARN, 395/36925/3696 failures match base. NEXT: owner README refresh and release-ceremony wiring of the table check.
 
 Last activity: 2026-10-19 - beta.71 cut in progress: Theo command-layer sync applied and verified by the navigator; quicks gct, k22, kl4, ksf landed; Codex's Phase 371 reviewed (371-CLAUDE-RELEASE-REVIEW.md, BLOCK then fixed by ksf); Codex's eureka-adapter wave held in stash@{0} until the cut; SEED-134 (Holonic Focus and Discovery Architecture) planted as critical next with ICM and Neo4j consults and a four-seat council on mindrian-eureka. Earlier: 2026-10-13 - RELEASED v2.0.0-beta.67 (tag at origin, npm latest and next, marketplace synced, website version pushed; post-release doctor --acceptance 24/24 after the eval refresh); placeholder now 2.0.0-beta.68; the cut needed four runs, each stop a real gate: Theo command-layer sync, registry-drift deprecation door (quick 261013-60k), section-command-ledger rebuild, then the post-publish eval refresh
-Last session: 2026-12-15T23:11:14.173Z
-Stopped at: Completed 412-12-PLAN.md
+Last session: 2026-12-15T23:32:21.385Z
+Stopped at: Completed 412-13-PLAN.md
 
 **Quick 261108-asx (2026-11-08, hand-written; no gsd-tools state write used):** Phase 391 has 8 plans, summaries 01 to 06 (391-04 ended at owner cards C1 to C6, PENDING; 391-07 and 391-08 wait for owner tokens). Phase 389 has 14 plans, summaries 01 to 05 (389-02 ended at owner cards D1 to D11, PENDING; 389-06 to 389-13 are gated on owner tokens). Phase 390 has 5 plans, all with summaries (Wave 0 complete; 390-05 ended at group answers G1 to G6, PENDING; no cut executed). Release: v2.0.0-beta.81 is cut (tag 8455416a5 on origin, npm latest); repo is 2.0.0-beta.82 in progress; Phase 383 shipped partial, plan 383-11 (Windows retest) pending the owner; website step skipped on purpose. The frontmatter `stopped_at` above is the newer pointer.
 
