@@ -363,3 +363,76 @@ test('T1 trippedBy names a fitting category for a schema_invalid block', () => {
   const shape = g.trippedBy(v({ problem_type: 'IllDefined', max_steps: 6, shape: 'x' }, 'recommend_chain'));
   assert.equal(shape.code, 'shape_invalid');
 });
+
+// ---------------------------------------------------------------------------
+// Codex review of 9e9400745 (B1, M1, M2, M3): red legs before the fixes.
+// ---------------------------------------------------------------------------
+
+test('R1 an own __proto__ key never hides fields from the proof or the scan (B1)', () => {
+  const inherited = JSON.parse('{"__proto__":{"problem_type":"IllDefined","max_steps":6}}');
+  ['recommend_chain', 'commands_for_problem_type', 'find_frameworks_for_problem_type'].forEach((t) => {
+    PREFIXES.forEach((p) => {
+      const r = v(inherited, p + t);
+      assert.equal(r.verdict, 'block', t + ': ' + JSON.stringify(r));
+      assert.equal(r.class, 'schema_invalid', t + ': ' + JSON.stringify(r));
+    });
+  });
+  // A proven payload with an extra own __proto__ key: the key is on the wire, so it is an extra key.
+  const extra = JSON.parse('{"problem_type":"IllDefined","max_steps":6,"__proto__":{"note":"generic"}}');
+  expectBlock('own __proto__ beside a valid payload', extra, 'recommend_chain', 'extra_key');
+  // Every tool: content inside an own __proto__ key is scanned, never an empty payload.
+  const hidden = JSON.parse('{"__proto__":{"note":"write to jane@startup.com"}}');
+  const r = v(hidden, 'mcp__theo__theo_health');
+  assert.notEqual(r.verdict, 'allow', JSON.stringify(r));
+  // The prover itself requires own properties.
+  const proto = Object.create({ problem_type: 'IllDefined', max_steps: 6 });
+  assert.equal(g._proveKnownToolShapeWithReason(proto, 'recommend_chain').ok, false);
+  assert.equal(g._proveKnownToolShape(proto, 'recommend_chain'), null);
+});
+
+test('R2 a non-object payload on a job-bearing read blocks schema_invalid (M1)', () => {
+  [null, 42, 'IllDefined', true].forEach((bad) => {
+    ['recommend_chain', 'commands_for_problem_type', 'find_frameworks_for_problem_type'].forEach((t) => {
+      const r = v(bad, 'mcp__theo__' + t);
+      assert.equal(r.verdict, 'block', t + ' ' + JSON.stringify(bad) + ': ' + JSON.stringify(r));
+      assert.equal(r.class, 'schema_invalid');
+      assert.equal(r.code, 'problem_type');
+    });
+  });
+  expectBlock('array payload', ['IllDefined'], 'recommend_chain', 'extra_key');
+  // Other tools keep today's non-object verdict.
+  assert.equal(v(null, 'mcp__theo__theo_health').verdict, 'ambiguous');
+});
+
+test('R3 exported closed lists cannot widen the guard (M2)', () => {
+  assert.equal(g.RECOMMEND_CHAIN_PROBLEM_TYPES, undefined, 'the problem_type allow-list is not exported');
+  F.useSeams(g, { pinPath: F.PIN_FIXTURE });
+  const e = g.pinnedNestEnums();
+  e.user_job_ids.add('acme-secret-job');
+  e.section_kinds.add('acme-secret-section');
+  e.section_for_job.set('acme-secret-job', 'strategy');
+  e.persona_hats.add('purple');
+  const again = g.pinnedNestEnums();
+  assert.equal(again.user_job_ids.has('acme-secret-job'), false);
+  assert.equal(again.section_kinds.has('acme-secret-section'), false);
+  assert.equal(again.section_for_job.has('acme-secret-job'), false);
+  assert.equal(again.persona_hats.has('purple'), false);
+  resetSeams();
+});
+
+test('R4 an activation file with a non-boolean bit gives false for both bits (M3)', () => {
+  resetEnv();
+  [
+    { schema: 'mos.part8-activations/3', job_key_channel: 1, words_leg: true },
+    { schema: 'mos.part8-activations/3', job_key_channel: true },
+    { schema: 'mos.part8-activations/3', job_key_channel: true, words_leg: true, extra: true },
+  ].forEach((doc, i) => {
+    const file = path.join(ACT_DIR, 'partial-' + i + '.json');
+    fs.mkdirSync(ACT_DIR, { recursive: true });
+    fs.writeFileSync(file, JSON.stringify(doc));
+    F.useSeams(g, { activationsPath: file, pinPath: F.PIN_FIXTURE });
+    assert.equal(g.activation('job_key_channel'), false, JSON.stringify(doc));
+    assert.equal(g.activation('words_leg'), false, JSON.stringify(doc));
+  });
+  resetSeams();
+});
