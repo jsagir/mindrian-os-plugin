@@ -1,0 +1,11 @@
+{
+  "_base": "0ac2c2c81",
+  "recommend_chain": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"recommend_chain\",\"arguments\":{\"problem_type\":\"IllDefined\",\"max_steps\":6}}}",
+  "commands_for_problem_type": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"commands_for_problem_type\",\"arguments\":{\"problem_type\":\"IllDefined\"}}}",
+  "find_frameworks_for_problem_type": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"find_frameworks_for_problem_type\",\"arguments\":{\"problem_type\":\"IllDefined\"}}}",
+  "theo_health": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"theo_health\",\"arguments\":{}}}",
+  "vocabulary_snapshot": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"vocabulary_snapshot\",\"arguments\":{}}}",
+  "method_recipe": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"method_recipe\",\"arguments\":{\"recipe_id\":\"file-a-source\"}}}",
+  "brain_ask": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"brain_ask\",\"arguments\":{\"question\":\"how do I validate a problem worth solving\"}}}",
+  "normalize_framework_name": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"normalize_framework_name\",\"arguments\":{\"raw\":\"Reverse Salient\"}}}"
+}
