@@ -4652,11 +4652,30 @@ Plans:
 
 ### Phase 412: Use the re-ordered Theo: activate the canon entry 45 job-key channel (job by relevance from chat, ICM nest, room), tag leads, re-pin, English-only and file-a-source
 
-**Goal:** [To be planned]
-**Requirements**: TBD
-**Depends on:** Phase 411
-**Plans:** 0 plans
+**Goal:** MindrianOS asks the re-ordered Theo properly from start to finish: the person's job (picked per call from the chat turn, the active nest, then the room goal) reaches Theo's two ranked reads as three closed handles minted only by callTool, only from an eligible room and only to an attested hosted build; tag leads, claims, biases, recipes and job-fit come back to Larry as plain sourced lines with no score; the pin matches live Theo (nest_contract, persona enums); the words leg is built and refused while off; the entry 45 job-key channel turns on only after the owner signs the evidence pack (412-DESIGN.md r7, OR-412-1 to OR-412-7, D-01 to D-09)
+**Requirements**: JOBK-01 to JOBK-41 (412-DESIGN.md section 9; JOBK-33 and JOBK-34 removed)
+**Depends on:** Phase 411; Theo lane commits up to 43fff39d (origin/phase412-ci)
+**Plans:** 20 plans in 11 waves
 
 Plans:
 
-- [ ] TBD (run /gsd-plan-phase 412 to break down)
+- [ ] 412-01-PLAN.md - W1: guard activation reader and committed bits (both false), pin enums (D-01 section map, persona enums), exact schemas with fixed codes, recommend_chain shape key, nest_contract row (JOBK-05, 28, 35)
+- [ ] 412-02-PLAN.md - W1: Theo layer constants and pick-lists, statementTag, tierWords without counts, tag lead anchors, tag_miss, claim evidence projection, confidence check (JOBK-14 to 18, 25, 31)
+- [ ] 412-03-PLAN.md - W1: file-a-source by flow at file-meeting, vault import and research file, mirrors, Desktop parity (JOBK-20)
+- [ ] 412-04-PLAN.md - W2: guard raw payload, step R, step 0d, wire-only nest rules step 1e (JOBK-01 to 05, 36, 41)
+- [ ] 412-05-PLAN.md - W2: roomEligibility with a strict STATE.md parse (clinical rule) and the verified destination with a capped cached theo_health read (JOBK-27, 32)
+- [ ] 412-06-PLAN.md - W2: method context sourced claim line, bias line parts, next_move_line word for word (JOBK-17, 19, 25)
+- [ ] 412-07-PLAN.md - W3: guard step 1f and needTextVerdict, words leg inert while words_leg is false (JOBK-22, 23, 39)
+- [ ] 412-08-PLAN.md - W3: callTool sends the bytes the guard decided (front check, plain snapshot, one guard run, one body), baseline at 0ac2c2c81 (JOBK-08, 36, 37, 39)
+- [ ] 412-09-PLAN.md - W3: Larry skill rules quoting the 412 constants, pinned by test (JOBK-16, 18)
+- [ ] 412-10-PLAN.md - W3: doctor live checks: destination_verified, sha drift, section-job-canon-drift (JOBK-13)
+- [ ] 412-11-PLAN.md - W4: scoped dispatch in callTool: scope decision, minting, shape drop, retry restore, no redirects, onScope (JOBK-05, 06, 08, 27, 28, 32, 38)
+- [ ] 412-12-PLAN.md - W5: FeyMinto jobScopeFor, scopedWithFallback, nest_provenance and face job lines (JOBK-07, 09, 11, 21, 28, 29)
+- [ ] 412-13-PLAN.md - W5: canon entry 45 Amendment 1 and entry 48 (both pending), canon v1.31, counsel brief (JOBK-24)
+- [ ] 412-14-PLAN.md - W6: inert words-leg callers (callTool need_text, needTextCall, ask need_text) and the no-surface proof (JOBK-22, 28, 30, 32, 39, 40)
+- [ ] 412-15-PLAN.md - W6: suggest_next job by relevance, job_id input, chain offer job_fit_words, census and schema budget (JOBK-09, 10, 16)
+- [ ] 412-16-PLAN.md - W7: run-all-412 joins RELEASE_GATE_SUITES; full sweep with a differential check (E5, E6)
+- [ ] 412-17-PLAN.md - W8: Theo go-live gates (green CI, owner Render setting, WRITER-READY, reviewed fast-forward to 43fff39d, deploy after CI, live checks, DEPLOYED to jsagi-e5) (JOBK-26)
+- [ ] 412-18-PLAN.md - W9: re-pin by refresh --live: nest_contract and persona enums, --check requires them (JOBK-12)
+- [ ] 412-19-PLAN.md - W10: evidence pack E1 to E11 on the release sha, live capture E8 and E9, owner-read E3 and E4 (JOBK-26)
+- [ ] 412-20-PLAN.md - W11: owner signs as Canon Custodian; activation commit flips job_key_channel (words_leg stays off); canon v1.32; CHANGELOG and README; real-room run read (JOBK-26)
