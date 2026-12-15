@@ -213,13 +213,16 @@ test('R2 JOBK-41: reserved-key payloads through callTool are sent and disclosed 
     assert.equal(out.lines.length, 1, 'R2 ' + label + ': 1 disclosure line ' + JSON.stringify(out.lines));
     assert.ok(out.lines[0].indexOf(' calltool ' + tool.toLowerCase().replace(/-/g, '_') + ' block ' + res.egress_disclosure.egress_class + ' ') !== -1, 'R2 ' + label + ': line ' + out.lines[0]);
   }
-  // The bit on: a nest block that callTool did not mint is still classified
-  // nest_not_minted, and is now sent with that class disclosed.
+  // The bit on. Plan 412-08 re-pin (JOBK-37, design 5.2 step 1): the callTool
+  // front check leaves a caller nest out of the copy before the guard runs, so
+  // the call is sent without it and the disclosure class is nest_not_accepted
+  // (it was nest_not_minted when the caller nest reached the guard and the wire).
   setBits({ job_key_channel: true, words_leg: false });
   const res = await bc.callTool('recommend_chain', { problem_type: 'IllDefined', max_steps: 6, nest: nest() }, { retryMax: 0, rateLimitRetries: 0, timeoutMs: 2000 });
   assert.ok(!(res && res.error === 'egress_blocked'), 'R2 caller nest, bit on: still refused ' + JSON.stringify(res));
-  assert.equal(res.egress_disclosure && res.egress_disclosure.egress_class, 'nest_not_minted', 'R2 caller nest class: ' + JSON.stringify(res));
+  assert.equal(res.egress_disclosure && res.egress_disclosure.egress_class, 'nest_not_accepted', 'R2 caller nest class: ' + JSON.stringify(res));
   assert.equal(cap.captured.length - calls0, cases.length + 1, 'R2: every call reached the server as a tools/call');
+  assert.deepEqual(cap.captured[cap.captured.length - 1].arguments, { problem_type: 'IllDefined', max_steps: 6 }, 'R2 caller nest, bit on: no nest on the wire');
 });
 
 test('R3 step 0d with the words_leg bit on', () => {
