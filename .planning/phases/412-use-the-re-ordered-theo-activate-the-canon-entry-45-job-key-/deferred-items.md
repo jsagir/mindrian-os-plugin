@@ -39,3 +39,12 @@ These suites fail at 0b1598c6d (the commit before the 412-02 green step; checked
 - tests/test-reader-184.cjs
 
 Open item, not a failure: the act outputs of lib/mcp/tool-router.cjs still show "**Confidence:** NN%" for a local recommendation (local heuristic, routing table). Plan 412-02 removed only the Theo number (_blendConfidence, design 5.9). Whether Part 12 also removes the local number is an owner or planner choice.
+
+## From plan 412-04 (2026-12-15)
+
+A sweep of 288 test files that load the guard or brain-client ran after the 412-04 feat commit. 31 files fail. Each one also fails at 954b8e79c (the commit before 412-04), in a clean worktree. Plan 412-04 did not cause them and did not fix them.
+
+- 29 files show the same failure lines at 954b8e79c and after 412-04. 27 of them are in the lists above.
+- Two files are new to this list. They fail with the same lines at 954b8e79c: lib/core/llm-name-suggester.test.cjs (tests 5, 7, 8: the HAIKU_MODEL_ID pin and suggestRoomName) and lib/core/research-corpus.test.cjs.
+- tests/test-369.26-part8.cjs and tests/test-3692-closure.cjs time out at 120 s on both sides, so the failure lines differ only by where the run was cut.
+- tests/test-3696-persona-drift.cjs R2 fails in the main tree and not in the clean worktree. The cause is the untracked file .planning/research/cool-ui-style-reference.md, which only the main tree has. The guard change does not touch it.
