@@ -205,7 +205,8 @@ test('W4b (JOBK-25): no list holds a count key; pickNamedKeys keeps every new ke
   }
   for (const [name, keys] of Object.entries(LISTS)) {
     const src = {};
-    keys.forEach((k, i) => { src[k] = 'v' + i; });
+    // ranking has a value rule (W4c): it takes a known order-rule name.
+    keys.forEach((k, i) => { src[k] = k === 'ranking' ? K.RANKING_RULES[0] : 'v' + i; });
     src.unlisted_canary = 'CANARY412W4';
     const out = K.pickNamedKeys(src, K[name]);
     assert.deepStrictEqual(Object.keys(out), keys, name + ' lost a key');
