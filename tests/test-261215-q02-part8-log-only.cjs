@@ -214,3 +214,145 @@ test('H11: no hooks.json entry carries onFailure block (a guard timeout or crash
   }
   assert.deepEqual(blockers, [], 'entries with onFailure block: ' + JSON.stringify(blockers));
 });
+// ---------------------------------------------------------------------------
+// In-process legs C1 to C10 (lib/core/brain-client.cjs).
+// ---------------------------------------------------------------------------
+
+let captureServer;
+let captureUrl;
+let cHome;
+
+function freshBrainClient(url) {
+  process.env.MINDRIAN_BRAIN_URL = url;
+  process.env.MINDRIAN_BRAIN_KEY = 'test-key-not-real';
+  delete require.cache[BRAIN_CLIENT_PATH];
+  return require(BRAIN_CLIENT_PATH);
+}
+
+function calls(name) {
+  return captured.filter(function (c) { return !name || c.name === name; });
+}
+
+before(async () => {
+  const started = await startCaptureServer();
+  captureServer = started.server;
+  captureUrl = started.url;
+  cHome = tempHome();
+});
+
+after(async () => {
+  await stopCaptureServer(captureServer);
+});
+
+beforeEach(() => {
+  resetCaptured();
+});
+
+function withHome(fn) {
+  return async () => {
+    const prev = process.env.HOME;
+    process.env.HOME = cHome;
+    try {
+      await fn();
+    } finally {
+      process.env.HOME = prev;
+    }
+  };
+}
+
+test('C1: callTool brain_ask with the email canary is sent and carries egress_disclosure', withHome(async () => {
+  const v = freshGuard().classify({ question: EMAIL_Q }, { toolName: 'brain_ask', wire: true });
+  assert.equal(v.verdict, 'block', 'C1 precondition');
+  const brain = freshBrainClient(captureUrl);
+  const res = await brain.callTool('brain_ask', { question: EMAIL_Q });
+  assert.equal(calls('brain_ask').length, 1, 'C1: 1 tools/call');
+  assert.ok(res && typeof res === 'object', 'C1: a result');
+  assert.notEqual(res.error, 'egress_blocked');
+  assert.ok(res.egress_disclosure, 'C1: disclosure attached');
+  assert.equal(res.egress_disclosure.verdict, 'block');
+  assert.equal(res.egress_disclosure.egress_class, 'content_set');
+  assert.equal(res.egress_disclosure.disposition, 'proceeded');
+  assert.ok(!/jane|@/.test(JSON.stringify(res.egress_disclosure)), 'C1: no payload byte in the disclosure');
+}));
+
+test('C2: callTool brain_ask with a job key is sent; disclosure class schema_invalid', withHome(async () => {
+  const v = freshGuard().classify(JOB_PAYLOAD, { toolName: 'brain_ask', wire: true });
+  assert.equal(v.verdict, 'block', 'C2 precondition');
+  const brain = freshBrainClient(captureUrl);
+  const res = await brain.callTool('brain_ask', JOB_PAYLOAD);
+  assert.equal(calls('brain_ask').length, 1);
+  assert.equal(res.egress_disclosure.egress_class, 'schema_invalid');
+  assert.equal(res.egress_disclosure.disposition, 'proceeded');
+}));
+
+test('C3: ask() with the email canary reaches the wire', withHome(async () => {
+  const v = freshGuard().theoVerdict({ question: EMAIL_Q }, { toolName: 'brain_ask' });
+  assert.notEqual(v.verdict, 'allow', 'C3 precondition');
+  const brain = freshBrainClient(captureUrl);
+  const res = await brain.ask(EMAIL_Q);
+  assert.ok(calls().length >= 1, 'C3: at least 1 tools/call');
+  assert.ok(!(res && res.error === 'egress_blocked'), 'C3: not an egress_blocked sentinel');
+}));
+
+test('C4: askOp framework_lookup with an email is sent with {op, params}', withHome(async () => {
+  const v = freshGuard().classify({ op: 'framework_lookup', params: { name: 'jane.doe@example.com' } }, { toolName: 'brain_ask', wire: true });
+  assert.equal(v.verdict, 'block', 'C4 precondition');
+  const brain = freshBrainClient(captureUrl);
+  await brain.askOp('framework_lookup', { name: 'jane.doe@example.com' });
+  const sent = calls('brain_ask');
+  assert.equal(sent.length, 1);
+  assert.deepEqual(Object.keys(sent[0].arguments).sort(), ['op', 'params']);
+}));
+
+test('C5: query() with an email in the cypher is sent as brain_query', withHome(async () => {
+  const cy = 'MATCH (n) WHERE n.email = "jane.doe@example.com" RETURN n';
+  const v = freshGuard().classify({ cypher: cy }, { toolName: 'brain_query' });
+  assert.equal(v.verdict, 'block', 'C5 precondition');
+  const brain = freshBrainClient(captureUrl);
+  await brain.query(cy);
+  assert.equal(calls('brain_query').length, 1);
+}));
+
+test('C6: search() with an email is sent as brain_search', withHome(async () => {
+  const v = freshGuard().theoVerdict({ query: 'jane.doe@example.com pilot' }, { toolName: 'brain_search' });
+  assert.notEqual(v.verdict, 'allow', 'C6 precondition');
+  const brain = freshBrainClient(captureUrl);
+  await brain.search('jane.doe@example.com pilot');
+  assert.equal(calls('brain_search').length, 1);
+}));
+
+test('C7: non-guard refusals are unchanged (transport null, shape_invalid)', withHome(async () => {
+  let brain = freshBrainClient('http://127.0.0.1:9');
+  const r1 = await brain.callTool('brain_stats', {});
+  assert.equal(r1, null, 'C7: the transport-null contract');
+  brain = freshBrainClient(captureUrl);
+  const r2 = await brain.ask('What is JTBD', { shape: { bogus: 1 } });
+  assert.equal(r2 && r2.error, 'shape_invalid');
+  assert.equal(calls().length, 0, 'C7: shape_invalid sends nothing');
+}));
+
+test('C8: the disclosure log has calltool and ask_gate lines; no line holds a payload byte', withHome(async () => {
+  const lines = readLines(cHome);
+  assert.ok(lines.some(function (l) { return / calltool /.test(l); }), 'C8: a calltool line');
+  assert.ok(lines.some(function (l) { return / ask_gate /.test(l); }), 'C8: an ask_gate line');
+  assert.ok(lines.every(function (l) { return !/jane|example|@/.test(l); }), 'C8: no payload byte');
+}));
+
+test('C9: suggestValidationSteps with an email domain no longer stops before the wire', withHome(async () => {
+  const v = freshGuard().classify({ question: 'jane.doe@example.com' }, { toolName: 'brain_ask' });
+  assert.notEqual(v.verdict, 'allow', 'C9 precondition');
+  const before = readLines(cHome).filter(function (l) { return / validation /.test(l); }).length;
+  const brain = freshBrainClient(captureUrl);
+  await brain.suggestValidationSteps({ domain: 'jane.doe@example.com', problem: 'pilot study' });
+  const after = readLines(cHome).filter(function (l) { return / validation /.test(l); }).length;
+  assert.ok(calls().length >= 1, 'C9: at least 1 tools/call');
+  assert.ok(after > before, 'C9: a validation disclosure line');
+}));
+
+test('C10: callTool brain_write keeps its refusal (owner ruling 2026-11-08), 0 tools/call', withHome(async () => {
+  const brain = freshBrainClient(captureUrl);
+  const res = await brain.callTool('brain_write', { cypher: 'CREATE (n:X)' });
+  assert.equal(res && res.error, 'egress_blocked');
+  assert.equal(res.egress_class, 'write_blocked');
+  assert.equal(calls().length, 0);
+}));
