@@ -1,125 +1,149 @@
 ---
 phase: 413
 kind: design
-revision: r1
+revision: r2
 role: Elephant (EGM)
 date: 2026-12-15
-reads: 413-CONTEXT.md (OR-413-1..6 locked), 413-RESEARCH.md (facts with file:line)
-canon_parts: [8, 11, 12]
-status: draft for Goldfish review; no code before Phase 412 is done (OR-413-4)
+reads: 413-CONTEXT.md (OR-413-1..10 locked; OR-413-7..10 answered after r1), 413-RESEARCH.md, egm-review/413-goldfish-r1.md, egm-review/413-goldfish-r1-resolution.md
+canon_parts: [8, 9, 11, 12]
+status: r2 after Goldfish r1; no code before Phase 412 is done (OR-413-4)
 ---
 
-# Phase 413 DESIGN r1: one Theo route, delete the rest
+# Phase 413 DESIGN r2: one Theo route, delete the rest
 
-Facts are in 413-RESEARCH.md; this file cites its sections as R1 to R6. GUESS marks a claim not seen in code.
+Facts are in 413-RESEARCH.md (cited R1 to R6). GUESS marks a claim not seen in code. Every file:line here is at main 9b7c2902e and is refreshed in W0 at the 412-20 HEAD.
 
-## 0. What is wrong with this design first (critique before merits)
+## Change log r1 to r2
 
-1. It removes inspection of the owner's own `theo` and `theo-context` calls. That is what OR-413-3 orders, but it also stops the PostToolUse response sanitizer on those routes (R1.3). A room string that Theo echoes back on an owner-only route is no longer redacted. The owner is the only person with those routes (R0 item 2), so the exposure is the owner's own session.
-2. It keeps one duplicate: the PreToolUse Part 8 hook still runs on the shim route, where callTool runs the same classify again (R1.3). Deleting it is the largest lightness win, but it also deletes the only writer of the room telemetry rows. Section 3 gives both options; Q1 asks the owner.
-3. The workspace mod lookup still needs one new shim tool. That is an addition. No existing shim tool returns a method's techniques for a rough name: brain_ask method_view matches the name on this machine against the pin (mindrian-brain-mcp-client.cjs:161-162), which is again an exact-name gate.
-4. The verdict logic of the guard stays almost whole. Under log-only most of it only labels log lines (R3), but Phase 412 builds on it now and the switch must stay reversible. 413 deletes only what no reader and no 412 plan needs.
+| r1 | r2 | Why |
+|---|---|---|
+| Section 3 offered A1 or A2 | A1 decided, and the hook is thinned to a logger (C1b) | OR-413-7, M-1 |
+| canon-release consent card kept (N3, Q3) | Card, gate mint and release arm deleted; the lookup runs and logs (C12) | OR-413-9, B-1 |
+| Face chapter search stayed on one closed handle (Section 5, Q2) | Sends the person's cleaned excerpt when words are on (C6) | OR-413-8, B-2 |
+| C5 added a shim tool `framework_techniques` | C5 dropped. The workspace mod uses the existing `brain_ask` with `method_view` (C7) | OR-413-5, M-3, M-2, M-4, M-7 |
+| C2 deleted the normalize row | C2 sets `genericFallback: true` on the row (1 key) | M-5: canonical names keep the typed allow |
+| tests/test-401-keep-list.cjs not named | Named; rewritten to the opposite assertion (Section 4) | B-3 |
+| Re-pin list partial | W0 builds it from one grep; 66 files today, each gets keep, re-pin or delete (Section 4) | M-10, M-13 |
+| C10, C11, W5, Q1 to Q4 open | Done or answered (OR-413-7..10); removed | M-17 |
+| No runner, no release step | tests/run-all-413.sh in W0; suite-gate row after 412-16; CHANGELOG through scripts/release.sh (W5) | M-16 |
+| Spans and keeps wrong in C3, C4, C8 | Corrected (CONTENT_STRING_CAP kept, smartSearch spans, RETIRED_BRAIN_HOSTS kept, trifecta count) | M-11, M-12, M-14 |
+| No rollback section | Section 8 | m-1 |
+
+## 0. Critique first
+
+1. The thin hook on the shim route still duplicates callTool's classify and writes a second disclosure line (site `hook` beside site `calltool`). OR-413-7 keeps it on purpose (the counsel record of entry 45 and the room telemetry rows). Cost: 2 node processes per shim call until Phase 414 changes the process structure.
+2. Dropping the release card (C12) sends a room word to Theo's name lookup with no human step. That is what OR-413-9 orders. The confirm of a translation into the room stays, because it is a room write (Part 9), not an egress.
+3. The PostToolUse sanitizer stops on the owner's `theo` and `theo-context` routes (OR-413-3). A room string echoed back there is not redacted. Only the owner has those routes (R0).
+4. After 413 the switch `RUNTIME_BLOCKS = true` no longer restores the old behaviour: the hook can refuse only brain_write, the class table, the release arm and the canon gate in the workspace mod are gone. Section 8 lists what is permanent.
+5. The workspace mod lookup now depends on the method pin and data/framework-names.json (method-context-reader.cjs:74-94). An unknown name gets a plain "no method by that name" line and the pin's recipe titles, not an alias resolution. Theo's alias resolution is not used. That is the price of adding no tool.
 
 ## 1. The one route
 
-**Rule.** Plugin code and plugin mods reach Theo only through `callTool()` in lib/core/brain-client.cjs:452. The model and the mods reach `callTool()` only through the plugin's `mindrian-brain` shim (`mcp__plugin_mos_mindrian-brain__*`, mod server id `plugin:mos:mindrian-brain`). Part 8 runs on this route and nowhere else.
+**Rule.** Plugin code and plugin mods reach Theo only through `callTool()` (lib/core/brain-client.cjs:452). The model and the mods reach `callTool()` only through the plugin's `mindrian-brain` shim. callTool's belt is the Part 8 guard of record; the thin hook (C1b) only logs on the same route.
 
-**What is not the route.** The owner's user-level `theo` and `theo-context` servers and the claude.ai Theo connectors. The plugin does not register them (.mcp.json:3-12; R0). Part 8 does not govern them (OR-413-3). No plugin file calls them after 413.
+**Scope of the name pattern (m-3).** The hook matcher is a name pattern: `mcp__(?:plugin_[a-z0-9_-]+_)?mindrian-brain__.*` (BRAIN_TOOL_MATCHER, lib/core/brain-response-sanitize.cjs:70). It also matches a user-level entry or another plugin's server named `mindrian-brain`. Those calls get a hook log line only; callTool sits behind the plugin's own shim alone. M1 pins `mcp__plugin_other_mindrian-brain__brain_ask` as "in hook scope, logged".
 
-**Why this route and not a direct Theo route.** A plugin user has only the shim (R0 item 2). The shim already carries the in-process guard, the brain_write refusal and the disclosure line (R1.1). Any other route works only on the owner's machine, which is the defect the face mods have today (R1.4).
-
-**The matcher after 413.** Both hook entries (hooks/hooks.json:208, 340) use the trust matcher that already exists:
-`mcp__(?:plugin_[a-z0-9_-]+_)?mindrian-brain__.*` (BRAIN_TOOL_MATCHER, lib/core/brain-response-sanitize.cjs:70).
-The three matcher constants collapse into this one (BRAIN_TOOL_MATCHER, BRAIN_SHAPED_TOOL_MATCHER :151, SHIM_BACKED_BRAIN_TOOL_MATCHER :263). `isBrainShapedTool` and `isShimBackedBrainTool` become `isBrainTool`.
+**Not the route.** The owner's `theo` and `theo-context` servers and the claude.ai Theo connectors (OR-413-3, OR-413-7). No plugin file calls them after 413.
 
 ## 2. Changes
 
 | # | Change | Files |
 |---|---|---|
-| C1 | Matcher: hooks.json:208 and :340 become BRAIN_TOOL_MATCHER. Delete BRAIN_SHAPED_TOOL_MATCHER, SHIM_BACKED_BRAIN_TOOL_MATCHER, isBrainShapedTool, isShimBackedBrainTool and their docblocks; callers use isBrainTool | hooks/hooks.json; lib/core/brain-response-sanitize.cjs; scripts/part8-egress-guard-hook.cjs; scripts/brain-response-sanitize-hook.cjs; scripts/check-tool-grants.cjs:52-53 |
-| C2 | Guard: delete the `normalize_framework_name` row (part8-egress-guard.cjs:1066). The generic content arm then decides `{raw}` (part8-egress-guard.cjs:3169-3172); the navigator release arm still runs first (:3155-3158). This is fix A of the RCA by deletion. Fix B (theo-context `{framework}`) is moot: that route leaves the matcher | lib/core/part8-egress-guard.cjs |
-| C3 | Guard: delete the Theo tool class table and its two allow branches (data/theo-tool-classes.json; part8-egress-guard.cjs:1351-1442 except KNOWN_SHAPE_TOOLS and _hasTypedArm; :2975-2983; export `_theoToolClass` :3352; `_resetToolClassTableForTest`). Every name is content, which is the table's own default for an unknown name (:1434-1441). No in-process caller names an operational tool (R1.2) | lib/core/part8-egress-guard.cjs; data/theo-tool-classes.json |
-| C4 | brain-client: delete the Pinecone RESOURCE_EXHAUSTED check (brain-client.cjs:1523-1530) and the smartSearch Neo4j fallback (:1545-1556). `smartSearch` stays as a 1-line export alias of `search` (lib/memory tests mock it). This also removes the double paste-cut and double gate that smartSearch then search run today (:1539-1542 and :1513-1516). Fix the stale comment at :15 | lib/core/brain-client.cjs |
-| C5 | Shim: correct the brain_search description (mindrian-brain-mcp-client.cjs:414) to Theo's words: keyword search over the book text. Add ONE tool, `framework_techniques {framework}` (string, 1 to 128, pattern `^[A-Za-z0-9 '(),./-]+$`, the same schema Theo publishes), handler `honestRefusal(await brainClient.callTool('framework_techniques', {framework}), 'framework_techniques')`. The guard already has its typed arm (part8-egress-guard.cjs:654-657) | scripts/mindrian-brain-mcp-client.cjs |
-| C6 | ui/mos-face: `TOOLS = [SHIM]` (delete RAW, advice.ts:312-314); delete the `shimOnlyExcerpt` proposal (proposals.ts) because only one route is left; chapter search calls `mcp__plugin_mos_mindrian-brain__brain_search` with the same `{query, topK: 12}` (advice.ts:298). Keep the THEO_TOOL display regex (register.tsx:147): it counts calls, it sends nothing. Rebuild lib/mos-face/dist with scripts/build-mos-face.cjs; `--check` must pass | ui/mos-face/hooks/advice.ts, proposals.ts, tests/egress.test.ts; lib/mos-face/dist |
-| C7 | ui/mindrian-workspace-mod: the closure sends any name that fits HANDLE_SHAPE (lookup.ts:14) to `framework_techniques` on BRAIN_SERVER; Theo resolves aliases and refuses an unknown name inside a success (R1.4). Delete parseCanon, inCanon, isCanonicalHandle (lookup.ts:19-48), the canon read in the closure (pane.tsx:152-158), the canon load in help-model.ts:125, 141, the asset assets/framework-names.json (452 lines) and its sync row (scripts/sync-assets.cjs:26). Add a small reply map in lookup.ts: Theo's JSON text to a list of technique names; a refusal reads "Theo has no method by that name." The literal call `$.mcp.call(BRAIN_SERVER, 'framework_techniques', { framework: handle })` does not change, so tests/test-369.26-part8.cjs CALL_LITERAL (:118) still holds | ui/mindrian-workspace-mod/src/pane/think/lookup.ts, help-model.ts, src/registrars/pane.tsx, assets/, scripts/sync-assets.cjs, tests/think-help.test.tsx |
-| C8 | Retired names in live files: drop `pws-brain-mcp`, `claude_ai_PWS_Brain` and the generic `__brain_` rule from data/capability-ledger.json, lib/core/enrichment-queue.cjs, lib/core/doctor/class-m-brain-smoke.cjs, lib/mcp/brain-composition-census.cjs, scripts/part8-real-calls-extract.cjs, tools/401/measure.cjs; drop `mcp__pinecone-brain__search-records` from the `tools:` lists and the fallback sentences of agents/brain-query.md:10, 62, agents/investor.md:10, agents/research.md:17, 68; drop the neo4j-brain legacy row in skills/brain-connector/SKILL.md:33, 198 | as listed |
-| C9 | Docs: CLAUDE.md Technology Stack row (the pws-brain-mcp "retired means blocked" sentence) and the Grounding line about `mcp__theo__*`; commands/doctor.md and skills/doctor/SKILL.md (1 line each). Do not edit dated handoffs, autopsies, CHANGELOG history or docs/MINDRIAN-CANON.md (the owner signs Canon text) | as listed |
-| C10 | Retire ~/dev/mos-face-mod (Section 5) | outside the repo |
-| C11 | mcp-server-brain/: untracked 50 MB folder with node_modules and a `.env` (R1.1). It is not code. Remove it from disk after the owner confirms the `.env` holds nothing needed (Q4). No repo change | outside git |
+| C1 | Matcher. JSON.parse(hooks.json) matcher of the PreToolUse Part 8 entry (:208) and the PostToolUse sanitizer entry (:340) === BRAIN_TOOL_MATCHER. Delete BRAIN_SHAPED_TOOL_MATCHER (:151), SHIM_BACKED_BRAIN_TOOL_MATCHER (:263), isBrainShapedTool, isShimBackedBrainTool and their docblocks (:91-160, :228-300). Use sites change to isBrainTool: sanitizeBrainResponse (brain-response-sanitize.cjs:455), scripts/brain-response-sanitize-hook.cjs, scripts/part8-egress-guard-hook.cjs:451, :608, :685. scripts/check-tool-grants.cjs:51-57 (PB1) uses the BRAIN_TOOL_MATCHER string as its unanchored grant scan (m-4; leg CG1). Comments to update: brain-response-sanitize.cjs:54-59, :129-149; part8-egress-guard.cjs:1350; brain-client.cjs:516-519 | as listed |
+| C1b | Thin the hook to a logger (OR-413-7). Keep: read stdin, `isBrainTool`, room resolve and classify, `bestEffortRecord` (:390-404), the `decide()` disclosure line through `block()` (:238-259), the brain_write refusal (:243), `guardUnavailable` (:344), the parent/inner deadline wrapper (:666-715; process structure is Phase 414). Delete: `SHIM_BACKED_AMBIGUOUS_ALLOW_CLASSES` (:207), paste-resend and split-route texts and the paste branch (:279-297, :521-540), `ownPluginShimRoute` (:311-325), `brainAvailable` (:365-374), per-class texts (:548-588), the ambiguous branch with the F.1 render (:590-653). `block()` takes no message. Expected size: from 749 to about 300 lines (GUESS). lib/hmi/part8-egress-gate.cjs stays (agentshield-drift-gate.cjs needs it); lib/core/part8-split-route.cjs stays (brain-client, guard, pyramid-seed need it) | scripts/part8-egress-guard-hook.cjs |
+| C2 | Guard normalize row: add `genericFallback: true` to TYPED_READ_TOOLS.normalize_framework_name (part8-egress-guard.cjs:1066). A canonical `raw` keeps the typed allow (:3150); a rough `raw` declines the proof, `_hasTypedArm` answers false (:1398-1403) and the generic content arm decides (:3169-3172). Fix B (theo-context `{framework}`) is moot after C1 | lib/core/part8-egress-guard.cjs |
+| C3 | Guard class table: delete data/theo-tool-classes.json, TOOL_CLASS_TABLE_PATH, TOOL_CLASSES, `_loadToolClassTable`, `_resetToolClassTableForTest`, `_theoToolClass` and their docblock (:1351-1378, :1406-1442), the operational and auth allow branches (:2975-2983), the exports (:3350, :3352, :3357). Keep CONTENT_STRING_CAP (:1379, used at :1449, :1465-1466, exported :3358), KNOWN_SHAPE_TOOLS (:1385) and `_hasTypedArm` (:1394). Update the step 0b comment (:2985-2993). C1 lands before C3 in the same wave: after C1 no hook call can carry an operational name | lib/core/part8-egress-guard.cjs; data/theo-tool-classes.json |
+| C4 | brain-client: delete the RESOURCE_EXHAUSTED check (brain-client.cjs:1523-1530) and the smartSearch fallback (:1548-1565); `smartSearch` becomes a 1-line export alias of `search` (removes the second paste cut and gate, :1543-1547). Delete the dead consumer branch lib/core/rs-brain-substrate.cjs:254-269 and its Test 8 (lib/memory/test-rs-brain-substrate-shape.cjs:327-331); the r-and-d mirror (r-and-d/breakthrough-engines/engines/rs/shared/lib/core/rs-brain-substrate.cjs:257-272) is left alone (not shipped). Lower the trifecta floor in lib/memory/security-trifecta.test.cjs:278-289 from 8 to 7 `sanitizeCypherInput(` sites with a dated reason. Comments: brain-client.cjs:15, :1508-1510, :1535-1537, :2433, :2627, :3055 | as listed |
+| C5 | Shim: only the brain_search description changes (mindrian-brain-mcp-client.cjs:414 and comment :409-410) to Theo's words: "Keyword search over the book text: each row has chapterId, section, score and a short snippet." No new tool; the shim keeps 6 tools | scripts/mindrian-brain-mcp-client.cjs |
+| C6 | ui/mos-face: one route and the person's words (OR-413-8). (a) `askTheo` makes one call to SHIM; delete RAW (advice.ts:312), TOOLS (:314), the attempt loop and `carries` (:383-399), multi-attempt `deliveryOf` becomes one attempt (m-9). (b) Delete `shimOnlyExcerpt` from proposals.ts (:9-12, :24-32); `envSwitch` stays. (c) Chapter search: `searchChapters($, h, words, skip)` calls `mcp__plugin_mos_mindrian-brain__brain_search` with `{query: words !== '' ? words : h.framework, topK: 12}`, where `words` is the same cleaned excerpt brain_ask gets (scrubber advice.ts:336-338, 240-char cap, `/mos-words` and MOS_FACE_WORDS off switch, "sent" display). Words off sends the handle only. brain-client.search cuts a pasted quote before the wire (brain-client.cjs:1511-1516). (d) The reply: parse `rows` from the shim text; if the parsed object has `text` and no `rows`, parse `text` once (M-6). Depends on fixture S1. (e) `wordsTexts` (:328-345) says the excerpt also drives the chapter search. (f) Keep the THEO_TOOL display regex (register.tsx:147). Rebuild lib/mos-face/dist; `node scripts/build-mos-face.cjs --check` passes. Files to change, keep or re-pin: tests/egress.test.ts (:11-12, :60, :134, :146, :158, :321-354), tests/support.ts:298-299, tests/sent.test.tsx (:7, :86-136, :362), tests/truth.test.tsx (:5, :85), README.md:99, hooks/advice.ts:20, :318, :360 | ui/mos-face; lib/mos-face/dist |
+| C7 | ui/mindrian-workspace-mod: no new tool (M-3). The closure calls `$.mcp.call(BRAIN_SERVER, 'brain_ask', { question: handle, method_view: { name: handle, depth: 'next_step' } })`. The shim resolves the name on this machine (method-context-reader.cjs:86-94, 208-240) and attaches `method_context` with `say` lines and a status (theo-method-context.cjs:578-613). Details below | see C7 detail |
+| C8 | Retired names, per file (M-14, M-15): data/capability-ledger.json:276 (evidence text: replace the matcher quote with the BRAIN_TOOL_MATCHER string); lib/mcp/brain-composition-census.cjs:50, :61, :63 (comments: one dated history line stays, the "open surface" claim goes); lib/core/enrichment-queue.cjs:492 (comment); scripts/part8-real-calls-extract.cjs:51-52 (EXTRA_MATCHERS and HOOK_MATCHER_FALLBACK become BRAIN_TOOL_MATCHER), :199-200; tools/401/measure.cjs:9 (drop `pws-brain-mcp` from LITERALS; keep `mcp-server-brain` because tests/test-401-keep-list.cjs EXPECTED_K pins that folder name); agents/brain-query.md:10, :34, :62; agents/investor.md:10, :35; agents/research.md:17, :39, :68; agents/grading.md:35; skills/brain-connector/SKILL.md:33, :198; scripts/seed-brain-commands.cjs:310. KEEP lib/core/doctor/class-m-brain-smoke.cjs:133 RETIRED_BRAIN_HOSTS (`pws-brain-mcp.onrender.com`): it is a live host detector, not a matcher; only its comment may change | as listed |
+| C9 | Docs, before and after (m-2). CLAUDE.md Technology Stack row: delete the clause "and the Part 8 hook matchers still inspect every pws-brain-mcp tool (owner ruling 2026-11-18, quick 261118-q35: retired means blocked, not ignored)"; add "the Part 8 hook logs only the plugin's own mindrian-brain route (Phase 413, OR-413-3, OR-413-7)". CLAUDE.md Grounding paragraph: keep "MUST go through the guarded mindrian-brain MCP shim ... never mcp__theo__* directly" and the THEO-04 note unchanged; it is now the only control on the raw route. commands/doctor.md and skills/doctor/SKILL.md: 1 line each. Do not edit dated handoffs, autopsies, CHANGELOG history or docs/MINDRIAN-CANON.md | CLAUDE.md, commands/doctor.md, skills/doctor/SKILL.md |
+| C12 | canon-release without the card (OR-413-9). Delete `releaseCard` (canon-release.cjs:213), `pruneMinted` (:246), `mintReleaseGate` (:256-289), `answerRelease` (:486), the receipt loop in `buildEnvelope` (:337-354) and the `navigator_released` checks (:146, :348, :413-414). `termOfferable` (:141) checks only `_isSafeShortLabel`-style shape. `releaseTerm(roomDir, p, deps)` sends `{raw: term}` through callTool (normalizeFrameworkName, brain-client.cjs:3066), logs through the belt and writes the existing audit row with `part8_verdict` from the plain verdict. Callers: lib/mcp/tools/research.cjs basket op (:445-508) calls `releaseTerm` for each offered term itself and returns the results as `canon_confirm` items; `release_offers`, their cards and the gate_answer sentence (:500-501) go; the DESCRIPTION (:755) says "op basket also looks up each room word that names no canon framework at Theo's name lookup and offers the answer to confirm". scripts/research-planner.cjs `canon-release` door (:49, :143, :545) drops `--approved-via`. The translation confirm (`confirmTranslation`, :540) stays: it writes to the room (Part 9). Guard: delete arm 3c (part8-egress-guard.cjs:3155-3158), `_proveNavigatorRelease` (:1844-1864), RELEASE_GATE_ID_RE, RELEASE_SECTION_RE (:1787-1788), `_releaseIntentVocabulary`, `_releasePerspectiveIds` (:1792-1810) and their docblock (:1812-1843); canon-release.cjs:135, :187 use local copies or drop intent and perspective (W0 decides by grep at the 412-20 HEAD). Part 11: re-declare the HITL shape of the CLI door and of `research_run` basket and run scripts/check-shape-declaration.cjs | lib/core/research-planner/canon-release.cjs, filing.cjs comment :270-278, lib/mcp/tools/research.cjs, scripts/research-planner.cjs, lib/core/part8-egress-guard.cjs |
 
-Not in 413: the bin/ forwarder (12 source, 28 test and 18 doc files name it; it is a path alias, not a Brain call); the hook process structure (Phase 414); the Canon text.
+### C7 detail (workspace mod, M-8)
 
-## 3. The duplicate hook on the shim route (author decision, Q1)
+- `src/pane/think/lookup.ts`: delete `parseCanon`, `inCanon`, `isCanonicalHandle` (:19-48). Export `isHandleShape(handle: unknown): handle is string` = string and HANDLE_SHAPE (:14). Replace `textFromReply` with `guidanceFromReply(reply: unknown): GuidanceText`: read the first text block, JSON.parse it, take `method_context`; status served or partial gives `{kind: 'ok', text: say.join('\n')}` cut at GUIDANCE_MAX; status `unknown_name` gives `{kind: 'ok', text: 'Theo has no method by that name.'}` plus up to 3 `choices` lines; `unavailable`, `no_pin`, an error reply or no method_context gives `{kind: 'failed'}`. The `egress_disclosure` key, when present, is ignored. lookup.ts must not name a brain tool (tests/test-369.26-part8.cjs:113 BRAIN_WORDS), so the tool name stays in pane.tsx.
+- `src/pane/think/help-model.ts`: `planFor(facts, lookup)` drops the `canon` parameter; `handle = facts.handle !== null && isHandleShape(facts.handle) ? facts.handle : null` (:125); `showLookup` and `showP91` (:130-131) keep their rule on that handle. Delete the canon load (:138-150) and `HelpSlice.canon` (:51-59).
+- `src/pane/bodies/think.tsx:20, :85-87` and `src/pane/think/help-actions.tsx:50`: drop `loadCanon` and the canon argument.
+- `src/registrars/pane.tsx` closure (:148-166): `guidance: async (handle) => { if (!isHandleShape(handle)) return { kind: 'refused' }; try { return { kind: 'reply', reply: await $.mcp.call(BRAIN_SERVER, 'brain_ask', { question: handle, method_view: { name: handle, depth: 'next_step' } }) } } catch { return { kind: 'failed' } } }`. BRAIN_SERVER still appears twice in pane.tsx.
+- Delete assets/framework-names.json (452 lines) and its row in ui/mindrian-workspace-mod/scripts/sync-assets.cjs:26. src/model/fixtures.ts:86: comment only.
+- UI strings: ok shows the say lines; unknown name shows "Theo has no method by that name." and the choices; failed keeps the current "Couldn't look that up right now. Nothing was sent from your data room." only when nothing was sent, else "Couldn't look that up right now."
+- README.md:130 and :146 and scripts/gate-probe.cjs:243, :253-259: the probe calls brain_ask with method_view and the note says the lookup works through the shim.
 
-Mechanism today: a shim call runs classify in the hook (2 node processes, R1.3), then classify again in callTool. Both only log, except brain_write, which both refuse.
+## 3. Decided: the thin logger (OR-413-7)
 
-| Option | Mechanism | Trade-off | Fails when |
-|---|---|---|---|
-| A1: keep the hook on the shim matcher | C1 only narrows the matcher | Keeps the room telemetry row and the hook paste-cut plan; keeps 2 node processes per shim call and 2 log lines per would-be refusal | Fails the lightness goal for every shim call; nothing breaks |
-| A2: delete the PreToolUse Part 8 hook | Remove the hooks.json:208 entry, scripts/part8-egress-guard-hook.cjs (749 lines), the telemetry queue and drain (only the hook writes them, R1.3); keep lib/hmi/part8-egress-gate.cjs (agentshield-drift-gate.cjs needs it) and lib/core/part8-split-route.cjs (brain-client, guard and pyramid-seed need it) | Removes the largest weight; the callTool belt still classifies, logs and refuses brain_write; the room loses its Part 8 verdict rows | Fails if something reads those rows that R6 did not find; fails 48 test files that spawn the hook (R3 count), which must be deleted or moved to callTool legs |
+The hook stays on the plugin's own route as a logger (C1b). It never refuses except brain_write. It still writes the disclosure line and the room telemetry row. The owner's `theo` and `theo-context` servers are out of its scope.
 
-Elephant default for planning if the owner does not answer: A1 in 413, because A2 removes an audit trail (a trust question the CTO ruling sends to the owner) and touches 48 test files. A2 can follow as its own quick task once answered.
+## 4. Delete list, what breaks, and the proof
 
-## 4. Delete list with what breaks and the proof
+Rule for the re-pin list (M-10). In W0 run, at the 412-20 HEAD:
+`grep -rlE "isBrainShapedTool|isShimBackedBrainTool|BRAIN_SHAPED_TOOL_MATCHER|SHIM_BACKED_BRAIN_TOOL_MATCHER|_theoToolClass|_resetToolClassTableForTest|TOOL_CLASSES|theo-tool-classes|pws-brain-mcp|PWS_[Bb]rain|_proveNavigatorRelease|navigator_released|mintReleaseGate|releaseCard|isCanonicalHandle|inCanon|shimOnlyExcerpt|mcp__theo__" tests lib/core/*.test.cjs lib/memory ui/mos-face/tests ui/mos-face/panel.test.tsx ui/mindrian-workspace-mod/tests`
+It finds 66 files at 9b7c2902e. Write tests/fixtures/413/repin-ledger.md with one row per file: keep (the hit is a mock name, for example ui/mos-face/tests/colors.test.tsx `mcp__theo__hold`), re-pin (old assertion, new assertion), or delete (reason citing OR-413-2, -3, -7, -9). A leg whose only subject is a retired route or the release card is deleted, not inverted.
 
-| Delete | What it breaks | Test that proves it is safe (write red first) |
+| Delete | Named tests that break | Proof legs (red first, in tests/test-413-*.cjs) |
 |---|---|---|
-| Matcher scope for theo, theo-context, claude.ai, pws-brain-mcp, PWS_Brain, generic `__brain_` | Every test that expects the hook or the sanitizer to fire on those names: test-260906-gr1-brain-shaped-tool-gate, test-396-theo-route-matrix, test-396-bypass-5-theo-tool-arms, test-brain-response-sanitize, test-239-brain-tool-liveness, test-239-verify-release-section-18, test-261029-qef-hook-timeouts, tests/fixtures/392-part8-replay/route-matrix.json, tests/fixtures/369/hook-cold-start-baseline.json | New leg M1: `isBrainTool` is true for the shim in plugin and project scope and false for `mcp__theo__brain_ask`, `mcp__theo-context__normalize_framework_name`, `mcp__claude_ai_Theo-Claude__canon_search`, `mcp__pws-brain-mcp__brain_ask`, `mcp__x__brain_ask`. M2: hooks.json:208 and :340 equal BRAIN_TOOL_MATCHER byte for byte. Re-pin the listed legs to "out of scope, hook exits 0 and writes no line" or delete a leg whose only subject is a retired route (reason in the re-pin ledger) |
-| normalize row | The typed allow for canonical names; tests that pin `ambiguous` for rough names | N1: classify({raw:"Reverse Salient"}), ({raw:"Blended Finance"}), ({raw:"Nested Hierarchies"}) on normalize_framework_name give allow. N2 canaries stay block: an email, "Dr. Jane Smith, PhD", a room-lexicon term with a bound fixture room. N3: canon-release still gets `navigator_released` for a released room term (tests/test-366-guard-navigator-release.cjs unchanged and green) |
-| Class table and operational/auth branches | 412-04 legs that call `_resetToolClassTableForTest` with an auth copy; tests that pin `operational_tool` | T1: every in-process tool name of R1.2 classifies the same before and after on a fixed payload set (snapshot diff). Delete the 412-04 auth leg with reason "route removed by OR-413-3" |
-| Pinecone branches | Nothing live (Theo has no Pinecone; GUESS for the message text never arriving) | S1: shim brain_search returns Theo rows unchanged, `rows[0].chapterId` present (recorded fixture, no live call). S2: smartSearch === search |
-| RAW fallback and shimOnlyExcerpt in ui/mos-face | egress.test.ts legs that call RAW | F1: with the shim denied, askTheo makes no second call and says Theo was not asked. F2: chapter search calls only the shim brain_search with one HANDLE_QUERIES string. F3: `build-mos-face.cjs --check` passes |
-| Workspace mod canon gate and asset | think-help.test.tsx:31-73 (isCanonicalHandle legs), test-369.26-part8 legs that load lookup.ts for canon agreement, test-369.26-palette-sync asset pair | W1: a rough name ("reverse salient analysis") reaches the closure call once with `{framework}` only. W2: a name outside HANDLE_SHAPE (newline, email, over 128) makes no call. W3: a Theo refusal shows the plain line, never JSON. W4: CALL_LITERAL and "BRAIN_SERVER appears twice in pane.tsx" (test-369.26-part8.cjs:118, 142) still pass |
-| Retired names in agents | test-391-agent-tools-naming (pins agent tool names) | G1: no agent `tools:` entry names a server that .mcp.json does not register (mindrian-os, mindrian-brain) or a known external tool (tavily) |
+| Wide matcher scope | test-260906-gr1-brain-shaped-tool-gate (:224-266 retarget), test-brain-response-sanitize (:307-327 retarget), test-396-theo-route-matrix, test-396-bypass-5-theo-tool-arms, test-239-brain-tool-liveness, test-239-pii-sanitizer-liveness (:200, :228, :273-354), test-239-verify-release-section-18 (:174-225 mutates the live matcher literal), test-261029-qef-hook-timeouts, test-260917-dgf-part8-hook-disposition (:345-359), test-261118-q35-hebrew-typed-proof (:170), part8-egress-guard-hook.test (:11, :39-43, :242, :287), test-395-egress-leaks (:343), fixtures 392-part8-replay/route-matrix.json and 369/hook-cold-start-baseline.json | M1 (retarget the two existing parity tests, m-5): isBrainTool true for plugin and project shim names and for `mcp__plugin_other_mindrian-brain__brain_ask`; false for `mcp__theo__brain_ask`, `mcp__theo-context__normalize_framework_name`, `mcp__claude_ai_Theo-Claude__canon_search`, `mcp__pws-brain-mcp__brain_ask`, `mcp__x__brain_ask`. M2 (m-6): `JSON.parse(hooks.json)` matcher of both entries === BRAIN_TOOL_MATCHER |
+| test-401-keep-list "retired means blocked" (B-3) | tests/test-401-keep-list.cjs:4, :12-14 (KEEP_A), :18, :26, :28-37, :61-70, :83-86 | Rewrite L1 to assert `pws-brain-mcp` is absent from hooks.json matchers, from brain-response-sanitize.cjs and from data/ (the table file no longer exists); drop the BRAIN_SHAPED_TOOL_MATCHER and retired_servers arms; recompute KEEP_A and EXPECTED_K after C1 and C8 (tools/401/measure.cjs keeps `mcp-server-brain`). Header line 4 cites OR-413-2 and OR-413-3 as superseding the 2026-11-18 ruling |
+| Thin hook branches | tests that expect stderr text or the F.1 card from the hook on ambiguous; the q02 re-pinned legs that already expect exit 0 stay | H1: one would-be refusal on a shim name gives exit 0, exactly 1 disclosure line (site hook) and 1 queue row; brain-client is not required by the hook process (require-cache check). H2: brain_write gives exit 2. H3: a `mcp__theo__brain_ask` payload never reaches the hook body (matcher) |
+| normalize genericFallback | legs that pin `ambiguous` for rough names | N1: `{raw}` "Reverse Salient", "Blended Finance" give allow with no room; with a bound fixture room whose lexicon holds each test name, the verdict is measured in W0 and recorded (logged either way). N2: canaries still give block (an email, "Dr. Jane Smith, PhD", a lexicon term). "Nested Hierarchies" keeps the typed allow |
+| Class table | 412-04 legs that use `_resetToolClassTableForTest` with an auth copy; test-412-guard-reserved-order (:74, :79-85, :122-124, :269-288); test-412-guard-nest (:273-280); test-412-guard-schemas | T1 (M-9): a snapshot of classify verdicts for every in-process tool name of R1.2 except normalize_framework_name, on the fixed payload set tests/fixtures/413/t1-payloads.json, written to tests/fixtures/413/t1-before.json in W0 and compared after each wave. The job-key route tools (NEST_RANKED_READS, part8-egress-guard.cjs:829: recommend_chain, commands_for_problem_type) must not change |
+| Release card and arm 3c | test-366-guard-navigator-release, test-366-gated-term-release, test-366-mcp-release-route, test-411-canon-release, test-365-never-do-gate, test-mux-card-before-answer, test-411-larry-text (only if they assert the card) | R1: the basket op with one offered room word makes exactly 1 normalize call through callTool, writes 1 disclosure line when the verdict is not allow, mints no gate and returns one canon_confirm item. R2: confirmTranslation still needs the navigator's approval to write. R3: check-shape-declaration passes |
+| Pinecone branches | lib/memory/security-trifecta.test.cjs:278-289; lib/memory/test-rs-brain-substrate-shape.cjs:327-331 | S2: `smartSearch === search`. Trifecta floor 7 with the dated reason |
+| mos-face RAW and closed chapter query | listed in C6 | S1 (M-6): a fixture recorded in W0 from a live Theo brain_search reply (owner or orchestrator records it; no room text), passed through the real shim handler, gives at least 1 pick from `chaptersToPicks`; a variant with `egress_disclosure` attached and a variant wrapped as `{text}` also give picks. F1: with the shim denied, no second call. F2a words on: the chapter query is the cleaned excerpt. F2b words off: the handle. F2c empty excerpt: the handle. F2d a quoted paste in the excerpt is cut before the wire (brain-client leg) |
+| Workspace mod canon gate | tests/think-help.test.tsx (:31-73 isCanonicalHandle legs, :766, :817, :896 the call shape); tests/test-369.26-part8.cjs (:20-23, :113, :118 CALL_LITERAL, :142, :148-155, :176 `inCanon(` rule, :255 mutation, :263, :273, :299 TOOL, :300, :319, :341-343 lookup loader, :484-486, :516); tests/test-369.26-palette-sync.cjs (asset pair); tests/test-369.26-source-guards.cjs; tests/test-369.26-body-kit.cjs | W1: a rough name reaches the closure call once with `{question, method_view}` only. W2: a name outside HANDLE_SHAPE makes no call. W3: `guidanceFromReply` on recorded shim replies (served, unknown_name, unavailable, error, with egress_disclosure) gives the strings of C7. W4: CALL_LITERAL becomes the brain_ask literal; BRAIN_SERVER appears twice in pane.tsx; `inCanon(` rule (:176) becomes an `isHandleShape(` rule |
+| Retired names in agents | tests/test-391-agent-tools-naming.cjs | G1: every agent `tools:` entry matches `^(mcp__plugin_mos_mindrian-(os\|brain)__[a-z_]+\|mcp__(tavily\|tavily-mcp\|claude_ai_Tavily)__[a-z_-]+\|[A-Z][A-Za-z]+)$` |
+| Retired names, final sweep | none | G2: `grep -rIE "pws-brain-mcp\|PWS_[Bb]rain\|pinecone-brain\|neo4j-brain\|\[A-Za-z0-9_-\]\+__brain_" --exclude-dir={node_modules,.planning,.git,.claude,dist,.next,r-and-d,tests} --exclude=CHANGELOG.md --exclude=MINDRIAN-CANON.md --exclude='*HANDOFF*' --exclude-dir=autopsies --exclude-dir=brain-audit-2026-08-10 .` returns only lib/core/doctor/class-m-brain-smoke.cjs (RETIRED_BRAIN_HOSTS), tools/401/measure.cjs history line if any, and the dated docs in docs/ that predate 413 (listed by name in the ledger) |
 
-## 5. Retire or migrate ~/dev/mos-face-mod: retire
+Gates named in W1 and W4 (M-4): scripts/verify-release section 18 and gate 19, scripts/check-brain-tool-liveness.cjs, tests/test-234-tool-description-floor.cjs and tests/test-270-tool-schema-budget.cjs (the research_run description changes in C12).
 
-Reason: it is a plain backup folder, not a repo (R1.4), its hook files are a strict subset of ui/mos-face/hooks by name, and Phase 380 shipped the mod from ui/mos-face (scripts/build-mos-face.cjs:8-10, hooks/mos-face.json). Migrating it would create a second face mod to keep in step. One behaviour differs: the old copy searches chapters with up to 8 words of the person's prompts (advice.ts:191-195); ui/mos-face sends one closed handle (ui/mos-face/hooks/advice.ts:293-298). 413 does not carry the old behaviour over; whether the person's words may now drive the chapter search is a product question (Q2).
+## 5. ~/dev/mos-face-mod and mcp-server-brain
 
-Step: the main session moves the folder to the trash after the owner says yes (it has no git history; deletion is not reversible from git).
+Done (OR-413-10): both deleted from disk on 2026-12-15; the .env archived to ~/.mindrian/archive/mcp-server-brain.env.2026-04. No 413 work. The old copy's behaviour (person's words in the chapter search) comes back through C6 from ui/mos-face, not from the deleted folder.
 
 ## 6. Sequencing after 412
 
-OR-413-4: no code before 412 is done. 412 output 413 depends on: 412-07 (guard rows and step 1f), 412-05, 412-08, 412-11, 412-14 (callTool order and scope), 412-10 (doctor smoke), 412-15 (census), 412-16 (suite gate list), 412-18 (framework-names refresh), 412-20 (activation; 413 must not change any verdict on the job-key route).
+OR-413-4: no code before 412 is done. Read at commit ef3d18631: the revised 412-07, 08, 11 and 14 add no refusal and route every would-be refusal through `_part8Disposition` (412-07 rev :46-55; 412-08 rev :41-51; 412-11 rev :51-61; 412-14 rev :39-48). None of them names the release arm, the framework_techniques arm, the class table or the normalize row (grep of the plans). 413 still waits for: 412-07 (guard step 1f), 412-05, 08, 11, 14 (callTool), 412-10 (doctor smoke), 412-15 (census), 412-16 (suite gate list), 412-18 (data/framework-names.json and the method pin, which C7's method_view reads, method-context-reader.cjs:74-94), 412-20 (activation).
 
-| Wave | Work | Gate before the next wave |
+| Wave | Work | Gate |
 |---|---|---|
-| W0 | Re-read the guard and brain-client at the 412-20 HEAD; refresh every file:line in this design; write red legs M1, M2, N1 to N3, T1, S1, S2, F1, F2, W1 to W3, G1 | legs fail for the right reason |
-| W1 | C1, C2, C3 (sanitizer, hooks.json matcher strings only, guard) | run-all-196, test-261215-q02, test-366-guard-navigator-release, test-412 guard suites, the re-pinned matcher legs |
-| W2 | C4, C5 (brain-client, shim) | run-all-412.sh, test-247-contract-client, S1, S2 |
-| W3 | C6, C7 (mods), rebuild lib/mos-face/dist | `claude plugin test ui/mos-face`, workspace mod tests, build-mos-face `--check`, run-all-369.26 |
-| W4 | C8, C9 (names in data, agents, skills, docs) | build-connector-registry `--check`, check-shape-declaration, G1, a grep that finds 0 retired names in live files (R2 list) |
-| W5 | C10, C11 after owner yes; Q1 answer A2 as a follow-on quick task if chosen | none in the repo |
+| W0 | Refresh every file:line at the 412-20 HEAD. Re-run the 412 plan grep. Record S1 and W3 fixtures, write t1-before.json, run the re-pin grep and write the ledger, create tests/run-all-413.sh, write all red legs | legs fail for the stated reason |
+| W1 | C1, C1b, C3, C2 (sanitizer, hook, guard, hooks.json matcher strings) | run-all-413 W1 legs, run-all-196, test-261215-q02, run-all-412 guard suites by name (test-412-guard-words, test-412-guard-nest, test-412-guard-reserved-order, test-412-guard-schemas), T1 diff, verify-release section 18 and gate 19, check-brain-tool-liveness |
+| W2 | C12 (canon-release, research.cjs, research-planner door, guard arm 3c); C4; C5 | R1 to R3, S2, trifecta, run-all-366, run-all-411, test-247-contract-client, T1 diff, check-shape-declaration, test-234, test-270 |
+| W3 | C6, C7; rebuild lib/mos-face/dist | S1, F1, F2a to F2d, W1 to W4, `claude plugin test ui/mos-face`, workspace mod tests, build-mos-face `--check`, run-all-369.26 |
+| W4 | C8, C9 | G1, G2, build-connector-registry `--check`, check-shape-declaration |
+| W5 | Register tests/run-all-413.sh in scripts/release-lib/suite-gate.sh (after 412-16); CHANGELOG entry written by scripts/release.sh at the next cut (user-visible: the research basket no longer asks per word; the face mod chapter search uses the excerpt; the shim tool count stays 6) | full release gate at the cut |
 
-Phase 414 depends on 413 (ROADMAP). 413 changes only the two matcher strings in hooks.json, not the entry structure, so 414 starts from a stable file.
+Phase 414 depends on 413. 413 changes the two matcher strings and the hook body, not the hooks.json entry structure or the parent/inner wrapper.
 
 ## 7. Lightness (OR-413-5)
 
-| Item | Removed lines | Added lines | Basis |
+| Item | Removed | Added | Basis |
 |---|---|---|---|
-| data/theo-tool-classes.json | 90 | 0 | measured (wc) |
-| Guard class table, branches, normalize row | about 110 | 0 | GUESS from line spans 1351-1442, 2975-2983 |
-| Sanitizer: 2 matchers, 2 predicates, docblocks | about 110 | 0 | GUESS from spans 91-160, 228-300 |
-| brain-client Pinecone branches and duplicate gate | about 25 | 1 | measured spans 1523-1530, 1545-1556 |
-| Shim tool framework_techniques | 0 | about 20 | GUESS |
-| ui/mos-face RAW, proposal, test legs (and the dist mirror) | about 80 | 0 | GUESS |
-| Workspace mod canon gate and asset | 452 asset + about 50 | about 20 (reply map) | asset measured, rest GUESS |
-| Agents, skills, data, scripts names | about 25 | 0 | count from R2 |
-| New red legs | 0 | about 200 | GUESS |
-| Total in repo (A1) | about 940 | about 240 | |
-| If Q1 = A2, add | 749 hook + queue and drain + about 48 test files | about 60 callTool legs | hook measured |
-| Outside the repo | ~/dev/mos-face-mod (1715 hook lines + 694 test lines), mcp-server-brain (50 MB) | 0 | measured |
+| data/theo-tool-classes.json | 90 | 0 | measured |
+| Guard: class table, branches, exports | about 85 | 0 | GUESS from spans |
+| Guard: release arm 3c and its helpers | about 80 | 0 | GUESS from :1787-1864, :3155-3158 |
+| Guard: normalize row | 0 | 1 key | |
+| Sanitizer matchers and predicates | about 110 | 0 | GUESS |
+| Hook thinning | about 450 | 0 | GUESS (749 to about 300) |
+| canon-release card, gate, research.cjs offers, CLI flag | about 200 | about 20 | GUESS |
+| brain-client Pinecone, rs-brain-substrate branch | about 40 | 1 | measured spans |
+| mos-face RAW, loop, proposal, test legs | about 100 | about 10 | GUESS |
+| Workspace mod canon gate and asset | 452 + about 70 | about 30 | asset measured |
+| Agents, skills, data, scripts names | about 25 | 0 | R2 |
+| New legs, runner, fixtures | 0 | about 350 | GUESS |
+| Total | about 1700 | about 410 | |
 
-Process weight: every owner call to `theo` or `theo-context` stops paying 2 hook processes for Part 8 and 1 for the sanitizer (R1.3). Under A2 every shim call also stops paying 2. Measure with the 414 census harness, not here.
+No new shipped tool. Every owner call to `theo` or `theo-context` stops paying 2 Part 8 hook processes and 1 sanitizer process. Measure with the Phase 414 census harness.
 
-## 8. Three-surface effect
+## 8. Rollback (m-1)
 
-CLI and local Desktop Code tab: all changes apply. Cloud Code tab: no room, no change seen. Desktop chat: no hooks, no mods, no local shim unless bridged; no change; the claude.ai Theo connectors were never guarded there and stay so (R4).
+One commit per change row (C1, C1b, C2, C3, C4, C5, C6, C7, C8, C9, C12) so `git revert` undoes one row. After 413 these verdicts are gone for good, also with `RUNTIME_BLOCKS = true`: `operational_tool`, `auth_tool`, `navigator_released`, the hook's ambiguous-branch refusals and messages, the workspace mod canon gate. The switch then restores refusals in callTool only.
 
-## 9. Owner questions
+## 9. Three-surface effect
 
-NEEDS_HUMAN: Q1. May the Part 8 PreToolUse hook be deleted (A2), which ends the room's Part 8 verdict rows, or keep it on the shim route only (A1)?
-NEEDS_HUMAN: Q2. May the face mod's chapter search use the person's own recent words again (the old copy did), or stay on one closed method name?
-NEEDS_HUMAN: Q3. The research release card still asks the navigator before a room word goes to Theo's name lookup (canon-release.cjs:145, 346). Keep that consent card, or drop it under "do not block anything"?
-NEEDS_HUMAN: Q4. May the untracked folders ~/dev/mos-face-mod and ~/dev/MindrianOS-Plugin/mcp-server-brain (with its .env) be deleted from disk?
+CLI and local Desktop Code tab: all changes apply. Cloud Code tab: no room, no visible change. Desktop chat: no hooks and no mods; the research_run basket (mindrian-os server, if bridged) stops asking per word (C12); the claude.ai Theo connectors were never guarded there (R4).
+
+## 10. Owner questions
+
+None open. OR-413-7..10 answered r1's Q1 to Q4.
