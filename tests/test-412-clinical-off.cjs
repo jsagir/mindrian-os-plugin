@@ -32,6 +32,12 @@
  *   K9  domain healthcare sends the nest block (d: near-synonyms are not excluded)
  *   K10 domain unknown sends the nest block (e: the rule, not a dead path)
  *
+ * Plan 14 (E7 b, the marked need; words_leg on in the test seam only):
+ *   K11 domain medicine: needTextCall('find_bottlenecks') and ask(q, {need_text: true})
+ *       each make 1 request and write a need_text_clinical line (the committed switch,
+ *       owner rulings 2026-12-15); with the switch true each returns need_text_clinical
+ *       with 0 requests
+ *
  * Synthetic rooms only. K1 to K5 make no network call; K6 to K10 call a local server only.
  */
 
@@ -271,4 +277,77 @@ test('K9 (E7 d) domain healthcare sends the nest block: near-synonyms are not ex
 test('K10 (E7 e) domain unknown sends the nest block: the rule, not a dead path', async () => {
   const r = await ranked(makeRoom(ROOMS, { state: stateWith(['domain: unknown']) }));
   assertNest(r, 'unknown');
+});
+
+// ---------- K11: the marked need from a medicine room (plan 14) ----------
+
+const Module = require('node:module');
+const F = require('./fixtures/412/guard-fixtures.cjs');
+const p8 = require('./helpers/part8-log-only.cjs');
+const DISP = path.join(REPO, 'lib', 'core', 'part8-disposition.cjs');
+const NEED = 'I need to show investors the market is real';
+
+function switchTrueModule() {
+  const src = fs.readFileSync(DISP, 'utf8');
+  assert.ok(src.includes('RUNTIME_BLOCKS = false'), 'the committed switch text is present');
+  const m = new Module(DISP, null);
+  m.filename = DISP;
+  m.paths = Module._nodeModulePaths(path.dirname(DISP));
+  m._compile(src.replace('RUNTIME_BLOCKS = false', 'RUNTIME_BLOCKS = true'), DISP);
+  m.loaded = true;
+  return m;
+}
+
+function clinicalLine(lines) {
+  return lines.some((l) => {
+    const f = l.split(' ');
+    return f.length === 7 && f[4] === 'need_text_clinical' && f[6] === 'proceeded';
+  });
+}
+
+test('K11 (E7 b) a marked need from a medicine room is logged need_text_clinical and sent; switch true: 0 requests', async () => {
+  const guard = require(GUARD_PATH);
+  const file = F.writeActivations(fs.mkdtempSync(path.join(TMP, 'act-k11-')), { words_leg: true });
+  F.useSeams(guard, { activationsPath: file, pinPath: F.PIN_FIXTURE });
+  process.env.CLAUDE_ACTIVE_ROOM = makeRoom(ROOMS, { state: stateWith(['domain: medicine']) });
+  const calls = [
+    ['find_bottlenecks', () => bc.needTextCall('find_bottlenecks', { question: NEED })],
+    ['brain_ask', () => bc.ask(NEED, { need_text: true })],
+  ];
+  try {
+    assert.equal(typeof bc.needTextCall, 'function', 'needTextCall is exported');
+    for (const [tool, fn] of calls) {
+      const rec = recordFetch();
+      let out;
+      try {
+        out = await p8.newDisclosureLinesAsync(HOME, fn);
+      } finally {
+        rec.restore();
+      }
+      assert.equal(scope.bodiesFor(rec.bodies, tool).length, 1, 'K11 ' + tool + ': 1 request');
+      assert.ok(clinicalLine(out.lines), 'K11 ' + tool + ': a need_text_clinical line ' + JSON.stringify(out.lines));
+    }
+    const prev = require.cache[DISP];
+    require.cache[DISP] = switchTrueModule();
+    try {
+      for (const [tool, fn] of calls) {
+        const rec = recordFetch();
+        let res;
+        try {
+          res = await fn();
+        } finally {
+          rec.restore();
+        }
+        assert.equal(res && res.error, 'egress_blocked', 'K11s ' + tool + ': refused ' + JSON.stringify(res));
+        assert.equal(res.egress_class, 'need_text_clinical', 'K11s ' + tool + ': ' + JSON.stringify(res));
+        assert.equal(rec.bodies.length + rec.inits, 0, 'K11s ' + tool + ': 0 requests');
+      }
+    } finally {
+      if (prev) require.cache[DISP] = prev;
+      else delete require.cache[DISP];
+    }
+  } finally {
+    F.useSeams(guard, {});
+    delete process.env.CLAUDE_ACTIVE_ROOM;
+  }
 });
