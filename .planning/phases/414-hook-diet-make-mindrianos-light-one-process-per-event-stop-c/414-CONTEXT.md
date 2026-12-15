@@ -2,7 +2,7 @@
 phase: 414
 title: Hook diet - make MindrianOS light
 method: GSD + EGM (elephant-goldfish), owner ruling 2026-12-15 "yes elephant-fish eye"
-canon_parts: [8, 11, 12]
+canon_parts: [8, 9, 11, 12]
 status: design
 ---
 
