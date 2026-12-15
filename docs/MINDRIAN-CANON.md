@@ -913,6 +913,18 @@ This canon was forged in conversation between Jonathan Sagir (founder) and Claud
 
     *Activation.* Blocked until counsel rules on: the data that may be sent, the subprocessor processing (or an in-memory alternative of the counsel brief), retention, and the clinical and regulated personas of Part 8. Activating entry 45 does not activate this entry. Part 8 text is unchanged by this entry; the LOCAL -> BRAIN: NO invariant stands for every other flow.
 
+49. **Part 8 at runtime: the plugin guard records and discloses, it does not stop a request (owner rulings 2026-12-15, owner as Canon Custodian).**
+
+    DRAFT pending Canon Custodian signature (plan 412-20)
+
+    *Rulings.* On 2026-12-15 the owner ruled, in the owner's own words: "do not block anything", and "Part 8 cannot supersede the Mindrian world". This entry writes the rulings into the canon text so that the canon matches how the code behaves. The Part 8 boundary stays the rule for what the plugin may send to the Brain. These rulings decide what the plugin does at runtime when a request does not meet that rule: it sends the request and records it.
+
+    *Enforcement.* `lib/core/part8-disposition.cjs` holds `RUNTIME_BLOCKS = false` (quick 261215-q02). The plugin guard (`lib/core/part8-egress-guard.cjs`) still classifies every Brain request, and its verdicts do not change. Every would-be refusal sends the request and writes one disclosure line to `~/.mindrian/telemetry/part8-egress-disclosure.log`. The line holds closed tokens only (time, site, tool, verdict, class, token class, disposition) and never a byte of the request. Outside the kept refusals below, a deadline, an outage or a crash of a guard also sends the request and writes the line. Setting `RUNTIME_BLOCKS` to true restores the old refusals.
+
+    *Kept refusals.* These still stop the call, each with its source: a Brain write (`brain_write`), under the owner ruling of 2026-11-08 "the Brain stores nothing", which writes one disclosure line with the disposition refused; a real credential hit in an outgoing web query (`scripts/web-credential-guard-hook.cjs`); a real room-detail hit in a persona reader search (`scripts/persona-reader-search-guard-hook.cjs`, quick 261215-q02); and the write-scope room isolation blocks (the bound room, sealed rooms, loose files in the rooms folder), kept by owner ruling OR-414-6 because they isolate the owner's rooms from each other and are not egress.
+
+    *Scope.* Part 8 text is unchanged by this entry; the LOCAL -> BRAIN: NO invariant still states what the plugin may send. This entry does not change the Part 8 PR gate, which governs code review. Entries 45 and 48 state each plugin control as what is sent and what is recorded.
+
 Conversation transcript reference: session 2026-04-20, branch `ui/destijl-rebuild`. First canon draft shipped at commit 528abdd; cross-references at b7d95bd; amendment at this commit. Part 9 (Memory Locality and Interpretation) ratified at the Phase 109 release gate (2026-05-12).
 
 ---
