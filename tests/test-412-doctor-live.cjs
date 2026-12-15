@@ -363,7 +363,8 @@ test('L12: a vocabulary outage alone recommends a retry, not a re-pin', async ()
   assert.doesNotMatch(live.detail, /canon snapshot refresh/);
   assert.match(live.detail, /again/);
   assert.ok(Array.isArray(live.action_lines) && live.action_lines.length === 1);
-  assert.doesNotMatch(live.action_lines[0], /refresh/);
+  assert.strictEqual(live.action_lines[0], pinModule.RETRY_LINE);
+  assert.notStrictEqual(live.action_lines[0], pinModule.FIX_LINE);
 });
 
 test('L7: L1 to L6 open no socket under the net-guard-381 preload', { skip: CHILD }, () => {
