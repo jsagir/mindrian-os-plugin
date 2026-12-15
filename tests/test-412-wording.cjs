@@ -377,3 +377,26 @@ test('W9 (JOBK-18, JOBK-40, design 5.11): no words-leg rule, no draft-as-ruled r
     if (/\b(score|rank|count)s?\b/i.test(line)) assert.ok(/\bnever\b/i.test(line), 'a score, rank or count rule without never: ' + line);
   }
 });
+
+// ---- Plan 412-09 orchestrator decision 1 (Part 12 "words, no scores or counts", design rule 8, Codex 412-06 B1) --
+// MindrianOS's own source words never carry a count phrase built from row_count: a bias row with one source and a
+// row with several read the same. Theo's verbatim offer lines are not changed here (rule 10): they still carry
+// ", one source", and the Theo side owns that wording.
+test('W10 (rule 8, decision 1): the local warning line carries no count phrase from row_count', () => {
+  for (const v of Object.values(MCX.SOURCE_WORDS)) assert.equal(v.includes('one source'), false, 'a count phrase in SOURCE_WORDS: ' + v);
+  assert.equal(Object.prototype.hasOwnProperty.call(MCX.SOURCE_WORDS, 'single_row'), false, 'SOURCE_WORDS.single_row is gone');
+  const words = (row) => MCX.sourceWords({ kind: 'bias', row });
+  for (const kinds of [['stated'], ['inferred_from_mechanism'], []]) {
+    assert.equal(words({ kinds, row_count: 1 }), words({ kinds, row_count: 3 }), 'row_count changes the words: ' + kinds.join(','));
+    assert.equal(words({ kinds, row_count: 1 }), words({ kinds }), 'row_count changes the words (absent): ' + kinds.join(','));
+  }
+  assert.equal(watchLine({ row_count: 1 }), TODAY_WATCH, 'one source reads as today\'s watch line');
+  // The local composer with a bias row of row_count 1 says its warning line with no count phrase.
+  const local = MCX.buildMethodContext({ view: 'next_step', status: 'served', target: OFFER_TARGET, recipe: localRecipe(),
+    biases: oneBias({ row_count: 1 }), howTo: MCX.HOW_TO });
+  assert.ok(local.say.some((l) => l.startsWith('Watch for: ')), 'the local composer says a warning line');
+  assert.equal(local.say.join('\n').includes('one source'), false, 'the local say lines carry a count phrase');
+  // Rule 10 unchanged: Theo's offer lines are said word for word, including Theo's own ", one source".
+  const theo = MCX.buildMethodContext({ view: 'next_step', status: 'served', target: OFFER_TARGET, recipe: structuredClone(OFFER_REPLY.recipes[0]), howTo: MCX.HOW_TO });
+  assert.ok(theo.say.some((l) => l.includes(', one source')), 'Theo\'s verbatim offer line still carries its own wording');
+});
