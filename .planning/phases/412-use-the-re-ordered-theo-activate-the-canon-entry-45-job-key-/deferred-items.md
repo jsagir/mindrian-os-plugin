@@ -74,3 +74,13 @@ Base commit c53f2de66 (HEAD before plan 412-05). Each item below shows the same 
 
 - The class-m sweep (every tests/*.cjs that names class-m-brain-smoke or theo-method-pin) has 2 failures. Each shows the same failure lines in a clean worktree at 49697bdc9 (the red commit, no code change): tests/test-252-guard-census.cjs census.1 and census.5b (recorded under 412-01) and tests/test-l8g-theo-bare.cjs A4 (recorded under 412-02). Plan 412-10 did not cause them and did not fix them.
 - Open, not a failure: the committed data/theo-method-pin.json has no nest_contract until plan 18. On a live run, theo-method-pin-live warns "canon sha not pinned" and section-job-canon-drift reports "not comparable (no pinned sections)". Both are true until plan 18 writes the pin.
+
+## 412 sweep at plan 16
+
+From plan 412-11 (2026-12-16). Codex round 1 (the only round, owner direction 2026-12-16) found 0 Blockers. Plan 412-11 did not fix the 3 Majors and 2 Minors below. Full text: reviews/412-11-codex.md. Line numbers are at 738f6fae1.
+
+- Major M1 (lib/core/brain-client.cjs:725-726, 1100, 4251-4252): a getter on opts.jobScope or opts.onScope that throws can reject callTool or recommendChain with 0 fetches. _wantsScope reads opts.jobScope in a try; callTool reads it again outside the try; recommendChain reads both without a try. Fix: read each optional property once in a try, and go on unscoped when the read fails; add 2 regression legs.
+- Major M2 (lib/core/brain-client.cjs:1211-1215): the scoped redirect handler awaits toolRes.arrayBuffer() before the fallback. A 3xx whose body stalls delays the unscoped attempt up to the request timeout (20 s by default). Fix: cancel the body (toolRes.body.cancel()) and do not await it; extend D13 with a 307 that sends headers at once and delays the body.
+- Major M3 (tests/test-412-calltool-scoped.cjs:532-537, 698-701, 725-745; tests/test-412-destination.cjs:533, 561; tests/test-412-clinical-off.cjs:233, 268, 273): the E6 wire scan (S10) checks a file-local list only. It does not check the scoped body of S12 or the scoped bodies of the destination and clinical suites. Fix: put the classify and auditQueryObject assertion in a shared recording helper that every suite uses.
+- Minor M4 (tests/test-412-calltool-scoped.cjs:590-617): S8 checks selected prov strings only. Fix: use distinct canary values and check every callback-only field on every recorded attempt, the fallback attempt included.
+- Minor M5 (lib/core/brain-client.cjs:4235-4238): the recommendChain docblock names only opts.shape. Fix: document opts.jobScope and opts.onScope.
