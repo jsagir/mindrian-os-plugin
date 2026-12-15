@@ -34,7 +34,7 @@ Theo's own usage contract for MindrianOS is `docs/THEO-FOR-MINDRIANOS.md` in the
 The additive key tables live in `lib/core/theo-additive-keys.cjs`. Readers also use the explicit reply and routing fields named above.
 
 - `THEO_STEP_ADDITIVE_KEYS` (per `recommend_chain` step): `watchers`, `provenance_tier`, `tier_n_chunks`, `tier_n_sources`
-- `THEO_CHAIN_ADDITIVE_KEYS` (on the `recommend_chain` reply): `chain_tier`, `ranking` (phase 412: the name of Theo's order rule, a fixed string; no score and no rank)
+- `THEO_CHAIN_ADDITIVE_KEYS` (on the `recommend_chain` reply): `chain_tier`, `ranking` (phase 412: the name of Theo's order rule, a fixed lowercase token; any other value, such as an object, a number or free text, is not copied, so no score, rank or count can ride on it)
 - `THEO_CLAIM_ADDITIVE_KEYS` (per `method_claims` claim): `provenance_tier`, `holds_by`, `anchors`, `held_by` (phase 412: read for the claim line, OR-412-7; only the `anchorLabel` of an anchor is kept)
 
 Phase 412 (412-DESIGN.md r7 5.4) adds the tables of the nest block and of a tag lead. The counts `steps_serving` and `steps_total`, and `section_kind` and `request_id`, are never copied back to the model.
@@ -66,7 +66,7 @@ The method_context read tables (Phase 409). They name the keys read to choose an
    - any other present value, including null: "source not stated"
 5. A chain is only as strong as its weakest step. When some steps carry a tier and some do not, or a tier value is unknown, the chain words are "source not stated".
 6. A general, unknown or missing tier is never shown as coming from the PwS method. A missing tier means "unknown" (Theo's rule): it is never shown as general and gets no words of its own.
-7. Larry and the side panel get words and no scores or counts (Part 12; phase 412, OR-412-7, JOBK-31). The passage and source counts (`tier_n_chunks`, `tier_n_sources`) are read and then dropped: `tierWords` ignores them, so a corpus step says "backed by PwS source passages" on the side panel too. Until phase 412 the face said "backed by N PwS passages". Theo dev (2026-12-11) notes that `tier_n_sources` counts only direct framework-level source links today.
+7. Larry and the side panel get words and no scores or counts (Part 12; phase 412, OR-412-7, JOBK-31). The passage and source counts (`tier_n_chunks`, `tier_n_sources`) still travel in the step data (the option and route rows the model reads, as named step keys), but no wording built for a person uses them: `tierWords` ignores them, so a corpus step says "backed by PwS source passages" on the side panel too. Until phase 412 the face said "backed by N PwS passages". Theo dev (2026-12-11) notes that `tier_n_sources` counts only direct framework-level source links today.
 8. `decidedBy` on a `method_claims` claim is not evidence. Theo dev: it reads "owner" on every claim, including unreviewed imports. Never show it as an owner ruling.
 9. Partial `coverage` is normal, not thin grounding. On a matched call `recommend_chain` always reports `coverage` as 1 of 4 problem types with status `partial`, because one call names one problem type (Theo dev, 2026-12-11). Larry never describes it as a weak or thin answer. The strength of a chain comes from `chain_tier`, `evidence` and `chain_coverage` (with its derived `coverage_label`).
 
