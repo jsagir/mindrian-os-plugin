@@ -20,6 +20,10 @@
  *      with a red line, never a silent success.
  *   6. release.sh sources the library and calls it in Step 9.6b; the old
  *      in-checkout `git push origin main` call is gone.
+ *   7. (quick 261215-x0l) mos_website_live_line_note says the step does not
+ *      deploy mindrian-os.com and prints the manual book-site path and commands.
+ *   8. (quick 261215-x0l) release.sh never prints "auto-deploy triggered", has no
+ *      live-poll loop in Step 9.6b, and calls the note on the real and dry paths.
  *
  * No network. House rule: hyphens only, no em-dashes.
  */
@@ -153,6 +157,40 @@ try {
     const liveLines = block.split('\n').filter((l) => !/^\s*#/.test(l) && !/^\s*echo/.test(l));
     check('arm 6: Step 9.6b has no in-checkout git push origin main',
       !liveLines.some((l) => /git push origin main/.test(l)), liveLines.filter((l) => /git push/.test(l)).join(' | '));
+  }
+
+  // Arms 7-8 (quick 261215-x0l): the live site is NOT what this step bumps. mindrian-os.com is
+  // Vercel project mos-book-site (rootDirectory site), built from branch book-site and deployed
+  // by CLI only. The step must say so and print the manual path, never "auto-deploy triggered".
+  {
+    const r = lib('mos_website_live_line_note', ['2.0.0-beta.112']);
+    const out = r.stdout;
+    check('arm 7: live line note exits 0', r.status === 0, r.stdout + r.stderr);
+    check('arm 7: note says the step does not deploy mindrian-os.com', /does NOT deploy mindrian-os\.com/.test(out), out);
+    check('arm 7: note names project mos-book-site and branch book-site',
+      /mos-book-site/.test(out) && /branch book-site/.test(out), out);
+    check('arm 7: note names the live release files',
+      out.includes('site/src/content/docs/release.ts') && out.includes('site/src/content/claims.ts'), out);
+    check('arm 7: note prints the exact deploy commands',
+      out.includes('vercel link --yes --project mos-book-site') && out.includes('vercel deploy --prod --yes --archive=tgz'), out);
+    check('arm 7: note names the version', out.includes('v2.0.0-beta.112'), out);
+    check('arm 7: note never claims an auto-deploy', !/auto-deploy/i.test(out), out);
+  }
+  {
+    const src = fs.readFileSync(RELEASE, 'utf8');
+    const i = src.indexOf('# --- Step 9.6b');
+    const j = src.indexOf('# --- Step 9.6c');
+    const block = src.slice(i, j);
+    const code = block.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
+    check('arm 8: release.sh never prints "auto-deploy triggered"', !/auto-deploy triggered/.test(src));
+    check('arm 8: Step 9.6b prints the live line note on the real and the dry path',
+      (code.match(/mos_website_live_line_note "\$NEW_VERSION"/g) || []).length >= 2, code);
+    check('arm 8: Step 9.6b has no live-poll loop waiting for a build it did not start', !/while true/.test(code));
+    check('arm 8: Step 9.6b failure line does not equate origin/main with mindrian-os.com',
+      !/mindrian-os\.com FALLBACK_VERSION is NOT on origin\/main/.test(code));
+    const listing = src.split('\n').filter((l) => /^\s*echo "  Step 9\.6b :/.test(l)).join('\n');
+    check('arm 8: dry-run listing for Step 9.6b does not claim a git-push deploy',
+      listing.length > 0 && !/git-push deploy/.test(listing), listing);
   }
 } catch (e) {
   FAIL++;
