@@ -181,6 +181,15 @@ if [ ! -f "$RELEASE_LIB_DIR/ledger-rebuild.sh" ]; then
 fi
 . "$RELEASE_LIB_DIR/ledger-rebuild.sh"
 
+# Quick 261215-w5s (beta.111 cut, 2026-12-15): the Step 9.6b website bump. It commits on a temporary
+# worktree of origin/main and proves the commit reached origin/main. Sourced here for the same reason
+# as every library above: Step 9.6b runs after npm publish, the worst place to find a missing file.
+if [ ! -f "$RELEASE_LIB_DIR/website-sync.sh" ]; then
+  echo -e "${RED}scripts/release-lib/website-sync.sh missing -- refusing to run a release from an incomplete checkout${NC}"
+  exit 1
+fi
+. "$RELEASE_LIB_DIR/website-sync.sh"
+
 # Quick 261002-5v9 (navigator ruling 2026-10-02): the release-cut listener
 # is CALLED at Step 0.55 (Theo leg) and Step 9.6c (website leg). Checked
 # here for the same reason as the libraries above: a missing script found
@@ -505,7 +514,7 @@ if [ "$DRY_RUN" = "1" ]; then
     echo "              ${YELLOW}--minisite engaged: would sync install minisite to v$NEW_VERSION (vercel-CLI deploy)${NC}"
   fi
   echo "  Step 9.6b : sync official Mindrian website (mindrian-os.com) FALLBACK_VERSION to v$NEW_VERSION (HARD lockstep, git-push deploy)"
-  echo "              WEBSITE_DIR resolution -> sed src/lib/version.ts -> grep verify -> git push origin main -> live-poll mindrian-os.com"
+  echo "              WEBSITE_DIR resolution -> temporary worktree of origin/main -> sed src/lib/version.ts -> grep verify -> git push origin HEAD:main -> require the commit on origin/main (red-line failure otherwise) -> live-poll mindrian-os.com"
   if [ "$NO_WEBSITE" = "1" ]; then
     echo "              ${YELLOW}--no-website opt-out engaged (audit-logged; mindrian-os.com NOT bumped)${NC}"
   fi
@@ -1383,6 +1392,10 @@ fi
 #   - If origin remote missing: HARD ABORT with `git remote add origin` recovery
 #   - sed failure: snapshot-then-rollback via .bak files; HARD ABORT
 #   - git push failure: HARD ABORT
+#   - the commit is made on a temporary worktree of origin/main (never on the
+#     checkout's own branch) and must be on origin/main after the push, or the
+#     step prints a red line and HARD ABORTs (quick 261215-w5s,
+#     scripts/release-lib/website-sync.sh)
 #   - Live-poll MINDRIAN_WEBSITE_URL (default https://mindrian-os.com/)
 #   - $MINDRIAN_WEBSITE_POLL_TIMEOUT_S (default 240, longer than install-site
 #     since Next.js builds take longer than the install-site's static build)
@@ -1421,59 +1434,20 @@ else
   fi
 
   if [ "$DRY_RUN" = "1" ]; then
-    echo "  [DRY RUN] would HARD-bump FALLBACK_VERSION to \"v$NEW_VERSION\" in:"
-    echo "    $WEBSITE_DIR/src/lib/version.ts"
-    echo "  [DRY RUN] would git commit + git push origin main + live-poll $WEBSITE_URL"
+    mos_website_sync "$WEBSITE_DIR" "$NEW_VERSION" 1 || true
+    echo "  [DRY RUN] would live-poll $WEBSITE_URL after the push"
   else
     ORIG_DIR="$PWD"
-    cd "$WEBSITE_DIR"
-
-    if ! git remote get-url origin >/dev/null 2>&1; then
-      echo -e "${RED}  x $WEBSITE_DIR has no 'origin' remote configured.${NC}"
-      echo "    Recovery: cd $WEBSITE_DIR && git remote add origin https://github.com/jsagir/mindrian-website.git && git push -u origin main"
-      echo "    Or pass --no-minisite for an emergency release (audit-logged)."
-      cd "$ORIG_DIR"
+    # Quick 261215-w5s: the bump is committed on a temporary worktree of origin/main, pushed to
+    # origin main, then verified on origin/main. The old code committed in the website checkout on
+    # whatever branch it was on (book-site at beta.105 to beta.111), so the push printed
+    # "Everything up-to-date" and 4 releases never reached the website. A commit that is not on
+    # origin/main after the push is now a red-line failure (same HARD semantics as a push failure).
+    if ! mos_website_sync "$WEBSITE_DIR" "$NEW_VERSION" 0; then
+      echo -e "${RED}  x STEP 9.6b FAILED: mindrian-os.com FALLBACK_VERSION is NOT on origin/main for v$NEW_VERSION${NC}"
+      echo "    npm publish already happened. Fix the website repo, then bump it by hand on origin/main:"
+      echo "      cd $WEBSITE_DIR && git fetch origin && git worktree add --detach /tmp/ws origin/main"
       exit 1
-    fi
-
-    # Snapshot pre-sed state for rollback on grep mismatch.
-    cp src/lib/version.ts src/lib/version.ts.bak
-
-    # Line-anchored CONTENT-based sed targeting the FALLBACK_VERSION constant.
-    # Pattern: `export const FALLBACK_VERSION = "v<semver>";`
-    # The constant is documented as offline-fallback-only -- the npm resolver
-    # is the primary source -- but the offline build and brief windows before
-    # ISR revalidates still surface this value to visitors.
-    sed -i -E "s@export const FALLBACK_VERSION = \"v[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc|next)\.[0-9]+)?\";@export const FALLBACK_VERSION = \"v$NEW_VERSION\";@g" src/lib/version.ts || {
-      echo -e "${RED}  x sed on src/lib/version.ts failed${NC}"
-      mv src/lib/version.ts.bak src/lib/version.ts
-      cd "$ORIG_DIR"; exit 1
-    }
-
-    # Grep verify: the new FALLBACK_VERSION must be present.
-    if ! grep -qE "^export const FALLBACK_VERSION = \"v$NEW_VERSION\";" src/lib/version.ts; then
-      echo -e "${RED}  x website FALLBACK_VERSION bump verification failed (v$NEW_VERSION not present after sed); rolling back.${NC}"
-      mv src/lib/version.ts.bak src/lib/version.ts
-      cd "$ORIG_DIR"; exit 1
-    fi
-    rm -f src/lib/version.ts.bak
-
-    # Commit + push (Vercel auto-deploys on push via GitHub integration).
-    git add src/lib/version.ts
-    if git diff --cached --quiet; then
-      echo "  -> website FALLBACK_VERSION already at v$NEW_VERSION (no changes; will still verify live-poll)"
-    else
-      git commit --no-verify -m "chore: sync website FALLBACK_VERSION to v$NEW_VERSION" >/dev/null 2>&1 || {
-        echo -e "${RED}  x website commit failed${NC}"
-        cd "$ORIG_DIR"; exit 1
-      }
-      echo "  -> website committed locally: $(git log -1 --pretty=format:'%h %s')"
-    fi
-    if ! git push origin main 2>&1; then
-      echo -e "${RED}  x website git push origin main failed${NC}"
-      echo "    The bump commit is LOCAL but not pushed. Recover manually:"
-      echo "      cd $WEBSITE_DIR && git push origin main"
-      cd "$ORIG_DIR"; exit 1
     fi
     echo "  -> website pushed: Vercel auto-deploy triggered (build time ~2-4 min)"
 

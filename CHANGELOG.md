@@ -3,6 +3,10 @@
 ### Added
 - 
 
+### Fixed
+- **Release: Python caches stay out of the npm package.** `package.json` "files" now excludes every `__pycache__` folder and every `.pyc` file, so the pack-tracked gate no longer stops a cut on a local `scripts/lib/__pycache__` file (`tests/test-release-pack-no-pycache.cjs`).
+- **Release: the website version bump reaches the live site.** Step 9.6b commits the FALLBACK_VERSION bump on a temporary worktree of origin/main, pushes it, and checks that the commit is on origin/main; a miss is a red-line failure. Before, the bump went to whatever branch the website checkout was on, so beta.105 to beta.111 never reached the site (`scripts/release-lib/website-sync.sh`, `tests/test-release-website-sync-branch.cjs`).
+
 ## [2.0.0-beta.111] - 2026-12-15
 
 This release brings Theo's claims about a method into Larry's answer.

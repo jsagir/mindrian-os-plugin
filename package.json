@@ -60,6 +60,8 @@
     "!lib/render/*.test.cjs",
     "!lib/vault/*.test.cjs",
     "!lib/workflow/*.test.cjs",
+    "!**/__pycache__",
+    "!**/*.pyc",
     "README.md",
     "LICENSE",
     "CHANGELOG.md"
