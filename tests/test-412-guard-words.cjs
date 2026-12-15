@@ -23,6 +23,8 @@
  *   G4   bit true: shape, extra key, need_text_refused.
  *   G5   JOBK-39 guard half: the find_bottlenecks, find_whitespace and
  *        persona_card rows.
+ *   G6   the committed switch stays false.
+ *   G7   trippedBy categories for the new codes.
  *
  * Generic methodology words only. No room text. No em dash and no en dash.
  */
@@ -365,6 +367,18 @@ test('G5 JOBK-39: find_bottlenecks, find_whitespace and persona_card rows', () =
   const committed = cls({ hat: 'white', question: NEED }, P, bound());
   isBlock(committed, 'schema_invalid', 'G5 committed pin');
   assert.equal(committed.code, 'hat', 'G5 committed pin code');
+});
+
+test('G7 trippedBy names a fixed category for every step 1f and needTextVerdict code', () => {
+  const t = (v) => g.trippedBy(v).code;
+  assert.equal(t({ verdict: 'block', class: 'need_text_with_shape' }), 'unexpected_key');
+  assert.equal(t({ verdict: 'block', class: 'need_text_empty' }), 'empty_payload');
+  assert.equal(t({ verdict: 'block', class: 'need_text_over_cap' }), 'question_too_long');
+  assert.equal(t({ verdict: 'block', class: 'schema_invalid', code: 'hat' }), 'param_out_of_range');
+  assert.equal(t({ verdict: 'block', class: 'schema_invalid', code: 'archetype' }), 'param_out_of_range');
+  for (const c of ['need_text_script', 'need_text_confidential', 'need_text_name']) {
+    assert.ok(Object.prototype.hasOwnProperty.call(g.TRIP_CATEGORIES, t({ verdict: 'block', class: c })), c);
+  }
 });
 
 test('G6 the switch stays false in the committed module', () => {

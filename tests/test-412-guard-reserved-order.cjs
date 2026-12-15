@@ -240,10 +240,18 @@ test('R3 step 0d with the words_leg bit on', () => {
   const d = v({ question: q, need_text: true }, 'mcp__plugin_mos_mindrian-brain__brain_ask');
   assert.ok(!/^need_text_/.test(String(d.class)), 'R3 shim without wire is not blocked by 0d: ' + JSON.stringify(d));
   assert.equal(d.need_text, true, 'R3 the verdict carries the need-text mark: ' + JSON.stringify(d));
-  // The mark does not change the verdict of the question itself.
+  // Plan 412-07 re-pin (design 5.1 "Step 1f" and needTextVerdict check 9,
+  // OR-412-3): a marked question is decided by step 1f, not by today's flow.
+  // With no bound room it is room_check_unavailable; with a bound room and a
+  // clean need it allows need_text. The unmarked question keeps today's flow.
+  assert.equal(d.verdict, 'block', 'R3 marked, no room: ' + JSON.stringify(d));
+  assert.equal(d.class, 'room_check_unavailable', 'R3 marked, no room class: ' + JSON.stringify(d));
+  const dBound = v({ question: q, need_text: true }, 'mcp__plugin_mos_mindrian-brain__brain_ask', { roomStatus: 'bound', lexicon: { ok: true, entries: [] } });
+  assert.equal(dBound.verdict, 'allow', 'R3 marked, bound room: ' + JSON.stringify(dBound));
+  assert.equal(dBound.class, 'need_text', 'R3 marked, bound room class: ' + JSON.stringify(dBound));
+  assert.equal(dBound.need_text, true, 'R3 marked, bound room mark');
   const plain = v({ question: q }, 'mcp__plugin_mos_mindrian-brain__brain_ask');
-  assert.equal(d.verdict, plain.verdict);
-  assert.equal(d.class, plain.class);
+  assert.notEqual(plain.class, 'need_text', 'R3 the unmarked question keeps today\'s flow: ' + JSON.stringify(plain));
   assert.equal(plain.need_text, undefined, 'R3 no mark without need_text');
   // need_text on other tools is refused after the bit check.
   const e = v({ query: 'jobs to be done', need_text: true }, 'brain_search');
