@@ -37,6 +37,8 @@
  *        (h) overlapping checks share 1 read; a stale read does not fill a reset cache
  *        (i) a 403 or a 429 -> health_unreachable after exactly 1 request
  *        (j) a cold session with a slow initialize stops near 1500 ms
+ *        (k) a redirected reply -> health_unreachable; the redirect target gets 0 requests
+ *        (l) an MCP isError result -> health_unreachable; plain callTool is unchanged
  *
  * No room text. theo_health is a generic health read.
  */
@@ -324,4 +326,43 @@ test('D9j a cold session whose initialize is slow stops near 1500 ms (codex roun
     if (typeof slow.closeAllConnections === 'function') slow.closeAllConnections();
     await new Promise((r) => slow.close(() => r()));
   }
+});
+
+test('D9k a redirected theo_health reply gives health_unreachable and the other origin gets nothing (codex round 2 M4)', async () => {
+  const http = require('node:http');
+  let otherHits = 0;
+  const other = http.createServer((req, res) => {
+    otherHits += 1;
+    req.resume();
+    req.on('end', () => {
+      res.writeHead(200, { 'Content-Type': 'text/event-stream' });
+      res.end(sse(HATT));
+    });
+  });
+  await new Promise((r) => other.listen(0, '127.0.0.1', r));
+  const otherUrl = 'http://127.0.0.1:' + other.address().port + '/mcp';
+  try {
+    useLocal(undefined, { status: 307, headers: { Location: otherUrl }, body: '' });
+    const r = await b._destinationCheckCached();
+    assert.deepEqual({ ok: r.ok, reason: r.reason }, { ok: false, reason: 'health_unreachable' });
+    assert.equal(S.getToolCallCount(), 1, 'one read, no retry');
+    assert.equal(otherHits, 0, 'the redirect target is never contacted');
+  } finally {
+    if (typeof other.closeAllConnections === 'function') other.closeAllConnections();
+    await new Promise((r) => other.close(() => r()));
+  }
+});
+
+test('D9l an MCP tool error result gives health_unreachable; plain callTool keeps its contract (codex round 2 M3)', async () => {
+  const errBody = (content) => 'data: ' + JSON.stringify({ jsonrpc: '2.0', id: 1, result: { isError: true, content: [{ type: 'text', text: content }] } }) + '\n';
+  useLocal(undefined, { status: 200, body: errBody(JSON.stringify(HATT)) });
+  let r = await b._destinationCheckCached();
+  assert.deepEqual({ ok: r.ok, reason: r.reason }, { ok: false, reason: 'health_unreachable' }, 'isError with an attested-shaped body');
+  useLocal(undefined, { status: 200, body: errBody('Error: theo_health failed') });
+  r = await b._destinationCheckCached();
+  assert.deepEqual({ ok: r.ok, reason: r.reason }, { ok: false, reason: 'health_unreachable' }, 'isError with a message');
+  // Every other caller keeps the old return: the content of an error result.
+  useLocal(undefined, { status: 200, body: errBody(JSON.stringify({ served_as: 'hosted' })) });
+  const plain = await b.callTool('theo_health', {});
+  assert.equal(plain && plain.served_as, 'hosted', 'callTool without the option is unchanged');
 });
