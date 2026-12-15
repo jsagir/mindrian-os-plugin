@@ -19,6 +19,7 @@
  *   G1c  switch true (test seam only): callTool returns egress_blocked with 0
  *        requests, and the hook exits 2.
  *   G2   JOBK-23: needTextVerdict, every check in order.
+ *   G2b  Codex round 1 B1: normalized variants meet checks 7 to 11.
  *   G3   NB2: needTextVerdict never calls the object scanner.
  *   G4   bit true: shape, extra key, need_text_refused.
  *   G5   JOBK-39 guard half: the find_bottlenecks, find_whitespace and
@@ -275,6 +276,26 @@ test('G2 JOBK-23: needTextVerdict runs its checks in order on the bare string', 
   setBits({ job_key_channel: false, words_leg: false });
   for (const [label, text, extra] of G2_CASES) isBlock(ntv(text, extra), 'need_text_inactive', 'G2 bit off ' + label);
   isBlock(ntv(NEED), 'need_text_inactive', 'G2 bit off canonical');
+});
+
+// Codex round 1 B1: checks 7 to 11 also see the normalized text (NFKC, format
+// characters stripped), the view theoVerdict uses at check 12, so a
+// zero-width or fullwidth variant cannot reach the grammar relaxation.
+test('G2b Codex B1: a zero-width or fullwidth variant meets checks 7 to 11', () => {
+  setBits({ job_key_channel: false, words_leg: true });
+  const cases = [
+    ['zero-width secret', 'se\u200bcret pricing', 'need_text_confidential'],
+    ['fullwidth secret', '\uff53\uff45\uff43\uff52\uff45\uff54 pricing', 'need_text_confidential'],
+    ['zero-width confidential', 'our confi\u200bdential launch plan', 'need_text_confidential'],
+    ['zero-width name', 'I need to ask Da\u200bna Whit\u200bfield about the market', 'need_text_name'],
+    ['fullwidth name', 'I need to ask \uff24\uff41\uff4e\uff41 Whitfield about the market', 'need_text_name'],
+    ['zero-width room word', 'how do I price cop\u200bper meadow', 'room_content'],
+  ];
+  for (const [label, text, want] of cases) {
+    isBlock(ntv(text), want, 'G2b ' + label);
+    isBlock(cls({ question: text }, 'mcp__theo__find_bottlenecks', bound()), want, 'G2b classify ' + label);
+  }
+  isAllowNeed(ntv('I need to show investors the market\u200b is real'), 'G2b a zero-width in a clean need');
 });
 
 test('G3 NB2: needTextVerdict never calls the object scanner', () => {
