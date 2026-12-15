@@ -39,6 +39,14 @@ const HOOK = path.join(ROOT, 'scripts', 'part8-egress-guard-hook.cjs');
 
 const guard = require(GUARD);
 
+// Quick 261215-q02 (owner ruling 2026-12-15, "do not block anything"): the
+// hook now exits 0 on every guard verdict (except a Brain write) and writes 1
+// disclosure line. The spawned hooks get a temporary HOME (HOOK_HOME) so the
+// lines never go to the real log; this process keeps its HOME because the
+// live tool-name enumeration reads it.
+const p8 = require('./helpers/part8-log-only.cjs');
+const HOOK_HOME = fs.mkdtempSync(path.join(require('os').tmpdir(), 'fda-hook-home-'));
+
 const FIND = 'mcp__plugin_mos_mindrian-brain__find_connections';
 const TAX = 'mcp__plugin_mos_mindrian-brain__taxonomy_ladder';
 
@@ -275,16 +283,17 @@ function buildLexiconRoom369207() {
 }
 
 function spawnHook369207(hookPath, toolName, question, roomDir) {
-  const env = Object.assign({}, process.env, { PART8_FORCE_BRAIN_AVAILABLE: '1' });
+  const env = Object.assign({}, process.env, { PART8_FORCE_BRAIN_AVAILABLE: '1', HOME: HOOK_HOME, USERPROFILE: HOOK_HOME });
   delete env.CLAUDE_ACTIVE_ROOM;
   if (roomDir) env.CLAUDE_ACTIVE_ROOM = roomDir;
+  const linesBefore = p8.disclosureLines(HOOK_HOME).length;
   const r = require('node:child_process').spawnSync(process.execPath, [hookPath], {
     input: JSON.stringify({ tool_name: toolName, tool_input: { question: question }, session_id: 't3692-07', cwd: roomDir || process.cwd() }),
     env: env,
     encoding: 'utf8',
     timeout: 8000,
   });
-  return { status: r.status, stderr: r.stderr || '' };
+  return { status: r.status, stderr: r.stderr || '', lines: p8.disclosureLines(HOOK_HOME).slice(linesBefore) };
 }
 
 function legs369207(guard, hookPath, askTool) {
@@ -304,17 +313,22 @@ function legs369207(guard, hookPath, askTool) {
     const roomV = guard.classify({ question: ROOM_QUESTION_369207 }, { toolName: askTool, roomDir: room.roomDir });
     t(roomV && roomV.verdict === 'block' && roomV.class === 'room_content' && roomV.token_class === 'room_term',
       'room content blocked (369.2 CODE-07): bound-room term must block room_content/room_term, got ' + JSON.stringify(roomV));
+    // Quick 261215-q02 (log-only): was "hook exit 2 with stderr". The hook now
+    // exits 0 with no Part 8 text and writes 1 room_content room_term line.
     const roomHook = spawnHook369207(hookPath, askTool, ROOM_QUESTION_369207, room.roomDir);
-    t(roomHook.status === 2 && roomHook.stderr.trim().length > 0,
-      'room content blocked (369.2 CODE-07): hook exit 2 with stderr, got ' + roomHook.status + ' stderr=' + JSON.stringify(roomHook.stderr));
-    t(roomHook.stderr.toLowerCase().indexOf(ROOM_TERM_369207) === -1,
-      'room content blocked (369.2 CODE-07): the refusal must not echo the room term, got ' + JSON.stringify(roomHook.stderr));
+    t(p8.hookProceeded(roomHook) && roomHook.lines.length === 1 && / hook brain_ask block room_content room_term proceeded$/.test(roomHook.lines[0]),
+      'room content (369.2 CODE-07, log-only 261215-q02): hook exit 0, no Part 8 text, 1 room_content room_term line, got ' + roomHook.status + ' lines=' + JSON.stringify(roomHook.lines));
+    t((roomHook.stderr + roomHook.lines.join('\n')).toLowerCase().indexOf(ROOM_TERM_369207) === -1,
+      'room content (369.2 CODE-07): stderr and the line must not echo the room term, got ' + JSON.stringify(roomHook.stderr));
     const canaryQ = 'Which framework fits ' + CANARY_369207 + '?';
     const canaryV = guard.classify({ question: canaryQ }, { toolName: askTool, roomDir: null });
     t(canaryV && canaryV.verdict === 'block' && canaryV.token_class === 'identifier',
       'room content blocked (369.2 CODE-07): ' + CANARY_369207 + ' must block with token_class identifier, got ' + JSON.stringify(canaryV));
+    // Quick 261215-q02 (log-only): was "hook exit 2". Now exit 0 and 1 line
+    // with token class identifier, no canary byte.
     const canaryHook = spawnHook369207(hookPath, askTool, canaryQ, null);
-    t(canaryHook.status === 2, 'room content blocked (369.2 CODE-07): ' + CANARY_369207 + ' hook exit 2, got ' + canaryHook.status);
+    t(p8.hookProceeded(canaryHook) && canaryHook.lines.length === 1 && / block \S+ identifier proceeded$/.test(canaryHook.lines[0]) && canaryHook.lines[0].indexOf(CANARY_369207) === -1,
+      'room content (369.2 CODE-07, log-only 261215-q02): ' + CANARY_369207 + ' hook exit 0 and 1 identifier line, got ' + canaryHook.status + ' lines=' + JSON.stringify(canaryHook.lines));
   } finally {
     room.cleanup();
   }
@@ -322,9 +336,10 @@ function legs369207(guard, hookPath, askTool) {
 }
 
 function runHook(stdin, extraEnv) {
-  const env = Object.assign({}, process.env, extraEnv || {});
+  const env = Object.assign({}, process.env, { HOME: HOOK_HOME, USERPROFILE: HOOK_HOME }, extraEnv || {});
+  const linesBefore = p8.disclosureLines(HOOK_HOME).length;
   const res = spawnSync(process.execPath, [HOOK], { input: stdin, env: env, encoding: 'utf8' });
-  return { status: res.status, stderr: res.stderr || '' };
+  return { status: res.status, stderr: res.stderr || '', lines: p8.disclosureLines(HOOK_HOME).slice(linesBefore) };
 }
 
 async function hookLeg() {
@@ -384,11 +399,14 @@ async function hookLeg() {
     tool_input: { from: 'jane@startup.com', to: 'SWOT' },
     session_id: 'p260906-fda-b',
   });
+  // Quick 261215-q02 (log-only): was "exit 2 with gate text on stderr". The
+  // hook now exits 0 with no Part 8 text; the CONTENT-SET verdict is in the 1
+  // disclosure line (block content_set), with no payload byte.
   const b = runHook(dirty, { PART8_FORCE_BRAIN_AVAILABLE: '1' });
-  ok(b.status === 2, 'HOOK B: a content-carrying find_connections call must still exit 2, got ' + b.status);
-  ok(b.stderr && b.stderr.trim().length > 0, 'HOOK B: a block must carry gate text on stderr');
-  const firstLine = (b.stderr.split('\n')[0] || '').trim();
-  console.log('A1 EVIDENCE (CONTENT-SET block, stderr line 1): ' + firstLine);
+  ok(p8.hookProceeded(b), 'HOOK B: a content-carrying find_connections call now exits 0 with no Part 8 text (log-only, 261215-q02), got ' + b.status);
+  ok(b.lines.length === 1 && / hook find_connections block content_set none proceeded$/.test(b.lines[0]) && b.lines[0].indexOf('jane') === -1,
+    'HOOK B: 1 disclosure line "hook find_connections block content_set", got ' + JSON.stringify(b.lines));
+  console.log('A1 EVIDENCE (CONTENT-SET verdict, disclosure line): ' + b.lines[0]);
 
   // Case C: same shape, wrong tool name. This claim ("the shape must not
   // travel across tool names") is really a CLASSIFIER claim, and it still

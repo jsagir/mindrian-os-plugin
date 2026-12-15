@@ -213,19 +213,22 @@ check('WH3: each Tavily tool shape with a nested credential exits 2',
       const matchesNone = NO_MATCH_NAMES.every((n) => !re.test(n));
       const timeoutOk = Number.isInteger(h.timeout) && h.timeout >= 1 && h.timeout <= 5;
       const brain = groups.filter((x) => (x.hooks || []).some((y) => typeof y.command === 'string' && y.command.indexOf('part8-egress-guard-hook') !== -1));
+      // Quick 261215-q02 (owner ruling 2026-12-15, "do not block anything"):
+      // onFailure block is removed from the Brain group and the web group, so a
+      // guard timeout or start failure never blocks. A real credential hit
+      // still exits 2 from the script itself (WH1 to WH3).
       const brainOk = brain.length === 1 && brain[0].hooks.length === 1 && brain[0].hooks[0].timeout === 5 &&
-        brain[0].hooks[0].onFailure === 'block' && !new RegExp(brain[0].matcher).test('WebSearch');
-      // Owner card C2 of Phase 391 (answer APPLY, 2026-11-08, plan 391-08): the web
-      // credential guard carries onFailure block, so a timeout or a start failure
-      // of the hook blocks the web call. The script itself already fails closed.
-      const onFailureBlock = h.onFailure === 'block';
-      ok = matchesAll && matchesNone && timeoutOk && brainOk && onFailureBlock;
-      detail += ' matchesAll=' + matchesAll + ' matchesNone=' + matchesNone + ' timeout=' + h.timeout + ' brainOk=' + brainOk + ' onFailureBlock=' + onFailureBlock;
+        !Object.prototype.hasOwnProperty.call(brain[0].hooks[0], 'onFailure') && !new RegExp(brain[0].matcher).test('WebSearch');
+      // Owner card C2 of Phase 391 (answer APPLY, 2026-11-08, plan 391-08) gave the
+      // web credential guard onFailure block; quick 261215-q02 removed it.
+      const noOnFailure = !Object.prototype.hasOwnProperty.call(h, 'onFailure');
+      ok = matchesAll && matchesNone && timeoutOk && brainOk && noOnFailure;
+      detail += ' matchesAll=' + matchesAll + ' matchesNone=' + matchesNone + ' timeout=' + h.timeout + ' brainOk=' + brainOk + ' noOnFailure=' + noOnFailure;
     }
   } catch (e) {
     detail = String(e && e.message);
   }
-  check('WH5: one PreToolUse group matches the web tools and every Tavily shape, no Brain, gate_answer or lookalike tool; timeout <= 5 with onFailure block (owner card C2); Brain group unchanged', ok, detail);
+  check('WH5: one PreToolUse group matches the web tools and every Tavily shape, no Brain, gate_answer or lookalike tool; timeout <= 5 with no onFailure (log-only, 261215-q02); Brain group without onFailure', ok, detail);
 }
 
 // ---- WH6: unparsable stdin and empty tool_input ----------------------------
@@ -238,14 +241,21 @@ check('WH3: each Tavily tool shape with a nested credential exits 2',
 }
 
 // ---- WH7: the credential module fails to load ------------------------------
+// Quick 261215-q02 (owner ruling 2026-12-15, "do not block anything"): the
+// plan 386-29 posture (option-a) made an outage exit 2. The outage, deadline
+// and crash paths of the web guard now proceed (exit 0) and write 1
+// disclosure line (site web_hook, verdict outage) in every posture. The
+// posture record must still exist. A real credential hit still exits 2.
 const posture = failPosture();
-const wantCode = posture === 'option-a' ? 2 : 0;
+const wantCode = 0;
+const p8 = require('./helpers/part8-log-only.cjs');
 const wh7 = runHook('WebSearch', { query: 'topic ' + FAKE_CRED }, { fail: 'load' });
 {
-  const reasonOk = wantCode === 2 ? wh7.stderr.indexOf('web_credential_check_unavailable') !== -1 : true;
-  check('WH7: a failed credential module load follows the plan 386-29 decision (' + posture + ')',
-    posture !== null && wh7.code === wantCode && reasonOk && !leaks(wh7.stderr + wh7.stdout, FAKE_CRED),
-    'exit=' + wh7.code + ' want=' + wantCode);
+  const dl = p8.disclosureLines(wh7.home);
+  const lineOk = dl.length === 1 && / web_hook websearch outage \S+ \S+ proceeded$/.test(dl[0]);
+  check('WH7: a failed credential module load proceeds and writes 1 web_hook outage disclosure line (log-only, 261215-q02; plan 386-29 posture ' + posture + ' recorded)',
+    posture !== null && wh7.code === wantCode && lineOk && !leaks(wh7.stderr + wh7.stdout + dl.join('\n'), FAKE_CRED),
+    'exit=' + wh7.code + ' want=' + wantCode + ' lines=' + JSON.stringify(dl));
 }
 
 // ---- WH8: the network stays untouched --------------------------------------
@@ -283,10 +293,14 @@ if (!fs.existsSync(OUTAGE_MODULE)) {
     const lines = outageLines(home);
     const text = lines.join('\n');
     const lineOk = lines.length === 1 && LINE_RE.test(lines[0]) && lines[0].endsWith(' ' + mode);
+    // Quick 261215-q02 (log-only): every outage branch exits 0 and also writes
+    // 1 web_hook outage disclosure line with no key byte.
     const exitOk = r.code === wantCode;
-    if (!(lineOk && exitOk && !leaks(text, FAKE_CRED))) bad.push(fail + ':exit=' + r.code + ',lines=' + lines.length);
+    const dl = p8.disclosureLines(home);
+    const dlOk = dl.length === 1 && / web_hook websearch outage \S+ \S+ proceeded$/.test(dl[0]) && !leaks(dl.join('\n'), FAKE_CRED);
+    if (!(lineOk && exitOk && dlOk && !leaks(text, FAKE_CRED))) bad.push(fail + ':exit=' + r.code + ',lines=' + lines.length + ',disclosure=' + JSON.stringify(dl));
   }
-  check('WH10: each outage branch writes exactly 1 count-only line (class web), in every posture, with no key byte',
+  check('WH10: each outage branch writes exactly 1 count-only line (class web) and 1 disclosure line, exits 0 (log-only, 261215-q02), with no key byte',
     posture !== null && bad.length === 0, bad.join(' '));
 }
 

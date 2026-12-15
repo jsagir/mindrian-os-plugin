@@ -318,18 +318,20 @@ check('A4b the dispatcher CHECKS hold the six removed scripts with their argv', 
   });
 });
 
-check('A5 only the three guard hooks have onFailure, and it is exactly "block"', () => {
+check('A5 no hook has onFailure; the three guard hooks are each wired once (log-only, 261215-q02)', () => {
   // Owner card C2 of Phase 391 (answer APPLY, 2026-11-08, plan 391-08) added the web
   // credential guard to the Part 8 egress guard. Phase 400.2.1 (owner ruling 2026-11-26,
   // "Fail closed, plus an off switch") added the persona reader search guard. No observer
-  // hook carries the key.
+  // hook carries the key. Quick 261215-q02 (owner ruling 2026-12-15, "do not block
+  // anything"): onFailure block is removed from the three guard entries, so a guard
+  // timeout or crash never blocks. No entry carries an onFailure key now.
   const withKey = entries.filter((e) => Object.prototype.hasOwnProperty.call(e.h, 'onFailure'));
   for (const tail of ['part8-egress-guard-hook.cjs', 'web-credential-guard-hook.cjs', 'persona-reader-search-guard-hook.cjs']) {
     const guard = entries.filter((e) => e.h.command.indexOf(tail) !== -1);
     must(guard.length === 1, tail + ' entries: ' + guard.length);
-    must(guard[0].h.onFailure === 'block', tail + ' onFailure is ' + JSON.stringify(guard[0].h.onFailure));
+    must(!Object.prototype.hasOwnProperty.call(guard[0].h, 'onFailure'), tail + ' onFailure is ' + JSON.stringify(guard[0].h.onFailure));
   }
-  must(withKey.length === 3, 'entries with an onFailure key: ' + withKey.length);
+  must(withKey.length === 0, 'entries with an onFailure key: ' + withKey.length);
 });
 
 check('A5b P370 the review contract hook: Write matcher, timeout 3, no onFailure, budget far below the timeout', () => {
@@ -348,13 +350,14 @@ check('A5b P370 the review contract hook: Write matcher, timeout 3, no onFailure
 // on 2026-11-26 (three runs, n=10 to 20, WSL2), recorded in 400.2.1-RESEARCH.md; tests/test-40021-reader-search-hook.cjs
 // H9 measures it again on every run. The margin is five times, not ten: the worst case reads about 3 MiB of text.
 const HOOK_BUDGET_READER_MS = 1000;
-check('A5c P40021 the reader search guard: WebSearch and WebFetch matcher, timeout 5, onFailure block, budget far below the timeout', () => {
+check('A5c P40021 the reader search guard: WebSearch and WebFetch matcher, timeout 5, no onFailure (log-only, 261215-q02), budget far below the timeout', () => {
   const hit = entries.filter((e) => e.h.command.indexOf('persona-reader-search-guard-hook.cjs') !== -1);
   must(hit.length === 1, 'reader search guard entries: ' + hit.length);
   must(hit[0].event === 'PreToolUse', 'event is ' + hit[0].event);
   must(hit[0].group.matcher === '^(?:WebSearch|WebFetch)$', 'matcher is ' + hit[0].group.matcher);
   must(hit[0].h.timeout === 5, 'timeout is ' + hit[0].h.timeout);
-  must(hit[0].h.onFailure === 'block', 'onFailure is ' + JSON.stringify(hit[0].h.onFailure));
+  // Quick 261215-q02: onFailure block removed (a guard timeout never blocks).
+  must(!Object.prototype.hasOwnProperty.call(hit[0].h, 'onFailure'), 'onFailure is ' + JSON.stringify(hit[0].h.onFailure));
   must(5 * HOOK_BUDGET_READER_MS <= hit[0].h.timeout * 1000,
     'five times the reader budget (' + (5 * HOOK_BUDGET_READER_MS) + ' ms) exceeds the timeout (' + (hit[0].h.timeout * 1000) + ' ms)');
 });
