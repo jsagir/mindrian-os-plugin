@@ -24,16 +24,19 @@
  *   D4   nest_no_forwarding.attested false -> not_attested
  *   D5   the recorded 7e28c4ad health -> not_attested (E9 negative half)
  *   D6   nest_no_forwarding.build_sha not equal to build_stamp.sha -> attestation_sha
- *   D7   null or non-object health -> health_unreachable
+ *   D7   null, non-object, non-plain health or a transport sentinel -> health_unreachable
  *   D8   the attested fixture and the hosted origin -> ok
  *   D9   the cached check against a local server set as the hosted origin
  *        (a) 2 checks within 60 s make 1 theo_health request
- *        (b) a pass older than 60 s is re-read
- *        (c) a fail is cached 60 s, then re-read
- *        (d) a reply delayed past 1500 ms -> health_unreachable
+ *        (b) a pass is re-read at exactly 60,000 ms and replaced (pass to fail)
+ *        (c) a fail is cached 60 s, then re-read and replaced (fail to pass)
+ *        (d) a reply delayed past 1500 ms -> health_unreachable near 1500 ms
  *        (e) a 500 -> health_unreachable after exactly 1 request
  *        (f) the default hosted origin with an overridden brainUrl -> origin, 0 requests
- *        (g) the capped read options are in the source
+ *        (g) the capped read options are passed to callTool
+ *        (h) overlapping checks share 1 read; a stale read does not fill a reset cache
+ *        (i) a 403 or a 429 -> health_unreachable after exactly 1 request
+ *        (j) a cold session with a slow initialize stops near 1500 ms
  *
  * No room text. theo_health is a generic health read.
  */
@@ -147,10 +150,25 @@ test('D6 an attestation for another build fails attestation_sha', () => {
   assert.deepEqual(verdict(h, HOSTED), { ok: false, reason: 'attestation_sha' });
 });
 
-test('D7 a null or non-object health fails health_unreachable', () => {
+
+test('D7 a null, non-object or non-plain health fails health_unreachable', () => {
   for (const h of [null, undefined, 'ok', 7, [], [HATT]]) {
     assert.deepEqual(verdict(h, HOSTED), { ok: false, reason: 'health_unreachable' }, 'health ' + JSON.stringify(h));
   }
+  // Codex round 1 m3: a class instance or an object that inherits the
+  // attested fields is not a plain JSON object.
+  class Health { constructor() { Object.assign(this, clone(HATT)); } }
+  assert.deepEqual(verdict(new Health(), HOSTED), { ok: false, reason: 'health_unreachable' });
+  assert.deepEqual(verdict(Object.create(clone(HATT)), HOSTED), { ok: false, reason: 'health_unreachable' });
+  const inheritedStamp = clone(HATT);
+  inheritedStamp.build_stamp = Object.create({ sha: HATT.build_stamp.sha, dirty: false });
+  assert.deepEqual(verdict(inheritedStamp, HOSTED), { ok: false, reason: 'dirty' }, 'an inherited dirty flag does not count');
+  // A transport sentinel (callTool error objects) is not a health payload.
+  for (const code of ['tier_denied', 'rate_limited', 'egress_blocked']) {
+    assert.deepEqual(verdict({ error: code, tool: 'theo_health', message: 'x' }, HOSTED), { ok: false, reason: 'health_unreachable' }, code);
+  }
+  const withError = clone(HATT); withError.error = 'rate_limited';
+  assert.deepEqual(verdict(withError, HOSTED), { ok: false, reason: 'health_unreachable' }, 'an error key marks a sentinel');
 });
 
 test('D8 the attested fixture and the hosted origin pass', () => {
@@ -162,44 +180,49 @@ test('D8 the attested fixture and the hosted origin pass', () => {
 test('D9a 2 checks within 60 s make 1 theo_health request', async () => {
   useLocal(HATT);
   const r1 = await b._destinationCheckCached();
-  clock += 59_000;
+  clock += 59_999;
   const r2 = await b._destinationCheckCached();
   assert.equal(r1.ok, true, 'first check passes: ' + JSON.stringify(r1));
   assert.equal(r2.ok, true);
   assert.equal(S.getToolCallCount(), 1);
 });
 
-test('D9b a pass older than 60 s is re-read', async () => {
+test('D9b a pass at 60 s is re-read and replaced by the new verdict', async () => {
   useLocal(HATT);
-  await b._destinationCheckCached();
-  clock += 60_001;
+  assert.equal((await b._destinationCheckCached()).ok, true);
+  S.setToolReplies({ theo_health: { status: 200, body: sse(H7E) } });
+  clock += 59_999;
+  assert.equal((await b._destinationCheckCached()).ok, true, 'still the cached pass at 59,999 ms');
+  clock += 1;
   const r = await b._destinationCheckCached();
-  assert.equal(r.ok, true);
+  assert.deepEqual({ ok: r.ok, reason: r.reason }, { ok: false, reason: 'not_attested' }, 'pass to fail at exactly 60,000 ms');
   assert.equal(S.getToolCallCount(), 2);
 });
 
-test('D9c a fail is cached 60 s, then re-read', async () => {
+test('D9c a fail is cached 60 s, then re-read and replaced by the new verdict', async () => {
   useLocal(H7E);
   const r1 = await b._destinationCheckCached();
   assert.equal(r1.ok, false);
   assert.equal(r1.reason, 'not_attested');
-  clock += 30_000;
+  S.setToolReplies({ theo_health: { status: 200, body: sse(HATT) } });
+  clock += 59_999;
   const r2 = await b._destinationCheckCached();
   assert.equal(r2.reason, 'not_attested');
   assert.equal(S.getToolCallCount(), 1, 'the fail is cached');
-  clock += 30_001;
-  await b._destinationCheckCached();
+  clock += 1;
+  const r3 = await b._destinationCheckCached();
+  assert.equal(r3.ok, true, 'fail to pass at exactly 60,000 ms');
   assert.equal(S.getToolCallCount(), 2, 'the fail is re-read after 60 s');
 });
 
-test('D9d a reply delayed past 1500 ms gives health_unreachable', async () => {
+test('D9d a reply delayed past 1500 ms gives health_unreachable near 1500 ms', async () => {
   useLocal(HATT, { delayMs: 2600 });
   const t0 = Date.now();
   const r = await b._destinationCheckCached();
   const ms = Date.now() - t0;
   assert.equal(r.ok, false);
   assert.equal(r.reason, 'health_unreachable');
-  assert.ok(ms < 2500, 'the read stops near 1500 ms, took ' + ms + ' ms');
+  assert.ok(ms >= 1400 && ms < 2000, 'the read stops near 1500 ms, took ' + ms + ' ms');
   assert.equal(S.getToolCallCount(), 1, 'no retry after the timeout');
 });
 
@@ -221,8 +244,84 @@ test('D9f the default hosted origin with an overridden brainUrl fails origin and
   assert.equal(S.getToolCallCount(), 0, 'no theo_health read for a non-hosted origin');
 });
 
-test('D9g the cached check uses the capped read options', () => {
+test('D9g the cached check passes the capped read options to callTool', () => {
   const src = fs.readFileSync(CLIENT_PATH, 'utf8');
-  assert.match(src, /callTool\('theo_health', \{\}, \{ retryMax: 0, rateLimitRetries: 0, timeoutMs: 1500 \}\)/);
+  const body = src.slice(src.indexOf('async function _destinationHealthRead('), src.indexOf('async function _destinationCheckCached('));
+  assert.ok(body.length > 0, '_destinationHealthRead is defined before _destinationCheckCached');
+  assert.match(body, /callTool\('theo_health', \{\}, \{ signal: ac\.signal, retryMax: 0, rateLimitRetries: 0, timeoutMs: 1500 \}\)/);
   assert.match(src, /DESTINATION_CACHE_MS = 60000/);
+  assert.match(src, /DESTINATION_DEADLINE_MS = 1500/);
+});
+
+test('D9h overlapping checks share 1 read and 1 verdict (codex round 1 M2)', async () => {
+  useLocal(HATT, { delayMs: 150 });
+  const [r1, r2, r3] = await Promise.all([b._destinationCheckCached(), b._destinationCheckCached(), b._destinationCheckCached()]);
+  assert.equal(S.getToolCallCount(), 1, 'one theo_health read for overlapping checks');
+  assert.equal(r1.ok, true);
+  assert.deepEqual(r2, r1);
+  assert.deepEqual(r3, r1);
+  // A check that started before a seam reset does not write the new cache.
+  useLocal(HATT, { delayMs: 150 });
+  const stale = b._destinationCheckCached();
+  b._resetDestinationForTest({ now: now, hostedOrigin: srv.url });
+  S.setToolReplies({ theo_health: { status: 200, body: sse(H7E) } });
+  await stale;
+  const fresh = await b._destinationCheckCached();
+  assert.equal(fresh.reason, 'not_attested', 'the stale in-flight pass did not fill the new cache');
+});
+
+test('D9i a 403 or a 429 sentinel gives health_unreachable after exactly 1 request (codex round 1 M3)', async () => {
+  useLocal(undefined, { status: 403, body: JSON.stringify({ error: { message: 'denied' } }) });
+  let r = await b._destinationCheckCached();
+  assert.deepEqual({ ok: r.ok, reason: r.reason }, { ok: false, reason: 'health_unreachable' }, '403');
+  assert.equal(S.getToolCallCount(), 1);
+  useLocal(undefined, { status: 429, headers: { 'Retry-After': '1' }, body: 'slow down' });
+  r = await b._destinationCheckCached();
+  assert.deepEqual({ ok: r.ok, reason: r.reason }, { ok: false, reason: 'health_unreachable' }, '429');
+  assert.equal(S.getToolCallCount(), 1, 'rateLimitRetries 0');
+});
+
+test('D9j a cold session whose initialize is slow stops near 1500 ms (codex round 1 M1)', async () => {
+  const http = require('node:http');
+  const slow = http.createServer((req, res) => {
+    let body = '';
+    req.on('data', (c) => { body += c; });
+    req.on('end', () => {
+      let p = {};
+      try { p = JSON.parse(body); } catch (_e) { /* not json */ }
+      const send = (result) => {
+        res.writeHead(200, { 'Content-Type': 'text/event-stream' });
+        res.end('data: ' + JSON.stringify({ jsonrpc: '2.0', id: p.id, result: result }) + '\n');
+      };
+      if (p.method === 'initialize') {
+        setTimeout(() => send({ protocolVersion: '2024-11-05', capabilities: {} }), 1900);
+        return;
+      }
+      if (p.method === 'tools/call') {
+        send({ content: [{ type: 'text', text: JSON.stringify(HATT) }] });
+        return;
+      }
+      res.writeHead(404); res.end();
+    });
+  });
+  await new Promise((r) => slow.listen(0, '127.0.0.1', r));
+  const slowUrl = 'http://127.0.0.1:' + slow.address().port;
+  const saved = process.env.MINDRIAN_BRAIN_URL;
+  process.env.MINDRIAN_BRAIN_URL = slowUrl;
+  delete require.cache[CLIENT_PATH];
+  const cold = require(CLIENT_PATH);
+  process.env.MINDRIAN_BRAIN_URL = saved;
+  delete require.cache[CLIENT_PATH];
+  try {
+    cold._resetDestinationForTest({ hostedOrigin: slowUrl });
+    const t0 = Date.now();
+    const r = await cold._destinationCheckCached();
+    const ms = Date.now() - t0;
+    assert.deepEqual({ ok: r.ok, reason: r.reason }, { ok: false, reason: 'health_unreachable' });
+    assert.ok(ms >= 1400 && ms < 1800, 'the whole check stops near 1500 ms, took ' + ms + ' ms');
+  } finally {
+    cold._resetDestinationForTest({});
+    if (typeof slow.closeAllConnections === 'function') slow.closeAllConnections();
+    await new Promise((r) => slow.close(() => r()));
+  }
 });
