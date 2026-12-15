@@ -318,3 +318,62 @@ test('W6b (JOBK-19, Codex r1 M2): a refused next_move_line at the byte cap keeps
   const mcGood = MCX.buildMethodContext(args(good, howTo));
   assert.deepEqual(mcGood.say, offer.turn1.say);
 });
+
+// ---- Plan 412-09 (design 5.9, D-06, D-08, OR-412-7, JOBK-16 SKILL half, JOBK-18, JOBK-40) ----------------------
+// skills/larry-personality/SKILL.md "## Sourced Claims from Theo in chat" teaches Larry the 412 lines. Every line it
+// quotes is the constant of lib/core/theo-additive-keys.cjs byte for byte, so a paraphrase cannot drift.
+const SKILL_PATH = path.join(REPO, 'skills', 'larry-personality', 'SKILL.md');
+const SKILL_HEAD = '## Sourced Claims from Theo in chat';
+function skillSection() {
+  const text = fs.readFileSync(SKILL_PATH, 'utf8');
+  const start = text.indexOf(SKILL_HEAD);
+  assert.ok(start !== -1, 'the Sourced Claims section is missing');
+  const next = text.indexOf('\n## ', start + SKILL_HEAD.length);
+  return next === -1 ? text.slice(start) : text.slice(start, next);
+}
+function countOf(hay, needle) {
+  return hay.split(needle).length - 1;
+}
+const SKILL_412_LINES = Object.freeze({
+  'TAG_LEAD_WORDS.job': K.TAG_LEAD_WORDS.job,
+  'TAG_LEAD_WORDS.description': K.TAG_LEAD_WORDS.description,
+  'TAG_LEAD_WORDS.name': K.TAG_LEAD_WORDS.name,
+  TAG_MISS_LINE: K.TAG_MISS_LINE,
+  'STATEMENT_TAGS.ruled_backed': K.STATEMENT_TAGS.ruled_backed,
+  'STATEMENT_TAGS.ruled_unbacked': K.STATEMENT_TAGS.ruled_unbacked,
+  'STATEMENT_TAGS.draft': K.STATEMENT_TAGS.draft,
+  'JOB_FIT_WORDS.serves_job': K.JOB_FIT_WORDS.serves_job,
+  CLAIM_LINE: K.CLAIM_LINE,
+  BIAS_LINE: K.BIAS_LINE,
+});
+
+test('W7 (JOBK-16 SKILL half): the Sourced Claims section quotes each 412 constant exactly once', () => {
+  const sec = skillSection();
+  for (const [name, value] of Object.entries(SKILL_412_LINES)) {
+    assert.equal(typeof value, 'string', name);
+    assert.equal(countOf(sec, value), 1, name + ' is not quoted exactly once: ' + value);
+  }
+});
+
+test('W8 (JOBK-16, T-412-37): every quoted Theo or 412-slot string in the section is a constant, no paraphrase', () => {
+  const sec = skillSection();
+  const allowed = new Set(Object.values(SKILL_412_LINES));
+  const slot = /\{(framework|claim|warning_sign|job_label)\}/;
+  const quoted = [...sec.matchAll(/"([^"\n]+)"/g)].map((m) => m[1]).filter((q) => q.includes('Theo') || slot.test(q));
+  // TAG_LEAD_WORDS (three), TAG_MISS_LINE, JOB_FIT_WORDS.serves_job, CLAIM_LINE and BIAS_LINE carry Theo or a slot.
+  assert.ok(quoted.length >= 7, 'expected at least seven quoted 412 lines, found ' + quoted.length);
+  for (const q of quoted) assert.ok(allowed.has(q), 'a quoted line is not a 412 constant: ' + q);
+});
+
+test('W9 (JOBK-18, JOBK-40, design 5.11): no words-leg rule, no draft-as-ruled rule, no digit, no score or count to say', () => {
+  const whole = fs.readFileSync(SKILL_PATH, 'utf8');
+  assert.equal(countOf(whole, 'need_text'), 0, 'the SKILL names need_text');
+  assert.equal(countOf(whole, 'NEED_TEXT_OFF_LINE'), 0);
+  const sec = skillSection();
+  assert.equal(/\d/.test(sec), false, 'a digit in the Sourced Claims section');
+  assert.equal(/words[_ ]leg/i.test(sec), false, 'a words-leg rule in the section');
+  for (const line of sec.split('\n')) {
+    if (/draft/i.test(line) && /\bruled\b/i.test(line)) assert.ok(/\bnever\b/i.test(line), 'a draft and ruled rule without never: ' + line);
+    if (/\b(score|rank|count)s?\b/i.test(line)) assert.ok(/\bnever\b/i.test(line), 'a score, rank or count rule without never: ' + line);
+  }
+});
