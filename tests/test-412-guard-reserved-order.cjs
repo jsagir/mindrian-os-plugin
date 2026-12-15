@@ -1,0 +1,238 @@
+#!/usr/bin/env node
+'use strict';
+/*
+ * Copyright (c) 2026 Mindrian. BSL 1.1.
+ *
+ * Phase 412 plan 04: the reserved keys nest, need_text, job and
+ * packet_version are decided by step R before every existing allow
+ * (design 412-DESIGN.md section 3 rule 3, 5.1 "Step R" and "Step 0d";
+ * row JOBK-41).
+ *
+ * LEGS
+ *   R1  JOBK-41 through classify: a reserved key on an operational tool, an
+ *       auth tool, an otherwise empty payload, a proven packet and a generic
+ *       content payload ends in a block; job and packet_version on the
+ *       job-bearing reads and the words-leg tools block schema_invalid extra_key.
+ *   R2  JOBK-41 through brainClient.callTool against the capture server: each
+ *       payload returns {error: 'egress_blocked'} and the server sees zero
+ *       requests (no tools/call and no session init).
+ *   R3  step 0d with the words_leg bit on: need_text_refused on a non-shim
+ *       tool, on the wire and for a value other than true; the shim brain_ask
+ *       without the wire is not blocked by 0d and the verdict carries the mark.
+ *
+ * Generic methodology handles only. No room text.
+ */
+
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { test, before, after } = require('node:test');
+
+// Isolate HOME and the rooms home before any plugin module loads.
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'mos412-reserved-'));
+const HOME = path.join(TMP, 'home');
+const ROOMS = path.join(TMP, 'rooms');
+fs.mkdirSync(HOME);
+fs.mkdirSync(ROOMS);
+process.env.HOME = HOME;
+process.env.USERPROFILE = HOME;
+process.env.MINDRIAN_ROOMS_HOME = ROOMS;
+delete process.env.CLAUDE_ACTIVE_ROOM;
+delete process.env.CLAUDE_CODE_SESSION_ID;
+delete process.env.MINDRIAN_PART8_FORCE_OFF;
+
+const REPO = path.resolve(__dirname, '..');
+const F = require('./fixtures/412/guard-fixtures.cjs');
+const cap = require('./helpers/brain-capture-server.cjs');
+
+let g = null;
+let bc = null;
+let srv = null;
+let requestCount = 0;
+
+// The auth class has no member in data/theo-tool-classes.json today. A test
+// copy of the table adds one probe name so the auth allow is reachable.
+const AUTH_TOOL = 'theo_auth_probe_412';
+const OPERATIONAL_TOOL = 'room_bind';
+
+before(async () => {
+  srv = await cap.startCaptureServer();
+  // Count every HTTP request: a session init and a tools/call alike.
+  srv.server.on('request', () => { requestCount += 1; });
+  process.env.MINDRIAN_BRAIN_URL = srv.url;
+  process.env.MINDRIAN_BRAIN_KEY = 'test-key';
+  delete require.cache[require.resolve('../lib/core/brain-client.cjs')];
+  delete require.cache[require.resolve('../lib/core/part8-egress-guard.cjs')];
+  bc = require('../lib/core/brain-client.cjs');
+  g = require('../lib/core/part8-egress-guard.cjs');
+  const table = JSON.parse(fs.readFileSync(path.join(REPO, 'data', 'theo-tool-classes.json'), 'utf8'));
+  table.classes[AUTH_TOOL] = 'auth';
+  const tablePath = path.join(TMP, 'theo-tool-classes.json');
+  fs.writeFileSync(tablePath, JSON.stringify(table));
+  // Without the seam the auth baseline in R1 fails and names the class.
+  if (typeof g._resetToolClassTableForTest === 'function') g._resetToolClassTableForTest(tablePath);
+});
+
+after(async () => {
+  if (g) {
+    F.useSeams(g, {});
+    if (typeof g._resetToolClassTableForTest === 'function') g._resetToolClassTableForTest();
+  }
+  if (srv) await cap.stopCaptureServer(srv.server);
+  fs.rmSync(TMP, { recursive: true, force: true });
+});
+
+let seamCount = 0;
+function setBits(bits) {
+  seamCount += 1;
+  const file = F.writeActivations(path.join(TMP, 'act-' + seamCount), bits);
+  F.useSeams(g, { activationsPath: file, pinPath: F.PIN_FIXTURE });
+}
+
+function v(payload, tool, opts) {
+  return g.classify(payload, Object.assign({ toolName: tool, roomDir: null }, opts || {}));
+}
+function nest() {
+  return { section_kind: 'solution-design', job_id: 'design-solution', request_id: crypto.randomUUID() };
+}
+
+// A proven Phase 110 MOVE-SET packet (tests/part8-egress-e2e-smoke.test.cjs).
+function moveSet() {
+  return {
+    packet_version: '1.0',
+    origin: 'navigation_api',
+    job: 'select_methodology',
+    privacy_mode: 'local_summary_only',
+    local_graph_summary: {
+      nodes: [{ summary: 'sha256:' + 'a'.repeat(64) }],
+      edges: [{ explanation: 'sha256:' + 'b'.repeat(64) }],
+    },
+    framework: 'first-principles',
+  };
+}
+
+// The five early-allow contexts: [label, tool, base payload, the allow class today].
+const CONTEXTS = [
+  ['operational tool', 'mcp__theo__' + OPERATIONAL_TOOL, () => ({}), 'operational_tool'],
+  ['operational tool (bare)', OPERATIONAL_TOOL, () => ({ room_id: 'r1' }), 'operational_tool'],
+  ['auth tool', 'mcp__theo__' + AUTH_TOOL, () => ({}), 'auth_tool'],
+  ['empty payload', 'mcp__theo__theo_health', () => ({}), 'empty_payload'],
+  ['packet', 'brain_packet', moveSet, 'move_set'],
+  ['generic content', 'brain_search', () => ({ query: 'jobs to be done' }), 'generic_question'],
+];
+
+// The job-bearing reads and the words-leg tools, each with a payload that
+// carries job or packet_version.
+function jobKeyCases() {
+  const out = [];
+  const bases = [
+    ['recommend_chain', { problem_type: 'IllDefined', max_steps: 6 }],
+    ['commands_for_problem_type', { problem_type: 'IllDefined' }],
+    ['find_frameworks_for_problem_type', { problem_type: 'IllDefined' }],
+    ['find_bottlenecks', { limit: 5 }],
+    ['find_whitespace', { limit: 5 }],
+    ['brain_ask', { question: 'what is jobs to be done' }],
+    ['persona_card', { hat: 'customer' }],
+  ];
+  bases.forEach(([tool, base]) => {
+    out.push([tool, Object.assign({}, base, { job: 'explore' })]);
+    out.push([tool, Object.assign({}, base, { packet_version: '1.0' })]);
+  });
+  return out;
+}
+
+test('R1 JOBK-41: reserved keys block before every early allow (classify)', () => {
+  setBits({ job_key_channel: false, words_leg: false });
+  // Each context allows today without a reserved key.
+  CONTEXTS.forEach(([label, tool, build, cls]) => {
+    const base = v(build(), tool);
+    assert.equal(base.verdict, 'allow', 'R1 baseline ' + label + ': ' + JSON.stringify(base));
+    assert.equal(base.class, cls, 'R1 baseline class ' + label + ': ' + JSON.stringify(base));
+  });
+  CONTEXTS.forEach(([label, tool, build]) => {
+    // nest, hook path (no wire) and wire path.
+    const n1 = v(Object.assign(build(), { nest: nest() }), tool);
+    assert.equal(n1.verdict, 'block', 'R1 nest ' + label + ': ' + JSON.stringify(n1));
+    assert.equal(n1.class, 'nest_not_on_wire', 'R1 nest class ' + label + ': ' + JSON.stringify(n1));
+    const n2 = v(Object.assign(build(), { nest: nest() }), tool, { wire: true });
+    assert.equal(n2.verdict, 'block', 'R1 nest wire ' + label + ': ' + JSON.stringify(n2));
+    assert.equal(n2.class, 'nest_not_accepted', 'R1 nest wire class ' + label + ': ' + JSON.stringify(n2));
+    // need_text with the words_leg bit off.
+    const t1 = v(Object.assign(build(), { need_text: true }), tool);
+    assert.equal(t1.verdict, 'block', 'R1 need_text ' + label + ': ' + JSON.stringify(t1));
+    assert.equal(t1.class, 'need_text_inactive', 'R1 need_text class ' + label + ': ' + JSON.stringify(t1));
+    const t2 = v(Object.assign(build(), { need_text: true }), tool, { wire: true });
+    assert.equal(t2.class, 'need_text_inactive', 'R1 need_text wire class ' + label + ': ' + JSON.stringify(t2));
+  });
+  // need_text on the shim brain_ask with the bit off.
+  const shim = v({ question: 'what is jobs to be done', need_text: true }, 'mcp__plugin_mos_mindrian-brain__brain_ask');
+  assert.equal(shim.class, 'need_text_inactive', 'R1 shim need_text: ' + JSON.stringify(shim));
+  // job and packet_version on every scope prefix.
+  jobKeyCases().forEach(([tool, payload]) => {
+    ['', 'mcp__theo__', 'mcp__plugin_mos_mindrian-brain__'].forEach((p) => {
+      const r = v(payload, p + tool);
+      assert.equal(r.verdict, 'block', 'R1 job key ' + p + tool + ': ' + JSON.stringify(r));
+      assert.equal(r.class, 'schema_invalid', 'R1 job key class ' + p + tool + ': ' + JSON.stringify(r));
+      assert.equal(r.code, 'extra_key', 'R1 job key code ' + p + tool + ': ' + JSON.stringify(r));
+      assert.ok(JSON.stringify(r).indexOf('explore') === -1, 'R1 job key echo ' + p + tool);
+    });
+  });
+  // On other tools the existing packet rule is unchanged.
+  const pkt = v(moveSet(), 'brain_packet');
+  assert.equal(pkt.class, 'move_set');
+});
+
+test('R2 JOBK-41: reserved-key payloads through callTool send zero requests', async () => {
+  setBits({ job_key_channel: false, words_leg: false });
+  const cases = [];
+  CONTEXTS.forEach(([label, tool, build]) => {
+    const bare = tool.split('__').pop();
+    cases.push(['nest ' + label, bare, Object.assign(build(), { nest: nest() })]);
+    cases.push(['need_text ' + label, bare, Object.assign(build(), { need_text: true })]);
+  });
+  jobKeyCases().forEach(([tool, payload]) => cases.push(['job key ' + tool, tool, payload]));
+  cases.push(['nest on recommend_chain, bit off', 'recommend_chain', { problem_type: 'IllDefined', max_steps: 6, nest: nest() }]);
+  const before0 = requestCount;
+  const calls0 = cap.captured.length;
+  for (const [label, tool, payload] of cases) {
+    const res = await bc.callTool(tool, payload, { retryMax: 0, rateLimitRetries: 0, timeoutMs: 2000 });
+    assert.ok(res && res.error === 'egress_blocked', 'R2 ' + label + ': ' + JSON.stringify(res));
+  }
+  // The bit on: a nest block that callTool did not mint is still refused.
+  setBits({ job_key_channel: true, words_leg: false });
+  const res = await bc.callTool('recommend_chain', { problem_type: 'IllDefined', max_steps: 6, nest: nest() }, { retryMax: 0, rateLimitRetries: 0, timeoutMs: 2000 });
+  assert.ok(res && res.error === 'egress_blocked', 'R2 caller nest, bit on: ' + JSON.stringify(res));
+  assert.equal(res.egress_class, 'nest_not_minted', 'R2 caller nest class: ' + JSON.stringify(res));
+  assert.equal(cap.captured.length - calls0, 0, 'R2: no tools/call reached the server');
+  assert.equal(requestCount - before0, 0, 'R2: no request (session init or call) reached the server');
+});
+
+test('R3 step 0d with the words_leg bit on', () => {
+  setBits({ job_key_channel: false, words_leg: true });
+  const q = 'what is jobs to be done';
+  const a = v({ question: q, need_text: true }, 'mcp__theo__brain_ask');
+  assert.equal(a.verdict, 'block', 'R3 theo brain_ask: ' + JSON.stringify(a));
+  assert.equal(a.class, 'need_text_refused', 'R3 theo brain_ask class: ' + JSON.stringify(a));
+  const b = v({ question: q, need_text: true }, 'mcp__plugin_mos_mindrian-brain__brain_ask', { wire: true });
+  assert.equal(b.class, 'need_text_refused', 'R3 shim on the wire: ' + JSON.stringify(b));
+  const b2 = v({ question: q, need_text: true }, 'brain_ask', { wire: true });
+  assert.equal(b2.class, 'need_text_refused', 'R3 bare brain_ask on the wire: ' + JSON.stringify(b2));
+  const c = v({ question: q, need_text: 'yes' }, 'mcp__plugin_mos_mindrian-brain__brain_ask');
+  assert.equal(c.class, 'need_text_refused', 'R3 value yes: ' + JSON.stringify(c));
+  assert.ok(JSON.stringify(c).indexOf('yes') === -1, 'R3 value not echoed');
+  const c2 = v({ question: q, need_text: 1 }, 'mcp__mindrian-brain__brain_ask');
+  assert.equal(c2.class, 'need_text_refused', 'R3 value 1: ' + JSON.stringify(c2));
+  const d = v({ question: q, need_text: true }, 'mcp__plugin_mos_mindrian-brain__brain_ask');
+  assert.ok(!/^need_text_/.test(String(d.class)), 'R3 shim without wire is not blocked by 0d: ' + JSON.stringify(d));
+  assert.equal(d.need_text, true, 'R3 the verdict carries the need-text mark: ' + JSON.stringify(d));
+  // The mark does not change the verdict of the question itself.
+  const plain = v({ question: q }, 'mcp__plugin_mos_mindrian-brain__brain_ask');
+  assert.equal(d.verdict, plain.verdict);
+  assert.equal(d.class, plain.class);
+  assert.equal(plain.need_text, undefined, 'R3 no mark without need_text');
+  // need_text on other tools is refused after the bit check.
+  const e = v({ query: 'jobs to be done', need_text: true }, 'brain_search');
+  assert.equal(e.class, 'need_text_refused', 'R3 brain_search: ' + JSON.stringify(e));
+});
