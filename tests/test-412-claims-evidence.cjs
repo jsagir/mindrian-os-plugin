@@ -148,23 +148,17 @@ test('C2: a tag lead alone gets no claims read; a named row does', async () => {
 // (rec.confidence of a Brain-ranked recommendation) -> the '**Confidence:** NN%' line of the act, act-chain,
 // act-dry-run and act-swarm outputs in lib/mcp/tool-router.cjs. That line is now empty for a Brain-ranked
 // recommendation, fresh (source brain) or cached (source cache, provenance.method brain_ask_ranked_options).
-test('C3: a Brain-ranked recommendation shows no confidence number; a local one keeps its line', () => {
-  const tr = require(path.join(REPO, 'lib', 'mcp', 'tool-router.cjs'));
-  const { confidenceLine } = tr._test;
+// 412-09 (decision 2): the local line is gone as well; no act output shows a confidence number.
+test('C3: a Brain-ranked recommendation shows no confidence number (412-09: no act output formats one)', () => {
+  // The F.1 option confidence is still computed for ordering (model data in next_gate.options[].confidence).
   const conf = bc._test._blendConfidence(1, NaN, 4, false);
   assert.equal(typeof conf, 'number');
-  const pct = (conf * 100).toFixed(0);
-  const provenance = { provider: 'brain', method: 'brain_ask_ranked_options' };
-  for (const rec of [{ source: 'brain', confidence: conf, provenance }, { source: 'cache', confidence: conf, provenance }]) {
-    const line = confidenceLine(rec);
-    assert.equal(line, '', 'source ' + rec.source);
-    assert.equal(/\d/.test(line), false);
-    assert.equal(line.includes(pct), false);
-  }
-  assert.equal(confidenceLine({ source: 'local-fallback', confidence: 0.6 }), '**Confidence:** 60%');
-  // Every act output reads the line through confidenceLine; no other site formats rec.confidence.
+  // 412-09 decision 2 removed the local line too, so the helper that formatted it is gone; C6 runs the four act
+  // outputs for a local and a Brain-ranked recommendation.
+  const tr = require(path.join(REPO, 'lib', 'mcp', 'tool-router.cjs'));
+  assert.equal(tr._test.confidenceLine, undefined);
   const src = fs.readFileSync(path.join(REPO, 'lib', 'mcp', 'tool-router.cjs'), 'utf8');
-  assert.equal((src.match(/rec\.confidence \* 100/g) || []).length, 1, 'a second site formats rec.confidence');
+  assert.equal((src.match(/\*\*Confidence:\*\*/g) || []).length, 0, 'a site formats a confidence line');
 });
 
 // ---- Plan 412-06 (design 5.4 CLAIM_LINE, 5.9, OR-412-7, JOBK-17 render half, JOBK-25) ---------------------------
@@ -298,8 +292,10 @@ test('C6 (decision 2): act, act-chain, act-dry-run and act-swarm show no confide
         const res = await handler({ command }, {});
         const text = res.content.map((c) => c.text).join('\n');
         assert.ok(text.includes('**Source:** ' + rec.source), command + ' ran the act branch for ' + rec.source);
-        assert.equal(/confidence/i.test(text.split('### ')[0]), false, command + ' (' + rec.source + ') names a confidence');
-        assert.equal(text.includes(pct), false, command + ' (' + rec.source + ') shows ' + pct);
+        // The command reference after '### ' is the static commands/act.md text (it holds an unrelated '60%').
+        const head = text.split('\n### ')[0];
+        assert.equal(/confidence/i.test(head), false, command + ' (' + rec.source + ') names a confidence');
+        assert.equal(head.includes(pct), false, command + ' (' + rec.source + ') shows ' + pct);
       }
     }
   } finally {
