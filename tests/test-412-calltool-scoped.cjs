@@ -297,3 +297,65 @@ test('S6: the return value keys equal those of the 0ac2c2c81 archive copy', asyn
     capture.setToolReplies(null);
   }
 });
+
+// Codex round 1 (plan 412-08 review): red legs for B1, B2, M1, M2 and the Minor.
+
+test('C1 (codex B1): a proxy that hides nest from the own-key test still sends no nest', async () => {
+  const target = { problem_type: 'IllDefined', max_steps: 6, nest: NEST };
+  const hider = new Proxy(target, {
+    getOwnPropertyDescriptor(t, k) {
+      // The first own-key probe of nest says "absent"; later reads see it.
+      if (k === 'nest' && !hider._probed) { hider._probed = true; return undefined; }
+      return Reflect.getOwnPropertyDescriptor(t, k);
+    },
+    get(t, k) { return k === '_probed' ? state.probed : Reflect.get(t, k); },
+    set(t, k, v) { if (k === '_probed') { state.probed = v; return true; } return Reflect.set(t, k, v); },
+  });
+  const state = { probed: false };
+  const o = await observe(() => bc.callTool('recommend_chain', hider));
+  assert.equal(o.bodies.length, 1);
+  assert.ok(!o.bodies[0].includes('"nest"'), 'the body holds no nest key');
+  assert.deepEqual(JSON.parse(o.bodies[0]).params.arguments, { problem_type: 'IllDefined', max_steps: 6 });
+  assert.equal(linesOf(o.lines, 'nest_not_accepted').length, 1, '1 nest_not_accepted line');
+});
+
+test('C2 (codex B2): brain_write with a caller nest keeps its write_blocked refusal, 0 requests', async () => {
+  const o = await observe(() => bc.callTool('brain_write', { nest: {} }));
+  assert.deepEqual(o.result && o.result.error, 'egress_blocked');
+  assert.equal(o.result.egress_class, 'write_blocked');
+  assert.equal(o.bodies.length, 0, '0 requests');
+});
+
+test('C3 (codex M1): a class instance with an own nest and a private-field toJSON is still sent, without nest', async () => {
+  class Priv {
+    #pt = 'IllDefined';
+    constructor() { this.nest = NEST; }
+    toJSON() { return { problem_type: this.#pt, max_steps: 6 }; }
+  }
+  const o = await observe(() => bc.callTool('recommend_chain', new Priv()));
+  assert.equal(o.bodies.length, 1, '1 request');
+  assert.deepEqual(JSON.parse(o.bodies[0]).params.arguments, { problem_type: 'IllDefined', max_steps: 6 });
+  assert.equal(linesOf(o.lines, 'nest_not_accepted').length, 1);
+  assert.equal(linesOf(o.lines, 'args_not_plain').length, 1);
+});
+
+test('C4 (codex M2): toJSON gets the key "arguments", as in the old envelope serialization', async () => {
+  const keys = [];
+  const args = { toJSON(key) { keys.push(key); return { problem_type: 'IllDefined', k: key }; } };
+  const o = await observe(() => bc.callTool('commands_for_problem_type', args));
+  assert.deepEqual(keys, ['arguments'], 'toJSON ran once with the key arguments');
+  assert.equal(argsJsonOf(o.bodies[0]), '{"problem_type":"IllDefined","k":"arguments"}');
+});
+
+test('C5 (codex Minor): an array with a negative or fractional index key is not plain', async () => {
+  const neg = ['IllDefined'];
+  Object.defineProperty(neg, '-1', { enumerable: true, get() { return 'x'; } });
+  const frac = ['IllDefined'];
+  frac['1.5'] = 'y';
+  for (const [name, arr] of [['negative', neg], ['fractional', frac]]) {
+    const o = await observe(() => bc.callTool('commands_for_problem_type', { problem_type: 'IllDefined', list: arr }));
+    assert.equal(o.bodies.length, 1, name);
+    assert.equal(linesOf(o.lines, 'args_not_plain').length, 1, name + ': 1 args_not_plain line');
+    assert.equal(argsJsonOf(o.bodies[0]), '{"problem_type":"IllDefined","list":["IllDefined"]}', name);
+  }
+});
