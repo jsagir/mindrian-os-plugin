@@ -197,14 +197,15 @@ check('H6f. fail closed on a read error: an unreadable review folder blocks with
   });
 });
 
-check('H7. hooks.json wires the hook on WebSearch and WebFetch with a 5 s timeout and onFailure block; the credential guard stays', () => {
+check('H7. hooks.json wires the hook on WebSearch and WebFetch with a 5 s timeout and no onFailure block; the credential guard stays (log-only, 261215-q02)', () => {
   const hj = JSON.parse(fs.readFileSync(path.join(fx.ROOT, 'hooks', 'hooks.json'), 'utf8'));
   const groups = hj.hooks.PreToolUse.filter(g => (g.hooks || []).some(h => String(h.command).includes('persona-reader-search-guard-hook.cjs')));
   assert.equal(groups.length, 1);
   assert.equal(groups[0].matcher, '^(?:WebSearch|WebFetch)$');
   const h = groups[0].hooks[0];
   assert.equal(h.timeout, 5);
-  assert.equal(h.onFailure, 'block', 'owner ruling 2026-11-26: fail closed, plus an off switch');
+  // Quick 261215-q02 (owner ruling 2026-12-15, "do not block anything"): a timeout or crash of this hook never blocks.
+  assert.equal(h.onFailure, undefined, 'no onFailure key (log-only, 261215-q02)');
   const cred = hj.hooks.PreToolUse.filter(g => (g.hooks || []).some(x => String(x.command).includes('web-credential-guard-hook.cjs')));
   assert.equal(cred.length, 1, 'the credential guard is still wired');
   assert.ok(fs.readFileSync(path.join(fx.ROOT, 'scripts', 'web-credential-guard-hook.cjs'), 'utf8').includes('It runs NO room-word, name, company or content scan.'));

@@ -243,8 +243,9 @@ function groupHooks() {
     const budget = (f) => { const m = fs.readFileSync(f, 'utf8').match(/const HOST_BUDGET_MS = (\d+);/); return m ? parseInt(m[1], 10) : null; };
     const b8 = budget(P8);
     const bw = budget(WEB);
-    check('G8 hooks.json timeouts times 1000 equal HOST_BUDGET_MS of the 2 hooks, and both keep onFailure block',
-      !!found.part8 && !!found.web && found.part8.timeout * 1000 === b8 && found.web.timeout * 1000 === bw && found.part8.onFailure === 'block' && found.web.onFailure === 'block',
+    // Quick 261215-q02 (owner ruling 2026-12-15): a host timeout or crash never blocks, so neither hook keeps onFailure block.
+    check('G8 hooks.json timeouts times 1000 equal HOST_BUDGET_MS of the 2 hooks, and neither carries onFailure block (log-only, 261215-q02)',
+      !!found.part8 && !!found.web && found.part8.timeout * 1000 === b8 && found.web.timeout * 1000 === bw && found.part8.onFailure === undefined && found.web.onFailure === undefined,
       J({ part8: found.part8 && [found.part8.timeout, found.part8.onFailure], web: found.web && [found.web.timeout, found.web.onFailure], b8, bw }));
   }
   // G9 (timing arm, wave 2 Goldfish W2-CD-06: one retry of the n=10 set, fail on 2 breaches)

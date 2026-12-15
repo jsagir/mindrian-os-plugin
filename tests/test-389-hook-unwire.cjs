@@ -104,7 +104,7 @@ check('the census dropped by exactly one command (UserPromptSubmit one less) and
   assert.deepStrictEqual(now, expected);
 });
 
-check('the first-install router group stays in UserPromptSubmit and exactly three commands carry onFailure block', () => {
+check('the first-install router group stays in UserPromptSubmit and no command carries onFailure block (log-only, 261215-q02)', () => {
   const doc = loadHooks();
   // Phase 400.5 Path H (plan 13 contract): the six UserPromptSubmit hooks run in one dispatcher process:
   // the router runs inside the one dispatcher command, as the check first-install-router of CHECKS.
@@ -120,8 +120,9 @@ check('the first-install router group stays in UserPromptSubmit and exactly thre
   for (const ev of Object.keys(doc.hooks || {})) {
     for (const c of commandsOf(doc, ev)) if (c.onFailure === 'block') blockers++;
   }
-  // Phase 400.2.1 (owner ruling 2026-11-26, "Fail closed, plus an off switch"): the reader search guard is the third.
-  assert.strictEqual(blockers, 3, 'commands with onFailure block: ' + blockers);
+  // Quick 261215-q02 (owner ruling 2026-12-15, "do not block anything"): a guard timeout or crash never blocks,
+  // so no command carries onFailure block (was 3: the egress, web credential and reader search guards).
+  assert.strictEqual(blockers, 0, 'commands with onFailure block: ' + blockers);
 });
 
 check('scripts/mva-detect.cjs and its smoke test do not exist', () => {

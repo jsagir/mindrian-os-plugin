@@ -122,22 +122,16 @@ const EGRESS_TAIL = 'scripts/part8-egress-guard-hook.cjs';
 const WEB_TAIL = 'scripts/web-credential-guard-hook.cjs';
 const READER_TAIL = 'scripts/persona-reader-search-guard-hook.cjs';
 const GUARD_TAILS = [EGRESS_TAIL, WEB_TAIL, READER_TAIL];
+// Quick 261215-q02 (owner ruling 2026-12-15, "do not block anything"): a
+// guard hook timeout or crash never blocks a call, so no hook carries
+// onFailure "block" (was: exactly the 3 guard hooks, value block). GUARD_TAILS
+// stays for the mutation fixtures below.
 function ruleH5(hooksObj) {
   const p = [];
-  const withKey = flattenHooks(hooksObj).filter((e) => Object.prototype.hasOwnProperty.call(e.hook, 'onFailure'));
-  if (withKey.length !== GUARD_TAILS.length) {
-    p.push(withKey.length + ' hooks carry onFailure (expected exactly ' + GUARD_TAILS.length + ')');
-  }
-  const tails = [];
-  for (const e of withKey) {
-    const cmd = String(e.hook.command || '').replace(/"/g, '');
-    const tail = GUARD_TAILS.find((t) => cmd.endsWith(t)) || null;
-    if (!tail) p.push('onFailure on a hook that is not a guard hook: ' + cmd.slice(-50));
-    else tails.push(tail);
-    if (e.hook.onFailure !== 'block') p.push('guard onFailure is ' + JSON.stringify(e.hook.onFailure) + ' (expected "block")');
-  }
-  for (const want of GUARD_TAILS) {
-    if (tails.filter((t) => t === want).length !== 1) p.push('guard hook without exactly one onFailure entry: ' + want);
+  for (const e of flattenHooks(hooksObj)) {
+    if (e.hook && e.hook.onFailure === 'block') {
+      p.push('onFailure block on ' + String(e.hook.command || '').replace(/"/g, '').slice(-50));
+    }
   }
   return p;
 }
@@ -264,26 +258,26 @@ mutation('H4 mutation: vacuous setup (plain not 2) flagged', ruleH4({ plain: 0, 
 mutation('H4 mutation: gate over-reaches on a mention flagged', ruleH4({ plain: 2, space: 2, tab: 2, newline: 2, bom: 2, mention: 2, ordinary: 0 }));
 
 // H5
-check('H5 exactly three hooks have onFailure: the egress guard, the web credential guard and the reader search guard, value block', () => ruleH5(hooksObj));
+check('H5 no hook has onFailure block: the egress guard, the web credential guard and the reader search guard included (log-only, 261215-q02)', () => ruleH5(hooksObj));
 const egressBlock = { type: 'command', command: '"${CLAUDE_PLUGIN_ROOT}/' + EGRESS_TAIL + '"', timeout: 5, onFailure: 'block' };
 const webBlock = { type: 'command', command: '"${CLAUDE_PLUGIN_ROOT}/' + WEB_TAIL + '"', timeout: 5, onFailure: 'block' };
 const readerBlock = { type: 'command', command: 'node "${CLAUDE_PLUGIN_ROOT}/' + READER_TAIL + '"', timeout: 5, onFailure: 'block' };
-mutation('H5 mutation: onFailure on an observer hook flagged', ruleH5({
+mutation('H5 mutation: onFailure block on an observer hook flagged (log-only, 261215-q02)', ruleH5({
   hooks: {
     PreToolUse: [{ matcher: 'x', hooks: [egressBlock, webBlock, readerBlock] }],
     Stop: [{ hooks: [{ type: 'command', command: 'node "${CLAUDE_PLUGIN_ROOT}/scripts/check-voice-style.cjs"', timeout: 5, onFailure: 'block' }] }],
   },
 }));
-mutation('H5 mutation: egress guard without onFailure flagged', ruleH5({
+mutation('H5 mutation: web and reader guards with onFailure block flagged, egress without (log-only, 261215-q02)', ruleH5({
   hooks: { PreToolUse: [{ matcher: 'x', hooks: [{ type: 'command', command: '"${CLAUDE_PLUGIN_ROOT}/' + EGRESS_TAIL + '"', timeout: 5 }, webBlock, readerBlock] }] },
 }));
-mutation('H5 mutation: web credential guard without onFailure flagged', ruleH5({
+mutation('H5 mutation: egress and reader guards with onFailure block flagged, web without (log-only, 261215-q02)', ruleH5({
   hooks: { PreToolUse: [{ matcher: 'x', hooks: [egressBlock, { type: 'command', command: '"${CLAUDE_PLUGIN_ROOT}/' + WEB_TAIL + '"', timeout: 5 }, readerBlock] }] },
 }));
-mutation('H5 mutation: reader search guard without onFailure flagged', ruleH5({
+mutation('H5 mutation: egress and web guards with onFailure block flagged, reader without (log-only, 261215-q02)', ruleH5({
   hooks: { PreToolUse: [{ matcher: 'x', hooks: [egressBlock, webBlock, { type: 'command', command: 'node "${CLAUDE_PLUGIN_ROOT}/' + READER_TAIL + '"', timeout: 5 }] }] },
 }));
-mutation('H5 mutation: guard with onFailure warn flagged', ruleH5({
+mutation('H5 mutation: egress and reader guards with onFailure block flagged beside a warn (log-only, 261215-q02)', ruleH5({
   hooks: { PreToolUse: [{ matcher: 'x', hooks: [egressBlock, { type: 'command', command: '"${CLAUDE_PLUGIN_ROOT}/' + WEB_TAIL + '"', timeout: 5, onFailure: 'warn' }, readerBlock] }] },
 }));
 
@@ -308,10 +302,11 @@ check('H6 a nested hooks word in a body or indented line is not flagged', () =>
   (ruleH6('---\nname: x\nconnector:\n  hooks: no\n---\nhooks: body text\n').length === 0 ? [] : ['over-reach']));
 
 // H7
-check('H7 the test can fail: a wrong expectation is reported as a failure', () => {
+check('H7 the test can fail: a wrong expectation is reported as a failure (log-only, 261215-q02)', () => {
   const before = failed;
-  const r = ruleH5({ hooks: {} });
-  if (r.length === 0) return ['ruleH5 accepted an empty hooks object'];
+  // Quick 261215-q02: an empty hooks object is now legal (no onFailure block); a guard with onFailure block is not.
+  const r = ruleH5({ hooks: { PreToolUse: [{ matcher: 'x', hooks: [egressBlock] }] } });
+  if (r.length === 0) return ['ruleH5 accepted a guard with onFailure block'];
   if (failed !== before) return ['counter moved unexpectedly'];
   return [];
 });

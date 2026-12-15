@@ -210,8 +210,7 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/part8-egress-guard-hook.cjs\"",
-            "timeout": 5,
-            "onFailure": "block"
+            "timeout": 5
           }
         ]
       },
@@ -231,8 +230,7 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/web-credential-guard-hook.cjs\"",
-            "timeout": 5,
-            "onFailure": "block"
+            "timeout": 5
           }
         ]
       },
@@ -242,8 +240,7 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/persona-reader-search-guard-hook.cjs\"",
-            "timeout": 5,
-            "onFailure": "block"
+            "timeout": 5
           }
         ]
       },
