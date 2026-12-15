@@ -441,7 +441,13 @@ test('C10 (codex r3 B1): brain_write args that the guard sees as empty keep the 
     const now = await observe(() => bc.callTool('brain_write', make()));
     const then = await observe(() => planStartClient().callTool('brain_write', make()));
     assert.equal(now.bodies.length, then.bodies.length, name + ': request count');
-    assert.equal(JSON.stringify(now.result), JSON.stringify(then.result), name + ': return value');
+    // The plan adds egress_disclosure (args_not_plain) to a proceeded success result (must-have 6).
+    const rest = Object.assign({}, now.result);
+    if (rest.egress_disclosure) {
+      assert.equal(rest.egress_disclosure.egress_class, 'args_not_plain', name);
+      delete rest.egress_disclosure;
+    }
+    assert.equal(JSON.stringify(rest), JSON.stringify(then.result), name + ': return value');
   }
 });
 
