@@ -589,9 +589,11 @@ An approval given through the tool lives in memory for about 30 minutes; after a
 
 ## Brain boundary (Canon Part 8 + Part 9)
 
-ZERO LOCAL data ever reaches the Brain. The only Brain touch is the read-only
+ZERO LOCAL data ever reaches the Brain. The Brain touches are the read-only
 `brain` lens (a generic methodology query inside the shared 130.5 corpus, generic
-framework handles only, via the Phase 110 packet path). All graph writes are LOCAL
+framework handles only, via the Phase 110 packet path), plus the Stage 6b file-a-source
+read (the guarded `brain_ask` shim with a fixed generic question and a recipe handle; no
+source words). All graph writes are LOCAL
 room.db via `navigation.cjs`. No Python script is called anywhere in this command.
 
 ## Web research fetch order + provider honesty (D-19)

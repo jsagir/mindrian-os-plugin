@@ -77,6 +77,13 @@ test('F1: each intake command holds the step once, before its write step', () =>
     assert.ok(from !== -1 && to !== -1, c.file + ': anchor headings exist');
     assert.ok(at > from && at < to, c.file + ': the step sits after "' + c.from + '" and before "' + c.to + '"');
   }
+  // research.md has a second filing path (plan-run mode, F.8 basket): it runs Stage 6b before the basket and file-run.
+  const research = read('commands/research.md');
+  const filing = research.indexOf('### Filing (F.8, only on approval)');
+  const ref = research.indexOf('run the Theo step of Stage 6b once', filing);
+  const basket = research.indexOf('research-planner.cjs" basket', filing);
+  const fileRun = research.indexOf('research-planner.cjs" file-run', filing);
+  assert.ok(filing !== -1 && ref > filing && ref < basket && basket < fileRun, 'plan-run filing runs Stage 6b before the basket and file-run');
 });
 
 test('F2: each step says the lines word for word, the practice text and the owner tier words', () => {
@@ -130,6 +137,9 @@ test('F5: the step payload is allowed on the shim and method_view never reaches 
     const p = stepParagraph(read(c.file));
     const m = /question: "([^"]+)"/.exec(p);
     assert.ok(m, c.file + ': the step names its fixed generic question');
+    assert.equal(m[1], 'file a source', c.file + ': the question is the fixed generic text');
+    assert.equal(count(p, '`question:'), 1, c.file + ': one question field');
+    assert.ok(/Put no words from the source in the call\./.test(p), c.file + ': the step forbids source words in the call');
     const payload = { question: m[1], method_view: mv };
     const v = guard.classify(payload, { toolName: SHIM });
     assert.equal(v.verdict, 'allow', c.file + ': ' + JSON.stringify(v));
@@ -146,18 +156,21 @@ test('F6: the MCP meeting tool reference response carries the same step (Tri-Pol
     tool: (name, description, schema, handler) => captured.set(name, { handler }),
     registerTool: (name, config, handler) => captured.set(name, { handler }),
   };
-  registerRouterTools(server, ROOM, REPO, { full: '' }, 'cli');
-  assert.ok(captured.has('meeting'), 'the meeting tool registered');
-  const res = await captured.get('meeting').handler({ command: 'file-meeting' }, {});
-  const text = res && res.content && res.content[0] ? res.content[0].text : '';
-  assert.ok(text.indexOf('## File Meeting (reference only, nothing written)') !== -1, 'the reference branch answered');
-  assert.ok(text.indexOf(PHRASE) !== -1, 'the response names the file-a-source step');
-  const p = stepParagraph(text);
-  for (const s of MUST) assert.ok(p.indexOf(s) !== -1, 'the response step holds "' + s + '"');
-  const body = (s) => {
-    const m = STEP_RE.exec(s);
-    return m ? m[0].replace(/\s+/g, ' ') : null;
-  };
-  assert.ok(body(text), 'the response holds the step body');
-  assert.equal(body(text), body(read('commands/file-meeting.md')), 'the Desktop step equals the CLI step');
+  for (const surface of ['desktop', 'cli']) {
+    captured.clear();
+    registerRouterTools(server, ROOM, REPO, { full: '' }, surface);
+    assert.ok(captured.has('meeting'), surface + ': the meeting tool registered');
+    const res = await captured.get('meeting').handler({ command: 'file-meeting' }, {});
+    const text = res && res.content && res.content[0] ? res.content[0].text : '';
+    assert.ok(text.indexOf('## File Meeting (reference only, nothing written)') !== -1, 'the reference branch answered');
+    assert.ok(text.indexOf(PHRASE) !== -1, 'the response names the file-a-source step');
+    const p = stepParagraph(text);
+    for (const s of MUST) assert.ok(p.indexOf(s) !== -1, 'the response step holds "' + s + '"');
+    const body = (s) => {
+      const m = STEP_RE.exec(s);
+      return m ? m[0].replace(/\s+/g, ' ') : null;
+    };
+    assert.ok(body(text), 'the response holds the step body');
+    assert.equal(body(text), body(read('commands/file-meeting.md')), surface + ': the MCP step equals the CLI command step');
+  }
 });
