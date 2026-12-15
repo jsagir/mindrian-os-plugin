@@ -412,3 +412,61 @@ test('W10 (rule 8, decision 1): the local warning line carries no count phrase f
   const theo = MCX.buildMethodContext({ view: 'next_step', status: 'served', target: OFFER_TARGET, recipe: structuredClone(OFFER_REPLY.recipes[0]), howTo: MCX.HOW_TO });
   assert.ok(theo.say.some((l) => l.includes(', one source')), 'Theo\'s verbatim offer line still carries its own wording');
 });
+
+// ---- Plan 412-15 (JOBK-16 offer half, D-06, design 5.7): the chain offer says in Larry's words which steps serve the
+// job, in Theo's step order. Named W10b because W10 above is the plan 412-09 count-phrase leg.
+test('W10b (JOBK-16 offer): job_fit_words follow Theo\'s step order; none and statement_fit give no words; no digit', async () => {
+  const bcPath = path.join(REPO, 'lib', 'core', 'brain-client.cjs');
+  const bcm = require(bcPath);
+  const cr = require(path.join(REPO, 'lib', 'brain', 'chain-recommender.cjs'));
+  const chain = [{ step: 1, framework: 'Alpha Frame' }, { step: 2, framework: 'Beta Frame' }, { step: 3, framework: 'Gamma Frame' }];
+  const nest = {
+    status: 'ok', job_id: 'find-problem', steps_serving: 2, steps_total: 3, request_id: 'not-copied',
+    job_match: {
+      basis: 'canon', extra: 'not-copied',
+      by_step: [
+        { step: 1, job_fit: 'serves_job', fit_source: 'canon', statement_fit: 'fits', statement: { status: 'ruled', pws_jtbd: 'x', pws_jtbd_pws_backed: true, via: 'canon', extra: 1 } },
+        { step: 2, job_fit: 'none', fit_source: 'canon', statement_fit: 'serves_job' },
+        { step: 3, job_fit: 'serves_job', fit_source: 'canon', statement_fit: 'none' },
+      ],
+    },
+  };
+  const orig = { avail: bcm.isAvailable, rc: bcm.recommendChain };
+  const calls = [];
+  bcm.isAvailable = () => true;
+  bcm.recommendChain = async (pt, max, opts) => {
+    calls.push({ pt, max, opts });
+    if (opts && typeof opts.onScope === 'function') opts.onScope({ tool: 'recommend_chain', job_id: 'find-problem', job_source: 'room', scoped_final: true, reason: null });
+    return { tool: 'recommend_chain', grounded: true, chain: chain, ranking: 'pedagogical', nest: nest };
+  };
+  const provs = [];
+  let offer;
+  let unscoped;
+  try {
+    offer = await cr.chainOfferForReach({ companions: ['brain_framework_chain:IllDefined'] },
+      { jobScope: { job_id: 'find-problem', job_source: 'room' }, onScope: (p) => provs.push(p) });
+    unscoped = await cr.chainOfferForReach({ companions: ['brain_framework_chain:IllDefined'] }, {});
+  } finally {
+    bcm.isAvailable = orig.avail;
+    bcm.recommendChain = orig.rc;
+  }
+  const label = require(path.join(REPO, 'lib', 'core', 'section-registry.cjs')).jobOffer('find-problem').label.replace(/\.$/, '');
+  const fill = (fw) => K.JOB_FIT_WORDS.serves_job.replace('{framework}', fw).replace('{job_label}', label);
+  assert.ok(offer && offer.grounded === true, 'a grounded offer');
+  assert.deepEqual(offer.job_fit_words, [fill('Alpha Frame'), fill('Gamma Frame')], 'one clause per serves_job step, in Theo\'s order');
+  for (const c of offer.job_fit_words) assert.equal(/\d/.test(c), false, 'a digit in a clause: ' + c);
+  assert.equal(provs.length, 1, 'one prov per pull');
+  assert.deepEqual(calls[0].opts.jobScope, { job_id: 'find-problem', job_source: 'room' });
+  // The narrowed nest: no counts, no request_id, no unknown key.
+  assert.deepEqual(Object.keys(offer.nest).sort(), ['job_id', 'job_match', 'status']);
+  assert.deepEqual(Object.keys(offer.nest.job_match).sort(), ['basis', 'by_step']);
+  assert.deepEqual(Object.keys(offer.nest.job_match.by_step[0].statement).sort(), ['pws_jtbd', 'pws_jtbd_pws_backed', 'status', 'via']);
+  assert.equal(offer.ranking, 'pedagogical');
+  // Without a job scope the call has no third argument and no words key.
+  assert.equal(calls[1].opts, undefined, 'the unscoped call is recommendChain(problemType) as before');
+  // The source copies no wording literal.
+  const src = fs.readFileSync(path.join(REPO, 'lib', 'brain', 'chain-recommender.cjs'), 'utf8');
+  for (const group of [K.JOB_FIT_WORDS, K.STATEMENT_TAGS, K.FACE_JOB_LINES]) {
+    for (const v of Object.values(group)) if (typeof v === 'string') assert.equal(src.includes(v), false, 'a wording literal is copied: ' + v);
+  }
+});
