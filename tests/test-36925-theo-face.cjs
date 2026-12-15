@@ -289,7 +289,8 @@ arm('F6 limitations: fixed lines, coverage, already-in-play, refusals, zero-quer
   });
   const r = render(input('problem-definition', withCoverage));
   const lim = sectionText(r.body, H.lim);
-  check(lim.indexOf('Theo answered for the lens, not for this nest: its problem-type reads take no section or job (THEO-PREP item 1).') !== -1, 'lens-not-nest line');
+  // R7, JOBK-21 (plan 412-12): the THEO-PREP item 1 lens line is gone; the FACE arm below pins its replacement.
+  check(lim.indexOf('THEO-PREP item 1') === -1 && lim.indexOf('Theo answered for the lens, not for this nest') === -1, 'the THEO-PREP item 1 lens line is gone: ' + lim);
   check(lim.indexOf('recommend_chain does not know which frameworks this nest already used (THEO-PREP item 2).') !== -1, 'already-in-play line');
   check(lim.indexOf('Chapter coverage for this lens: 3 of 11.') !== -1, 'matched of total: ' + lim);
   check(lim.indexOf('framework_neighborhood: timeout') !== -1, 'refusal listed');
@@ -390,7 +391,8 @@ arm('F12 provenance names only handles that crossed the wire (handles_on_wire)',
   check(prov.indexOf('IllDefined') !== -1, 'the lens that was sent is named');
   check(prov.indexOf('Alpha Frame') === -1 && prov.indexOf('Beta Frame') === -1, 'frameworks not on the wire are not named: ' + prov);
   check(prov.indexOf('problem-definition') === -1 && prov.indexOf('find-problem') === -1, 'section and job are not named as sent: ' + prov);
-  check(/section and job were not sent/i.test(prov), 'says plainly that section and job were not sent: ' + prov);
+  // R7, JOBK-21 (plan 412-12): the old "not sent" sentence is replaced by FACE_JOB_LINES (the FACE arm below).
+  check(!/section and job were not sent/i.test(prov) && prov.indexOf('THEO-PREP item 1') === -1, 'the THEO-PREP item 1 sentence is gone: ' + prov);
   eq(r.frontmatter.handles_on_wire, 'problem_type', 'handles_on_wire scalar');
   // frameworks only on the wire
   const b = askedResult({ handles_on_wire: ['frameworks'] });
@@ -410,6 +412,63 @@ arm('F12 provenance names only handles that crossed the wire (handles_on_wire)',
   for (const v of ['IllDefined', 'Alpha Frame', 'Beta Frame', 'problem-definition', 'find-problem']) {
     check(ps.indexOf(v) === -1, 'provenance names "' + v + '" though no handle was on the wire: ' + ps);
   }
+});
+
+// R7, JOBK-21 (plan 412-12, design 5.8): one leg per FACE_JOB_LINES key. The face says the sent line only when a
+// step went out scoped and kept its answer; otherwise the line of the first step's reason (the part before a colon).
+// The THEO-PREP item 2 line stays.
+arm('FACE (JOBK-21): each FACE_JOB_LINES key gives exactly its line; item 2 stays; the old text appears nowhere', () => {
+  const K = require(path.join(ROOT, 'lib', 'core', 'theo-additive-keys.cjs')).FACE_JOB_LINES;
+  const offer = require(path.join(ROOT, 'lib', 'core', 'section-registry.cjs')).jobOffer('find-problem');
+  const jobLabel = offer.label.replace(/\.$/, '');
+  const rec = (reason, scoped, jobId) => ({
+    step: 'commands', tool: 'commands_for_problem_type', job_id: jobId === undefined ? 'find-problem' : jobId, job_source: jobId === null ? null : 'nest',
+    section_kind: scoped ? 'problem-definition' : null, shape_dropped: false, scoped_any_attempt: scoped, scoped_final: scoped, reason,
+  });
+  const route = (reason, scoped) => Object.assign(rec(reason, scoped), { step: 'route', tool: 'recommend_chain' });
+  const cases = [
+    ['sent', [rec(null, true), route(null, true)]],
+    ['channel_off', [rec('channel_off', false), route('channel_off', false)]],
+    ['room_unbound', [rec('room_unbound', false), route('room_unbound', false)]],
+    ['room_no_state', [rec('room_no_state', false), route('room_no_state', false)]],
+    ['room_state_malformed', [rec('room_state_malformed', false), route('room_state_malformed', false)]],
+    ['clinical_room', [rec('clinical_room', false), route('clinical_room', false)]],
+    ['job_not_pinned', [rec('job_not_pinned', false), route('job_not_pinned', false)]],
+    ['destination_unverified', [rec('destination_unverified:not_attested', false), route('destination_unverified:not_attested', false)]],
+    ['canon_mismatch', [rec('canon_mismatch:job_not_in_canon', true), route('canon_mismatch:job_not_in_canon', true)]],
+    ['theo_refused', [rec('theo_refused:build_not_attested', true), route('theo_refused:build_not_attested', true)]],
+    ['no_job', [rec('no_job', false, null), route('no_job', false)].map((r) => Object.assign(r, { job_id: null, job_source: null }))],
+  ];
+  eq(cases.map((c) => c[0]).sort(), Object.keys(K).sort(), 'one leg per FACE_JOB_LINES key');
+  for (const [key, provs] of cases) {
+    const sentHandles = key === 'no_job'
+      ? { problem_type: 'IllDefined', frameworks: ['Alpha Frame', 'Beta Frame'] }
+      : { problem_type: 'IllDefined', section_kind: 'problem-definition', job_id: 'find-problem', frameworks: ['Alpha Frame', 'Beta Frame'] };
+    const onWire = provs.some((p) => p.scoped_any_attempt) ? ['problem_type', 'frameworks', 'nest'] : ['problem_type', 'frameworks'];
+    const r = render(input('problem-definition', askedResult({ handles_sent: sentHandles, handles_on_wire: onWire, nest_provenance: provs })));
+    const want = key === 'sent' ? K.sent.replace('{job_label}', jobLabel) : K[key];
+    check(want.indexOf('{') === -1, key + ': every slot is filled');
+    check(r.body.split(want).length - 1 === 1, key + ': the line appears exactly once: ' + sectionText(r.body, H.prov));
+    check(sectionText(r.body, H.prov).indexOf(want) !== -1, key + ': the line is in the provenance');
+    for (const other of Object.keys(K)) {
+      if (other === key) continue;
+      const otherText = other === 'sent' ? K.sent.split('{job_label}')[0] : K[other];
+      check(r.body.indexOf(otherText) === -1, key + ': no other job line (' + other + ')');
+    }
+    const lim = sectionText(r.body, H.lim);
+    check(lim.indexOf('recommend_chain does not know which frameworks this nest already used (THEO-PREP item 2).') !== -1, key + ': item 2 line stays');
+    check(!/section and job were not sent/i.test(r.body) && r.body.indexOf('THEO-PREP item 1') === -1 && r.body.indexOf('which Theo was not sent') === -1,
+      key + ': the old text appears nowhere');
+    eq(r.frontmatter.handles_on_wire, onWire.join(','), key + ': handles_on_wire scalar');
+  }
+  // A fallback on one step and a clean scoped answer on the other: the clean step was sent with the job.
+  const mixed = render(input('problem-definition', askedResult({ handles_on_wire: ['problem_type', 'frameworks', 'nest'],
+    nest_provenance: [rec('canon_mismatch:job_not_in_canon', true), route(null, true)] })));
+  check(mixed.body.indexOf(K.sent.replace('{job_label}', jobLabel)) !== -1, 'any clean scoped step gives the sent line');
+  // An ask with no nest_provenance (an older result) carries no job line and no old text.
+  const old = render(input('problem-definition', askedResult()));
+  for (const k of Object.keys(K)) check(old.body.indexOf(k === 'sent' ? K.sent.split('{job_label}')[0] : K[k]) === -1, 'no job line without nest_provenance: ' + k);
+  check(old.body.indexOf('THEO-PREP item 1') === -1, 'no THEO-PREP item 1 text');
 });
 
 arm('F13 Theo text is single-line and never carries the corroboration stem or (no signal)', () => {
