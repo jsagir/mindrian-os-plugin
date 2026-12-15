@@ -1,0 +1,114 @@
+# Re-pin ledger, quick 261215-q02
+
+| file | leg | old assertion | new assertion |
+|------|-----|---------------|---------------|
+| tests/part8-egress-guard-hook.test.cjs | room content blocked (369.2 CODE-07): hook exit 2 with stderr | hook status 2 and stderr text | hook status 0, no Part 8 text (classify block room_content is asserted above) |
+| tests/part8-egress-guard-hook.test.cjs | room content blocked (369.2 CODE-07): canary hook exit 2 | hook status 2 | hook status 0, no Part 8 text (classify block identifier asserted above) |
+| tests/part8-egress-guard-hook.test.cjs | PB8-04: CONTENT-SET on a Brain tool | status 2 and Part 8 stderr | status 0, no Part 8 text; classify verdict block |
+| tests/part8-egress-guard-hook.test.cjs | T3: foreign Brain-shaped server scrutinized | status 2 and Part 8 stderr | status 0, no Part 8 text; classify verdict block |
+| tests/part8-egress-guard-hook.test.cjs | PB8-07: unproven packet with Brain available | status 2 and stderr text | status 0, no card; classify verdict ambiguous |
+| tests/part8-egress-guard-hook.test.cjs | 412-04: a packet on brain_ask | status 2 (Brain available 1 and 0) | status 0, no Part 8 text; classify verdict block |
+| tests/test-260917-dgf-part8-hook-disposition.cjs | room content blocked (369.2 CODE-07): hook exit 2 with stderr | hook status 2 and stderr text | hook status 0, no Part 8 text (classify block room_content asserted in the same leg) |
+| tests/test-260917-dgf-part8-hook-disposition.cjs | room content blocked (369.2 CODE-07): canary hook exit 2 | hook status 2 | hook status 0, no Part 8 text (classify block identifier asserted in the same leg) |
+| tests/test-260917-dgf-part8-hook-disposition.cjs | B: content-carrying payload on a trusted scope | status 2 and Part 8 stderr | status 0, no Part 8 text; classify verdict block |
+| tests/test-260917-dgf-part8-hook-disposition.cjs | C-block: room content on an untrusted key | status 2 and stderr text | status 0, no Part 8 text; classify verdict not allow |
+| tests/test-260917-dgf-part8-hook-disposition.cjs | C: ambiguous packet on an untrusted key | status 2 and stderr text | status 0, no Part 8 text; classify verdict not allow |
+| tests/test-260917-dgf-part8-hook-disposition.cjs | D: unproven packet on a trusted scope | status 2 | status 0, no Part 8 text; classify verdict not allow |
+| tests/test-260917-dgf-part8-hook-disposition.cjs | G: ambiguous packet on the direct connector | status 2 and stderr text | status 0, no Part 8 text; classify verdict not allow |
+| tests/test-260917-dgf-part8-hook-disposition.cjs | G-unknown: unknown-class payload on the direct connector | status 2 | status 0, no Part 8 text; classify verdict not allow |
+| tests/test-260917-dgf-part8-hook-disposition.cjs | G-block: room content on the direct connector | status 2 | status 0, no Part 8 text; classify verdict not allow |
+| tests/test-245-egress-contentless.cjs | room content blocked (369.2 CODE-07): hook exit 2 with stderr | hook status 2 and stderr text | hook status 0, no Part 8 text (classify block room_content asserted in the same leg) |
+| tests/test-245-egress-contentless.cjs | room content blocked (369.2 CODE-07): canary hook exit 2 | hook status 2 | hook status 0, no Part 8 text (classify block identifier asserted in the same leg) |
+| tests/test-245-egress-contentless.cjs | HOOK B: content-carrying Brain payload | status 2 and gate text on stderr | status 0, no Part 8 text; classify verdict block |
+| tests/test-246-census-guard.cjs | room content blocked (369.2 CODE-07): hook exit 2 with stderr | hook status 2 and stderr text | hook status 0, no Part 8 text (classify block room_content asserted in the same leg) |
+| tests/test-246-census-guard.cjs | room content blocked (369.2 CODE-07): canary hook exit 2 | hook status 2 | hook status 0, no Part 8 text (classify block identifier asserted in the same leg) |
+| tests/test-260906-gr1-brain-shaped-tool-gate.cjs | GROUP 1: mcp__theo__brain_ask CONTENT-SET now blocks | status 2 and Part 8 stderr | status 0, no Part 8 text, 1 disclosure line "hook brain_ask block content_set" |
+| tests/test-260906-gr1-brain-shaped-tool-gate.cjs | GROUP 2: <trusted tool> CONTENT-SET still blocks (2 legs: brain_query plugin scope, brain_ask project scope) | status 2 and Part 8 stderr | status 0, no Part 8 text, 1 disclosure line with verdict block |
+| tests/test-260906-gr1-brain-shaped-tool-gate.cjs | GROUP 2: mcp__mindrian-brain__find_connections still reaches classify() | status 2 | status 0 and 1 disclosure line "hook find_connections" (proves classify ran) |
+| tests/test-261118-vbv-hook-telemetry-queue.cjs | expectedExit() used by Q1, Q2, Q5 cap, Q6, Q7 (log-only, 261215-q02 in the helper comment) | block gives exit 2 | every verdict gives exit 0 except class write_blocked (2); queued verdict still equals classify() |
+| tests/test-261118-vbv-hook-telemetry-queue.cjs | Q1 hot path: the two inputs | exit codes [0, 2] | exit codes [0, 0]; queued verdict still equals classify() (block for the room word) |
+| tests/test-261118-vbv-hook-telemetry-queue.cjs | Q2 module load: hook exit per input | exit 0 for the plain question, 2 for the room word | exit 0 for both |
+| tests/test-389-hook-unwire.cjs | the first-install router group stays in UserPromptSubmit and exactly three commands carry onFailure block | exactly 3 commands carry onFailure block | 0 commands carry onFailure block |
+| tests/test-391-hooks-contract.cjs | H5 exactly three hooks have onFailure (the 3 guards, value block) | exactly the 3 guard hooks carry onFailure block | no hook carries onFailure block |
+| tests/test-391-hooks-contract.cjs | H5 mutation: onFailure on an observer hook flagged | rule flags onFailure on a non-guard hook | rule flags onFailure block on any hook (same fixture still flagged) |
+| tests/test-391-hooks-contract.cjs | H5 mutation: egress guard without onFailure flagged | rule flags a guard without onFailure | rule flags the 2 guards in the same fixture that keep onFailure block |
+| tests/test-391-hooks-contract.cjs | H5 mutation: web credential guard without onFailure flagged | rule flags a guard without onFailure | rule flags the 2 guards in the same fixture that keep onFailure block |
+| tests/test-391-hooks-contract.cjs | H5 mutation: reader search guard without onFailure flagged | rule flags a guard without onFailure | rule flags the 2 guards in the same fixture that keep onFailure block |
+| tests/test-391-hooks-contract.cjs | H5 mutation: guard with onFailure warn flagged | rule flags onFailure warn on a guard | rule flags the 2 guards in the same fixture that keep onFailure block |
+| tests/test-40021-reader-search-hook.cjs | H7. hooks.json wires the reader search hook | onFailure block | no onFailure key |
+| tests/test-400-3-guard-deadline.cjs | G8 hooks.json timeouts and onFailure of the 2 deadline hooks | both keep onFailure block | neither carries an onFailure key; timeouts unchanged |
+| tests/test-391-hooks-contract.cjs | H7 the test can fail | ruleH5 rejects an empty hooks object | ruleH5 rejects a guard entry with onFailure block |
+| tests/test-261118-x1g-multilingual-typed-proof.cjs | H1 the hook allows ru and ko generic questions and blocks ru with an email | ru with an email: exit 2 | exit 0 and 1 new disclosure line "hook brain_ask block" |
+| tests/test-3692-guard-survey-gate.cjs | H CLI hook agrees with classify (X2 and the room term) | X2 and room term hook exit 2 | exit 0 and 1 new disclosure line with verdict block each |
+| tests/test-3692-lexicon-generic-entries.cjs | L7: the CLI hook agrees with classify (person question, X2) | hook exit 2 | exit 0 and 1 new disclosure line with verdict block each |
+| tests/test-part8-name-class-methodology-names.cjs | C3: the CLI hook refuses a human name in an edge | exit 2, stderr names sprouts_required | exit 0, 1 new disclosure line with the outcome, no token in the line |
+| tests/test-400-3-lexicon-cache.cjs | L12 a fresh cache and a bound session | exit 2 and stderr holds room_content | exit 0 and the new disclosure line holds room_content |
+| tests/test-400-3-lexicon-cache.cjs | L13 room.db chmod 000 with a fresh cache | exit 2 and stderr holds room_check_unavailable | exit 0 and the new disclosure line holds room_check_unavailable |
+| tests/test-395-egress-body.cjs | E12: 3 sentences | exit 2, stderr names sprouts_required | exit 0, the new disclosure line names sprouts_required, no payload byte |
+| tests/test-395-egress-body.cjs | E12: credential | exit 2 | exit 0 and 1 new disclosure line |
+| tests/test-395-egress-body.cjs | P5: no-shim route | exit 2, stderr names pasted_text and the cut input | exit 0, the new disclosure line names pasted_text, no paste byte |
+| tests/test-395-egress-body.cjs | P5: key in paste, shim route | exit 2 | exit 0 and 1 new disclosure line |
+| tests/test-395-egress-body.cjs | P5: rest of 3 sentences | exit 2, stderr names sprouts_required | exit 0, the new disclosure line names sprouts_required |
+| tests/test-395-egress-leaks.cjs | L06 the hook stops the merge, the 6-mark fence leak and the slow input (5 rows) | exit 2 | exit 0, 1 new disclosure line, no payload byte |
+| tests/test-395-egress-leaks.cjs | L11 the hook on the direct connector stops each leak probe (4 probes) | exit 2 | exit 0 and 1 new disclosure line |
+| tests/test-395-egress-leaks.cjs | L15 the paste branch does not trust a server name alone (2 names) | exit 2, stderr holds the cut input | exit 0, 1 new disclosure line names pasted_text (the own shim route writes none) |
+| tests/test-396-bypass-5-theo-tool-arms.cjs | B5 hook: mcp__theo__search with a room paragraph exits 2 | exit 2, stderr names Part 8 and the class | exit 0, no Part 8 text; classify block with the class |
+| tests/test-396-bypass-5-theo-tool-arms.cjs | B6 hook: mcp__theo__text2cypher with a paragraph under params | exit 2 | exit 0, no Part 8 text (classify block already asserted in the leg) |
+| tests/test-396-bypass-5-theo-tool-arms.cjs | B8 hook: canon_search with a paragraph | exit 2 | exit 0, no Part 8 text; classify verdict not allow |
+| tests/test-tr-shim.cjs | H9: a bad method_view at the hook | hook exit not 0 | hook exit 0; classify block method_view_refused asserted in the same leg |
+| tests/test-386-audit-probe-gate.cjs | checkSurfaceOutcome, hook surface (PG33S and every arm with a hook row) | hook exit 2, stderr holds the split guide | hook exit 0, no Part 8 text, no echo |
+| tests/test-386-audit-probe-gate.cjs | PGX2 mutation control, hook row | checker must reject a hook that exits 0 | checker must reject a hook that exits 2 with a Part 8 refusal |
+| tests/test-386-guard-fails-closed.cjs | FC1, FC2, FC3: hook with guard_load, classify, sanitizer_load failure | exit 2, stderr names guard_unavailable | exit 0, 1 disclosure line "outage guard_unavailable", no payload bytes |
+| tests/test-386-guard-fails-closed.cjs | FC4: real guard, content hit | content hit exit 2 | content hit exit 0 and 1 disclosure line with verdict block |
+| tests/test-386-guard-fails-closed.cjs | FC14: unwritable log, hook part | hook exit 2 | hook exit 0 (a failing log write never changes the outcome) |
+| tests/test-386-guard-fails-closed.cjs | FC16: invalid verdict and uncaught error | exit 2 with 1 outage line each | exit 0 with 1 outage line each |
+| tests/test-386-sprouts-required-outcome.cjs | SP2: the hook on a body payload | exit 2, stderr holds the refusal and names sprouts_required | exit 0, no refusal text, the disclosure line names sprouts_required, no marker |
+| tests/test-386-sprouts-required-outcome.cjs | SP3: the hook on plugin and direct scope | exit 2 with the guide message | exit 0 and the disclosure line names sprouts_required |
+| tests/test-386-sprouts-required-outcome.cjs | SP5: hook parity with the in-process surfaces | hook stderr holds each guide line and the message | hook exit 0, empty stderr, the disclosure line names sprouts_required |
+| tests/test-386-sprouts-required-outcome.cjs | SP6: direct connector on ambiguity | exit 2 | exit 0 and 1 disclosure line with verdict ambiguous |
+| tests/test-386-sprouts-required-outcome.cjs | SP7 hook content_set and identifier | exit 2 | exit 0 and the disclosure line keeps the class |
+| tests/test-400-3-guard-deadline.cjs | G1 part8 hook with a stall and a 1500 ms deadline | exit 2 and the guard_deadline sentence | exit 0, empty stderr, 1 disclosure line "outage guard_deadline"; timing and outage line unchanged |
+| tests/test-400-3-guard-deadline.cjs | G2 part8 hook with a stall and the real deadline | exit 2 and the guard_deadline sentence | exit 0 and empty stderr; timing window unchanged |
+| tests/test-400-3-guard-deadline.cjs | G10 a --require preload reaches the check | exit 2 with the guard_unavailable sentence | exit 0, empty stderr; 2 pids still load the preload |
+| tests/test-361-egress-shapes.cjs | HOOK B: content-carrying framework_step call | exit 2 with gate text | exit 0, no Part 8 text; classify verdict not allow |
+| tests/test-361-egress-shapes.cjs | HOOK D: content-carrying case_story call | exit 2 with gate text | exit 0, no Part 8 text; classify verdict not allow |
+| tests/test-404-part8-walk-arm.cjs | assertHook(code 2): A5 sentence walk payload blocks, A6 framework sentence blocks, A7 x4 negatives (12 legs over 2 tool names) | hook exit 2 | hook exit 0 and classify verdict not allow |
+| tests/test-396-session-owned-lexicon.cjs | L1 session B with room B word | exit 2, stderr names room_content | exit 0, the disclosure line names room_content |
+| tests/test-396-session-owned-lexicon.cjs | L2 session A with room A word | exit 2, stderr names room_content | exit 0, the disclosure line names room_content |
+| tests/test-396-session-owned-lexicon.cjs | L4 no session id, room A word | exit 2, stderr names room_content | exit 0, the disclosure line names room_content |
+| tests/test-396-session-owned-lexicon.cjs | L5 bound but unreadable room.db (generic and 3-word sprout) | exit 2, stderr names room_check_unavailable | exit 0, the disclosure line names room_check_unavailable |
+| tests/test-396-session-owned-lexicon.cjs | L6 corrupt binding file (generic and 3-word sprout) | exit 2, stderr names room_check_unavailable | exit 0, the disclosure line names room_check_unavailable |
+| tests/test-40021-reader-search-hook.cjs | H8b. screen module missing with a marker file present | exit 2 with reader_search_screen_unavailable and the off switch | exit 0, no Part 8 text |
+| tests/test-400-3-guard-deadline.cjs | G3 web hook with a stall and a 1500 ms deadline | exit 2 and the web_credential_check_deadline sentence | exit 0, empty stderr, 1 disclosure line web_credential_check_deadline; timing and outage line unchanged |
+
+## Not yet re-pinned (context rule of the plan; they assert the old in-process refusals after commit db7b20887)
+
+- tests/test-239-query-egress-canary.cjs
+- tests/test-254-ambiguous-disclosure.cjs
+- tests/test-257-brain-tool-egress-invariant.cjs
+- tests/test-257-shim-honest-refusal.cjs
+- tests/test-354-egress-typed-question.cjs
+- tests/test-3692-theo-verdict.cjs
+- tests/test-386-audit-probe-gate.cjs
+- tests/test-386-guard-fails-closed.cjs
+- tests/test-386-sprouts-required-outcome.cjs
+- tests/test-395-egress-body.cjs
+- tests/test-395-egress-leaks.cjs
+- tests/test-396-bypass-3-query-params.cjs
+- tests/test-396-bypass-6-depth-fails-closed.cjs
+- tests/test-396-loop-l1-wire-bytes.cjs
+- tests/test-396-loop-l3-recombine.cjs
+- tests/test-396-session-owned-lexicon.cjs
+- tests/test-396-typed-shape-arm.cjs
+- tests/test-396-wire-shape.cjs
+- tests/test-412-guard-reserved-order.cjs
+- tests/test-c8j-brain-wire.cjs
+- tests/test-c8j-chain-consumer.cjs
+- tests/test-tr-readers.cjs
+- tests/test-tr-shim.cjs
+
+## Baseline failures that this task touches but did not re-pin (plan rule: pre-existing)
+
+- tests/test-261029-qef-hook-timeouts.cjs (A5, A5c pin onFailure block)
+- tests/test-386-web-credential-hook.cjs (WH5 pins onFailure block; WH7, WH9, WH10 pin the web outage exit 2)
+- tests/test-260906-fda-known-tool-shapes.cjs (holds the 369207 hook block)

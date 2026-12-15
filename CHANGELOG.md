@@ -3,6 +3,9 @@
 ### Added
 - 
 
+### Changed
+- **Part 8 guard: logs, never blocks.** Owner ruling 2026-12-15. The egress hook and the in-process Theo calls still check each call and record what they found, then send it. One switch in lib/core/part8-disposition.cjs. A Brain write is still refused (owner ruling 2026-11-08). A guard hook that times out or crashes no longer blocks a call: the 3 guard entries in hooks/hooks.json lose `onFailure: "block"`, and the deadline and outage paths of the web-credential and reader search guards proceed and log; a real credential hit still blocks.
+
 ### Fixed
 - **Release: Python caches stay out of the npm package.** `package.json` "files" now excludes every `__pycache__` folder and every `.pyc` file, so the pack-tracked gate no longer stops a cut on a local `scripts/lib/__pycache__` file (`tests/test-release-pack-no-pycache.cjs`).
 - **Release: the website version bump reaches the live site.** Step 9.6b commits the FALLBACK_VERSION bump on a temporary worktree of origin/main, pushes it, and checks that the commit is on origin/main; a miss is a red-line failure. Before, the bump went to whatever branch the website checkout was on, so beta.105 to beta.111 never reached the site (`scripts/release-lib/website-sync.sh`, `tests/test-release-website-sync-branch.cjs`).
