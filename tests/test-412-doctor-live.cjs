@@ -273,6 +273,99 @@ test('L9: the pin is read once per run', async () => {
   assert.strictEqual(reads, 1);
 });
 
+test('L9b: an unreadable pin is read once per run', async () => {
+  const pinPath = path.join(TMP, 'broken-pin.json');
+  fs.writeFileSync(pinPath, '{ not json');
+  const realRead = fs.readFileSync;
+  let reads = 0;
+  fs.readFileSync = function (p) {
+    if (p === pinPath) reads++;
+    return realRead.apply(fs, arguments);
+  };
+  let r;
+  try {
+    r = await checkBrainSmoke(seams({
+      mockTheoHealth: async () => JSON.parse(JSON.stringify(HEALTH_ATTESTED)),
+      mockVocabularySnapshot: async () => snapshot(PIN_FIXTURE.vocabulary_sha256),
+      pinCheckCtx: { pinPath: pinPath, _refresh: stubRefresh(pinPath) },
+    }));
+  } finally {
+    fs.readFileSync = realRead;
+  }
+  assert.strictEqual(reads, 1);
+  assert.strictEqual(point(r, 'theo-method-pin-live').status, 'warn');
+  assert.match(point(r, 'theo-method-pin-live').detail, /cannot be parsed/);
+});
+
+test('L10: the real callTool path against a local capture server', { skip: CHILD }, async () => {
+  const S = require('./helpers/brain-capture-server.cjs');
+  const CLIENT = path.join(REPO, 'lib', 'core', 'brain-client.cjs');
+  const srv = await S.startCaptureServer();
+  const saved = require.cache[CLIENT];
+  const savedUrl = process.env.MINDRIAN_BRAIN_URL;
+  delete process.env.CLAUDE_CODE_SESSION_ID;
+  process.env.MINDRIAN_BRAIN_URL = srv.url;
+  delete require.cache[CLIENT];
+  const local = require(CLIENT);
+  require.cache[CLIENT] = saved;
+  if (savedUrl === undefined) delete process.env.MINDRIAN_BRAIN_URL; else process.env.MINDRIAN_BRAIN_URL = savedUrl;
+  const sse = (obj, isError) => 'data: ' + JSON.stringify({ jsonrpc: '2.0', id: 1, result: Object.assign(isError ? { isError: true } : {}, { content: [{ type: 'text', text: JSON.stringify(obj) }] }) }) + '\n';
+  const { pin, pinPath } = writePin();
+  const run = (cap) => checkBrainSmoke(seams({ mockCallTool: local.callTool, pinCheckCtx: { pinPath: pinPath, _refresh: stubRefresh(pinPath) }, liveReadCapMs: cap || 3000 }));
+  const reset = (replies) => { S.resetCaptured(); S.resetToolScript(); S.setToolReplies(replies); };
+  try {
+    reset({ theo_health: { status: 200, body: sse(HEALTH_ATTESTED) }, vocabulary_snapshot: { status: 200, body: sse({ vocabulary_sha256: pin.vocabulary_sha256 }) } });
+    let r = await run();
+    assert.deepStrictEqual(S.captured.map((c) => c.name), ['theo_health', 'vocabulary_snapshot']);
+    assert.deepStrictEqual(S.captured.map((c) => c.arguments), [{}, {}], 'each request carries {}');
+    assert.strictEqual(r.destination_verified, 'pass');
+    assert.strictEqual(point(r, 'theo-method-pin-live').status, 'ok', point(r, 'theo-method-pin-live').detail);
+
+    reset({ theo_health: { status: 200, body: sse(HEALTH_ATTESTED, true) } });
+    r = await run();
+    assert.strictEqual(r.destination_verified, 'health_unreachable', 'an isError reply never passes');
+    assert.deepStrictEqual(S.captured.map((c) => c.name), ['theo_health'], 'no vocabulary read after an isError health');
+
+    reset({ theo_health: { status: 429, headers: { 'Retry-After': '0' }, body: '' } });
+    r = await run();
+    assert.strictEqual(r.destination_verified, 'health_unreachable');
+    assert.deepStrictEqual(S.captured.map((c) => c.name), ['theo_health'], 'a 429 is read once and no vocabulary read follows');
+
+    reset({ theo_health: { status: 200, body: sse(HEALTH_ATTESTED), delayMs: 3000 } });
+    const t0 = Date.now();
+    r = await run(300);
+    assert.ok(Date.now() - t0 < 2500, 'the slow read ends at the cap');
+    assert.strictEqual(r.destination_verified, 'health_unreachable');
+    assert.deepStrictEqual(S.captured.map((c) => c.name), ['theo_health']);
+  } finally {
+    S.setToolReplies(null);
+    S.resetToolScript();
+    await S.stopCaptureServer(srv.server);
+  }
+});
+
+test('L11: theo_health without a canon sha reports that the canon compare did not run', async () => {
+  const { pin, pinPath } = writePin();
+  const health = JSON.parse(JSON.stringify(HEALTH_ATTESTED));
+  delete health.nest_contract;
+  const r = await checkBrainSmoke(healthy(pinPath, pin, { health: async () => health }));
+  assert.strictEqual(r.destination_verified, 'pass');
+  const live = point(r, 'theo-method-pin-live');
+  assert.strictEqual(live.status, 'warn');
+  assert.match(live.detail, /canon sha could not be read/);
+});
+
+test('L12: a vocabulary outage alone recommends a retry, not a re-pin', async () => {
+  const { pin, pinPath } = writePin();
+  const r = await checkBrainSmoke(healthy(pinPath, pin, { snapshot: async () => { throw new Error('down'); } }));
+  const live = point(r, 'theo-method-pin-live');
+  assert.strictEqual(live.status, 'warn');
+  assert.doesNotMatch(live.detail, /canon snapshot refresh/);
+  assert.match(live.detail, /again/);
+  assert.ok(Array.isArray(live.action_lines) && live.action_lines.length === 1);
+  assert.doesNotMatch(live.action_lines[0], /refresh/);
+});
+
 test('L7: L1 to L6 open no socket under the net-guard-381 preload', { skip: CHILD }, () => {
   const log = path.join(TMP, 'net.log');
   const env = Object.assign({}, process.env, {
