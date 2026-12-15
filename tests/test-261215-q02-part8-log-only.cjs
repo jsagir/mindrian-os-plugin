@@ -357,6 +357,19 @@ test('C10: callTool brain_write keeps its refusal (owner ruling 2026-11-08), 0 t
   assert.equal(calls().length, 0);
 }));
 
+// C11 (orchestrator decision, 2026-12-15, implements D1): a brain_write whose
+// payload trips CONTENT-SET first (an email in the cypher) must refuse too.
+// classify() names it content_set, not write_blocked; callTool must still
+// refuse it with 0 requests, the same rule as the hook block().
+test('C11: callTool brain_write with an email in the cypher refuses write_blocked, 0 requests', withHome(async () => {
+  const brain = freshBrainClient(captureUrl);
+  const res = await brain.callTool('brain_write', { cypher: 'CANARY7F3A2B dana@acme.io' });
+  assert.equal(res && res.error, 'egress_blocked', JSON.stringify(res));
+  assert.equal(res.egress_class, 'write_blocked', JSON.stringify(res));
+  assert.equal(calls().length, 0, JSON.stringify(captured));
+  assert.equal(JSON.stringify(res).indexOf('dana'), -1, 'the refusal must not echo the payload');
+}));
+
 // ---------------------------------------------------------------------------
 // Orchestrator addition (quick 261215-q02): the deadline, outage and crash
 // paths of the web-credential guard and the persona reader search guard are
