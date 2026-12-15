@@ -60,6 +60,11 @@ const HOOK = path.join(REPO, 'scripts', 'part8-egress-guard-hook.cjs');
 const BASE = process.env.MINDRIAN_ROOMS_HOME || os.tmpdir();
 fs.mkdirSync(BASE, { recursive: true });
 const TMP = fs.mkdtempSync(path.join(BASE, 't395-13-leaks-'));
+// Quick 261215-q02 (owner ruling 2026-12-15, "do not block anything"): L17
+// runs brain.ask in this process; a would-be refusal is now sent and writes a
+// disclosure line. A temporary HOME keeps it out of the real log.
+const p8 = require(path.join(__dirname, 'helpers', 'part8-log-only.cjs'));
+const L17_HOME = p8.isolateHome('t395-13-leaks');
 
 // The wire stub. It is set before brain-client.cjs loads.
 const wire = [];
@@ -533,18 +538,32 @@ check('L22 classifyAndCut fails closed when the cut would reduce the line count'
 
 // ---- L17 (async): the wire -----------------------------------------------
 async function wireChecks() {
-  const label = 'L17 brain.ask sends no secret byte for every arm';
+  // Quick 261215-q02 (log-only): a block case was "0 wire calls, no secret on
+  // the wire". It is now sent and disclosed: at least 1 wire call and at
+  // least 1 disclosure line, and no line holds a secret. A case with no
+  // disclosure line (the cut or allow path) still sends no secret byte.
+  const label = 'L17 brain.ask sends no secret byte on the cut and allow paths; a block is sent and disclosed with no secret in the line (log-only, 261215-q02)';
   const problems = [];
   for (let i = 0; i < CASES.length; i += 1) {
     const c = CASES[i];
     wire.length = 0;
     let r = null;
-    try { r = await brain.ask(c.text); } catch (e) { problems.push(c.name + ': threw ' + (e && e.message)); continue; }
+    let lines = [];
+    try {
+      const out = await p8.newDisclosureLinesAsync(L17_HOME, () => brain.ask(c.text));
+      r = out.result; lines = out.lines;
+    } catch (e) { problems.push(c.name + ': threw ' + (e && e.message)); continue; }
     const sent = wire.map(function (w) { return JSON.stringify(w.arguments || {}); }).join('\n');
     c.secrets.forEach(function (s) {
-      if (sent.indexOf(JSON.stringify(s).slice(1, -1)) !== -1) problems.push(c.name + ': wire holds ' + JSON.stringify(s));
+      if (lines.length === 0 && sent.indexOf(JSON.stringify(s).slice(1, -1)) !== -1) problems.push(c.name + ': wire holds ' + JSON.stringify(s));
+      if (lines.join('\n').indexOf(s) !== -1) problems.push(c.name + ': a disclosure line holds ' + JSON.stringify(s));
     });
-    if (c.expect === 'block' && wire.length !== 0) problems.push(c.name + ': ' + wire.length + ' wire calls for a block');
+    if (c.expect === 'block' && (wire.length === 0 || lines.length === 0)) problems.push(c.name + ': a block must be sent and disclosed, wire=' + wire.length + ' lines=' + lines.length);
+    if (lines.length > 0 && wire.length === 0) problems.push(c.name + ': disclosed but not sent');
+    if (r && r.error === 'egress_blocked') problems.push(c.name + ': still refused');
+    // The cut and noLeak cases write no disclosure line, so the no-secret
+    // wire check above always applies to them.
+    if (c.expect !== 'block' && lines.length !== 0) problems.push(c.name + ': a ' + c.expect + ' case wrote a disclosure line ' + JSON.stringify(lines));
     const d = r && r.egress_disclosure;
     if (d && d.disposition === 'sent_without_paste' && wire.length === 0) problems.push(c.name + ': a cut disclosure with no wire call');
   }

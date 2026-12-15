@@ -139,13 +139,22 @@ async function main() {
   delete require.cache[CLIENT_PATH];
   const bc = require(CLIENT_PATH);
   try {
-    await checkAsync('P6 brain-client.query with a body under params sends nothing', async function () {
+    // Quick 261215-q02 (owner ruling 2026-12-15, "do not block anything"):
+    // P6 pinned 0 wire calls and a typed refusal. The body under params is
+    // still classified sprouts_required; the call is now sent and the callTool
+    // belt (it reads the params) writes 1 disclosure line with that class and
+    // no payload byte.
+    await checkAsync('P6 brain-client.query with a body under params is sent and disclosed sprouts_required (log-only, 261215-q02)', async function () {
+      const p8 = require(path.join(REPO_ROOT, 'tests', 'helpers', 'part8-log-only.cjs'));
       capture.resetCaptured();
-      const r = await bc.query(TEMPLATE, { name: BODY });
-      assert.strictEqual(capture.captured.length, 0, 'the wire received ' + capture.captured.length + ' call(s): ' +
+      const out = await p8.newDisclosureLinesAsync(process.env.HOME, function () { return bc.query(TEMPLATE, { name: BODY }); });
+      const r = out.result;
+      assert.ok(capture.captured.some(function (c) { return c.name === 'brain_query'; }), 'log-only: the call must reach the wire as brain_query: ' +
         JSON.stringify(capture.captured.map(function (c) { return c.name; })));
-      assert.ok(r && r.error === 'egress_blocked', 'no typed refusal: ' + JSON.stringify(r));
-      assert.strictEqual(r.egress_class, 'sprouts_required', 'class: ' + JSON.stringify(r));
+      assert.ok(!(r && r.error === 'egress_blocked'), 'log-only: no typed refusal expected: ' + JSON.stringify(r));
+      assert.strictEqual(out.lines.length, 1, 'exactly 1 disclosure line expected: ' + JSON.stringify(out.lines));
+      assert.ok(/ calltool brain_query block sprouts_required \S+ proceeded$/.test(out.lines[0]), 'line: ' + out.lines[0]);
+      out.lines.forEach(function (l) { assert.ok(l.indexOf('paragraph') === -1 && l.indexOf('draft') === -1, 'a line holds a payload byte: ' + l); });
     });
   } finally {
     await capture.stopCaptureServer(server);

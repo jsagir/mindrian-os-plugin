@@ -71,6 +71,11 @@ const HOOK = path.join(REPO, 'scripts', 'part8-egress-guard-hook.cjs');
 const BASE = process.env.MINDRIAN_ROOMS_HOME || os.tmpdir();
 fs.mkdirSync(BASE, { recursive: true });
 const TMP = fs.mkdtempSync(path.join(BASE, 't395-13-'));
+// Quick 261215-q02 (owner ruling 2026-12-15, "do not block anything"): P6
+// runs brain-client in this process, and a would-be refusal now writes a
+// disclosure line. A temporary HOME keeps it out of the real log.
+const p8 = require(path.join(__dirname, 'helpers', 'part8-log-only.cjs'));
+const P6_HOME = p8.isolateHome('t395-13');
 
 const shapeMod = require(SHAPE_PATH);
 const guard = require(GUARD_PATH);
@@ -427,10 +432,17 @@ async function shimChecks() {
     if (sentC !== 'reverse salient ' + NOTE) problems.push('smartSearch sent ' + JSON.stringify(sentC));
     if (!(c && c.egress_disclosure && c.egress_disclosure.tool === 'brain_search')) problems.push('smartSearch disclosure ' + JSON.stringify(c && c.egress_disclosure));
 
+    // Quick 261215-q02 (log-only): the key in a paste was refused with 0 wire.
+    // It is now sent; the disclosure names content_set; the new disclosure
+    // lines name content_set and hold no key byte.
     capture.resetCaptured();
-    const e = await bc.ask('What is wrong here? "the key is ' + FAKE_KEY + ' today" Which method fits?');
-    if (!(e && e.error === 'egress_blocked' && e.egress_class === 'content_set')) problems.push('key in paste: ' + JSON.stringify(e));
-    if (capture.captured.length !== 0) problems.push('key in paste: ' + capture.captured.length + ' wire calls');
+    const eOut = await p8.newDisclosureLinesAsync(P6_HOME, () => bc.ask('What is wrong here? "the key is ' + FAKE_KEY + ' today" Which method fits?'));
+    const e = eOut.result;
+    if (e && e.error === 'egress_blocked') problems.push('key in paste: still refused ' + JSON.stringify(e));
+    if (!(e && e.egress_disclosure && e.egress_disclosure.egress_class === 'content_set' && e.egress_disclosure.disposition === 'proceeded')) problems.push('key in paste: disclosure ' + JSON.stringify(e && e.egress_disclosure));
+    if (capture.captured.length < 1) problems.push('key in paste: 0 wire calls, expected the call to be sent');
+    if (!(eOut.lines.length >= 1 && eOut.lines.every((l) => / content_set /.test(l) && / proceeded$/.test(l)))) problems.push('key in paste: lines ' + JSON.stringify(eOut.lines));
+    if (eOut.lines.some((l) => l.indexOf(FAKE_KEY) !== -1)) problems.push('key in paste: a disclosure line holds the key');
   } catch (err) {
     problems.push('threw ' + (err && err.message ? err.message : String(err)));
   } finally {

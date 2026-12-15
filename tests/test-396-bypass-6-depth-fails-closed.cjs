@@ -44,6 +44,12 @@ const CLIENT_PATH = path.join(REPO_ROOT, 'lib', 'core', 'brain-client.cjs');
 
 process.env.MINDRIAN_BRAIN_RETRY_BASE_MS = '1';
 
+// Quick 261215-q02 (owner ruling 2026-12-15, "do not block anything"): the
+// belt now sends a would-be refusal and writes a disclosure line. A temporary
+// HOME keeps the line out of the real log.
+const p8 = require(path.join(REPO_ROOT, 'tests', 'helpers', 'part8-log-only.cjs'));
+const TMP_HOME = p8.isolateHome('mos396-b6');
+
 const capture = require(path.join(REPO_ROOT, 'tests', 'helpers', 'brain-capture-server.cjs'));
 
 // 3 sentences, no room word, no forbidden pattern.
@@ -143,16 +149,22 @@ async function main() {
       assert.strictEqual(bc._carriesEdgeOrBody('brain_ask', { question: SPROUT }), false, 'shallow sprout');
     });
 
-    await checkAsync('D6 the belt sends nothing for the two payloads; outcome sprouts_required, reason over_budget', async function () {
+    // Quick 261215-q02 (log-only): D6 pinned 0 wire and a typed refusal. The
+    // two payloads are now sent; the disclosure and its 1 calltool line keep
+    // sprouts_required and over_budget, with no payload text.
+    await checkAsync('D6 the belt sends the two payloads and discloses sprouts_required, reason over_budget (log-only, 261215-q02)', async function () {
       const payloads = [['deep', deepPayload()], ['wide', widePayload()]];
       for (let i = 0; i < payloads.length; i += 1) {
         capture.resetCaptured();
-        const r = await bc.callTool('brain_stats', payloads[i][1]);
-        assert.strictEqual(capture.captured.length, 0, payloads[i][0] + ': the wire received ' + capture.captured.length + ' call(s)');
-        assert.ok(r && r.error === 'egress_blocked', payloads[i][0] + ': no typed refusal: ' + JSON.stringify(r));
-        assert.strictEqual(r.outcome, 'sprouts_required', payloads[i][0] + ': outcome: ' + JSON.stringify(r));
-        assert.strictEqual(r.token_class, 'over_budget', payloads[i][0] + ': token_class: ' + JSON.stringify(r));
-        assert.strictEqual(JSON.stringify(r).indexOf('paragraph'), -1, payloads[i][0] + ': the refusal carries text');
+        const out = await p8.newDisclosureLinesAsync(TMP_HOME, function () { return bc.callTool('brain_stats', payloads[i][1]); });
+        const r = out.result;
+        assert.ok(capture.captured.length >= 1, payloads[i][0] + ': log-only, the wire received 0 calls');
+        assert.ok(!(r && r.error === 'egress_blocked'), payloads[i][0] + ': log-only, no typed refusal expected: ' + JSON.stringify(r));
+        const d = r && r.egress_disclosure;
+        assert.ok(d && d.egress_class === 'sprouts_required' && d.token_class === 'over_budget' && d.disposition === 'proceeded', payloads[i][0] + ': disclosure: ' + JSON.stringify(d));
+        assert.strictEqual(out.lines.length, 1, payloads[i][0] + ': exactly 1 disclosure line: ' + JSON.stringify(out.lines));
+        assert.ok(/ calltool brain_stats \S+ sprouts_required over_budget proceeded$/.test(out.lines[0]), payloads[i][0] + ': line: ' + out.lines[0]);
+        assert.strictEqual(JSON.stringify(d).indexOf('paragraph') + out.lines[0].indexOf('paragraph'), -2, payloads[i][0] + ': the disclosure carries text');
       }
     });
   } finally {
