@@ -20,6 +20,16 @@
 #      success but leaves origin/main without the commit is a FAILURE, with
 #      a red line, never a silent success.
 #
+# WHAT THIS STEP DOES NOT DO (quick 261215-x0l, facts verified 2026-12-15):
+# origin main of mindrian-website is a stale release line. The live domain
+# mindrian-os.com is Vercel project mos-book-site (rootDirectory site), built
+# from branch book-site and deployed by the Vercel CLI only; no git push
+# deploys it. Its release lives in site/src/content/docs/release.ts
+# (PLUGIN_TAG and friends) and site/src/content/claims.ts (RELEASE), whose
+# claim needles a person re-checks at each tag. `mos_website_live_line_note`
+# prints that fact and the manual path, so the release log never claims an
+# auto-deploy that did not happen.
+#
 # RETURN CODES:
 #   mos_website_sync <website_dir> <new_version> <dry_run>
 #     0 = bump is on origin/main (or dry run printed its plan)
@@ -29,6 +39,24 @@
 #
 # RULES for this file: no `set -e`, no top-level side effects, safe to source
 # more than once and under `set -u`. Colors fall back to empty strings.
+
+#   mos_website_live_line_note <new_version>
+#     always 0; prints the live-site fact and the manual book-site steps
+
+mos_website_live_line_note() {
+  local ver="${1:-<version>}" yel="${YELLOW:-}" nc="${NC:-}"
+  echo -e "${yel}  ! This step does NOT deploy mindrian-os.com. It bumps only the origin main line of mindrian-website.${nc}"
+  echo "    mindrian-os.com = Vercel project mos-book-site (rootDirectory site), branch book-site, deployed by CLI only."
+  echo "    To show v$ver on mindrian-os.com (a person runs these; release.sh does not):"
+  echo "      1. In a worktree of branch book-site, move PLUGIN_TAG, PLUGIN_VERSION, TAG_COMMIT, TAG_DATE and the npm"
+  echo "         fields in site/src/content/docs/release.ts, and RELEASE in site/src/content/claims.ts, to v$ver."
+  echo "         Re-check every claim needle at the new tag, then push HEAD:book-site (fast-forward)."
+  echo "      2. From the root of that book-site checkout:"
+  echo "         vercel link --yes --project mos-book-site"
+  echo "         vercel deploy --prod --yes --archive=tgz"
+  echo "         Delete the .env.local file that vercel link pulls."
+  return 0
+}
 
 mos_website_commit_on_origin_main() {
   local repo="${1:-}" sha="${2:-}"

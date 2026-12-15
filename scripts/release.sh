@@ -513,8 +513,8 @@ if [ "$DRY_RUN" = "1" ]; then
   if [ "$NO_MINISITE" != "1" ]; then
     echo "              ${YELLOW}--minisite engaged: would sync install minisite to v$NEW_VERSION (vercel-CLI deploy)${NC}"
   fi
-  echo "  Step 9.6b : sync official Mindrian website (mindrian-os.com) FALLBACK_VERSION to v$NEW_VERSION (HARD lockstep, git-push deploy)"
-  echo "              WEBSITE_DIR resolution -> temporary worktree of origin/main -> sed src/lib/version.ts -> grep verify -> git push origin HEAD:main -> require the commit on origin/main (red-line failure otherwise) -> live-poll mindrian-os.com"
+  echo "  Step 9.6b : bump mindrian-website origin main FALLBACK_VERSION to v$NEW_VERSION (HARD lockstep; main is a stale line, this does NOT deploy mindrian-os.com)"
+  echo "              WEBSITE_DIR resolution -> temporary worktree of origin/main -> sed src/lib/version.ts -> grep verify -> git push origin HEAD:main -> require the commit on origin/main (red-line failure otherwise) -> print the manual book-site deploy path -> one read-only probe of mindrian-os.com"
   if [ "$NO_WEBSITE" = "1" ]; then
     echo "              ${YELLOW}--no-website opt-out engaged (audit-logged; mindrian-os.com NOT bumped)${NC}"
   fi
@@ -1381,10 +1381,18 @@ fi
 # is the only thing release.sh needs to bump -- so the offline build
 # (and the brief window before ISR revalidates) shows the right value.
 #
-# Unlike the install-site, the website HAS an origin remote and IS
-# deployed via Vercel's GitHub integration (push -> auto-deploy). So
-# the deploy mechanism here is `git push origin main`, NOT `vercel
-# --prod --yes`. Two surfaces, two correct mechanisms.
+# CORRECTION (quick 261215-x0l, facts verified 2026-12-15): the paragraph
+# above is history. mindrian-os.com is NOT built from origin main. It is
+# Vercel project mos-book-site (rootDirectory site), built from branch
+# book-site and deployed by the Vercel CLI only; origin main is a stale
+# release line and no push deploys the live site. This step still bumps
+# origin main (RULE 5 place 7), then prints the manual book-site path
+# (mos_website_live_line_note) and makes ONE read-only probe of
+# mindrian-os.com that reports what it serves. It never claims an
+# auto-deploy and never waits for a build it did not start. Moving the live
+# release (site/src/content/docs/release.ts, site/src/content/claims.ts)
+# needs a person to re-check claim needles at the new tag, so release.sh
+# does not do it.
 #
 # HARD semantics:
 #   - $MINDRIAN_WEBSITE_DIR override (default: $HOME/mindrian-website/website)
@@ -1396,24 +1404,20 @@ fi
 #     checkout's own branch) and must be on origin/main after the push, or the
 #     step prints a red line and HARD ABORTs (quick 261215-w5s,
 #     scripts/release-lib/website-sync.sh)
-#   - Live-poll MINDRIAN_WEBSITE_URL (default https://mindrian-os.com/)
-#   - $MINDRIAN_WEBSITE_POLL_TIMEOUT_S (default 240, longer than install-site
-#     since Next.js builds take longer than the install-site's static build)
-#   - $MINDRIAN_WEBSITE_POLL_INTERVAL_S (default 15)
+#   - One read-only probe of MINDRIAN_WEBSITE_URL (default
+#     https://mindrian-os.com/); it reports, it never fails the step
 #   - --no-minisite flag ALSO skips this surface (audit-logged)
 #   - DRY_RUN: log intent only, no edits
 echo ""
-echo "=== Step 9.6b: Sync Mindrian website FALLBACK_VERSION to v$NEW_VERSION (dual-surface HARD lockstep) ==="
+echo "=== Step 9.6b: Bump mindrian-website origin main FALLBACK_VERSION to v$NEW_VERSION (HARD lockstep; does not deploy mindrian-os.com) ==="
 
 if [ "$NO_WEBSITE" = "1" ]; then
   echo -e "${YELLOW}  ! --no-website opt-out engaged; Mindrian website FALLBACK_VERSION NOT bumped.${NC}" >&2
   echo "    Manual sync required after release. Audit logged."
-  echo "    Note: the website's npm @next resolver will still auto-pick-up v$NEW_VERSION within 1 hour via ISR."
+  mos_website_live_line_note "$NEW_VERSION"
 else
   WEBSITE_DIR="${MINDRIAN_WEBSITE_DIR:-$HOME/mindrian-website/website}"
   WEBSITE_URL="${MINDRIAN_WEBSITE_URL:-https://mindrian-os.com/}"
-  WEBSITE_POLL_TIMEOUT="${MINDRIAN_WEBSITE_POLL_TIMEOUT_S:-240}"
-  WEBSITE_POLL_INTERVAL="${MINDRIAN_WEBSITE_POLL_INTERVAL_S:-15}"
 
   if [ ! -d "$WEBSITE_DIR" ]; then
     echo -e "${RED}  x WEBSITE_DIR not present: $WEBSITE_DIR${NC}"
@@ -1435,7 +1439,8 @@ else
 
   if [ "$DRY_RUN" = "1" ]; then
     mos_website_sync "$WEBSITE_DIR" "$NEW_VERSION" 1 || true
-    echo "  [DRY RUN] would live-poll $WEBSITE_URL after the push"
+    mos_website_live_line_note "$NEW_VERSION"
+    echo "  [DRY RUN] would probe $WEBSITE_URL once (read-only) and report what it serves"
   else
     ORIG_DIR="$PWD"
     # Quick 261215-w5s: the bump is committed on a temporary worktree of origin/main, pushed to
@@ -1444,42 +1449,23 @@ else
     # "Everything up-to-date" and 4 releases never reached the website. A commit that is not on
     # origin/main after the push is now a red-line failure (same HARD semantics as a push failure).
     if ! mos_website_sync "$WEBSITE_DIR" "$NEW_VERSION" 0; then
-      echo -e "${RED}  x STEP 9.6b FAILED: mindrian-os.com FALLBACK_VERSION is NOT on origin/main for v$NEW_VERSION${NC}"
+      echo -e "${RED}  x STEP 9.6b FAILED: the mindrian-website origin main FALLBACK_VERSION bump for v$NEW_VERSION is NOT on origin/main${NC}"
       echo "    npm publish already happened. Fix the website repo, then bump it by hand on origin/main:"
       echo "      cd $WEBSITE_DIR && git fetch origin && git worktree add --detach /tmp/ws origin/main"
       exit 1
     fi
-    echo "  -> website pushed: Vercel auto-deploy triggered (build time ~2-4 min)"
+    echo "  -> mindrian-website origin main bumped to v$NEW_VERSION (stale release line; this push does not deploy mindrian-os.com)"
+    mos_website_live_line_note "$NEW_VERSION"
 
-    # Live-poll until NEW_VERSION appears in HTTP body OR timeout. The
-    # website's npm @next resolver returns v$NEW_VERSION as the live version
-    # (FALLBACK is only the offline-build value), so the poll passes as soon
-    # as Vercel finishes the build AND the npm registry has propagated the
-    # new dist-tag (usually instant since Step 9.5 already published).
-    echo "  -> live-poll $WEBSITE_URL for v$NEW_VERSION (timeout ${WEBSITE_POLL_TIMEOUT}s, interval ${WEBSITE_POLL_INTERVAL}s)"
-    POLL_START=$(date +%s)
-    POLL_OK=0
-    while true; do
-      NOW=$(date +%s)
-      ELAPSED=$((NOW - POLL_START))
-      if [ "$ELAPSED" -ge "$WEBSITE_POLL_TIMEOUT" ]; then
-        echo -e "${YELLOW}  ! website live-poll timed out after ${ELAPSED}s -- $WEBSITE_URL does not yet reflect v$NEW_VERSION${NC}"
-        echo "    The push landed; Vercel build may still be in progress. Investigate:"
-        echo "      curl -sS $WEBSITE_URL | grep -F v$NEW_VERSION"
-        echo "    The website's npm @next resolver also picks up v$NEW_VERSION via ISR within 1 hour."
-        echo "    NOT marked as a hard fail (the FALLBACK is offline-only; resolver path is primary)."
-        break
-      fi
-      BODY=$(curl -sS -m 5 "$WEBSITE_URL" 2>/dev/null || true)
-      if echo "$BODY" | grep -qF "v$NEW_VERSION"; then
-        POLL_OK=1
-        break
-      fi
-      sleep "$WEBSITE_POLL_INTERVAL"
-    done
-
-    if [ "$POLL_OK" = "1" ]; then
-      echo -e "${GREEN}  ✓ website live: $WEBSITE_URL serves v$NEW_VERSION (live-poll passed in ${ELAPSED}s)${NC}"
+    # Quick 261215-x0l: ONE read-only probe, no wait loop. This step starts no
+    # build of the live site, so waiting for one would be a false claim.
+    WEBSITE_BODY=$(curl -sS -m 10 "$WEBSITE_URL" 2>/dev/null || true)
+    if [ -z "$WEBSITE_BODY" ]; then
+      echo -e "${YELLOW}  ! could not read $WEBSITE_URL (no answer in 10s); check it by hand after the book-site deploy${NC}"
+    elif echo "$WEBSITE_BODY" | grep -qF "v$NEW_VERSION"; then
+      echo "  -> $WEBSITE_URL already serves v$NEW_VERSION"
+    else
+      echo -e "${YELLOW}  ! $WEBSITE_URL does not serve v$NEW_VERSION; expected until the manual book-site deploy above runs${NC}"
     fi
 
     cd "$ORIG_DIR"
