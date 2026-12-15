@@ -74,7 +74,10 @@ test('K1 the three texts are present byte for byte', () => {
   const trace = afterVoice.indexOf('\n## Thinking Trace (on request)\n');
   assert.ok(trace !== -1, 'Thinking Trace follows the voice section');
   const list = afterVoice.slice(0, trace).split('\n').filter((l) => l !== '');
-  assert.ok(list.length > 0 && list.every((l) => l.startsWith('- ')), 'only the 412 rule list sits between the voice paragraph and Thinking Trace');
+  // Codex 412-09 r1 M3: exactly the eight 412 rules, in this order, and nothing else.
+  const RULE_LABELS = ['Tag lead', 'Tag miss', 'Statement tags', 'Job fit', 'Claim', 'Bias', 'Non-English need', 'Recipes'];
+  assert.equal(afterVoice.slice(0, trace), list.join('\n') + '\n', 'the rule list is one block with no blank line inside');
+  assert.deepEqual(list.map((l) => (l.match(/^- ([A-Za-z -]+): /) || [])[1]), RULE_LABELS, 'only the eight 412 rules sit between the voice paragraph and Thinking Trace');
   assert.ok(skill.includes(POINTER_AFTER + POINTER_LINE), 'the pointer line follows the onboarding.md item');
   const refs = skill.slice(skill.indexOf('\n## References\n'));
   assert.ok(refs.includes(POINTER_LINE), 'the pointer line is under ## References');

@@ -351,7 +351,8 @@ test('W7 (JOBK-16 SKILL half): the Sourced Claims section quotes each 412 consta
   const sec = skillSection();
   for (const [name, value] of Object.entries(SKILL_412_LINES)) {
     assert.equal(typeof value, 'string', name);
-    assert.equal(countOf(sec, value), 1, name + ' is not quoted exactly once: ' + value);
+    // Codex 412-09 r1 M1: the constant is a whole quoted string, not a substring of a longer quote.
+    assert.equal(countOf(sec, '"' + value + '"'), 1, name + ' is not quoted exactly once as a whole string: ' + value);
   }
 });
 
@@ -359,10 +360,16 @@ test('W8 (JOBK-16, T-412-37): every quoted Theo or 412-slot string in the sectio
   const sec = skillSection();
   const allowed = new Set(Object.values(SKILL_412_LINES));
   const slot = /\{(framework|claim|warning_sign|job_label)\}/;
-  const quoted = [...sec.matchAll(/"([^"\n]+)"/g)].map((m) => m[1]).filter((q) => q.includes('Theo') || slot.test(q));
+  const quotesOf = (s) => [...s.matchAll(/"([^"\n]+)"/g)].map((m) => m[1]);
+  const quoted = quotesOf(sec).filter((q) => q.includes('Theo') || slot.test(q));
   // TAG_LEAD_WORDS (three), TAG_MISS_LINE, JOB_FIT_WORDS.serves_job, CLAIM_LINE and BIAS_LINE carry Theo or a slot.
   assert.ok(quoted.length >= 7, 'expected at least seven quoted 412 lines, found ' + quoted.length);
   for (const q of quoted) assert.ok(allowed.has(q), 'a quoted line is not a 412 constant: ' + q);
+  // Codex 412-09 r1 M1: every quoted string of the 412 rule list (the lines that start with '- ') is a constant, so a
+  // changed statement tag fails too. The ten constants fill the list exactly.
+  const listQuotes = sec.split('\n').filter((l) => l.startsWith('- ')).flatMap(quotesOf);
+  for (const q of listQuotes) assert.ok(allowed.has(q), 'a quoted string in the 412 rule list is not a constant: ' + q);
+  assert.deepEqual([...listQuotes].sort(), [...allowed].sort(), 'the 412 rule list quotes each constant once and nothing else');
 });
 
 test('W9 (JOBK-18, JOBK-40, design 5.11): no words-leg rule, no draft-as-ruled rule, no digit, no score or count to say', () => {
@@ -371,10 +378,12 @@ test('W9 (JOBK-18, JOBK-40, design 5.11): no words-leg rule, no draft-as-ruled r
   assert.equal(countOf(whole, 'NEED_TEXT_OFF_LINE'), 0);
   const sec = skillSection();
   assert.equal(/\d/.test(sec), false, 'a digit in the Sourced Claims section');
-  assert.equal(/words[_ ]leg/i.test(sec), false, 'a words-leg rule in the section');
-  for (const line of sec.split('\n')) {
-    if (/draft/i.test(line) && /\bruled\b/i.test(line)) assert.ok(/\bnever\b/i.test(line), 'a draft and ruled rule without never: ' + line);
-    if (/\b(score|rank|count)s?\b/i.test(line)) assert.ok(/\bnever\b/i.test(line), 'a score, rank or count rule without never: ' + line);
+  assert.equal(/words[-_ ]leg/i.test(sec), false, 'a words-leg rule in the section');
+  // Codex 412-09 r1 M2: the never must sit in the same clause (split on ; and .) as the draft-ruled or score words,
+  // so a never elsewhere on the line does not cover them.
+  for (const clause of sec.split(/[;.\n]/)) {
+    if (/draft/i.test(clause) && /\bruled\b/i.test(clause)) assert.ok(/\bnever\b/i.test(clause), 'a draft and ruled clause without never: ' + clause);
+    if (/\b(score|rank|count)s?\b/i.test(clause)) assert.ok(/\bnever\b/i.test(clause), 'a score, rank or count clause without never: ' + clause);
   }
 });
 
