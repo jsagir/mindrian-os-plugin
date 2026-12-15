@@ -188,3 +188,10 @@ test('T2f (JOBK-15): a named row or a lead whose name is over the cap is still a
   const b = await compose(anchorPayload([longLead], { fulltext: 0 }));
   assert.equal(has(b.grounding.meaning, 'tag_miss'), false, 'oversized lead gave tag_miss');
 });
+
+// Codex review 412-02 round 2, m1: an anchor_text row of an unsupported kind is no lead, so it never hides a miss.
+test('T2g (JOBK-15): an anchor_text row of another kind does not suppress the tag miss', async () => {
+  const odd = { kind: 'chunk', name: 'Fixture Odd', matched_via: 'anchor_text', match: { fulltext: { rank: 1, score: 1 } } };
+  const out = await compose(anchorPayload([odd], { fulltext: 0 }));
+  assert.equal(out.grounding.meaning.tag_miss, true);
+});

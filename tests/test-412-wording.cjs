@@ -213,14 +213,15 @@ test('W4b (JOBK-25): no list holds a count key; pickNamedKeys keeps every new ke
   }
 });
 
-// Codex review 412-02 round 1, M1: ranking names Theo's order rule (Theo recommend-chain.ts:415, a fixed
-// lowercase token). Any other value (an object holding rank, score or a count, a number, free text) is not copied.
+// Codex review 412-02 rounds 1 and 2, M1: ranking names Theo's order rule (Theo recommend-chain.ts:415). Only a
+// value on the allowlist is copied; any other value (an object, a number, free text, an unknown token that could
+// spell a rank, a score or a count) is not.
 test('W4c (JOBK-25, rule 8): pickNamedKeys copies ranking only as an order-rule token', () => {
   const ok = 'edge_rank_then_stored_pagerank_then_live_degree_then_name';
   assert.deepStrictEqual(K.pickNamedKeys({ chain_tier: 'corpus', ranking: ok }, K.THEO_CHAIN_ADDITIVE_KEYS), { chain_tier: 'corpus', ranking: ok });
   assert.deepStrictEqual(K.pickNamedKeys({ ranking: 'pedagogical' }, K.THEO_CHAIN_ADDITIVE_KEYS), { ranking: 'pedagogical' });
   for (const bad of [{ rank: 7, score: 0.7, steps_total: 5 }, ['pedagogical'], 7, 0.7, true, null, '', 'Rank 7 of 9', 'pedagogical rank',
-    'Pedagogical', 'x'.repeat(97)]) {
+    'Pedagogical', 'x'.repeat(97), 'rank_7_of_9', 'score_0_7', 'steps_total_5', 'some_future_rule']) {
     const out = K.pickNamedKeys({ chain_tier: 'corpus', ranking: bad }, K.THEO_CHAIN_ADDITIVE_KEYS);
     assert.deepStrictEqual(out, { chain_tier: 'corpus' }, 'ranking ' + JSON.stringify(bad));
   }
