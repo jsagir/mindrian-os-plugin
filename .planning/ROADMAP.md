@@ -4679,3 +4679,25 @@ Plans:
 - [ ] 412-18-PLAN.md - W9: re-pin by refresh --live: nest_contract and persona enums, --check requires them (JOBK-12)
 - [ ] 412-19-PLAN.md - W10: evidence pack E1 to E11 on the release sha, live capture E8 and E9, owner-read E3 and E4 (JOBK-26)
 - [ ] 412-20-PLAN.md - W11: owner signs as Canon Custodian; activation commit flips job_key_channel (words_leg stays off); canon v1.32; CHANGELOG and README; real-room run read (JOBK-26)
+
+### Phase 413: Clean up the old Brain calls: one Theo route for the plugin and the face mod, retired matchers and shim-era names removed, rough-name lookups admitted, guard logs and never blocks (owner rulings 2026-12-15)
+
+**Goal:** [To be planned]
+**Requirements**: TBD
+**Depends on:** Phase 412
+**Plans:** 0 plans
+
+Plans:
+
+- [ ] TBD (run /gsd-plan-phase 413 to break down)
+
+### Phase 414: Hook diet: make MindrianOS light (one process per event, Stop close-out into the server, write dispatcher, merged boot, no fail-closed timeouts, voice reminder once per session), measured against the 2026-12-15 hook census
+
+**Goal:** [To be planned]
+**Requirements**: TBD
+**Depends on:** Phase 413
+**Plans:** 0 plans
+
+Plans:
+
+- [ ] TBD (run /gsd-plan-phase 414 to break down)
