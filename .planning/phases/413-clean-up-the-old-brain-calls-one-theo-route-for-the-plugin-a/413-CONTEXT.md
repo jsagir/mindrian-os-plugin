@@ -29,3 +29,9 @@ On 2026-12-15 Part 8 enforcement blocked ordinary method work (3 of 4 name looku
 
 ## Out of scope
 The hook diet (Phase 414), the job-key context work (Phase 412), the Canon text (owner signs separately).
+
+## Owner answers to the Elephant (2026-12-15, card)
+- OR-413-7 (Q1): Keep the Part 8 hook as a thin logger on the plugin's own Brain route only (option A1). It stops watching the owner's user-level theo and theo-context servers. The disclosure log stays (entry 45 counsel record).
+- OR-413-8 (Q2): The face mod chapter search may send the person's own words to Theo again.
+- OR-413-9 (Q3): Drop the navigator consent card before a room word goes to Theo name lookup; the lookup proceeds and logs.
+- OR-413-10 (Q4): Done 2026-12-15 by the orchestrator: ~/dev/mos-face-mod and mcp-server-brain/ deleted from disk; the .env was archived first to ~/.mindrian/archive/mcp-server-brain.env.2026-04 (mode 600).
