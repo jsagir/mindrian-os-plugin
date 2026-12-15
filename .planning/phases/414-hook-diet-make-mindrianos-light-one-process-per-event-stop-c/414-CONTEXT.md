@@ -37,3 +37,8 @@ Hooks load only in local Claude Code (CLI and local Desktop Code tab). Any behav
 
 ## Out of scope
 Part 8 guard logic (412, 413). The Canon text. JAZ adoption.
+
+## Owner answers to the Elephant (2026-12-15, card)
+- OR-414-6 (Q2): Keep the write-scope room-isolation blocks (bound room, sealed rooms, loose files in the rooms folder). They are isolation between the owner's rooms, not egress.
+- OR-414-7 (Q3): Approved: the voice reminder goes only in room sessions, on prompt 1, after a compact and on every 5th prompt; automatic revert if the glyph-miss rate doubles.
+- CTO decision (Q1, technical, per the owner's CTO ruling 2026-12-04): the Stop close-out is one code path run in a detached child after the turn on the CLI, and through stop_gate_check on Desktop. Reason: measured 0.8 to 2 s faster per Stop than the daemon path (414-RESEARCH.md).
