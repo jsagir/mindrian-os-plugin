@@ -250,7 +250,7 @@ test('D9g the cached check passes the capped read options to callTool', () => {
   const src = fs.readFileSync(CLIENT_PATH, 'utf8');
   const body = src.slice(src.indexOf('async function _destinationHealthRead('), src.indexOf('async function _destinationCheckCached('));
   assert.ok(body.length > 0, '_destinationHealthRead is defined before _destinationCheckCached');
-  assert.match(body, /callTool\('theo_health', \{\}, \{ signal: ac\.signal, retryMax: 0, rateLimitRetries: 0, timeoutMs: 1500 \}\)/);
+  assert.match(body, /callTool\('theo_health', \{\}, \{ signal: ac\.signal, retryMax: 0, rateLimitRetries: 0, timeoutMs: 1500, redirect: 'error', toolErrorNull: true \}\)/);
   assert.match(src, /DESTINATION_CACHE_MS = 60000/);
   assert.match(src, /DESTINATION_DEADLINE_MS = 1500/);
 });
