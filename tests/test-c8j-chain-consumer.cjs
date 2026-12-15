@@ -26,6 +26,12 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 const BRAIN_CLIENT_PATH = path.join(REPO_ROOT, 'lib', 'core', 'brain-client.cjs');
 const CHAIN_RECOMMENDER_PATH = path.join(REPO_ROOT, 'lib', 'brain', 'chain-recommender.cjs');
 
+// Quick 261215-q02 (owner ruling 2026-12-15, "do not block anything"): the
+// belt now sends a would-be refusal and writes a disclosure line. A temporary
+// HOME keeps the line out of the real log.
+const p8 = require('./helpers/part8-log-only.cjs');
+const TMP_HOME = p8.isolateHome('c8j-chain-consumer');
+
 function freshRoom() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'test-c8j-chain-consumer-'));
 }
@@ -243,13 +249,18 @@ test('chainOfferForReach: companion present, unknown problem type (grounded:fals
   assert.strictEqual(offer.note, 'unknown_problem_type');
 });
 
-test('chainOfferForReach: an off-enum problem type is blocked by the Part 8 guard before the wire (Phase 412, JOBK-35)', async () => {
+// Quick 261215-q02 (log-only): this leg pinned note egress_blocked and 0
+// recommend_chain calls. The guard still classifies the off-enum value block
+// schema_invalid; the call is now sent and 1 calltool line names the class.
+test('chainOfferForReach: an off-enum problem type is classified schema_invalid by the Part 8 guard, sent and disclosed (Phase 412, JOBK-35) (log-only, 261215-q02)', async () => {
   const cr = freshModules(mockUrl);
   state.captured.length = 0;
-  const offer = await cr.chainOfferForReach({ companions: ['brain_framework_chain:adoption-capacity'] }, {});
-  assert.strictEqual(offer.grounded, false);
-  assert.strictEqual(offer.note, 'egress_blocked');
-  assert.strictEqual(state.captured.filter((c) => c.name === 'recommend_chain').length, 0, 'no recommend_chain call reaches the wire');
+  const out = await p8.newDisclosureLinesAsync(TMP_HOME, () => cr.chainOfferForReach({ companions: ['brain_framework_chain:adoption-capacity'] }, {}));
+  const offer = out.result;
+  assert.notStrictEqual(offer.note, 'egress_blocked', 'log-only: not refused, got ' + JSON.stringify(offer));
+  assert.strictEqual(state.captured.filter((c) => c.name === 'recommend_chain').length, 1, 'log-only: 1 recommend_chain call reaches the wire');
+  assert.strictEqual(out.lines.length, 1, 'exactly 1 disclosure line: ' + JSON.stringify(out.lines));
+  assert.ok(/ calltool recommend_chain block schema_invalid \S+ proceeded$/.test(out.lines[0]), 'line: ' + out.lines[0]);
 });
 
 test('chainOfferForReach: Brain answers -> grounded offer carrying chain + chain_input + unmapped_count', async () => {

@@ -529,7 +529,11 @@ async function main() {
     });
   });
 
-  await check('W14 shim without a session id: bare {question}, lexicon_scope machine_global, room A word blocked, room B word allowed, a model-supplied shape still ignored (bare body)', async function () {
+  // Quick 261215-q02 (owner ruling 2026-12-15, "do not block anything"): the
+  // room A word half pinned an egress_blocked envelope and 0 brain_ask. The
+  // shim now sends the room A word and writes a room_content disclosure line
+  // under HOME; the room B word is sent with no line.
+  await check('W14 shim without a session id: bare {question}, lexicon_scope machine_global, room A word sent and disclosed room_content (log-only, 261215-q02), room B word allowed, a model-supplied shape still ignored (bare body)', async function () {
     scenario(SCHEMA_B);
     await withShim(url, { CLAUDE_CODE_SESSION_ID: null }, async function (call, stderrText) {
       const r = await call({ question: GENERIC });
@@ -542,15 +546,22 @@ async function main() {
       assert.strictEqual(r.parsed.grounding.shape_source, 'none');
 
       // Room A is the machine-global active room: its word is blocked, room B's word is allowed.
+      const p8 = require(path.join(__dirname, 'helpers', 'part8-log-only.cjs'));
       capture.resetCaptured(); scriptAsk();
+      const linesA0 = p8.disclosureLines(HOME).length;
       const blocked = await call({ question: WORD_A });
-      assert.ok(blocked.ok, 'a block is an in-band refusal: ' + blocked.message);
-      assert.ok(String(blocked.text).indexOf('egress_blocked') !== -1, 'room A word blocked: ' + blocked.text);
-      assert.strictEqual(callsNamed('brain_ask').length, 0, 'nothing sent for room A word');
+      const linesA = p8.disclosureLines(HOME).slice(linesA0);
+      assert.ok(blocked.ok, 'the call returns in-band: ' + blocked.message);
+      assert.ok(String(blocked.text).indexOf('BRAIN_EGRESS_BLOCKED') === -1, 'log-only: room A word not refused: ' + blocked.text);
+      assert.ok(callsNamed('brain_ask').length >= 1, 'log-only: room A word sent');
+      assert.ok(linesA.some(function (l) { return / brain_ask block room_content /.test(l) && / proceeded$/.test(l); }), 'room A word disclosed: ' + JSON.stringify(linesA));
       capture.resetCaptured(); scriptAsk();
+      const linesB0 = p8.disclosureLines(HOME).length;
       const allowed = await call({ question: WORD_B });
+      const linesB = p8.disclosureLines(HOME).slice(linesB0);
       assert.ok(allowed.ok && String(allowed.text).indexOf('egress_blocked') === -1, 'room B word allowed: ' + allowed.text);
       assert.strictEqual(callsNamed('brain_ask').length, 1, 'room B word reached the wire');
+      assert.strictEqual(linesB.length, 0, 'room B word is not disclosed: ' + JSON.stringify(linesB));
 
       capture.resetCaptured(); scriptAsk();
       const modelShape = await call({ question: GENERIC, shape: CALLER_SHAPE });

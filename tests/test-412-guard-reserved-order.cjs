@@ -188,7 +188,13 @@ test('R1 JOBK-41: reserved keys block before every early allow (classify)', () =
   assert.equal(pkt.class, 'move_set');
 });
 
-test('R2 JOBK-41: reserved-key payloads through callTool send zero requests', async () => {
+// Quick 261215-q02 (owner ruling 2026-12-15, "do not block anything"): R2
+// pinned an egress_blocked refusal and zero requests for every reserved-key
+// payload. The guard verdict is unchanged (still block), but callTool now
+// sends each call, attaches egress_disclosure (verdict block, the class) and
+// writes exactly 1 calltool disclosure line per call under HOME.
+test('R2 JOBK-41: reserved-key payloads through callTool are sent and disclosed (log-only, 261215-q02)', async () => {
+  const p8 = require(path.join(__dirname, 'helpers', 'part8-log-only.cjs'));
   setBits({ job_key_channel: false, words_leg: false });
   const cases = [];
   CONTEXTS.forEach(([label, tool, build]) => {
@@ -198,19 +204,22 @@ test('R2 JOBK-41: reserved-key payloads through callTool send zero requests', as
   });
   jobKeyCases().forEach(([tool, payload]) => cases.push(['job key ' + tool, tool, payload]));
   cases.push(['nest on recommend_chain, bit off', 'recommend_chain', { problem_type: 'IllDefined', max_steps: 6, nest: nest() }]);
-  const before0 = requestCount;
   const calls0 = cap.captured.length;
   for (const [label, tool, payload] of cases) {
-    const res = await bc.callTool(tool, payload, { retryMax: 0, rateLimitRetries: 0, timeoutMs: 2000 });
-    assert.ok(res && res.error === 'egress_blocked', 'R2 ' + label + ': ' + JSON.stringify(res));
+    const out = await p8.newDisclosureLinesAsync(HOME, () => bc.callTool(tool, payload, { retryMax: 0, rateLimitRetries: 0, timeoutMs: 2000 }));
+    const res = out.result;
+    assert.ok(!(res && res.error === 'egress_blocked'), 'R2 ' + label + ': still refused ' + JSON.stringify(res));
+    assert.ok(res && res.egress_disclosure && res.egress_disclosure.verdict === 'block' && res.egress_disclosure.disposition === 'proceeded', 'R2 ' + label + ': disclosure ' + JSON.stringify(res));
+    assert.equal(out.lines.length, 1, 'R2 ' + label + ': 1 disclosure line ' + JSON.stringify(out.lines));
+    assert.ok(out.lines[0].indexOf(' calltool ' + tool.toLowerCase().replace(/-/g, '_') + ' block ' + res.egress_disclosure.egress_class + ' ') !== -1, 'R2 ' + label + ': line ' + out.lines[0]);
   }
-  // The bit on: a nest block that callTool did not mint is still refused.
+  // The bit on: a nest block that callTool did not mint is still classified
+  // nest_not_minted, and is now sent with that class disclosed.
   setBits({ job_key_channel: true, words_leg: false });
   const res = await bc.callTool('recommend_chain', { problem_type: 'IllDefined', max_steps: 6, nest: nest() }, { retryMax: 0, rateLimitRetries: 0, timeoutMs: 2000 });
-  assert.ok(res && res.error === 'egress_blocked', 'R2 caller nest, bit on: ' + JSON.stringify(res));
-  assert.equal(res.egress_class, 'nest_not_minted', 'R2 caller nest class: ' + JSON.stringify(res));
-  assert.equal(cap.captured.length - calls0, 0, 'R2: no tools/call reached the server');
-  assert.equal(requestCount - before0, 0, 'R2: no request (session init or call) reached the server');
+  assert.ok(!(res && res.error === 'egress_blocked'), 'R2 caller nest, bit on: still refused ' + JSON.stringify(res));
+  assert.equal(res.egress_disclosure && res.egress_disclosure.egress_class, 'nest_not_minted', 'R2 caller nest class: ' + JSON.stringify(res));
+  assert.equal(cap.captured.length - calls0, cases.length + 1, 'R2: every call reached the server as a tools/call');
 });
 
 test('R3 step 0d with the words_leg bit on', () => {

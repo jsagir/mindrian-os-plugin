@@ -275,14 +275,24 @@ async function main() {
       assert.equal(lastKey(r.env), 'method_context');
     });
 
-    await leg('H6: method_view on the egress_blocked branch: key attached, no brain_ask sent', async () => {
+    // Quick 261215-q02 (owner ruling 2026-12-15, "do not block anything"): H6
+    // pinned the egress_blocked branch (refusal, 0 brain_ask, the question
+    // never on the wire). The venture question is still classified block but
+    // is now sent; the envelope carries no refusal, method_context is still
+    // attached last and served, and the shim writes 1 or more disclosure lines
+    // with no venture word.
+    await leg('H6: method_view on a would-be egress_blocked question: sent and disclosed, key attached (log-only, 261215-q02)', async () => {
+      const p8 = require(path.join(__dirname, 'helpers', 'part8-log-only.cjs'));
       replies();
+      const lines0 = p8.disclosureLines(HOME).length;
       const r = await shim.ask({ question: VENTURE_TEXT, method_view: { name: 'Assumption Challenging', depth: 'next_step' } });
-      assert.equal(r.env.refusal && r.env.refusal.kind, 'egress_blocked', r.text);
-      assert.equal(callsNamed('brain_ask').length, 0);
+      const lines = p8.disclosureLines(HOME).slice(lines0);
+      assert.notEqual(r.env.refusal && r.env.refusal.kind, 'egress_blocked', r.text);
+      assert.ok(callsNamed('brain_ask').length >= 1, 'log-only: brain_ask is sent');
       assert.equal(r.env.method_context.status, 'served');
       assert.equal(lastKey(r.env), 'method_context');
-      assert.equal(JSON.stringify(capture.captured).indexOf('Quillow'), -1, 'the question never reaches the wire');
+      assert.ok(lines.length >= 1 && lines.every((l) => / brain_ask block \S+ \S+ proceeded$/.test(l)), 'disclosure lines: ' + JSON.stringify(lines));
+      assert.equal(lines.join('\n').indexOf('Quillow'), -1, 'a line never holds the venture word');
     });
 
     await leg('H7: method_view on chain empty and on the incumbent reply', async () => {

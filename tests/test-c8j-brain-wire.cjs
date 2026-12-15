@@ -35,6 +35,12 @@ const {
 
 const BRAIN_CLIENT_PATH = path.resolve(__dirname, '..', 'lib', 'core', 'brain-client.cjs');
 
+// Quick 261215-q02 (owner ruling 2026-12-15, "do not block anything"): the
+// belt now sends a would-be refusal and writes a disclosure line. A temporary
+// HOME keeps the line out of the real log (Leg 3, Leg 7 belt half).
+const p8 = require('./helpers/part8-log-only.cjs');
+const TMP_HOME = p8.isolateHome('c8j-brain-wire');
+
 // key: string -> sets MINDRIAN_BRAIN_KEY to that value. undefined (the
 // default) -> a real-looking test key. null -> deletes the env var entirely
 // (used by Leg 8, the no-key belt-regression proof).
@@ -104,17 +110,21 @@ test('Leg 2: alias projection -- local sensor slugs project onto canonical Brain
   );
 });
 
-test('Leg 3: an unmapped but well-shaped token passes the shape gate and the Part 8 guard blocks it before the wire', async () => {
+test('Leg 3: an unmapped but well-shaped token passes the shape gate; the Part 8 guard classifies it schema_invalid and it is sent and disclosed (log-only, 261215-q02)', async () => {
   // Phase 412 (design 5.1, JOBK-35): recommend_chain has an exact schema. An
-  // off-enum problem_type (Theo matches nothing for it) is blocked with class
-  // schema_invalid and code problem_type, never sent with a disclosure.
+  // off-enum problem_type (Theo matches nothing for it) classifies block with
+  // class schema_invalid. Quick 261215-q02 (log-only): it was refused with 0
+  // transport calls; it is now sent with the class disclosed and 1 line.
   const brain = freshBrainClient(captureUrl);
   resetCaptured();
-  const result = await brain.recommendChain('adoption-capacity');
-  assert.strictEqual(result.error, 'egress_blocked');
-  assert.strictEqual(result.egress_class, 'schema_invalid');
-  assert.strictEqual(JSON.stringify(result).indexOf('adoption-capacity'), -1, 'the sentinel never echoes the value');
-  assert.strictEqual(captured.length, 0, 'a guard block makes zero transport calls');
+  const out = await p8.newDisclosureLinesAsync(TMP_HOME, () => brain.recommendChain('adoption-capacity'));
+  const result = out.result;
+  assert.ok(!(result && result.error === 'egress_blocked'), 'log-only: no refusal, got ' + JSON.stringify(result));
+  assert.strictEqual(result.egress_disclosure && result.egress_disclosure.egress_class, 'schema_invalid');
+  assert.strictEqual(JSON.stringify(result.egress_disclosure).indexOf('adoption-capacity'), -1, 'the disclosure never echoes the value');
+  assert.ok(captured.some((c) => c.name === 'recommend_chain'), 'log-only: the call reaches the wire');
+  assert.strictEqual(out.lines.length, 1, 'exactly 1 disclosure line: ' + JSON.stringify(out.lines));
+  assert.ok(/ calltool recommend_chain block schema_invalid \S+ proceeded$/.test(out.lines[0]), 'line: ' + out.lines[0]);
 });
 
 test('Leg 4: max_steps clamps to an integer in 1..6; absent/NaN/out-of-range -> 6', async () => {
@@ -161,24 +171,26 @@ test('Leg 7 (clean half): a clean generic-handle framework_name still reaches th
   assert.strictEqual(call.arguments.framework_name, 'SWOT Analysis');
 });
 
-test('Leg 7 (belt half): a CONTENT-SET forbidden-pattern payload is refused before any network call', async () => {
+test('Leg 7 (belt half): a CONTENT-SET forbidden-pattern payload is sent and disclosed by the belt (log-only, 261215-q02)', async () => {
   const brain = freshBrainClient(captureUrl);
   resetCaptured();
   // FORBIDDEN_PATTERNS (lib/core/cross-room-aggregator.cjs) includes an email
   // regex; discoverStructure wraps its arg as { framework_name: ... }, so this
   // payload hits the CONTENT-SET default-deny scan at the callTool belt.
-  const result = await brain.discoverStructure('leak@example.com');
-  // 2026-11-10 (plan 392-13 re-pin): since plan 392-11 every egress_blocked
-  // sentinel carries lexicon_scope (session when CLAUDE_CODE_SESSION_ID is
-  // present, machine_global otherwise); pinned by closed value, the rest exact.
-  assert.ok(['session', 'machine_global'].includes(result.lexicon_scope), 'lexicon_scope is a closed value: ' + result.lexicon_scope);
-  const { lexicon_scope: _scope, ...sentinel } = result;
-  assert.deepStrictEqual(sentinel, {
-    error: 'egress_blocked',
-    tool: 'discover_structure',
-    egress_class: 'content_set',
-  });
-  assert.strictEqual(captured.length, 0, 'a belt refusal must open zero sockets');
+  // Quick 261215-q02 (log-only): it was refused with 0 sockets; it is now
+  // sent, and the disclosure keeps the class, the tool and a closed
+  // lexicon_scope (plan 392-13), with 1 calltool line and no payload byte.
+  const out = await p8.newDisclosureLinesAsync(TMP_HOME, () => brain.discoverStructure('leak@example.com'));
+  const result = out.result;
+  assert.ok(!(result && result.error === 'egress_blocked'), 'log-only: no refusal, got ' + JSON.stringify(result));
+  const d = result.egress_disclosure;
+  assert.ok(d && ['session', 'machine_global'].includes(d.lexicon_scope), 'lexicon_scope is a closed value: ' + JSON.stringify(d));
+  assert.strictEqual(d.tool, 'discover_structure');
+  assert.strictEqual(d.egress_class, 'content_set');
+  assert.strictEqual(d.disposition, 'proceeded');
+  assert.strictEqual(captured.length, 1, 'log-only: the belt sends the call');
+  assert.strictEqual(out.lines.length, 1, 'exactly 1 disclosure line: ' + JSON.stringify(out.lines));
+  assert.ok(/ calltool discover_structure block content_set none proceeded$/.test(out.lines[0]) && out.lines[0].indexOf('leak') === -1, 'line: ' + out.lines[0]);
 });
 
 // ---------------------------------------------------------------------------

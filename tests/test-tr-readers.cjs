@@ -38,6 +38,11 @@ process.env.MINDRIAN_BRAIN_RATELIMIT_BASE_MS = '1';
 
 const ROOT = path.resolve(__dirname, '..');
 const FIX = path.join(__dirname, 'fixtures', '409-theo-readers');
+// Quick 261215-q02 (owner ruling 2026-12-15, "do not block anything"): the
+// belt now sends a would-be refusal and writes a disclosure line (R7c). A
+// temporary HOME keeps the line out of the real log.
+const p8 = require(path.join(__dirname, 'helpers', 'part8-log-only.cjs'));
+const TMP_HOME = p8.isolateHome('tr-readers');
 const bc = require(path.join(ROOT, 'lib', 'core', 'brain-client.cjs'));
 const ts = require(path.join(ROOT, 'lib', 'core', 'dominant-design', 'theo-structure.cjs'));
 
@@ -310,14 +315,20 @@ test('R5c: malformed tool answers are refused, uncached, and retried on the next
   }
 });
 
-test('R7c: direct brain_ask refuses the shim-only field before any fetch', async () => {
-  const result = await bc.callTool('brain_ask', {
+// Quick 261215-q02 (log-only): R7c pinned a refusal before any fetch. The
+// guard still classifies the shim-only field method_view_refused; the call is
+// now sent and the class is disclosed (result field and 1 calltool line).
+test('R7c: direct brain_ask with the shim-only field is classified method_view_refused, sent and disclosed (log-only, 261215-q02)', async () => {
+  const out = await p8.newDisclosureLinesAsync(TMP_HOME, () => bc.callTool('brain_ask', {
     question: 'which framework sequence fits an ill-defined problem',
     method_view: { name: 'Private local title', depth: 'full' },
-  });
-  assert.equal(result.error, 'egress_blocked');
-  assert.equal(result.egress_class, 'method_view_refused');
-  assert.equal(stub.calls.length, 0);
+  }));
+  const result = out.result;
+  assert.notEqual(result && result.error, 'egress_blocked');
+  assert.equal(result.egress_disclosure && result.egress_disclosure.egress_class, 'method_view_refused');
+  assert.ok(stub.calls.length >= 1, 'log-only: the call reaches the fetch stub');
+  assert.equal(out.lines.length, 1, 'exactly 1 disclosure line: ' + JSON.stringify(out.lines));
+  assert.ok(/ calltool brain_ask block method_view_refused \S+ proceeded$/.test(out.lines[0]) && out.lines[0].indexOf('Private') === -1, 'line: ' + out.lines[0]);
 });
 
 test('R5b: the cache holds at most 64 keys, oldest out', async () => {

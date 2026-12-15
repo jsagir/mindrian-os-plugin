@@ -331,12 +331,24 @@ async function main() {
       assert.deepStrictEqual(capture.captured[0].arguments, args, 'arguments changed: ' + JSON.stringify(capture.captured[0].arguments));
     });
 
-    await checkAsync('A14b brain_search with an extra free-text sibling key beside a shape sends nothing through the belt', async function () {
+    // Quick 261215-q02 (owner ruling 2026-12-15, "do not block anything"):
+    // A14b pinned 0 wire and a typed refusal. The sibling key still fails the
+    // shape arm (the verdict is not allow), but the belt now sends the call;
+    // the disclosure and exactly 1 calltool line carry no text.
+    await checkAsync('A14b brain_search with an extra free-text sibling key beside a shape is sent and disclosed by the belt (log-only, 261215-q02)', async function () {
+      const p8 = require(path.join(REPO_ROOT, 'tests', 'helpers', 'part8-log-only.cjs'));
       capture.resetCaptured();
-      const r = await bc.callTool('brain_search', { query: SEED_PHRASE, topK: SEED_TOPK, shape: SHAPE, notes: ROOM_PARAGRAPH });
-      assert.strictEqual(capture.captured.length, 0, 'the wire received ' + capture.captured.length + ' call(s)');
-      assert.ok(r && r.error === 'egress_blocked', 'no typed refusal: ' + JSON.stringify(r));
-      assert.ok(noText(r, ['Brightmoor', 'spring', 'pricing']), 'the refusal carries text: ' + JSON.stringify(r));
+      const out = await p8.newDisclosureLinesAsync(process.env.HOME, function () {
+        return bc.callTool('brain_search', { query: SEED_PHRASE, topK: SEED_TOPK, shape: SHAPE, notes: ROOM_PARAGRAPH });
+      });
+      const r = out.result;
+      assert.strictEqual(capture.captured.length, 1, 'log-only: the wire received ' + capture.captured.length + ' call(s)');
+      assert.ok(!(r && r.error === 'egress_blocked'), 'log-only: no typed refusal expected: ' + JSON.stringify(r));
+      assert.ok(r && r.egress_disclosure && r.egress_disclosure.disposition === 'proceeded', 'disclosure: ' + JSON.stringify(r));
+      assert.ok(noText(r.egress_disclosure, ['Brightmoor', 'spring', 'pricing']), 'the disclosure carries text: ' + JSON.stringify(r.egress_disclosure));
+      assert.strictEqual(out.lines.length, 1, 'exactly 1 disclosure line: ' + JSON.stringify(out.lines));
+      assert.ok(/ calltool brain_search (block|ambiguous) \S+ \S+ proceeded$/.test(out.lines[0]), 'line: ' + out.lines[0]);
+      assert.ok(noText({ l: out.lines[0] }, ['Brightmoor', 'spring', 'pricing']), 'the line carries text: ' + out.lines[0]);
     });
   } finally {
     await capture.stopCaptureServer(started.server);
