@@ -16,3 +16,9 @@ Live facts from jsagi-e5:
 - Expect search_mode anchor_fulltext after deploy dep-dcgfrfon74is73ell4ng restarts.
 
 Open: RELEASE-DONE from jsagi-e5 (final Theo sha) -> then the Theo lane may push.
+
+## RELEASE-DONE received (jsagi-e5, 2026-12-15 ~11:10)
+- Theo freeze lifted. Codex may push ~/Theo: review every commit ahead of origin first; never stage src/generated/*.
+- Hosted build 7e28c4ad5f14f1ba16118588abece1d4f1bcb858, THEO_ANCHOR_SEARCH=1, hybrid unset. brain_ask answers anchor_fulltext live.
+- vocabulary_sha256 and nest_contract unchanged by Phase 58.
+- Latency: H1 FAIL with owner exception; brain_ask question calls about +180 ms at p50. Open Theo todo: 2026-12-15-p58-hosted-anchor-latency.md. Not taken by the 412 Codex lane unless jsagi-e5 is told.

@@ -3,7 +3,7 @@ phase: 412
 kind: EGM Elephant research (facts with file and line)
 date: 2026-12-15
 plugin_base: main at 0ac2c2c81
-theo_base: /home/jsagi/Theo main at 26f0886a (local), hosted 3fa9e4ff
+theo_base: /home/jsagi/Theo main at 26f0886a (local) at research time; hosted 3fa9e4ff at research time, 7e28c4ad5f14f1ba16118588abece1d4f1bcb858 since RELEASE-DONE (412-SYNC.md)
 inputs: 412-CONTEXT.md, 412-THEO-DIGEST.md, 412-THEO-LANE-READINESS.md (Codex), 412-SYNC.md, HANDOFF-2026-12-15-theo-reordered-plugin-surgery.md, docs/MINDRIAN-CANON.md Part 8 and Appendix D entry 45
 canon_parts: 8, 9, 11, 12
 ---
@@ -27,7 +27,7 @@ Probe = a read-only `node -e` call to `lib/core/part8-egress-guard.cjs classify(
 | R7 | Two FeyMinto tests pin the "was not sent" text. They must change in the same plan as the face, by design, not stay green unchanged. | PROVEN | tests/test-36925-theo-face.cjs:292-293, :386-399 |
 | R8 | The pin is stale: vocabulary_sha256 62adc55... against live 11a19102.... The pin holds no nest_contract. | PROVEN | data/theo-method-pin.json:9; 412-SYNC.md (jsagi-e5 live fact) |
 | R9 | Render keeps request metadata (client IP, request id, user agent) for at least 14 days. Exact retention is UNVERIFIED. | PROVEN in part (Codex) | 412-THEO-LANE-READINESS.md "Render and hosted flag" |
-| R10 | Hosted THEO_ANCHOR_SEARCH is ON since 2026-12-15T08:43:43Z. The digest line "tag search is not live" is out of date. | PROVEN (Codex, jsagi-e5) | 412-SYNC.md; Render log b7129569 at 08:47:54Z |
+| R10 | Hosted THEO_ANCHOR_SEARCH is ON since 2026-12-15T08:43:43Z, and on the released build 7e28c4ad (anchor_fulltext live). The digest line "tag search is not live" is out of date. | PROVEN (Codex, jsagi-e5) | 412-SYNC.md; Render log b7129569 at 08:47:54Z |
 
 ## 1. Guard rows for `nest` on each nest-taking read
 
@@ -143,7 +143,7 @@ PROVEN at lib/core/theo-additive-keys.cjs:24-36:
 - The doctor module WARNs on build sha drift only, and only when a caller passes `ctx.theoBuildSha`. PROVEN: lib/core/doctor/theo-method-pin-module.cjs:34-39.
 - The pin holds no `nest_contract`, no `section_kinds`, no `canon_sha256`. PROVEN: pin keys read.
 - `nest_contract` takes no arguments and the guard allows `{}` as `empty_payload` (section 1.2). An explicit typed row is still cleaner for the record; D-02 asks for one.
-- The release gate refuses a cut until the snapshot is stamped after Theo re-emits (RULE 5). PROVEN: .claude/includes/release-process.md. Re-pinning must wait for Theo RELEASE-DONE (412-SYNC.md) so the pin matches the final hosted sha.
+- The release gate refuses a cut until the snapshot is stamped after Theo re-emits (RULE 5). PROVEN: .claude/includes/release-process.md. RELEASE-DONE came on 2026-12-15 (hosted 7e28c4ad, vocabulary_sha256 and nest_contract unchanged; 412-SYNC.md). Re-pinning waits for the Theo lane deploy of tasks 2 and 4 so the pin matches the final hosted sha.
 
 ## 9. The file-a-source trigger by flow
 
@@ -189,7 +189,7 @@ Must change on purpose (R7):
 - Aura query logs and parameter capture: UNVERIFIED.
 - Render request log metadata kept at least 14 days (a 2026-12-01 record was readable on 2026-12-15). No body seen. Plan and retention setting: UNVERIFIED.
 - CTO decision jsagi-04 (2026-12-15): Theo must not forward `job_id` or the job label to Aura. Codex task 2 (rank in Theo process memory after job-independent reads) and task 4 (safe error codes plus a synthetic-marker leak test) are in the Theo lane.
-- Theo push and Render changes wait for RELEASE-DONE from jsagi-e5. PROVEN: 412-SYNC.md.
+- RELEASE-DONE received 2026-12-15 about 11:10: the Theo freeze is lifted; hosted build 7e28c4ad5f14f1ba16118588abece1d4f1bcb858, THEO_ANCHOR_SEARCH=1, hybrid unset, brain_ask answers anchor_fulltext live; brain_ask question calls cost about 180 ms more at p50 (owner exception). PROVEN: 412-SYNC.md.
 
 ## 14. Baseline test run (this session)
 
