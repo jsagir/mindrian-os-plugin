@@ -4426,6 +4426,10 @@ function main() {
     const { checkBrainSmoke } = require(path.join(__dirname, '..', 'lib', 'core', 'doctor', 'class-m-brain-smoke.cjs'));
     checkBrainSmoke().then(function (result) {
       report.checks['brain-smoke'] = Object.assign({ class: 'M' }, result);
+      // Phase 412 plan 10 (design 5.6): the live pin points as their own report rows. Report only.
+      if (result && result.points && typeof result.points === 'object') {
+        for (const id of Object.keys(result.points)) report.checks[id] = result.points[id];
+      }
       _finalizeAndExit(flags, report, classFlagsActive);
     }).catch(function (err) {
       report.checks['brain-smoke'] = { class: 'M', status: 'error', detail: err && err.message };
@@ -4719,6 +4723,18 @@ async function classMBrainSmoke(flags) {
           console.log('        shadow: scope=' + s.scope + ' host=' + s.url_host
             + ' fix=`claude mcp remove mindrian-brain -s ' + s.scope + '`');
         }
+      }
+    }
+    // Phase 412 plan 10 (design 5.6, E9): the verified destination and the live pin points. Report only.
+    if (result.destination_verified !== undefined) {
+      console.log('  destination_verified: ' + result.destination_verified);
+    }
+    if (result.points && typeof result.points === 'object') {
+      for (const id of Object.keys(result.points)) {
+        const pt = result.points[id] || {};
+        const lines = String(pt.detail || '').split('\n');
+        console.log('  [' + String(pt.status || 'unknown').toUpperCase() + '] ' + id + ' -- ' + lines[0]);
+        for (const extra of lines.slice(1)) console.log('      ' + extra.trim());
       }
     }
   }
