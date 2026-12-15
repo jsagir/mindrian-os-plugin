@@ -69,3 +69,8 @@ Base commit c53f2de66 (HEAD before plan 412-05). Each item below shows the same 
 - Eight SKILL-reading suites fail at f4f017061 (the base of 412-09) and after 412-09 with the same failure lines (line numbers and name counts aside): test-143.2-doctrine-presence (20 level-2 headings, 19 expected), test-298-contract-parity (dirty working tree), test-356-larry-contract, test-367-prose, test-3696-operation-doctrine, test-3696-persona-drift (R1 method_view, R2 local file), test-400-job-sentence-lib (L6, W5), test-mux-card-before-answer (S3). Plan 412-09 did not cause them and did not fix them.
 - tests/test-36925-next-move.cjs X5 (formatSuggestedNext count 68, pin 67) stays as recorded under 412-01; 412-09 removed no call site.
 - tests/test-3692-theo-verdict.cjs failed once inside run-all-411 (V2b, disclosure lines) and passed on the next two runs. It is load-dependent, as V6 is; not a regression.
+
+## From plan 412-10 (2026-12-15)
+
+- The class-m sweep (every tests/*.cjs that names class-m-brain-smoke or theo-method-pin) has 2 failures. Each shows the same failure lines in a clean worktree at 49697bdc9 (the red commit, no code change): tests/test-252-guard-census.cjs census.1 and census.5b (recorded under 412-01) and tests/test-l8g-theo-bare.cjs A4 (recorded under 412-02). Plan 412-10 did not cause them and did not fix them.
+- Open, not a failure: the committed data/theo-method-pin.json has no nest_contract until plan 18. On a live run, theo-method-pin-live warns "canon sha not pinned" and section-job-canon-drift reports "not comparable (no pinned sections)". Both are true until plan 18 writes the pin.
