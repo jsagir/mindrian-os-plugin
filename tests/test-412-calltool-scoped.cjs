@@ -359,3 +359,62 @@ test('C5 (codex Minor): an array with a negative or fractional index key is not 
     assert.equal(argsJsonOf(o.bodies[0]), '{"problem_type":"IllDefined","list":["IllDefined"]}', name);
   }
 });
+
+// Codex round 2 (plan 412-08 re-review): red legs for B1, M1, M2 and m1.
+
+test('C6 (codex r2 B1): brain_write with a key that serializes to nothing, or to a throw, keeps write_blocked', async () => {
+  for (const [name, args] of [['undefined value', { x: undefined }], ['bigint', { x: 1n }]]) {
+    const o = await observe(() => bc.callTool('brain_write', args));
+    assert.equal(o.result && o.result.error, 'egress_blocked', name + ': ' + JSON.stringify(o.result, (k, v) => typeof v === 'bigint' ? String(v) : v));
+    assert.equal(o.result.egress_class, 'write_blocked', name);
+    assert.equal(o.bodies.length, 0, name + ': 0 requests');
+  }
+});
+
+test('C7 (codex r2 M1): an accessor nest on a class instance with a private-field toJSON: sent, getter never called', async () => {
+  let reads = 0;
+  class PrivAcc {
+    #pt = 'IllDefined';
+    constructor() {
+      Object.defineProperty(this, 'nest', { enumerable: true, configurable: true, get() { reads += 1; return NEST; } });
+    }
+    toJSON() { return { problem_type: this.#pt, max_steps: 6 }; }
+  }
+  const o = await observe(() => bc.callTool('recommend_chain', new PrivAcc()));
+  assert.equal(o.bodies.length, 1, '1 request');
+  assert.deepEqual(JSON.parse(o.bodies[0]).params.arguments, { problem_type: 'IllDefined', max_steps: 6 });
+  assert.equal(reads, 0, 'the nest getter is never called');
+});
+
+test('C8 (codex r2 M2): the toJSON of a caller nest value is never called', async () => {
+  let calls = 0;
+  class Holder {
+    #pt = 'IllDefined';
+    constructor(nestValue) { this.nest = nestValue; this.max_steps = 6; }
+    get problem_type() { return this.#pt; }
+  }
+  // problem_type is a prototype getter (not serialized); the own keys are nest and max_steps.
+  const throwing = new Holder({ toJSON() { calls += 1; throw new Error('nest read'); } });
+  let o = await observe(() => bc.callTool('recommend_chain', throwing));
+  assert.equal(o.bodies.length, 1, 'throwing nest.toJSON: 1 request');
+  assert.deepEqual(JSON.parse(o.bodies[0]).params.arguments, { max_steps: 6 });
+  const mutating = Object.assign(Object.create({ marker: true }), { nest: { toJSON() { calls += 1; mutating.max_steps = 1; return {}; } } });
+  mutating.max_steps = 6;
+  o = await observe(() => bc.callTool('recommend_chain', mutating));
+  assert.equal(o.bodies.length, 1, 'mutating nest.toJSON: 1 request');
+  assert.deepEqual(JSON.parse(o.bodies[0]).params.arguments, { max_steps: 6 });
+  assert.equal(calls, 0, 'no nest toJSON ran');
+});
+
+test('C9 (codex r2 m1): a non-enumerable array index or an empty accessor index is not plain', async () => {
+  const hidden = ['IllDefined', 'b'];
+  Object.defineProperty(hidden, '1', { value: undefined, enumerable: false });
+  const empty = ['IllDefined', 'b'];
+  Object.defineProperty(empty, '1', { get: undefined, set: undefined, enumerable: true });
+  for (const [name, arr] of [['non-enumerable', hidden], ['empty accessor', empty]]) {
+    const o = await observe(() => bc.callTool('commands_for_problem_type', { problem_type: 'IllDefined', list: arr }));
+    assert.equal(o.bodies.length, 1, name);
+    assert.equal(linesOf(o.lines, 'args_not_plain').length, 1, name + ': 1 args_not_plain line');
+    assert.equal(argsJsonOf(o.bodies[0]), '{"problem_type":"IllDefined","list":["IllDefined",null]}', name);
+  }
+});
