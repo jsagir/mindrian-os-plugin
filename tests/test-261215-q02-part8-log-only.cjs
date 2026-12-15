@@ -429,6 +429,21 @@ test('W3: a real credential hit still blocks (unchanged)', () => {
   assert.equal(r.lines.length, 0);
 });
 
+// W5 (orchestrator decision 2026-12-15, the WH3 finding): a real credential
+// must refuse even when the slow child step misses its deadline. The forced
+// stall makes the --inner child miss the 1500 ms deadline; the credential scan
+// must already have run in the parent, so the hook exits 2 credential_shaped
+// and writes no disclosure line.
+test('W5: a real credential under a forced deadline still refuses (exit 2, credential_shaped)', () => {
+  const key = ['sk', 'ant', 'api03', 'Zq8Lm2Vx9Rt4Wc7Bn5Yd1Hf3'].join('-');
+  const r = spawnGuard(WEB_HOOK, { tool_name: 'mcp__tavily-mcp__tavily-search', tool_input: { query: 'topic', options: { nested: [{ deep: 'x ' + key }] } } },
+    { MOS_HOOK_DEADLINE_TEST_STALL_MS: '10000', MOS_HOOK_DEADLINE_TEST_MS: '1500' });
+  assert.equal(r.status, 2, 'stderr: ' + r.stderr.slice(0, 200));
+  assert.match(r.stderr, /credential_shaped/);
+  assert.equal(r.stderr.indexOf('Zq8Lm2Vx'), -1, 'the refusal must not echo key bytes');
+  assert.equal(r.lines.length, 0, JSON.stringify(r.lines));
+});
+
 test('W4: an outage of the persona reader search guard (screen cannot load, run open) exits 0 and logs 1 line', () => {
   const pre = throwingPreload('/persona-reader-screen(\\.cjs)?$/');
   const home = tempHome();
