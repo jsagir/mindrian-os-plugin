@@ -121,7 +121,7 @@ test('W1b: BIAS_LINE keeps the existing watch template of theo-method-context as
 
 test('W1c: no wording constant holds an em dash or an en dash', () => {
   for (const name of Object.keys(DESIGN)) {
-    for (const s of stringsOf(K[name])) assert.ok(!/[–—]/.test(s), name + ' holds a dash: ' + s);
+    for (const s of stringsOf(K[name])) assert.ok(!/[\u2013\u2014]/.test(s), name + ' holds a dash: ' + s);
   }
 });
 
