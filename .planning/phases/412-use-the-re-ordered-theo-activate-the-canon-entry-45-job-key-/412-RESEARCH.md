@@ -106,7 +106,7 @@ Probe = a read-only `node -e` call to `lib/core/part8-egress-guard.cjs classify(
 - Theo's job-fit reads `job_id` only. GUESS based on the readiness report: `section_kind` and `request_id` reach no downstream parameter (Codex found none; 412-THEO-LANE-READINESS.md "Nest flow").
 - Drift (R4): plugin personas row `validate-idea` / `explore`, Theo row `understand-market` / null. Theo canon `plugin_tag: v2.0.0-beta.83`, `ratified: false`, `sha256 198cffa8...`. PROVEN: nest-canon.ts:41-44, :57; `node -e` read of data/section-job-canon.json.
 - Primary section for a job: `sectionsForJob(jobId).primary` exists locally, ordered by probe_confidence. PROVEN: section-registry.cjs:485-510. It reads the plugin canon, not Theo's. Eleven of 20 jobs have no section in either canon (Theo `jobs` lists 9). PROVEN: nest-canon.ts:59.
-- Consequence: a chat job such as `prepare-pitch` has no primary section in either canon. D-01 needs a defined fallback section kind for such jobs. GUESS: the active nest section when it is one of the 12, else `strategy` (the room-level section). This needs a ruling; see the design.
+- Consequence: a chat job such as `prepare-pitch` has no primary section in either canon. D-01 needs a defined fallback section kind for such jobs. SUPERSEDED: D-01 was revised on 2026-12-15 (412-CONTEXT.md:32): section_kind comes from job_id alone, else `strategy`; the active section never goes on the wire.
 
 ## 5. The suggest_next ordering flip
 
@@ -205,3 +205,22 @@ Baseline, 2026-12-15, plugin main at 0ac2c2c81 (PROVEN, run in this session):
 - node tests/test-36925-theo-face.cjs: exit 0.
 - node tests/test-36925-theo-ask.cjs: exit 0.
 - NOT RUN: tests/run-all-366.sh, run-all-395.sh, run-all-408.sh (long; the planner runs them at the first wave gate).
+
+## 15. Stage 7 verified facts (added for design r4, 2026-12-15)
+
+PROVEN in this session unless marked.
+- Job values can leave outside a nest today. Probe: recommend_chain `{problem_type: "prepare-pitch", max_steps: 6}`, recommend_chain with an extra `job_id` key, commands_for_problem_type with an extra `job_id` key, and `Trinity` all classify `ambiguous unknown`; the plugin wire proceeds on that (brain-client.cjs:558-580).
+- A nest block on a direct Theo connector name without `wire` (`mcp__theo__recommend_chain`) is `ambiguous` today. The hook blocks ambiguous on non-shim scopes (scripts/part8-egress-guard-hook.cjs:88-96), but the guard itself has no wire condition for nest.
+- Step 0 normalizes every string leaf before the arms (part8-egress-guard.cjs:2582, :1650-1659), while callTool sends the original arguments (brain-client.cjs:619-631).
+- callTool already takes a third argument with retryMax, rateLimitRetries and timeoutMs (brain-client.cjs:445, :607); retries happen inside one dispatch (:638, :721). The default timeout is 20,000 ms (:48). A capped read precedent: `{retryMax: 0, rateLimitRetries: 0, timeoutMs: METHOD_READ_WIRE_MS}` (:3163, METHOD_READ_WIRE_MS 8000 at :3070).
+- Every Theo request carries the header `x-theo-install-id` (lib/core/install-id.cjs:63), a random 128-bit value derived from nothing (:20-30), plus Content-Type and Accept (brain-client.cjs:622-626). No auth header and no session header on tools/call.
+- `getBrainUrl()` returns BRAIN_URL (brain-client.cjs:2538-2540), which is `MINDRIAN_BRAIN_URL` or `https://theo-mcp.onrender.com` (:41).
+- Theo theo_health carries `build_stamp {sha, builtAt, dirty}` and `served_as: hosted|stdio` (Theo src/mcp/health.ts:297-305, :378). The local build stamp reads `dirty: true` (Theo src/generated/build-stamp.ts:30). No attestation field exists today.
+- Theo nest_contract field names: `user_jobs`, `section_job_canon {plugin_tag, sha256, schema_version, ratified, sections[{section_kind, job_id, secondary_job_id, vocabulary_extension}], jobs, vocabulary_extension_jobs}` (Theo C/nest-contract.ts:259-281). There is no `section_kinds` field.
+- Theo method_claims `contested_by` and `held_by` are nullable strings (Theo C/method-claims.ts:217, :240, :327, :348).
+- `Trinity` and `Compass` are Theo meta-categories, never problem types; recommend_chain matches nothing for them (Theo C/recommend-chain.ts:47-50).
+- The edge_rule causes in theoVerdict: a prose pattern (`_hasProseHit`, part8-egress-guard.cjs:2130, used at :2176), a first-person statement (part8-sprout-shape.cjs:761), PRIVATE_POSSESSIVE (:1795), PRIVATE_CONFIDENTIAL (:1796), an unknown proper name (:1945) and the script name rule (:1907), at :2259-2265. The room lexicon matcher is exported as `matchLexicon` (part8-room-lexicon.cjs:766).
+- No doctor event log exists. grep of lib/core/doctor and scripts/doctor.cjs for a run-time event file found none; lib/core/part8-outage-log.cjs writes ~/.mindrian/telemetry/part8-guard-outage.log (:21, :48-49) and no doctor module reads it.
+- The suggest_next `hitl_why` declares "no write of any kind" (lib/mcp/tools/sensors.cjs:855).
+- Theo CI exists (.github/workflows/ci.yml). tests/unit/storage-audit.test.ts mocks the driver (codex_critic_report.md Major 2). Whether Render deploys only after CI passes: UNVERIFIED (render.yaml has no autoDeploy key).
+- The Theo working tree on 2026-12-15 has uncommitted changes in .github/workflows/ci.yml, src/connection/errors.ts and src/connection/executor.ts (Codex lane in progress). Theo line numbers cited from that tree can move.
