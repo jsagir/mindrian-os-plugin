@@ -65,3 +65,14 @@ Delivery split (Codex): 412 activates entry 45 (job route) end to end. The words
 16. Evidence wording is narrowed to proven coverage (E2, 7.1). Counsel brief style fixes (style B and M).
 17. T7 bootstrap: push the Theo work to a branch, get one green CI run, the owner flips Render, then fast-forward main. job_key_channel stays false throughout.
 18. JOBK-12 expects code 1. One file list (Create/Modify). Test files named. All Nits fixed.
+
+## Stage 9 re-audit (Codex, the one allowed re-audit) on r6
+HOLD on 7.1. Closed: B1, B2, B3, B5, M2-M6. Open: B4 (frontmatter presence is checked, parse success is not; key precedence differs from deriveDomainTag), M1 (room inputs for unmarked direct calls of the three non-ask tools). New: NB1 (a caller toJSON() can add a nest after the own-key check), NB2 (scanForContent on a bare string always hits 'unknown' via auditQueryObject, so the need-text scan rejects every string).
+
+## Final resolution (re-audit cap reached; targeted fixes applied in r7 without another review round)
+- B4: eligibility needs a strict frontmatter parse (any malformed or skipped line makes the room ineligible) and uses deriveDomainTag's own precedence (first nonempty string).
+- M1: callTool passes roomDir, roomStatus and lexicon for find_bottlenecks, find_whitespace and persona_card on every call (by tool name), marked or not.
+- NB1: the snapshot is a plain-data deep copy that refuses toJSON, getters and non-plain prototypes. The guard then checks that a nest in the serialized snapshot equals the internally minted scope. A nest in an unscoped snapshot is refused.
+- NB2: the need-text content scan wraps the text in the same object shape the existing scan expects (or calls the string-level scanner); JOBK-23 proves the canonical sentence passes and contentful variants block.
+- Residual rollback risk: owner acceptance line at activation (unchanged).
+These are checked again by the plan checker and by the red tests in execution.
