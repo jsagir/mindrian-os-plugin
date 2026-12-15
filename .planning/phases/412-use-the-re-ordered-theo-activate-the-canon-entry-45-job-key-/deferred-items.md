@@ -56,3 +56,9 @@ Base commit c53f2de66 (HEAD before plan 412-05). Each item below shows the same 
 - tests/test-339-theo-ask-compose.cjs leg 7 (Arm 3a, an egress_blocked sentinel through ask()). In run-all-411 this neighbour is now FAILED, not KNOWN, because the recorded signature 'tripped_by' is no longer in its output. After 412-02 it was KNOWN. The q02 log-only change (the egress_blocked sentinel no longer returns by default) is the likely cause; the run-all-411 KNOWN signature needs a re-pin by the owner of that runner. run-all-411 is PASSED=41 FAILED=1 KNOWN=1 at HEAD for this reason only.
 - tests/test-261006-0hl-close-loop-cli.cjs leg A (node and edge counts of a first close).
 - tests/test-259-brain-call-errorkind.cjs leg 2 (a closed port classifies as hard_error).
+
+## From plan 412-06 (2026-12-15)
+
+- Open item for the owner (Codex 412-06 B1, UNRESOLVED): the words ", one source" (SOURCE_WORDS.single_row, lib/core/theo-method-context.cjs, from phase 409) come from a bias row_count of 1. Codex reads them as a count in Larry's words (design rule 8). Theo's own recipe-offer@2 turn1 say line carries the same words, and JOBK-19 says that line word for word. A fix needs one ruling for both surfaces. Plan 412-06 did not change these words.
+- Two wordings now exist on a recipe offer: Theo's recipe-offer@2 lines (wording w-2026-12-13-compact) have no how part and no claim line; the local composer has both (OR-412-7). When Theo sends a valid offer, Larry says Theo's lines. A Theo-side wording update would align them.
+- No new failing suite. tests/test-252-guard-census.cjs census.1 and census.5b fail as recorded under plan 412-01.
