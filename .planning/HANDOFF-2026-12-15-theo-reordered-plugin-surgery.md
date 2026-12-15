@@ -242,3 +242,11 @@ Record the source locally as job_source (chat, nest or room) in handles_on_wire 
 When a chat job and the nest job disagree, the chat job wins for that turn; the nest job does not change.
 Check during 412-04 which Theo reads accept nest besides recommend_chain and commands_for_problem_type (brain_ask in particular). Do not send nest to a read that does not take it.
 Tests: chat beats nest beats room; an inferred id outside user_job_ids falls through to the next source; job_source never reaches the wire.
+
+## 7. Owner correction 2026-12-15: the canon already holds the job-key channel
+
+The handoff missed Canon Appendix D entry 45 (v1.30, docs/MINDRIAN-CANON.md:884): one read-only Theo route with five fixed fields (job_id, phase_id, framework_id, problem_type, cynefin_domain), counsel-signed 2026-12-02, activation pending conditions.
+Owner: "the egress kills mindrian, that is why I changed it in canon." Phase 412 therefore builds entry 45 to activation, not a minimal guard tweak:
+- The guard rows accept the five fields (and the nest wrapper) as closed proofs. Job id resolved by relevance (section 6).
+- The activation conditions become plan deliverables: guard tests, brain-boundary-scan, Canon Custodian review, the clinical route off by default, and the evidence pack from Theo (no retention or forwarding in production, operational metadata and Render log retention written down).
+- The person's need text is not one of the five fields. Sending it needs its own canon entry; ask the owner before building it.
