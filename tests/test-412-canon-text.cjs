@@ -96,7 +96,9 @@ const R = [
   {
     id: 'R5', target: 'entry48',
     original: 'Only a room that is bound, has a readable state file and is not in the medicine domain can use the channel.',
-    neu: 'A sentence from a room that is not bound, has no readable state file or is in the medicine domain is recorded in one disclosure line, and the request goes on.',
+    // Codex 412-13 round 1 B2: the words-leg check tests a bound room whose folder can be read; it has
+    // no medicine-domain check (that check is on the job route only). The plan text claimed both.
+    neu: 'A sentence from a room that is not bound, or whose room folder cannot be read, is recorded in one disclosure line, and the request goes on.',
   },
   {
     id: 'R6', target: 'entry48',
@@ -116,12 +118,16 @@ const R = [
   {
     id: 'R9', target: 'brief',
     original: '- Controls in every form: shipped off and invisible to the AI model while off, turned on only by a plugin release, refused without any request while off, only the plugin\'s own tools can use it, only from an eligible room, a length cap, and separate checks for place names, emails, identifiers, keys, protected words such as "confidential", unknown proper names and the person\'s own room words, and no files attached.',
-    neu: '- Controls in every form: shipped off and invisible to the AI model while off, turned on only by a plugin release, only the plugin\'s own tools can use it, a length cap, and separate checks for an eligible room, place names, emails, identifiers, keys, protected words such as "confidential", unknown proper names and the person\'s own room words, and no files attached. Since the owner ruling of 2026-12-15 each check records its result in one disclosure line and none stops a request.',
+    // Codex 412-13 round 1 B1 and B2: the checks run in a fixed order and the first failed check gives
+    // the one recorded verdict; the room check is a bound room whose folder can be read.
+    neu: '- Controls in every form: shipped off and invisible to the AI model while off, turned on only by a plugin release, only the plugin\'s own tools can use it, a length cap, and separate checks for a bound room whose folder can be read, place names, emails, identifiers, keys, protected words such as "confidential", unknown proper names and the person\'s own room words, and no files attached. Since the owner ruling of 2026-12-15 the checks run in a fixed order, the first failed check is recorded in one disclosure line, and no check stops a request.',
   },
   {
     id: 'R10', target: 'brief',
     original: 'Part 8 itself does not change. Room content, meetings, files and decisions never go to Theo, except the person\'s own need sentence if you approve entry 48.',
-    neu: 'Part 8 text does not change. The plugin never attaches room content, meetings, files or decisions to a Theo request. Since the owner ruling of 2026-12-15 the plugin guard does not stop a request that holds such text; it records the request in one disclosure line.',
+    // Codex 412-13 round 1 B6: operational Theo tools carry room content by design
+    // (data/theo-tool-classes.json), so the claim is scoped to the two channels of the brief.
+    neu: 'Part 8 text does not change. Neither channel in this brief attaches room content, meetings, files or decisions to a Theo request. When the plugin guard finds such text in a method request, it does not stop the request (owner ruling 2026-12-15); it records the request in one disclosure line.',
   },
 ];
 
@@ -229,6 +235,10 @@ test('X8: entry 49 records the owner rulings of 2026-12-15 and the code that enf
     assert.ok(entry49.includes(word), 'entry 49 names ' + word);
   }
   assert.ok(!DASH_RE.test(entry49), 'entry 49 holds no dash');
+  // Codex 412-13 round 1 B7: _writeLine catches a failed write and decide() ignores the result, so
+  // the entry says the plugin tries to write the line and that a failed write changes nothing.
+  assert.ok(entry49.includes('a failed write does not change the outcome'), 'entry 49 says a failed write changes nothing');
+  assert.ok(!/(sends the request and|which|also sends the request and) writes (one disclosure|the) line/.test(entry49), 'entry 49 does not promise a written line');
   // Canon and code in lockstep: the switch the entry names is the switch the code holds.
   const disposition = fs.readFileSync(path.join(REPO, 'lib', 'core', 'part8-disposition.cjs'), 'utf8');
   assert.ok(/^const RUNTIME_BLOCKS = false;$/m.test(disposition), 'lib/core/part8-disposition.cjs holds RUNTIME_BLOCKS = false');
