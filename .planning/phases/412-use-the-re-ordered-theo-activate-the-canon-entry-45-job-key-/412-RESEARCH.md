@@ -260,3 +260,11 @@ PROVEN in this session unless marked.
 - The doctor `--brain-smoke` path calls `checkBrainSmoke` (scripts/doctor.cjs:4425-4433, :4683); class-m reads theo_health (class-m-brain-smoke.cjs:249-256) and no module fills `ctx.theoBuildSha` today (grep).
 - `refresh-framework-names.cjs` runCheck returns 1 on a failure (the 412-DESIGN r5 "exit 4" was wrong).
 - `vocabularySnapshot` exists (brain-client.cjs:3249). The skill mirror check is `node scripts/build-skill-mirrors.cjs --check` (tests/run-all-411.sh:144). The watch template is at theo-method-context.cjs:83.
+
+### 16.3 Stage 9 final-resolution facts (added for design r7)
+
+PROVEN in this session.
+- `scanForContent(payload)` (part8-egress-guard.cjs:125-131) calls `egress.auditQueryObject(payload, EGRESS_SURFACE)`; any throw counts as a hit. `auditQueryObject` (rs-egress-prompts.cjs:130-155) throws a TypeError when the input is not a non-null object, so a bare string would read as a hit. It scans `JSON.stringify(obj)`, key names included.
+- `_safeAudit(str)` (part8-egress-guard.cjs:141-149) calls `egress.auditQueryString(str, EGRESS_SURFACE)` (rs-egress-prompts.cjs:70-90), which normalizes the string, runs the web-credential check and FORBIDDEN_PATTERNS on the bare string, and returns false on a hit or an empty string.
+- Probe: `auditQueryString` and `auditQueryObject({q})` both pass "I need to show investors the market is real", "our market size" and "our confidential launch plan", and both hit "I need investors in Haifa" (the place pattern) and an email address.
+- `readFrontmatter` (brain-shape-packet.cjs:185-215) silently skips blank lines, comment lines and any line that is not `key: value` (:200-201). `deriveDomainTag` (:309-319) takes the first of domain, industry, sector whose value is a nonempty string; a non-vocabulary value gives `unknown`.
