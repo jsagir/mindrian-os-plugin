@@ -15,6 +15,8 @@
  *   X6 the Part 8 body is byte-unchanged against the plan base commit ea9c5bef2.
  *   X7 the ruling replacements R1 to R10 (owner rulings 2026-12-15): no original sentence is left
  *      and each new text appears exactly once in its target.
+ *   X8 entry 49 (added to plan 13 by the main session) records the owner rulings of 2026-12-15 in
+ *      the owner's words, the kept refusals and the switch in lib/core/part8-disposition.cjs.
  *
  * Every new or amended passage carries the line "DRAFT pending Canon Custodian signature
  * (plan 412-20)": the owner signs the canon text at plan 20. node:test, CJS. No em-dashes.
@@ -207,4 +209,28 @@ test('X7: the ruling replacements R1 to R10', () => {
     assert.equal(count(all, r.original), 0, r.id + ' original is gone');
     assert.equal(count(targets[r.target], r.neu), 1, r.id + ' new text appears once in ' + r.target);
   }
+});
+
+// X8 (added by the main session to plan 13): a draft Appendix D entry records the owner rulings of
+// 2026-12-15 in the owner's own words, the kept refusals with their sources, and the enforcement in
+// code, so the canon matches how the code behaves. Part 8 text stays unchanged (X6).
+test('X8: entry 49 records the owner rulings of 2026-12-15 and the code that enforces them', () => {
+  const entry49 = sliceBetween(appendixD, /^49\. \*\*/m, /^(50\. \*\*|Conversation transcript reference)/m);
+  assert.ok(entry49.length > 0, 'entry 49 exists');
+  const i48 = appendixD.search(/^48\. \*\*/m);
+  const i49 = appendixD.search(/^49\. \*\*/m);
+  assert.ok(i48 !== -1 && i49 > i48, 'entry 49 comes after entry 48');
+  assert.ok(entry49.includes(DRAFT_LINE), 'entry 49 carries the draft line');
+  for (const quote of ['"do not block anything"', '"Part 8 cannot supersede the Mindrian world"', '"the Brain stores nothing"']) {
+    assert.equal(count(entry49, quote), 1, 'entry 49 quotes ' + quote + ' once');
+  }
+  for (const word of ['2026-12-15', '2026-11-08', '`brain_write`', 'credential', 'OR-414-6', 'room isolation',
+    '`lib/core/part8-disposition.cjs`', '`RUNTIME_BLOCKS = false`', 'one disclosure line', 'Part 8 text is unchanged by this entry']) {
+    assert.ok(entry49.includes(word), 'entry 49 names ' + word);
+  }
+  assert.ok(!DASH_RE.test(entry49), 'entry 49 holds no dash');
+  // Canon and code in lockstep: the switch the entry names is the switch the code holds.
+  const disposition = fs.readFileSync(path.join(REPO, 'lib', 'core', 'part8-disposition.cjs'), 'utf8');
+  assert.ok(/^const RUNTIME_BLOCKS = false;$/m.test(disposition), 'lib/core/part8-disposition.cjs holds RUNTIME_BLOCKS = false');
+  assert.ok(/ALWAYS_REFUSED_CLASSES = Object\.freeze\(\['write_blocked'\]\)/.test(disposition), 'only the Brain write class keeps its refusal in the disposition module');
 });
