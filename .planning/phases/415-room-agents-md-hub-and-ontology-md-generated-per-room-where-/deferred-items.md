@@ -28,3 +28,7 @@
 - **tests/test-36925-brief-wiring.cjs BW2 to BW5 and tests/test-36925-practical.cjs P2 and P6** fail at 3c806f40e (the parent of the first 415 commit), so 415 did not cause them.
 - **run-all-408 payload ceiling arm 1** records the hygiene-only signature, but `run-harness --check` now fails on `session-start-verification` (machine state: the last session-start verification failed, install-state). Not code.
 - **tests/test-3696-persona-drift.cjs R2** is red only in a tree that holds the gitignored `.planning/research/cool-ui-style-reference.md` (the run-all-411 signature allows it).
+
+## From 415-16 (pre-existing, out of scope)
+
+- **tests/test-unknowns-corpus-adapter.cjs and tests/test-unknowns-proxy-oracle.cjs fail in their fixture setup**: `fixture confirm failed ... evidence_claim_non_promotable` and `seed confirm failed: evidence_claim_non_promotable`. Both seed an EvidenceClaim and confirm it, which the Phase 181 NON_PROMOTABLE guard refuses. Same failure at 55ecd8112 (before any 415-13 to 415-16 change), run in a scratch worktree. The 415-16 corpus-adapter filter is covered by tests/test-415-concept-terms.cjs N8 instead. Not fixed here.
