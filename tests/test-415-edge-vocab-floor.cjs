@@ -15,7 +15,14 @@
  *   VT5 a BELONGS_TO written through writeEdge is regenerable: after
  *       rebuildGraph only the row the indexer regenerated from the folders stays.
  *
- * Plan 415-03 appends the reader legs R1 and up to this file.
+ * Plan 415-03 reader legs (owner rulings 9 and 10, R-M1, R-M2, D-M1):
+ *   R1 an inbound EVIDENCES edge counts as support in findUnsupportedClaims,
+ *      findUnratifiedUnsupportedClaims and findTransitiveSupport.
+ *   R2 goal DEPENDS_ON claim ASSUMES assumption: findBlockingAssumptions finds it.
+ *   R3 readClaimSourceLedger lists EVIDENCES (inbound) and ASSUMES (outbound).
+ *   R4 ASSUMES to a node with url and retrieved_at: standing source_edge.
+ *   R5 ASSUMES to a bare assumption: standing none (the floor premise).
+ *   R6 SUPPORT_EDGE_TYPES holds SUPPORTS, INSTANTIATES and EVIDENCES.
  *
  * Fixtures hold synthetic text only. HOME and MINDRIAN_ROOMS_HOME point at a
  * temp dir before any plugin module loads. Hyphens only, no em dash.
@@ -36,6 +43,9 @@ const { ALLOWED_EDGE_TYPES, writeEdge } = require(path.join(REPO, 'lib', 'core',
 const { openRoomDb, closeRoomDb } = require(path.join(REPO, 'lib', 'core', 'room-db.cjs'));
 const { insertNode } = require(path.join(REPO, 'lib', 'core', 'node-insert.cjs'));
 const lazygraph = require(path.join(REPO, 'lib', 'core', 'lazygraph-ops.cjs'));
+const insights = require(path.join(REPO, 'lib', 'core', 'navigation', 'insights.cjs'));
+const verification = require(path.join(REPO, 'lib', 'core', 'navigation', 'verification.cjs'));
+const sourceLedger = require(path.join(REPO, 'lib', 'core', 'navigation', 'source-ledger.cjs'));
 
 const FIVE = ['EVIDENCES', 'DEPENDS_ON', 'ASSUMES', 'BELONGS_TO', 'REVERSE_SALIENT'];
 
@@ -187,6 +197,117 @@ async function main() {
     } finally {
       closeRoomDb(conn);
     }
+  });
+
+  // ---------------------------------------------------------------------------
+  // Plan 415-03 reader legs R1 to R6 (design section 2 tests bullet 2; R-M1,
+  // R-M2, D-M1, owner rulings 9 and 10). Each leg group uses its own migrated
+  // room.db. Every edge goes through writeEdge; every node goes through insertNode.
+  // ---------------------------------------------------------------------------
+  console.log('Phase 415-03 reader legs (R1 to R6)');
+
+  function seedTyped(db, id, type, reviewStatus, props) {
+    const p = Object.assign({ name: id }, props || {});
+    insertNode(db, id, type, JSON.stringify(p), { epistemic_type: 'observation', review_status: reviewStatus });
+  }
+  function edge(db, s, t, type) {
+    const r = writeEdge(db, { source_id: s, target_id: t, edge_type: type, properties: { relation: 'fixture' } });
+    assert.equal(r.ok, true, type + ' write refused: ' + JSON.stringify(r));
+  }
+
+  // R1: findUnsupportedClaims, findUnratifiedUnsupportedClaims and
+  // findTransitiveSupport count an inbound EVIDENCES edge as support.
+  {
+    const db = openRoomDb(newRoom('r1'));
+    try {
+      seedTyped(db, 'claim:r1-confirmed', 'claim', 'confirmed');
+      seedTyped(db, 'claim:r1-proposed', 'claim', 'proposed');
+      seedTyped(db, 'claim:r1-bare', 'claim', 'confirmed');
+      seedTyped(db, 'evidence:r1-e1', 'evidence', 'proposed');
+      edge(db, 'evidence:r1-e1', 'claim:r1-confirmed', 'EVIDENCES');
+      edge(db, 'evidence:r1-e1', 'claim:r1-proposed', 'EVIDENCES');
+
+      await leg('R1 a confirmed claim with an inbound EVIDENCES edge is not in findUnsupportedClaims', () => {
+        const ids = insights.findUnsupportedClaims(db, 'room-r1').map((x) => x.claim.id);
+        assert.ok(ids.includes('claim:r1-bare'), 'the control claim with no edge is missing: ' + JSON.stringify(ids));
+        assert.ok(!ids.includes('claim:r1-confirmed'), 'EVIDENCES is not counted as support: ' + JSON.stringify(ids));
+      });
+      await leg('R1 a proposed claim with an inbound EVIDENCES edge is not in findUnratifiedUnsupportedClaims', () => {
+        const r = insights.findUnratifiedUnsupportedClaims(db, 'room-r1');
+        assert.ok(!r.ids.includes('claim:r1-proposed'), JSON.stringify(r));
+      });
+      await leg('R1 findTransitiveSupport counts the EVIDENCES edge as support', () => {
+        const r = insights.findTransitiveSupport(db, 'claim:r1-confirmed');
+        assert.ok(r.supporters.some((s) => s.id === 'evidence:r1-e1' && s.viaEdgeType === 'EVIDENCES'),
+          'EVIDENCES supporter missing: ' + JSON.stringify(r.supporters.map((s) => [s.id, s.viaEdgeType])));
+        assert.equal(r.directlySupported, true, 'a direct EVIDENCES edge does not count as direct support');
+      });
+    } finally {
+      closeRoomDb(db);
+    }
+  }
+
+  // R2: goal -> DEPENDS_ON -> claim -> ASSUMES -> assumption is a blocking cascade.
+  {
+    const db = openRoomDb(newRoom('r2'));
+    try {
+      seedTyped(db, 'goal:r2', 'goal', 'proposed');
+      seedTyped(db, 'claim:r2', 'claim', 'proposed');
+      seedTyped(db, 'assumption:r2', 'assumption', 'proposed');
+      edge(db, 'goal:r2', 'claim:r2', 'DEPENDS_ON');
+      edge(db, 'claim:r2', 'assumption:r2', 'ASSUMES');
+      await leg('R2 findBlockingAssumptions returns the assumption behind DEPENDS_ON then ASSUMES', () => {
+        const ids = insights.findBlockingAssumptions(db, 'goal:r2').map((x) => x.assumption.id);
+        assert.deepEqual(ids, ['assumption:r2']);
+      });
+    } finally {
+      closeRoomDb(db);
+    }
+  }
+
+  // R3 to R5: the source ledger and the D-03 floor (owner ruling 10).
+  {
+    const db = openRoomDb(newRoom('r3'));
+    try {
+      seedTyped(db, 'claim:r3', 'claim', 'proposed');
+      seedTyped(db, 'evidence:r3-in', 'evidence', 'proposed', { text: 'Synthetic inbound evidence.' });
+      seedTyped(db, 'assumption:r3-out', 'assumption', 'proposed', { text: 'Synthetic assumption.' });
+      edge(db, 'evidence:r3-in', 'claim:r3', 'EVIDENCES');
+      edge(db, 'claim:r3', 'assumption:r3-out', 'ASSUMES');
+      await leg('R3 readClaimSourceLedger lists the EVIDENCES source and the ASSUMES target', () => {
+        const ledger = sourceLedger.readClaimSourceLedger(db, 'claim:r3');
+        const via = ledger.sources.map((s) => s.node_id + ':' + s.via).sort();
+        assert.deepEqual(via, ['assumption:r3-out:ASSUMES', 'evidence:r3-in:EVIDENCES']);
+      });
+
+      seedTyped(db, 'claim:r4', 'claim', 'proposed');
+      seedTyped(db, 'source:r4', 'source', 'proposed', { url: 'https://example.org/fixture', retrieved_at: '2026-12-16' });
+      edge(db, 'claim:r4', 'source:r4', 'ASSUMES');
+      await leg('R4 an ASSUMES edge to a node with url and retrieved_at gives standing source_edge', () => {
+        const st = verification.claimStanding(db, 'claim:r4');
+        assert.equal(st.standing, 'source_edge', JSON.stringify(st));
+        assert.deepEqual(st.source_node_ids, ['source:r4']);
+      });
+
+      seedTyped(db, 'claim:r5', 'claim', 'proposed');
+      seedTyped(db, 'assumption:r5', 'assumption', 'proposed');
+      edge(db, 'claim:r5', 'assumption:r5', 'ASSUMES');
+      await leg('R5 an ASSUMES edge to a bare assumption leaves standing none', () => {
+        const st = verification.claimStanding(db, 'claim:r5');
+        assert.equal(st.standing, 'none', JSON.stringify(st));
+        assert.deepEqual(st.source_node_ids, []);
+      });
+    } finally {
+      closeRoomDb(db);
+    }
+  }
+
+  // R6: the exported SUPPORT_EDGE_TYPES holds the three support types.
+  await leg('R6 SUPPORT_EDGE_TYPES holds SUPPORTS, INSTANTIATES and EVIDENCES', () => {
+    const set = insights.SUPPORT_EDGE_TYPES;
+    assert.ok(Array.isArray(set), 'SUPPORT_EDGE_TYPES is not exported as an array');
+    for (const t of ['SUPPORTS', 'INSTANTIATES', 'EVIDENCES']) assert.ok(set.includes(t), t + ' is missing');
+    assert.ok(Object.isFrozen(set), 'SUPPORT_EDGE_TYPES is not frozen');
   });
 
   console.log('');
