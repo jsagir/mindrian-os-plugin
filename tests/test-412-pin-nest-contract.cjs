@@ -206,3 +206,36 @@ test('PN4: the built pin equals the plan 01 contract fixture on nest_contract an
   assert.deepEqual(pin.nest_contract, CONTRACT_PIN.nest_contract);
   assert.deepEqual(pin.persona_enums, CONTRACT_PIN.persona_enums);
 });
+
+// Codex review 412-18 M1: --live must refuse to write a pin that --check would reject. Theo serving the same new
+// job in both lists passes validateMethodPin (the two Theo lists agree) but drifts from JOB_VOCABULARY.
+test('PN5: --live refuses coordinated job drift from JOB_VOCABULARY before any write (JOBK-12, D-04)', async () => {
+  const snap = clone(SNAPSHOT);
+  const nest = clone(NEST);
+  const extra = { id: 'zz-extra-job', label: 'Extra Job' };
+  const sample = snap.user_jobs[0];
+  snap.user_jobs.push(typeof sample === 'string' ? extra.id : Object.assign({}, sample, extra));
+  nest.user_jobs.push(extra.id);
+  const writes = [];
+  const ct = injectedCallTool({ vocabulary_snapshot: snap, nest_contract: nest });
+  const res = await refresh.runLive(liveDeps(ct, writes));
+  assert.equal(res.ok, false, 'coordinated drift refused');
+  assert.equal(res.code, 4, 'exit 4; got ' + res.code);
+  assert.match(res.message, /JOB_VOCABULARY/, 'typed reason names JOB_VOCABULARY; got ' + res.message);
+  assert.equal(writes.length, 0, 'writes no file');
+});
+
+// Codex review 412-18 m1: a section row that lacks job_id or secondary_job_id must not turn into a valid null.
+test('PN6: --live refuses a nest_contract section row without job_id or secondary_job_id', async () => {
+  for (const key of ['section_kind', 'job_id', 'secondary_job_id']) {
+    const nest = clone(NEST);
+    delete nest.section_job_canon.sections[0][key];
+    const writes = [];
+    const ct = injectedCallTool({ nest_contract: nest });
+    const res = await refresh.runLive(liveDeps(ct, writes));
+    assert.equal(res.ok, false, key + ': refused');
+    assert.equal(res.code, 4, key + ': exit 4; got ' + res.code);
+    assert.match(res.message, /nest_contract unavailable/, key + ': typed reason; got ' + res.message);
+    assert.equal(writes.length, 0, key + ': writes no file');
+  }
+});
