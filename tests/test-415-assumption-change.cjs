@@ -438,7 +438,9 @@ leg('A11 an elicitation host does not take assumption_change or term_batch inlin
     const g = jsonOf(await h.handlers.get('gate_render')({ kind: 'general', options: [{ id: 'opt-a', label: 'Option A' }, { id: 'opt-b', label: 'Option B' }] }, { sessionId: 's-a11' }));
     assert.equal(g && g.renderer, 'elicitation', JSON.stringify(g));
     assert.equal(h.state.elicited, 1);
-    const tb = jsonOf(await h.handlers.get('gate_render')({ kind: 'term_batch', options: [{ id: 'all', label: 'Keep all' }, { id: 'none', label: 'Keep none' }] }, { sessionId: 's-a11' }));
+    // Plan 415-17: a term_batch card is server-authored from the room's proposed concepts.
+    const termId = withDb(h.room, (db) => navigation.writeConceptNode(db, { name: 'a11 term', kind: 'thing', from: 'owner' }).node_id);
+    const tb = jsonOf(await h.handlers.get('gate_render')({ kind: 'term_batch', options: [{ id: termId, label: 'Keep it' }, { id: 'none', label: 'Keep none' }] }, { sessionId: 's-a11' }));
     assert.ok(tb && tb.ok !== false && tb.renderer !== 'elicitation', JSON.stringify(tb));
     assert.equal(h.state.elicited, 1, 'term_batch did not elicit');
     const card = await render(h, 's-a11', 'assumption_change', ids.a);

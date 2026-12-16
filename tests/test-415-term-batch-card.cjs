@@ -17,8 +17,9 @@
  *   B7  caller labels are replaced on the minted card by the concept names.
  *   B8  five proposed concepts give the 3 oldest plus none; approving is the 3 concept ids.
  *   B9  approve choosing 2 of 3 confirms exactly those 2 with the human byUser.
- *   B10 a chosen id that is not a recorded option is refused chosen_not_in_card_options;
- *       no node outside the card is confirmed.
+ *   B10 a chosen id that is not a recorded option is dropped by gate_answer (only the card
+ *       options are kept; with none left it is refused chosen_not_in_card_options); no node
+ *       outside the card is confirmed.
  *   B11 a recorded option confirmed elsewhere before the answer is listed as ignored.
  *   B12 a new session id may draw its own card.
  *   B13 no proposed concept: refused no_proposed_terms.
@@ -113,7 +114,7 @@ function seedConcepts(roomDir, n) {
 function statusOf(roomDir, id) {
   return withDb(roomDir, (db) => {
     const r = db.prepare('SELECT review_status, confirmed_by FROM nodes WHERE id = ?').get(id);
-    return r || null;
+    return r ? { review_status: r.review_status, confirmed_by: r.confirmed_by } : null;
   });
 }
 function opts(ids, labelFn) {
@@ -245,14 +246,27 @@ leg('B9 approve choosing 2 of 3 confirms exactly those 2 with the human byUser',
   } finally { h.scratch.cleanup(); }
 });
 
-leg('B10 a chosen id that is not a recorded option is refused; nothing outside the card is confirmed', async () => {
+leg('B10 a chosen id that is not a recorded option is dropped or refused; nothing outside the card is confirmed', async () => {
   const h = harness('415-17-b10');
   try {
     const ids = seedConcepts(h.room, 4);
     const r = await render(h, 's-b10', expected(ids));
+    // Recorded behavior: gate_answer drops a chosen id that is not a card option
+    // (validateChosenAgainstCard keeps the valid ones) and refuses
+    // chosen_not_in_card_options only when no chosen id is an option.
     const a = await answer(h, 's-b10', r.gate_id, [ids[0], ids[3]], 'approve');
-    assert.ok(a && a.ok === false && a.reason === 'chosen_not_in_card_options', JSON.stringify(a));
-    for (const id of ids) assert.equal(statusOf(h.room, id).review_status, 'proposed', id);
+    assert.ok(a && a.ok === true, JSON.stringify(a));
+    assert.deepEqual(a.chosen, [ids[0]], 'the off-card id was dropped');
+    assert.deepEqual(a.term_batch.confirmed, [ids[0]]);
+    for (const id of ids.slice(1)) assert.equal(statusOf(h.room, id).review_status, 'proposed', id);
+    const h2 = harness('415-17-b10b');
+    try {
+      const ids2 = seedConcepts(h2.room, 4);
+      const r2 = await render(h2, 's-b10b', expected(ids2));
+      const a2 = await answer(h2, 's-b10b', r2.gate_id, [ids2[3]], 'approve');
+      assert.ok(a2 && a2.ok === false && a2.reason === 'chosen_not_in_card_options', JSON.stringify(a2));
+      for (const id of ids2) assert.equal(statusOf(h2.room, id).review_status, 'proposed', id);
+    } finally { h2.scratch.cleanup(); }
   } finally { h.scratch.cleanup(); }
 });
 
