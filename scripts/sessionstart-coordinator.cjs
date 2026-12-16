@@ -227,6 +227,8 @@ async function main() {
     // D-05/D-07: flag-ON ('cli' or 'all') dispatches to the thin daemon-query
     // adapter; flag OFF (unset/empty, the default) runs the full 11-
     // contributor runAll() exactly as shipped -- byte-identical legacy.
+    // Phase 414-04 (OR-414-7): the voice reminder automatic revert, on both flag values.
+    try { require('../lib/hmi/voice-style-log.cjs').checkReminderRevert(); } catch (_) { /* never blocks */ }
     const envelope = isMcpFirst('cli') ? await runThinAdapter() : await runAll();
     try { process.stdout.write(JSON.stringify(envelope)); } catch (_) { /* swallow */ }
     process.exit(0);

@@ -117,7 +117,8 @@ const all = rowsNow();
 check('B5 rows exist to check', all.length >= 8, String(all.length));
 check('B5 every row carries template_version equal to the larry-identity VERSION', all.every(function (r) { return r.template_version === identity.VERSION; }), identity.VERSION);
 check('B5 every row carries a non-empty policy_id', all.every(function (r) { return typeof r.policy_id === 'string' && r.policy_id.length > 0; }));
-const ALLOWED_KEYS = ['ts', 'timestamp', 'policy_id', 'version', 'template_version', 'result', 'detail', 'session_id'];
+// 414-04 (OR-414-7): room_bound rides every row of a Stop with a session id; a boolean only.
+const ALLOWED_KEYS = ['ts', 'timestamp', 'policy_id', 'version', 'template_version', 'result', 'detail', 'session_id', 'room_bound'];
 // 406-P4: the voice mark fields ride the denominator row only.
 const VOICE_MARK_KEYS = ['turn_id', 'glyph_color', 'post_glyph_color', 'gate_turn', 'gate_source', 'glyph_correct'];
 check('B5 no row has a key outside the schema', all.every(function (r) {
@@ -126,6 +127,7 @@ check('B5 no row has a key outside the schema', all.every(function (r) {
       (r.policy_id === 'voice-turn-evaluated' && VOICE_MARK_KEYS.indexOf(k) !== -1);
   });
 }));
+check('B5 room_bound is a boolean when present', all.every(function (r) { return !('room_bound' in r) || typeof r.room_bound === 'boolean'; }));
 check('B5 voice mark fields appear only on denominator rows', all.every(function (r) {
   return r.policy_id === 'voice-turn-evaluated' ||
     !Object.keys(r).some(function (k) { return VOICE_MARK_KEYS.indexOf(k) !== -1; });

@@ -313,7 +313,19 @@ function main() {
   if (text) {
     try {
       const { appendVoiceStyleRow } = require('../lib/hmi/voice-style-log.cjs');
-      scanTurn(text, sessionId, appendVoiceStyleRow, userText, gateFields);
+      // Phase 414-04 (OR-414-7): one session room read per Stop; each row says whether the turn
+      // ran in a room, so the automatic revert counts room turns only. A boolean, no room name.
+      let roomBound = false;
+      if (sessionId) {
+        try {
+          const cwd = typeof env.cwd === 'string' ? env.cwd : '';
+          roomBound = !!require('../lib/core/resolve-active-room.cjs').resolveSessionRoom({ sessionId, cwd, requireOwnership: true });
+        } catch (_eRoom) {
+          roomBound = false;
+        }
+      }
+      const appendRow = function (row) { return appendVoiceStyleRow(Object.assign({}, row, { room_bound: roomBound })); };
+      scanTurn(text, sessionId, appendRow, userText, gateFields);
     } catch (_eScan) {
       /* a logging fault must never block the hook */
     }
