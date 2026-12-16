@@ -1,0 +1,51 @@
+{
+  "captured_at_commit": "c8332b3934db94d4941c4e093598591fa1f73dd8",
+  "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd\" write-scope-check",
+  "cases": {
+    "V1": {
+      "code": 2,
+      "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"blocked write to rooms-root file INDEX.md (active: alpha)\"}}\n",
+      "stderr": "Blocked: write to MindrianRooms root file INDEX.md denied. The rooms root is a shared routing surface, not a room.\nWith explicit user approval, apply the edit via a shell command or /mos:rooms maintenance.\n"
+    },
+    "V2": {
+      "code": 2,
+      "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"blocked write to sealed room gamma (active: alpha)\"}}\n",
+      "stderr": "Blocked: write to sealed room gamma denied. This room is sealed by GUARDRAIL.md and cannot be written from another scope.\nTo authorize, run: /mos:rooms switch gamma\n"
+    },
+    "V3": {
+      "code": 2,
+      "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"blocked write to beta: not in session bound set [alpha]\"}}\n",
+      "stderr": "Blocked: write to beta denied. This session is bound to [alpha].\nTo authorize, run: /mos:rooms switch beta (or re-bind this session to include it).\n"
+    },
+    "V4": {
+      "code": 2,
+      "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"blocked write to beta: active room is alpha\"}}\n",
+      "stderr": "Blocked: write to beta denied. Active room is alpha.\nTo authorize, run: /mos:rooms switch beta\n(Or save the artifact in the active room if it belongs there.)\n"
+    },
+    "A1": {
+      "code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "A2": {
+      "code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "A3": {
+      "code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "A4": {
+      "code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "A5": {
+      "code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  }
+}
