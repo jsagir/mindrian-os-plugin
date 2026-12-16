@@ -561,14 +561,31 @@ const AFTER_270_12 = {
  *     percent change against the 92983 line. 77 tools unchanged.
  *   The BASELINE block is not edited.
  */
+/*
+ * Phase 412 plan 15 (2026-12-16) -- the AFTER re-baseline for the suggest_next
+ * job_id input (lib/mcp/tools/sensors.cjs, the feat(412-15) commit after the
+ * red commit d82beb0a5). Same protocol as the blocks above: measured live with
+ * this file's own listToolsOverStdio + measure() pair, numbers recorded as printed.
+ *
+ * Measured live (node tests/test-270-tool-schema-budget.cjs):
+ *   before plan 412-15 (HEAD d82beb0a5): 77 tools, 39157 desc bytes,
+ *     54430 schema bytes, 93587 total bytes (router 9 / atomic 68).
+ *   after plan 412-15: 77 tools, 39157 desc bytes, 54929 schema bytes,
+ *     94086 total bytes, ~23522 approx tokens (router 9 / atomic 68).
+ *   the delta is the suggest_next schema only (the optional job_id input: an
+ *     enum of the 20 pinned user job ids or any string, and one description
+ *     sentence): +0 desc bytes, +499 schema bytes, +499 total bytes, a signed
+ *     0.53 percent change against the 93587 line. 77 tools unchanged.
+ *   The BASELINE block is not edited.
+ */
 const AFTER = {
-  measuredAt: '2026-12-11',
-  plan: 'quick-261211-j90',
+  measuredAt: '2026-12-16',
+  plan: '412-15',
   toolCount: 77,
   totalDescBytes: 39157,
-  totalSchemaBytes: 54430,
-  totalBytes: 93587,
-  approxTokens: 23397,
+  totalSchemaBytes: 54929,
+  totalBytes: 94086,
+  approxTokens: 23522,
   routerCount: 9,
   atomicCount: 68,
 };
