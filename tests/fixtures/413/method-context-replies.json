@@ -1,0 +1,45 @@
+{
+  "source": "derived from code",
+  "derived_from": "lib/core/theo-method-context.cjs composeSayLines and SAY_TEMPLATES at BASE_413 d7cea321f",
+  "note": "Built by test code, not recorded from Theo. Each entry is the shim brain_ask reply shape: content[0].text is JSON with method_context. error has no method_context.",
+  "served": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"method_context\":{\"view\":\"next_step\",\"status\":\"served\",\"kind\":\"method\",\"framework\":\"Reverse Salient\",\"say\":[\"Step 1: Find the part of the system that lags behind the rest (Reverse Salient, source not stated).\"]}}"
+      }
+    ]
+  },
+  "unknown_name": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"method_context\":{\"view\":\"next_step\",\"status\":\"unknown_name\",\"kind\":\"method\",\"framework\":null,\"choices\":[\"Reverse Salient\"],\"say\":[\"Theo has no recipe or method by that name here.\"]}}"
+      }
+    ]
+  },
+  "unavailable": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"method_context\":{\"view\":\"next_step\",\"status\":\"unavailable\",\"kind\":\"method\",\"framework\":null,\"say\":[\"Theo's method material could not be read now.\"]}}"
+      }
+    ]
+  },
+  "no_pin": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"method_context\":{\"view\":\"next_step\",\"status\":\"no_pin\",\"kind\":\"method\",\"framework\":null,\"say\":[\"The list of Theo's recipes is not installed here yet.\"]}}"
+      }
+    ]
+  },
+  "error": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"directive\":\"Ask a method name.\"}"
+      }
+    ]
+  }
+}
