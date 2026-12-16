@@ -31,7 +31,7 @@ metrics:
 
 # Phase 412 Plan 19: Evidence pack for the entry 45 job key on Theo b365daea Summary
 
-The pack holds E1 to E11 on the release sha b365daea, with a proof and a status for each row. E5, E6, E7, E9 and E10 are PASS. E2 is PASS with a note. E1, E3, E4, E8 and E11 are UNVERIFIED, and the pack lists them under "Open before signature". The residual-risk sentence is the design text, byte for byte, plus a second residual for the Aura query log. The Codex owner-proxy review answered HOLD (E1, E3, E8, E11). Both committed activation bits stay false.
+The pack holds E1 to E11 on the release sha b365daea, with a proof and a status for each row. E2, E5, E6, E7, E9, E10 and E11 are PASS. E1, E3, E4 and E8 are OWNER CONCEDED 2026-12-16, with each gap recorded under Known items. Only the owner acceptance line and the Canon Custodian signature remain open. The residual-risk sentence is the design text, byte for byte, plus a second residual for the Aura query log. The Codex owner-proxy review answered HOLD (E1, E3, E8, E11); the owner closed all four on 2026-12-16. Both committed activation bits stay false.
 
 ## Tasks
 
@@ -39,7 +39,7 @@ The pack holds E1 to E11 on the release sha b365daea, with a proof and a status 
 |---|---|---|---|
 | 1 | Live capture (E8, E9, E1 post-deploy) and the automated proofs | 4f38dba55, bc857d585, 0de2a29d8, 2f6e7e775 | tests/fixtures/412/capture-live.cjs, evidence/live-capture.json, evidence/proofs/* |
 | 2 | Owner reads Render and Aura (E3, E4) | resume signal received 2026-12-16 (no commit of its own) | values recorded in the pack |
-| 3 | Evidence pack, completeness check, Codex owner-proxy review | c6b2ecfdb | 412-EVIDENCE-PACK.md, reviews/412-19-codex.md, evidence/proofs/e8-claim-source.cjs, e8-claim-source.json |
+| 3 | Evidence pack, completeness check, Codex owner-proxy review, owner concessions | c6b2ecfdb, a495c1b28 | 412-EVIDENCE-PACK.md, reviews/412-19-codex.md, evidence/proofs/e8-claim-source.cjs, e8-claim-source.json |
 
 ## Task 2 owner resume signal (verbatim, 2026-12-16)
 
@@ -60,6 +60,14 @@ HOLD (reviews/412-19-codex.md). Gaps:
 - E8: the claim line has no identified source.
 - E11: the served names `mismatch` and `build_unattested` differ from the design names `refused` and `build_not_attested`.
 Codex accepted E4 under the owner ruling and passed E7 as amended.
+
+## Owner decision on the HOLD (2026-12-16, card answer "Concede all four (Recommended)")
+
+- E1: owner conceded; the search scope gap (no `strategy` kind, log types not stated) is a Known item.
+- E3: owner conceded; the orchestrator read stands; the missing `host` field and stderr counts are a Known item.
+- E8: owner accepts "source: source not stated" for this release; follow-up todo .planning/todos/pending/2026-12-16-map-theo-externalsource-anchor-label.md. No code change in 412.
+- E11: design section 8 row E11 (and the T12 line) amended to the served names `mismatch` and `build_unattested`; the behaviour is proven; row PASS.
+Commit: a495c1b28.
 
 ## Deviations from Plan
 
@@ -92,11 +100,11 @@ None. The E8 supplemental read sends framework names only (generic methodology h
 ## Self-Check: PASSED
 
 - FOUND: 412-EVIDENCE-PACK.md, reviews/412-19-codex.md, evidence/live-capture.json, evidence/proofs/e8-claim-source.json.
-- FOUND commits: 4f38dba55, bc857d585, 0de2a29d8, 2f6e7e775, c6b2ecfdb.
+- FOUND commits: 4f38dba55, bc857d585, 0de2a29d8, 2f6e7e775, c6b2ecfdb, a495c1b28.
 
-STATUS: PARTIAL
-CHANGED: 412-EVIDENCE-PACK.md, reviews/412-19-codex.md, evidence/proofs/e8-claim-source.cjs, evidence/proofs/e8-claim-source.json (c6b2ecfdb); Task 1 commits 4f38dba55, bc857d585, 0de2a29d8, 2f6e7e775; this SUMMARY.
-VERIFIED: plan Task 3 verify: no MISSING line, residual-risk count 1, no dash line (PROVEN). Task 1 verify exit 0 (PROVEN). Completeness check: 11 rows with proof and status, every Theo build sha equals the release sha except the 7e28c4ad negative proof, residual sentence byte-equal (PROVEN). `git diff --stat c1e95bf1f -- data/part8-activations.json` prints nothing; both bits false (PROVEN).
-UNVERIFIED: E1 post-deploy search for `strategy` and stderr coverage (no Render MCP in this agent). E3 owner confirmation, `host` field, stderr counts and timings. E4 Aura values (owner conceded). E11 served names against the design names.
-RISKS: The owner can sign a pack whose Codex verdict is HOLD. Every claim line on the release sha says "source not stated" because Theo serves anchorLabel ExternalSource, which the plugin does not map.
-NEXT: Close or concede the 4 HOLD gaps before 412-20: (1) the orchestrator searches the Render logs for `strategy` and states the log types; (2) the orchestrator adds the E3 `host` field and stderr counts, and the owner confirms or concedes E3; (3) a decision on E8: map ExternalSource to words in the plugin and re-capture, or the owner accepts the fallback line; (4) the owner amends E11 to the served names, or Theo renames them.
+STATUS: DONE
+CHANGED: 412-EVIDENCE-PACK.md, reviews/412-19-codex.md, evidence/proofs/e8-claim-source.cjs, evidence/proofs/e8-claim-source.json (c6b2ecfdb); 412-EVIDENCE-PACK.md, 412-DESIGN.md row E11 and T12, .planning/todos/pending/2026-12-16-map-theo-externalsource-anchor-label.md (a495c1b28); Task 1 commits 4f38dba55, bc857d585, 0de2a29d8, 2f6e7e775; this SUMMARY.
+VERIFIED: plan Task 3 verify: no MISSING line, residual-risk count 1, no dash line (PROVEN). Task 1 verify exit 0 (PROVEN). Completeness check: 11 rows with proof and status, every OWNER CONCEDED row named under Known items, every Theo build sha equals the release sha except the 7e28c4ad negative proof, residual sentence byte-equal (PROVEN). `git diff --stat c1e95bf1f -- data/part8-activations.json` prints nothing; both bits false (PROVEN).
+UNVERIFIED: E1 post-deploy `strategy` search and log types, E3 `host` field and stderr counts, E4 Aura values and E8 identified claim source; all four are owner conceded 2026-12-16, not proven.
+RISKS: Every claim line on the release sha says "source not stated" until the ExternalSource todo ships. The Aura query log can hold query parameters for up to 30 days (residual 2).
+NEXT: The owner types the acceptance line and signs the pack in plan 412-20.
