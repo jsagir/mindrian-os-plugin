@@ -280,8 +280,11 @@ arm('I4 CONTEXT.md present, the four ICM parts, the three ruling sections, gener
 // 3/2, problem-definition 4/2, solution-design 4/2, strategy 4/2, team-execution 3/2. AFTER: one more of each (the table below).
 // Measured on a fresh room a: find <nest> -type f -name '*.md' -not -path '*/.*' | wc -l ; grep -lE 'DO NOT EDIT|generated_at|
 // last_generated_at|auto_scaffolded' over those files | wc -l. The root, assets, references and team are unchanged.
+// 415-08 MOVING: birth now writes the room hub at the root (AGENTS.md, ONTOLOGY.md, CLAUDE.md; owner ruling 1). The root
+// gained three md files; none carries a GENERATED_RE marker (the hub marks its generated block with sentinel lines), so
+// generated-marked stays 1. BEFORE: root 4/1 (room a and room b). AFTER: root 7/1.
 const A_I5 = { // [md files, generated-marked]
-  '.': [4, 1], assets: [1, 1], 'business-model': [4, 3], 'competitive-analysis': [5, 3], 'financial-model': [4, 3], funding: [4, 3],
+  '.': [7, 1], assets: [1, 1], 'business-model': [4, 3], 'competitive-analysis': [5, 3], 'financial-model': [4, 3], funding: [4, 3],
   'legal-ip': [4, 3], 'market-analysis': [5, 3], 'opportunity-bank': [4, 3], 'problem-definition': [5, 3], references: [3, 1],
   'solution-design': [5, 3], strategy: [5, 3], 'team-execution': [4, 3], team: [1, 1],
 };
@@ -292,7 +295,7 @@ arm('I5 generated-marked files vs authored files per nest (room a table, room b 
     eq(nest(rep, k).I5, { md_files: t[0], generated_marked: t[1], authored: t[0] - t[1] }, 'a ' + k + ' I5');
   });
   const b = report('b');
-  eq(nest(b, '.').I5, { md_files: 4, generated_marked: 1, authored: 3 }, 'b root I5');
+  eq(nest(b, '.').I5, { md_files: 7, generated_marked: 1, authored: 6 }, 'b root I5 (415-08: birth wrote the three hub files; was 4 / 1)');
   eq(nest(b, 'problem-definition').I5, { md_files: 10, generated_marked: 3, authored: 7 }, 'b A I5');
   eq(nest(b, 'market-analysis').I5, { md_files: 7, generated_marked: 3, authored: 4 }, 'b B I5 (369.25-17: birth wrote its BRAIN.md face; was 6 / 2)');
   eq(nest(b, 'solution-design').I5, { md_files: 4, generated_marked: 2, authored: 2 }, 'b C I5');

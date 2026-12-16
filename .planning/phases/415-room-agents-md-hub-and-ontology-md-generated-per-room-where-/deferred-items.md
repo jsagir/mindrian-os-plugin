@@ -3,3 +3,11 @@
 ## From 415-04 (pre-existing, out of scope)
 
 - **Root artifact id equals its section id.** In `lib/core/lazygraph-ops.cjs` `_indexArtifactBody`, a root file `note.md` gets artifact id `note` and section `note` (first path segment). The Artifact upsert is then overwritten by the Section upsert of the same id, so every root file reads as `type: Section` in `nodes`, with a `BELONGS_TO` self-edge. Seen in tests/test-415-scaffold-hub-files.cjs H7 and H8; the test treats "node plus BELONGS_TO edge" as the indexed marker. Not caused by 415; not fixed here.
+
+## From 415-08 (pre-existing, out of scope)
+
+- **tests/test-367-governed-census.cjs fails on `commit_decision`.** The census leg "every live tool name is in GOVERNED or PURE_READ" names `commit_decision` (registered by 407-04). The same failure shows at commit 16017b844 (before the 415-08 code change), run in a scratch worktree. Not fixed here.
+- **tests/test-195-recursive-reconcile.cjs (run-all-195 FCM-01/02) fails pass-2 idempotence:** `pass-2 must upsert nothing; got 16`. The test builds its own fractal in a temp dir and does not call birth, room_bind, openRoom or graph-catchup. Same failure at 16017b844 in a scratch worktree. Not fixed here.
+- **tests/test-36925-injection.cjs J6 is flaky:** the two `context_assemble` replies differ only in `_meta.reply_bytes`, which counts the leg timing digits that the test strips (`legTimingsMs`). At 16017b844 it failed 2 of 5 runs. Not fixed here.
+- **tests/test-vi3-icm-walk.cjs I8c fails** (`tagged` 2, expected 3) at 16017b844 too. Not fixed here.
+- **The ICM walk (lib/core/doctor/icm-walk-module.cjs) counts the hub files as authored.** AGENTS.md and ONTOLOGY.md mark their generated block with sentinel lines, which `GENERATED_RE` does not match. The I5 pin in test-vi3 moved (root 4/1 to 7/1). A later plan can decide whether the walk should read the hub sentinel as a generated marker.
