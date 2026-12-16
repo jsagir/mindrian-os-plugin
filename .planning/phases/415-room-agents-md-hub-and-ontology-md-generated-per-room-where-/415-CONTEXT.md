@@ -55,6 +55,6 @@ EGM design (elephant RESEARCH and DESIGN, goldfish review), then /gsd-plan-phase
 
 ## Owner rulings added 2026-12-16 (design section 9 items)
 
-10. Verification floor: keep the D-03 ruling. After the edge types land, ASSUMES and DEPENDS_ON count toward the floor; the assumption itself stays visible as unchecked.
+10. Verification floor: keep the D-03 ruling. Corrected premise (design and readiness reviews M1/M2, verification.cjs:414-424): after the edge types land, an ASSUMES or DEPENDS_ON edge counts toward the floor only when its target carries url and retrieved_at (a sourced node); an edge to a bare assumption leaves the claim at standing none. The assumption stays visible as unchecked.
 11. mindrianOS room: add one `@AGENTS.md` line at the top of its CLAUDE.md and keep every other byte.
 12. Sealed rooms: never write AGENTS.md or ONTOLOGY.md into a sealed room, even when bound to it; fail closed.

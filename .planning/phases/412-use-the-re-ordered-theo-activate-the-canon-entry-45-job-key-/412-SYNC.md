@@ -49,3 +49,12 @@ Open: RELEASE-DONE from jsagi-e5 (final Theo sha) -> then the Theo lane may push
 - FAIL: nest_no_forwarding.attested false, so destinationVerdict = {ok: false, reason: not_attested}.
 - Root cause (Render build log, 09:30:15Z): postbuild scripts/check-no-forwarding.mjs --build ran tests/unit/storage-audit.test.ts; case "(f) the executor received exactly the three read templates, in order" failed; "Nest isolation audit did not pass. Attestation withheld." The Render service sets THEO_ANCHOR_SEARCH (env key list read 2026-12-16) and the build inherits it, so the default audit block runs with anchor search on and the hybrid/anchor path issues other queries (build log: "hybrid tool=brain_ask search_mode=lexical reason=vector_query_failed"). GitHub CI sets no such variable, so CI is green.
 - Fix belongs in Theo: the audit's default block (or the postbuild spawn) must clear THEO_ANCHOR_SEARCH and THEO_HYBRID_SEARCH for the plain case. Then redeploy and re-run the live checks. No DEPLOYED line yet.
+
+## Go-live T7 step 3 resolved (plan 412-17), 2026-12-16
+
+- Fix in Theo: quick 261216-g4y, commit b365daea5fc9bf94624a37a76eb8b61156d45225 (storage audit plain case clears THEO_ANCHOR_SEARCH and THEO_HYBRID_SEARCH). Pushed to main after review of the one commit ahead; CI green; Render deployed after checks pass.
+- Hosted theo_health at 2026-12-16T09:49:57Z: build_stamp.sha b365daea, dirty false, nest_no_forwarding.attested true, build_sha b365daea; destinationVerdict {ok: true}.
+- vocabulary_snapshot: persona_hats 6, persona_archetypes 7, vocabulary_sha256 d16d17c08530fe7486d36d1541fb27df7d4b2eff89d652a334e7a63ca34b7ac5 (unchanged from 43fff39d). nest_contract canon_sha256 198cffa85325413864f85087b425bd63fb08179bda3904e3aea61a15c615eb3c. brain_ask search_mode anchor_fulltext.
+- Deviation: the deployed sha is b365daea (43fff39d plus one test-only commit), not 43fff39d. No served code changed.
+
+DEPLOYED b365daea5fc9bf94624a37a76eb8b61156d45225 vocabulary_sha256 d16d17c08530fe7486d36d1541fb27df7d4b2eff89d652a334e7a63ca34b7ac5
