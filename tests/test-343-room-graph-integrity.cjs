@@ -195,13 +195,15 @@ function seedMigratedFixture() {
 }
 
 function seedTypeOutsideAllowlistEdges(db) {
-  // 4 BELONGS_TO rows, distinct (source, target) pairs; 1 malformed
+  // 4 WHITESPACE_DETECTED rows, distinct (source, target) pairs; 1 malformed
   // (lowercase, spaced) type. All endpoints already exist in the migrated
   // fixture, so none of these add to edge_rows_missing_endpoint.
-  rawInsertEdge(db, 'valid_a', 'valid_b', 'BELONGS_TO');
-  rawInsertEdge(db, 'valid_b', 'valid_c', 'BELONGS_TO');
-  rawInsertEdge(db, 'valid_c', 'valid_d', 'BELONGS_TO');
-  rawInsertEdge(db, 'valid_d', 'valid_a', 'BELONGS_TO');
+  // Phase 415 (owner ruling 9): BELONGS_TO is now a member of the allowlist, so
+  // these rows use WHITESPACE_DETECTED, a real undeclared fleet type.
+  rawInsertEdge(db, 'valid_a', 'valid_b', 'WHITESPACE_DETECTED');
+  rawInsertEdge(db, 'valid_b', 'valid_c', 'WHITESPACE_DETECTED');
+  rawInsertEdge(db, 'valid_c', 'valid_d', 'WHITESPACE_DETECTED');
+  rawInsertEdge(db, 'valid_d', 'valid_a', 'WHITESPACE_DETECTED');
   rawInsertEdge(db, 'valid_a', 'valid_c', 'not a type');
 }
 
@@ -263,9 +265,9 @@ scenario('countGraphIntegrity: type-outside-allowlist statement on the migrated 
   const r = countGraphIntegrity(migratedFixture.db);
   assert.equal(r.edge_rows_missing_endpoint, 6, 'unaffected by the new, endpoint-valid edges');
   assert.equal(r.edge_rows_type_outside_allowlist, 5);
-  assert.deepEqual(r.edge_types_outside_allowlist, ['BELONGS_TO']);
+  assert.deepEqual(r.edge_types_outside_allowlist, ['WHITESPACE_DETECTED']);
   assert.equal(r.edge_types_outside_allowlist_unnameable, 1);
-  assert.equal(ALLOWED_EDGE_TYPES.has('BELONGS_TO'), false, 'BELONGS_TO must not be a member of the live export');
+  assert.equal(ALLOWED_EDGE_TYPES.has('WHITESPACE_DETECTED'), false, 'WHITESPACE_DETECTED must not be a member of the live export');
   assert.equal(ALLOWED_EDGE_TYPES.has('not a type'), false);
 });
 
@@ -393,7 +395,7 @@ function makeDefectiveRoomDir(scratch, name) {
   rawInsertEdge(db, 'ghost1', 'valid_a', 'INFORMS');
   rawInsertEdge(db, 'valid_a', 'valid_a', 'RELATED_TO');
   rawInsertEdge(db, 'valid_a', 'valid_b', 'CONTRADICTS');
-  rawInsertEdge(db, 'valid_a', 'valid_b', 'BELONGS_TO');
+  rawInsertEdge(db, 'valid_a', 'valid_b', 'WHITESPACE_DETECTED');
   roomDb.closeRoomDb(db);
   return roomDir;
 }
@@ -468,7 +470,7 @@ scenario('doctor organ: --cascade-rooms widens to fleet scope with totals', () =
     assert.equal(r.rooms.length, 2);
     assert.ok(r.totals);
     assert.equal(r.totals.edge_rows_missing_endpoint, 2); // 1 per room
-    assert.deepEqual(r.totals.edge_types_outside_allowlist, ['BELONGS_TO']);
+    assert.deepEqual(r.totals.edge_types_outside_allowlist, ['WHITESPACE_DETECTED']);
     assert.equal(r.totals.edge_types_outside_allowlist_unnameable, 0);
   });
   rmrf(scratch);

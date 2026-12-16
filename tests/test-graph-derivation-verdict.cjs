@@ -528,11 +528,17 @@ guard('lineage-legality: the room-lineage edge is NESTED_WITHIN (room:<child> ->
     // a legal room->room NESTED_WITHIN writes (enum/scalar props only).
     const okEdge = writeEdge(db, { source_id: 'room:child', target_id: 'room:parent', edge_type: 'NESTED_WITHIN', properties: { relation: 'nested', parent: 'parent' } });
     assert.ok(okEdge && okEdge.ok !== false, 'writeEdge rejected the legal room->room NESTED_WITHIN: ' + JSON.stringify(okEdge));
-    // BELONGS_TO is NOT in the navigation frozen set -> writeEdge rejects it.
-    assert.ok(!ALLOWED_EDGE_TYPES.has('BELONGS_TO'),
-      'BELONGS_TO leaked into the navigation frozen set (the lineage edge must NOT be BELONGS_TO)');
+    // NESTED_WITHIN is a member and is the room lineage type. Phase 415 (owner
+    // ruling 9, canon Appendix D entry 50) declares BELONGS_TO with an endpoint
+    // rule (Artifact to Section only), so a room->room BELONGS_TO is refused
+    // with invalid_edge_endpoint: lineage stays NESTED_WITHIN (D-169-11 intent).
+    assert.ok(ALLOWED_EDGE_TYPES.has('NESTED_WITHIN'),
+      'NESTED_WITHIN is not a member of the navigation frozen set (the lineage edge is unminted)');
+    const lineageRow = db.prepare("SELECT type FROM edges WHERE source = 'room:child' AND target = 'room:parent'").all().map((r) => r.type);
+    assert.deepEqual(lineageRow, ['NESTED_WITHIN'], 'the room lineage row is not NESTED_WITHIN: ' + JSON.stringify(lineageRow));
     const belongs = writeEdge(db, { source_id: 'room:child', target_id: 'room:parent', edge_type: 'BELONGS_TO', properties: {} });
-    assert.ok(belongs && belongs.ok === false, 'writeEdge accepted BELONGS_TO through the chokepoint (it must be rejected)');
+    assert.ok(belongs && belongs.ok === false && belongs.reason === 'invalid_edge_endpoint',
+      'writeEdge did not refuse a room->room BELONGS_TO with invalid_edge_endpoint: ' + JSON.stringify(belongs));
     // an outright off-set type is rejected.
     const bogus = writeEdge(db, { source_id: 'room:child', target_id: 'room:parent', edge_type: 'NOT_A_REAL_EDGE', properties: {} });
     assert.ok(bogus && bogus.ok === false, 'writeEdge accepted an off-set edge type (the frozen guard is open)');
