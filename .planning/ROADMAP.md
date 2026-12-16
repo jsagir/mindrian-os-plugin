@@ -4704,11 +4704,28 @@ Plans:
 
 ### Phase 415: Room AGENTS.md hub and ONTOLOGY.md: generated per-room where-to-look hub and record-kind ontology (claims, facts, assumptions, biases, jobs, decisions first class), five missing edge types declared first
 
-**Goal:** [To be planned]
-**Requirements**: TBD
+**Goal:** Every room carries a generated AGENTS.md (where an agent looks for each kind of question) and ONTOLOGY.md (what the room's words and record kinds mean), built deterministically from the room's own records with an owner hand block never touched; larry-extended loads the hub first through context_assemble; the five missing edge types land first; biases, assumptions to change and room terms become owner-confirmed room kinds.
+**Requirements**: ROOMHUB-01 to ROOMHUB-24 (minted in 415-01-PLAN.md from the design slices S1 to S6)
 **Depends on:** Phase 414
-**Plans:** 0 plans
+**Plans:** 18 plans
 
 Plans:
 
-- [ ] TBD (run /gsd-plan-phase 415 to break down)
+- [ ] 415-01-PLAN.md - five edge types, BELONGS_TO endpoint rule, Brain ingestion fence, canon entry 50 (wave 1)
+- [ ] 415-02-PLAN.md - sentinel-block helper, one seal module, CLAUDE.md template (wave 1)
+- [ ] 415-03-PLAN.md - readers count EVIDENCES, ruling 10 floor pins, glosses and comments (wave 2)
+- [ ] 415-04-PLAN.md - root-only scaffold rule and rebuildGraph skip for hub files (wave 2)
+- [ ] 415-05-PLAN.md - deterministic AGENTS.md and ONTOLOGY.md renderer (wave 3)
+- [ ] 415-06-PLAN.md - writeHubFiles: hand block safe, adopt, skip unchanged, refuse sealed (wave 4)
+- [ ] 415-07-PLAN.md - ensureRoomHub, per-room CLAUDE.md line, one seal rule wired (wave 5)
+- [ ] 415-08-PLAN.md - hub on birth, room_bind, openRoom and CLI session start (wave 6)
+- [ ] 415-09-PLAN.md - room-hub doctor module (wave 6)
+- [ ] 415-10-PLAN.md - context_assemble hub leg, born wired (wave 7)
+- [ ] 415-11-PLAN.md - Larry, framework-runner, context-engine, canon Appendix B (wave 8)
+- [ ] 415-12-PLAN.md - bias node kind, truth-claim move, canon entry 51 (wave 9)
+- [ ] 415-13-PLAN.md - bias_propose tool, born wired (wave 10)
+- [ ] 415-14-PLAN.md - bias confirm on a card; AGENTS.md bias pointer (wave 11)
+- [ ] 415-15-PLAN.md - assumptions to change: states and the keep or replace card (wave 12)
+- [ ] 415-16-PLAN.md - concept records grown from framework runs (wave 13)
+- [ ] 415-17-PLAN.md - one server-authored term_batch card per session (wave 14)
+- [ ] 415-18-PLAN.md - GATE_BASE re-pin, README, roll-up, host check (wave 15, human checkpoint)

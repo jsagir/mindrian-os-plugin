@@ -198,7 +198,7 @@ Outcomes: FIXED (where), CONTESTED (evidence), OWNER (ruling number), CUT (by wh
 | R-M7 | FIXED: sentinel-block.cjs; ONTOLOGY sentinels named | S2 |
 | R-M8 | FIXED: same as D-M9 | S6 |
 | R-M9 | FIXED: root-only scaffold rule for CLAUDE.md, AGENTS.md, ONTOLOGY.md | S2 |
-| R-M10 | FIXED: only when effective; data/doctor-modules.json; run command `--acceptance --only=room-hub` | S3 |
+| R-M10 | FIXED: only when effective; data/doctor-modules.json; run command superseded by R2-M3 (bare `node scripts/doctor.cjs` on a scratch room) | S3 |
 | R-M11 | FIXED: regen list named | S4, S5 |
 | R-M12 | FIXED: dependency table; isRoomSealed replaced by room-seal.cjs; S5 then S6 serial; reruns named | section 0 |
 | Z-M1 | FIXED: wave order adopted | section 0 |
