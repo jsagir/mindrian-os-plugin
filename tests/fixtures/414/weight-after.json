@@ -1,0 +1,249 @@
+{
+  "base_commit": "23878a5afcbd1cc4d58ff038671a7f22740a3486",
+  "started_at": "2026-12-16T23:32:07.531Z",
+  "node": "v22.23.1",
+  "cores": 12,
+  "load_1m": {
+    "start": 0.73,
+    "end": 0.81
+  },
+  "idle": true,
+  "n": 10,
+  "T1": {
+    "per_event": {
+      "SessionStart": {
+        "firings": 1.5,
+        "processes": 13.5
+      },
+      "PreCompact": {
+        "firings": 0.5,
+        "processes": 0.5
+      },
+      "PostCompact": {
+        "firings": 0.5,
+        "processes": 0.5
+      },
+      "Stop": {
+        "firings": 20,
+        "processes": 100
+      },
+      "SessionEnd": {
+        "firings": 1,
+        "processes": 1
+      },
+      "PreToolUse": {
+        "firings": 40,
+        "processes": 36
+      },
+      "PostToolUse": {
+        "firings": 40,
+        "processes": 35
+      },
+      "UserPromptSubmit": {
+        "firings": 20,
+        "processes": 20
+      },
+      "FileChanged": {
+        "firings": 2,
+        "processes": 2
+      },
+      "CwdChanged": {
+        "firings": 0,
+        "processes": 0
+      },
+      "SubagentStop": {
+        "firings": 2,
+        "processes": 2
+      },
+      "TaskCompleted": {
+        "firings": 2,
+        "processes": 2
+      }
+    },
+    "by_tool": {
+      "Write": {
+        "calls": 8,
+        "processes_per_call": 3,
+        "processes": 24
+      },
+      "Edit": {
+        "calls": 7,
+        "processes_per_call": 2,
+        "processes": 14
+      },
+      "Grep": {
+        "calls": 8,
+        "processes_per_call": 1,
+        "processes": 8
+      },
+      "Glob": {
+        "calls": 7,
+        "processes_per_call": 1,
+        "processes": 7
+      },
+      "mcp__plugin_mos_mindrian-brain__brain_query": {
+        "calls": 4,
+        "processes_per_call": 2,
+        "processes": 8
+      },
+      "WebSearch": {
+        "calls": 4,
+        "processes_per_call": 2,
+        "processes": 8
+      },
+      "mcp__plugin_mos_mindrian-os__gate_answer": {
+        "calls": 1,
+        "processes_per_call": 1,
+        "processes": 1
+      },
+      "AskUserQuestion": {
+        "calls": 1,
+        "processes_per_call": 1,
+        "processes": 1
+      }
+    },
+    "total": 212.5,
+    "tool_names_assumed": {
+      "brain": "mcp__plugin_mos_mindrian-brain__brain_query",
+      "gate_answer": "mcp__plugin_mos_mindrian-os__gate_answer"
+    },
+    "census_reference": 297
+  },
+  "T4": {
+    "legs": [
+      {
+        "flag": "unset",
+        "room": false,
+        "n": 10,
+        "wait": {
+          "p50_ms": 133.4,
+          "p95_ms": 141.9,
+          "max_ms": 145.6
+        },
+        "node_children_p50": 10,
+        "node_children_max": 10,
+        "timeouts": 0,
+        "reap": {
+          "killed": 0,
+          "leftover": 0
+        }
+      },
+      {
+        "flag": "unset",
+        "room": true,
+        "n": 10,
+        "wait": {
+          "p50_ms": 512.7,
+          "p95_ms": 523.2,
+          "max_ms": 544
+        },
+        "node_children_p50": 18,
+        "node_children_max": 20,
+        "timeouts": 0,
+        "room_fixture": {
+          "session_start_status": 0,
+          "room_db": true
+        },
+        "reap": {
+          "killed": 0,
+          "leftover": 0
+        }
+      },
+      {
+        "flag": "cli",
+        "room": false,
+        "n": 10,
+        "wait": {
+          "p50_ms": 137.6,
+          "p95_ms": 148,
+          "max_ms": 152.3
+        },
+        "node_children_p50": 10,
+        "node_children_max": 10,
+        "timeouts": 0,
+        "reap": {
+          "killed": 0,
+          "leftover": 0
+        }
+      },
+      {
+        "flag": "cli",
+        "room": true,
+        "n": 10,
+        "wait": {
+          "p50_ms": 503.9,
+          "p95_ms": 509.9,
+          "max_ms": 525.4
+        },
+        "node_children_p50": 18,
+        "node_children_max": 20,
+        "timeouts": 0,
+        "room_fixture": {
+          "session_start_status": 0,
+          "room_db": true
+        },
+        "reap": {
+          "killed": 0,
+          "leftover": 0
+        }
+      }
+    ]
+  },
+  "T5": {
+    "n": 20,
+    "entries": 1,
+    "p50_ms": 23.9,
+    "p95_ms": 26.7,
+    "max_ms": 30.3,
+    "timeouts": 0,
+    "reap": {
+      "killed": 0,
+      "leftover": 0
+    }
+  },
+  "T6": {
+    "n": 20,
+    "entries": 1,
+    "p50_ms": 900.4,
+    "p95_ms": 963.4,
+    "max_ms": 966.3,
+    "timeouts": 0,
+    "held_lock": {
+      "p50_ms": 5909.2,
+      "p95_ms": 5988.6,
+      "max_ms": 6013.6,
+      "timeouts": 0,
+      "note": "a firing killed at its declared timeout plus 1 s grace counts as a timeout; its wait is the kill time"
+    },
+    "reap": {
+      "killed": 0,
+      "leftover": 0
+    }
+  },
+  "T8": {
+    "tokens_per_line_assumed": 75,
+    "no_room": {
+      "turns": 20,
+      "count": 0,
+      "tokens": 0,
+      "dispatch_notes": {}
+    },
+    "room": {
+      "turns": 20,
+      "count": 4,
+      "tokens": 300,
+      "dispatch_notes": {}
+    },
+    "reap": {
+      "killed": 0,
+      "leftover": 0
+    }
+  },
+  "info_coordinator": {
+    "n": 10,
+    "p50_ms": 139.5,
+    "note": "information only, not a target"
+  },
+  "finished_at": "2026-12-16T23:34:42.246Z",
+  "tree_unchanged": true
+}
