@@ -195,15 +195,19 @@ async function main() {
     && Array.isArray(h5.proposed_term_ids) && h5.proposed_term_ids.length === 0, JSON.stringify(h5 && h5.terms));
 
   // L11
+  // Session B binds first: the bind refreshes the hub files (415-08), which after L5 changes the fingerprint.
+  const r11b0 = await bind('hub-leg-a', 's-b');
   reset();
   const r11a = await ca({}, 's-a');
-  const r11b0 = await bind('hub-leg-a', 's-b');
   const r11b = await ca({}, 's-b');
   const r11a2 = await ca({}, 's-a');
   check('L11 session A gets the full hub', !!r11a.reply && !!r11a.reply.hub && typeof r11a.reply.hub.agents === 'string');
   check('L11 session B (bound to the same room) gets the full hub after A got it', !!r11b0 && r11b0.effective === true
     && !!r11b.reply && !!r11b.reply.hub && typeof r11b.reply.hub.agents === 'string', JSON.stringify(r11b.reply && r11b.reply.hub));
-  check('L11 the bind of session B does not clear session A', !!r11a2.reply && !!r11a2.reply.hub && r11a2.reply.hub.unchanged === true, JSON.stringify(r11a2.reply && r11a2.reply.hub));
+  check('L11 a call of session B does not clear session A', !!r11a2.reply && !!r11a2.reply.hub && r11a2.reply.hub.unchanged === true, JSON.stringify(r11a2.reply && r11a2.reply.hub));
+  await bind('hub-leg-a', 's-b');
+  const r11a3 = await ca({}, 's-a');
+  check('L11 a rebind of session B does not clear session A', !!r11a3.reply && !!r11a3.reply.hub && r11a3.reply.hub.unchanged === true, JSON.stringify(r11a3.reply && r11a3.reply.hub));
 
   // L7
   reset();

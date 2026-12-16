@@ -578,14 +578,32 @@ const AFTER_270_12 = {
  *     0.53 percent change against the 93587 line. 77 tools unchanged.
  *   The BASELINE block is not edited.
  */
+/*
+ * Phase 415 plan 10 (2026-12-16) -- the AFTER re-baseline for the context_assemble
+ * hub leg (lib/mcp/tools/context.cjs: the optional hub input, the five-leg
+ * description). Same protocol as the blocks above: measured live with this
+ * file's own listToolsOverStdio + measure() pair, numbers recorded as printed.
+ *
+ * Measured live (node tests/test-270-tool-schema-budget.cjs):
+ *   before plan 415-10 (HEAD b0cba4143, a scratch worktree): 77 tools, 39157
+ *     desc bytes, 54929 schema bytes, 94086 total bytes (router 9 / atomic 68),
+ *     the 412-15 line unchanged.
+ *   after plan 415-10: 77 tools, 39400 desc bytes, 55110 schema bytes,
+ *     94510 total bytes, ~23628 approx tokens (router 9 / atomic 68).
+ *   the delta is context_assemble only (the hub sentence in the description,
+ *     five legs, the hub input: an enum of auto or full with one description
+ *     sentence): +243 desc bytes, +181 schema bytes, +424 total bytes, a signed
+ *     0.45 percent change against the 94086 line. 77 tools unchanged.
+ *   The BASELINE block is not edited.
+ */
 const AFTER = {
   measuredAt: '2026-12-16',
-  plan: '412-15',
+  plan: '415-10',
   toolCount: 77,
-  totalDescBytes: 39157,
-  totalSchemaBytes: 54929,
-  totalBytes: 94086,
-  approxTokens: 23522,
+  totalDescBytes: 39400,
+  totalSchemaBytes: 55110,
+  totalBytes: 94510,
+  approxTokens: 23628,
   routerCount: 9,
   atomicCount: 68,
 };
