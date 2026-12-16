@@ -4707,12 +4707,12 @@ Plans:
 **Goal:** Every room carries a generated AGENTS.md (where an agent looks for each kind of question) and ONTOLOGY.md (what the room's words and record kinds mean), built deterministically from the room's own records with an owner hand block never touched; larry-extended loads the hub first through context_assemble; the five missing edge types land first; biases, assumptions to change and room terms become owner-confirmed room kinds.
 **Requirements**: ROOMHUB-01 to ROOMHUB-24 (minted in 415-01-PLAN.md from the design slices S1 to S6)
 **Depends on:** Phase 414
-**Plans:** 1/18 plans executed
+**Plans:** 2/18 plans executed
 
 Plans:
 
 - [x] 415-01-PLAN.md - five edge types, BELONGS_TO endpoint rule, Brain ingestion fence, canon entry 50 (wave 1)
-- [ ] 415-02-PLAN.md - sentinel-block helper, one seal module, CLAUDE.md template (wave 1)
+- [x] 415-02-PLAN.md - sentinel-block helper, one seal module, CLAUDE.md template (wave 1)
 - [ ] 415-03-PLAN.md - readers count EVIDENCES, ruling 10 floor pins, glosses and comments (wave 2)
 - [ ] 415-04-PLAN.md - root-only scaffold rule and rebuildGraph skip for hub files (wave 2)
 - [ ] 415-05-PLAN.md - deterministic AGENTS.md and ONTOLOGY.md renderer (wave 3)
