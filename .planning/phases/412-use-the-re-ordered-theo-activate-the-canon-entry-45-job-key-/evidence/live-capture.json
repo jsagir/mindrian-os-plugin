@@ -1,0 +1,370 @@
+{
+  "schema": "mos.412-live-capture/1",
+  "captured_at": "2026-12-16T16:34:02.973Z",
+  "release_sha": "b365daea5fc9bf94624a37a76eb8b61156d45225",
+  "plugin_head_sha": "4f38dba554d33f11c9cbc243d699d120b4be695a",
+  "brain_url": "https://theo-mcp.onrender.com",
+  "e9": {
+    "live_build_sha": "b365daea5fc9bf94624a37a76eb8b61156d45225",
+    "live_dirty": false,
+    "live_served_as": "hosted",
+    "live_attested": true,
+    "live_attested_build_sha": "b365daea5fc9bf94624a37a76eb8b61156d45225",
+    "release_verdict": {
+      "ok": true
+    },
+    "release_ok": true,
+    "old_build_sha": "7e28c4ad5f14f1ba16118588abece1d4f1bcb858",
+    "old_verdict": {
+      "ok": false,
+      "reason": "not_attested"
+    },
+    "old_reason": "not_attested"
+  },
+  "seam": {
+    "job_key_channel_in_seam": true,
+    "words_leg_in_seam": false,
+    "scratch_room": "os temp folder, ROOM.md and STATE.md (domain: unknown), no content"
+  },
+  "e8": {
+    "chain": {
+      "job_scope": {
+        "job_id": "design-solution",
+        "job_source": "chat"
+      },
+      "scoped_request_args": {
+        "problem_type": "IllDefined",
+        "max_steps": 6,
+        "nest": {
+          "section_kind": "solution-design",
+          "job_id": "design-solution",
+          "request_id": "eb127a7e-d30a-4c7a-a3df-fe2a2a21d6ac"
+        }
+      },
+      "scoped_nest": {
+        "nest_last": true,
+        "nest_keys": [
+          "section_kind",
+          "job_id",
+          "request_id"
+        ],
+        "section_kind": "solution-design",
+        "job_id": "design-solution",
+        "request_id": "eb127a7e-d30a-4c7a-a3df-fe2a2a21d6ac"
+      },
+      "nest_status": "scoped",
+      "theo_nest": {
+        "status": "scoped",
+        "job_id": "design-solution",
+        "job_match": {
+          "basis": "all_jobs",
+          "job_declared_by_commands": false,
+          "steps_serving": 4,
+          "steps_serving_by_command": 0,
+          "steps_serving_by_statement": 4,
+          "steps_total": 6,
+          "none_means": "no_command_and_no_ruled_statement_link_for_this_job",
+          "by_step": [
+            {
+              "step": 1,
+              "job_fit": "serves_job",
+              "fit_source": "statement",
+              "commands": [
+                "/mos:analyze-needs",
+                "/mos:discover",
+                "/mos:jtbd",
+                "/mos:user-needs",
+                "/mos:validate"
+              ],
+              "job_commands": [],
+              "job_position": null,
+              "statement_fit": "partial",
+              "statement_refs": [
+                "ruled:0"
+              ],
+              "statement_fit_by": "model-drafted (Larry voice, Claude)",
+              "stored_steps": 7,
+              "statement": {
+                "status": "ruled",
+                "pws_jtbd": "When people buy what I offer for reasons I cannot explain, I want to find the progress they are trying to make in their situation, so I can design for the job and not the product.",
+                "pws_jtbd_pws_backed": true,
+                "pws_jtbd_extra": [],
+                "pws_jtbd_extra_pws_backed": [],
+                "pws_jtbd_basis": "model-drafted, owner-approved by confidence rule 2026-11-16",
+                "via": "self"
+              }
+            },
+            {
+              "step": 2,
+              "job_fit": "serves_job",
+              "fit_source": "statement",
+              "commands": [],
+              "job_commands": [],
+              "job_position": null,
+              "statement_fit": "partial",
+              "statement_refs": [
+                "ruled:0"
+              ],
+              "statement_fit_by": "model-drafted (Larry voice, Claude)",
+              "stored_steps": 3,
+              "statement": {
+                "status": "ruled",
+                "pws_jtbd": "When every player in my market competes on the same things, I want to list those terms and decide which to drop, reduce, raise or create, so I can compete on a basis the others do not see.",
+                "pws_jtbd_pws_backed": true,
+                "pws_jtbd_extra": [],
+                "pws_jtbd_extra_pws_backed": [],
+                "pws_jtbd_basis": "model-drafted, owner-approved by confidence rule 2026-11-16",
+                "via": "self"
+              }
+            },
+            {
+              "step": 3,
+              "job_fit": "serves_job",
+              "fit_source": "statement",
+              "commands": [],
+              "job_commands": [],
+              "job_position": null,
+              "statement_fit": "partial",
+              "statement_refs": [
+                "ruled:0"
+              ],
+              "statement_fit_by": "model-drafted (Larry voice, Claude)",
+              "stored_steps": 3,
+              "statement": {
+                "status": "ruled",
+                "pws_jtbd": "When my product looks like every other one, I want to ask what it could mean to people, so I can create value that features cannot copy.",
+                "pws_jtbd_pws_backed": true,
+                "pws_jtbd_extra": [],
+                "pws_jtbd_extra_pws_backed": [],
+                "via": "self"
+              }
+            },
+            {
+              "step": 4,
+              "job_fit": "serves_job",
+              "fit_source": "statement",
+              "commands": [],
+              "job_commands": [],
+              "job_position": null,
+              "statement_fit": "partial",
+              "statement_refs": [
+                "ruled:0"
+              ],
+              "statement_fit_by": "model-drafted (Larry voice, Claude)",
+              "stored_steps": 3,
+              "statement": {
+                "status": "ruled",
+                "pws_jtbd": "When my industry competes on the same factors, I want to ask what to eliminate, reduce, raise, and create, so I can design an offer that moves into uncontested market space.",
+                "pws_jtbd_pws_backed": true,
+                "pws_jtbd_extra": [],
+                "pws_jtbd_extra_pws_backed": [],
+                "pws_jtbd_basis": "model-drafted, owner-approved by confidence rule 2026-11-16",
+                "via": "self"
+              }
+            },
+            {
+              "step": 5,
+              "job_fit": "none",
+              "fit_source": "none",
+              "commands": [
+                "/mos:find-analogies"
+              ],
+              "job_commands": [],
+              "job_position": null,
+              "statement_fit": null,
+              "statement_refs": [],
+              "statement_fit_by": null,
+              "stored_steps": 6,
+              "statement": {
+                "status": "ruled",
+                "pws_jtbd": "When I look for an opportunity, I want to check all four lenses, so I can find openings from change, needs, habits, and resources.",
+                "pws_jtbd_pws_backed": true,
+                "pws_jtbd_extra": [],
+                "pws_jtbd_extra_pws_backed": [],
+                "via": "self"
+              }
+            },
+            {
+              "step": 6,
+              "job_fit": "none",
+              "fit_source": "none",
+              "commands": [],
+              "job_commands": [],
+              "job_position": null,
+              "statement_fit": null,
+              "statement_refs": [],
+              "statement_fit_by": null,
+              "stored_steps": 0,
+              "statement": {
+                "status": "ruled",
+                "pws_jtbd": "When I am stuck looking deeper inside my own field, I want to borrow structure from a distant field that already solved a similar problem, so I can find a breakthrough my peers will not look for.",
+                "pws_jtbd_pws_backed": false,
+                "pws_jtbd_extra": [],
+                "pws_jtbd_extra_pws_backed": [],
+                "via": "self"
+              }
+            }
+          ]
+        }
+      },
+      "theo_order": [
+        "Jobs to Be Done (JTBD)",
+        "Changing Terms of Competition",
+        "Innovation of Meaning",
+        "Four Actions Framework / Blue Ocean Strategy",
+        "Four Lenses of Innovation",
+        "Cross-Disciplinary Thinking"
+      ],
+      "offer_order": [
+        "Jobs to Be Done (JTBD)",
+        "Changing Terms of Competition",
+        "Innovation of Meaning",
+        "Four Actions Framework / Blue Ocean Strategy",
+        "Four Lenses of Innovation",
+        "Cross-Disciplinary Thinking"
+      ],
+      "order_equal": true,
+      "offer_nest_status": "scoped",
+      "offer_job_fit_words": [
+        "Theo puts Jobs to Be Done (JTBD) here because it serves your job (Design the solution - shape what will be built and how it meets the need).",
+        "Theo puts Changing Terms of Competition here because it serves your job (Design the solution - shape what will be built and how it meets the need).",
+        "Theo puts Innovation of Meaning here because it serves your job (Design the solution - shape what will be built and how it meets the need).",
+        "Theo puts Four Actions Framework / Blue Ocean Strategy here because it serves your job (Design the solution - shape what will be built and how it meets the need)."
+      ],
+      "offer_request_nest": {
+        "nest_last": true,
+        "nest_keys": [
+          "section_kind",
+          "job_id",
+          "request_id"
+        ],
+        "section_kind": "solution-design",
+        "job_id": "design-solution",
+        "request_id": "0b5ae27b-cfc0-47e6-9c99-4b7bcfcec79c"
+      },
+      "prov": {
+        "tool": "recommend_chain",
+        "job_id": "design-solution",
+        "job_source": "chat",
+        "section_kind": "solution-design",
+        "shape_dropped": false,
+        "scoped_any_attempt": true,
+        "scoped_final": true,
+        "reason": null
+      },
+      "offer_prov": {
+        "tool": "recommend_chain",
+        "job_id": "design-solution",
+        "job_source": "chat",
+        "section_kind": "solution-design",
+        "shape_dropped": false,
+        "scoped_any_attempt": true,
+        "scoped_final": true,
+        "reason": null
+      },
+      "unscoped_request_args": {
+        "problem_type": "IllDefined",
+        "max_steps": 6
+      },
+      "unscoped_has_nest": false,
+      "unscoped_order": [
+        "Four Lenses of Innovation",
+        "Cross-Disciplinary Thinking",
+        "Jobs to Be Done (JTBD)",
+        "Process Mapping",
+        "Beautiful Question Framework",
+        "S-Curve Analysis"
+      ]
+    },
+    "tag_lead": {
+      "tries": [
+        {
+          "question": "how do I find the real customer job",
+          "search_mode": "lexical",
+          "lead_found": false
+        },
+        {
+          "question": "how do I test whether a market is real",
+          "search_mode": "anchor_fulltext",
+          "lead_found": true
+        }
+      ],
+      "question": "how do I test whether a market is real",
+      "search_mode": "anchor_fulltext",
+      "row": {
+        "kind": "framework",
+        "name": "Mullins Model",
+        "matched_via": "anchor_text",
+        "anchor_kind": "description",
+        "anchor_status": "ruled"
+      },
+      "tag_lead_line": "Theo suggests Mullins Model; its description matches what you are after."
+    },
+    "claim_line": {
+      "framework": "Jobs to Be Done (JTBD)",
+      "line": "In AI-assisted work, the model takes a bounded supporting role. (PwS sources, not reviewed, measured; source: source not stated; held by Jobs to Be Done)",
+      "source_kinds": [
+        "ExternalSource"
+      ],
+      "source_kind_words": "source not stated"
+    },
+    "claim_tries": [
+      {
+        "framework": "Jobs to Be Done (JTBD)",
+        "status": "served",
+        "claims": 50
+      }
+    ]
+  },
+  "e1_markers": [
+    {
+      "job_id": "understand-market",
+      "request_id": "3cf8c602-046c-48a9-bd34-614a6279dbaa",
+      "section_kind": "market-analysis",
+      "nest_status": "scoped",
+      "scoped_final": true
+    },
+    {
+      "job_id": "validate-idea",
+      "request_id": "eddfb5d1-2709-4c13-b089-2a8d6b25ea4f",
+      "section_kind": "strategy",
+      "nest_status": "scoped",
+      "scoped_final": true
+    },
+    {
+      "job_id": "find-problem",
+      "request_id": "42a2e44a-f9f5-4e38-b689-1ca7615148a9",
+      "section_kind": "problem-definition",
+      "nest_status": "scoped",
+      "scoped_final": true
+    }
+  ],
+  "all_scoped_requests": [
+    {
+      "job_id": "design-solution",
+      "request_id": "eb127a7e-d30a-4c7a-a3df-fe2a2a21d6ac"
+    },
+    {
+      "job_id": "design-solution",
+      "request_id": "0b5ae27b-cfc0-47e6-9c99-4b7bcfcec79c"
+    },
+    {
+      "job_id": "understand-market",
+      "request_id": "3cf8c602-046c-48a9-bd34-614a6279dbaa"
+    },
+    {
+      "job_id": "validate-idea",
+      "request_id": "eddfb5d1-2709-4c13-b089-2a8d6b25ea4f"
+    },
+    {
+      "job_id": "find-problem",
+      "request_id": "42a2e44a-f9f5-4e38-b689-1ca7615148a9"
+    }
+  ],
+  "committed_activations": {
+    "unchanged": true,
+    "job_key_channel": false,
+    "words_leg": false
+  },
+  "failures": []
+}
