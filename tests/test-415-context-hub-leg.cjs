@@ -21,6 +21,7 @@
  *   L9  a seeded claim text marker never appears in the hub field (the cortex leg returns claim properties by design)
  *   L10 every terms entry has term, aliases, status and no means; proposed_term_ids lists only proposed ids
  *   L11 two sessions keep separate fingerprints
+ *   L13 a bias written through navigation.writeBiasNode plus ensureRoomHub gives the full hub with the bias pointer (415-14)
  *   L12 _meta.omitted is the last key of _meta in every reply
  *
  * Harness: the in-process fake server (tests/test-36925-rid-binding.cjs), rooms born in one isolated home
@@ -166,6 +167,18 @@ async function main() {
   await bind('hub-leg-a', 's-a');
   const r4 = await ca({}, 's-a');
   check('L4 after room_bind the next auto call returns hub.agents again', !!r4.reply && !!r4.reply.hub && typeof r4.reply.hub.agents === 'string', JSON.stringify(r4.reply && r4.reply.hub));
+
+  // L13 (plan 415-14, R-M12): a bias written through the writer, then ensureRoomHub, gives the full hub with the pointer.
+  F.seedNode(roomA, 'decision:l13', 'decision', { text: 'Synthetic decision body for L13' }, { epistemic_type: 'decision' });
+  const l13w = F.withDb(roomA, (adb) => navigation.writeBiasNode(adb, {
+    name: 'Anchoring on the L13 estimate', text: 'The room may fix on its first estimate.', source: 'owner', concerns: ['decision:l13'],
+  }));
+  check('L13 setup: the bias write is ok', !!l13w && l13w.ok === true, JSON.stringify(l13w));
+  roomHub.ensureRoomHub(roomA, { trigger: 'test' });
+  const r13 = await ca({}, 's-a');
+  const h13 = r13.reply && r13.reply.hub;
+  check('L13 the next auto call returns the full hub', !!h13 && typeof h13.agents === 'string', JSON.stringify(h13));
+  check('L13 the hub holds the bias pointer line', !!h13 && typeof h13.agents === 'string' && h13.agents.indexOf('graph_query on the bias nodes') !== -1);
 
   // L10
   const terms = (h1 && h1.terms) || [];

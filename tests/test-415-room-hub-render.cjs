@@ -21,6 +21,7 @@
  *       replacing term after "use instead"; readHubTerms lists them.
  *   P10 a governing question that holds a word of a person node's name renders
  *       "Governing question: set; see question_read" and none of its words.
+ *   P12 a bias node adds "graph_query on the bias nodes" to the AGENTS.md bias row (plan 415-14, R2-m5).
  *   P11 no em dash, no en dash and not the word expired in either file.
  *   I1  readHubInputs never reads part8-lexicon-cache.json, no SQL string holds $.text or
  *       $.statement, and with sockets stubbed to throw the read and both renders complete.
@@ -275,6 +276,18 @@ leg('P8 a bias node makes kind Bias yes; the AGENTS.md block holds the neutral b
   eq(kindRows(out.ontology.block).Bias, 'yes', 'Bias after');
   check(out.agents.block.includes("What may bias this room's reasoning?"), 'neutral bias row missing');
   check(!out.agents.block.includes('method library'), 'the old method library row is present');
+});
+
+leg('P12 a bias node adds the graph_query pointer to the AGENTS.md bias row; no bias keeps the neutral row', () => {
+  const r = F.bornRoom('p12');
+  const biasRow = (block) => block.split('\n').find((l) => l.startsWith("| What may bias this room's reasoning?")) || '';
+  const before = biasRow(renderBoth(r.roomDir).agents.block);
+  check(before.length > 0, 'neutral bias row missing');
+  check(!before.includes('graph_query'), 'the neutral row names graph_query: ' + before);
+  F.seedBias(r.roomDir, 'bias:p12');
+  const after = biasRow(renderBoth(r.roomDir).agents.block);
+  check(after.includes('graph_query on the bias nodes'), 'the pointer is missing: ' + after);
+  check(after.includes('ONTOLOGY.md kinds, Bias'), 'the pointer row lost the ONTOLOGY.md route: ' + after);
 });
 
 leg('P9 room terms: confirmed and proposed tables apart; a superseded term says use instead', () => {

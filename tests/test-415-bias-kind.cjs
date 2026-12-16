@@ -8,6 +8,9 @@
  *     confirm, the Part 8 lexicon branch and the no-network leg.
  *   T legs (plan 415-13): the bias_propose MCP tool.
  *   G legs (plan 415-14): the human confirm on a gate card.
+ *     G1 approve on a kind general card confirms a proposed bias; confirmed_by is
+ *        navigation.resolveByUser(room). G2 reject and defer leave it proposed.
+ *     G3 a confirmed bias subject gives subject_skip_reason subject_not_proposed.
  *
  *   K1 a valid write lands one bias node (proposed, interpretation, name, text,
  *      source) and one CONCERNS {relation:'may_distort'} edge per target.
@@ -370,6 +373,100 @@ check('T6 the success reply never says confirmed', async () => {
   }), 'session-415-13-t6');
   assert.equal(result.ok, true, JSON.stringify(result));
   assert.equal(/confirmed/i.test(text), false, text);
+});
+
+// ---------------------------------------------------------------- G legs (415-14)
+//
+// The owner confirms a bias on a kind general gate_render card whose
+// subject_node_id is the bias (owner ruling 7, design 415 S5 "Bias" bullet 4).
+// Harness: tests/test-355-gate-opportunity-promotion.cjs (registerRouterTools
+// plus gate.register on a captured server, a scratch room as the boot room).
+// Every check reopens room.db after the handler returns.
+
+const { makeScratchRoom, captureToolServer } = require(path.join(REPO_ROOT, 'tests', 'helpers', 'fixture-room-354.cjs'));
+
+function gJson(raw) {
+  const t = (raw && raw.content && raw.content[0] && raw.content[0].text) || '';
+  try { return JSON.parse(t); } catch (_e) { return null; }
+}
+function gHarness(label) {
+  process.env.MINDRIAN_MCP_FIRST = 'all';
+  delete process.env.CLAUDE_ACTIVE_ROOM;
+  const scratch = makeScratchRoom(label);
+  const { server, handlers } = captureToolServer();
+  const { registerRouterTools } = require(path.join(REPO_ROOT, 'lib', 'mcp', 'tool-router.cjs'));
+  const gateTool = require(path.join(REPO_ROOT, 'lib', 'mcp', 'tools', 'gate.cjs'));
+  registerRouterTools(server, scratch.room, REPO_ROOT, { full: '' }, 'cli');
+  gateTool.register(server, { fallbackRoomDir: scratch.room, pluginRoot: REPO_ROOT, surface: 'cli' });
+  const biasId = withRoomDb(scratch.room, (db) => {
+    seedTargets(db);
+    const r = navigation.writeBiasNode(db, validParams());
+    assert.equal(r.ok, true, JSON.stringify(r));
+    return r.node_id;
+  });
+  return { scratch, handlers, biasId };
+}
+async function gRenderAnswer(h, sessionId, verdict) {
+  const extra = { sessionId: sessionId };
+  const rendered = gJson(await h.handlers.get('gate_render')({
+    subject_node_id: h.biasId,
+    kind: 'general',
+    select_mode: 'single',
+    options: [{ id: 'approve', label: 'Approve' }, { id: 'reject', label: 'Reject' }, { id: 'defer', label: 'Defer' }],
+  }, extra));
+  assert.ok(rendered && rendered.gate_id, 'gate_render minted a gate_id: ' + JSON.stringify(rendered));
+  return gJson(await h.handlers.get('gate_answer')({ gate_id: rendered.gate_id, chosen: [verdict], verdict: verdict }, extra));
+}
+function gRow(roomDir, id) {
+  return withRoomDb(roomDir, (db) => db.prepare('SELECT review_status, confirmed_by FROM nodes WHERE id = ?').get(id));
+}
+
+check('G1 approve on a general card confirms the bias with the human byUser', async () => {
+  const h = gHarness('415-14-g1');
+  try {
+    assert.equal(gRow(h.scratch.room, h.biasId).review_status, 'proposed');
+    const answered = await gRenderAnswer(h, 'session-415-14-g1', 'approve');
+    assert.ok(answered && answered.ok === true, JSON.stringify(answered));
+    const rn = answered.reasoning_node || {};
+    assert.equal(rn.subject_node_id, h.biasId, JSON.stringify(rn));
+    assert.equal(rn.subject_confirmed, true, JSON.stringify(rn));
+    const row = gRow(h.scratch.room, h.biasId);
+    assert.equal(row.review_status, 'confirmed');
+    assert.equal(row.confirmed_by, navigation.resolveByUser(h.scratch.room));
+  } finally {
+    h.scratch.cleanup();
+  }
+});
+
+check('G2 reject and defer leave the bias proposed', async () => {
+  for (const verdict of ['reject', 'defer']) {
+    const h = gHarness('415-14-g2-' + verdict);
+    try {
+      const answered = await gRenderAnswer(h, 'session-415-14-g2-' + verdict, verdict);
+      assert.ok(answered && answered.ok === true, verdict + ' ' + JSON.stringify(answered));
+      assert.equal(gRow(h.scratch.room, h.biasId).review_status, 'proposed', verdict);
+    } finally {
+      h.scratch.cleanup();
+    }
+  }
+});
+
+check('G3 a confirmed bias as subject gives subject_not_proposed', async () => {
+  const h = gHarness('415-14-g3');
+  try {
+    withRoomDb(h.scratch.room, (db) => {
+      const c = navigation.confirmNode(db, h.biasId, 'navigator', 'owner confirmed earlier');
+      assert.equal(c.ok, true, JSON.stringify(c));
+    });
+    const answered = await gRenderAnswer(h, 'session-415-14-g3', 'approve');
+    assert.ok(answered && answered.ok === true, JSON.stringify(answered));
+    const rn = answered.reasoning_node || {};
+    assert.equal(rn.subject_node_id, h.biasId);
+    assert.equal(rn.subject_confirmed, false);
+    assert.equal(rn.subject_skip_reason, 'subject_not_proposed', JSON.stringify(rn));
+  } finally {
+    h.scratch.cleanup();
+  }
 });
 
 runAll().then(() => {
