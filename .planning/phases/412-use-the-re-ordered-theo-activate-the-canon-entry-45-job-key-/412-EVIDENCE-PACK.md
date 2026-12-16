@@ -1,4 +1,4 @@
-# 412 Evidence Pack: activation of the canon entry 45 job key (UNSIGNED)
+# 412 Evidence Pack: activation of the canon entry 45 job key (SIGNED 2026-12-17)
 
 | Field | Value |
 |---|---|
@@ -7,15 +7,15 @@
 | Date | 2026-12-16 |
 | Release sha (Theo, hosted theo-mcp) | b365daea5fc9bf94624a37a76eb8b61156d45225 (owner ruling 2026-12-16) |
 | Plugin HEAD sha | live capture at 4f38dba554d33f11c9cbc243d699d120b4be695a; proofs complete at 2f6e7e77528362d6ef0fc31d13a3572643c684c9 (branch work/412-close) |
-| Canon | docs/MINDRIAN-CANON.md Version 1.32; entry 45 Amendment 1 at docs/MINDRIAN-CANON.md:888 (DRAFT pending Canon Custodian signature, plan 412-20); entry 48 pending counsel |
+| Canon | At the pack (412-19): docs/MINDRIAN-CANON.md Version 1.32; entry 45 Amendment 1 DRAFT pending Canon Custodian signature (plan 412-20). After the activation commit 00201ed8f6a3209a0d867bfe6b9b43581247aaa8: Version 1.34 (1.33 is Phase 415 plan 12 on main); entry 45 ACTIVE for Amendment 1 from 2026-12-17; entry 48 unchanged, pending counsel |
 | Proof folder | .planning/phases/412-use-the-re-ordered-theo-activate-the-canon-entry-45-job-key-/evidence/ (live-capture.json and proofs/) |
-| Committed activation bits | data/part8-activations.json: job_key_channel false, words_leg false (live-capture.json committed_activations: unchanged true) |
+| Committed activation bits | At the pack (412-19): job_key_channel false, words_leg false (live-capture.json committed_activations: unchanged true). From the activation commit 00201ed8f6a3209a0d867bfe6b9b43581247aaa8 (plan 412-20): job_key_channel true, words_leg false |
 
 What the signature does: the owner signs the mechanism once (the attestation gate), not a list of builds. The signature commit (plan 412-20) flips job_key_channel to true. words_leg stays false. Nothing in plan 412-19 commits a true bit.
 
 ## Open before signature
 
-Only the owner acceptance line and the Canon Custodian signature remain open.
+None. The owner acceptance line and the Canon Custodian signature were filled on 2026-12-17 (plan 412-20).
 
 Codex owner-proxy review (reviews/412-19-codex.md, 2026-12-16): HOLD with 4 gaps (E1, E3, E8, E11). Owner decision 2026-12-16 (card answer "Concede all four (Recommended)"): E1, E3 and E8 are owner conceded and recorded under Known items; E11 is closed by an amendment of the design row to the served names. E4 was owner conceded on 2026-12-16 ("concede as bare minimal"). E7 passes as amended.
 
@@ -34,6 +34,7 @@ Codex owner-proxy review (reviews/412-19-codex.md, 2026-12-16): HOLD with 4 gaps
 | E9 | Destination check passes on the release sha and fails on 7e28c4ad | plugin lane | evidence/live-capture.json e9: live build b365daea5fc9bf94624a37a76eb8b61156d45225, attested true, release_verdict {ok: true}; recorded 7e28c4ad5f14f1ba16118588abece1d4f1bcb858 (tests/fixtures/412/health-7e28c4ad.json) verdict {ok: false, reason: not_attested}. `node scripts/doctor.cjs --brain-smoke` (HEAD bc857d585, 2026-12-16T16:56:20Z): Overall PASS, theo_health sha b365daea5fc9bf94624a37a76eb8b61156d45225, `destination_verified: pass`, `[OK] theo-method-pin-live` (live build equal, live vocabulary sha equal, live canon sha equal); `[WARN] section-job-canon-drift` is the known item O1. File: evidence/proofs/e9-doctor-brain-smoke.log. | PASS |
 | E10 | The property holds on every future build, and only checked builds deploy | Theo lane, owner | The audit job in .github/workflows/ci.yml (Theo fd7483e1) runs on every push; npm postbuild writes the attestation only after a complete pass on a clean build (cc7e3c9e, dd8a5221). CI run on the release sha: https://github.com/jsagir/theo/actions/runs/49766654136, conclusion success; jobs no-forwarding success (153314690185) and verify success (153314690882). T7: Render theo-mcp autoDeployTrigger is checksPass (E3 read). Files: evidence/proofs/ci-run-49766654136.json, evidence/proofs/theo-ci-e1-e2-e10-e11.md. | PASS |
 | E11 | Theo admission on the release sha | Theo lane | `git show b365daea:tests/unit/nest-wire.test.ts`, describe "nest admission requires the serving build proof": for each nest-taking read, an unattested build refuses before graph access (no query run) and uses no job value; without nest or proof the read still queries. `src/mcp/content/nest-scope.ts:158`: `if (!nestAttested()) return { ok: false, reason: 'build_unattested' };`. nest-wire.test.ts (91 tests) green in run 49766654136. On the attested release build the live answer is scoped (E8). Served names: status `mismatch`, reason `build_unattested`. Design section 8 row E11 is amended to these served names (owner decision 2026-12-16; it named `refused` and `build_not_attested` before). | PASS (behaviour proven; design row amended to the served names 2026-12-16) |
+| PA | Post-activation check, no seam (plan 412-20 Task 2 Step C) | plugin lane | `node .planning/phases/412-use-the-re-ordered-theo-activate-the-canon-entry-45-job-key-/evidence/proofs/post-activation-check.cjs <repo root>` at plugin HEAD 00201ed8f6a3209a0d867bfe6b9b43581247aaa8, checked 2026-12-16T22:27:19Z (2026-12-17 local): committed bits job_key_channel true and words_leg false, guard bits the same, no seam (activations file, guard reader and fetch not replaced), hosted Theo build b365daea5fc9bf94624a37a76eb8b61156d45225; scratch room (ROOM.md, STATE.md domain unknown) bound and deleted; recommend_chain IllDefined, 6 steps, job design-solution (source chat): nest.status `scoped`, prov.scoped_final true, 6 steps; failures []. File: evidence/post-activation-check.json. Legacy call-count tests (Step A): with the bit on, no release-gate leg failed because a scoped path ran, so no test was pinned with MINDRIAN_PART8_FORCE_OFF and no `test(412-20)` commit exists. tests/test-412-no-words-surface.cjs NS1 asserted the committed bit false; it now asserts true (activation commit). | PASS |
 
 ## Known items
 
@@ -57,8 +58,16 @@ Residual 1, the rollback window (design section 8, verbatim). The pack carries t
 
 Residual 2, the Aura query log (E4, owner conceded 2026-12-16). The Aura query log settings for the Theo database are not read. Worst case: the Aura query log holds query parameters for up to 30 days. The E1 and E2 audits show that no nest value reaches the database driver on the release sha, so on the release sha this worst case holds no nest value. It applies to the rollback window of Residual 1.
 
-Owner acceptance: ________ (type the sentence above in your own words, date)
+Owner acceptance (owner as Canon Custodian, own words, 2026-12-17): "I accept both residual risks: a Render rollback of theo-mcp to a build before f06b07e6 within 60 seconds of a passed check can send the job id and label to Aura, and the Aura query log may keep query parameters for up to 30 days."
 
 ## Signature
 
-Signed as Canon Custodian: ________ Date: ________
+Signed as Canon Custodian: Owner (Canon Custodian). Date: 2026-12-17.
+
+| Field | Value |
+|---|---|
+| Role | owner as Canon Custodian |
+| Date | 2026-12-17 |
+| Theo release sha | b365daea5fc9bf94624a37a76eb8b61156d45225 |
+| Activation commit (plugin) | 00201ed8f6a3209a0d867bfe6b9b43581247aaa8 `feat(412-20): activate the entry 45 job-key channel (owner signature 2026-12-17); words_leg stays off` |
+| Bits after activation | job_key_channel true, words_leg false |

@@ -1,0 +1,29 @@
+{
+  "schema": "mos.412-post-activation-check/1",
+  "checked_at": "2026-12-16T22:27:19.198Z",
+  "plugin_head_sha": "00201ed8f6a3209a0d867bfe6b9b43581247aaa8",
+  "activations_committed_clean": true,
+  "committed_bits": {
+    "job_key_channel": true,
+    "words_leg": false
+  },
+  "guard_bits": {
+    "job_key_channel": true,
+    "words_leg": false
+  },
+  "seams": "none",
+  "brain_url": "https://theo-mcp.onrender.com",
+  "live_build_sha": "b365daea5fc9bf94624a37a76eb8b61156d45225",
+  "recommend_chain": {
+    "problem_type": "IllDefined",
+    "max_steps": 6,
+    "job_id": "design-solution",
+    "job_source": "chat",
+    "nest_status": "scoped",
+    "scoped_final": true,
+    "step_count": 6
+  },
+  "scratch_room_deleted": true,
+  "failures": [],
+  "result": "PASS"
+}

@@ -123,3 +123,11 @@ Pre-existing failures seen in the plan 13 targeted sweep. Each failed with the s
 - tests/test-canon-crossref-completeness.cjs: expects a "### Part 9 (proposed)" heading and a canon without Part 9 (Phase 108 era legs).
 - tests/test-canon-entry-42-card-answer-confirm-floor.cjs: fails after "Appendix D entry 42 heading is present" (the entry 42 slice legs).
 - tests/test-252-guard-census.cjs census.1 and census.5b (recorded under plan 412-01).
+
+## Plan 412-20 (2026-12-17)
+
+Pre-existing failures after main (413, 414, 415) was merged into work/412-close. Each fails the same way with job_key_channel forced off, and on the main tree itself. Plan 412-20 did not cause them and did not fix them.
+
+- tests/test-374-descriptions.cjs D7 (inside run-all-366): tools/list net growth 12146 bytes is above the 11555 cap. Same on main.
+- tests/test-408-doors.cjs D3-6 (inside run-all-408): the confirmNode and promoteNodeStatus call sites in lib/ differ from the pinned map (T22). Same on main.
+- tests/test-369-gate-mirror-shell.cjs (inside run-all-408): failed once in a full run, passed in 3 single runs (bit on and bit off). Flaky, not bit related.
