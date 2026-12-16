@@ -1,0 +1,11 @@
+[
+  { "id": "room-md", "tool_name": "Write", "tool_input": { "file_path": "{{ROOM}}/problem-definition/pilot-note.md" }, "tool_response": {}, "env": {}, "cwd": "{{ROOM}}", "layout": "room", "write": "{{ROOM}}/problem-definition/pilot-note.md" },
+  { "id": "room-binary", "tool_name": "Write", "tool_input": { "file_path": "{{ROOM}}/problem-definition/sketch.png" }, "tool_response": {}, "env": {}, "cwd": "{{ROOM}}", "layout": "room", "write": "{{ROOM}}/problem-definition/sketch.png" },
+  { "id": "state-md", "tool_name": "Edit", "tool_input": { "file_path": "{{SANDBOX}}/project/notes/plan.md" }, "tool_response": {}, "env": {}, "cwd": "{{SANDBOX}}/project", "layout": "state", "write": "{{SANDBOX}}/project/notes/plan.md" },
+  { "id": "memory-md", "tool_name": "Write", "tool_input": { "file_path": "{{ROOM}}/problem-definition/MINTO.md" }, "tool_response": {}, "env": {}, "cwd": "{{ROOM}}", "layout": "room", "write": "{{ROOM}}/problem-definition/MINTO.md" },
+  { "id": "planning-md", "tool_name": "Write", "tool_input": { "file_path": "{{SANDBOX}}/repo/.planning/notes.md" }, "tool_response": {}, "env": {}, "cwd": "{{SANDBOX}}/repo", "layout": "planning", "write": "{{SANDBOX}}/repo/.planning/notes.md" },
+  { "id": "rooms-path", "tool_name": "Write", "tool_input": { "file_path": "{{SANDBOX}}/elsewhere/rooms/other/idea.md" }, "tool_response": {}, "env": {}, "cwd": "{{SANDBOX}}/elsewhere", "layout": "none", "write": "{{SANDBOX}}/elsewhere/rooms/other/idea.md" },
+  { "id": "dev-file", "tool_name": "Edit", "tool_input": { "file_path": "{{SANDBOX}}/src/app.js" }, "tool_response": {}, "env": {}, "cwd": "{{SANDBOX}}/src", "layout": "none", "write": "{{SANDBOX}}/src/app.js" },
+  { "id": "win-path", "tool_name": "Write", "tool_input": { "file_path": "{{ROOM_BS}}\\problem-definition\\win-note.md" }, "tool_response": {}, "env": {}, "cwd": "{{ROOM}}", "layout": "room", "write": "{{ROOM}}/problem-definition/win-note.md" },
+  { "id": "response-only", "tool_name": "Write", "tool_input": {}, "tool_response": { "filePath": "{{ROOM}}/problem-definition/response-note.md" }, "env": {}, "cwd": "{{ROOM}}", "layout": "room", "write": "{{ROOM}}/problem-definition/response-note.md" }
+]
