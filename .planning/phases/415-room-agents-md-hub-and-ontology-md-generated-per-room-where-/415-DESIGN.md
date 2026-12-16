@@ -2,208 +2,216 @@
 phase: 415
 kind: design
 role: EGM elephant
+revision: 2 (after goldfish reviews design, readiness, zoom-out; owner rulings 10 to 12)
 date: 2026-12-16
 read_at: eef41e9f6 (main)
-inputs: [415-CONTEXT.md, 415-RESEARCH.md, ~/MindrianOS/research/2026-12-16-room-agents-md/ REPORT.md, DESIGN-v2-hyper-relevant.md, DESIGN-v3-hub-and-ontology.md]
+inputs: [415-CONTEXT.md, 415-RESEARCH.md, 415-REVIEW-design.md, 415-REVIEW-readiness.md, 415-REVIEW-zoomout.md, ~/MindrianOS/research/2026-12-16-room-agents-md/ REPORT.md, DESIGN-v2-hyper-relevant.md, DESIGN-v3-hub-and-ontology.md]
 canon_parts: [8, 9, 11, 12]
 ---
-# Phase 415 Design: room AGENTS.md hub and ONTOLOGY.md
+# Phase 415 Design (revision 2): room AGENTS.md hub and ONTOLOGY.md
 
-Facts cite 415-RESEARCH.md (R-section) or file:line. GUESS marks an untested choice. The owner rulings in 415-CONTEXT.md are locked; each slice names the ruling it serves.
+Facts cite 415-RESEARCH.md (R-section) or file:line. GUESS marks an untested choice. The owner rulings 1 to 12 in 415-CONTEXT.md are locked. Review ids: D = design review, R = readiness review, Z = zoom-out review. Section 9 resolves every finding.
 
 ## 0. Shape of the phase
 
-Eight slices. Slice 1 lands first and alone (ruling 9). Slices 2 to 4 make the files exist. Slices 5 and 6 add the new kinds. Slice 7 feeds Larry. Slice 8 updates the prompts and docs.
+Two waves (Z-M1 adopted). Wave A delivers the owner goal (every room has a hub that agents read). Wave B adds the new kinds.
 
-| Slice | What | Rulings | Depends on |
-|---|---|---|---|
-| 1 | Five edge types declared, with tests (TDD) | 9 | none |
-| 2 | Deterministic renderer: AGENTS.md and ONTOLOGY.md, sentinel hand blocks, generated block under 3 KiB | 1, 2, 3, 5, 6 | 1 (ONTOLOGY section 3 marks declared types) |
-| 3 | Per-room CLAUDE.md with `@AGENTS.md`; write at birth | 1 | 2 |
-| 4 | Backfill on room open; sealed guard; doctor module | 4, 5 | 2, 3 |
-| 5 | Bias kind and assumption-to-change state | 6, 7 | 1 |
-| 6 | Term concept records and one batch card per session | 8 | 2 |
-| 7 | `context_assemble` hub leg | design constraint | 2 |
-| 8 | larry-extended, framework-runner, context-engine; canon and docs | design constraint | 7 |
+| Wave | Slice | What | Rulings | Depends on |
+|---|---|---|---|---|
+| A | S1 | Five edge types, Brain ingestion fence, reader agreement, canon entry 50 (TDD) | 9, 10 | none |
+| A | S2 | Deterministic renderer for AGENTS.md and ONTOLOGY.md; sentinel helper; scaffold rule | 1, 2, 3, 5, 6 | S1 (relations section marks declared types) |
+| A | S3 | One `ensureRoomHub` helper: birth, room_bind, openRoom, CLI session start; per-room CLAUDE.md; seal; doctor (old slices 3 and 4 merged) | 1, 4, 5, 11, 12 | S2 |
+| A | S4 | `context_assemble` hub leg plus prompts and docs (old slices 7 and 8 merged) | constraint | S2, S3 |
+| B | S5 | Bias kind (`bias_propose`, the only new tool) and assumption-to-change as edges; canon entry 51 | 6, 7 | S1; edits gate.cjs |
+| B | S6 | Concept records and one batch term card per session through `gate_render` kind `term_batch` | 8 | S2, S4; edits gate.cjs after S5 |
 
-## 1. Slice 1: declare EVIDENCES, DEPENDS_ON, ASSUMES, BELONGS_TO, REVERSE_SALIENT
+Until Wave B lands, ONTOLOGY.md section 1 lists Bias, Assumption-to-change and Room terms as kinds with "none yet" (Z-M1). S5 and S6 are serial because both edit gate.cjs (R-M12). S5 and S6 each rerun the S2 render test and the S4 hub-leg test with bias and concept fixtures (R-M12).
 
-Goal: writes and readers agree (ruling 9). No reader query changes (R0 finding 1).
+## 1. Cross-cutting rules
 
-Files:
-- `lib/core/navigation/edges.cjs`: one additive block before `]));` at `:901`, the house comment idiom: owner ruling 2026-12-16 (Phase 415) as the gate, the direction contract per type (R1.2), Part 8 enum/scalar props only. Update the D-168 and D-169-11 comments at `:420-424` and `:467-480` to say the owner ruling of 2026-12-16 declared BELONGS_TO for artifact-to-section membership only, and that room lineage stays NESTED_WITHIN.
-- `edges.cjs` `writeEdge`: add one endpoint rule, after the type gate at `:1059`: `BELONGS_TO` with a source or target that starts with `room:` returns `{ok:false, reason:'invalid_edge_endpoint', detail:'BELONGS_TO'}`. This keeps the D-169-11 intent (no room-to-room BELONGS_TO) without a second lineage type. It is the only endpoint rule; do not grow a general endpoint table here.
-- `lib/core/navigation/graph-export.cjs:82-97`: add plain glosses for EVIDENCES, DEPENDS_ON, ASSUMES (slice 2 reuses them).
-- `lib/core/navigation/verification.cjs:334-337`: replace "inert until admitted" with the live fact; keep the set unchanged (D-03 ruling).
-- `lib/core/futures/orchestrator.cjs:148, 470, 1090`: correct the "NOT in ALLOWED_EDGE_TYPES" comments. The rs-engine and hsi raw writers stay as they are (they own delete-and-rewrite by `source` prop; moving them is out of scope).
-- `docs/MINDRIAN-CANON.md:217` Part 4 prose and a new Appendix D entry (next free number, GUESS 50), owner ruling 2026-12-16 as the gate.
+- gate.cjs edits are add-only (G8: `tests/test-400-domain-gate.cjs:314-318`, 0 deleted lines since `c1e496ae8`). No change to the `gate_render` or `gate_answer` description, title or input schema (N12 registration checks, `tests/test-365-never-do-gate.cjs:598-608`, pass today). The N12 byte-identity check (`GATE_BASE`, `:551`, `:633-634`) already fails on main (R0 finding 11). After the last gate.cjs commit of S6, re-pin `GATE_BASE` to that commit with a dated comment beside the 369-41 one (`:530-532`), and run both tests before and after (R-M4, D-M3).
+- No reader in this phase imports `lib/mcp/**` from `lib/core/**` (D-M12). A require-graph test pins it for `lib/core/room-hub.cjs`.
+- Templates live in `templates/room-hub/`, not `templates/room-skeleton/`, because a `.tmpl` under room-skeleton becomes a scaffold kind automatically (`scaffold-template-index.cjs:78-79, :158-162`; R-m5).
+- No counts, no claim text, no personal names, no em dash or en dash in any generated file.
 
-Tests (write first, see red, then add the block):
-- New `tests/test-415-edge-vocab-floor.cjs`: each of the five is a member; the full prior floor stays; the Set stays frozen; a `writeEdge` round-trip for each type on a migrated fixture (`ok:true, written:true`); a room->room BELONGS_TO returns `invalid_edge_endpoint`; a made-up type still returns `invalid_edge_type`; never asserts `.size`.
-- Reader fixtures through the chokepoint (new cases in the same file): an EVIDENCES edge written by `writeEdge` removes a claim from `findUnratifiedUnsupportedClaims`; a goal -> DEPENDS_ON -> claim -> ASSUMES -> `assumption` chain written by `writeEdge` is returned by `findBlockingAssumptions`; `readClaimSourceLedger` lists the EVIDENCES and ASSUMES sources; `claimStanding` floor reads an ASSUMES edge as provenance (pins the D-03 behaviour so a later change is visible).
-- Rewrite `tests/test-343-room-graph-integrity.cjs:266-268, 471`: seed `WHITESPACE_DETECTED` (a real undeclared fleet type) instead of BELONGS_TO; assert BELONGS_TO is now a member.
-- Rewrite `tests/test-graph-derivation-verdict.cjs:531-535`: assert NESTED_WITHIN is the lineage edge and a room->room BELONGS_TO is refused with `invalid_edge_endpoint`.
-- New `tests/run-all-415.sh` aggregator.
-
-Acceptance check: `node tests/test-415-edge-vocab-floor.cjs` PASS; `node tests/test-343-room-graph-integrity.cjs` PASS; `node tests/test-graph-derivation-verdict.cjs` PASS; the R1.4 reader suites all PASS; `tests/test-131-substrate.cjs` still 12/14 (pre-existing, unchanged); `node scripts/doctor.cjs --acceptance` no new blocker.
-
-Part 8: props stay enum/scalar; no Brain path changes. New exposure: Brain ingestion may now land the five types (R0 finding 5). They land `proposed`, `created_by: 'brain'` (`ingestion.cjs:76-80`). Accept; record in RISKS. Part 9: the writes stay on the chokepoint; the endpoint rule tightens it. Part 11: no new surface.
-
-## 2. Slice 2: the deterministic renderer
-
-Goal: two files per room, generated from the room's own records, owner first (rulings 1, 2, 6), hand text untouched (ruling 3, 5).
+## 2. S1: declare EVIDENCES, DEPENDS_ON, ASSUMES, BELONGS_TO, REVERSE_SALIENT
 
 Files:
-- New `lib/core/room-hub.cjs` (CJS, sync, so the doctor module can call it, `room-map.cjs:21-28`):
-  - `readHubInputs(roomDir)`: the only reader. Opens room.db through `navigation.openRoomDbReadOnlyForCaller` (R7). Reads: identity and parent (`room-map.cjs:225`), governing question (question store), goal job (`goalJobFor`, `sensors.cjs:114`; expired or unpinned renders "not set", v2 section 6), nest jobs (`readRoomSectionJobs`, `getSectionJob`, `jobOffer`), which nests have BRIEF.md and CONTEXT.md, USER.md role (only when set), kinds present (yes or none yet per kind, by `SELECT 1 ... LIMIT 1`, never a count), distinct edge types in the edges table with declared or undeclared, concept nodes (slice 6; empty before it lands). Never reads: claim `text`, artifact bodies, `part8-lexicon-cache.json`, the network.
-  - `renderAgentsMd(inputs)` and `renderOntologyMd(inputs)`: pure. Same inputs give the same bytes and fingerprint. Section order and rows from design v3 sections 3.2, 3.3 and 4.3; "what biases apply" row points at the room bias kind (slice 5) and at Theo `method_biases` with the method name only.
-  - `writeHubFiles(roomDir, opts)`: splice the generated block between `<!-- mos:hub:generated:start -->` and `<!-- mos:hub:generated:end -->`; the hand block between `<!-- mos:hub:hand:start -->` and `<!-- mos:hub:hand:end -->` is never rewritten. Reuse `upsertBlock` and `bodyOutsideSentinels` from `feyminto/feynman-blocks.cjs:66-103` (export them if needed; no copy). Atomic write. Skip when the fingerprint in the meta comment is unchanged. Refuse with `reason:'sealed'` when `isRoomSealed` is true (slice 4 shares the helper).
-  - Adoption of an existing file with no sentinels (ruling 5, motj-ecosystem): the whole existing body goes byte for byte inside a new hand block; the generated block goes above it. A file with a hand block keeps it. A hand edit inside the generated block is not kept on the next render; the doctor reports it before it is overwritten (slice 4) and the writer copies the old generated block to `.mindrian/hub-history/<timestamp>-AGENTS.md` before overwrite (GUESS: enough to undo).
-- New templates: `templates/room-skeleton/AGENTS.md.tmpl`, `templates/room-skeleton/ONTOLOGY.md.tmpl` (fixed rule text, headers, purpose statements from v3 sections 3.1 and 4.2 word for word).
-- `lib/core/scaffold-predicate.cjs:93`: add `AGENTS.md` and `ONTOLOGY.md` to `GENERATED_PROJECTION_BASENAMES` so they are not indexed as artifacts (R0 finding 6). Owner hand text inside AGENTS.md then leaves the artifact index too; record in RISKS.
-- `lib/core/part8-room-lexicon.cjs:43-52`: add `concept: 'room_term'` and `bias: 'claim'` to `NAME_TYPES` so the guard records them (it records, it does not block; R9).
+- `lib/core/navigation/edges.cjs`: one additive block before `]));` (`:901`) with the house comment: owner ruling 9 of 2026-12-16 as the gate; the direction contract (R1.2): EVIDENCES evidence -> claim; DEPENDS_ON and ASSUMES dependent -> what it rests on; BELONGS_TO artifact -> Section; REVERSE_SALIENT section -> section. Update the D-168 and D-169-11 comments (`:420-424`, `:467-480`) and the CONCERNS comment (`:732-738`, D-m7). After the type gate (`:1059`), add one endpoint rule: BELONGS_TO with a source or target starting `room:` returns `{ok:false, reason:'invalid_edge_endpoint', detail:'BELONGS_TO'}` (keeps D-169-11: lineage is NESTED_WITHIN).
+- `lib/core/navigation/ingestion.cjs` (D-B1): a frozen `BRAIN_INGEST_EXCLUDED_EDGE_TYPES` holding the five types, checked beside the allowlist at `:74`; a match goes to `rejectedEdgeTypes` and writes no row. Reason: ingestion raw-inserts (`:82`), so the endpoint rule and review_status never apply, and the gap, open-question and floor readers do not filter by `created_by` (R0 finding 5).
+- Reader agreement (R-M1): add EVIDENCES to `findUnsupportedClaims` (`insights.cjs:194-203`, today SUPPORTS only) and to `SUPPORT_EDGE_TYPES` (`:293`). Then every gap and support reader counts SUPPORTS and EVIDENCES. Correct the comment at `:276-292`. No EVIDENCES row exists in any room written through the chokepoint today, so no current result moves.
+- `lib/core/navigation/verification.cjs:334-337`: replace "inert until admitted" with the live rule: counts only to a target with `url` and `retrieved_at` (`:422`). The set stays (ruling 10).
+- `lib/core/navigation/graph-export.cjs:82-97`: glosses for EVIDENCES, DEPENDS_ON, ASSUMES.
+- Stale comments: `futures/orchestrator.cjs:148, :470, :917, :1090`; `graph-integrity-counts.cjs:72-79`; `scripts/check-substrate.cjs:109-126` (R-m1, R-m2).
+- Canon: `docs/MINDRIAN-CANON.md:217` Part 4 prose and Appendix D entry `50. **` (draft status stated, owner ruling 9 as the gate; R-M3, D-m9). `docs/CANON-PHASE-MAP.md` row.
 
-Size rules: the generated block of AGENTS.md is at most 3 KiB; the hand block has no cap (ruling 5, R0 finding 8); the doctor reports a whole file over 8 KiB as information, never trims. ONTOLOGY.md generated part at most 12 KiB; above it the term table moves to `references/ONTOLOGY-terms.md`, linked (v3 section 8).
+Tests (write first, see red):
+- `tests/test-415-edge-vocab-floor.cjs`: membership of the five; prior floor kept; Set frozen; a writeEdge round-trip per type; room->room BELONGS_TO refused `invalid_edge_endpoint`; made-up type refused; never `.size`.
+- Same file, reader cases through the chokepoint: EVIDENCES removes a claim from `findUnsupportedClaims` and `findUnratifiedUnsupportedClaims` and counts in `findTransitiveSupport`; goal -> DEPENDS_ON -> claim -> ASSUMES -> `assumption` returned by `findBlockingAssumptions`; `readClaimSourceLedger` lists EVIDENCES and ASSUMES sources; floor positive: ASSUMES to a node with `url` and `retrieved_at` gives standing source_edge; floor negative: ASSUMES to a bare assumption leaves standing none (D-M1, R-M2, ruling 10).
+- `tests/test-415-ingestion-fence.cjs`: a Brain suggestion of each of the five writes no row and is named in `rejectedEdgeTypes` (D-B1).
+- `tests/test-canon-entry-50-edge-vocab-floor.cjs` (R-M3).
+- Rewrite `tests/test-343-room-graph-integrity.cjs:198-204, :266-268, :396, :471` to seed `WHITESPACE_DETECTED`, and `tests/test-graph-derivation-verdict.cjs:531-535` to assert NESTED_WITHIN lineage plus the endpoint refusal.
+- `tests/run-all-415.sh`.
 
-Content rules (tested): no counts, no claim text, no personal names, no em dash or en dash, no frontmatter, purpose statement line exact, relations section lists types only.
+Acceptance: the new tests PASS; the rewritten tests PASS; these suites PASS unchanged: test-navigation-insights, test-400.4-honest-gap-scan, test-400.4-two-way-neighbourhood, test-navigation-neighborhood, test-qa02-g-q16-source-ledger, test-seed103-eureka-perspective, test-b1-verification, test-futures-bank, test-futures-chaining, test-leverage-scan, test-issue-tree-edge-remap, test-273-ingestion-allowlist (R-m3); `tests/test-131-substrate.cjs` stays 12/14 (pre-existing); `node scripts/doctor.cjs --acceptance` no new blocker.
 
-Tests: new `tests/test-415-room-hub-render.cjs`:
-- purity: two renders of one fixture give identical bytes and fingerprint, both files.
-- fixture rooms: 11 sections with jobs; two nests on one job (one row, two targets); a nest with no BRIEF.md routes to FEYNMAN.md; goal job with no declaring nest renders the v3 line; expired goal job renders "not set"; stub USER.md renders no role.
-- kinds presence: with and without assumption, decision, bias, concept nodes; regex proves no digit run follows a kind name.
-- relations: an undeclared type in the edges table renders "undeclared".
-- splice: hand block bytes identical after 3 renders; motj-shaped and mindrianOS-shaped fixtures (content removed) adopt byte for byte; unchanged inputs give `changed:false` and no write.
-- sealed: a fixture with GUARDRAIL.md gets no write.
-- Part 8: an fs spy proves `part8-lexicon-cache.json` is never opened; a SQL spy proves no `text` property of a claim is selected; sockets stubbed to throw, render still passes.
-- size: generated AGENTS.md block under 3072 bytes on the 11-section fixture.
+Part 8: props enum or scalar; the Brain can no longer land the five types. Part 9: chokepoint only; one endpoint rule tightens it. Part 11: no new surface.
 
-Acceptance check: `node tests/test-415-room-hub-render.cjs` PASS; render of a scratch copy of one fleet room (not the sealed room) gives a diff limited to the two new files.
-
-Part 8: local reads only, no network. The files never go to Theo (slice 7 and 8 keep it so). Part 9: the renderer writes files only; it reads room.db read-only. Part 11: no invocable surface.
-
-## 3. Slice 3: per-room CLAUDE.md and birth wiring
-
-Goal: Claude Code loads the hub through `@AGENTS.md` (design constraint); a new room is born with the files (ruling 1).
+## 3. S2: deterministic renderer
 
 Files:
-- `room-hub.cjs` `writeRoomClaudeMd(roomDir)`: create only when absent, body: one line `@AGENTS.md` plus one comment line naming the generator. Never edit an existing CLAUDE.md except as DESIGN section 9 item 2 decides for mindrianOS.
-- `lib/core/navigation/room-birth.cjs`: after STEP 7 (`:1689`) and before the db close and FINALIZE, call `writeHubFiles` and `writeRoomClaudeMd`; report `result.hub = {agents, ontology, claude_md, reason?}` on both the plain and born-wired results. A hub failure never fails the birth (the STEP 7 precedent). The born-wired rollback already removes the directory (`:578-595`). For a born-wired child, also re-render the PARENT hub after `_rebuildRoomMaps` (`:799-821`) so the parent's sub-room line is current; report only.
-- `lib/core/room-skeleton-scaffold.cjs`: no change. The three non-birth callers (R2.1) get the files on next open (slice 4).
-- `templates/icm/CLAUDE.md` (fleet template): one line saying each room has its own AGENTS.md.
+- New `lib/core/sentinel-block.cjs` (D-M2, R-M7): `spliceBlock(text, pair, body, {position:'top'|'bottom'})` inserts or replaces raw bytes between a sentinel pair, no line cap; `stripBlock(text, pair)` removes it; `readBlock(text, pair)`. Sentinel matching is anchored to a whole line so a hand block that quotes a sentinel inside a code span does not match (test). `feyminto/feynman-blocks.cjs` is not changed.
+- Sentinels: AGENTS.md `<!-- mos:hub:generated:start -->` / `:end -->` and `<!-- mos:hub:hand:start -->` / `:end -->`; ONTOLOGY.md `<!-- mos:ontology:generated:start -->` / `:end -->` and `<!-- mos:ontology:hand:start -->` / `:end -->`; meta comment `<!-- mos:hub:meta v=<gen> fp=<sha> -->` inside the generated block.
+- New `lib/core/room-hub.cjs` (CJS, sync, D-M12):
+  - `readHubInputs(roomDir)`: room.db through `navigation.openRoomDbReadOnlyForCaller`; identity and parent through `room-map.cjs` `resolveMapIdentity` (`:225`) and `navigation/room-identity.cjs:302` (`parent`) for the parent line (R-m9); sub-room list from the room map `children` (R-m9); governing question through `frame-provenance.cjs` `readGoverningQuestion` (core, not the MCP tool); goal job through `lib/hmi/jtbd-state.cjs` `getGoal` and `resolveSelectionJob` (`:282, :291`): render the job id and its `jobOffer` label only, and only when the goal is a declared job and not `explore` (the `resolveSelectionJob` rule); else "not set". The word "expired" is dropped (D-M12). Nest jobs: `readRoomSectionJobs`, `getSectionJob`, `jobOffer`. Nest faces present (BRIEF.md, CONTEXT.md, FEYNMAN.md). USER.md role only when set. Kinds present: `SELECT 1 ... LIMIT 1` per kind. Distinct edge types with declared or undeclared. Concept nodes (S6; empty before). Never: claim `text`, artifact bodies, `part8-lexicon-cache.json`, the network, `lib/mcp/**`.
+  - `renderAgentsMd(inputs)`, `renderOntologyMd(inputs)`: pure. Rows from v3 sections 3.2, 3.3, 4.3. Reuse `scrub` and `isPerson` from `feyminto/brief.cjs:69, :93` for any owner words (Z-m6). Fingerprint by the `recordBasis` idiom (`brief.cjs:255-282`, Z-m6).
+  - `writeHubFiles(roomDir)`: splice at the top; hand block never rewritten; atomic; skip when the meta fingerprint is unchanged; refuse `sealed` (S3 helper). A file without sentinels is adopted: its whole body goes byte for byte into a new hand block (ruling 5). Before overwriting a generated block whose on-disk hash differs from its stored fingerprint (a hand edit), keep ONE previous copy at `.mindrian/hub-previous/AGENTS.md` and report it (D-m4, Z-m2).
+- `templates/room-hub/AGENTS.md.tmpl`, `templates/room-hub/ONTOLOGY.md.tmpl`: fixed text and purpose statements word for word from v3 3.1 and 4.2.
+- `lib/core/scaffold-predicate.cjs` (D-m3, R-M9): one add-only rule. At a room root only (the directory holds `.room-root`): AGENTS.md and ONTOLOGY.md are scaffold when the text outside the generated block, with the empty hand sentinels removed, is blank; CLAUDE.md is scaffold when its body equals the generated body. A non-empty hand block (motj) stays indexed as content. Elsewhere these names keep today's behaviour.
+- Size: generated AGENTS.md block at most 3072 bytes; the hand block has no cap (ruling 5); no file overflow split (Z-m1 cut the 12 KiB ONTOLOGY overflow file; no concept exists yet; revisit when a room passes 12 KiB, doctor reports it).
+- Lexicon additions move to S5 and S6 (Z-m4).
 
-Tests: extend `tests/test-195-born-wired-birth.cjs` or add `tests/test-415-birth-hub.cjs`: top-level birth writes AGENTS.md, ONTOLOGY.md, CLAUDE.md; a born-wired child writes them and the parent hub changes; a forced FINALIZE fault removes the child files with the directory; a registry failure on a pre-existing directory leaves no hub files (the hub runs after STEP 4).
+Tests: `tests/test-415-room-hub-render.cjs`: purity (bytes and fingerprint) for both files; 11-section fixture; two nests on one job; nest without BRIEF.md routes to FEYNMAN.md; goal job `explore` and undeclared goal render "not set"; stub USER.md renders no role; kinds presence yes or none yet, and a regex proving no digit run follows a kind name; undeclared edge type renders "undeclared"; hand block identical after 3 renders; motj-shaped and mindrianOS-shaped fixtures (content removed) adopt byte for byte; a hand block quoting a sentinel in a code span survives; unchanged inputs give `changed:false`; sealed fixture refused; fs spy (no lexicon cache), SQL spy (no claim `text`), sockets stubbed to throw; size under 3072 bytes; require-graph test: `room-hub.cjs` loads no `lib/mcp` module and no `zod` (D-M12). `tests/test-415-sentinel-block.cjs`. Scaffold rule: `tests/test-415-scaffold-hub-files.cjs` (empty hand block = scaffold, non-empty = content, CLAUDE.md generated = scaffold, non-root = unchanged).
 
-Acceptance check: the new test PASS; `bash tests/run-all-195.sh` (or the born-wired suite in use) PASS; `node scripts/real-room-run.cjs` not required for this slice.
+Acceptance: tests PASS; a render on a scratch copy of one fleet room (never the sealed room) changes only the two new files.
 
-Part 8: none. Part 9: birth ACID block unchanged; hub is post-commit. Part 11: no new surface. Tri-polar: CLI and Desktop Code tab read CLAUDE.md; Desktop chat gets the hub through slice 7.
+Part 8: local reads only. Part 9: files only; room.db read-only. Part 11: no invocable surface.
 
-## 4. Slice 4: backfill on room open, sealed guard, doctor
-
-Goal: an existing room gets the files the next time it opens (ruling 4); hand text wrapped, never deleted (ruling 5); a sealed room is never written (open risk 3).
-
-Files:
-- `room-hub.cjs` `ensureRoomHub(roomDir, {trigger})`: `writeHubFiles` + `writeRoomClaudeMd`; fail-soft; never throws; returns a small result.
-- Seal: export one `isRoomSealed(roomDir)` from `lib/core/cross-room-aggregator.cjs:243` (already a named export at `:1212`) and use it in `room-hub.cjs`. Do not add a third copy (R2.3).
-- Call sites:
-  - `lib/mcp/tool-router.cjs` `room_bind`, beside `persistBindHealth` at `:2510` and `:2523`, in process, fail-soft, after a successful bind. Add `hub: {written|unchanged|sealed|failed}` to the bind payload (additive key).
-  - `lib/core/room-open.cjs` `openRoom` (`:223`), on the `ok:true` path only.
-  - CLI cwd case: `scripts/graph-catchup.cjs` with `--trigger session_start` calls `ensureRoomHub` for its room before indexing (the hook stays inside its cold-start budget because the runner is already detached, `scripts/session-start:135`).
-- New `lib/core/doctor/room-hub-module.cjs` (sync): findings for missing files, stale fingerprint, hand edit inside the generated block, generated block over 3 KiB, CLAUDE.md without `@AGENTS.md`, an undeclared edge type, a person-kind term. `fix()` calls `ensureRoomHub` and never touches a hand block. Register in `scripts/doctor.cjs`.
-
-Tests: new `tests/test-415-backfill.cjs`: a room with no hub gets both files on `room_bind` (call the handler through the existing MCP test harness pattern) and on `openRoom`; a second bind is `unchanged`; a sealed fixture returns `sealed` and writes nothing; motj-shaped fixture keeps every byte of the old body inside the hand block; the bind result `ok` is unchanged when the hub write throws (fault seam).
-Doctor: `tests/test-415-doctor-hub.cjs` for each finding and the no-touch `fix()`.
-
-Acceptance check: both tests PASS; `node scripts/doctor.cjs --acceptance` lists the new module green on a scratch room; `tests/test-367-governed-census.cjs` PASS (no new tool).
-
-Part 8: local only. Part 9: no graph write. Part 11: a doctor module, no invocable surface; the `room_bind` description does not change (wire snapshots stay).
-
-## 5. Slice 5: bias kind and assumption-to-change state
-
-Goal: the room records its own biases, linked to the claims and decisions they may distort, proposed until the owner confirms on a card; assumptions marked for challenge or revision stay visible with their own state until the owner confirms a replacement or keeps them (ruling 7, ruling 6).
-
-Model:
-- Bias = node type `bias`, written by new `lib/core/navigation/typed-bias.cjs` `writeBiasNode(db, params)` through `insertNode`, epistemic `interpretation` (GUESS G3), `review_status` proposed. Props: `name` (short label), `how_it_distorts` (one sentence), `warning_sign` (optional), `source` (enum: owner, framework_run, theo_method_bias_seen). Edges: bias -> claim or decision `CONCERNS` with prop `relation:'may_distort'` (an existing type, `edges.cjs:756`; no sixth edge type, ruling 9 names five). Optional SOURCED_FROM to the run or artifact that surfaced it. A Theo bias row may seed a proposal only by name and kind words the room already holds; nothing is sent to Theo except the method name (Part 8).
-- Add `bias` to `TRUTH_CLAIM_TYPES` (`transitions.cjs:47`) so only a human confirms it. This is a Part 9 frozen-set move: canon Appendix D entry (the entry 24 SyntheticExpert precedent) in the same commit.
-- Confirm door: widen `gate.cjs:266` subject promotion from `claim|opportunity` to also `bias`; the floor check stays claim-only (`:296`). The card is a normal `gate_render` general card with `subject_node_id` = the bias node.
-- Assumption to change = a protected prop `change_state` on an `assumption` node or a claim with `knowledge_type: assumption`. Values: `marked_challenge`, `marked_revision`, `kept`, `replaced`. Writer: new `markAssumptionForChange(db, id, state, byUser)` in `lib/core/navigation/assumption-change.cjs`, which merges the prop (the `verification.cjs` pattern) and records a memory_event. Add `change_state` to `PROTECTED_CLAIM_KEYS` (`typed-claim.cjs:108`). review_status is untouched (no CHECK migration).
-- What rests on it: inbound DEPENDS_ON and ASSUMES (slice 1). `findBlockingAssumptions` (`insights.cjs:246`) gains a second reader `findAssumptionsToChange(db)` that returns marked items with the ids that rest on them (ids only).
-- Owner outcome: keep = a card answer sets `kept` (human byUser). Replace = the replacement claim is written with a CONTRADICTS edge to the old one; the card answer runs `supersedeOnGateAnswer` (`temporal/supersession-gate.cjs`), which closes the old one only after a human confirms the replacement (entry 46); then `change_state: replaced`. GUESS G4: verify the supersession contract accepts an assumption node as `oldNodeId` in the plan.
-- Tool surface: one new MCP tool `room_kind_write` with `op` in {`bias_propose`, `assumption_mark`, `term_propose`, `term_card`} (slice 6 adds the last two). One tool keeps the budget small (R6). `hitl_shape`: the writes are `none` (proposed only, nothing ratified); the confirm path is the existing gate. `term_card` draws a door card (slice 6).
-
-ONTOLOGY.md: section 1 lists Bias and Assumption-to-change as kinds with states in plain words and presence only. AGENTS.md row "What biases may distort this room's claims?" -> `room_kind_write` is not a read; the read is `graph_query` on the bias node or ONTOLOGY section 1 (file case).
-
-Tests: `tests/test-415-bias-kind.cjs`: write a bias, link CONCERNS to a claim and a decision, agent confirm refused, human confirm via gate answer accepted; Part 8 spy: no Brain call. `tests/test-415-assumption-change.cjs`: mark, read back with its resting ids, `kept` path, replace path through supersession, `change_state` cannot be set through `claim_write` extraProps.
-Canon floor test for `bias` in `TRUTH_CLAIM_TYPES` (the entry 24 test idiom).
-
-Acceptance check: the three tests PASS; `node scripts/build-connector-registry.cjs --check` PASS after regen; `tests/test-270-tool-schema-budget.cjs` PASS with the measured delta recorded in the plan; wire snapshots regenerated; `tests/test-367-governed-census.cjs` PASS with the tool listed GOVERNED.
-
-Part 8: bias text is room content; lexicon kind added (slice 2); never sent. Part 9: two new writers inside `navigation/`, through `insertNode` and `writeEdge`; human-only confirm; one frozen-set move with a canon entry. Part 11: one new tool, born wired: connector row, `hitl_shape`, budget, census, snapshots, render coverage for the bias card.
-
-## 6. Slice 6: term concept records, one batch card per session
-
-Goal: terms are proposed as concept records; one batch confirmation card per session (ruling 8). No seed from the Part 8 lexicon cache (rejected in CONTEXT).
-
-Model:
-- Concept = node type `concept`, written by new `lib/core/navigation/typed-concept.cjs` `writeConceptNode` through `insertNode`, epistemic `observation` (GUESS G3), review_status proposed. Props: `term`, `aliases[]`, `means` (owner words or empty), `kind` (closed: thing, actor-role, method, measure, place, event, other), `from` (closed: owner, framework_run, claim_disambiguation, nest_job). Edges: MAPS_TO_SECTION to its home Section node, PART_OF to a broader concept, SOURCED_FROM to the first use, SUPERSEDES from a replacing concept (all existing types).
-- Refusals: a `person` node never yields a concept; a term from a `team/` source is refused; a term that matches a person-shaped name per the lexicon `person` kind is refused.
-- Growth events (v3 section 4.5): owner words on a card; typed entity nodes from a framework run (entity, company, technology, market, product, organization; never person) become proposed candidates; `claim_write` with `disambiguation: ambiguous` adds a candidate.
-- Batch card: `room_kind_write` op `term_card` draws ONE door card (`_drawDoorCard`, `gate.cjs:1531`) of new kind `term_batch`, `select_mode: multi`, one option per proposed concept (option id = concept node id, at most 12 options, GUESS), plus "none of these". gate_answer for kind `term_batch`: for each chosen id that is a proposed concept, `navigation.confirmNode(db, id, byUser, 'term batch card')`. Unchosen stay proposed. Once per session: the door refuses a second `term_card` in the same session with `reason:'term_card_already_drawn'` (state in the gate ledger by kind and session, GUESS; decide in the plan).
-- ONTOLOGY.md section 2 renders confirmed and proposed apart; the hub re-renders after the batch answer.
-
-Tests: `tests/test-415-concept-terms.cjs`: write, alias, home edge, person refusal, team refusal, supersede with "use instead". `tests/test-415-term-batch-card.cjs`: one card with N options; approve 2 of 3 confirms exactly 2 with human byUser; second draw in the same session refused; a new session may draw; render coverage for kind `term_batch`.
-
-Acceptance check: both tests PASS; `node scripts/check-render-coverage.cjs` PASS; ONTOLOGY.md fixture shows the confirmed terms after the answer.
-
-Part 8: terms are room content, lexicon kind `room_term`, never sent. Part 9: confirm only through a human gate answer. Part 11: a new gate kind on the existing tool from slice 5; render coverage and HITL shape `F.8` multi-select basket declared on the tool's `term_card` op.
-
-## 7. Slice 7: context_assemble hub leg
-
-Goal: Larry gets the hub on every surface with the MCP server: full once per binding, then the fingerprint only until it changes (design constraint, v3 section 5).
+## 4. S3: `ensureRoomHub` everywhere a room opens (old slices 3 and 4, Z-M4)
 
 Files:
-- `lib/mcp/tools/context.cjs`: after `briefFields` (`:161-171`), add `hubFields`: read AGENTS.md generated block and ONTOLOGY.md section 1 headings plus the term list (term and aliases only, no `means`). Do not call `ensureRoomHub` here (context_assemble stays a pure read; `hitl_why` says so, `:205`). Missing files: `hub: null` with an omitted entry `{leg:'hub', reason:'leg_failed', detail:'missing'}`. Over 4 KiB: cut the term list, `{leg:'hub', reason:'char_cap'}`. A per-session map `{sessionId+roomDir -> fingerprint}` in the module: same fingerprint on a repeat call returns `hub: {fingerprint, unchanged:true}` only. Estimate mode nulls the body like the brief (`:178`) and adds `{leg:'hub', reason:'estimate_only'}`.
-- Description and `hitl_why`: "four local legs" becomes five, naming the hub. Regenerate `data/mcp-tool-connectors.json`, `data/connector-registry.json`, `tests/fixtures/267/wire-snapshot-zod3.json`, `zod4.json`, `tests/fixtures/384-s7-tools-list-golden.json` (R3).
-- `lib/core/navigation/room-context.cjs`: no change (keeps `getRoomContext` byte-identical for `scripts/intent-classifier.cjs`).
+- New `lib/core/room-seal.cjs` (D-M10, ruling 12): `isRoomSealed(roomDir, slug)` = GUARDRAIL.md present OR registry entry `sealed === true` or `status === 'sealed'`; a read error counts as sealed (fail closed, the `eureka-graph-projection.cjs:27-48` rule). `isRoomArchived(roomDir, slug)` separately. `eureka-graph-projection.cjs` calls both (union kept); `cross-room-aggregator.cjs:243` delegates to `isRoomSealed`. An archived room that the owner reopens with confirmation gets its hub; a sealed room never does, even when bound to it.
+- `room-hub.cjs` `ensureRoomHub(roomDir, {trigger})`: sealed -> `{status:'sealed'}` and no write; else `writeHubFiles` plus `writeRoomClaudeMd`; never throws.
+- `writeRoomClaudeMd(roomDir)`: create when absent with the line `@AGENTS.md` plus one generator comment. When present without an `@AGENTS.md` line: insert that one line at the top and keep every other byte (ruling 11; it applies to mindrianOS and any other hand CLAUDE.md). Never other edits.
+- Call sites, all fail-soft, result reported, never changing `ok`:
+  - Birth: `room-birth.cjs` after `db.close()` (`:1694`); for a top-level room at the plain result; for a born-wired child only after `allWired` is true (`:1738`), so a rollback never meets hub files (D-m2). Result key `hub`. No parent re-render (Z-M4 cut; the parent refreshes on its next open, the doctor reports it stale meanwhile).
+  - `room_bind`: inside `honestBindResult` after `check.dir` resolves, only when `effective` is true (`tool-router.cjs:2449-2504`; D-m1, R-M10). Adds key `hub` to the payload. The tool description does not change.
+  - `openRoom` (`room-open.cjs:223`) on `ok:true` and `sessionBound`: it binds the session itself and does not pass through `room_bind` (R2.2 addendum), so both are kept.
+  - CLI cwd: `scripts/graph-catchup.cjs --trigger session_start` calls `ensureRoomHub` for its room before indexing. The runner is detached (`scripts/session-start:135`), so a new CLAUDE.md is read from the next session (R-m11).
+- Doctor: `lib/core/doctor/room-hub-module.cjs` (sync), registered in `data/doctor-modules.json`. Findings: files missing, stale fingerprint, hand edit inside the generated block, generated block over 3072 bytes, CLAUDE.md without `@AGENTS.md`. Cut as duplicates: undeclared edge type (already `graph-integrity-counts.cjs:279`) and person-kind term (refused at write time in S6) (Z-m3). `fix()` calls `ensureRoomHub`; never touches a hand block. Single run: `node scripts/doctor.cjs --acceptance --only=room-hub` (the `--only=` flag, `scripts/doctor.cjs:325, :533`; the point id is set in `data/doctor-modules.json`).
 
-Tests: `tests/test-415-context-hub-leg.cjs`: first call after bind is full; repeat is fingerprint only; after a term confirm (fingerprint change) full again; missing files give the omitted entry; estimate mode nulls it; reply never holds claim text (regex on fixture claim text).
-Run `bash tests/run-all-372.sh` and `tests/test-270-tool-schema-budget.cjs`.
+Tests: `tests/test-415-ensure-room-hub.cjs`: birth top-level writes three files; born-wired child writes after allWired; forced FINALIZE fault leaves no child files; hub runs after STEP 4 (order spy; `_faultInject` has no registry point, R-m8, so the test asserts order instead of injecting); `room_bind` effective writes, a second bind is `unchanged`, not effective writes nothing; `openRoom` writes; sealed by GUARDRAIL and sealed by registry both refused; archived and reopened writes; mindrianOS-shaped CLAUDE.md gains exactly one line at the top; a throw in the hub step leaves bind `ok` unchanged. Harness: the in-process MCP pattern of `tests/test-367-governed-census.cjs` (R-m12; GUESS on the best harness file, the plan names it). `tests/test-415-doctor-hub.cjs`.
+Measure (D-m10): context bytes of the motj-shaped fixture (hand 6,705 bytes plus generated block) recorded in the plan.
 
-Acceptance check: tests PASS; budget delta recorded; `node scripts/build-connector-registry.cjs --check` PASS.
+Acceptance: tests PASS; `bash tests/run-all-195.sh` PASS; `node scripts/doctor.cjs --acceptance` lists the module green on a scratch room; `tests/test-367-governed-census.cjs` PASS (no new tool).
 
-Part 8: local read; nothing leaves. Part 9: pure read. Part 11: description change only, gates rerun.
+Part 8: local. Part 9: no graph write. Part 11: a doctor module; no description change.
 
-## 8. Slice 8: prompts, canon, docs
+## 5. S4: hub leg and prompts (old slices 7 and 8, Z-M1)
 
 Files:
-- `agents/larry-extended.md:90`: replace with a surface-neutral line outside the cli-only markers: "In a bound room, the hub leg of context_assemble is your map. Follow its 'when you need this' table. Read ONTOLOGY.md with room_artifact for a word or a kind you are unsure of. Say the kind and the status in plain words; say confirmed only when review_status is confirmed." Keep the CLI-only USER.md and STATE.md sentence inside the markers.
-- `agents/framework-runner.md:115`: prepend "Read `{room_path}/AGENTS.md` first; it names where to look."
-- `skills/context-engine/SKILL.md:85-88`: Session Continuity reads AGENTS.md, then USER.md, then STATE.md.
-- `docs/MINDRIAN-CANON.md` Appendix B (Layer 0 mechanisms) names AGENTS.md as the room L0 entry and ONTOLOGY.md as the room's meaning router; the Appendix D entries from slices 1 and 5.
-- `docs/CANON-PHASE-MAP.md` row for 415.
-- README refresh per the house rule after the phase.
+- `lib/mcp/tools/context.cjs`, after `briefFields` (`:161-171`): `hubFields`. Body: AGENTS.md generated block, ONTOLOGY.md section 1 headings, the term list (term and aliases, no `means`), and `proposed_term_ids` (local node ids, used by S6). Pure read: no `ensureRoomHub` here. New optional input `hub: 'auto' | 'full'` (default `auto`, D-M11): `auto` returns `{fingerprint, unchanged:true}` when the per-session map `{sessionId + roomDir -> fingerprint}` holds the same value; `full` always returns the body. `room_bind` clears the map entry for its session (D-M11, R-m10). Missing files: `hub:null`, omitted `{leg:'hub', reason:'leg_failed', detail:'missing'}`. Over 4096 bytes: cut the term list, omitted `char_cap`. Estimate mode nulls the body and adds `{leg:'hub', reason:'estimate_only'}` (R-m10). `room-context.cjs` unchanged.
+- Description and `hitl_why`: five legs, naming the hub. Regenerate: `node scripts/build-connector-registry.cjs` (writes `data/mcp-tool-connectors.json`, `data/connector-registry.json`); `SPEED384_WRITE_GOLDEN=1 node tests/test-384-s7-mcp-start.cjs parity`; `tests/fixtures/267/wire-snapshot-zod3.json` and `zod4.json` (no writer exists, edit by hand from a live tools/list dump, R-M11); update the AFTER block in `tests/test-270-tool-schema-budget.cjs:581-591` with the measured delta; run tests 267, 411, 367 (R-M11).
+- `agents/larry-extended.md:90`: a surface-neutral line outside the cli-only markers: "In a bound room, the hub leg of context_assemble is your map. Follow its 'when you need this' table. Read ONTOLOGY.md with room_artifact for a word or a kind you are unsure of. Say the kind and the status in plain words; say confirmed only when review_status is confirmed. Never put a hub line, a room term or ONTOLOGY.md text in a brain_* call." (D-m8). Keep the CLI-only USER.md and STATE.md sentence inside the markers.
+- `agents/framework-runner.md:115`: "Read `{room_path}/AGENTS.md` first. When you call context_assemble, pass hub full." (D-M11: subagents share the stdio session id.)
+- `skills/context-engine/SKILL.md:85-88`: AGENTS.md, then USER.md, then STATE.md.
+- Canon Appendix B: AGENTS.md is the agent router that points to ROOM.md and the nests; ROOM.md stays the L0 identity file; ONTOLOGY.md is the room's meaning router (Z-m5). `templates/icm/CLAUDE.md`: one line. README refresh after the phase.
 
-Tests: run `tests/test-3696-persona-drift.cjs`, `tests/test-143.2-doctrine-presence.cjs`, `node scripts/check-first-touch-drift.cjs`, `bash tests/run-all-340.sh`, `bash tests/run-all-354.sh`; update a pinned line only where a test quotes line 90.
+Tests: `tests/test-415-context-hub-leg.cjs`: first call full; repeat fingerprint only; `hub:'full'` always full; after `room_bind` full again; after a fingerprint change full; missing files give the omitted entry; estimate mode nulls it; reply never holds fixture claim text. Prompt suites: `tests/test-3696-persona-drift.cjs`, `tests/test-143.2-doctrine-presence.cjs`, `node scripts/check-first-touch-drift.cjs`, `bash tests/run-all-340.sh`, `bash tests/run-all-354.sh`, `bash tests/run-all-372.sh`.
 
-Acceptance check: listed suites PASS; Desktop build output (release Step 6.8 dry run) still holds the new hub line (outside cli-only).
+Acceptance: tests PASS; `node scripts/build-connector-registry.cjs --check` and `node scripts/build-orchestration-projection.cjs --check` PASS; budget delta recorded; release Step 6.8 dry run shows the new Larry line in the Desktop build.
 
-Part 8: the prompt names no room content. Part 12: the line tells Larry to say kind and status plainly and not to claim confirmed; no grade words. Part 11: agent prompt change, projection check `node scripts/build-orchestration-projection.cjs --check`.
+Part 8: local read; the prompt forbids hub text in brain calls. Part 12: plain kind and status, no grades. Part 11: description and schema change on one tool, every gate rerun.
 
-## 9. Open items for the owner (one line each)
+## 6. S5: bias kind and assumption-to-change (Wave B)
 
-1. Verification floor: after slice 1 a claim that ASSUMES an unchecked assumption meets the floor (D-03, 2026-10-01, now live). Keep as ruled (recommended: keep, it is the ruling), or narrow the set to SOURCED_FROM in a separate quick task.
-2. mindrianOS CLAUDE.md: add one `@AGENTS.md` line at the top and keep every other byte (recommended), or move its text into the AGENTS.md hand block (reads as ruling 5, but moves text out of the file the owner wrote).
-3. Sealed rooms: never write the hub, even when bound to the sealed room itself (recommended, fail closed), or allow it when the session's primary binding is that room.
+Bias (ruling 7, first half):
+- Node type `bias`, writer `lib/core/navigation/typed-bias.cjs` `writeBiasNode(db, params)` through `insertNode`, epistemic `interpretation` (GUESS G3), review_status proposed. Props: `name`, `text` (how it may distort, one sentence), `warning_sign` (optional), `source` enum (owner, framework_run, theo_method_bias_seen). Edges: bias -> claim or decision `CONCERNS` with `{relation:'may_distort'}` (existing type), optional SOURCED_FROM.
+- New MCP tool `bias_propose` (the only new tool, Z-M2): writes one proposed bias and its CONCERNS edges; `hitl_shape: 'none'` with `hitl_why` "proposes only; confirmation is a gate card" (one shape per tool row, D-m5, R-M6). Born wired: connector row, GOVERNED list in `lib/mcp/graph-catchup-spawn.cjs`, budget delta, golden and wire snapshots, census.
+- `TRUTH_CLAIM_TYPES` gains `bias` (`transitions.cjs:47`); the live-iterating tests `test-365-transitions.cjs:136-140` and `test-348-agent-supersede-refused.cjs:123` cover it; check `memory/governance-candidate.cjs` candidate set (R-m6). Canon Appendix D entry `51. **` names node types `bias` (truth claim) and `concept` (not a truth claim) (R-m7). Floor test `tests/test-415-bias-truth-claim-floor.cjs`.
+- Confirm: a general `gate_render` card with `subject_node_id` = the bias. gate.cjs add-only: in `_promoteCardSubject`, a new branch before the type check at `:266` for `row.type === 'bias' && review_status proposed` that calls `navigation.confirmNode` with the human byUser; no floor check (the floor is claim-only, `:296`).
+- Lexicon (D-M9, Z-m4): one add-only branch in `part8-room-lexicon.cjs` near `:458`: a `bias` row pushes `name` as `room_term` and `text` as `claim`.
+
+Assumption to change (ruling 7, second half), as edges (Z-M2; replaces the `change_state` prop, so D-M6 and D-M8 no longer apply):
+- Mark: an inbound edge to an assumption (node type `assumption`, or a claim with `knowledge_type: assumption`): INVALIDATES with `{relation:'revise'}` or CONTRADICTS with `{relation:'challenge'}`, written through the existing `graph_write` tool (writeEdge). Producer: Larry after `/mos:challenge-assumptions` or on the owner's words. `graph-derivation.cjs:79` already reads an INVALIDATES target as an assumption.
+- Its own state, derived (new add-only reader `findAssumptionsToChange(db)` in `insights.cjs`): `to_change` = at least one inbound challenge edge without `resolved`; `kept` = every challenge edge has `resolved:'kept'`; `replaced` = review_status `superseded` or `rejected` with an inbound SUPERSEDES; `replacement_pending` = an inbound SUPERSEDES on a needs_evidence node. Returns ids only, plus the ids that rest on it (inbound DEPENDS_ON and ASSUMES sources from S1).
+- Outcome only through a human gate answer (D-M6 intent kept): card kind `assumption_change`, drawn with `gate_render`, subject = the assumption, options `keep` and `replace` (the replacement claim id in `evidence_node_ids`). gate.cjs add-only branch in `gate_answer` for this kind (R-B1, D-M7):
+  - keep: set `resolved:'kept'` on each open challenge edge through `writeEdge` (upsert updates properties, `edges.cjs:1105-1107`).
+  - replace, old node confirmed: write CONTRADICTS replacement -> old if absent, then `supersedeOnGateAnswer` (its first caller); set `resolved:'replaced'`.
+  - replace, old node proposed: `supersedeOnGateAnswer` refuses it (`supersession-gate.cjs:250-252`, alternative `proposed->rejected`), so the branch moves the old node to `rejected` through the transitions door (`proposed->rejected` is legal, `transitions.cjs:72`) with the human byUser, writes SUPERSEDES replacement -> old, sets `resolved:'replaced'`.
+  - replace, old node needs_evidence: `transitions.cjs` has no `needs_evidence->rejected` and no `needs_evidence->superseded` from this door (PROVEN, `:55-78` lists only `needs_evidence->validated` and `needs_evidence->confirmed`). The branch writes SUPERSEDES replacement -> old, leaves the old node open, sets `resolved:'replacement_pending'`, and the reply says the old assumption closes when it is confirmed and then superseded. No new transition is minted.
+  - In both replace branches the replacement claim is confirmed through the same floor-checked path as a claim subject; below the floor it goes to needs_evidence and the old node is not closed (entry 46).
+
+Tests: `tests/test-415-bias-kind.cjs` (write, CONCERNS links, agent confirm refused, human confirm through the card, lexicon records name and text, Part 8 network spy). `tests/test-415-assumption-change.cjs` (mark by edge; derived states; keep; replace with confirmed old; replace with proposed old; replacement below floor leaves old open; an agent cannot reach `resolved` except through the card answer path: `bias_propose` and `claim_write` have no such field, and a `graph_write` with `resolved` in properties is the residual risk, see section 10).
+G8 and N12 run before and after.
+
+Acceptance: tests PASS; born-wired gates PASS; `node scripts/check-render-coverage.cjs` PASS for kind `assumption_change` (`scripts/build-render-coverage.cjs` regen, R-M11).
+
+Part 8: bias text is room content, recorded by the lexicon, never sent. Part 9: one new writer under `navigation/`; human-only confirm; entry 51. Part 11: one new tool, one new card kind, all gates.
+
+## 7. S6: concept records and the batch term card (Wave B)
+
+- Node type `concept`, writer `lib/core/navigation/typed-concept.cjs` `writeConceptNode` through `insertNode`, epistemic `observation` (G3), proposed. Props: `name` (= the term, so the lexicon records it, D-M9, R-M8), `aliases[]`, `means` (owner words or empty), `kind` closed (thing, actor-role, method, measure, place, event, other), `from` closed (framework_run, owner). Edges: MAPS_TO_SECTION to the home Section; PART_OF to a broader concept with `{relation:'broader_term'}` and `corpus-adapter.cjs:127-136` filters that relation out of its domain read (D-m7); SOURCED_FROM to first use; SUPERSEDES from a replacing concept.
+- Growth (D-m6): one named producer, add-only, in `navigation/typed-entity.cjs` `writeEntityNode` (`:120`): after an entity of a non-person type is written, it calls `writeConceptNode` with `from:'framework_run'` and id `concept:<slug>` (idempotent). Person nodes never; a source under `team/` never; a name matching the lexicon `person` kind is refused. `term_propose` is cut (Z-M2). Owner-named terms (the "call it X" event of v3 4.5) are deferred to a follow-up; ruling 8 is met by proposed concept records and the batch card.
+- Lexicon: add-only branch near `part8-room-lexicon.cjs:458` pushing each alias of a concept as `room_term` (name is already read).
+- Batch card (ruling 8; Z-M2 reconciled with D-M4 and R-M5): `gate_render` with `kind: 'term_batch'`, `select_mode: 'multi'`. gate.cjs add-only branch beside the commit-door refusal (`:1882-1888`):
+  1. a second `term_batch` in the same session is refused `term_card_already_drawn`, through a sibling Set in `lib/mcp/gate-render.cjs` beside `_firedBindingSessions` (`:367-375`) with its own test reset;
+  2. the server reads the room's proposed concepts, oldest first, at most 3, plus an option `none`; the caller's option ids must equal that list in order, else `term_batch_mismatch` with the expected ids (the mirror idiom, `_prepareMirror` `:1316`); the server writes the labels from the concept records, never the caller's (so an agent can ask for the card but cannot author it, D-M4, R-M5);
+  3. cap: 3 terms plus `none` = 4 options, the F.8 toggle bound `MAX_TOGGLE_N = 4` (`shape-f8-renderer.cjs:40`); the rest wait for the next session's card (D-M5).
+  `gate_answer` add-only branch for kind `term_batch`: for each chosen id that is in the recorded options and is a proposed `concept`, `navigation.confirmNode` with the human byUser; `none` confirms nothing; unchosen stay proposed. `approving` = the term ids.
+- No `_drawDoorCard` change (Z-M3: it hard-codes single at `:1561`).
+- ONTOLOGY.md section 2 shows confirmed and proposed apart; the hub fingerprint changes after the answer, so the hub leg sends the full body again.
+
+Tests: `tests/test-415-concept-terms.cjs` (entity hook writes a concept; person, team and person-name refused; alias; broader_term filtered by corpus-adapter; supersede shows "use instead"). `tests/test-415-term-batch-card.cjs` (second draw same session refused; mismatch refused with expected ids; caller labels replaced; 5 proposed concepts give 3 plus none; approve 2 confirms exactly 2 with human byUser; an id not in the recorded options is ignored; a non-concept id is ignored; new session may draw). Render coverage for `term_batch`. Rerun S2 and S4 tests with concept fixtures. G8 and N12 before and after; re-pin `GATE_BASE` here (section 1).
+
+Acceptance: tests PASS; `node scripts/check-render-coverage.cjs` PASS; `tests/test-365-never-do-gate.cjs` PASS after the re-pin; `tests/test-400-domain-gate.cjs` G8 PASS.
+
+Part 8: terms are room content, recorded by the lexicon, never sent; `proposed_term_ids` are local ids. Part 9: confirm only through a human gate answer. Part 11: one new card kind on the existing gate tools; no new tool.
+
+## 8. Verification roll-up
+
+`bash tests/run-all-415.sh`; `node scripts/build-connector-registry.cjs --check`; `node scripts/build-orchestration-projection.cjs --check`; `node scripts/check-render-coverage.cjs`; `node scripts/check-shape-declaration.cjs`; `node scripts/doctor.cjs --acceptance`; `node tests/test-270-tool-schema-budget.cjs`; `node tests/test-365-never-do-gate.cjs`; `node tests/test-400-domain-gate.cjs`; manual host check recorded: `/memory` in Claude Code lists the room AGENTS.md; one Codex session lists AGENTS.md as an instruction source.
+
+## 9. Review resolution
+
+Outcomes: FIXED (where), CONTESTED (evidence), OWNER (ruling number), CUT (by which finding).
+
+| Id | Outcome | Where |
+|---|---|---|
+| D-B1 | FIXED: ingestion fence for the five types | S1, ingestion.cjs |
+| D-M1 | FIXED: premise corrected; positive and negative floor tests | S1; ruling 10; RESEARCH finding 4 |
+| D-M2 | FIXED: new sentinel-block.cjs, top position, raw bytes, quoted-sentinel test | S2 |
+| D-M3 | FIXED: all gate.cjs edits add-only; descriptions and schemas unchanged | section 1, S5, S6 |
+| D-M4 | FIXED: caller may request but not author term_batch (server options and labels, mismatch refusal) | S6 |
+| D-M5 | FIXED: cap 3 terms plus none = MAX_TOGGLE_N 4; rest wait | S6 |
+| D-M6 | FIXED by redesign: no agent-written state; outcomes only in the card answer branch | S5 |
+| D-M7 | FIXED: confirmed and proposed old-node branches | S5 |
+| D-M8 | CUT by Z-M2: no `change_state` prop, so no carry-forward key | S5 |
+| D-M9 | FIXED: concept stores `name`; add-only lexicon branches for alias and bias text | S5, S6 |
+| D-M10 | FIXED: room-seal.cjs union, archived separate | S3 |
+| D-M11 | FIXED: input `hub` auto or full; map cleared on room_bind; subagents pass full | S4 |
+| D-M12 | FIXED: jtbd-state and frame-provenance readers; id and label only; "expired" dropped; require-graph test | S2 |
+| R-B1 | FIXED: card kind assumption_change, gate_answer branch, both old-node paths, one test each | S5 |
+| R-M1 | FIXED: EVIDENCES added to findUnsupportedClaims and SUPPORT_EDGE_TYPES; tests pin | S1 |
+| R-M2 | FIXED: url and retrieved_at seeded; negative case | S1 |
+| R-M3 | FIXED: canon entries 50 (S1) and 51 (S5), draft status, floor test | S1, S5 |
+| R-M4 | FIXED: N12 re-pin after the last gate.cjs commit; G8 kept; run before and after (N12 byte check already fails on main) | section 1, S6 |
+| R-M5 | FIXED: via gate_render, not a door card; refusal of caller-authored content; answer branch; once-per-session Set | S6 |
+| R-M6 | FIXED: one tool `bias_propose`, one shape `none` | S5 |
+| R-M7 | FIXED: sentinel-block.cjs; ONTOLOGY sentinels named | S2 |
+| R-M8 | FIXED: same as D-M9 | S6 |
+| R-M9 | FIXED: root-only scaffold rule for CLAUDE.md, AGENTS.md, ONTOLOGY.md | S2 |
+| R-M10 | FIXED: only when effective; data/doctor-modules.json; run command `--acceptance --only=room-hub` | S3 |
+| R-M11 | FIXED: regen list named | S4, S5 |
+| R-M12 | FIXED: dependency table; isRoomSealed replaced by room-seal.cjs; S5 then S6 serial; reruns named | section 0 |
+| Z-M1 | FIXED: wave order adopted | section 0 |
+| Z-M2 | FIXED: assumption-to-change as edges; term card via gate_render multi plus Set; only bias_propose new; term_propose cut | S5, S6 |
+| Z-M3 | FIXED: no _drawDoorCard change | S6 |
+| Z-M4 | FIXED: slices merged; parent re-render cut. openRoom kept: it binds the session itself and does not pass through room_bind (`room-open.cjs`, `sessionBound`) | S3 |
+| D-m1, D-m2, D-m3, D-m4, D-m5, D-m6, D-m7, D-m8, D-m9, D-m10 | FIXED | S3, S3, S2, S2, S5, S6, S6/S1, S4, S1/S5, S3 |
+| R-m1, R-m2, R-m3, R-m4, R-m5, R-m6, R-m7, R-m9, R-m10, R-m11, R-m12 | FIXED | S1, S1, S1, RESEARCH, section 1, S5, S5, S2, S4, S3, S3 |
+| R-m8 | FIXED differently: order assertion instead of a new fault seam | S3 |
+| R-m13 | No action (reviewer PROVEN fine) | none |
+| Z-m1, Z-m2, Z-m3, Z-m4, Z-m5, Z-m6 | FIXED | S2, S2, S3, S5/S6, S4, S2 |
 
 ## 10. Risks
 
-- Brain ingestion can now land the five types as proposed edges (slice 1).
-- Excluding AGENTS.md from the artifact index also hides the motj hand text from search (slice 2).
-- A hand edit inside the generated block is overwritten on the next render; the doctor and the history copy are the only guard (slice 2).
-- CLAUDE.md `@AGENTS.md` and the hub leg can both load the hub in one CLI session (about 750 tokens twice, GUESS) (slices 3, 7).
-- One new MCP tool raises the tool budget; measure before and after (slice 5).
-- `bias` in `TRUTH_CLAIM_TYPES` and the five edge types are frozen-set moves; each needs its canon entry in the same commit, or `doctor --acceptance` and the canon tests may disagree (slices 1, 5).
-- `graph-catchup.cjs` itself has no seal check; slice 4 guards only the hub step inside it.
+- A `graph_write` call may set `resolved` on a challenge edge directly, bypassing the card. Mitigation: `findAssumptionsToChange` reads `resolved` only when a decision node from an `assumption_change` gate answer SOURCED_FROM the assumption exists; GUESS, verify the decision node edges in the plan.
+- Owner-named terms are deferred; until then concepts come only from framework runs.
+- A CLI session may load the hub twice (CLAUDE.md import and hub leg), measured in S3.
+- Two frozen-set moves (edges, `bias`) need entries 50 and 51 in the same commits.
+- `scripts/graph-catchup.cjs` has no seal check outside the hub step.
 
-## 11. Verification roll-up for the phase
+## 11. Open items
 
-`bash tests/run-all-415.sh`; `node scripts/build-connector-registry.cjs --check`; `node scripts/build-orchestration-projection.cjs --check`; `node scripts/check-render-coverage.cjs`; `node scripts/check-shape-declaration.cjs`; `node scripts/doctor.cjs --acceptance`; `node tests/test-270-tool-schema-budget.cjs`; manual host check recorded: `/memory` in Claude Code lists the room AGENTS.md; one Codex session lists AGENTS.md as an instruction source.
+None for the owner. Rulings 10, 11 and 12 closed the three items of revision 1.
