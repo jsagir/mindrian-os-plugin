@@ -32,10 +32,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 
+const { makeSink } = require('../lib/core/hook-io.cjs');
+
 const PLUGIN_ROOT = path.resolve(__dirname, '..');
 const CONFIDENCE_FLOOR = 0.6;
 
-function detectAndFire(roomDir, roomSlug) {
+// errOut (Phase 414): where the error line goes; run() passes its sink, the default is stderr.
+function detectAndFire(roomDir, roomSlug, errOut) {
   try {
     if (!roomDir || !fs.existsSync(roomDir)) return;
 
@@ -167,8 +170,10 @@ function detectAndFire(roomDir, roomSlug) {
     } catch (_e) { /* never throw -- fire is advisory */ }
   } catch (err) {
     // Final defensive net. NEVER throw upward.
-    try { process.stderr.write('[memory-completion-detector] error: ' +
-      String(err && err.message ? err.message : err).slice(0, 200) + '\n'); }
+    try {
+      const line = '[memory-completion-detector] error: ' + String(err && err.message ? err.message : err).slice(0, 200) + '\n';
+      if (typeof errOut === 'function') errOut(line); else process.stderr.write(line);
+    }
     catch (_) { /* swallow logger error */ }
   }
 }
@@ -221,21 +226,33 @@ function resolveRoomSlug(roomDir) {
   } catch (_) { return path.basename(roomDir || ''); }
 }
 
-module.exports = { detectAndFire: detectAndFire, resolveRoomSlug: resolveRoomSlug, matchGlob: matchGlob };
-
-// CLI entry -- reads room from env (Claude Code hook contract).
-if (require.main === module) {
+// runSync() and run(input, opts): the in-process run contract (lib/core/hook-io.cjs, Phase 414 design 3.3). The room comes from
+// CLAUDE_ROOM_DIR, CLAUDE_ACTIVE_ROOM, then the cwd, as the CLI always did; the input is not read. Always code 0.
+function runSync() {
+  const sink = makeSink();
   try {
     const roomDir = process.env.CLAUDE_ROOM_DIR ||
                     process.env.CLAUDE_ACTIVE_ROOM ||
                     process.cwd();
     const roomSlug = resolveRoomSlug(roomDir);
-    detectAndFire(roomDir, roomSlug);
+    detectAndFire(roomDir, roomSlug, sink.err);
   } catch (err) {
-    try { process.stderr.write('[memory-completion-detector] CLI error: ' +
-      String(err && err.message ? err.message : err).slice(0, 200) + '\n'); }
-    catch (_) { /* swallow */ }
+    sink.err('[memory-completion-detector] CLI error: ' +
+      String(err && err.message ? err.message : err).slice(0, 200) + '\n');
   }
-  // Always exit 0 -- never fail the cascade.
+  return sink.take(0);
+}
+
+async function run(input, opts) { // eslint-disable-line no-unused-vars
+  return runSync();
+}
+
+module.exports = { detectAndFire: detectAndFire, resolveRoomSlug: resolveRoomSlug, matchGlob: matchGlob, run: run };
+
+// CLI entry -- reads room from env (Claude Code hook contract). Always exit 0 -- never fail the cascade.
+if (require.main === module) {
+  // Synchronous exit as before Phase 414: a later exit would also print the node:sqlite warning.
+  const r = runSync();
+  try { if (r.stderr) fs.writeSync(2, r.stderr); } catch (_e) { /* swallow */ }
   process.exit(0);
 }

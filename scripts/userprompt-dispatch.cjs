@@ -101,7 +101,7 @@ function hostView(result) {
 }
 
 // mergeViews(views, opts): the one host result of a list of views in check order. opts.skipNote (Task 2) is the first
-// context when nothing blocks. Returns {block, code, blockText, stdout, envelope, contexts, joinedLength, lengths}.
+// context when nothing blocks. opts.hookEventName (Phase 414) names the event, default UserPromptSubmit. Returns {block, code, blockText, stdout, envelope, contexts, joinedLength, lengths}.
 function mergeViews(views, opts) {
   const o = opts || {};
   const list = Array.isArray(views) ? views : [];
@@ -128,7 +128,7 @@ function mergeViews(views, opts) {
   if (contexts.length) {
     const joined = contexts.join(CONTEXT_SEPARATOR);
     joinedLength = joined.length;
-    envelope.hookSpecificOutput = { hookEventName: 'UserPromptSubmit', additionalContext: joined };
+    envelope.hookSpecificOutput = { hookEventName: typeof o.hookEventName === 'string' && o.hookEventName ? o.hookEventName : 'UserPromptSubmit', additionalContext: joined };
   }
   return { block: false, code: 0, blockText: null, stdout: JSON.stringify(envelope), envelope, contexts, joinedLength, lengths };
 }
@@ -160,12 +160,13 @@ function isTripped() {
 }
 
 // dispatch(input, opts): run the checks one at a time. Resolves {views, envelope, code, stdout, stderr, notes}.
-// opts.checks (test seam, the CHECKS shape), opts.skipNote (Task 2), opts.processStartMs (test seam), opts.onTrace.
+// opts.checks (test seam, the CHECKS shape), opts.skipNote (Task 2), opts.processStartMs (test seam), opts.onTrace;
+// Phase 414: opts.event (default UserPromptSubmit), opts.deadlineMs (default DEADLINE_MS), opts.runOpts (merged into run options).
 async function dispatch(input, opts) {
   const o = opts || {};
   const checks = Array.isArray(o.checks) ? o.checks : CHECKS;
   const startMs = Number.isFinite(o.processStartMs) ? o.processStartMs : Date.now() - process.uptime() * 1000;
-  const stopAt = startMs + DEADLINE_MS - OUTPUT_RESERVE_MS;
+  const stopAt = startMs + (Number.isFinite(o.deadlineMs) ? o.deadlineMs : DEADLINE_MS) - OUTPUT_RESERVE_MS;
   const trace = typeof o.onTrace === 'function' ? o.onTrace : () => {};
   const text = typeof input === 'string' ? input : '';
   const notes = [];
@@ -196,7 +197,7 @@ async function dispatch(input, opts) {
       if (!mod || typeof mod.run !== 'function') {
         outcome = 'check_load_failed';
       } else {
-        const r = await raceDeadline(() => mod.run(text, { argv: Array.from(c.argv || []), deadlineAt }), deadlineAt);
+        const r = await raceDeadline(() => mod.run(text, Object.assign({ argv: Array.from(c.argv || []), deadlineAt }, o.runOpts)), deadlineAt);
         if (r.timedOut) outcome = 'over_deadline';
         else if (r.threw) outcome = 'check_threw';
         else if (Date.now() > stopAt) outcome = 'over_deadline';
@@ -217,7 +218,7 @@ async function dispatch(input, opts) {
     if (view.kind === 'block') { blocked = view; break; }
   }
 
-  const merged = mergeViews(views.map((x) => Object.assign({ id: x.id }, x.view)), { skipNote: blocked ? undefined : o.skipNote });
+  const merged = mergeViews(views.map((x) => Object.assign({ id: x.id }, x.view)), { skipNote: blocked ? undefined : o.skipNote, hookEventName: o.event });
   if (merged.block) {
     return { views, envelope: null, code: 2, stdout: '', stderr: merged.blockText, notes, merged };
   }

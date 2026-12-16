@@ -49,6 +49,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { makeSink } = require('../lib/core/hook-io.cjs');
 
 // Phase 169-02 (GDH-01, D-169-05): the ONE `.room-root` walk-up resolver. The
 // write-index path resolves the room by the WRITTEN FILE's own `.room-root`
@@ -79,11 +80,11 @@ function isPlanningMarkdown(filePath) {
   return PLANNING_MD_RE.test(filePath) || /(^|\/)\.planning\/.*\.md$/.test(normalized);
 }
 
-// readStdin -- the Claude Code PostToolUse hook contract delivers a JSON payload
-// on stdin with tool_name + tool_input.file_path (mirrors auto-explore-fingerprint).
-function readStdin() {
+// parseInput -- the Claude Code PostToolUse hook contract delivers a JSON payload
+// with tool_name + tool_input.file_path (mirrors auto-explore-fingerprint). The CLI
+// reads it from stdin; run() gets it as text (Phase 414).
+function parseInput(data) {
   try {
-    const data = fs.readFileSync(0, 'utf8');
     if (!data) return {};
     return JSON.parse(data);
   } catch (_e) {
@@ -134,8 +135,8 @@ function resolvePluginRoot() {
   return process.env.CLAUDE_PLUGIN_ROOT || path.resolve(__dirname, '..');
 }
 
-function runHook() {
-  const input = readStdin();
+function runHook(text, sink) {
+  const input = parseInput(text);
   const tool = String((input && input.tool_name) || '');
   if (tool !== 'Write' && tool !== 'Edit' && tool !== 'MultiEdit') return;
 
@@ -187,33 +188,43 @@ function runHook() {
     // session-start reconcile never duplicate (D-01 belt-and-suspenders).
     const result = runner.reconcilePlanningArtifacts(roomDir, reconcileOpts);
     if (result && result.upserted > 0) {
-      try {
-        process.stderr.write('[gsd-artifact-graph-hook] ' + result.upserted +
-          ' artifact node(s) upserted, ' + result.requirement_nodes +
-          ' requirement node(s), ' + result.edges + ' lineage edge(s)\n');
-      } catch (_e) { /* swallow logger error */ }
+      sink.err('[gsd-artifact-graph-hook] ' + result.upserted +
+        ' artifact node(s) upserted, ' + result.requirement_nodes +
+        ' requirement node(s), ' + result.edges + ' lineage edge(s)\n');
     }
   } catch (err) {
-    try {
-      process.stderr.write('[gsd-artifact-graph-hook] error: ' +
-        String(err && err.message ? err.message : err).slice(0, 200) + '\n');
-    } catch (_e) { /* swallow logger error */ }
+    sink.err('[gsd-artifact-graph-hook] error: ' +
+      String(err && err.message ? err.message : err).slice(0, 200) + '\n');
   } finally {
     try { db.close(); } catch (_e) { /* graceful close */ }
   }
 }
 
-module.exports = { isPlanningMarkdown: isPlanningMarkdown, resolveRoomDir: resolveRoomDir };
+// runSync(text) and run(input, opts): the in-process run contract (lib/core/hook-io.cjs, Phase 414 design 3.3).
+// Always code 0.
+function runSync(text) {
+  const sink = makeSink();
+  try {
+    runHook(typeof text === 'string' ? text : '', sink);
+  } catch (err) {
+    sink.err('[gsd-artifact-graph-hook] CLI error: ' +
+      String(err && err.message ? err.message : err).slice(0, 200) + '\n');
+  }
+  return sink.take(0);
+}
+
+async function run(input, opts) { // eslint-disable-line no-unused-vars
+  return runSync(input);
+}
+
+module.exports = { isPlanningMarkdown: isPlanningMarkdown, resolveRoomDir: resolveRoomDir, run: run };
 
 // CLI entry -- the PostToolUse hook contract. ALWAYS exit 0; never block the write.
 if (require.main === module) {
-  try {
-    runHook();
-  } catch (err) {
-    try {
-      process.stderr.write('[gsd-artifact-graph-hook] CLI error: ' +
-        String(err && err.message ? err.message : err).slice(0, 200) + '\n');
-    } catch (_e) { /* swallow */ }
-  }
+  let text = '';
+  try { text = fs.readFileSync(0, 'utf8'); } catch (_e) { text = ''; }
+  // Synchronous exit as before Phase 414: a later exit would also print the node:sqlite warning.
+  const r = runSync(text);
+  try { if (r.stderr) fs.writeSync(2, r.stderr); } catch (_e) { /* swallow */ }
   process.exit(0);
 }

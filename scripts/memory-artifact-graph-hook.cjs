@@ -63,6 +63,7 @@ const os = require('node:os');
 // 260917-dia (Task C): the ONE shared MINDRIAN_ROOMS_HOME-then-ROOT env
 // precedence resolver (HOME is the intended primary name per docs).
 const { roomsHomeEnv } = require(path.join(__dirname, '..', 'lib', 'core', 'rooms-home-env.cjs'));
+const { makeSink } = require('../lib/core/hook-io.cjs');
 
 // The six per-folder memory basenames. The gate is an exact-basename match
 // (case-exact: state.md does NOT match STATE.md), cross-platform normalized for
@@ -112,11 +113,11 @@ function isInsideRoom(filePath, roomDir) {
   }
 }
 
-// readStdin -- the Claude Code PostToolUse hook contract delivers a JSON payload
-// on stdin with tool_name + tool_input.file_path (mirror of the gsd hook).
-function readStdin() {
+// parseInput -- the Claude Code PostToolUse hook contract delivers a JSON payload
+// with tool_name + tool_input.file_path (mirror of the gsd hook). The CLI reads it
+// from stdin; run() gets it as text (Phase 414).
+function parseInput(data) {
   try {
-    const data = fs.readFileSync(0, 'utf8');
     if (!data) return {};
     return JSON.parse(data);
   } catch (_e) {
@@ -153,13 +154,13 @@ function resolvePluginRoot() {
   return process.env.CLAUDE_PLUGIN_ROOT || path.resolve(__dirname, '..');
 }
 
-function runHook() {
+function runHook(text, sink) {
   // Plan 400.3-06c: the hook process waits at most the hook cap (750 ms) for room.db.
   try {
     const busyCap = require(path.join(__dirname, '..', 'lib', 'core', 'hook-busy-cap.cjs'));
     busyCap.setHookBusyCap(busyCap.HOOK_BUSY_MS);
   } catch (_e) { /* the default wait stays */ }
-  const input = readStdin();
+  const input = parseInput(text);
   const tool = String((input && input.tool_name) || '');
   if (tool !== 'Write' && tool !== 'Edit' && tool !== 'MultiEdit') return;
 
@@ -185,19 +186,13 @@ function runHook() {
   // idempotent re-run no longer claims it "did work". The unchanged count is
   // surfaced for observability of the idempotence invariant.
   if (out && out.ok === true && result && result.upserted > 0) {
-    try {
-      process.stderr.write('[memory-artifact-graph-hook] ' + result.upserted +
-        ' memory node(s) upserted, ' + (result.unchanged || 0) + ' unchanged, ' +
-        result.decision_nodes + ' decision node(s), ' + result.edges + ' cortex edge(s)\n');
-    } catch (_e) { /* swallow logger error */ }
+    sink.err('[memory-artifact-graph-hook] ' + result.upserted +
+      ' memory node(s) upserted, ' + (result.unchanged || 0) + ' unchanged, ' +
+      result.decision_nodes + ' decision node(s), ' + result.edges + ' cortex edge(s)\n');
   } else if (out && out.reason === 'room_db_busy') {
-    try {
-      process.stderr.write('[memory-artifact-graph-hook] room_db_busy: memory files not reconciled now; the session-start reconcile files them later\n');
-    } catch (_e) { /* swallow logger error */ }
+    sink.err('[memory-artifact-graph-hook] room_db_busy: memory files not reconciled now; the session-start reconcile files them later\n');
   } else if (out && out.reason === 'reconcile_failed') {
-    try {
-      process.stderr.write('[memory-artifact-graph-hook] error: ' + String(out.detail || '').slice(0, 200) + '\n');
-    } catch (_e) { /* swallow logger error */ }
+    sink.err('[memory-artifact-graph-hook] error: ' + String(out.detail || '').slice(0, 200) + '\n');
   }
 }
 
@@ -251,17 +246,31 @@ function reconcileRoom(roomDir, opts) {
   }
 }
 
-module.exports = { isMemoryMarkdown: isMemoryMarkdown, resolveRoomDir: resolveRoomDir, isInsideRoom: isInsideRoom, reconcileRoom: reconcileRoom };
+// runSync(text) and run(input, opts): the in-process run contract (lib/core/hook-io.cjs, Phase 414 design 3.3).
+// Always code 0.
+function runSync(text) {
+  const sink = makeSink();
+  try {
+    runHook(typeof text === 'string' ? text : '', sink);
+  } catch (err) {
+    sink.err('[memory-artifact-graph-hook] CLI error: ' +
+      String(err && err.message ? err.message : err).slice(0, 200) + '\n');
+  }
+  return sink.take(0);
+}
+
+async function run(input, opts) { // eslint-disable-line no-unused-vars
+  return runSync(input);
+}
+
+module.exports = { isMemoryMarkdown: isMemoryMarkdown, resolveRoomDir: resolveRoomDir, isInsideRoom: isInsideRoom, reconcileRoom: reconcileRoom, run: run };
 
 // CLI entry -- the PostToolUse hook contract. ALWAYS exit 0; never block the write.
 if (require.main === module) {
-  try {
-    runHook();
-  } catch (err) {
-    try {
-      process.stderr.write('[memory-artifact-graph-hook] CLI error: ' +
-        String(err && err.message ? err.message : err).slice(0, 200) + '\n');
-    } catch (_e) { /* swallow */ }
-  }
+  let text = '';
+  try { text = fs.readFileSync(0, 'utf8'); } catch (_e) { text = ''; }
+  // Synchronous exit as before Phase 414: a later exit would also print the node:sqlite warning.
+  const r = runSync(text);
+  try { if (r.stderr) fs.writeSync(2, r.stderr); } catch (_e) { /* swallow */ }
   process.exit(0);
 }
