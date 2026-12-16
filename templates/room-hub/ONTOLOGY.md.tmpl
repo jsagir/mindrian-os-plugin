@@ -1,0 +1,30 @@
+# {{ROOM_NAME}}: ontology
+This file says what the words of this room mean and what kind of knowledge each record is, so an agent can tell a fact from an assumption and find the nest that owns a term. It defines; it holds no claims. The records themselves stay in the room's own stores; this file points to them.
+
+## 1. Kinds of knowledge
+Every record starts proposed. Only a person confirms it, on a gate. Other review states: needs_evidence, superseded, rejected, stale, validated, invalidated.
+Checks are separate from review: unchecked, checked, disputed or inconclusive. Checked is not confirmed.
+"In this room" says only whether the kind is present: yes, none yet, or unknown (the room database could not be read).
+| Kind | What it is | States in plain words | Linked by | In this room |
+|---|---|---|---|---|
+| Claim | One atomic sentence the room holds | proposed until a person confirms it; a check is separate | SOURCED_FROM, SUPPORTS, EVIDENCES, CONTRADICTS, SUPERSEDES | {{KIND_CLAIM}} |
+| Fact | A claim of knowledge type fact or causal | a kind, not a truth: true only when confirmed | as for a claim | {{KIND_FACT}} |
+| Assumption | Something taken as true so work can go on | risky while it needs evidence; blocking when the goal rests on it unconfirmed | DEPENDS_ON, ASSUMES, SUPPORTS, INVALIDATES | {{KIND_ASSUMPTION}} |
+| Bias | A known way this room's reasoning may go wrong | proposed until a person confirms it | CONCERNS, SOURCED_FROM | {{KIND_BIAS}} |
+| Job | The job the owner hires the room or a nest for | the goal is set or not set; a nest job is declared or not | SOURCED_FROM to the job, SHARES_JOB | {{KIND_JOB}} |
+| Decision | A choice a person made on a gate | made when the gate is answered | FILED_AS_DECISION, SOURCED_FROM, USES_FRAMEWORK | {{KIND_DECISION}} |
+| Assumption to change | An assumption someone has challenged and nobody has settled | open until a person keeps or replaces it on a gate | INVALIDATES or CONTRADICTS into the assumption | {{KIND_ASSUMPTION_TO_CHANGE}} |
+| Room term | A word this room uses, with its meaning and its home nest | proposed until a person confirms it; superseded points to the term to use | MAPS_TO_SECTION, PART_OF, SUPERSEDES | {{KIND_ROOM_TERM}} |
+
+## 2. Room terms
+A proposed term may route, but say "proposed term" when you rely on it.
+{{TERMS}}
+
+## 3. Relations this room records
+Types only, as found in the room. Undeclared means the type is outside the declared edge vocabulary.
+{{RELATIONS}}
+
+## 4. Jobs to nests
+{{JOBS}}
+
+## 5. Owner notes

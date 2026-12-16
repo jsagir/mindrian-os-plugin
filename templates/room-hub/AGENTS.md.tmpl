@@ -1,0 +1,47 @@
+# {{ROOM_NAME}}: front door for agents
+This file tells any agent where to look in this room for the question it has, and what it must never do here. It routes; it holds no findings. Read it first, then open only the one place your question sends you.
+
+## This room
+{{ROOM_LINE}}
+{{OWNER_ROLE_LINE}}
+{{QUESTION_LINE}}
+{{GOAL_LINE}}
+
+## When you need this, look here
+| You need | With tools | Without |
+|---|---|---|
+| Room status | room_state_bound | STATE.md |
+| The room's conclusion | room_artifact | MINTO.md, then <nest>/MINTO.md |
+| Next move in a nest | suggest_next | <nest>/BRIEF.md |
+| How a nest works, plainly, Theo's view | room_artifact | <nest>/CONTEXT.md, FEYNMAN.md, BRAIN.md |
+| Fact or assumption? Checked? | claim_read, claim_verify | ONTOLOGY.md kinds |
+| Still unverified | whitespace_scan | none; say so |
+| What contradicts this | contradiction_check | none; say so |
+| Assumptions under the goal | graph_reason transitive_support | ONTOLOGY.md kinds |
+| What may bias this room's reasoning? | ONTOLOGY.md kinds, Bias | same |
+| What a word means | ONTOLOGY.md terms | same |
+| Who the owner is | USER.md | same |
+| What was decided | gate_list | none; say so |
+
+## Find your job
+| If asked to | Go to | Read first |
+|---|---|---|
+{{JOB_ROWS}}
+
+## Words and kinds of knowledge: see ONTOLOGY.md
+
+## How to act
+- With tools: room_bind, then context_assemble; file via artifact_file or claim_write; a person decides only via gate_render and gate_answer.
+- Claude Code: the /mos: commands; each <nest>/CONTEXT.md lists its own.
+- No tools: read only; at most one draft, <nest>/<slug>/<slug>.md; proposals go in your reply.
+
+## Rules here
+- Do not touch room.db or .mindrian/; use the tools.
+- Do not edit generated files (STATE.md, BRIEF.md, this block); edit the source.
+- Do not mark a record confirmed; a person confirms on a gate.
+- Do not send room content to Theo, the Brain, the web or another room; ask generic method questions.
+- Do not go on if GUARDRAIL.md is here; stop, the room is sealed.
+- Do not put content in ROOM.md, CONTEXT.md or this file; use an artifact folder.
+- Do not override the owner's routing below; follow it.
+
+## Owner's routing
