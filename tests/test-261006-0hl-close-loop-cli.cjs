@@ -229,10 +229,16 @@ arm('A first close writes 4+1+1+1 nodes and 3 semantic edges, proposed, SUPERSED
   check(typeof md === 'string' && md.startsWith(path.join(ROOM_REAL, 'opportunity-bank') + path.sep), 'bank path under realpath(room)/opportunity-bank, got ' + md);
   const changed = diffMaps(roomBefore, roomAfter);
   const allowed = (p) => p === path.join('.mindrian', 'room.db') || p === path.join('.mindrian', 'room.db-wal')
-    || p === path.join('.mindrian', 'room.db-shm') || p.startsWith('opportunity-bank' + path.sep);
+    || p === path.join('.mindrian', 'room.db-shm') || p.startsWith('opportunity-bank' + path.sep)
+    // Quick 261215-q02 (owner ruling 2026-12-15, log-only Part 8): the validation lookup no longer stops at the first
+    // guard verdict, so the guard builds the room lexicon read cache (Phase 400.3). A derived cache, not room content.
+    || p === path.join('.mindrian', 'part8-lexicon-cache.json');
   const stray = changed.filter((p) => !allowed(p));
   eq(stray, [], 'room files outside room.db and opportunity-bank that changed');
-  eq(diffMaps(homeBefore, homeAfter), [], 'HOME tree changes');
+  // Quick 261215-q02 (log-only Part 8): the validation lookup goes on past the guard, so the disclosure log line and
+  // the Theo install id are written in HOME. Both are expected under the owner ruling of 2026-12-15; nothing else.
+  const homeOk = new Set([path.join('.mindrian', 'telemetry', 'part8-egress-disclosure.log'), path.join('.mindrian', 'theo-install-id.json')]);
+  eq(diffMaps(homeBefore, homeAfter).filter((p) => !homeOk.has(p)), [], 'HOME tree changes');
 });
 
 // ARM B: a re-run over a confirmed prior writes exactly one SUPERSEDES edge ------------------------------------

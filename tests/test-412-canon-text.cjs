@@ -36,7 +36,7 @@ const PIN_PATH = path.join(REPO, 'tests', 'fixtures', '412', 'pin-nest-contract.
 const BASE_COMMIT = 'ea9c5bef2';
 const DRAFT_LINE = 'DRAFT pending Canon Custodian signature (plan 412-20)';
 const AMENDMENT_HEAD = '**Amendment 1 (Phase 412, 2026-12-15, owner as Canon Custodian; ACTIVATION PENDING CONDITIONS).**';
-const DASH_RE = /[–—]/;
+const DASH_RE = /[\u2013\u2014]/;
 
 const canon = fs.readFileSync(CANON_PATH, 'utf8');
 const map = fs.readFileSync(MAP_PATH, 'utf8');

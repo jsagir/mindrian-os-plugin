@@ -19,7 +19,7 @@
  *   D4  run: the sync tool refuses the pair screen and points to eureka_capability_start
  *   D5  scout: the top_k range is 1 to 200, equal to the cap in the schema
  *   D6  forget: confirm true, a finished run only, only after the person asks, cannot be undone, cancel first
- *   D7  no en dash or em dash in a description; 77 tools; net growth of the tools/list bytes at most 9,909
+ *   D7  no en dash or em dash in a description; 77 tools; net growth of the tools/list bytes at most 10,231
  *
  * The sentences are read from the tools as registered (a recording fake server). CJS. Hyphens only.
  */
@@ -45,7 +45,9 @@ const BEFORE_TOTAL = 83855;
 // Raised from 9305 to 9909 by quick 261211-j90: claim_write gained the optional source_node_id field (77 tools
 // unchanged) and moved the tools/list total from 92983 to 93587 bytes (+604). The raise equals that delta, so the
 // headroom stays 177 bytes.
-const GROWTH_MAX = 9909;
+// Raised from 9909 to 10231 by Phase 412 plan 15 (2026-12-16, c7a51b178): suggest_next gained the optional
+// job_id input (the 20 pinned job ids plus any string); 77 tools unchanged.
+const GROWTH_MAX = 10231;
 
 const tools = new Map();
 const server = { registerTool(name, config) { tools.set(name, config); } };
@@ -141,7 +143,7 @@ async function main() {
     has(d, 'server_restarted', 'forget');
   });
 
-  await chk('D7', 'no en or em dash; 77 tools; net growth of tools/list bytes at most 9,909', async () => {
+  await chk('D7', 'no en or em dash; 77 tools; net growth of tools/list bytes at most 10,231', async () => {
     for (const [name, cfg] of tools) {
       assert.ok(!new RegExp('[' + String.fromCharCode(0x2013) + String.fromCharCode(0x2014) + ']').test(cfg.description), name + ' holds an en or em dash');
       assert.ok(!/[^\x20-\x7e]/.test(cfg.description), name + ' holds a non-ASCII character');
