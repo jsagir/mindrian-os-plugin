@@ -38,3 +38,14 @@ Open: RELEASE-DONE from jsagi-e5 (final Theo sha) -> then the Theo lane may push
 - WRITER-READY: already recorded above (theo-context 83d2df0 accepts snapshot v1 or v2); the jsagi-e5 gate is met.
 - Open need: the owner sets theo-mcp Auto-Deploy to "After CI Checks Pass" in the Render dashboard (no tool can change it).
 - Render read-back 2026-12-16 (after the owner change): theo-mcp autoDeploy yes, autoDeployTrigger "checksPass", branch main, updatedAt 2026-12-16T09:23:56Z. Task 2 done.
+
+## Go-live T7 step 3 (plan 412-17), 2026-12-16: BLOCKED at attestation
+
+- Push gate: origin/main..43fff39d = the 19 expected commits in order; no commit touches src/generated/; origin/main 7e28c4ad is an ancestor.
+- Push: 7e28c4ad..43fff39d -> main (fast-forward, no force).
+- CI on main: run 49763522493 (ci, headSha 43fff39d) success.
+- Deploy: hosted theo_health build_stamp.sha moved 7e28c4ad -> 43fff39d at 2026-12-16T09:31:25Z (build bld-dch5k2ek1f9s73bhadvg).
+- Live checks: served_as hosted, build_stamp.dirty false, build_sha 43fff39d; vocabulary_snapshot persona_hats 6, persona_archetypes 7, vocabulary_sha256 d16d17c08530fe7486d36d1541fb27df7d4b2eff89d652a334e7a63ca34b7ac5; nest_contract answers, canon_sha256 198cffa85325413864f85087b425bd63fb08179bda3904e3aea61a15c615eb3c; brain_ask search_mode anchor_fulltext.
+- FAIL: nest_no_forwarding.attested false, so destinationVerdict = {ok: false, reason: not_attested}.
+- Root cause (Render build log, 09:30:15Z): postbuild scripts/check-no-forwarding.mjs --build ran tests/unit/storage-audit.test.ts; case "(f) the executor received exactly the three read templates, in order" failed; "Nest isolation audit did not pass. Attestation withheld." The Render service sets THEO_ANCHOR_SEARCH (env key list read 2026-12-16) and the build inherits it, so the default audit block runs with anchor search on and the hybrid/anchor path issues other queries (build log: "hybrid tool=brain_ask search_mode=lexical reason=vector_query_failed"). GitHub CI sets no such variable, so CI is green.
+- Fix belongs in Theo: the audit's default block (or the postbuild spawn) must clear THEO_ANCHOR_SEARCH and THEO_HYBRID_SEARCH for the plain case. Then redeploy and re-run the live checks. No DEPLOYED line yet.
