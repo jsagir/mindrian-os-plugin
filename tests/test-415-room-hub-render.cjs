@@ -21,6 +21,7 @@
  *       replacing term after "use instead"; readHubTerms lists them.
  *   P10 a governing question that holds a word of a person node's name renders
  *       "Governing question: set; see question_read" and none of its words.
+ *   P13 writer-made concepts (navigation.writeConceptNode) render in ONTOLOGY.md section 2 (plan 415-16).
  *   P12 a bias node adds "graph_query on the bias nodes" to the AGENTS.md bias row (plan 415-14, R2-m5).
  *   P11 no em dash, no en dash and not the word expired in either file.
  *   I1  readHubInputs never reads part8-lexicon-cache.json, no SQL string holds $.text or
@@ -328,6 +329,32 @@ leg('P9 room terms: confirmed and proposed tables apart; a superseded term says 
     eq(byId['concept:signal-loop'].aliases, ['feedback loop'], 'aliases');
     check(!('means' in byId['concept:signal-loop']), 'readHubTerms returns no means');
   } finally { nav().closeRoomDbForCaller(db); }
+});
+
+leg('P13 writer-made concepts render: confirmed and proposed apart, use instead names the replacing term', () => {
+  const r = F.bornRoom('p13');
+  const made = F.withDb(r.roomDir, (db) => {
+    const n = nav();
+    const a = n.writeConceptNode(db, { name: 'harbor index', aliases: ['dock score'], means: 'A synthetic measure of dock use.', kind: 'measure', from: 'owner' });
+    const b = n.writeConceptNode(db, { name: 'tide window', kind: 'event', from: 'framework_run' });
+    const c = n.writeConceptNode(db, { name: 'old tide slot', kind: 'event', from: 'framework_run' });
+    const d = n.writeConceptNode(db, { name: 'berth plan', kind: 'method', from: 'framework_run' });
+    [a, b, c, d].forEach((x) => { if (!x || x.ok !== true) throw new Error('writeConceptNode: ' + JSON.stringify(x)); });
+    const conf = n.confirmNode(db, a.node_id, n.resolveByUser(r.roomDir), 'owner confirmed the term');
+    if (!conf || conf.ok !== true) throw new Error('confirmNode: ' + JSON.stringify(conf));
+    const sup = n.writeEdge(db, { source_id: b.node_id, target_id: c.node_id, edge_type: 'SUPERSEDES', properties: { relation: 'replaces_term' } });
+    if (!sup || sup.ok !== true) throw new Error('SUPERSEDES: ' + JSON.stringify(sup));
+    return { a, b, c, d };
+  });
+  const sec = section(renderBoth(r.roomDir).ontology.block, '2.');
+  const confirmed = tableRows(subsection(sec, 'Confirmed'));
+  const proposed = tableRows(subsection(sec, 'Proposed'));
+  eq(confirmed.map((row) => row[0]), ['harbor index'], 'confirmed table');
+  check(confirmed[0][1].includes('dock score'), 'alias cell: ' + confirmed[0][1]);
+  eq(proposed.map((row) => row[0]), ['berth plan', 'old tide slot', 'tide window'], 'proposed table (sorted by term)');
+  const old = proposed.find((row) => row[0] === 'old tide slot');
+  check(old.join(' ').includes('use instead tide window'), 'superseded row: ' + JSON.stringify(old));
+  check(made.a.node_id === 'concept:harbor-index', 'writer id: ' + made.a.node_id);
 });
 
 leg('P10 a governing question with a person name word renders set; see question_read', () => {
