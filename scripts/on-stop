@@ -145,10 +145,8 @@ PROGRESSEOF
     # id, mtime = end of the previous session). No safe id keeps the old
     # behavior. The id is file content only; no path or command uses it.
     BASELINE_REF="${CONTEXT_DIR}/last-session.md"
-    KAIROS_SID=""
-    if [ -n "$HOOK_STDIN" ]; then
-      KAIROS_SID="$(printf '%s' "$HOOK_STDIN" | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{try{const j=JSON.parse(d);process.stdout.write(typeof j.session_id==='string'?j.session_id:'')}catch(_){process.stdout.write('')}})" 2>/dev/null || true)"
-    fi
+    # Phase 414 D3: reuse the session id of the stdin parse (\r and \n already removed).
+    KAIROS_SID="$HOOK_SESSION"
     if printf '%s' "$KAIROS_SID" | grep -Eq '^[A-Za-z0-9._-]{1,128}$'; then
       BASELINE_STAMP="${CONTEXT_DIR}/.session-baseline"
       if [ "$(head -1 "$BASELINE_STAMP" 2>/dev/null || true)" != "$KAIROS_SID" ]; then
@@ -289,7 +287,9 @@ GUARDIAN_SM=""
 GUARDIAN_TIMEOUT_S="${MINDRIAN_GUARDIAN_ONSTOP_TIMEOUT_S:-3}"
 MINTO_QUEUE_PENDING=0
 if [ -n "${ROOM_DIR}" ] && [ -d "${ROOM_DIR}" ] && [ -d "${ROOM_DIR}/.mindrian" ]; then
-  PHASE88_START_MS=$(node -e "process.stdout.write(String(Date.now()))" 2>/dev/null || echo 0)
+  # Phase 414 D3: milliseconds from bash, no node launch (second precision on bash 3.2, log only).
+  on_stop_now_ms() { local t="${EPOCHREALTIME:-}"; t="${t//[!0-9]/}"; if [ "${#t}" -ge 13 ]; then printf '%s' "${t:0:13}"; else printf '%s000' "$(date +%s)"; fi; }
+  PHASE88_START_MS=$(on_stop_now_ms)
 
   # 1. Census (never drain) the debouncer queue. Phase 241-02 (F-0, MINTO-01):
   # this site used to run an unconditional zero-age-floor vacuum, which
@@ -462,7 +462,7 @@ if [ -n "${ROOM_DIR}" ] && [ -d "${ROOM_DIR}" ] && [ -d "${ROOM_DIR}/.mindrian" 
 
   # Best-effort observability: elapsed-ms trace into a room-local log. Bounded
   # appends so the file stays small; no rotation needed in v1.
-  PHASE88_END_MS=$(node -e "process.stdout.write(String(Date.now()))" 2>/dev/null || echo 0)
+  PHASE88_END_MS=$(on_stop_now_ms)
   PHASE88_ELAPSED=$((PHASE88_END_MS - PHASE88_START_MS))
   printf '%s on-stop-phase88 elapsed_ms=%s\n' \
     "$(date -u +%FT%TZ)" "$PHASE88_ELAPSED" \
