@@ -4707,7 +4707,7 @@ Plans:
 **Goal:** Every room carries a generated AGENTS.md (where an agent looks for each kind of question) and ONTOLOGY.md (what the room's words and record kinds mean), built deterministically from the room's own records with an owner hand block never touched; larry-extended loads the hub first through context_assemble; the five missing edge types land first; biases, assumptions to change and room terms become owner-confirmed room kinds.
 **Requirements**: ROOMHUB-01 to ROOMHUB-24 (minted in 415-01-PLAN.md from the design slices S1 to S6)
 **Depends on:** Phase 414
-**Plans:** 16/18 plans executed
+**Plans:** 17/18 plans executed
 
 Plans:
 
@@ -4727,5 +4727,5 @@ Plans:
 - [x] 415-14-PLAN.md - bias confirm on a card; AGENTS.md bias pointer (wave 11)
 - [x] 415-15-PLAN.md - assumptions to change: states and the keep or replace card (wave 12)
 - [x] 415-16-PLAN.md - concept records grown from framework runs (wave 13)
-- [ ] 415-17-PLAN.md - one server-authored term_batch card per session (wave 14)
+- [x] 415-17-PLAN.md - one server-authored term_batch card per session (wave 14)
 - [ ] 415-18-PLAN.md - GATE_BASE re-pin, README, roll-up, host check (wave 15, human checkpoint)
