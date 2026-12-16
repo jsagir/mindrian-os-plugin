@@ -27,6 +27,7 @@ Named but not fixed here: `INDEX.md` is hand-maintained and ships empty, while `
 4. `_archive/` holds rooms that are retired, stubs, or empty exports
 5. `.rooms/registry.json` is the machine-readable index (MindrianOS reads this)
 6. New rooms are ALWAYS created here -- never in ~/room/ or ~/rooms/
+7. Every room holds AGENTS.md (where to look) and ONTOLOGY.md (what words and record kinds mean), generated with an owner hand block; the room's own CLAUDE.md imports AGENTS.md.
 
 ## Navigation
 

@@ -468,6 +468,7 @@ The instrument-before-steel milestone: canon entry 31 (Phase 180) welded the two
 | Status  | Phase / Component | Reference |
 |---------|-------------------|-----------|
 | shipped | ICM Layer 0 (ROOM.md per folder) | Canon decision 15 |
+| planned | Phase 415 room-agents-md-hub (AGENTS.md agent router, ONTOLOGY.md meaning router, generated with an owner hand block; ROOM.md stays Layer 0) | Canon Appendix B paragraph "Room hub files (Phase 415)" |
 
 ### Appendix C - Glossary
 

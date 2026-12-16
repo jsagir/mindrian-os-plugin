@@ -775,6 +775,8 @@ See Part 9 (Memory Locality and Interpretation) for the constitution that binds 
 
 **Implementing mechanisms (Phase 275).** Layer 1 - Routing's `STATEMENT` field is substituted by `lib/core/room-skeleton-scaffold.cjs` at room-birth time, the one-sentence, always-visible purpose per section. Layer 2 - Contracts' per-section `CONTEXT.md` is written by the same file's `writeSectionContracts` function. Layer 3 - Reference's `references/` factory directory is written by `writeReferenceDocs` and registered as a structural (non-section) directory in `lib/core/section-registry.cjs`. Layers 0 and 4 carry no new citation here; the five Layer-to-Part mappings above stay byte-identical.
 
+**Room hub files (Phase 415).** AGENTS.md is the agent router of a room: it points to ROOM.md and the nests. ROOM.md stays the Layer 0 identity file. ONTOLOGY.md is the room's meaning router: what its words and record kinds mean. Both are generated views of room.db and the room files (ICM invariant 9) with an owner hand block the generator never touches.
+
 ---
 
 ## Appendix C - Glossary
