@@ -50,6 +50,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
+const { makeSink, finishCli } = require('../lib/core/hook-io.cjs');
 
 // ---------- Soft-fail envelope ----------
 // v1.11.2 (2026-04-29): completes the v1.10.19 schema-compliance sweep that
@@ -61,7 +62,7 @@ const os = require('node:os');
 // user's terminal. Reference fix: scripts/query-efficiency-telemetry.cjs
 // (v1.10.19). See: https://docs.anthropic.com/en/docs/claude-code/hooks
 
-function emitEnvelope(systemMessage) {
+function emitEnvelope(sink, systemMessage) {
   if (!systemMessage) return; // silent exit -- never emit JSON when no message
   try {
     const payload = {
@@ -70,16 +71,8 @@ function emitEnvelope(systemMessage) {
         additionalContext: String(systemMessage),
       },
     };
-    process.stdout.write(JSON.stringify(payload) + '\n');
+    sink.out(JSON.stringify(payload) + '\n');
   } catch (_e) { /* best-effort */ }
-}
-
-function exitSilent() {
-  // v1.11.2 (2026-04-29): previously called emitEnvelope(null) which wrote an
-  // invalid JSON envelope on every Write/Edit/MultiEdit outside a room.
-  // Silent now means truly silent -- exit 0 with no stdout output. Schema
-  // validation passes by emitting nothing.
-  process.exit(0);
 }
 
 // ---------- Helpers ----------
@@ -250,56 +243,52 @@ function summarizeViolations(violations, basename, severity) {
 
 // ---------- Main ----------
 
-function main() {
-  // Soft-fail: any exception in this hook becomes a silent advisory. The
-  // PostToolUse surface must NEVER break a user's Write / Edit / MultiEdit
-  // tool call.
-  let raw;
-  try {
-    raw = readStdinSync();
-    if (!raw || !raw.trim()) return exitSilent();
-  } catch (_e) { return exitSilent(); }
+// run(input): the design 3.3 run() contract; resolves {code, stdout, stderr} and never exits or reads fd 0.
+function run(input, opts) { // eslint-disable-line no-unused-vars
+  const sink = makeSink();
+  const raw = typeof input === 'string' ? input : '';
+  if (!raw.trim()) return sink.take(0);
 
   let payload;
   try { payload = JSON.parse(raw); }
-  catch (_e) { return exitSilent(); }
-  if (!payload || typeof payload !== 'object') return exitSilent();
+  catch (_e) { return sink.take(0); }
+  if (!payload || typeof payload !== 'object') return sink.take(0);
 
   const tool = extractToolName(payload);
-  if (tool && !/^(Write|Edit|MultiEdit)$/.test(tool)) return exitSilent();
+  if (tool && !/^(Write|Edit|MultiEdit)$/.test(tool)) return sink.take(0);
 
   const filePath = extractFilePath(payload);
-  if (!filePath) return exitSilent();
+  if (!filePath) return sink.take(0);
 
   // Only .md files carry frontmatter schemas we care about.
-  if (!/\.md$/i.test(filePath)) return exitSilent();
+  if (!/\.md$/i.test(filePath)) return sink.take(0);
 
   const scope = resolveRoomScope(filePath);
-  if (!scope) return exitSilent(); // not in a room: nothing to validate
+  if (!scope) return sink.take(0); // not in a room: nothing to validate
 
   // Read the file body. Absent or unreadable -> silent no-op.
   let body;
   try {
-    if (!fs.existsSync(filePath)) return exitSilent();
+    if (!fs.existsSync(filePath)) return sink.take(0);
     body = fs.readFileSync(filePath, 'utf8');
-  } catch (_e) { return exitSilent(); }
+  } catch (_e) { return sink.take(0); }
 
   const parsed = parseFrontmatter(body);
-  if (parsed.noFrontmatter) return exitSilent(); // no YAML block to check
+  if (parsed.noFrontmatter) return sink.take(0); // no YAML block to check
 
   // Load the pure schema validator. If the require fails, silent no-op.
   let schemas;
   try {
     schemas = require(path.resolve(__dirname, '..', 'lib', 'core', 'frontmatter-schemas.cjs'));
-  } catch (_e) { return exitSilent(); }
+  } catch (_e) { return sink.take(0); }
 
   let result;
   try {
     result = schemas.validate(filePath, parsed.frontmatter);
-  } catch (_e) { return exitSilent(); }
+  } catch (_e) { return sink.take(0); }
 
   if (!result || result.severity === 'info' || result.valid === true) {
-    return exitSilent();
+    return sink.take(0);
   }
 
   const basename = path.basename(filePath);
@@ -326,14 +315,17 @@ function main() {
   if (result.severity === 'critical' || result.severity === 'error' ||
       result.severity === 'warning') {
     const msg = summarizeViolations(violations, basename, result.severity);
-    emitEnvelope(msg);
-    process.exit(0);
+    emitEnvelope(sink, msg);
   }
 
-  return exitSilent();
+  return sink.take(0);
 }
+
+module.exports = { run };
 
 // Outer try/catch is the soft-fail guarantee. An advisory hook must never
 // crash the PostToolUse lifecycle.
-try { main(); }
-catch (_e) { try { exitSilent(); } catch (_f) { process.exit(0); } }
+if (require.main === module) {
+  try { finishCli(run(readStdinSync())); }
+  catch (_e) { finishCli({ code: 0 }); }
+}

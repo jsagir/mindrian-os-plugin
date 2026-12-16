@@ -185,6 +185,8 @@ async function main() {
       const got = runDispatcher(b);
       assert.equal(got.status, 0, c.id + ': dispatcher exit ' + got.status + ' ' + got.stderr.slice(-300));
       assert.deepStrictEqual(viewOf(up, got.stdout), viewOf(up, merged.stdout), c.id + ': host view differs');
+      // 414-06: stop the detached auto-explore and auto-commit children now, so they do not load the timing legs.
+      for (const r of [a.sb.root, b.sb.root]) { try { execFileSync('pkill', ['-9', '-f', r], { stdio: 'ignore' }); } catch (_e) { /* none left */ } }
     }
   });
 

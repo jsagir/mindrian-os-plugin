@@ -83,7 +83,10 @@ const postWrite = {
 // The checks in design 3.3 order. Each load holds one string-literal require (tests/test-369-hook-require-graph.cjs).
 const CHECKS = Object.freeze([
   Object.freeze({ id: 'post-write', file: 'scripts/post-write', argv: Object.freeze([]), budgetMs: 6000, gate: 'postWrite', load: () => postWrite }),
+  Object.freeze({ id: 'frontmatter-schema-validator', file: 'scripts/frontmatter-schema-validator.cjs', argv: Object.freeze([]), budgetMs: 1000, gate: 'room', load: () => require('./frontmatter-schema-validator.cjs') }),
+  Object.freeze({ id: 'async-artifact-auto-commit', file: 'scripts/async-artifact-auto-commit.cjs', argv: Object.freeze([]), budgetMs: 1500, gate: 'room', load: () => require('./async-artifact-auto-commit.cjs') }),
   Object.freeze({ id: 'memory-completion-detector', file: 'scripts/memory-completion-detector.cjs', argv: Object.freeze([]), budgetMs: 800, gate: 'room', load: () => require('./memory-completion-detector.cjs') }),
+  Object.freeze({ id: 'auto-explore-fingerprint', file: 'scripts/auto-explore-fingerprint.cjs', argv: Object.freeze([]), budgetMs: 800, gate: 'room', load: () => require('./auto-explore-fingerprint.cjs') }),
   Object.freeze({ id: 'gsd-artifact-graph-hook', file: 'scripts/gsd-artifact-graph-hook.cjs', argv: Object.freeze([]), budgetMs: 1500, gate: 'planning', load: () => require('./gsd-artifact-graph-hook.cjs') }),
   Object.freeze({ id: 'memory-artifact-graph-hook', file: 'scripts/memory-artifact-graph-hook.cjs', argv: Object.freeze([]), budgetMs: 1500, gate: 'memory', load: () => require('./memory-artifact-graph-hook.cjs') }),
 ]);

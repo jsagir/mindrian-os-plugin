@@ -36,6 +36,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawn } = require('node:child_process');
+const { makeSink } = require('../lib/core/hook-io.cjs');
 
 const store = require('../lib/memory/explored-materials-store.cjs');
 const agent = require('../lib/agents/auto-explore-agent.cjs');
@@ -47,29 +48,26 @@ const ENVELOPE_ALLOWED = new Set([
   'suppressOutput', 'systemMessage', 'hookSpecificOutput',
 ]);
 
-function emitEnvelope(envelope) {
+function emitEnvelope(sink, envelope) {
   const filtered = {};
   for (const k of Object.keys(envelope || {})) {
     if (ENVELOPE_ALLOWED.has(k)) filtered[k] = envelope[k];
   }
   if (filtered.continue === undefined) filtered.continue = true;
-  process.stdout.write(JSON.stringify(filtered));
-  process.exit(0);
+  sink.out(JSON.stringify(filtered));
+  return sink.take(0);
 }
 
-function emitEmpty() {
-  emitEnvelope({ continue: true });
+function emitEmpty(sink) {
+  return emitEnvelope(sink, { continue: true });
 }
 
-process.on('uncaughtException', () => emitEmpty());
+// ---------- Input parser ----------
 
-// ---------- Stdin reader ----------
-
-function readStdin() {
+function parseInput(text) {
   try {
-    const data = fs.readFileSync(0, 'utf8');
-    if (!data) return {};
-    return JSON.parse(data);
+    if (!text) return {};
+    return JSON.parse(text);
   } catch (_e) {
     return {};
   }
@@ -158,16 +156,18 @@ function dailyCapHit(dbPath) {
 
 // ---------- Main ----------
 
-function main() {
-  const input = readStdin();
+// run(input): the design 3.3 run() contract; never exits, never reads fd 0, adds no process listener.
+function run(text, opts) { // eslint-disable-line no-unused-vars
+  const sink = makeSink();
+  const input = parseInput(text);
   const tool = String((input && input.tool_name) || '');
   if (tool !== 'Write' && tool !== 'Edit' && tool !== 'MultiEdit') {
-    return emitEmpty();
+    return emitEmpty(sink);
   }
 
   const filePath = String((input.tool_input && input.tool_input.file_path) || '');
-  if (!filePath) return emitEmpty();
-  if (!fs.existsSync(filePath)) return emitEmpty();
+  if (!filePath) return emitEmpty(sink);
+  if (!fs.existsSync(filePath)) return emitEmpty(sink);
 
   // Phase 237-06 (REACH-03): session_id off the same hook stdin JSON as
   // file_path, defaulting to an empty string when absent or not a string.
@@ -178,13 +178,13 @@ function main() {
   // branch below when the no-active-room invariant holds.
   // Changed from const -> let so the reassignment is valid.
   let roomDir = detectRoomSection(filePath);
-  if (!roomDir) return emitEmpty();
+  if (!roomDir) return emitEmpty(sink);
 
   let mtimeMs;
   try {
     mtimeMs = fs.statSync(filePath).mtime.getTime();
   } catch (_e) {
-    return emitEmpty();
+    return emitEmpty(sink);
   }
 
   const relativeFilePath = path.relative(roomDir, filePath);
@@ -261,7 +261,7 @@ function main() {
       // Phase 117-05 telemetry: suppression path emits auto_explore_skipped.
       try { agent.emitSkipped(roomDir, { material_id: detection.material_id, suppress_reason: reason, tier: detection.tier || 0 }); } catch (_e) { /* never throw */ }
     }
-    return emitEmpty();
+    return emitEmpty(sink);
   }
 
   // Rate-limit check: same material_id already in ledger?
@@ -277,7 +277,7 @@ function main() {
     } catch (_e) { /* never throw */ }
     // Phase 117-05 telemetry: rate-limited suppression.
     try { agent.emitSkipped(roomDir, { material_id: detection.material_id, suppress_reason: 'rate_limited', tier: detection.tier || 0 }); } catch (_e) { /* never throw */ }
-    return emitEmpty();
+    return emitEmpty(sink);
   }
 
   // Daily cap (24h, per-room). 1 fire per 24h max per CONTEXT.md AC4.
@@ -287,7 +287,7 @@ function main() {
     } catch (_e) { /* never throw */ }
     // Phase 117-05 telemetry: daily-cap suppression.
     try { agent.emitSkipped(roomDir, { material_id: detection.material_id, suppress_reason: 'daily_cap_exceeded', tier: detection.tier || 0 }); } catch (_e) { /* never throw */ }
-    return emitEmpty();
+    return emitEmpty(sink);
   }
 
   // Append 'queued' entry to JSONL ledger. file_path_sha256 hashes the
@@ -338,17 +338,23 @@ function main() {
         stdio: 'ignore',
         env: process.env,
       });
+      fire.on('error', () => {}); // in the shared dispatcher a spawn error must not become an uncaught exception
       fire.unref(); // Parent exits without waiting; AC2 ~10s budget honored.
     } catch (_e) {
       // Spawn failure -- never block; ledger still records 'queued'; sweep recovers.
     }
   }
 
-  return emitEmpty();
+  return emitEmpty(sink);
 }
 
-try {
-  main();
-} catch (_e) {
-  emitEmpty();
+module.exports = { run };
+
+if (require.main === module) {
+  // Synchronous exit as before Phase 414: a later exit would also print the node:sqlite warning.
+  const exitCli = (r) => { process.stdout.write(r.stdout); process.exit(0); };
+  process.on('uncaughtException', () => exitCli(emitEmpty(makeSink())));
+  let text = '';
+  try { text = fs.readFileSync(0, 'utf8'); } catch (_e) { text = ''; }
+  try { exitCli(run(text)); } catch (_e) { exitCli(emitEmpty(makeSink())); }
 }

@@ -57,6 +57,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawn, spawnSync } = require('node:child_process');
+const { makeSink, finishCli } = require('../lib/core/hook-io.cjs');
 
 // ---------- Soft-fail envelope ----------
 // v1.11.2 (2026-04-29): completes the v1.10.19 schema-compliance sweep that
@@ -68,7 +69,7 @@ const { spawn, spawnSync } = require('node:child_process');
 // user's terminal. Reference fix: scripts/query-efficiency-telemetry.cjs
 // (v1.10.19). See: https://docs.anthropic.com/en/docs/claude-code/hooks
 
-function emitEnvelope(systemMessage) {
+function emitEnvelope(sink, systemMessage) {
   if (!systemMessage) return; // silent exit -- never emit JSON when no message
   try {
     const payload = {
@@ -77,16 +78,8 @@ function emitEnvelope(systemMessage) {
         additionalContext: String(systemMessage),
       },
     };
-    process.stdout.write(JSON.stringify(payload) + '\n');
+    sink.out(JSON.stringify(payload) + '\n');
   } catch (_e) { /* best-effort */ }
-}
-
-function exitSilent() {
-  // v1.11.2 (2026-04-29): previously called emitEnvelope(null) which wrote an
-  // invalid JSON envelope on every Write/Edit/MultiEdit outside a room.
-  // Silent now means truly silent -- exit 0 with no stdout output. Schema
-  // validation passes by emitting nothing.
-  process.exit(0);
 }
 
 // ---------- Stdin + envelope helpers ----------
@@ -413,52 +406,43 @@ function runWorker(absFilePath) {
 
 // ---------- Main ----------
 
-function main() {
-  // Worker fork path: skip stdin and jump straight to git work.
-  const argv = process.argv.slice(2);
-  if (argv[0] === '--worker' && typeof argv[1] === 'string') {
-    process.exit(runWorker(argv[1]));
-    return;
-  }
-
-  // Foreground hook path.
-  let raw;
-  try {
-    raw = readStdinSync();
-    if (!raw || !raw.trim()) return exitSilent();
-  } catch (_e) { return exitSilent(); }
+// run(input): the foreground hook path under the design 3.3 run() contract; never exits or reads fd 0.
+function run(input, opts) { // eslint-disable-line no-unused-vars
+  const sink = makeSink();
+  const raw = typeof input === 'string' ? input : '';
+  if (!raw.trim()) return sink.take(0);
 
   let payload;
   try { payload = JSON.parse(raw); }
-  catch (_e) { return exitSilent(); }
-  if (!payload || typeof payload !== 'object') return exitSilent();
+  catch (_e) { return sink.take(0); }
+  if (!payload || typeof payload !== 'object') return sink.take(0);
 
   const tool = extractToolName(payload);
-  if (tool && !/^(Write|Edit|MultiEdit)$/.test(tool)) return exitSilent();
+  if (tool && !/^(Write|Edit|MultiEdit)$/.test(tool)) return sink.take(0);
 
   const filePath = extractFilePath(payload);
-  if (!filePath) return exitSilent();
+  if (!filePath) return sink.take(0);
 
   // Only commit files inside a .room-root subtree. Plugin-source writes
   // (no ancestor sentinel) short-circuit silently per Phase 87-01a.
   const roomRoot = findRoomRoot(filePath);
-  if (!roomRoot) return exitSilent();
+  if (!roomRoot) return sink.take(0);
 
   // Resolve the repo top-level. If the room is not a git repo (user never
   // ran git init), degrade gracefully.
   const repoTop = gitRepoToplevel(roomRoot);
-  if (!repoTop) return exitSilent();
+  if (!repoTop) return sink.take(0);
 
   // Throttle check using the pure module.
   let throttle;
   try {
     throttle = require(path.resolve(__dirname, '..', 'lib', 'core', 'auto-commit-throttle.cjs'));
-  } catch (_e) { return exitSilent(); }
+  } catch (_e) { return sink.take(0); }
 
   const now = Date.now();
   const ledger = readLedger(roomRoot);
   if (throttle.shouldThrottle(filePath, now, ledger)) {
-    return exitSilent();
+    return sink.take(0);
   }
 
   // Update + prune + atomic-write the ledger. Prune runs on every write
@@ -470,16 +454,24 @@ function main() {
   // Fire-and-forget detached spawn. If spawn fails (pathological env),
   // degrade to a silent systemMessage so the hook stays advisory.
   const spawned = spawnDetachedWorker(filePath);
-  if (!spawned) return exitSilent();
+  if (!spawned) return sink.take(0);
 
   // Emit the success message and return immediately. The git plumbing
   // happens in the detached worker; the user's Write/Edit tool-call
   // latency is unaffected.
-  emitEnvelope('auto-committed to ' + AUTOCOMMIT_BRANCH);
-  process.exit(0);
+  emitEnvelope(sink, 'auto-committed to ' + AUTOCOMMIT_BRANCH);
+  return sink.take(0);
 }
+
+module.exports = { run };
 
 // Outer try/catch is the soft-fail guarantee. The PostToolUse surface must
 // NEVER break a user's Write / Edit / MultiEdit tool call.
-try { main(); }
-catch (_e) { try { exitSilent(); } catch (_f) { process.exit(0); } }
+if (require.main === module) {
+  try {
+    // Worker fork path: skip stdin and jump straight to git work.
+    const argv = process.argv.slice(2);
+    if (argv[0] === '--worker' && typeof argv[1] === 'string') process.exit(runWorker(argv[1]));
+    finishCli(run(readStdinSync()));
+  } catch (_e) { finishCli({ code: 0 }); }
+}
