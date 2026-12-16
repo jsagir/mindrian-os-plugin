@@ -1312,7 +1312,7 @@
       },
       {
         "name": "room_bind",
-        "description": "Bind this MCP session to a room (D-03: explicit room wins; cwd auto-bind when launched inside a room; a structured binding-card signal on genuine ambiguity). The room this session binds to becomes the target for every subsequent write this session makes.",
+        "description": "Bind this MCP session to a room (D-03: explicit room wins; cwd auto-bind when launched inside a room; a structured binding-card signal on genuine ambiguity). The room this session binds to becomes the target for every subsequent write this session makes. An effective bind also writes or refreshes the room hub files (AGENTS.md, ONTOLOGY.md and the room CLAUDE.md line) unless the room is sealed, and reports that in hub.",
         "inputSchema": {
           "type": "object",
           "properties": {

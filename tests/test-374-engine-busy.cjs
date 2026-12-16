@@ -93,7 +93,9 @@ const MARK = 'PLANTB-4c19';
 // Phase 412 plan 15 (2026-12-16, c7a51b178): suggest_next gained the optional job_id input; schema bytes 54430 became 54929.
 // Phase 415 plan 10 (2026-12-16): context_assemble gained the optional hub input and the five-leg description; the five job
 // tools are unchanged. Now: 39400 desc bytes, 55110 schema bytes, 94510 total (the test-270 AFTER block, plan 415-10).
-const BASELINE_BUDGET_LINE = 'budget: 77 tools, 39400 desc bytes, 55110 schema bytes, 94510 total, ~23628 approx tokens (router 9 / atomic 68)';
+// Phase 415 plan 11 (2026-12-16): the room_bind description says an effective bind writes the room hub files; the five
+// job tools are unchanged. Now: 39567 desc bytes, 55110 schema bytes, 94677 total.
+const BASELINE_BUDGET_LINE = 'budget: 77 tools, 39567 desc bytes, 55110 schema bytes, 94677 total, ~23669 approx tokens (router 9 / atomic 68)';
 
 let failed = 0;
 // The check helper: run one arm, print one line. An arm may throw { skip: reason } to print a skip line.

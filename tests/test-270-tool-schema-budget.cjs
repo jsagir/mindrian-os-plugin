@@ -596,14 +596,29 @@ const AFTER_270_12 = {
  *     0.45 percent change against the 94086 line. 77 tools unchanged.
  *   The BASELINE block is not edited.
  */
+/*
+ * Phase 415 plan 11 (2026-12-16) -- the AFTER re-baseline for the room_bind
+ * description (lib/mcp/tool-router.cjs): one sentence says an effective bind
+ * writes or refreshes the room hub files unless the room is sealed (415-08
+ * added the write; the description did not say it). Same protocol.
+ *
+ * Measured live (node tests/test-270-tool-schema-budget.cjs):
+ *   before: the 415-10 line above (94510 total bytes).
+ *   after plan 415-11: 77 tools, 39567 desc bytes, 55110 schema bytes,
+ *     94677 total bytes, ~23669 approx tokens (router 9 / atomic 68).
+ *   the delta is the room_bind description only: +167 desc bytes, +0 schema
+ *     bytes, +167 total bytes, a signed 0.18 percent change against the 94510
+ *     line. 77 tools unchanged.
+ *   The BASELINE block is not edited.
+ */
 const AFTER = {
   measuredAt: '2026-12-16',
-  plan: '415-10',
+  plan: '415-11',
   toolCount: 77,
-  totalDescBytes: 39400,
+  totalDescBytes: 39567,
   totalSchemaBytes: 55110,
-  totalBytes: 94510,
-  approxTokens: 23628,
+  totalBytes: 94677,
+  approxTokens: 23669,
   routerCount: 9,
   atomicCount: 68,
 };
