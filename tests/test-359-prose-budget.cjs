@@ -72,7 +72,8 @@ const FROZEN_SHA = Object.freeze({
   // Rebased for the Desktop skill surface fences, closing rule and punctuation.
   // Rebased for the 2026-12-13 owner ruling ("Mindrian moves").
   // re-based by 411 (MEAN-13), 2026-12-15: was 4d4c81824a4e...fb17 (move 4: a named or sure pick runs; a meaning lead does not)
-  LARRY_OUTSIDE_GATES: '7492da1fba0144d55ecf8cc495f0b50f78656ceafdddf082988ee132f0e8dfad',
+  // re-based by 415-11 (design D-m8, ROOMHUB-17), 2026-12-16: was 7492da1fba01...dfad (one hub line after the cli-only Room Awareness line: the hub leg is the map, ONTOLOGY.md for unsure words, plain kind and status, no hub text in a brain_* call; the Decision Gates span is unchanged)
+  LARRY_OUTSIDE_GATES: 'b613c68d4040fdc443f3c0061ebb488f3035127e4f329830586316d220df6743',
   // `## Post-Gate Handoff` section (up to `## Decision Gates`)
   // Rebased for the comma in the Post-Gate Handoff heading.
   POST_GATE_HANDOFF: 'f26b09d5c56cfaa73158dcc4fc51d02ff1c24473c63ab82bcee7a0d495769eef',
