@@ -22,6 +22,7 @@
  *   L10 every terms entry has term, aliases, status and no means; proposed_term_ids lists only proposed ids
  *   L11 two sessions keep separate fingerprints
  *   L13 a bias written through navigation.writeBiasNode plus ensureRoomHub gives the full hub with the bias pointer (415-14)
+ *   L14 after a term_batch answer confirms 2 terms, the next auto call returns the full hub without their ids (415-17)
  *   L12 _meta.omitted is the last key of _meta in every reply
  *
  * Harness: the in-process fake server (tests/test-36925-rid-binding.cjs), rooms born in one isolated home
@@ -273,6 +274,40 @@ async function main() {
       && Array.isArray(h8.terms) && h8.terms.length + e.count === 200;
   })(), JSON.stringify(omittedOf(r8.reply)));
   check('L12 omitted is the last _meta key (L8)', omittedLast(r8.reply));
+
+  // L14 (plan 415-17, design S6): after a term_batch answer confirms 2 terms, the next auto call returns the full
+  // hub and proposed_term_ids no longer holds the confirmed ids.
+  {
+    const gateTool = require(path.join(ROOT, 'lib', 'mcp', 'tools', 'gate.cjs'));
+    const gateRender = require(path.join(ROOT, 'lib', 'mcp', 'gate-render.cjs'));
+    if (typeof gateRender._resetTermBatchForTest === 'function') gateRender._resetTermBatchForTest();
+    if (!server.tools.gate_render) gateTool.register(server, ctx);
+    const roomD = born('hub-leg-d');
+    const dIds = F.withDb(roomD, (ddb) => ['aspen term', 'basil term', 'clove term'].map((name) => {
+      const w = navigation.writeConceptNode(ddb, { name: name, kind: 'thing', from: 'framework_run' });
+      if (!w || w.ok !== true) throw new Error('writeConceptNode: ' + JSON.stringify(w));
+      return w.node_id;
+    }));
+    roomHub.ensureRoomHub(roomD, { trigger: 'test' });
+    const bD = await bind('hub-leg-d', 's-e');
+    check('setup: room D bound (effective)', !!bD && bD.effective === true, JSON.stringify(bD));
+    reset();
+    const r14a = await ca({}, 's-e');
+    const r14b = await ca({}, 's-e');
+    check('L14 setup: full then unchanged', !!r14a.reply && !!r14a.reply.hub && typeof r14a.reply.hub.agents === 'string'
+      && !!r14b.reply && !!r14b.reply.hub && r14b.reply.hub.unchanged === true, JSON.stringify(r14b.reply && r14b.reply.hub));
+    const card = parse(await server.tools.gate_render({ kind: 'term_batch', select_mode: 'multi',
+      options: dIds.concat(['none']).map((id) => ({ id: id, label: 'x ' + id })) }, { sessionId: 's-e' }));
+    check('L14 term_batch card drawn', !!card && card.ok === true && typeof card.gate_id === 'string', JSON.stringify(card));
+    const ans = card && card.gate_id ? parse(await server.tools.gate_answer({ gate_id: card.gate_id, chosen: [dIds[0], dIds[1]], verdict: 'approve' }, { sessionId: 's-e' })) : null;
+    check('L14 the answer confirms two terms', !!ans && ans.ok === true, JSON.stringify(ans));
+    const r14 = await ca({}, 's-e');
+    const h14 = r14.reply && r14.reply.hub;
+    check('L14 the next auto call returns the full hub', !!h14 && typeof h14.agents === 'string', JSON.stringify(h14));
+    check('L14 proposed_term_ids drops the confirmed ids', !!h14 && Array.isArray(h14.proposed_term_ids)
+      && h14.proposed_term_ids.indexOf(dIds[0]) === -1 && h14.proposed_term_ids.indexOf(dIds[1]) === -1
+      && h14.proposed_term_ids.indexOf(dIds[2]) !== -1, JSON.stringify(h14 && h14.proposed_term_ids));
+  }
 
   // ---- pure read: the leg never writes the hub ------------------------------------------------------------------
   const ctxSrc = fs.readFileSync(path.join(ROOT, 'lib', 'mcp', 'tools', 'context.cjs'), 'utf8');
