@@ -18,6 +18,8 @@
  *        and requiring them adds no process listener.
  *   X2   414-06: CHECKS holds the 7 design 3.3 ids, in order, with the design 3.3 budgets.
  *   X3   414-06: each of the 3 scripts as a CLI gives the BASE_414 stdout and exit code (room-md, dev-file, room-binary).
+ *   D1   414-07: hooks.json has exactly one PostToolUse dispatcher entry (Write|Edit|MultiEdit, timeout 15, no async key).
+ *   D2   414-07: each of the 7 write scripts is in CHECKS once and no PostToolUse entry names one directly.
  *
  * Fixture rooms only (Canon Part 8): HOME and the rooms home are temp folders, the Brain URL is a
  * dead loopback port. Output "PASS <ID>: <text>" or "FAIL <ID>: <text> -- <why>"; exit 1 on any FAIL.
@@ -307,6 +309,7 @@ async function main() {
   });
 
   await legs414x06(disp);
+  await legs414x07(disp);
 }
 
 
@@ -363,6 +366,34 @@ async function legs414x06(d) {
       }
     }
     assert.ok(emitted >= 3, 'only ' + emitted + ' runs printed an advisory');
+  });
+}
+
+// 414-07: the PostToolUse write path is one hooks.json entry for the dispatcher (M2 wiring, design 3.3).
+async function legs414x07(d) {
+  const WRITE_SCRIPTS = ['post-write', 'frontmatter-schema-validator', 'async-artifact-auto-commit', 'memory-completion-detector',
+    'auto-explore-fingerprint', 'gsd-artifact-graph-hook', 'memory-artifact-graph-hook'];
+  const post = () => JSON.parse(fs.readFileSync(path.join(REPO, 'hooks', 'hooks.json'), 'utf8')).hooks.PostToolUse || [];
+  const cmds = (e) => (e.hooks || []).map((h) => String(h.command || ''));
+
+  await leg('D1', 'hooks.json has exactly one PostToolUse dispatcher entry: Write|Edit|MultiEdit, timeout 15, no async key', () => {
+    const hits = post().filter((e) => cmds(e).some((c) => c.indexOf('posttool-write-dispatch.cjs') !== -1));
+    assert.equal(hits.length, 1, 'dispatcher entries: ' + hits.length);
+    assert.equal(hits[0].matcher, 'Write|Edit|MultiEdit');
+    assert.equal(hits[0].hooks.length, 1);
+    const h = hits[0].hooks[0];
+    assert.equal(h.command, 'node "${CLAUDE_PLUGIN_ROOT}/scripts/posttool-write-dispatch.cjs"');
+    assert.equal(h.timeout, 15);
+    assert.ok(!Object.prototype.hasOwnProperty.call(h, 'async'), 'the dispatcher entry has an async key');
+  });
+
+  await leg('D2', 'each of the 7 write scripts is in CHECKS once and no PostToolUse entry names one directly', () => {
+    if (!d) throw new Error('scripts/posttool-write-dispatch.cjs is missing');
+    for (const n of WRITE_SCRIPTS) {
+      assert.equal(d.CHECKS.filter((c) => c.id === n).length, 1, n + ' in CHECKS');
+      const direct = post().filter((e) => cmds(e).some((c) => c.indexOf('scripts/' + n + '.cjs') !== -1 || /run-hook\.cmd"?\s+/.test(c) && c.split(/\s+/).pop() === n));
+      assert.equal(direct.length, 0, n + ' is still named by a PostToolUse entry');
+    }
   });
 }
 
