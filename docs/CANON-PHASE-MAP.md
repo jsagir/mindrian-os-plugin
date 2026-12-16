@@ -3,7 +3,7 @@
 Authoritative mapping of Mindrian Canon parts to implementing phases.
 Past reach (shipped) and future reach (planned) in one view.
 
-Canon reference: docs/MINDRIAN-CANON.md (v1.34)
+Canon reference: docs/MINDRIAN-CANON.md (v1.35)
 
 ---
 
@@ -539,6 +539,7 @@ The instrument-before-steel milestone: canon entry 31 (Phase 180) welded the two
 | v1.32         | TBD      | 2026-12-16 | Phase 415-room-agents-md-hub-and-ontology-md Plan 01 (canon_parts 4, 8, 9): Appendix D entry 50 (DRAFT pending Canon Custodian signature; owner ruling 9 as the gate) declares EVIDENCES, DEPENDS_ON, ASSUMES, BELONGS_TO and REVERSE_SALIENT in ALLOWED_EDGE_TYPES; the direction contract; the BELONGS_TO endpoint rule (Artifact to Section, invalid_edge_endpoint otherwise; regenerable on rebuild; room lineage stays NESTED_WITHIN; entries 22 and 23 amended in part); the Brain ingestion exclusion of the five types; owner ruling 10 keeps the D-03 floor; entry 44 unchanged; entry 31 released by owner authority. Part 4 prose names the five types. Header and footer both read v1.32. |
 | v1.33         | TBD      | 2026-12-16 | Phase 415-room-agents-md-hub-and-ontology-md Plan 12 (canon_parts 8, 9): Appendix D entry 51 (DRAFT pending Canon Custodian signature; owner rulings 6, 7 and 8 as the gate) adds bias to TRUTH_CLAIM_TYPES (a room bias is proposed until a human confirms it; CONCERNS may_distort edges to the claims and decisions it may distort) and names concept as a room term record, not a truth claim, confirmed only by a human gate answer; the Part 8 lexicon records a bias name as room_term and its text as claim; entry 31 released by owner authority. Part 9 names bias and entry 51. Header and footer both read v1.33. |
 | v1.34         | TBD      | 2026-12-17 | Phase 412-use-the-re-ordered-theo-activate-the-canon-entry-45-job-key Plan 20 (canon_parts 6, 8, 9, 11, 12): entry 45 Amendment 1 activated by the owner's signature on the Phase 412 evidence pack (owner as Canon Custodian, 2026-12-17; Theo release sha b365daea5fc9bf94624a37a76eb8b61156d45225); the entry 45 heading reads ACTIVE for Amendment 1 from 2026-12-17 and the Amendment 1 heading reads ACTIVE 2026-12-17; data/part8-activations.json job_key_channel true, words_leg false; entry 48 unchanged, pending counsel. Header and footer both read v1.34. |
+| v1.35         | TBD      | 2026-12-17 | Owner signature as Canon Custodian, 2026-12-17 (canon_parts 8, 9): Appendix D entries 49 (Part 8 runtime guard records and discloses) and 51 (Part 9 node types bias and concept) marked SIGNED and ACTIVE from 2026-12-17. Entry 50 stays DRAFT (not selected). Entry 48 stays pending counsel. No other text change. |
 
 ---
 

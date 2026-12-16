@@ -233,7 +233,7 @@ test('X8: entry 49 records the owner rulings of 2026-12-15 and the code that enf
   const i48 = appendixD.search(/^48\. \*\*/m);
   const i49 = appendixD.search(/^49\. \*\*/m);
   assert.ok(i48 !== -1 && i49 > i48, 'entry 49 comes after entry 48');
-  assert.ok(entry49.includes(DRAFT_LINE), 'entry 49 carries the draft line');
+  assert.ok(entry49.includes('SIGNED by the owner as Canon Custodian on 2026-12-17; ACTIVE from 2026-12-17') && !entry49.includes(DRAFT_LINE), 'entry 49 is signed and active (owner, 2026-12-17)');
   for (const quote of ['"do not block anything"', '"Part 8 cannot supersede the Mindrian world"', '"the Brain stores nothing"']) {
     assert.equal(count(entry49, quote), 1, 'entry 49 quotes ' + quote + ' once');
   }

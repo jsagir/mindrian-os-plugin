@@ -155,7 +155,7 @@ check('F3 entry 51 names owner rulings 6, 7 and 8', () => {
   assert.ok(/owner rulings 6, 7 and 8/.test(entry51));
 });
 check('F3 entry 51 states it is DRAFT', () => {
-  assert.ok(/DRAFT pending Canon Custodian signature/.test(entry51));
+  assert.ok(/SIGNED by the owner as Canon Custodian on 2026-12-17; ACTIVE from 2026-12-17/.test(entry51) && !/DRAFT pending Canon Custodian signature/.test(entry51));
 });
 check('F3 entry 51 names the lexicon kinds room_term and claim', () => {
   assert.ok(/room_term/.test(entry51) && /\bclaim\b/.test(entry51) && /lexicon/.test(entry51));

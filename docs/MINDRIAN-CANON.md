@@ -1,6 +1,6 @@
 # Mindrian Canon
 
-Version: 1.34
+Version: 1.35
 Date: 2026-12-17
 Status: Active
 Author: Jonathan Sagir with Claude-as-Larry
@@ -919,7 +919,7 @@ This canon was forged in conversation between Jonathan Sagir (founder) and Claud
 
 49. **Part 8 at runtime: the plugin guard records and discloses, it does not stop a request (owner rulings 2026-12-15, owner as Canon Custodian).**
 
-    DRAFT pending Canon Custodian signature (plan 412-20)
+    SIGNED by the owner as Canon Custodian on 2026-12-17; ACTIVE from 2026-12-17
 
     *Rulings.* On 2026-12-15 the owner ruled, in the owner's own words: "do not block anything", and "Part 8 cannot supersede the Mindrian world". This entry writes the rulings into the canon text so that the canon matches how the code behaves. The Part 8 boundary stays the rule for what the plugin may send to the Brain. These rulings decide what the plugin does at runtime when a request does not meet that rule: it sends the request and records it.
 
@@ -947,7 +947,7 @@ This canon was forged in conversation between Jonathan Sagir (founder) and Claud
 
 51. **Part 9 node types bias and concept (owner rulings 6, 7 and 8, 2026-12-16).**
 
-    DRAFT pending Canon Custodian signature
+    SIGNED by the owner as Canon Custodian on 2026-12-17; ACTIVE from 2026-12-17
 
     *Ruling.* Owner rulings 6, 7 and 8 of 2026-12-16 (Phase 415, room AGENTS.md hub and ONTOLOGY.md): biases and concepts are first-class kinds of the room (ruling 6); the room records its own biases, linked to the claims and decisions they may distort, and each bias stays proposed until the owner confirms it on a card (ruling 7); the room's concepts are confirmed by the owner on a batch term card (ruling 8).
 
@@ -1013,6 +1013,6 @@ The navigator always decides.
 
 ---
 
-_Mindrian Canon v1.34 - MindrianOS Plugin_
+_Mindrian Canon v1.35 - MindrianOS Plugin_
 
 _Version history is maintained inline in docs/CANON-PHASE-MAP.md (Version history table)._
