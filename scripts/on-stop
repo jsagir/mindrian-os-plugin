@@ -503,7 +503,6 @@ fi
 # LOCAL-only (Canon Part 8): never references Brain endpoints.
 STOP_SUMMARY_LINE=""
 if [ -n "${ROOM_DIR:-}" ] && [ -d "${ROOM_DIR}" ]; then
-  ROOM_SLUG=$(basename "${ROOM_DIR}" 2>/dev/null || echo "unknown")
   STOP_SM=$(env ROOM_DIR_ENV="${ROOM_DIR}" PLUGIN_ROOT_ENV="${PLUGIN_ROOT}" node -e '
     "use strict";
     try {

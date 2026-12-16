@@ -99,7 +99,7 @@ const ZERO_SCORE_GATE_MIN_TOKENS = (function () {
   return n;
 })();
 
-const { STOP_WORDS, tokenize } = require('../lib/core/intent/stop-words.cjs');
+const { tokenize } = require('../lib/core/intent/stop-words.cjs');
 
 // Brand / boilerplate STOP-SET (2026-06-28 fix). Product-branded and paste-chrome
 // tokens are credited by scoreRoom as if they were real room-name or entity
@@ -213,8 +213,8 @@ const strictModeMod = require(
 // (this script's Phase 91 nav convention) to MINDRIAN_ROOMS_HOME (the
 // chokepoint's convention) so existing call sites + test fixtures that
 // set MINDRIAN_ROOMS_ROOT continue to work without modification. Local
-// helpers activeRoomFromRegistry + registeredRoomNames + readRegistry +
-// resolveRoomsRootForNav are PRESERVED because they are consumed
+// helpers activeRoomFromRegistry + registeredRoomNames + readRegistry
+// are PRESERVED because they are consumed
 // elsewhere in this script for scope-matching at multiple call sites.
 // RCA resolve-active-room-cross-session-bleed (D1): resolveActiveRoomDir is
 // MACHINE-WIDE by design ("which room is active on this machine"). Using it as
@@ -1076,7 +1076,6 @@ function shouldSkipReachPenalties(elapsedMs) {
     && elapsedMs >= NAV_HARD_TIMEOUT_MS;
 }
 const TRACE_ROTATE_AT = 50;
-const TRACE_KEEP_AFTER_ROTATE = 40;
 
 function resolveActiveSectionPathForRoom(roomDir) {
   if (!roomDir) return null;
@@ -1153,19 +1152,6 @@ function focusSectionSlug(roomDb, navigationMod, roomDir, sessionId) {
 function sectionForSelector(roomDir, sectionPath, elapsedMs) {
   if (shouldSkipReachPenalties(elapsedMs)) return undefined;
   return sectionSlugForEngine(roomDir, sectionPath);
-}
-
-function resolveRoomsRootForNav() {
-  // Wider env-var acceptance than Phase 83 resolveMindrianRoomsRoot. The Phase
-  // 91 hot path accepts either MINDRIAN_ROOMS_HOME or MINDRIAN_ROOMS_ROOT so
-  // tests + bash + node converge on the same fixture without divergent env
-  // conventions. 260917-dia (Task C): the shared roomsHomeEnv() resolver
-  // already applies the HOME-then-ROOT precedence; this collapses the prior
-  // two separate existsSync checks (ROOT then HOME) into one existsSync check
-  // on whichever value roomsHomeEnv() picks.
-  const envValue = roomsHomeEnv();
-  if (envValue && fs.existsSync(envValue)) return envValue;
-  return resolveMindrianRoomsRoot();
 }
 
 function resolveActiveRoomDir() {
@@ -3154,7 +3140,6 @@ function emitBindingGate(args) {
   const a = (args && typeof args === 'object') ? args : {};
   const best = a.best;
   const scored = Array.isArray(a.scored) ? a.scored : [];
-  const sealedRooms = Array.isArray(a.sealedRooms) ? a.sealedRooms : [];
   const roomDir = a.roomDir;
   const sessionId = a.sessionId;
   // 260917-dia (Task B): the off-scope bound primary, when the caller resolved
