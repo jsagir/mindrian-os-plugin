@@ -247,6 +247,130 @@ check('K6 a bias write opens no network path', () => {
 });
 
 // ---------------------------------------------------------------- T legs (415-13)
+//
+// The bias_propose tool, called through its captured handler on a stub server
+// (the tests/test-276-claim-write-primitive.cjs harness). The rooms home is a
+// fresh empty folder, so no real registry can redirect a write. The bound room
+// is the server's configured room (ctx.fallbackRoomDir, source boot-fallback).
+
+const BIAS_TOOL_PATH = path.join(REPO_ROOT, 'lib', 'mcp', 'tools', 'bias.cjs');
+let tHarness = null;
+function tSetup() {
+  if (tHarness) return tHarness;
+  process.env.MINDRIAN_MCP_FIRST = 'all';
+  process.env.MINDRIAN_ROOMS_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'phase-415-bias-roomshome-'));
+  delete process.env.CLAUDE_ACTIVE_ROOM;
+  const roomDir = fs.mkdtempSync(path.join(os.tmpdir(), 'phase-415-bias-tool-'));
+  const db = openRoomDb(roomDir);
+  try { seedTargets(db); } finally { closeRoomDb(db); }
+  const mod = require(BIAS_TOOL_PATH);
+  function capture(ctx) {
+    const tools = new Map();
+    const stub = {
+      tool: (name, _d, schema, handler) => tools.set(name, { schema, handler }),
+      registerTool: (name, config, handler) => tools.set(name, { config: config || {}, handler }),
+    };
+    mod.register(stub, ctx);
+    return tools;
+  }
+  const bound = capture({ fallbackRoomDir: roomDir, pluginRoot: REPO_ROOT, surface: 'cli' });
+  const unbound = capture({ fallbackRoomDir: path.join(roomDir, 'no-such-room'), pluginRoot: REPO_ROOT, surface: 'cli' });
+  tHarness = { mod, roomDir, bound, unbound };
+  return tHarness;
+}
+async function callBias(tools, params, sessionId) {
+  const reg = tools.get('bias_propose');
+  assert.ok(reg, 'bias_propose registered');
+  const raw = await reg.handler(params, { sessionId: sessionId });
+  const text = raw && raw.content && raw.content[0] && raw.content[0].text;
+  return { raw, text, result: text ? JSON.parse(text) : null };
+}
+function withRoomDb(roomDir, fn) {
+  const db = openRoomDb(roomDir);
+  try { return fn(db); } finally { closeRoomDb(db); }
+}
+const TOOL_PARAMS = {
+  name: 'Anchoring on the first clinic quote',
+  text: 'The team prices every clinic from the first quote it heard in the Haifa pilot.',
+  source: 'framework_run',
+  concerns: ['claim:pilot-works'],
+};
+
+check('T1 the connectors export has one bias_propose row with hitl_shape none', () => {
+  const { mod } = tSetup();
+  assert.ok(Array.isArray(mod.connectors));
+  assert.equal(mod.connectors.length, 1);
+  const row = mod.connectors[0];
+  assert.equal(row.tool, 'bias_propose');
+  assert.equal(row.surface, 'bias_propose');
+  assert.equal(row.connector, 'mcp-tool');
+  assert.equal(row.hitl_shape, 'none');
+  assert.equal(row.hitl_why, 'proposes only; confirmation is a gate card');
+});
+
+check('T2 a bound room gets a proposed bias and its CONCERNS edge', async () => {
+  const { bound, roomDir } = tSetup();
+  const { raw, result } = await callBias(bound, TOOL_PARAMS, 'session-415-13-t2');
+  assert.ok(!raw.isError, JSON.stringify(result));
+  assert.equal(result.ok, true, JSON.stringify(result));
+  assert.equal(result.review_status, 'proposed');
+  assert.ok(typeof result.node_id === 'string' && result.node_id.startsWith('bias:'), result.node_id);
+  assert.deepEqual(result.concerns, ['claim:pilot-works']);
+  assert.equal(result.confirm_with, 'gate_render subject_node_id');
+  withRoomDb(roomDir, (db) => {
+    const row = db.prepare('SELECT type, review_status FROM nodes WHERE id = ?').get(result.node_id);
+    assert.ok(row, 'the bias node exists');
+    assert.equal(row.type, 'bias');
+    assert.equal(row.review_status, 'proposed');
+    const e = db.prepare("SELECT 1 AS x FROM edges WHERE type = 'CONCERNS' AND source = ? AND target = 'claim:pilot-works'").get(result.node_id);
+    assert.ok(e, 'the CONCERNS edge exists');
+  });
+});
+
+check('T3 an unbound session is refused and nothing is written', async () => {
+  const { unbound, roomDir } = tSetup();
+  const before = withRoomDb(roomDir, (db) => countNodes(db, 'bias'));
+  const r1 = await callBias(unbound, Object.assign({}, TOOL_PARAMS, { name: 'Unbound bias attempt' }), 'session-415-13-t3');
+  assert.equal(r1.result.ok, false, JSON.stringify(r1.result));
+  assert.equal(r1.result.reason, 'no_bound_room');
+  assert.equal(r1.raw.isError, true);
+  const r2 = await callBias(unbound, Object.assign({}, TOOL_PARAMS, { name: 'No session bias attempt' }), undefined);
+  assert.equal(r2.result.ok, false, JSON.stringify(r2.result));
+  assert.equal(fs.existsSync(path.join(roomDir, 'no-such-room')), false, 'no room folder was created');
+  const after = withRoomDb(roomDir, (db) => countNodes(db, 'bias'));
+  assert.equal(after, before, 'no bias written');
+});
+
+check('T4 an Artifact target is refused invalid_concerns_target', async () => {
+  const { bound } = tSetup();
+  const { raw, result } = await callBias(bound, Object.assign({}, TOOL_PARAMS, {
+    name: 'Artifact target bias', concerns: ['artifact:pilot-notes'],
+  }), 'session-415-13-t4');
+  assert.equal(result.ok, false, JSON.stringify(result));
+  assert.equal(result.reason, 'invalid_concerns_target');
+  assert.equal(result.detail, 'artifact:pilot-notes');
+  assert.equal(raw.isError, true);
+});
+
+check('T5 the input schema keys are exactly the six bias fields', () => {
+  const { bound } = tSetup();
+  const reg = bound.get('bias_propose');
+  const schema = reg.config.inputSchema;
+  const shape = schema && schema.shape ? schema.shape : schema;
+  assert.deepEqual(Object.keys(shape).sort(), ['concerns', 'name', 'source', 'sourced_from', 'text', 'warning_sign']);
+  assert.equal(Object.prototype.hasOwnProperty.call(shape, 'review_status'), false);
+  assert.equal(Object.prototype.hasOwnProperty.call(shape, 'resolved'), false);
+});
+
+check('T6 the success reply never says confirmed', async () => {
+  const { bound } = tSetup();
+  const { text, result } = await callBias(bound, Object.assign({}, TOOL_PARAMS, {
+    name: 'Survivor bias in the clinic list',
+    text: 'The clinic list only holds clinics that answered the first survey.',
+  }), 'session-415-13-t6');
+  assert.equal(result.ok, true, JSON.stringify(result));
+  assert.equal(/confirmed/i.test(text), false, text);
+});
 
 runAll().then(() => {
   console.log('');
