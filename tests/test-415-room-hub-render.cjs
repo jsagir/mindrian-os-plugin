@@ -234,11 +234,17 @@ leg('P6 the eight kinds render yes or none yet (unknown without room.db); no dig
     const m = out[k].block.match(DIGIT_AFTER_KIND);
     check(!m, k + ' has a digit after a kind name: ' + (m && m[0]));
   }
-  // A resolved challenge does not count.
+  // Plan 415-15 (design section 10): a resolved challenge counts only when resolved_by names a gate
+  // decision node with a SOURCED_FROM edge to the assumption; a bare resolved word keeps it open.
   const r2 = F.bornRoom('p6b');
   F.seedAssumptionNode(r2.roomDir, 'assumption:p6b');
   F.seedClaim(r2.roomDir, 'claim:p6b', 'fact');
   F.seedEdge(r2.roomDir, 'claim:p6b', 'assumption:p6b', 'INVALIDATES', { relation: 'revise', resolved: 'kept' });
+  eq(kindRows(renderBoth(r2.roomDir).ontology.block)['Assumption to change'], 'yes', 'a resolved word without resolved_by');
+  F.withDb(r2.roomDir, (db) => require(path.join(ROOT, 'lib', 'core', 'node-insert.cjs')).insertNode(db, 'decision:gate:p6b', 'decision',
+    JSON.stringify({ text: 'Synthetic decision' }), { epistemic_type: 'decision', source_path: 'gate:p6b' }));
+  F.seedEdge(r2.roomDir, 'decision:gate:p6b', 'assumption:p6b', 'SOURCED_FROM', { relation: 'sourced_from' });
+  F.seedEdge(r2.roomDir, 'claim:p6b', 'assumption:p6b', 'INVALIDATES', { relation: 'revise', resolved: 'kept', resolved_by: 'decision:gate:p6b' });
   eq(kindRows(renderBoth(r2.roomDir).ontology.block)['Assumption to change'], 'none yet', 'resolved challenge');
   const none = hub().readHubInputs(path.join(r2.iso.home, 'no-such-room'));
   eq(none.dbReadable, false, 'dbReadable without room.db');
