@@ -45,7 +45,7 @@
     {
       "id": "write-scope-check",
       "rule": "A write lands only in the session's bound room; cross-room writes are rejected.",
-      "mechanism": "hooks/run-hook.cmd write-scope-check",
+      "mechanism": "scripts/write-scope-check.cjs",
       "hook_event": "PreToolUse",
       "policy_file": null,
       "rung_today": null,

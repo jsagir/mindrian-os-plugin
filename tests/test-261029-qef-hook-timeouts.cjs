@@ -140,8 +140,28 @@ const P367 = {
     { event: 'PostToolUse', sub: 'card-answer-ledger.cjs', timeout: 3 },
   ],
 };
+// Phase 414 plan 07 (2026-12-16, M2 wiring and M5): the 7 PostToolUse write hooks run in one dispatcher
+// process (scripts/posttool-write-dispatch.cjs CHECKS), and the write-scope guard runs node direct (no
+// run-hook.cmd or bash step). P414 records the change against the base count: 7 entries removed, 1 added.
+const P414 = {
+  removed: [
+    { event: 'PostToolUse', sub: 'run-hook.cmd" post-write' },
+    { event: 'PostToolUse', sub: 'frontmatter-schema-validator.cjs' },
+    { event: 'PostToolUse', sub: 'async-artifact-auto-commit.cjs' },
+    { event: 'PostToolUse', sub: 'memory-completion-detector.cjs' },
+    { event: 'PostToolUse', sub: 'auto-explore-fingerprint.cjs' },
+    { event: 'PostToolUse', sub: 'gsd-artifact-graph-hook.cjs' },
+    { event: 'PostToolUse', sub: 'memory-artifact-graph-hook.cjs' },
+  ],
+  added: [
+    { event: 'PostToolUse', sub: 'posttool-write-dispatch.cjs', timeout: 15 },
+  ],
+  command: [
+    { event: 'PreToolUse', sub: 'run-hook.cmd" write-scope-check', to: 'node "${CLAUDE_PLUGIN_ROOT}/scripts/write-scope-check.cjs"' },
+  ],
+};
 const EXPECTED = 46 - P385.removed.length - P389.removed.length + P386.added.length + P370.added.length + P40021.added.length
-  - P4005.removed.length + P4005.added.length + P367.added.length;
+  - P4005.removed.length + P4005.added.length + P367.added.length - P414.removed.length + P414.added.length;
 
 let failed = 0;
 function check(name, fn) {
@@ -177,19 +197,15 @@ const TABLE = [
   ['Stop', 'check-voice-style.cjs', 5],
   ['Stop', 'ambient-stop.cjs', 5],
   ['SessionEnd', 'session-end-presence.cjs', 3],
-  ['PreToolUse', 'run-hook.cmd" write-scope-check', 3],
+  // Phase 414 plan 07: write-scope-check runs node direct (M5).
+  ['PreToolUse', 'scripts/write-scope-check.cjs"', 3],
   ['PreToolUse', 'part8-egress-guard-hook.cjs', 5],
   ['PreToolUse', 'card-before-answer-hook.cjs', 3],
   ['PreToolUse', 'web-credential-guard-hook.cjs', 5],
   ['PreToolUse', 'review-contract-hook.cjs', 3],
   ['PreToolUse', 'persona-reader-search-guard-hook.cjs', 5],
-  ['PostToolUse', 'run-hook.cmd" post-write', 5],
-  ['PostToolUse', 'frontmatter-schema-validator.cjs', 5],
-  ['PostToolUse', 'async-artifact-auto-commit.cjs', 5],
-  ['PostToolUse', 'memory-completion-detector.cjs', 5],
-  ['PostToolUse', 'auto-explore-fingerprint.cjs', 5],
-  ['PostToolUse', 'gsd-artifact-graph-hook.cjs', 5],
-  ['PostToolUse', 'memory-artifact-graph-hook.cjs', 5],
+  // Phase 414 plan 07 (M2 wiring): the 7 write rows (each 5) became one dispatcher row, 15.
+  ['PostToolUse', 'posttool-write-dispatch.cjs', 15],
   ['PostToolUse', 'query-efficiency-telemetry.cjs', 3],
   ['PostToolUse', 'brain-response-sanitize-hook.cjs', 5],
   ['PostToolUse', 'card-answer-ledger.cjs', 3],
@@ -237,7 +253,7 @@ check('A1 shape: only timeout and onFailure differ from ' + BASE_SHA, () => {
   const base = JSON.parse(r.stdout);
   // Apply the deliberate Phase 385, Phase 389, plan 392-06 and plan 400.4-10 changes
   // (P385, P389, P392, P4004) to the base before the comparison.
-  const removedAll = P385.removed.concat(P389.removed);
+  const removedAll = P385.removed.concat(P389.removed).concat(P414.removed);
   for (const ev of Object.keys(base.hooks || {})) {
     base.hooks[ev] = (base.hooks[ev] || []).filter((group) => !(group.hooks || []).some((h) =>
       removedAll.some((x) => x.event === ev && typeof h.command === 'string' && h.command.indexOf(x.sub) !== -1)));
@@ -247,7 +263,7 @@ check('A1 shape: only timeout and onFailure differ from ' + BASE_SHA, () => {
           group.matcher = m.to;
         }
       }
-      for (const c of P4004.command) {
+      for (const c of P4004.command.concat(P414.command)) {
         if (c.event !== ev) continue;
         for (const h of group.hooks || []) {
           if (typeof h.command === 'string' && h.command.indexOf(c.sub) !== -1) h.command = c.to;
@@ -257,7 +273,7 @@ check('A1 shape: only timeout and onFailure differ from ' + BASE_SHA, () => {
   }
   // Plan 386-36, plan 370-06 and plan 367-04: take the deliberate additions (P386, P370, P367) out of the
   // current document before the comparison, because the base commit does not hold them.
-  const addedAll = P386.added.concat(P370.added).concat(P40021.added).concat(P367.added);
+  const addedAll = P386.added.concat(P370.added).concat(P40021.added).concat(P367.added).concat(P414.added);
   const current = JSON.parse(JSON.stringify(doc));
   for (const ev of Object.keys(current.hooks || {})) {
     current.hooks[ev] = (current.hooks[ev] || []).filter((group) => !(group.hooks || []).some((h) =>

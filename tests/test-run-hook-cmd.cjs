@@ -20,14 +20,19 @@
  *
  *   1. Linux/macOS CI: invoke tests/fixtures/cmd-shim.sh which does a
  *      structural check of the three required patterns and then behaviorally
- *      executes scripts/write-scope-check with the same exit-propagation
- *      contract. Asserts exit code 2 and a block message on stderr for a
- *      cross-room Write payload.
+ *      executes a probe hook (Phase 414: exit2-probe) with the same exit-propagation
+ *      contract. Asserts exit code 2 and the probe line on stderr, and exit 0
+ *      for the exit-0 probe.
  *
- *   2. Windows (win32): spawn cmd.exe /c hooks\run-hook.cmd write-scope-check
- *      with the same payload. Asserts exit code 2 and the block message.
+ *   2. Windows (win32): spawn cmd.exe /c hooks\run-hook.cmd exit2-probe
+ *      with the same payload. Asserts the same exit codes.
  *
  *   3. Exotic CI with neither cmd.exe nor bash: SKIP with an explicit reason.
+ *
+ * Phase 414 plan 07 (2026-12-16): write-scope-check now runs through node directly
+ * (hooks.json), and the bash wrapper scripts/write-scope-check is gone. The exit-code
+ * contract of run-hook.cmd is now probed with tests/fixtures/414/exit2-probe (exits 2)
+ * and an exit-0 probe, both copied into a temp plugin tree with run-hook.cmd.
  *
  * Constraints: CJS only, no new runtime deps, no em-dashes, skip-gated so
  * non-Windows CI stays green. Registered in lib/memory/run-feynman-tests.cjs.
@@ -107,30 +112,20 @@ function verifyCmdFileIntact() {
 }
 
 // ---------------------------------------------------------------------------
-// Build an isolated MindrianRooms fixture so the test does not depend on the
-// developer's real registry.
+// Build a temp plugin tree: hooks/run-hook.cmd plus scripts/exit2-probe and
+// scripts/exit0-probe (Phase 414 plan 07).
 // ---------------------------------------------------------------------------
 
-function buildRoomsFixture() {
+function buildProbeTree() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mos-85-04-'));
-  const roomsRoot = path.join(tmp, 'MindrianRooms');
-  fs.mkdirSync(path.join(roomsRoot, 'room-a'), { recursive: true });
-  fs.mkdirSync(path.join(roomsRoot, 'room-b'), { recursive: true });
-  fs.mkdirSync(path.join(roomsRoot, '.rooms'), { recursive: true });
-  fs.writeFileSync(
-    path.join(roomsRoot, '.rooms', 'registry.json'),
-    JSON.stringify({ active: 'room-a' })
-  );
-  return { tmp, roomsRoot };
-}
-
-function crossRoomPayload(roomsRoot) {
-  return JSON.stringify({
-    tool_name: 'Write',
-    tool_input: {
-      file_path: path.join(roomsRoot, 'room-b', 'leak.md')
-    }
-  });
+  fs.mkdirSync(path.join(tmp, 'hooks'), { recursive: true });
+  fs.mkdirSync(path.join(tmp, 'scripts'), { recursive: true });
+  fs.copyFileSync(CMD_FILE, path.join(tmp, 'hooks', 'run-hook.cmd'));
+  fs.copyFileSync(PROBE, path.join(tmp, 'scripts', 'exit2-probe'));
+  fs.writeFileSync(path.join(tmp, 'scripts', 'exit0-probe'), '#!/usr/bin/env bash\ncat >/dev/null\nexit 0\n');
+  fs.chmodSync(path.join(tmp, 'scripts', 'exit2-probe'), 0o755);
+  fs.chmodSync(path.join(tmp, 'scripts', 'exit0-probe'), 0o755);
+  return { tmp };
 }
 
 function rmrf(p) {
@@ -143,20 +138,22 @@ function rmrf(p) {
 // Runners: one for Windows (real cmd.exe), one for everything else (bash shim).
 // ---------------------------------------------------------------------------
 
-function runViaShim(roomsRoot, payload) {
-  return spawnSync('bash', [SHIM, CMD_FILE, 'write-scope-check'], {
+// Phase 414 plan 07: a temp plugin tree holds run-hook.cmd and the two probes.
+const PROBE = path.join(REPO_ROOT, 'tests', 'fixtures', '414', 'exit2-probe');
+
+function runViaShim(tree, hook, payload) {
+  return spawnSync('bash', [SHIM, path.join(tree, 'hooks', 'run-hook.cmd'), hook], {
     input: payload,
-    env: Object.assign({}, process.env, { MINDRIAN_ROOMS_ROOT: roomsRoot }),
+    env: process.env,
     encoding: 'utf8'
   });
 }
 
-function runViaCmdExe(roomsRoot, payload) {
-  const relCmd = path.relative(REPO_ROOT, CMD_FILE);
-  return spawnSync('cmd.exe', ['/c', relCmd, 'write-scope-check'], {
-    cwd: REPO_ROOT,
+function runViaCmdExe(tree, hook, payload) {
+  return spawnSync('cmd.exe', ['/c', path.join('hooks', 'run-hook.cmd'), hook], {
+    cwd: tree,
     input: payload,
-    env: Object.assign({}, process.env, { MINDRIAN_ROOMS_ROOT: roomsRoot }),
+    env: process.env,
     encoding: 'utf8'
   });
 }
@@ -199,58 +196,43 @@ if (!onWindows && !canUseBash) {
   skip('bash not available on this non-Windows host');
 }
 
-const fixture = buildRoomsFixture();
+const fixture = buildProbeTree();
 try {
-  const payload = crossRoomPayload(fixture.roomsRoot);
+  const payload = JSON.stringify({ tool_name: 'Write', tool_input: { file_path: 'probe.md' } });
   const result = onWindows && canUseCmd
-    ? runViaCmdExe(fixture.roomsRoot, payload)
-    : runViaShim(fixture.roomsRoot, payload);
+    ? runViaCmdExe(fixture.tmp, 'exit2-probe', payload)
+    : runViaShim(fixture.tmp, 'exit2-probe', payload);
 
   if (result.error) {
-    fail('cross-room Write invocation succeeded', String(result.error));
+    fail('exit2-probe invocation succeeded', String(result.error));
   } else {
     if (result.status === 2) {
-      ok('cross-room Write payload exits with code 2 (blocked)');
+      ok('exit2-probe exits with code 2 through run-hook.cmd');
     } else {
       fail(
-        'cross-room Write payload exits with code 2 (blocked)',
+        'exit2-probe exits with code 2 through run-hook.cmd',
         'got exit ' + result.status + ', stdout=' + JSON.stringify(result.stdout) +
         ', stderr=' + JSON.stringify(result.stderr)
       );
     }
-    // write-scope-check.cjs emits the block message on stderr; accept either
-    // stream so the test is resilient to future stream reshuffles.
     const combined = (result.stdout || '') + (result.stderr || '');
-    if (combined.indexOf('Blocked: write to') !== -1) {
-      ok('block message present in hook output');
+    if (combined.indexOf('exit2-probe') !== -1) {
+      ok('probe message present in hook output');
     } else {
-      fail(
-        'block message present in hook output',
-        'neither stdout nor stderr contained "Blocked: write to", combined=' +
-        JSON.stringify(combined)
-      );
+      fail('probe message present in hook output', 'combined=' + JSON.stringify(combined));
     }
   }
 
-  // Negative control: a same-room write should be allowed (exit 0), proving
-  // the exit code propagation is wired for the happy path too, not just the
-  // block path.
-  const sameRoomPayload = JSON.stringify({
-    tool_name: 'Write',
-    tool_input: {
-      file_path: path.join(fixture.roomsRoot, 'room-a', 'allowed.md')
-    }
-  });
+  // Negative control: the exit-0 probe returns 0, so the happy path is wired too.
   const allowResult = onWindows && canUseCmd
-    ? runViaCmdExe(fixture.roomsRoot, sameRoomPayload)
-    : runViaShim(fixture.roomsRoot, sameRoomPayload);
+    ? runViaCmdExe(fixture.tmp, 'exit0-probe', payload)
+    : runViaShim(fixture.tmp, 'exit0-probe', payload);
   if (allowResult.status === 0) {
-    ok('same-room Write payload exits with code 0 (allowed)');
+    ok('exit0-probe exits with code 0 through run-hook.cmd');
   } else {
     fail(
-      'same-room Write payload exits with code 0 (allowed)',
-      'got exit ' + allowResult.status +
-      ', stderr=' + JSON.stringify(allowResult.stderr)
+      'exit0-probe exits with code 0 through run-hook.cmd',
+      'got exit ' + allowResult.status + ', stderr=' + JSON.stringify(allowResult.stderr)
     );
   }
 } finally {

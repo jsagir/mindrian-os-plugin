@@ -383,7 +383,9 @@ async function runOne(row, fixture, opts) {
 const SKIP_LIST = {
   'sessionstart-npm-reconcile.cjs': function () { return 'runs npm (150 s row)'; },
   'sessionstart-post-update-preflight.cjs': function () { return 'update path'; },
-  'async-artifact-auto-commit.cjs': function (r) { return r && r.gitOk === false ? 'the temp repository cannot be made' : null; },
+  // Phase 414 plan 07 (2026-12-16): async-artifact-auto-commit runs inside the PostToolUse write dispatcher now,
+  // so its temp-repository skip moves to the dispatcher row; the 7 replaced write rows are gone from hooks.json.
+  'posttool-write-dispatch.cjs': function (r) { return r && r.gitOk === false ? 'the temp repository cannot be made' : null; },
   'run-hook.cmd post-compact': function () {
     return COMPACTION_FIXTURE ? null : 'needs a compaction transcript; no fixture transcript of a compaction exists';
   },

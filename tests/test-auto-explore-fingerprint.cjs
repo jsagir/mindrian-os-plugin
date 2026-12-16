@@ -175,20 +175,20 @@ test('agent + fingerprint hook executable code contains ZERO ADDRESSES_PROBLEM_T
   }
 });
 
-// 10. hooks/hooks.json: valid JSON + PostToolUse Write|Edit|MultiEdit entry
-test('hooks.json is valid JSON + contains auto-explore-fingerprint entry under PostToolUse', () => {
+// 10. hooks/hooks.json: valid JSON + PostToolUse Write|Edit|MultiEdit entry.
+// Phase 414 plan 07 (2026-12-16, M2 wiring): the fingerprint hook runs as a check of the one
+// PostToolUse write dispatcher (scripts/posttool-write-dispatch.cjs CHECKS), not as its own entry.
+test('hooks.json is valid JSON + auto-explore-fingerprint runs through the PostToolUse write dispatcher', () => {
   const raw = fs.readFileSync(HOOKS_JSON, 'utf8');
   const obj = JSON.parse(raw); // throws if invalid
   assert.ok(obj.hooks);
   assert.ok(Array.isArray(obj.hooks.PostToolUse));
-  // At least one PostToolUse entry must reference auto-explore-fingerprint.cjs.
-  const flat = JSON.stringify(obj.hooks.PostToolUse);
-  assert.ok(flat.includes('auto-explore-fingerprint.cjs'));
-  // The entry must use matcher Write|Edit|MultiEdit.
   const entry = obj.hooks.PostToolUse.find((e) =>
-    Array.isArray(e.hooks) && e.hooks.some((h) => typeof h.command === 'string' && h.command.includes('auto-explore-fingerprint.cjs')));
-  assert.ok(entry, 'PostToolUse fingerprint entry must exist');
+    Array.isArray(e.hooks) && e.hooks.some((h) => typeof h.command === 'string' && h.command.includes('posttool-write-dispatch.cjs')));
+  assert.ok(entry, 'PostToolUse dispatcher entry must exist');
   assert.equal(entry.matcher, 'Write|Edit|MultiEdit');
+  const { CHECKS } = require(path.join(__dirname, '..', 'scripts', 'posttool-write-dispatch.cjs'));
+  assert.equal(CHECKS.filter((c) => c.file === 'scripts/auto-explore-fingerprint.cjs').length, 1, 'fingerprint check in CHECKS');
 });
 
 // 11. hooks/hooks.json: SessionStart preflight-auto-explore entry

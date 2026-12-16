@@ -4,7 +4,7 @@
 /**
  * Phase 83-06: Filesystem write interception (Tier 1.5) tests.
  *
- * Exercises scripts/write-scope-check end-to-end by building isolated
+ * Exercises scripts/write-scope-check.cjs end-to-end by building isolated
  * MindrianRooms fixtures, piping synthetic PreToolUse payloads on stdin,
  * and asserting exit codes and stderr content.
  *
@@ -28,7 +28,8 @@ const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 
 const REPO_ROOT = path.resolve(__dirname, '..');
-const SCRIPT = path.join(REPO_ROOT, 'scripts', 'write-scope-check');
+// Phase 414 plan 07 (2026-12-16): the bash wrapper is gone; the hook runs node on the .cjs file.
+const SCRIPT = path.join(REPO_ROOT, 'scripts', 'write-scope-check.cjs');
 const FIXTURES_ROOT = path.join('/tmp', '83-test-fixtures');
 
 fs.mkdirSync(FIXTURES_ROOT, { recursive: true });
@@ -85,7 +86,7 @@ function runHook(payload, roomsRoot, rawOverride) {
   } else {
     input = JSON.stringify(payload);
   }
-  const res = spawnSync('bash', [SCRIPT], {
+  const res = spawnSync(process.execPath, [SCRIPT], {
     env: env,
     input: input,
     encoding: 'utf8',

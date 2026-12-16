@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# tests/fixtures/414/exit2-probe (Phase 414 plan 07): the run-hook.cmd exit-code probe. Reads stdin, exits 2.
+cat >/dev/null
+echo "exit2-probe" >&2
+exit 2

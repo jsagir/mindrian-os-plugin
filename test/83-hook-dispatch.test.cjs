@@ -26,8 +26,9 @@ const HOOKS_JSON = path.join(REPO_ROOT, 'hooks', 'hooks.json');
 const tests = [];
 function test(name, fn) { tests.push({ name, fn }); }
 
-test('run-hook.cmd dispatches write-scope-check with exit 0', () => {
-  const res = spawnSync('bash', [RUN_HOOK, 'write-scope-check'], {
+// Phase 414 plan 07 (2026-12-16): write-scope-check runs through node directly, no run-hook.cmd hop.
+test('node scripts/write-scope-check.cjs with empty stdin exits 0', () => {
+  const res = spawnSync(process.execPath, [path.join(REPO_ROOT, 'scripts', 'write-scope-check.cjs')], {
     stdio: 'pipe',
   });
   assert.strictEqual(res.status, 0,
@@ -63,8 +64,8 @@ test('hooks.json has PreToolUse entry with Write|Edit|MultiEdit matcher', () => 
     'PreToolUse entry has hooks array');
   const cmd = entry.hooks[0];
   assert.strictEqual(cmd.type, 'command');
-  assert.ok(cmd.command.includes('write-scope-check'),
-    'command invokes write-scope-check');
+  assert.strictEqual(cmd.command, 'node "${CLAUDE_PLUGIN_ROOT}/scripts/write-scope-check.cjs"',
+    'command runs write-scope-check.cjs through node (Phase 414)');
   assert.strictEqual(cmd.timeout, 2000, 'timeout is 2000ms');
 });
 
@@ -83,14 +84,13 @@ test('hooks.json has UserPromptSubmit entry calling intent-classifier', () => {
   assert.strictEqual(cmd.timeout, 2000, 'timeout is 2000ms');
 });
 
-test('scripts/write-scope-check and scripts/intent-classifier are executable', () => {
-  const a = path.join(REPO_ROOT, 'scripts', 'write-scope-check');
+test('scripts/write-scope-check.cjs exists and scripts/intent-classifier is executable', () => {
+  const a = path.join(REPO_ROOT, 'scripts', 'write-scope-check.cjs');
   const b = path.join(REPO_ROOT, 'scripts', 'intent-classifier');
-  assert.ok(fs.existsSync(a), 'write-scope-check exists');
+  assert.ok(fs.existsSync(a), 'write-scope-check.cjs exists');
+  assert.ok(!fs.existsSync(path.join(REPO_ROOT, 'scripts', 'write-scope-check')), 'the bash wrapper is gone (Phase 414)');
   assert.ok(fs.existsSync(b), 'intent-classifier exists');
-  const sa = fs.statSync(a);
   const sb = fs.statSync(b);
-  assert.ok((sa.mode & 0o111) !== 0, 'write-scope-check is executable');
   assert.ok((sb.mode & 0o111) !== 0, 'intent-classifier is executable');
 });
 
