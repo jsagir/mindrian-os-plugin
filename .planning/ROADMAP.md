@@ -4701,3 +4701,14 @@ Plans:
 Plans:
 
 - [ ] TBD (run /gsd-plan-phase 414 to break down)
+
+### Phase 415: Room AGENTS.md hub and ONTOLOGY.md: generated per-room where-to-look hub and record-kind ontology (claims, facts, assumptions, biases, jobs, decisions first class), five missing edge types declared first
+
+**Goal:** [To be planned]
+**Requirements**: TBD
+**Depends on:** Phase 414
+**Plans:** 0 plans
+
+Plans:
+
+- [ ] TBD (run /gsd-plan-phase 415 to break down)

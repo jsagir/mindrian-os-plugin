@@ -37,3 +37,4 @@ Open: RELEASE-DONE from jsagi-e5 (final Theo sha) -> then the Theo lane may push
 - Read-only Render read of theo-mcp (srv-dabhg8dcqm1c73dkp7c0) on 2026-12-16: autoDeploy yes, autoDeployTrigger "commit", branch main. Not yet "After CI Checks Pass".
 - WRITER-READY: already recorded above (theo-context 83d2df0 accepts snapshot v1 or v2); the jsagi-e5 gate is met.
 - Open need: the owner sets theo-mcp Auto-Deploy to "After CI Checks Pass" in the Render dashboard (no tool can change it).
+- Render read-back 2026-12-16 (after the owner change): theo-mcp autoDeploy yes, autoDeployTrigger "checksPass", branch main, updatedAt 2026-12-16T09:23:56Z. Task 2 done.

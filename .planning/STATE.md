@@ -7719,6 +7719,7 @@ Progress: [█████████░] 86%
 | Phase 145 P03 | 12min | 2 tasks | 3 files |
 
 ### Roadmap Evolution
+- Phase 415 added (2026-12-16): room AGENTS.md hub and ONTOLOGY.md, five missing edge types declared first
 
 - Phase 397 added (2026-11-18): the translational-path panel as a mod, version one in the Desktop Code tab, promoted from SEED-148. Numbered 397 because 396 is taken on workspace/installer-four-host and 393 sits uncommitted in another tree.
 - Phase 398 added (2026-11-18): the eight Data Room stations as a mapping layer over today's sections (split out of 397 on the owner's ok, so the 200-plus files that name sections keep working).
