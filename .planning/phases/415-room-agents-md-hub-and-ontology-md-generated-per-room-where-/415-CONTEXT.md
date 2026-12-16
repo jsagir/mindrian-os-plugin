@@ -52,3 +52,9 @@ larry-extended loads the AGENTS.md hub first (full once on room open, then a sho
 ## Next
 
 EGM design (elephant RESEARCH and DESIGN, goldfish review), then /gsd-plan-phase 415. Plan 1 = the five edge types with tests.
+
+## Owner rulings added 2026-12-16 (design section 9 items)
+
+10. Verification floor: keep the D-03 ruling. After the edge types land, ASSUMES and DEPENDS_ON count toward the floor; the assumption itself stays visible as unchecked.
+11. mindrianOS room: add one `@AGENTS.md` line at the top of its CLAUDE.md and keep every other byte.
+12. Sealed rooms: never write AGENTS.md or ONTOLOGY.md into a sealed room, even when bound to it; fail closed.
