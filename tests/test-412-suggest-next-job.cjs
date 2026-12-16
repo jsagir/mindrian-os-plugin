@@ -198,6 +198,14 @@ test('SN1 (JOBK-10): room, nest, chat and goal-job-mapped nest sources', async (
   // The chat job changed no stored job: the goal job is the same after the call.
   const sel = require(path.join(REPO, 'lib', 'hmi', 'jtbd-state.cjs')).resolveSelectionJob(roomA, null);
   assert.equal(sel.id, 'find-problem', 'the chat job does not change the goal job');
+  // Codex 412-15 m2: the stored nest job is unchanged, and the next turn without job_id falls back to the room job.
+  const secJob = require(path.join(REPO, 'lib', 'core', 'section-registry.cjs')).getSectionJob('solution-design', roomA);
+  assert.equal(secJob && secJob.job_id, 'design-solution', 'the chat job does not change the stored nest job');
+  await withSeams({ room: roomA, replies: OK_REPLIES }, async () => {
+    const { p } = await pullRecorded(roomA, {});
+    assert.equal(p.nest_provenance.job_source, 'room', 'the next turn without job_id uses the room job');
+    assert.equal(p.nest_provenance.job_id, 'find-problem');
+  });
   // d) no goal state, a goal-job-mapped nest: the intent job is off the pin (a seam pin without validate-idea), so the
   // job of the mapped nest (competitive-analysis, understand-market) is used with job_source room.
   const pinDoc = JSON.parse(fs.readFileSync(PIN_FIXTURE, 'utf8'));

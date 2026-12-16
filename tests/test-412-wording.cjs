@@ -470,3 +470,36 @@ test('W10b (JOBK-16 offer): job_fit_words follow Theo\'s step order; none and st
     for (const v of Object.values(group)) if (typeof v === 'string') assert.equal(src.includes(v), false, 'a wording literal is copied: ' + v);
   }
 });
+
+// Codex 412-15 M1 and m1: real framework names and job labels can hold digits ("5 Whys", "the next 90 days",
+// "Hughes 1983"); the clauses stay digit-free. Reversed by_step rows still give Theo's chain order.
+test('W10c (JOBK-16 offer): digit-free clauses from real names; Theo\'s chain order, not the row order', async () => {
+  const bcm = require(path.join(REPO, 'lib', 'core', 'brain-client.cjs'));
+  const cr = require(path.join(REPO, 'lib', 'brain', 'chain-recommender.cjs'));
+  const chain = [{ step: 1, framework: '5 Whys Technique' }, { step: 2, framework: 'Beta Frame' }, { step: 3, framework: 'Gamma Frame' }];
+  const byStep = [
+    { step: 3, job_fit: 'serves_job', fit_source: 'canon' },
+    { step: 2, job_fit: 'none', fit_source: 'canon' },
+    { step: 1, job_fit: 'serves_job', fit_source: 'canon' },
+  ];
+  const orig = { avail: bcm.isAvailable, rc: bcm.recommendChain };
+  const offers = {};
+  bcm.isAvailable = () => true;
+  try {
+    for (const jobId of ['plan-execution', 'find-bottleneck']) {
+      bcm.recommendChain = async () => ({ tool: 'recommend_chain', grounded: true, chain, ranking: 'pedagogical',
+        nest: { status: 'ok', job_id: jobId, job_match: { basis: 'canon', by_step: byStep } } });
+      offers[jobId] = await cr.chainOfferForReach({ companions: ['brain_framework_chain:IllDefined'] },
+        { jobScope: { job_id: jobId, job_source: 'chat' }, onScope: () => {} });
+    }
+  } finally {
+    bcm.isAvailable = orig.avail;
+    bcm.recommendChain = orig.rc;
+  }
+  for (const [jobId, offer] of Object.entries(offers)) {
+    assert.equal(offer.job_fit_words.length, 2, jobId + ': two clauses');
+    assert.ok(offer.job_fit_words[0].includes('Five Whys Technique'), jobId + ': chain step 1 first, digit spelled: ' + offer.job_fit_words[0]);
+    assert.ok(offer.job_fit_words[1].includes('Gamma Frame'), jobId + ': chain step 3 second');
+    for (const c of offer.job_fit_words) assert.equal(/\d/.test(c), false, jobId + ': a digit in a clause: ' + c);
+  }
+});
