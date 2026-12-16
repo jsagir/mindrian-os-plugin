@@ -148,7 +148,8 @@ leg('B2 other pairs in the same file are not touched', () => {
   const hand = HUB_HAND.start + '\nmy notes\n' + HUB_HAND.end + '\n';
   const text = spliceBlock(hand, P, 'gen v1\n');
   const out = spliceBlock(text, P, 'gen v2\n');
-  assert.equal(readBlock(out, HUB_HAND), 'my notes\n');
+  // The one LF before the end line is the separator line break, not body bytes.
+  assert.equal(readBlock(out, HUB_HAND), 'my notes');
   assert.ok(out.endsWith(hand));
 });
 
