@@ -1,6 +1,6 @@
 # Mindrian Canon
 
-Version: 1.32
+Version: 1.33
 Date: 2026-12-16
 Status: Active
 Author: Jonathan Sagir with Claude-as-Larry
@@ -360,6 +360,8 @@ Every node in `room.db` carries a `review_status` from a closed set: `proposed |
 The human-confirm rule (role 5) applies to TRUTH-CLAIM nodes, not to every node in `room.db`. The two sets are distinct:
 
 - **Truth-claim nodes** are the set {claim, CausalClaim, assumption, decision, opportunity} - the nodes that assert something about the venture's world. They are the nodes the navigator's legitimacy rests on. Promotion of a TRUTH-CLAIM node from proposed to confirmed (or to validated) REQUIRES a human `byUser` per role 5. No agent may shortcut a truth-claim into `confirmed`.
+
+  The set also holds SyntheticExpert (Appendix D entry 24) and, from Phase 415, bias (Appendix D entry 51): a room bias is a truth-claim node, so only a human confirms or closes it; a room concept is not a truth claim and is confirmed only by a human gate answer.
 
 - **System-bookkeeping nodes** are memory_event (every `event_type`), audit, focus, and other internal navigation nodes. They record what the system DID, not what is TRUE about the venture. They MAY carry `created_by=system` and are EXEMPT from the human-confirm rule. A system-bookkeeping node carrying `review_status=confirmed` is an internal write-completed marker, not a claim of human-attributed truth.
 
@@ -775,6 +777,8 @@ See Part 9 (Memory Locality and Interpretation) for the constitution that binds 
 
 **Implementing mechanisms (Phase 275).** Layer 1 - Routing's `STATEMENT` field is substituted by `lib/core/room-skeleton-scaffold.cjs` at room-birth time, the one-sentence, always-visible purpose per section. Layer 2 - Contracts' per-section `CONTEXT.md` is written by the same file's `writeSectionContracts` function. Layer 3 - Reference's `references/` factory directory is written by `writeReferenceDocs` and registered as a structural (non-section) directory in `lib/core/section-registry.cjs`. Layers 0 and 4 carry no new citation here; the five Layer-to-Part mappings above stay byte-identical.
 
+**Room hub files (Phase 415).** AGENTS.md is the agent router of a room: it points to ROOM.md and the nests. ROOM.md stays the Layer 0 identity file. ONTOLOGY.md is the room's meaning router: what its words and record kinds mean. Both are generated views of room.db and the room files (ICM invariant 9) with an owner hand block the generator never touches.
+
 ---
 
 ## Appendix C - Glossary
@@ -941,6 +945,20 @@ This canon was forged in conversation between Jonathan Sagir (founder) and Claud
 
     *Scope.* Appendix D entry 44 (no new edge types for the memory build) stays unchanged: the five types serve room readers, not the memory build. Part 8 is unchanged; these are local room edges and never cross to the Brain. Entry 31's self-binding clause (no further Appendix D entry until entry 31 returns a live two-gauge reading) was RELEASED for this amendment by the Part-10 navigator-authority override (entry 20), with owner ruling 9 as the authority, recorded truthfully - no two-gauge reading was taken or fabricated, the release rests on owner authority, the deferred reading stays a named debt. The frozen Part 3 scalars are byte-identical: MAX_K=3, DIAL_REACH_K=6, the 0.70/0.15 gate are UNCHANGED. Requirement ids: ROOMHUB-01 to ROOMHUB-04. Landed in one commit with the Set move, the Part 4 prose, the CANON-PHASE-MAP v1.32 row, the floor test `tests/test-canon-entry-50-edge-vocab-floor.cjs` and the two rewritten pin tests. Header/footer Version 1.31 -> 1.32.
 
+51. **Part 9 node types bias and concept (owner rulings 6, 7 and 8, 2026-12-16).**
+
+    DRAFT pending Canon Custodian signature
+
+    *Ruling.* Owner rulings 6, 7 and 8 of 2026-12-16 (Phase 415, room AGENTS.md hub and ONTOLOGY.md): biases and concepts are first-class kinds of the room (ruling 6); the room records its own biases, linked to the claims and decisions they may distort, and each bias stays proposed until the owner confirms it on a card (ruling 7); the room's concepts are confirmed by the owner on a batch term card (ruling 8).
+
+    *bias.* A bias is a truth-claim node type: the frozen `TRUTH_CLAIM_TYPES` set of `lib/core/navigation/transitions.cjs` gains the member bias, additively, and every prior member stays. A bias node is written only through `lib/core/navigation/typed-bias.cjs` writeBiasNode, which uses the two chokepoints (insertNode for the node, writeEdge for the edges). It lands review_status proposed with epistemic_type interpretation, and it links to each claim, CausalClaim or decision that it may distort by a CONCERNS edge with the enum property relation may_distort. No new edge type is minted. Only a human confirms or closes a bias; an agent-attributed confirm is refused with agent_attribution_forbidden.
+
+    *concept.* A concept is a room term record, not a truth claim. It is not a `TRUTH_CLAIM_TYPES` member, and it is confirmed only by a human gate answer on the batch term card. No agent marks a concept confirmed.
+
+    *Part 8.* Both kinds are room content. The Part 8 room lexicon (`lib/core/part8-room-lexicon.cjs`) records a bias name and a concept name as room_term and the bias text as claim, so the egress guard classifies them. Neither is ever sent to the Brain. Writing a bias opens no network path.
+
+    *Scope.* Entry 31's self-binding clause (no further Appendix D entry until entry 31 returns a live two-gauge reading) was RELEASED for this amendment by the Part-10 navigator-authority override (entry 20), with owner rulings 6, 7 and 8 as the authority, recorded truthfully - no two-gauge reading was taken or fabricated, the release rests on owner authority, the deferred reading stays a named debt. The frozen Part 3 scalars are byte-identical: MAX_K=3, DIAL_REACH_K=6, the 0.70/0.15 gate are UNCHANGED. Requirement id: ROOMHUB-18. Landed in one commit with the Set move, the Part 9 sentence, the CANON-PHASE-MAP v1.33 row and the floor test `tests/test-415-bias-truth-claim-floor.cjs`. Header/footer Version 1.32 -> 1.33.
+
 Conversation transcript reference: session 2026-04-20, branch `ui/destijl-rebuild`. First canon draft shipped at commit 528abdd; cross-references at b7d95bd; amendment at this commit. Part 9 (Memory Locality and Interpretation) ratified at the Phase 109 release gate (2026-05-12).
 
 ---
@@ -995,6 +1013,6 @@ The navigator always decides.
 
 ---
 
-_Mindrian Canon v1.32 - MindrianOS Plugin_
+_Mindrian Canon v1.33 - MindrianOS Plugin_
 
 _Version history is maintained inline in docs/CANON-PHASE-MAP.md (Version history table)._

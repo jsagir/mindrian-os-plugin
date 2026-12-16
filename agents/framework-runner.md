@@ -112,11 +112,12 @@ The same six-step order applies to the materialized contract path. The contract-
 
 ### Step 1: Load Context
 
-1. Read `{room_path}/STATE.md` for venture context (project name, stage, key metrics)
-2. Read `{room_path}/{target_section}/MINTO.md` for section reasoning health (if it exists -- not all sections have one yet)
-3. Read `${CLAUDE_PLUGIN_ROOT}/references/methodology/{framework}.md` for the full methodology reference
-4. Read `${CLAUDE_PLUGIN_ROOT}/references/personality/voice-dna.md` for Larry's voice
-5. If `previous_output` is provided (chain mode): load it as additional context for the methodology session
+1. Read `{room_path}/AGENTS.md` first. When you call context_assemble, pass hub full.
+2. Read `{room_path}/STATE.md` for venture context (project name, stage, key metrics)
+3. Read `{room_path}/{target_section}/MINTO.md` for section reasoning health (if it exists -- not all sections have one yet)
+4. Read `${CLAUDE_PLUGIN_ROOT}/references/methodology/{framework}.md` for the full methodology reference
+5. Read `${CLAUDE_PLUGIN_ROOT}/references/personality/voice-dna.md` for Larry's voice
+6. If `previous_output` is provided (chain mode): load it as additional context for the methodology session
 
 If the methodology reference file does not exist at the expected path, try `${CLAUDE_PLUGIN_ROOT}/references/methodology/` with common variations (hyphenated, lowercase). If still not found, return an error in the structured summary -- do not attempt to run a methodology without its reference.
 

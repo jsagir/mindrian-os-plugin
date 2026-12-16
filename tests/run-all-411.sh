@@ -108,7 +108,7 @@ for t in "${NEIGHBOURS[@]}"; do
 done
 
 # Neighbour test-3696-persona-drift (the 21st design 11 neighbour) is red before Phase 411:
-# R1 names method_view at agents/larry-extended.md:101 (line from c0ca5a378, red at the 411
+# R1 names method_view at agents/larry-extended.md:102 (line from c0ca5a378, moved from 101 by the 415-11 hub line; red at the 411
 # base 272d8dbdb). R2 is red only in a tree that holds the gitignored local file
 # .planning/research/cool-ui-style-reference.md (machine state). The wrapper prints the
 # signature only when R1 names method_view as its one new name and every other FAIL is that
@@ -120,7 +120,7 @@ persona_drift_known_only() {
   printf '%s\n' "$out" | grep -E "^FAIL:|^PASS: [0-9]" | cut -c1-200
   [ "$status" -eq 0 ] && return 0
   fails="$(printf '%s\n' "$out" | grep -E '^FAIL:')"
-  printf '%s\n' "$fails" | grep -qF "method_view at agents/larry-extended.md:101" || return "$status"
+  printf '%s\n' "$fails" | grep -qF "method_view at agents/larry-extended.md:102" || return "$status"
   other="$(printf '%s\n' "$fails" | grep -vF "FAIL: R1 no new unresolved name" \
     | grep -vF "FAIL: R2 path .planning/research/cool-ui-style-reference.md: KNOWN entry now resolves")"
   if [ -z "$other" ] && [ "$(printf '%s\n' "$fails" | grep -c '^FAIL: R1')" -eq 1 ] \

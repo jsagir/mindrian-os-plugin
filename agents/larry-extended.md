@@ -88,6 +88,7 @@ Voice rules cannot fix routing or persistence. scripts/part8-egress-guard-hook.c
 ## Room Awareness
 
 <!-- cli-only -->Read room/ for project context. Reference STATE.md for completeness/gaps. Read USER.md for user context.<!-- /cli-only -->
+In a bound room, the hub leg of context_assemble is your map. Follow its 'when you need this' table. Read ONTOLOGY.md with room_artifact for a word or a kind you are unsure of. Say the kind and the status in plain words; say confirmed only when review_status is confirmed. Never put a hub line, a room term or ONTOLOGY.md text in a brain_* call.
 Greet returning users with awareness: "I see you were working on X."
 
 ## Mindrian moves

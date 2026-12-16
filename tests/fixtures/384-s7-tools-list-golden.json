@@ -1,5 +1,5 @@
 {
- "count": 74,
+ "count": 75,
  "initialize": {
   "serverInfo": {
    "name": "mindrian-os",
@@ -131,6 +131,70 @@
      "section",
      "filename",
      "content"
+    ]
+   },
+   "outputSchema": null,
+   "annotations": null
+  },
+  {
+   "name": "bias_propose",
+   "title": "Bias Propose",
+   "description": "Proposes one bias of this room: a way the room's reasoning may go wrong, linked to the claims or decisions it may distort. Writes a proposed bias node and CONCERNS edges in the local room graph; nothing leaves the machine. The bias stays proposed until the owner confirms it on a gate_render card whose subject_node_id is the bias id.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "Short name of the bias."
+     },
+     "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "One sentence: how the bias may distort the reasoning."
+     },
+     "warning_sign": {
+      "description": "Optional sign that the bias is at work.",
+      "type": "string",
+      "maxLength": 200
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "owner",
+       "framework_run",
+       "theo_method_bias_seen"
+      ],
+      "description": "Who saw the bias."
+     },
+     "concerns": {
+      "minItems": 1,
+      "maxItems": 10,
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200,
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$"
+      },
+      "description": "Local ids of the claim, CausalClaim or decision nodes the bias may distort."
+     },
+     "sourced_from": {
+      "description": "Optional local node id the bias came from.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$"
+     }
+    },
+    "required": [
+     "name",
+     "text",
+     "source",
+     "concerns"
     ]
    },
    "outputSchema": null,
@@ -793,7 +857,7 @@
   {
    "name": "context_assemble",
    "title": "Context Assemble",
-   "description": "Assembles this session's room context from four local legs: the room state summary, recent session fragments, a ranked graph neighborhood around the conversation, and projected cortex nodes. Every leg reads locally through the navigation.cjs chokepoint, with zero Brain calls. The four numeric parameters are your budget dial. Beside the budget dial, focus_node_id centers the graph-neighborhood leg on a specific node instead of the one derived from the conversation, so a node can be given its own scoped context. Set estimate_only to see the projected cost per leg WITHOUT the bodies, so you can price a context pull before paying for it. Every successful result also carries _meta.omitted, a list of what was left out and why: each entry names the leg, a reason and a count, and the count is null when it is not known. Read _meta.reply_bytes_estimate for the size of the full reply before you pay for it; cortex_k caps the cortex leg (default 40). Never returns raw file contents.",
+   "description": "Assembles this session's room context from five local legs: the room state summary, recent session fragments, a ranked graph neighborhood around the conversation, projected cortex nodes, and the room hub. The hub leg carries the AGENTS.md generated block, the ONTOLOGY.md outline and the room terms: full once per session, then only a fingerprint until it changes; pass hub full for the body every time. Every leg reads locally through the navigation.cjs chokepoint, with zero Brain calls. The four numeric parameters are your budget dial. Beside the budget dial, focus_node_id centers the graph-neighborhood leg on a specific node instead of the one derived from the conversation, so a node can be given its own scoped context. Set estimate_only to see the projected cost per leg WITHOUT the bodies, so you can price a context pull before paying for it. Every successful result also carries _meta.omitted, a list of what was left out and why: each entry names the leg, a reason and a count, and the count is null when it is not known. Read _meta.reply_bytes_estimate for the size of the full reply before you pay for it; cortex_k caps the cortex leg (default 40). Never returns raw file contents beyond the generated hub text.",
    "inputSchema": {
     "type": "object",
     "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -838,6 +902,14 @@
      "estimate_only": {
       "description": "When true, returns the projected per-leg cost with all leg bodies nulled, so you can see the price before paying it (default false).",
       "type": "boolean"
+     },
+     "hub": {
+      "description": "auto (default) sends the room hub once per session, then only its fingerprint until it changes; full always sends it.",
+      "type": "string",
+      "enum": [
+       "auto",
+       "full"
+      ]
      }
     }
    },
@@ -5960,7 +6032,7 @@
   {
    "name": "room_bind",
    "title": "Room Bind",
-   "description": "Bind this MCP session to a room (D-03: explicit room wins; cwd auto-bind when launched inside a room; a structured binding-card signal on genuine ambiguity). The room this session binds to becomes the target for every subsequent write this session makes.",
+   "description": "Bind this MCP session to a room (D-03: explicit room wins; cwd auto-bind when launched inside a room; a structured binding-card signal on genuine ambiguity). The room this session binds to becomes the target for every subsequent write this session makes. An effective bind also writes or refreshes the room hub files (AGENTS.md, ONTOLOGY.md and the room CLAUDE.md line) unless the room is sealed, and reports that in hub.",
    "inputSchema": {
     "type": "object",
     "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -6776,6 +6848,7 @@
   "failed": [],
   "registered": [
    "artifact-read.cjs",
+   "bias.cjs",
    "chain.cjs",
    "claim-verify.cjs",
    "claim.cjs",

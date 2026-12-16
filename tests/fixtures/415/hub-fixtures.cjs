@@ -46,8 +46,14 @@ const STUB_USER_MD = [
 
 let counter = 0;
 
-// bornRoom(tag) -> { iso, roomDir, slug, room_id }: one 11-section room in its own isolated home.
-function bornRoom(tag) {
+// The three hub files. Since plan 415-08 birthRoom writes them; bornRoom removes them by default so a fixture
+// room models a room born before 415-08 (the backfill case the writer and helper legs test). Pass
+// { keepHub: true } to keep what birth wrote.
+const HUB_FILE_NAMES = Object.freeze(['AGENTS.md', 'ONTOLOGY.md', 'CLAUDE.md']);
+
+// bornRoom(tag, opts?) -> { iso, roomDir, slug, room_id, hub }: one 11-section room in its own isolated home.
+function bornRoom(tag, opts) {
+  const o = opts || {};
   counter += 1;
   const t = String(tag || 'hub') + '-' + counter;
   const iso = H.mkIsolatedHome('415hub-' + t);
@@ -55,7 +61,10 @@ function bornRoom(tag) {
   const b = H.birthFixtureRoom({ iso, slug, ventureText: 'A synthetic venture for the 415 hub render legs' });
   if (!b || b.ok !== true) throw new Error('hub fixture birth failed for ' + slug + ': ' + JSON.stringify(b));
   const roomDir = fs.realpathSync(b.roomDir);
-  return { iso, roomDir, slug, room_id: b.room_id };
+  if (o.keepHub !== true) {
+    for (const n of HUB_FILE_NAMES) { try { fs.unlinkSync(path.join(roomDir, n)); } catch (_e) { /* absent */ } }
+  }
+  return { iso, roomDir, slug, room_id: b.room_id, hub: b.hub || null };
 }
 
 // withDb(roomDir, fn): a writable handle through the chokepoint opener, always closed.
@@ -180,6 +189,7 @@ module.exports = {
   H,
   STANDARD_SECTIONS,
   STUB_USER_MD,
+  HUB_FILE_NAMES,
   bornRoom,
   withDb,
   seedNode,

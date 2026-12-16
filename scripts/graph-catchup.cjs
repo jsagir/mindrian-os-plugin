@@ -648,6 +648,21 @@ async function _runRoom(room, ctx) {
     let state = 'complete';
     let reason = null;
 
+    // Plan 415-08 (ruling 4, R-m11): a CLI session start backfills the room hub (AGENTS.md, ONTOLOGY.md, CLAUDE.md)
+    // inside the room lock and before the card and files legs. ensureRoomHub checks the seal itself. A new CLAUDE.md
+    // is read from the next session. The result is the `hub` key of the run status (tests/test-367-catchup-cli.cjs
+    // checks that the design fields are present, not an exact key set). A hub failure never changes the run state.
+    if (ctx.trigger === 'session_start') {
+      let hubStatus = 'failed';
+      try {
+        const hubRes = require('../lib/core/room-hub.cjs').ensureRoomHub(room, { trigger: 'session_start' });
+        hubStatus = (hubRes && hubRes.status) || 'failed';
+      } catch (_eHub) {
+        hubStatus = 'failed';
+      }
+      counters.hub = hubStatus;
+    }
+
     // Step 6: the card leg (design section 6). Its db handle is closed
     // before the files leg opens its own graph handle; the files leg runs
     // after a deferred card leg, and the worse state wins.

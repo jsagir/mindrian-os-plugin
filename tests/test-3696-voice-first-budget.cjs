@@ -11,7 +11,7 @@
  *   V0   the base snapshot measures as the L2 research says: body 19619 B  (required now)
  *   V1   the only non-blank line between the frontmatter and "## Voice" is the identity line (R-09)   required (flipped by 369.6-09 Task 1)
  *   V2   the level-2 headings equal the D-01 order, one for one                                      required (flipped by 369.6-09 Task 2)
- *   V3   body at most 13530 B after the 2026-12-13 owner ruling ("Mindrian moves")                  required
+ *   V3   body at most 13866 B (2026-12-13 owner ruling, plus the 415-11 hub line)                    required
  *   V4   strict core voice share at least 20 percent (D-02)                                          required (flipped by 369.6-08 Task 2)
  *   V5   loose machinery share at most 30 percent, the operation class apart (D-02)                  required (flipped by 369.6-08 Task 2)
  *   V6   the body names references/personality/agent-operations.md and the file exists (D-03)       required (flipped by 369.6-08 Task 1)
@@ -75,7 +75,9 @@ const norm = function (s) { return String(s).replace(/\u2019/g, "'").trim(); };
 // ---- budgets computed from the base snapshot ------------------------------------------------------------------
 const BASE_BODY = M.strictCore(base).body_bytes;
 // Owner ruling, 2026-12-13 ("Mindrian moves"): raise the 12752 B cap only to the measured body size after CLI-only cuts.
-const BODY_MAX = 13530;
+// Phase 415 plan 11 (2026-12-16): 13530 -> 13866, the measured body size, for the one hub line outside the cli-only
+// markers (design D-m8, exact text): 13520 B before, 13866 B after (+346 B). Owner confirmation is pending.
+const BODY_MAX = 13866;
 const STRICT_MIN = 20;
 const MACHINERY_MAX = 30;
 

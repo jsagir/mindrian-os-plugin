@@ -578,16 +578,63 @@ const AFTER_270_12 = {
  *     0.53 percent change against the 93587 line. 77 tools unchanged.
  *   The BASELINE block is not edited.
  */
+/*
+ * Phase 415 plan 10 (2026-12-16) -- the AFTER re-baseline for the context_assemble
+ * hub leg (lib/mcp/tools/context.cjs: the optional hub input, the five-leg
+ * description). Same protocol as the blocks above: measured live with this
+ * file's own listToolsOverStdio + measure() pair, numbers recorded as printed.
+ *
+ * Measured live (node tests/test-270-tool-schema-budget.cjs):
+ *   before plan 415-10 (HEAD b0cba4143, a scratch worktree): 77 tools, 39157
+ *     desc bytes, 54929 schema bytes, 94086 total bytes (router 9 / atomic 68),
+ *     the 412-15 line unchanged.
+ *   after plan 415-10: 77 tools, 39400 desc bytes, 55110 schema bytes,
+ *     94510 total bytes, ~23628 approx tokens (router 9 / atomic 68).
+ *   the delta is context_assemble only (the hub sentence in the description,
+ *     five legs, the hub input: an enum of auto or full with one description
+ *     sentence): +243 desc bytes, +181 schema bytes, +424 total bytes, a signed
+ *     0.45 percent change against the 94086 line. 77 tools unchanged.
+ *   The BASELINE block is not edited.
+ */
+/*
+ * Phase 415 plan 11 (2026-12-16) -- the AFTER re-baseline for the room_bind
+ * description (lib/mcp/tool-router.cjs): one sentence says an effective bind
+ * writes or refreshes the room hub files unless the room is sealed (415-08
+ * added the write; the description did not say it). Same protocol.
+ *
+ * Measured live (node tests/test-270-tool-schema-budget.cjs):
+ *   before: the 415-10 line above (94510 total bytes).
+ *   after plan 415-11: 77 tools, 39567 desc bytes, 55110 schema bytes,
+ *     94677 total bytes, ~23669 approx tokens (router 9 / atomic 68).
+ *   the delta is the room_bind description only: +167 desc bytes, +0 schema
+ *     bytes, +167 total bytes, a signed 0.18 percent change against the 94510
+ *     line. 77 tools unchanged.
+ *   The BASELINE block is not edited.
+ */
+/*
+ * Phase 415 plan 13 (2026-12-16) -- the AFTER re-baseline for the new bias_propose
+ * tool (lib/mcp/tools/bias.cjs, the one new MCP tool of phase 415). Same protocol.
+ *
+ * Measured live (node tests/test-270-tool-schema-budget.cjs):
+ *   before: the 415-11 line above (77 tools, 94677 total bytes).
+ *   after plan 415-13: 78 tools, 39901 desc bytes, 56100 schema bytes,
+ *     96001 total bytes, ~24000 approx tokens (router 9 / atomic 69).
+ *   the delta is exactly one name, +1 tool: bias_propose (an atomic tool):
+ *     +334 desc bytes, +990 schema bytes, +1324 total bytes, a signed 1.40
+ *     percent change against the 94677 line.
+ *   AFTER moves because toolCount changed 77 -> 78, which this file's first
+ *     check requires to be exact. The BASELINE block is not edited.
+ */
 const AFTER = {
   measuredAt: '2026-12-16',
-  plan: '412-15',
-  toolCount: 77,
-  totalDescBytes: 39157,
-  totalSchemaBytes: 54929,
-  totalBytes: 94086,
-  approxTokens: 23522,
+  plan: '415-13',
+  toolCount: 78,
+  totalDescBytes: 39901,
+  totalSchemaBytes: 56100,
+  totalBytes: 96001,
+  approxTokens: 24000,
   routerCount: 9,
-  atomicCount: 68,
+  atomicCount: 69,
 };
 
 // Signed percentage change, rounded to two places. Positive means the budget

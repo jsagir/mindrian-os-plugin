@@ -172,7 +172,9 @@ check('Test 7 -- linkEntityRelations links to an artifact (DESCRIBES) and reject
   assert.ok(Array.isArray(r.failures), 'failures is an array');
   assert.equal(r.failures.length, 1, 'the off-subset INFORMS edge is a failure entry');
   assert.equal(r.failures[0].edge, 'INFORMS', 'the rejected edge is named');
-  const cnt = db.prepare('SELECT COUNT(*) AS n FROM edges').get().n;
+  // Phase 415 plan 16: writeEntityNode also proposes a concept record with a SOURCED_FROM
+  // edge to the entity, so count only the edges this entity is the source of.
+  const cnt = db.prepare('SELECT COUNT(*) AS n FROM edges WHERE source = ?').get(ent.node_id).n;
   assert.equal(cnt, 2, 'both accepted edges landed in room.db');
   db.close();
 });

@@ -107,6 +107,68 @@
         }
       },
       {
+        "name": "bias_propose",
+        "title": "Bias Propose",
+        "description": "Proposes one bias of this room: a way the room's reasoning may go wrong, linked to the claims or decisions it may distort. Writes a proposed bias node and CONCERNS edges in the local room graph; nothing leaves the machine. The bias stays proposed until the owner confirms it on a gate_render card whose subject_node_id is the bias id.",
+        "inputSchema": {
+          "type": "object",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "description": "Short name of the bias."
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "description": "One sentence: how the bias may distort the reasoning."
+            },
+            "warning_sign": {
+              "description": "Optional sign that the bias is at work.",
+              "type": "string",
+              "maxLength": 200
+            },
+            "source": {
+              "type": "string",
+              "enum": [
+                "owner",
+                "framework_run",
+                "theo_method_bias_seen"
+              ],
+              "description": "Who saw the bias."
+            },
+            "concerns": {
+              "minItems": 1,
+              "maxItems": 10,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$"
+              },
+              "description": "Local ids of the claim, CausalClaim or decision nodes the bias may distort."
+            },
+            "sourced_from": {
+              "description": "Optional local node id the bias came from.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$"
+            }
+          },
+          "required": [
+            "name",
+            "text",
+            "source",
+            "concerns"
+          ]
+        }
+      },
+      {
         "name": "chain_resolve",
         "description": "Resolve an ordered framework-name chain to its command plan via lib/workflow/command-resolver.cjs::composeWorkflow -- the ONE governed reach path (R4: mints no second resolver). Read-only: executes nothing.",
         "inputSchema": {
@@ -454,9 +516,9 @@
       },
       {
         "name": "context_assemble",
-        "description": "Assembles this session's room context from four local legs: the room state summary, recent session fragments, a ranked graph neighborhood around the conversation, and projected cortex nodes. Every leg reads locally through the navigation.cjs chokepoint, with zero Brain calls. The four numeric parameters are your budget dial. Beside the budget dial, focus_node_id centers the graph-neighborhood leg on a specific node instead of the one derived from the conversation, so a node can be given its own scoped context. Set estimate_only to see the projected cost per leg WITHOUT the bodies, so you can price a context pull before paying for it. Every successful result also carries _meta.omitted, a list of what was left out and why: each entry names the leg, a reason and a count, and the count is null when it is not known. Read _meta.reply_bytes_estimate for the size of the full reply before you pay for it; cortex_k caps the cortex leg (default 40). Never returns raw file contents.",
+        "description": "Assembles this session's room context from five local legs: the room state summary, recent session fragments, a ranked graph neighborhood around the conversation, projected cortex nodes, and the room hub. The hub leg carries the AGENTS.md generated block, the ONTOLOGY.md outline and the room terms: full once per session, then only a fingerprint until it changes; pass hub full for the body every time. Every leg reads locally through the navigation.cjs chokepoint, with zero Brain calls. The four numeric parameters are your budget dial. Beside the budget dial, focus_node_id centers the graph-neighborhood leg on a specific node instead of the one derived from the conversation, so a node can be given its own scoped context. Set estimate_only to see the projected cost per leg WITHOUT the bodies, so you can price a context pull before paying for it. Every successful result also carries _meta.omitted, a list of what was left out and why: each entry names the leg, a reason and a count, and the count is null when it is not known. Read _meta.reply_bytes_estimate for the size of the full reply before you pay for it; cortex_k caps the cortex leg (default 40). Never returns raw file contents beyond the generated hub text.",
         "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
           "type": "object",
           "properties": {
             "fragment_window": {
@@ -490,9 +552,23 @@
               "maxLength": 200,
               "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$"
             },
+            "cortex_k": {
+              "description": "Max cortex nodes in the cortex leg, most recent first (default 40). _meta.cortexTotal says how many exist.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500
+            },
             "estimate_only": {
               "description": "When true, returns the projected per-leg cost with all leg bodies nulled, so you can see the price before paying it (default false).",
               "type": "boolean"
+            },
+            "hub": {
+              "description": "auto (default) sends the room hub once per session, then only its fingerprint until it changes; full always sends it.",
+              "type": "string",
+              "enum": [
+                "auto",
+                "full"
+              ]
             }
           }
         }
@@ -2795,7 +2871,7 @@
       },
       {
         "name": "room_bind",
-        "description": "Bind this MCP session to a room (D-03: explicit room wins; cwd auto-bind when launched inside a room; a structured binding-card signal on genuine ambiguity). The room this session binds to becomes the target for every subsequent write this session makes.",
+        "description": "Bind this MCP session to a room (D-03: explicit room wins; cwd auto-bind when launched inside a room; a structured binding-card signal on genuine ambiguity). The room this session binds to becomes the target for every subsequent write this session makes. An effective bind also writes or refreshes the room hub files (AGENTS.md, ONTOLOGY.md and the room CLAUDE.md line) unless the room is sealed, and reports that in hub.",
         "inputSchema": {
           "$schema": "http://json-schema.org/draft-07/schema#",
           "type": "object",
@@ -3681,5 +3757,5 @@
     "resources": [],
     "templates": []
   },
-  "refreshed_by": "267-11 2026-10-02: added research_run (Phase 366 tool, 44 -> 45) and refreshed the meeting description (Phase 365-08 text); no other tool changed; quick 261002-cud 2026-10-02: research_run gains the offline field and two description sentences (offline, canon release), captured from the live wire; 369-13 2026-10-03: added room_changes and room_artifact (Phase 369 plan 13, 45 -> 47), captured from the live wire; no other tool changed; 369-41 2026-10-04: added gate_list (Phase 369 plan 33, 47 -> 48), refreshed the gate_render (mirror_of, approving; plans 36 and 38) and gate_answer (answered_elsewhere, replay_lookup_failed and the plan 38 states) descriptions and schemas from the live wire; room_list description unchanged (the D-03 sentences of 369-22 are already here); no other tool changed; quick 261019-ksf 2026-10-19: added room_create and room_startup (commit ec3d56380, 48 -> 50), refreshed the room_list description (ecde228dc, ec3d56380, plus the ruled Desktop sentences restored by this quick) and the room-dashboard description (ecde228dc, cec325d5b) from the live wire; added the resources ui://mindrian-os/rooms/v4.html (room-app.cjs, 371 commits ecde228dc, ec3d56380, cec325d5b) and ui://mindrian-os/decision/v1.html (gate-app.cjs, c53beea37 quick 261019-ey0) by orchestrator ruling 2026-10-19; no other tool changed; 372-02 2026-10-19: context_assemble description gains the _meta.omitted sentence (Phase 372); no other tool changed; quick 261020-0ys 2026-10-20: the context_assemble sentence now says Every successful result (error results carry no _meta); no other tool changed; 374-01 2026-11-08: added the 25 Eureka and RS tools of 6bc8cfc55 (50 to 75), captured from the live wire; no other tool changed; 374-13 2026-11-08: the Eureka job tool descriptions rewritten to say what plans 374-08 to 374-12 built (start, status, result, cancel, run, scout), the result tool gained the page argument and the scout top_k max became 200 (plan 374-12), and eureka_capability_job_forget was added (75 to 76), captured from the live wire; no other tool changed; 407-04 2026-12-11: added commit_decision (Phase 407 plan 04, the commit door, 76 to 77), captured from the live wire; no other tool changed"
+  "refreshed_by": "267-11 2026-10-02: added research_run (Phase 366 tool, 44 -> 45) and refreshed the meeting description (Phase 365-08 text); no other tool changed; quick 261002-cud 2026-10-02: research_run gains the offline field and two description sentences (offline, canon release), captured from the live wire; 369-13 2026-10-03: added room_changes and room_artifact (Phase 369 plan 13, 45 -> 47), captured from the live wire; no other tool changed; 369-41 2026-10-04: added gate_list (Phase 369 plan 33, 47 -> 48), refreshed the gate_render (mirror_of, approving; plans 36 and 38) and gate_answer (answered_elsewhere, replay_lookup_failed and the plan 38 states) descriptions and schemas from the live wire; room_list description unchanged (the D-03 sentences of 369-22 are already here); no other tool changed; quick 261019-ksf 2026-10-19: added room_create and room_startup (commit ec3d56380, 48 -> 50), refreshed the room_list description (ecde228dc, ec3d56380, plus the ruled Desktop sentences restored by this quick) and the room-dashboard description (ecde228dc, cec325d5b) from the live wire; added the resources ui://mindrian-os/rooms/v4.html (room-app.cjs, 371 commits ecde228dc, ec3d56380, cec325d5b) and ui://mindrian-os/decision/v1.html (gate-app.cjs, c53beea37 quick 261019-ey0) by orchestrator ruling 2026-10-19; no other tool changed; 372-02 2026-10-19: context_assemble description gains the _meta.omitted sentence (Phase 372); no other tool changed; quick 261020-0ys 2026-10-20: the context_assemble sentence now says Every successful result (error results carry no _meta); no other tool changed; 374-01 2026-11-08: added the 25 Eureka and RS tools of 6bc8cfc55 (50 to 75), captured from the live wire; no other tool changed; 374-13 2026-11-08: the Eureka job tool descriptions rewritten to say what plans 374-08 to 374-12 built (start, status, result, cancel, run, scout), the result tool gained the page argument and the scout top_k max became 200 (plan 374-12), and eureka_capability_job_forget was added (75 to 76), captured from the live wire; no other tool changed; 407-04 2026-12-11: added commit_decision (Phase 407 plan 04, the commit door, 76 to 77), captured from the live wire; no other tool changed; 415-13 2026-12-16: added bias_propose (Phase 415 plan 13, the room bias proposal, 77 to 78), captured from the live wire; no other tool changed"
 }

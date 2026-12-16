@@ -8,6 +8,12 @@
       "so": "find it later and trace each claim to its source",
       "status": "provisional"
     },
+    "mcp:bias_propose": {
+      "when": "I notice a way the reasoning in my room may be going wrong",
+      "want": "to record that bias next to the claims and decisions it may distort",
+      "so": "confirm or drop it myself later",
+      "status": "provisional"
+    },
     "mcp:chain_resolve": {
       "when": "I have picked a sequence of thinking methods to run",
       "want": "to see the exact steps that sequence turns into before anything runs",

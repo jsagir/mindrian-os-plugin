@@ -409,8 +409,14 @@ async function main() {
       !!lr && lr.recovery_card === undefined && lr.recovery_gate_id === undefined && /answer the recovery card when a filing asks/.test(lr.feyminto_readiness || ''), short(lr && lr.recovery_card));
     await server.tools.room_bind({ room: 'inj-legacy' }, { sessionId: 's-inj-legacy-2' });
     const lr2 = parse(await server.tools.context_assemble({ top_k: 3 }, { sessionId: 's-inj-legacy-2' }));
-    const strip = (x) => { const c = JSON.parse(JSON.stringify(x)); if (c && c._meta) delete c._meta.legTimingsMs; return c; };
+    // reply_bytes measures the whole reply, so it counts the digits of legTimingsMs too: it is stripped with the
+    // timings and checked apart, within the width the timing digits can move (plan 415-10; the deferred J6 flake).
+    const strip = (x) => { const c = JSON.parse(JSON.stringify(x)); if (c && c._meta) { delete c._meta.legTimingsMs; delete c._meta.reply_bytes; } return c; };
     check('J6 two sessions reading the same legacy room get byte-identical answers (the test-347 Test 5 contract)', !!lr && !!lr2 && JSON.stringify(strip(lr)) === JSON.stringify(strip(lr2)), 'differs');
+    const timingWidth = (x) => JSON.stringify((x && x._meta && x._meta.legTimingsMs) || {}).length;
+    check('J6 the two reply sizes differ only by the width of the timing digits', !!lr && !!lr2 && !!lr._meta && !!lr2._meta
+      && (lr._meta.reply_bytes - timingWidth(lr)) === (lr2._meta.reply_bytes - timingWidth(lr2)),
+      JSON.stringify([lr && lr._meta && lr._meta.reply_bytes, timingWidth(lr), lr2 && lr2._meta && lr2._meta.reply_bytes, timingWidth(lr2)]));
     check('J6 a room with no BRIEF.md anywhere has no brief fields to invent', !!lr && (lr.feyminto_brief === null || lr.feyminto_brief === undefined), short(lr && lr.feyminto_brief));
 
     // never-ready room: the readiness line and the card, and no room.db created

@@ -2898,6 +2898,25 @@
       "layer_why": "Files a markdown artifact and mints a memory_event plus a provenance-linked claim node; a room-content/graph-infrastructure write, the rubric's own step 3 signal."
     },
     {
+      "surface": "mcp:bias_propose",
+      "source": "mcp_tool",
+      "connects_to_spine": true,
+      "sensor_triggers": [],
+      "reach_id": null,
+      "sub_mode": null,
+      "framework": null,
+      "posture": null,
+      "hierarchy_rank": null,
+      "filing": null,
+      "plan_gated": false,
+      "web_scope": null,
+      "decision_surface": null,
+      "hitl_shape": "none",
+      "hitl_why": "proposes only; confirmation is a gate card",
+      "layer": "harness",
+      "layer_why": "Writes a proposed bias node and its CONCERNS edges through the navigation write chokepoints, a local graph infrastructure write."
+    },
+    {
       "surface": "mcp:chain_resolve",
       "source": "mcp_tool",
       "connects_to_spine": true,
@@ -3026,7 +3045,7 @@
       "web_scope": null,
       "decision_surface": null,
       "hitl_shape": "none",
-      "hitl_why": "A pure read across four local legs (room state, session fragments, graph neighborhood, projected cortex) through the navigation.cjs chokepoint -- no graph mutation, no node minted, no fork. Contrast with memory_event's F.1: this tool never writes, the read/write line RESEARCH.md 2.5 names as the load-bearing distinction this phase preserves.",
+      "hitl_why": "A pure read across five local legs (room state, session fragments, graph neighborhood, projected cortex, the room hub files) through the navigation.cjs chokepoint -- no graph mutation, no node minted, no fork. Contrast with memory_event's F.1: this tool never writes, the read/write line RESEARCH.md 2.5 names as the load-bearing distinction this phase preserves.",
       "layer": "context",
       "layer_why": "Assembles room state, session fragments, graph neighborhood and projected cortex into one turn's context; changing what the model can see this turn, the rubric's own step 4 signal verbatim."
     },
