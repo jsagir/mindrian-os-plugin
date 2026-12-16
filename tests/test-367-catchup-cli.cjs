@@ -573,14 +573,15 @@ async function groupAc8hook() {
   }
 }
 
-// S1 (static): the on-stop spawn sits after the Part 8 drain and before the MCP-first branch; both lines detach.
+// S1 (static): the on-stop spawn sits after the Part 8 drain and before the room resolution; both lines detach.
+// Phase 414 D1: the MCP-first sentinel is gone; the anchor is the room resolution of the one close-out path.
 function groupS1() {
   const lines = fs.readFileSync(ON_STOP, 'utf8').split('\n');
   const spawnIdx = lines.findIndex((l) => l.includes('graph-catchup.cjs'));
   const drainIdx = lines.findIndex((l) => l.includes('part8-egress-telemetry-drain'));
-  const mcpIdx = lines.findIndex((l) => l.includes('BEGIN-MCP-FIRST-STOP-THIN-ADAPTER'));
-  check('S1 on-stop: the spawn line is after the Part 8 drain and before the MCP-first sentinel',
-    spawnIdx > drainIdx && drainIdx >= 0 && mcpIdx > spawnIdx, [drainIdx, spawnIdx, mcpIdx].join(','));
+  const roomIdx = lines.findIndex((l) => l.startsWith('ROOM_DIR=$("${SCRIPT_DIR}/resolve-room"'));
+  check('S1 on-stop: the spawn line is after the Part 8 drain and before the room resolution',
+    spawnIdx > drainIdx && drainIdx >= 0 && roomIdx > spawnIdx, [drainIdx, spawnIdx, roomIdx].join(','));
   const ss = fs.readFileSync(SESSION_START, 'utf8').split('\n').filter((l) => l.includes('graph-catchup.cjs') && !/^\s*#/.test(l));
   const os1 = lines.filter((l) => l.includes('graph-catchup.cjs') && !/^\s*#/.test(l));
   check('S1 one spawn line in each hook', os1.length === 1 && ss.length === 1, os1.length + ' ' + ss.length);

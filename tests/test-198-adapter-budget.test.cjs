@@ -8,29 +8,15 @@
 // business module from a hook script's own text) plus a line-count budget --
 // proves those scripts wake, query mindrian-core, and render its response,
 // without carrying session/filing/gate business logic in-process. Migration
-// order is D-05: statusline + SessionStart FIRST (198-08, enumerated below),
-// Stop-gate enforcement LAST (198-09, ALSO enumerated below now that it has
-// actually migrated -- the marker names only what has migrated so far).
+// order is D-05: statusline + SessionStart FIRST (198-08, enumerated below).
+// The 198-09 Stop wave (scripts/on-stop) was removed by Phase 414 D1: Stop
+// has one CLI close-out path, the legacy on-stop body, so on-stop is no
+// longer a migrated surface.
 //
 // This suite is the CI guard against re-fattening (T-198-13): it runs the
 // real audit against the real committed files (proving today's tree is
 // clean), plus a hermetic fixture-based proof that the guard actually FIRES
 // on a forbidden import (never mutates the real tracked scripts).
-//
-// Phase 198-09 extension (D-05 final wave): scripts/on-stop is BASH, not JS
-// -- hook-adapter-audit.cjs's generic FORBIDDEN_IMPORT_PATTERN is a
-// `require(...)`-shaped regex that a bash file can never match (bash has no
-// require()), so it is a harmless no-op for on-stop's whole-file text, never
-// a false PASS on a real violation (a bash violation is a subprocess/require
-// TOKEN, not a JS require() call). The REAL D-06 protection for on-stop is
-// the bespoke test below: it extracts ONLY the flag-ON branch (bracketed by
-// on-stop's own BEGIN/END-MCP-FIRST-STOP-THIN-ADAPTER sentinel comments,
-// mirroring how the plan's own acceptance criteria describe it) and greps
-// THAT span for the business-module token set named in 198-09-PLAN.md Task
-// 2's action text. The flag-OFF legacy branch (below the sentinel span) is
-// exempt by design -- it IS the byte-identical fallback (SPEC-7) and
-// legitimately still calls memory-lifecycle.cjs/minto-debouncer.cjs/
-// folder-memory directly.
 //
 // Node built-in test runner + assert only. No em-dashes. CJS only.
 'use strict';
@@ -76,29 +62,22 @@ function test(name, fn) {
 const EXPECTED_MIGRATED_SURFACES = [
   'scripts/statusline-mos-dispatch',
   'scripts/sessionstart-coordinator.cjs',
-  // Phase 198-09 (D-05 final wave): scripts/on-stop has now migrated -- the
-  // Stop-gate enforcement moved server-side ONLY after gate-dedup + relevance
-  // existed (Task 1 of this same plan).
-  'scripts/on-stop',
 ];
 
 // check-card-fire.cjs and hmi-compliance-poll.cjs stay SEPARATE Stop hook
-// entries -- neither is itself migrated to a thin-adapter shape.
-// check-card-fire.cjs's own main() now no-ops under the flag (198-09,
-// deferring to on-stop's daemon-backed decision) but it is never enumerated
-// here because its FILE is not a thin adapter (it still carries the full
-// legacy predicate for the flag-OFF path).
+// entries -- neither is a thin-adapter shape (Phase 414 D1: check-card-fire
+// runs its full predicate on every flag value).
 const FORBIDDEN_STOP_GATE_HINTS = [
   'check-card-fire.cjs',
   'hmi-compliance-poll.cjs',
 ];
 
-test('migratedSurfaces() enumerates statusline + SessionStart + on-stop (D-05, all three waves), never check-card-fire.cjs', () => {
+test('migratedSurfaces() enumerates statusline + SessionStart (D-05), never on-stop (Phase 414 D1) or check-card-fire.cjs', () => {
   const surfaces = audit.migratedSurfaces();
   assert.deepEqual(
     surfaces.slice().sort(),
     EXPECTED_MIGRATED_SURFACES.slice().sort(),
-    'exactly the three D-05 migrated surfaces, nothing more'
+    'exactly the two D-05 migrated surfaces, nothing more'
   );
   for (const hint of FORBIDDEN_STOP_GATE_HINTS) {
     assert.ok(
@@ -194,85 +173,16 @@ test('line-count budget FAILS closed on a surface with no recorded budget (never
   assert.equal(result.files[0].budget, null);
 });
 
-// ---------------------------------------------------------------------------
-// Phase 198-09 (D-05 final wave, T-198-13 for the Stop surface): scripts/
-// on-stop's own bespoke flag-ON-branch text audit. Bash has no require(), so
-// hook-adapter-audit.cjs's generic import audit cannot meaningfully police
-// this surface (see this file's own header comment) -- this test IS the real
-// D-06 protection for on-stop.
-// ---------------------------------------------------------------------------
-
-const ON_STOP_PATH = path.join(REPO_ROOT, 'scripts', 'on-stop');
-const ON_STOP_BEGIN_MARKER = '# BEGIN-MCP-FIRST-STOP-THIN-ADAPTER';
-const ON_STOP_END_MARKER = '# END-MCP-FIRST-STOP-THIN-ADAPTER';
-const ON_STOP_FORBIDDEN_TOKEN_PATTERN = /lib\/core\/|lib\/workflow\/|lib\/memory\/|memory-lifecycle\.cjs|minto-debouncer\.cjs|folder-memory/;
-
-/**
- * extractOnStopFlagOnBranch() -- pull ONLY the text between on-stop's own
- * BEGIN/END-MCP-FIRST-STOP-THIN-ADAPTER sentinel comments (the flag-ON
- * branch scripts/on-stop's own edit introduced). Never throws; returns null
- * if the markers are not both present (a future refactor that removes them
- * without updating this test fails LOUD via the assertion below, not
- * silently).
- */
-function extractOnStopFlagOnBranch() {
-  const src = fs.readFileSync(ON_STOP_PATH, 'utf8');
-  const start = src.indexOf(ON_STOP_BEGIN_MARKER);
-  const end = src.indexOf(ON_STOP_END_MARKER);
-  if (start === -1 || end === -1 || end < start) return null;
-  return src.slice(start, end + ON_STOP_END_MARKER.length);
-}
-
-// Comment-stripped the SAME way hook-adapter-audit.cjs's own stripComments
-// does for JS (`#`-led lines dropped) -- bash and JS/header comments in
-// on-stop's flag-ON branch both use `#`, so the single-pattern strip applies
-// unchanged.
-function stripBashComments(src) {
-  return src
-    .split('\n')
-    .filter((line) => !line.trim().startsWith('#'))
-    .join('\n');
-}
-
-test('scripts/on-stop flag-ON branch is real (BEGIN/END sentinel markers present)', () => {
-  const branch = extractOnStopFlagOnBranch();
-  assert.ok(branch, 'on-stop must carry BEGIN/END-MCP-FIRST-STOP-THIN-ADAPTER sentinel comments bracketing its flag-ON branch');
-  assert.ok(branch.length > 0);
-});
-
-test('scripts/on-stop flag-ON branch contains ZERO business invocations (comment-stripped) -- lib/core, lib/workflow, lib/memory, memory-lifecycle.cjs, minto-debouncer.cjs, folder-memory', () => {
-  const branch = extractOnStopFlagOnBranch();
-  assert.ok(branch, 'sentinel markers must be present for this assertion to be meaningful');
-  const stripped = stripBashComments(branch);
-  const match = stripped.match(ON_STOP_FORBIDDEN_TOKEN_PATTERN);
-  assert.equal(match, null, 'flag-ON branch must carry none of the business-module tokens: ' + (match && match[0]));
-});
-
-test('scripts/on-stop flag-ON branch DOES reach the daemon (queryDaemon/wakeDaemon/adapter-client present)', () => {
-  const branch = extractOnStopFlagOnBranch();
-  assert.ok(branch, 'sentinel markers must be present for this assertion to be meaningful');
-  assert.match(branch, /queryDaemon|wakeDaemon|adapter-client/, 'the flag-ON branch must actually reach the daemon through lib/mcp/adapter-client.cjs');
-});
-
-test('sanity control: the SAME forbidden-token audit FAILS on a fixture that legitimately mentions those tokens (guard is live, not vacuous)', () => {
-  const fixture = '#!/usr/bin/env bash\n# BEGIN-MCP-FIRST-STOP-THIN-ADAPTER\nnode scripts/memory-lifecycle.cjs stop "$ROOM_DIR"\n# END-MCP-FIRST-STOP-THIN-ADAPTER\n';
-  const start = fixture.indexOf(ON_STOP_BEGIN_MARKER);
-  const end = fixture.indexOf(ON_STOP_END_MARKER);
-  const branch = fixture.slice(start, end + ON_STOP_END_MARKER.length);
-  const stripped = stripBashComments(branch);
-  const match = stripped.match(ON_STOP_FORBIDDEN_TOKEN_PATTERN);
-  assert.ok(match, 'a fixture that legitimately calls memory-lifecycle.cjs inside the flag-ON span must be caught by the same pattern');
-});
-
-test('data/hooks-markers.json _mcpFirst198Migrated carries the Stop migration marker; hooks.json Stop matcher still dispatches run-hook.cmd on-stop unchanged', () => {
+// Phase 414 D1: the on-stop flag branch is gone; the marker no longer names on-stop.
+test('data/hooks-markers.json _mcpFirst198Migrated does not name scripts/on-stop; hooks.json Stop matcher still dispatches run-hook.cmd on-stop', () => {
   const hooksMarkersPath = path.join(REPO_ROOT, 'data', 'hooks-markers.json');
   const hooksJsonPath = path.join(REPO_ROOT, 'hooks', 'hooks.json');
   const markers = JSON.parse(fs.readFileSync(hooksMarkersPath, 'utf8'));
   const parsed = JSON.parse(fs.readFileSync(hooksJsonPath, 'utf8'));
   const surfaces = (markers._mcpFirst198Migrated && markers._mcpFirst198Migrated.surfaces) || [];
   assert.ok(
-    surfaces.some((s) => s && s.script === 'scripts/on-stop'),
-    'data/hooks-markers.json _mcpFirst198Migrated.surfaces must name scripts/on-stop'
+    !surfaces.some((s) => s && s.script === 'scripts/on-stop'),
+    'data/hooks-markers.json _mcpFirst198Migrated.surfaces must not name scripts/on-stop'
   );
   const stopBlock = (parsed.hooks && parsed.hooks.Stop) || [];
   const dispatchesOnStop = stopBlock.some((entry) =>

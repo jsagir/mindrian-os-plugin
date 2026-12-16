@@ -26,11 +26,10 @@
  *      still "alive" mints a new token; the first holder's own release
  *      (its now-stale token) must fail closed and leave the second holder's
  *      lock intact.
- *   5. CR-04 (single owner per Stop event): with MINDRIAN_MCP_FIRST=cli set,
- *      scripts/ambient-stop.cjs stands down (no claim, no evaluator call)
- *      while lib/mcp/stop-gate-handler.cjs's closeOutRoom (the daemon-side
- *      close-out) is the one that actually claims and spawns; with the flag
- *      unset, ambient-stop.cjs is the one that acts, exactly as before.
+ *   5. CR-04 (single owner per Stop event), re-pinned by Phase 414 D1: the
+ *      CLI flag Stop route is gone, so scripts/ambient-stop.cjs is the single
+ *      CLI owner of the evaluator; with MINDRIAN_MCP_FIRST=cli and unset it
+ *      reaches the evaluator once per Stop (one dry-run capture line).
  *
  * hygiene-355 preamble (scrubVendorKey + installNetGuard BEFORE any repo
  * require, attempts() === 0 last -- Pitfall 16). House rule: hyphens only,
@@ -57,7 +56,6 @@ const { spawn, spawnSync } = require('node:child_process');
 const { buildDeltaRoom } = require('./helpers/fixture-room-3551.cjs');
 const guard = require('../scripts/scout-cadence-guard.cjs');
 const ambientTrigger = require('../lib/core/ambient-trigger.cjs');
-const stopGateHandler = require('../lib/mcp/stop-gate-handler.cjs');
 
 const { check, summary } = hygiene.makeChecker('test-3551-concurrency');
 
@@ -328,68 +326,30 @@ function releaseBarrierSoon(barrierFile, delayMs) {
     }
 
     // -----------------------------------------------------------------
-    // Leg 5 (CR-04): one Stop event, one owner. MINDRIAN_MCP_FIRST=cli ->
-    // scripts/ambient-stop.cjs stands down (no claim); the daemon-side
-    // closeOutRoom is the sole actor. Flag unset -> ambient-stop.cjs is the
-    // sole actor, exactly as before.
+    // Leg 5 (CR-04, Phase 414 D1): ambient-stop.cjs is the single CLI owner.
+    // With MINDRIAN_MCP_FIRST=cli and unset it reaches the evaluator once.
     // -----------------------------------------------------------------
-    {
-      // -- 5a: flag OFF (default) -- ambient-stop.cjs remains the owner --
-      const roomOff = trackedRoom('conc-cr04-flag-off');
-      roomOff.addClaims(5);
-      const sessionOff = 'sess-cr04-off';
-      roomOff.bindSession(sessionOff);
-      const envOff = isolatedChildEnv({ MINDRIAN_ROOMS_HOME: roomOff.roomsHome });
-      delete envOff.MINDRIAN_MCP_FIRST;
-      const resOff = spawnSync(process.execPath, [AMBIENT_STOP_PATH, '--stop', '--dry-run'], {
-        cwd: mkTmp('mos-3551-conc-cr04-off-cwd'),
-        env: envOff,
-        input: JSON.stringify({ session_id: sessionOff, cwd: roomOff.roomDir }),
+    for (const flag of ['', 'cli']) {
+      const tag = flag ? 'cli' : 'unset';
+      const room = trackedRoom('conc-cr04-' + tag);
+      room.addClaims(5);
+      const sid = 'sess-cr04-' + tag;
+      room.bindSession(sid);
+      const env = isolatedChildEnv({ MINDRIAN_ROOMS_HOME: room.roomsHome, MINDRIAN_AMBIENT_DEBUG: '1' });
+      if (flag) env.MINDRIAN_MCP_FIRST = flag; else delete env.MINDRIAN_MCP_FIRST;
+      const res = spawnSync(process.execPath, [AMBIENT_STOP_PATH, '--stop', '--dry-run'], {
+        cwd: mkTmp('mos-3551-conc-cr04-' + tag + '-cwd'),
+        env: env,
+        input: JSON.stringify({ session_id: sid, cwd: room.roomDir }),
         timeout: 15000,
       });
-      check('CR-04 flag off: ambient-stop.cjs exits 0', resOff.status === 0);
-      let parsedOff = null;
-      try { parsedOff = JSON.parse((resOff.stdout || Buffer.alloc(0)).toString().trim()); } catch (_e) { parsedOff = null; }
-      check('CR-04 flag off: ambient-stop.cjs still owns the evaluator (decision spawned)', !!parsedOff && parsedOff.decision === 'spawned', 'stdout=' + (resOff.stdout || ''));
-
-      // -- 5b: flag ON -- ambient-stop.cjs stands down, no claim at all --
-      const roomOn = trackedRoom('conc-cr04-flag-on');
-      roomOn.addClaims(5);
-      const sessionOn = 'sess-cr04-on';
-      roomOn.bindSession(sessionOn);
-      const envOn = isolatedChildEnv({ MINDRIAN_ROOMS_HOME: roomOn.roomsHome, MINDRIAN_MCP_FIRST: 'cli', MINDRIAN_AMBIENT_DEBUG: '1' });
-      const resOn = spawnSync(process.execPath, [AMBIENT_STOP_PATH, '--stop', '--dry-run'], {
-        cwd: mkTmp('mos-3551-conc-cr04-on-cwd'),
-        env: envOn,
-        input: JSON.stringify({ session_id: sessionOn, cwd: roomOn.roomDir }),
-        timeout: 15000,
-      });
-      check('CR-04 flag on: ambient-stop.cjs exits 0', resOn.status === 0);
-      const stdoutOn = (resOn.stdout || Buffer.alloc(0)).toString();
-      const stderrOn = (resOn.stderr || Buffer.alloc(0)).toString();
-      check('CR-04 flag on: ambient-stop.cjs prints nothing (stands down before the dry-run capture)', stdoutOn === '');
-      check('CR-04 flag on: ambient-stop.cjs logs the stand-down decision', /mcp_first_standdown/.test(stderrOn));
-      const deltaStateOn = guard.readRoomDeltaState(roomOn.roomDir);
-      check('CR-04 flag on: no claim was made by ambient-stop.cjs (no delta-state side channel written)', deltaStateOn === null);
-      const ledgerOn = guard.readAmbientLedger(roomOn.roomDir);
-      check('CR-04 flag on: no in_flight claim was made by ambient-stop.cjs', ledgerOn.ledger.in_flight === null);
-
-      // Now the daemon-side path: closeOutRoom (what scripts/on-stop's
-      // MINDRIAN_MCP_FIRST branch reaches through stop_gate_check) is the
-      // sole remaining owner for this Stop event, and it DOES claim/spawn.
-      let closeOutSpawned = false;
-      ambientTrigger._internal.setSpawnImpl(function closeOutFakeSpawn() {
-        closeOutSpawned = true;
-        return { unref: function () {} };
-      });
-      try {
-        stopGateHandler.closeOutRoom(roomOn.roomDir, sessionOn);
-      } finally {
-        ambientTrigger._internal.resetSpawnImpl();
-      }
-      check('CR-04 flag on: closeOutRoom is the sole owner and DOES reach the spawn seam', closeOutSpawned === true);
-      const deltaStateAfterCloseOut = guard.readRoomDeltaState(roomOn.roomDir);
-      check('CR-04 flag on: closeOutRoom actually claimed (delta-state side channel written)', !!deltaStateAfterCloseOut && deltaStateAfterCloseOut.run_state === 'started');
+      check('CR-04 flag ' + tag + ': ambient-stop.cjs exits 0', res.status === 0);
+      const lines = (res.stdout || Buffer.alloc(0)).toString().split('\n').filter((l) => l.trim().length > 0);
+      let parsed = null;
+      try { parsed = JSON.parse(lines[0]); } catch (_e) { parsed = null; }
+      check('CR-04 flag ' + tag + ': ambient-stop.cjs reaches the evaluator once (one spawned capture line)',
+        lines.length === 1 && !!parsed && parsed.decision === 'spawned', 'stdout=' + (res.stdout || ''));
+      check('CR-04 flag ' + tag + ': no stand-down', !/mcp_first_standdown/.test((res.stderr || Buffer.alloc(0)).toString()));
     }
 
     check('no network attempted (hygiene-355 installNetGuard)', netGuard.attempts() === 0);

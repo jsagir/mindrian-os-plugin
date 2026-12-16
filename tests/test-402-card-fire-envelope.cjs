@@ -32,7 +32,6 @@ const REPO = path.join(__dirname, '..');
 const HOOK = path.join(REPO, 'scripts', 'check-card-fire.cjs');
 const SIDECHANNEL = path.join(REPO, 'lib', 'core', 'card-fire-sidechannel.cjs');
 const ON_STOP = path.join(REPO, 'scripts', 'on-stop');
-const FLAG = path.join(REPO, 'lib', 'mcp', 'mcp-first-flag.cjs');
 const FIXTURE_DIR = path.join(REPO, 'tests', 'fixtures', '402-card-fire');
 
 // The process environment of this test must not point at the live store.
@@ -374,41 +373,10 @@ leg('G1', 'the log record carries stop_hook_active: false for a false key and nu
 
 // ----- source legs ----------------------------------------------------------
 
-function onStopBranch() {
+// Phase 414 D1: the flag-on Stop route of scripts/on-stop is gone (T1 dropped).
+leg('R1', 'release dependency: scripts/on-stop holds no MINDRIAN_MCP_FIRST route, and no hook file assigns MINDRIAN_MCP_FIRST', function () {
   const src = fs.readFileSync(ON_STOP, 'utf8');
-  const a = src.indexOf('# BEGIN-MCP-FIRST-STOP-THIN-ADAPTER');
-  const b = src.indexOf('# END-MCP-FIRST-STOP-THIN-ADAPTER');
-  assert.ok(a !== -1 && b > a, 'sentinels missing');
-  return src.slice(a, b);
-}
-
-leg('T1', 'the flag-on route of scripts/on-stop has the same reason and no continue or stopReason key', function () {
-  const branch = onStopBranch();
-  const at = branch.indexOf("decision: 'block'");
-  assert.ok(at !== -1, "no decision: 'block' literal");
-  const open = branch.lastIndexOf('{', at);
-  const close = branch.indexOf('}', at);
-  const literal = branch.slice(open, close + 1);
-  assert.ok(!/\bcontinue\s*:/.test(literal), 'continue key in ' + literal.replace(/\s+/g, ' '));
-  assert.ok(!/\bstopReason\s*:/.test(literal), 'stopReason key');
-  const mm = /\breason\s*:\s*'([^']*)'/.exec(literal);
-  assert.ok(mm, 'no reason literal');
-  assert.equal(mm[1], m.CARD_FIRE_BLOCK_REASON);
-  assert.ok(branch.indexOf('stop-gate-relevant-unanswered') === -1, 'old slug still present');
-});
-
-leg('R1', 'release dependency: the flag-on Stop route is off by default, or it has a stop_hook_active guard', function () {
-  const branch = onStopBranch();
-  const hasGuard = branch.indexOf('stop_hook_active') !== -1;
-  const env = Object.assign({}, process.env);
-  delete env.MINDRIAN_MCP_FIRST;
-  const res = spawnSync(process.execPath, ['-e',
-    'const f=require(' + JSON.stringify(FLAG) + ');process.stdout.write(String(f.isMcpFirst("cli")))'],
-  { env: env, encoding: 'utf8' });
-  const onByDefault = res.stdout.trim() === 'true';
-  const msg = 'MINDRIAN_MCP_FIRST is on by default for cli, and the flag-on Stop route has no stop_hook_active guard (402 design 7.1, Codex M3)';
-  assert.ok(res.stdout.trim() === 'true' || res.stdout.trim() === 'false', 'flag reader did not run: ' + res.stderr);
-  assert.ok(!onByDefault || hasGuard, msg);
+  assert.ok(src.indexOf('MINDRIAN_MCP_FIRST') === -1, 'scripts/on-stop still holds a MINDRIAN_MCP_FIRST route');
   const hookDir = path.join(REPO, 'hooks');
   let assigned = false;
   for (const name of fs.readdirSync(hookDir)) {
@@ -417,7 +385,7 @@ leg('R1', 'release dependency: the flag-on Stop route is off by default, or it h
     const t = fs.readFileSync(p, 'utf8');
     if (/MINDRIAN_MCP_FIRST\s*=|"MINDRIAN_MCP_FIRST"\s*:/.test(t)) assigned = true;
   }
-  assert.ok(!assigned || hasGuard, msg);
+  assert.ok(!assigned, 'a hook file assigns MINDRIAN_MCP_FIRST by default');
 });
 
 leg('M1', 'main() has exactly 3 consume call sites and the 2 ceilings are 3 and 12', function () {

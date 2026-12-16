@@ -29,8 +29,8 @@
  *       the hook exit codes of the Q1 inputs are unchanged.
  *   Q7  hygiene: a queue line has only the 7 whitelisted keys and no question
  *       word.
- *   Q8  wiring: scripts/on-stop runs the drain with --stop before the
- *       MINDRIAN_MCP_FIRST branch, with "|| true" and no timeout binary; a real
+ *   Q8  wiring: scripts/on-stop runs the drain with --stop before the room
+ *       resolution (Phase 414 D1 removed the flag branch), with "|| true" and no timeout binary; a real
  *       on-stop run drains the session room.
  *   Q9  session start: scripts/gsd-graph-derive-drain.cjs starts the drain
  *       detached with --sweep (no new hooks.json entry); a real run drains.
@@ -371,13 +371,14 @@ leg('Q7 hygiene: a queue line has only the 7 whitelisted keys and no question wo
   });
 });
 
-leg('Q8 wiring: on-stop runs the drain with --stop before the MINDRIAN_MCP_FIRST branch, || true, no timeout binary; a real on-stop run drains', function () {
+leg('Q8 wiring: on-stop runs the drain with --stop before the room resolution, || true, no timeout binary; a real on-stop run drains', function () {
   const src = fs.readFileSync(ON_STOP, 'utf8').split('\n');
   const di = src.findIndex(function (l) { return l.indexOf('part8-egress-telemetry-drain.cjs" --stop') !== -1 && !/^\s*#/.test(l); });
-  const mi = src.findIndex(function (l) { return l.indexOf('if [ -n "${MINDRIAN_MCP_FIRST:-}" ]') === 0; });
+  // Phase 414 D1: the flag branch is gone; anchor on the room resolution of the one close-out path.
+  const mi = src.findIndex(function (l) { return l.indexOf('ROOM_DIR=$("${SCRIPT_DIR}/resolve-room"') === 0; });
   const si = src.findIndex(function (l) { return l.indexOf('HOOK_STDIN="$(cat') === 0; });
   assert.ok(di > si && si !== -1, 'the drain line is not after the HOOK_STDIN capture (' + si + ', ' + di + ')');
-  assert.ok(mi !== -1 && di < mi, 'the drain line is not before the MINDRIAN_MCP_FIRST branch (' + di + ', ' + mi + ')');
+  assert.ok(mi !== -1 && di < mi, 'the drain line is not before the room resolution (' + di + ', ' + mi + ')');
   assert.ok(/\|\| true\s*$/.test(src[di]), 'no || true: ' + src[di]);
   assert.ok(!/\btimeout\s+\d/.test(src[di]), 'the timeout binary is used: ' + src[di]);
   assert.ok(src.slice(0, di).every(function (l) { return !/^\s*exit\b/.test(l); }), 'an exit runs before the drain line');

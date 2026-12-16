@@ -43,10 +43,10 @@ test('Arm 2: data/hooks-markers.json carries both markers, nothing lost in the m
   assert.ok(migrated && Array.isArray(migrated.surfaces), '_mcpFirst198Migrated.surfaces must be an array');
 
   const scripts = migrated.surfaces.map((s) => s && s.script);
+  // Phase 414 D1 removed the on-stop surface (the CLI flag Stop branch is gone).
   for (const expected of [
     'scripts/statusline-mos-dispatch',
     'scripts/sessionstart-coordinator.cjs',
-    'scripts/on-stop',
   ]) {
     assert.ok(
       scripts.includes(expected),
@@ -74,25 +74,24 @@ test('Arm 2: data/hooks-markers.json carries both markers, nothing lost in the m
 // Arm 3: sidecar liveness -- the important one. migratedSurfaces() swallows
 // every error and returns [] by contract, so a wrong path would silently
 // make the whole D-06 adapter budget vacuous instead of failing. This arm
-// makes that impossible: it asserts the real reader actually resolves all
-// three migrated scripts through the sidecar.
-test('Arm 3: migratedSurfaces() resolves all 3 scripts through the sidecar (guards against a silently-dead path)', () => {
+// makes that impossible: it asserts the real reader actually resolves both
+// migrated scripts through the sidecar (Phase 414 D1 removed on-stop).
+test('Arm 3: migratedSurfaces() resolves both scripts through the sidecar (guards against a silently-dead path)', () => {
   const audit = require('../lib/mcp/hook-adapter-audit.cjs');
   const surfaces = audit.migratedSurfaces();
   assert.strictEqual(
     surfaces.length,
-    3,
-    'migratedSurfaces() must return 3 scripts, not ' + surfaces.length + ' (' + JSON.stringify(surfaces) +
+    2,
+    'migratedSurfaces() must return 2 scripts, not ' + surfaces.length + ' (' + JSON.stringify(surfaces) +
       '). A wrong sidecar path returns [] through the never-throws catch and silently makes the D-06 adapter budget vacuous.'
   );
   assert.deepStrictEqual(
     surfaces.slice().sort(),
     [
-      'scripts/on-stop',
       'scripts/sessionstart-coordinator.cjs',
       'scripts/statusline-mos-dispatch',
     ].slice().sort(),
-    'migratedSurfaces() must name exactly the three migrated scripts'
+    'migratedSurfaces() must name exactly the two migrated scripts'
   );
 });
 

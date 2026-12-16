@@ -84,13 +84,13 @@ check('S1 block shape: waits on RECOMPILE_PIDS, guarded, watcher kills the list'
   for (const s of banned) need(!text.includes(s), 'banned text present: ' + s);
 });
 
-check('S2 file: anchors once, bash -n, line budget', () => {
+check('S2 file: anchors once, bash -n, no on-stop line budget', () => {
   need(anchorsOk, 'anchors not found once each, or start is not before end');
   const syn = spawnSync('bash', ['-n', ON_STOP], { encoding: 'utf8' });
   need(syn.status === 0, 'bash -n failed: ' + syn.stderr);
+  // Phase 414 D1: on-stop is no longer a migrated surface, so it has no line budget.
   const audit = require('../lib/mcp/hook-adapter-audit.cjs');
-  const r = audit.lineCountBudget({ surfaces: ['scripts/on-stop'] });
-  need(r.pass === true, 'lineCountBudget failed: ' + JSON.stringify(r));
+  need(!Object.prototype.hasOwnProperty.call(audit.LINE_BUDGETS, 'scripts/on-stop'), 'LINE_BUDGETS still names scripts/on-stop');
 });
 
 // ---------------------------------------------------------------------------

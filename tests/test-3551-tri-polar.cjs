@@ -123,6 +123,8 @@ function isolatedEnv(room) {
   env.HOME = homeDir;
   env.USERPROFILE = homeDir;
   env.MINDRIAN_ROOMS_HOME = room.roomsHome;
+  // Phase 414 D1: the legacy CLI body is the only Stop path; run it with the flag deleted.
+  delete env.MINDRIAN_MCP_FIRST;
   // The dead-loopback isolation idiom (tests/test-3551-child.cjs): an
   // unstubbed stamp call fails instantly against localhost instead of
   // reaching the real Brain, so stamping degrades to unverified and
@@ -336,13 +338,23 @@ function legHooksJson() {
   // field is normalized on both sides and nothing else is excused.
   const normalizePreflight = (arr) => JSON.parse(JSON.stringify(arr), (k, v) => (k === 'statusMessage' && typeof v === 'string' && /post-update|after an update/.test(v) ? '<preflight statusMessage>' : v));
   assert.deepStrictEqual(Object.keys(cur.hooks).sort(), Object.keys(nonStopBase.hooks).sort(), 'hooks.json must declare the same events as BASE_NON_STOP');
+  // Phase 414 (design 3.3 and 3.5, plan 414-07) changes the PreToolUse
+  // write-scope entry and the PostToolUse Write|Edit|MultiEdit entries; skip
+  // those on both sides and keep strict equality for every other entry.
+  const changedBy414 = (key, entry) => {
+    const cmds = ((entry && entry.hooks) || []).map((h) => String(h.command || ''));
+    if (key === 'PreToolUse') return entry.matcher === 'Write|Edit|MultiEdit' && cmds.some((c) => c.indexOf('write-scope-check') !== -1);
+    if (key === 'PostToolUse') return entry.matcher === 'Write|Edit|MultiEdit' || cmds.some((c) => c.indexOf('posttool-write-dispatch') !== -1);
+    return false;
+  };
+  const keep414 = (key, arr) => (Array.isArray(arr) ? arr.filter((e) => !changedBy414(key, e)) : arr);
   for (const key of Object.keys(nonStopBase.hooks)) {
     if (key === 'Stop') continue;
-    const curSide = withoutTimeoutKeys(key === 'SessionStart' ? normalizePreflight(cur.hooks[key]) : cur.hooks[key]);
-    const baseSide = withoutTimeoutKeys(key === 'SessionStart' ? normalizePreflight(nonStopBase.hooks[key]) : nonStopBase.hooks[key]);
+    const curSide = withoutTimeoutKeys(key === 'SessionStart' ? normalizePreflight(cur.hooks[key]) : keep414(key, cur.hooks[key]));
+    const baseSide = withoutTimeoutKeys(key === 'SessionStart' ? normalizePreflight(nonStopBase.hooks[key]) : keep414(key, nonStopBase.hooks[key]));
     assert.deepStrictEqual(curSide, baseSide, 'hooks.json[' + key + '] must be unchanged from BASE_NON_STOP (timeout and onFailure aside)');
   }
-  ok('hooks.json: every non-Stop array equals BASE_NON_STOP (a13ab61f1), timeout and onFailure aside');
+  ok('hooks.json: every non-Stop array equals BASE_NON_STOP (a13ab61f1), timeout and onFailure aside, Phase 414 write entries aside');
 
   assert.strictEqual(cur.hooks.Stop.length, base.hooks.Stop.length + 1, 'exactly one new Stop entry beyond BASE_3551');
   for (const entry of base.hooks.Stop) {
@@ -361,8 +373,18 @@ function legHooksJson() {
   assert.ok(newHook.command.indexOf('--dry-run') === -1, 'the new entry must never pass --dry-run');
   ok('hooks.json: the new entry is async, timeout 5, passes --stop, never --dry-run');
 
+  // Phase 414 (design 3.5): the fingerprint check may run inside
+  // scripts/posttool-write-dispatch.cjs, named by a PostToolUse entry.
   const flat = JSON.stringify(cur.hooks.PostToolUse);
-  assert.ok(flat.indexOf('auto-explore-fingerprint.cjs') !== -1, 'the PostToolUse fingerprint entry (class e) must still be present');
+  let viaDispatch = false;
+  const dispatchPath = path.join(REPO_ROOT, 'scripts', 'posttool-write-dispatch.cjs');
+  if (flat.indexOf('posttool-write-dispatch') !== -1 && fs.existsSync(dispatchPath)) {
+    try {
+      const checks = require(dispatchPath).CHECKS;
+      viaDispatch = JSON.stringify(checks || []).indexOf('auto-explore-fingerprint') !== -1;
+    } catch (_e) { viaDispatch = false; }
+  }
+  assert.ok(flat.indexOf('auto-explore-fingerprint.cjs') !== -1 || viaDispatch, 'the PostToolUse fingerprint entry (class e) must still be present');
   ok('hooks.json: the PostToolUse fingerprint entry (class e) is still present');
 
   console.log('PASS hooks.json');

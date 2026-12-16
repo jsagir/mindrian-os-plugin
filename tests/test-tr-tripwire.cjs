@@ -795,7 +795,7 @@ check('T4 two real processes: A offers, the real on-stop writes 1 row (...:stop-
   assert(offersMod.offersFromTranscript(t, room, PIN).length === 1, 'the transcript holds the offer of A');
   const stop = spawnSync('bash', [ON_STOP], {
     input: JSON.stringify({ transcript_path: t, cwd: room, session_id: sid }),
-    // The legacy Stop body is the CLI default (design 5.d): no MINDRIAN_MCP_FIRST, so the flag branch does not run.
+    // The legacy Stop body is the one CLI Stop path (design 5.d; Phase 414 D1 removed the flag branch).
     cwd: room, env: Object.assign({}, env, { MINDRIAN_MCP_FIRST: '' }), encoding: 'utf8', timeout: 60000,
   });
   assert(stop.status === 0, 'on-stop exit 0: ' + stop.status + ' ' + String(stop.stderr).slice(-400));
