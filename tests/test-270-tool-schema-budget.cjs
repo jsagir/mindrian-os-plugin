@@ -611,16 +611,30 @@ const AFTER_270_12 = {
  *     line. 77 tools unchanged.
  *   The BASELINE block is not edited.
  */
+/*
+ * Phase 415 plan 13 (2026-12-16) -- the AFTER re-baseline for the new bias_propose
+ * tool (lib/mcp/tools/bias.cjs, the one new MCP tool of phase 415). Same protocol.
+ *
+ * Measured live (node tests/test-270-tool-schema-budget.cjs):
+ *   before: the 415-11 line above (77 tools, 94677 total bytes).
+ *   after plan 415-13: 78 tools, 39901 desc bytes, 56100 schema bytes,
+ *     96001 total bytes, ~24000 approx tokens (router 9 / atomic 69).
+ *   the delta is exactly one name, +1 tool: bias_propose (an atomic tool):
+ *     +334 desc bytes, +990 schema bytes, +1324 total bytes, a signed 1.40
+ *     percent change against the 94677 line.
+ *   AFTER moves because toolCount changed 77 -> 78, which this file's first
+ *     check requires to be exact. The BASELINE block is not edited.
+ */
 const AFTER = {
   measuredAt: '2026-12-16',
-  plan: '415-11',
-  toolCount: 77,
-  totalDescBytes: 39567,
-  totalSchemaBytes: 55110,
-  totalBytes: 94677,
-  approxTokens: 23669,
+  plan: '415-13',
+  toolCount: 78,
+  totalDescBytes: 39901,
+  totalSchemaBytes: 56100,
+  totalBytes: 96001,
+  approxTokens: 24000,
   routerCount: 9,
-  atomicCount: 68,
+  atomicCount: 69,
 };
 
 // Signed percentage change, rounded to two places. Positive means the budget

@@ -13,8 +13,8 @@
     {
       "role": "wiring",
       "path": "data/connector-registry.json",
-      "digest": "2f7ea7a80a6c4f26fca6f798d9ebaeb2e9ad47f93c5d04a9205e547b17f66551",
-      "source_count": 245
+      "digest": "63273f52be8b9c3997f19e669854e8829f5918b226cf73ee22d0e192ff250536",
+      "source_count": 246
     },
     {
       "role": "ranked_next_reach",

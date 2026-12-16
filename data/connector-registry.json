@@ -2898,6 +2898,25 @@
       "layer_why": "Files a markdown artifact and mints a memory_event plus a provenance-linked claim node; a room-content/graph-infrastructure write, the rubric's own step 3 signal."
     },
     {
+      "surface": "mcp:bias_propose",
+      "source": "mcp_tool",
+      "connects_to_spine": true,
+      "sensor_triggers": [],
+      "reach_id": null,
+      "sub_mode": null,
+      "framework": null,
+      "posture": null,
+      "hierarchy_rank": null,
+      "filing": null,
+      "plan_gated": false,
+      "web_scope": null,
+      "decision_surface": null,
+      "hitl_shape": "none",
+      "hitl_why": "proposes only; confirmation is a gate card",
+      "layer": "harness",
+      "layer_why": "Writes a proposed bias node and its CONCERNS edges through the navigation write chokepoints, a local graph infrastructure write."
+    },
+    {
       "surface": "mcp:chain_resolve",
       "source": "mcp_tool",
       "connects_to_spine": true,

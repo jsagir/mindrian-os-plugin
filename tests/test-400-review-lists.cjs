@@ -264,7 +264,7 @@ const PINNED_COUNTS = {
   'sentences-commands': 114,
   'sentences-standalone-skills': 13, // 2026-12-13: + skills/larry-extended (Desktop Larry)
   'sentences-agents': 19,
-  'sentences-mcp-tools': 64,
+  'sentences-mcp-tools': 65, // 2026-12-16: + bias_propose (Phase 415 plan 13)
   'framework-statements': 184,
   'band-0.70-0.89': 134,
 };

@@ -107,6 +107,68 @@
         }
       },
       {
+        "name": "bias_propose",
+        "title": "Bias Propose",
+        "description": "Proposes one bias of this room: a way the room's reasoning may go wrong, linked to the claims or decisions it may distort. Writes a proposed bias node and CONCERNS edges in the local room graph; nothing leaves the machine. The bias stays proposed until the owner confirms it on a gate_render card whose subject_node_id is the bias id.",
+        "inputSchema": {
+          "type": "object",
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "description": "Short name of the bias."
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "description": "One sentence: how the bias may distort the reasoning."
+            },
+            "warning_sign": {
+              "description": "Optional sign that the bias is at work.",
+              "type": "string",
+              "maxLength": 200
+            },
+            "source": {
+              "type": "string",
+              "enum": [
+                "owner",
+                "framework_run",
+                "theo_method_bias_seen"
+              ],
+              "description": "Who saw the bias."
+            },
+            "concerns": {
+              "minItems": 1,
+              "maxItems": 10,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$"
+              },
+              "description": "Local ids of the claim, CausalClaim or decision nodes the bias may distort."
+            },
+            "sourced_from": {
+              "description": "Optional local node id the bias came from.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$"
+            }
+          },
+          "required": [
+            "name",
+            "text",
+            "source",
+            "concerns"
+          ]
+        }
+      },
+      {
         "name": "chain_resolve",
         "description": "Resolve an ordered framework-name chain to its command plan via lib/workflow/command-resolver.cjs::composeWorkflow -- the ONE governed reach path (R4: mints no second resolver). Read-only: executes nothing.",
         "inputSchema": {
@@ -3695,5 +3757,5 @@
     "resources": [],
     "templates": []
   },
-  "refreshed_by": "267-11 2026-10-02: added research_run (Phase 366 tool, 44 -> 45) and refreshed the meeting description (Phase 365-08 text); no other tool changed; quick 261002-cud 2026-10-02: research_run gains the offline field and two description sentences (offline, canon release), captured from the live wire; 369-13 2026-10-03: added room_changes and room_artifact (Phase 369 plan 13, 45 -> 47), captured from the live wire; no other tool changed; 369-41 2026-10-04: added gate_list (Phase 369 plan 33, 47 -> 48), refreshed the gate_render (mirror_of, approving; plans 36 and 38) and gate_answer (answered_elsewhere, replay_lookup_failed and the plan 38 states) descriptions and schemas from the live wire; room_list description unchanged (the D-03 sentences of 369-22 are already here); no other tool changed; quick 261019-ksf 2026-10-19: added room_create and room_startup (commit ec3d56380, 48 -> 50), refreshed the room_list description (ecde228dc, ec3d56380, plus the ruled Desktop sentences restored by this quick) and the room-dashboard description (ecde228dc, cec325d5b) from the live wire; added the resources ui://mindrian-os/rooms/v4.html (room-app.cjs, 371 commits ecde228dc, ec3d56380, cec325d5b) and ui://mindrian-os/decision/v1.html (gate-app.cjs, c53beea37 quick 261019-ey0) by orchestrator ruling 2026-10-19; no other tool changed; 372-02 2026-10-19: context_assemble description gains the _meta.omitted sentence (Phase 372); no other tool changed; quick 261020-0ys 2026-10-20: the context_assemble sentence now says Every successful result (error results carry no _meta); no other tool changed; 374-01 2026-11-08: added the 25 Eureka and RS tools of 6bc8cfc55 (50 to 75), captured from the live wire; no other tool changed; 374-13 2026-11-08: the Eureka job tool descriptions rewritten to say what plans 374-08 to 374-12 built (start, status, result, cancel, run, scout), the result tool gained the page argument and the scout top_k max became 200 (plan 374-12), and eureka_capability_job_forget was added (75 to 76), captured from the live wire; no other tool changed; 407-04 2026-12-11: added commit_decision (Phase 407 plan 04, the commit door, 76 to 77), captured from the live wire; no other tool changed"
+  "refreshed_by": "267-11 2026-10-02: added research_run (Phase 366 tool, 44 -> 45) and refreshed the meeting description (Phase 365-08 text); no other tool changed; quick 261002-cud 2026-10-02: research_run gains the offline field and two description sentences (offline, canon release), captured from the live wire; 369-13 2026-10-03: added room_changes and room_artifact (Phase 369 plan 13, 45 -> 47), captured from the live wire; no other tool changed; 369-41 2026-10-04: added gate_list (Phase 369 plan 33, 47 -> 48), refreshed the gate_render (mirror_of, approving; plans 36 and 38) and gate_answer (answered_elsewhere, replay_lookup_failed and the plan 38 states) descriptions and schemas from the live wire; room_list description unchanged (the D-03 sentences of 369-22 are already here); no other tool changed; quick 261019-ksf 2026-10-19: added room_create and room_startup (commit ec3d56380, 48 -> 50), refreshed the room_list description (ecde228dc, ec3d56380, plus the ruled Desktop sentences restored by this quick) and the room-dashboard description (ecde228dc, cec325d5b) from the live wire; added the resources ui://mindrian-os/rooms/v4.html (room-app.cjs, 371 commits ecde228dc, ec3d56380, cec325d5b) and ui://mindrian-os/decision/v1.html (gate-app.cjs, c53beea37 quick 261019-ey0) by orchestrator ruling 2026-10-19; no other tool changed; 372-02 2026-10-19: context_assemble description gains the _meta.omitted sentence (Phase 372); no other tool changed; quick 261020-0ys 2026-10-20: the context_assemble sentence now says Every successful result (error results carry no _meta); no other tool changed; 374-01 2026-11-08: added the 25 Eureka and RS tools of 6bc8cfc55 (50 to 75), captured from the live wire; no other tool changed; 374-13 2026-11-08: the Eureka job tool descriptions rewritten to say what plans 374-08 to 374-12 built (start, status, result, cancel, run, scout), the result tool gained the page argument and the scout top_k max became 200 (plan 374-12), and eureka_capability_job_forget was added (75 to 76), captured from the live wire; no other tool changed; 407-04 2026-12-11: added commit_decision (Phase 407 plan 04, the commit door, 76 to 77), captured from the live wire; no other tool changed; 415-13 2026-12-16: added bias_propose (Phase 415 plan 13, the room bias proposal, 77 to 78), captured from the live wire; no other tool changed"
 }

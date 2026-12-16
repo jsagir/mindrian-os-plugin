@@ -644,6 +644,15 @@
         "."
       ],
       "note": "Phase 407 plan 04 added this tool (the commit door) after the zod 3 snapshot; a membership delta, not a zod delta (the gate_list precedent). Pinned 2026-12-11 by plan 407-04."
+    },
+    {
+      "kind": "tool",
+      "name": "bias_propose",
+      "field": "membership",
+      "path": [
+        "."
+      ],
+      "note": "Phase 415 plan 13 added this tool (the room bias proposal) after the zod 3 snapshot; a membership delta, not a zod delta (the gate_list precedent). Pinned 2026-12-16 by plan 415-13."
     }
   ],
   "app_views_schema_fix": [

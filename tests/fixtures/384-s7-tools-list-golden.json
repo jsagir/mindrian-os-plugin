@@ -1,5 +1,5 @@
 {
- "count": 74,
+ "count": 75,
  "initialize": {
   "serverInfo": {
    "name": "mindrian-os",
@@ -131,6 +131,70 @@
      "section",
      "filename",
      "content"
+    ]
+   },
+   "outputSchema": null,
+   "annotations": null
+  },
+  {
+   "name": "bias_propose",
+   "title": "Bias Propose",
+   "description": "Proposes one bias of this room: a way the room's reasoning may go wrong, linked to the claims or decisions it may distort. Writes a proposed bias node and CONCERNS edges in the local room graph; nothing leaves the machine. The bias stays proposed until the owner confirms it on a gate_render card whose subject_node_id is the bias id.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "Short name of the bias."
+     },
+     "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "One sentence: how the bias may distort the reasoning."
+     },
+     "warning_sign": {
+      "description": "Optional sign that the bias is at work.",
+      "type": "string",
+      "maxLength": 200
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "owner",
+       "framework_run",
+       "theo_method_bias_seen"
+      ],
+      "description": "Who saw the bias."
+     },
+     "concerns": {
+      "minItems": 1,
+      "maxItems": 10,
+      "type": "array",
+      "items": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200,
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$"
+      },
+      "description": "Local ids of the claim, CausalClaim or decision nodes the bias may distort."
+     },
+     "sourced_from": {
+      "description": "Optional local node id the bias came from.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$"
+     }
+    },
+    "required": [
+     "name",
+     "text",
+     "source",
+     "concerns"
     ]
    },
    "outputSchema": null,
@@ -6784,6 +6848,7 @@
   "failed": [],
   "registered": [
    "artifact-read.cjs",
+   "bias.cjs",
    "chain.cjs",
    "claim-verify.cjs",
    "claim.cjs",

@@ -95,7 +95,9 @@ const MARK = 'PLANTB-4c19';
 // tools are unchanged. Now: 39400 desc bytes, 55110 schema bytes, 94510 total (the test-270 AFTER block, plan 415-10).
 // Phase 415 plan 11 (2026-12-16): the room_bind description says an effective bind writes the room hub files; the five
 // job tools are unchanged. Now: 39567 desc bytes, 55110 schema bytes, 94677 total.
-const BASELINE_BUDGET_LINE = 'budget: 77 tools, 39567 desc bytes, 55110 schema bytes, 94677 total, ~23669 approx tokens (router 9 / atomic 68)';
+// Phase 415 plan 13 (2026-12-16): the new bias_propose tool (77 -> 78 tools, atomic 68 -> 69); the five job tools are
+// unchanged. Now: 39901 desc bytes, 56100 schema bytes, 96001 total.
+const BASELINE_BUDGET_LINE = 'budget: 78 tools, 39901 desc bytes, 56100 schema bytes, 96001 total, ~24000 approx tokens (router 9 / atomic 69)';
 
 let failed = 0;
 // The check helper: run one arm, print one line. An arm may throw { skip: reason } to print a skip line.

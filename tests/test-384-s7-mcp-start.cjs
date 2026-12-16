@@ -8,7 +8,7 @@
  * Two groups (first argument selects; no argument runs both):
  *   parity     P1 tools/list equals the golden (name, title, description, inputSchema, outputSchema, annotations),
  *              P2 initialize (serverInfo, capabilities) equals the golden,
- *              P3 the registration health equals the golden (complete, no failure, 37 registered file names).
+ *              P3 the registration health equals the golden (complete, no failure, 38 registered file names).
  *              Passes on the code before the change and after it.
  *   (the mechanism group follows in the next commit of this plan)
  *
@@ -173,7 +173,8 @@ async function main() {
     const eq = (a, b) => { try { assert.deepStrictEqual(JSON.parse(JSON.stringify(a)), JSON.parse(JSON.stringify(b))); return null; } catch (e) { return String(e.message).split('\n')[0]; } };
 
     // Phase 407 plan 04: the commit door tool commit_decision moved the count 73 -> 74.
-    ok('P1 tool count is 74', cur.tools.length === 74 && golden.count === 74, 'got ' + cur.tools.length);
+    // Phase 415 plan 13: the bias_propose tool moved the count 74 -> 75.
+    ok('P1 tool count is 75', cur.tools.length === 75 && golden.count === 75, 'got ' + cur.tools.length);
     const gNames = golden.tools.map((t) => t.name);
     const cNames = cur.tools.map((t) => t.name);
     same = eq(cNames, gNames);
@@ -184,7 +185,8 @@ async function main() {
     ok('P2 initialize serverInfo and capabilities equal the golden', same === null, same);
     ok('P3 registration is complete', health && health.complete === true && !health.error, health && health.error);
     ok('P3 registration has no failure', health && Array.isArray(health.failed) && health.failed.length === 0, JSON.stringify(health && health.failed));
-    ok('P3 registered file list equals the golden (37 names)', health && (health.registered || []).length === 37 && eq(health.registered, golden.health.registered) === null, 'got ' + ((health && health.registered) || []).length);
+    // Phase 415 plan 13: lib/mcp/tools/bias.cjs moved the registered file count 37 -> 38.
+    ok('P3 registered file list equals the golden (38 names)', health && (health.registered || []).length === 38 && eq(health.registered, golden.health.registered) === null, 'got ' + ((health && health.registered) || []).length);
   }
 
   console.log(fail === 0 ? 's7-mcp-start: ALL PASS' : 's7-mcp-start: ' + fail + ' FAILED');

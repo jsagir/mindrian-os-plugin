@@ -255,7 +255,8 @@ function mcpEntryErrors(surface, e) {
 
 check('M1 the MCP sentence file key set equals the ' + MCP_SURFACES.length + ' connector surfaces', () => {
   const { data } = readMcp();
-  assert.equal(MCP_SURFACES.length, 64, 'connector surface count');
+  // Phase 415 plan 13: the bias_propose tool moved the connector surface count 64 -> 65.
+  assert.equal(MCP_SURFACES.length, 65, 'connector surface count');
   assert.deepEqual(Object.keys(data.tools || {}), MCP_SURFACES, 'tools keys differ from the connector surfaces, or are not sorted');
 });
 
@@ -324,7 +325,7 @@ function mcpFileErrors(absFile) {
   return out;
 }
 
-check('F1 every surface is labelled: vocabulary 20, commands 114, skills 13, agents 19, MCP tools 64, framework statements 184; all slots valid and round-trip', () => {
+check('F1 every surface is labelled: vocabulary 20, commands 114, skills 13, agents 19, MCP tools 65, framework statements 184; all slots valid and round-trip', () => {
   const vocab = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/job-vocabulary.json'), 'utf8'));
   const commandFiles = fs.readdirSync(path.join(ROOT, 'commands')).filter((f) => f.endsWith('.md')).sort();
   const agentFiles = fs.readdirSync(path.join(ROOT, 'agents')).filter((f) => f.endsWith('.md')).sort();
@@ -338,7 +339,7 @@ check('F1 every surface is labelled: vocabulary 20, commands 114, skills 13, age
     mcp_tools: Object.keys(mcp.tools).length,
     framework_statements: frameworks.length,
   };
-  assert.deepEqual(totals, { vocabulary: 20, commands: 114, skills: 13, agents: 19, mcp_tools: 64, framework_statements: 184 });
+  assert.deepEqual(totals, { vocabulary: 20, commands: 114, skills: 13, agents: 19, mcp_tools: 65, framework_statements: 184 });
   assert.equal(totals.mcp_tools, MCP_SURFACES.length, 'MCP total differs from the connector registry');
   const miss = [];
   for (const id of vocab.ids) {
