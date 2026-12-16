@@ -1,5 +1,5 @@
 {
   "schema": "mos.part8-activations/3",
-  "job_key_channel": false,
+  "job_key_channel": true,
   "words_leg": false
 }

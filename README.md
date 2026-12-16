@@ -41,6 +41,7 @@
 - Larry opens a room card from your first message and offers a filing card at natural pauses; only what you tick is filed.
 - Choices come as cards. A named method runs with Theo in the same turn: its steps, their source and step 1 applied to your material.
 - Ask for a method in your own words: when Theo finds it by meaning, Larry runs a sure match at once, shows close matches as one choice card, and says plainly when a name has no match.
+- Theo now puts the methods that serve your job first, and Larry says why in plain words. The job key adds only fixed job codes, never your words.
 
 ## Install
 

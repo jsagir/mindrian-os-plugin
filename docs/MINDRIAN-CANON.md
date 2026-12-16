@@ -1,7 +1,7 @@
 # Mindrian Canon
 
-Version: 1.33
-Date: 2026-12-16
+Version: 1.34
+Date: 2026-12-17
 Status: Active
 Author: Jonathan Sagir with Claude-as-Larry
 
@@ -885,11 +885,11 @@ This canon was forged in conversation between Jonathan Sagir (founder) and Claud
 
 44. **Part 4 edge vocabulary: no new edge types for the memory build (navigator-LOCKED 2026-12-02).** The memory build adds no edge type to the frozen allow-list. Existing types cover the needs: `SOURCED_FROM` (provenance), `SUPPORTS` (agreement), `CONTRADICTS` (conflict), `REFINES` (tightening), `DERIVED_FROM` (derivation), `TAGGED_WITH` (micro-knowledge tags). Version links are stored as properties (`version_of`, `previous_version`), not as edges. Trigger to revisit: add `VERSION_OF` only when a query needs multi-hop version traversal, or when version links need their own properties.
 
-45. **Part 8 job-key channel: one read-only Theo route with five fixed fields (navigator lock 2026-12-02; counsel determination signed 2026-12-02; ACTIVATION PENDING CONDITIONS, not in force).** Counsel (name and licence number on file with the navigator), State of Israel, approved the route with conditions. Scope: one designated read-only Theo route accepting a versioned schema of fixed values: `job_id` (one of the 20 closed job ids), `phase_id`, `framework_id`, `problem_type` (the canon's four values: Undefined, Ill-Defined, Well-Defined, Wicked) and `cynefin_domain` (the five canonical values; omitted when unknown; `disorder` only on explicit classification). Room text, summaries and identifiers stay local. Theo may process the values in memory to return generic methodology. The route may create no graph writes and may neither retain nor forward the values. Any field or combination linkable to a person or confidential matter returns to counsel as a specific case. Activation is blocked until: production evidence of no retention or forwarding; documented operational metadata and Render retention; guard tests; boundary scan; Canon Custodian review; the clinical route disabled by default. Part 8 text is unchanged by this entry; the LOCAL -> BRAIN: NO invariant stands for every other flow.
+45. **Part 8 job-key channel: one read-only Theo route with five fixed fields (navigator lock 2026-12-02; counsel determination signed 2026-12-02; ACTIVE for Amendment 1 from 2026-12-17).** Counsel (name and licence number on file with the navigator), State of Israel, approved the route with conditions. Scope: one designated read-only Theo route accepting a versioned schema of fixed values: `job_id` (one of the 20 closed job ids), `phase_id`, `framework_id`, `problem_type` (the canon's four values: Undefined, Ill-Defined, Well-Defined, Wicked) and `cynefin_domain` (the five canonical values; omitted when unknown; `disorder` only on explicit classification). Room text, summaries and identifiers stay local. Theo may process the values in memory to return generic methodology. The route may create no graph writes and may neither retain nor forward the values. Any field or combination linkable to a person or confidential matter returns to counsel as a specific case. Activation is blocked until: production evidence of no retention or forwarding; documented operational metadata and Render retention; guard tests; boundary scan; Canon Custodian review; the clinical route disabled by default. Part 8 text is unchanged by this entry; the LOCAL -> BRAIN: NO invariant stands for every other flow.
 
-    DRAFT pending Canon Custodian signature (plan 412-20)
+    SIGNED by the owner as Canon Custodian on 2026-12-17 (plan 412-20)
 
-    **Amendment 1 (Phase 412, 2026-12-15, owner as Canon Custodian; ACTIVATION PENDING CONDITIONS).**
+    **Amendment 1 (Phase 412, 2026-12-15, owner as Canon Custodian; ACTIVE 2026-12-17).**
 
     *Route.* The designated route is Theo's existing nest scope. Theo accepts it on three read-only reads: `recommend_chain`, `commands_for_problem_type` and `find_frameworks_for_problem_type`. The plugin sends it only on the first two.
 
@@ -899,7 +899,7 @@ This canon was forged in conversation between Jonathan Sagir (founder) and Claud
 
     *Theo controls.* Theo uses `job_id` in process memory to order and mark results. Theo's audit records every value Theo hands to its database driver and checks Theo's logs, files and error text; in that audit the scope values never appear, and a synthetic question marker does appear, which shows the recorder sees outbound values. Only a build that passed the audit carries the attestation. Each scoped read checks the serving build's own attestation and refuses the scope without it. Render and Aura handling of requests is written down in the Phase 412 evidence pack.
 
-    *Activation.* The route turns on only after the owner signs the Phase 412 evidence pack, including the residual risk it states. Part 8 text is unchanged.
+    *Activation.* The route turns on only after the owner signs the Phase 412 evidence pack, including the residual risk it states. Part 8 text is unchanged. Activated on 2026-12-17: the owner signed the Phase 412 evidence pack as Canon Custodian (Theo release sha b365daea5fc9bf94624a37a76eb8b61156d45225).
 
 46. **Part 9 version-close rule: a prior confirmed version may be closed only after a human confirms its replacement (navigator-LOCKED 2026-12-02).** A prior confirmed version of a claim may be closed by the system (`invalidated_at` and `valid_to` set) only when a human has confirmed its replacement in the same gate answer. Closing a version never sets `review_status` to `superseded`. The `superseded` status stays human-only (Part 9, Appendix D entry 41).
 
@@ -1013,6 +1013,6 @@ The navigator always decides.
 
 ---
 
-_Mindrian Canon v1.33 - MindrianOS Plugin_
+_Mindrian Canon v1.34 - MindrianOS Plugin_
 
 _Version history is maintained inline in docs/CANON-PHASE-MAP.md (Version history table)._

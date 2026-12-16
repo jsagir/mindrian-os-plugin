@@ -4,7 +4,7 @@
 /**
  * Phase 412 plan 13 (JOBK-24): the canon text of Phase 412.
  *
- *   X1 Appendix D entry 45 carries Amendment 1 (ACTIVATION PENDING CONDITIONS) with its five labels,
+ *   X1 Appendix D entry 45 carries Amendment 1 (ACTIVE 2026-12-17, plan 412-20) with its five labels,
  *      the three nest reads, section_kind, request_id and "never both".
  *   X2 entry 48 (the need-text channel, ACTIVATION PENDING COUNSEL, not in force) follows entry 47.
  *   X3 canon header and footer read at least v1.31; docs/CANON-PHASE-MAP.md references at least
@@ -35,7 +35,11 @@ const BRIEF_PATH = path.join(REPO, 'docs', 'legal', '412-counsel-brief.md');
 const PIN_PATH = path.join(REPO, 'tests', 'fixtures', '412', 'pin-nest-contract.json');
 const BASE_COMMIT = 'ea9c5bef2';
 const DRAFT_LINE = 'DRAFT pending Canon Custodian signature (plan 412-20)';
-const AMENDMENT_HEAD = '**Amendment 1 (Phase 412, 2026-12-15, owner as Canon Custodian; ACTIVATION PENDING CONDITIONS).**';
+const AMENDMENT_HEAD = '**Amendment 1 (Phase 412, 2026-12-15, owner as Canon Custodian; ACTIVE 2026-12-17).**';
+// Phase 412 plan 20: the owner signed the evidence pack as Canon Custodian on 2026-12-17, so
+// entry 45 carries the signed line, the ACTIVE markers and the activation sentence.
+const SIGNED_LINE = 'SIGNED by the owner as Canon Custodian on 2026-12-17 (plan 412-20)';
+const ACTIVATION_SENTENCE = 'Activated on 2026-12-17: the owner signed the Phase 412 evidence pack as Canon Custodian (Theo release sha b365daea5fc9bf94624a37a76eb8b61156d45225).';
 const DASH_RE = /[\u2013\u2014]/;
 
 const canon = fs.readFileSync(CANON_PATH, 'utf8');
@@ -140,9 +144,12 @@ test('X1: entry 45 carries Amendment 1 with its labels, reads, handles and the n
   for (const word of ['recommend_chain', 'commands_for_problem_type', 'find_frameworks_for_problem_type', 'section_kind', 'request_id', 'never both']) {
     assert.ok(amendment.includes(word), 'amendment names ' + word);
   }
-  const draftIdx = entry45.indexOf(DRAFT_LINE);
-  assert.ok(draftIdx !== -1 && draftIdx < amendIdx, 'the draft line stands before the amendment heading');
-  assert.ok(entry45.includes('ACTIVATION PENDING CONDITIONS, not in force'), 'the original entry 45 heading stays');
+  const signedIdx = entry45.indexOf(SIGNED_LINE);
+  assert.ok(signedIdx !== -1 && signedIdx < amendIdx, 'the signed line stands before the amendment heading');
+  assert.equal(entry45.includes(DRAFT_LINE), false, 'entry 45 no longer carries the draft line');
+  assert.ok(entry45.includes('ACTIVE for Amendment 1 from 2026-12-17).**'), 'the entry 45 heading reads ACTIVE for Amendment 1');
+  assert.equal(entry45.includes('ACTIVATION PENDING CONDITIONS'), false, 'no pending marker is left in entry 45');
+  assert.ok(amendment.includes(ACTIVATION_SENTENCE), 'the activation sentence closes the Activation paragraph');
 });
 
 test('X2: entry 48 follows entry 47 and is pending counsel', () => {

@@ -79,7 +79,8 @@ test('NS1 JOBK-40: no model-facing words-leg field, rule or command step ships',
   }
   const act = JSON.parse(read('data/part8-activations.json'));
   assert.equal(act.words_leg, false, 'words_leg is false');
-  assert.equal(act.job_key_channel, false, 'job_key_channel is false');
+  // Phase 412 plan 20: the owner signature (2026-12-17) turns the job channel on; words_leg stays off.
+  assert.equal(act.job_key_channel, true, 'job_key_channel is true after the plan 412-20 activation');
 
   for (const f of libFiles(path.join(REPO, 'lib'))) {
     const hits = codeLines(fs.readFileSync(f, 'utf8')).filter((x) => x.l.includes('NEED_TEXT_OFF_LINE'));

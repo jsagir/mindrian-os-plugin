@@ -1,7 +1,7 @@
 ## [Unreleased] -- v2.0.0-beta.112 (in progress)
 
 ### Added
-- 
+- **Theo orders methods by the job you are doing.** In a room, MindrianOS now tells Theo which of 20 fixed jobs you are working on (from this turn, your current section or the room goal) as closed codes, never your words. Theo puts the methods that serve that job first, and Larry says why in plain words with no score. It runs only from a room that is not in the medicine domain and only to the checked hosted Theo. The job key itself carries none of your words.
 
 ### Changed
 - **Part 8 guard: logs, never blocks.** Owner ruling 2026-12-15. The egress hook and the in-process Theo calls still check each call and record what they found, then send it. One switch in lib/core/part8-disposition.cjs. A Brain write is still refused (owner ruling 2026-11-08). A guard hook that times out or crashes no longer blocks a call: the 3 guard entries in hooks/hooks.json lose `onFailure: "block"`, and the deadline and outage paths of the web-credential and reader search guards proceed and log; a real credential hit still blocks.
