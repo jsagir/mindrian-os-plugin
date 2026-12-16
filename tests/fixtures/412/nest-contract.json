@@ -1,0 +1,251 @@
+{
+  "version": 1,
+  "supported_versions": [
+    1
+  ],
+  "change_policy": {
+    "additive_only_within_version": true,
+    "removal_requires_new_version": true,
+    "deprecation_notice_min_plugin_releases": 2,
+    "deprecated_behaviour_served_during_notice": true
+  },
+  "deprecations": [],
+  "accepts": [
+    {
+      "tool": "find_frameworks_for_problem_type",
+      "nest": true,
+      "job_match_basis": "not_derivable",
+      "fallback_basis": null
+    },
+    {
+      "tool": "commands_for_problem_type",
+      "nest": true,
+      "job_match_basis": "all_jobs",
+      "fallback_basis": "first_job_only"
+    },
+    {
+      "tool": "recommend_chain",
+      "nest": true,
+      "job_match_basis": "all_jobs",
+      "fallback_basis": "first_job_only"
+    }
+  ],
+  "nest_keys": [
+    "section_kind",
+    "job_id",
+    "request_id"
+  ],
+  "slug_pattern": "^[a-z][a-z0-9-]{0,39}$",
+  "request_id_pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+  "statuses": [
+    "scoped",
+    "mismatch"
+  ],
+  "refusal_reasons": [
+    "unknown_section",
+    "job_not_in_canon",
+    "pair_not_primary",
+    "build_unattested"
+  ],
+  "job_match_bases": [
+    "first_job_only",
+    "not_derivable",
+    "not_provided",
+    "all_jobs"
+  ],
+  "section_job_canon": {
+    "plugin_tag": "v2.0.0-beta.83",
+    "sha256": "198cffa85325413864f85087b425bd63fb08179bda3904e3aea61a15c615eb3c",
+    "schema_version": 1,
+    "ratified": false,
+    "sections": [
+      {
+        "section_kind": "problem-definition",
+        "job_id": "find-problem",
+        "secondary_job_id": null,
+        "vocabulary_extension": false
+      },
+      {
+        "section_kind": "market-analysis",
+        "job_id": "understand-market",
+        "secondary_job_id": null,
+        "vocabulary_extension": false
+      },
+      {
+        "section_kind": "solution-design",
+        "job_id": "design-solution",
+        "secondary_job_id": null,
+        "vocabulary_extension": true
+      },
+      {
+        "section_kind": "business-model",
+        "job_id": "model-business",
+        "secondary_job_id": null,
+        "vocabulary_extension": true
+      },
+      {
+        "section_kind": "competitive-analysis",
+        "job_id": "understand-market",
+        "secondary_job_id": "validate-idea",
+        "vocabulary_extension": false
+      },
+      {
+        "section_kind": "team-execution",
+        "job_id": "plan-execution",
+        "secondary_job_id": null,
+        "vocabulary_extension": false
+      },
+      {
+        "section_kind": "legal-ip",
+        "job_id": "protect-assets",
+        "secondary_job_id": null,
+        "vocabulary_extension": true
+      },
+      {
+        "section_kind": "financial-model",
+        "job_id": "model-finances",
+        "secondary_job_id": null,
+        "vocabulary_extension": true
+      },
+      {
+        "section_kind": "opportunity-bank",
+        "job_id": "explore",
+        "secondary_job_id": null,
+        "vocabulary_extension": false
+      },
+      {
+        "section_kind": "funding",
+        "job_id": "plan-execution",
+        "secondary_job_id": null,
+        "vocabulary_extension": false
+      },
+      {
+        "section_kind": "strategy",
+        "job_id": "find-bottleneck",
+        "secondary_job_id": "explore",
+        "vocabulary_extension": false
+      },
+      {
+        "section_kind": "personas",
+        "job_id": "understand-market",
+        "secondary_job_id": null,
+        "vocabulary_extension": false
+      }
+    ],
+    "jobs": [
+      "design-solution",
+      "explore",
+      "find-bottleneck",
+      "find-problem",
+      "model-business",
+      "model-finances",
+      "plan-execution",
+      "protect-assets",
+      "understand-market"
+    ],
+    "vocabulary_extension_jobs": [
+      "design-solution",
+      "model-business",
+      "model-finances",
+      "protect-assets"
+    ]
+  },
+  "user_jobs": [
+    "audit-room",
+    "build",
+    "compare-options",
+    "connect-domains",
+    "decide-pursue",
+    "design-solution",
+    "explore",
+    "file-meeting",
+    "find-bottleneck",
+    "find-problem",
+    "model-business",
+    "model-finances",
+    "navigate",
+    "plan-execution",
+    "prepare-pitch",
+    "protect-assets",
+    "surface-contradiction",
+    "temporal-correction",
+    "understand-market",
+    "validate-idea"
+  ],
+  "job_fits": [
+    "serves_job",
+    "none"
+  ],
+  "fit_sources": [
+    "command",
+    "statement",
+    "both",
+    "none"
+  ],
+  "statement_fits": [
+    "strong",
+    "partial"
+  ],
+  "job_statement_statuses": [
+    "ruled",
+    "none"
+  ],
+  "job_statement_keys": [
+    "status",
+    "pws_jtbd",
+    "pws_jtbd_pws_backed",
+    "pws_jtbd_extra",
+    "pws_jtbd_extra_pws_backed",
+    "pws_jtbd_basis",
+    "via",
+    "twin"
+  ],
+  "changelog": [
+    {
+      "version": 1,
+      "date": "2026-11-16",
+      "ruling": "G1",
+      "notice": "waived",
+      "change": "job_id_is_a_user_job",
+      "user_jobs": [
+        "audit-room",
+        "build",
+        "compare-options",
+        "connect-domains",
+        "decide-pursue",
+        "design-solution",
+        "explore",
+        "file-meeting",
+        "find-bottleneck",
+        "find-problem",
+        "model-business",
+        "model-finances",
+        "navigate",
+        "plan-execution",
+        "prepare-pitch",
+        "protect-assets",
+        "surface-contradiction",
+        "temporal-correction",
+        "understand-market",
+        "validate-idea"
+      ],
+      "note": "job_id is now checked against the closed list of 20 user jobs (audit-room, build, compare-options, connect-domains, decide-pursue, design-solution, explore, file-meeting, find-bottleneck, find-problem, model-business, model-finances, navigate, plan-execution, prepare-pitch, protect-assets, surface-contradiction, temporal-correction, understand-market, validate-idea), so any listed job with a known section is scoped, an id outside the list returns the mismatch reason job_not_in_canon with no query, pair_not_primary is no longer returned, and the two-release notice was waived because no plugin caller sent nest."
+    },
+    {
+      "version": 1,
+      "date": "2026-12-15",
+      "ruling": "G6",
+      "notice": "waived",
+      "change": "recommend_chain_job_first",
+      "note": "A scoped recommend_chain call orders job-serving frameworks first inside max_steps and adds job_match.by_step with the fit source, the commands, the stored steps and the ruled statement per step; unscoped calls are unchanged; the ranking value names the scoped order."
+    },
+    {
+      "version": 1,
+      "date": "2026-12-15",
+      "ruling": "G6",
+      "notice": "waived",
+      "change": "commands_job_first_all_jobs",
+      "note": "A scoped commands_for_problem_type call puts job-serving rows first before limit and marks every row against all jobs of its command in job_match (basis all_jobs, fallback first_job_only), with job_position_by_row, fit_source_by_row, statement_fit_by_row and statement_by_row aligned with the rows; unscoped calls are unchanged."
+    }
+  ]
+}
