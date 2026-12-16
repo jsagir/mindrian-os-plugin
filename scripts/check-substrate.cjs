@@ -110,20 +110,20 @@ const ALLOWED_DIRECT_IMPORT = [
   // writes REVERSE_SALIENT edges (source='rs-engine') for three existing
   // consumers (futures/orchestrator.cjs's runRSReverseSalient,
   // leverage-scan.cjs's Level 6-8 band, reverse-salient-agent.cjs's
-  // cascade reads). REVERSE_SALIENT is NOT a member of
-  // lib/core/navigation/edges.cjs's ALLOWED_EDGE_TYPES -- its own header
-  // (D-168, navigator-LOCKED 2026-06-18) explicitly names the
-  // lazygraph-ops.cjs legacy-array two-vocabulary unification
-  // (HSI_CONNECTION / REVERSE_SALIENT / RESOLVES_VIA) as a DEFERRED
-  // follow-on, out of that reconciliation's scope. lazygraph-ops.cjs's own
+  // cascade reads). REVERSE_SALIENT is a member of
+  // lib/core/navigation/edges.cjs's ALLOWED_EDGE_TYPES since canon Appendix D
+  // entry 50 (Phase 415, owner ruling 9). rs-engine.cjs stays the one raw
+  // writer for this type: the D-168 two-vocabulary unification
+  // (HSI_CONNECTION / REVERSE_SALIENT / RESOLVES_VIA) is still a deferred
+  // follow-on. lazygraph-ops.cjs's own
   // EDGE_TYPES allowlist (a separate, wider vocabulary) already validates
   // REVERSE_SALIENT and performs the identical INSERT...ON CONFLICT upsert
   // pattern navigation/edges.cjs's writeEdge uses -- confirmed live this
   // session, matching futures/orchestrator.cjs's own pre-existing
   // require('../lazygraph-ops.cjs') usage for the SAME edge type via the
-  // SAME openGraph/closeGraph pair. Route REVERSE_SALIENT through
-  // navigation.cjs::writeEdge once a future phase lands the D-168-deferred
-  // unification; until then this is the one legal door for this edge type.
+  // SAME openGraph/closeGraph pair. A future phase may route REVERSE_SALIENT
+  // through navigation.cjs::writeEdge after the D-168 unification; until then
+  // this raw writer is the one legal door for this edge type.
   /^lib\/core\/rs-engine\.cjs$/,
   // R17-01 (260903-gdm Task 1, Rule 3 auto-fix): node-insert's own co-located
   // test suites (node-insert-overrides.test.cjs, node-insert-epistemic.test.cjs)
