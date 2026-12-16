@@ -4676,9 +4676,9 @@ Plans:
 - [ ] 412-15-PLAN.md - W6: suggest_next job by relevance, job_id input, chain offer job_fit_words, census and schema budget (JOBK-09, 10, 16)
 - [ ] 412-16-PLAN.md - W7: run-all-412 joins RELEASE_GATE_SUITES; full sweep with a differential check (E5, E6)
 - [ ] 412-17-PLAN.md - W8: Theo go-live gates (green CI, owner Render setting, WRITER-READY, reviewed fast-forward to 43fff39d, deploy after CI, live checks, DEPLOYED to jsagi-e5) (JOBK-26)
-- [ ] 412-18-PLAN.md - W9: re-pin by refresh --live: nest_contract and persona enums, --check requires them (JOBK-12)
-- [ ] 412-19-PLAN.md - W10: evidence pack E1 to E11 on the release sha, live capture E8 and E9, owner-read E3 and E4 (JOBK-26)
-- [ ] 412-20-PLAN.md - W11: owner signs as Canon Custodian; activation commit flips job_key_channel (words_leg stays off); canon v1.32; CHANGELOG and README; real-room run read (JOBK-26)
+- [x] 412-18-PLAN.md - W9: re-pin by refresh --live: nest_contract and persona enums, --check requires them (JOBK-12)
+- [x] 412-19-PLAN.md - W10: evidence pack E1 to E11 on the release sha, live capture E8 and E9, owner-read E3 and E4 (JOBK-26)
+- [x] 412-20-PLAN.md - W11: owner signs as Canon Custodian; activation commit flips job_key_channel (words_leg stays off); canon v1.32; CHANGELOG and README; real-room run read (JOBK-26)
 
 ### Phase 413: Clean up the old Brain calls: one Theo route for the plugin and the face mod, retired matchers and shim-era names removed, rough-name lookups admitted, guard logs and never blocks (owner rulings 2026-12-15)
 
