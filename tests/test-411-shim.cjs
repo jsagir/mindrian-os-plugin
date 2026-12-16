@@ -228,7 +228,7 @@ test('S5: the brain_ask wire carries {question} or {question, shape} only; no me
 function pinFixture() {
   const P = require(path.join(REPO, 'lib', 'core', 'theo-method-pin.cjs'));
   const pin = {
-    schema: 'mos.theo-method-pin/1',
+    schema: 'mos.theo-method-pin/2',
     theo_stamp: { mapped_by: 'fixture', plugin_version: '0.0.0-fixture', refreshed_at: '2026-12-14T00:00:00Z', build_sha: 'fixture' },
     vocabulary_sha256: '0'.repeat(64),
     recipes: [{
@@ -242,6 +242,18 @@ function pinFixture() {
     user_job_ids: ['fixture-job'],
     bias_ids: ['bias:human:fixture_bias'],
     claim_types_used: ['anatomy'],
+    // Phase 412 plan 18 (JOBK-12): schema 2 carries the nest_contract subset (12 section kinds) and the persona enums.
+    nest_contract: {
+      version: 1,
+      user_jobs: ['fixture-job'],
+      section_job_canon: {
+        sha256: '0'.repeat(64),
+        plugin_tag: 'fixture',
+        ratified: false,
+        sections: Array.from({ length: 12 }, (_v, i) => ({ section_kind: 'fixture-kind-' + i, job_id: i === 0 ? 'fixture-job' : null, secondary_job_id: null })),
+      },
+    },
+    persona_enums: { hats: ['fixture-hat'], archetypes: ['Fixture Archetype'] },
   };
   pin.digest = P.pinDigest(pin);
   assert.deepEqual(P.validateMethodPin(pin), [], 'the pin fixture is a valid pin');

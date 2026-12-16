@@ -80,6 +80,13 @@
  * lists, digest, every recipe sidecar id in the pin, and user_job_ids equal
  * to JOB_VOCABULARY.
  *
+ * NEST CONTRACT AND PERSONA ENUMS (Phase 412 plan 18, JOBK-12, design 5.6): --live also reads `nest_contract {}`
+ * once, after vocabulary_snapshot, and pins its subset (version, user_jobs, section_job_canon sha256, plugin_tag,
+ * ratified and sections) plus persona_enums {hats, archetypes} from the snapshot's persona_hats and
+ * persona_archetypes, with Theo's names and order (pin schema mos.theo-method-pin/2). A snapshot without both persona
+ * lists, or an unavailable nest_contract, refuses with a typed reason before any write (exit 4). --check requires
+ * both fields and fails closed.
+ *
  * No em-dashes (CLAUDE.md HARD RULE). Hyphens only.
  */
 
@@ -533,9 +540,9 @@ function loadDefaultCallTool() {
   return require(path.join(REPO_ROOT, 'lib', 'core', 'brain-client.cjs')).callTool;
 }
 
-// readPinSources(callTool): vocabulary_snapshot {} once, then method_recipe { recipe_id } once per snapshot
-// recipe. Returns { ok: true, snapshot, recipes } only when every answer is clean; else { ok: false, reason }.
-// Generic handles only: an empty object and recipe ids (Part 8).
+// readPinSources(callTool): vocabulary_snapshot {} once, nest_contract {} once, then method_recipe { recipe_id } once
+// per snapshot recipe. Returns { ok: true, snapshot, recipes, nestContract } only when every answer is clean; else
+// { ok: false, reason }. Generic handles only: an empty object and recipe ids (Part 8).
 async function readPinSources(callTool) {
   if (typeof callTool !== 'function') return { ok: false, reason: 'no callTool function' };
   let snap;
@@ -552,6 +559,22 @@ async function readPinSources(callTool) {
   }
   if (snap.recipes.length === 0 || snap.user_jobs.length === 0) {
     return { ok: false, reason: 'vocabulary_snapshot has no recipes or no user jobs' };
+  }
+  // Phase 412 plan 18 (JOBK-12): the persona enums are top-level snapshot fields from Theo 43fff39d on.
+  if (!Array.isArray(snap.persona_hats) || snap.persona_hats.length === 0 || !Array.isArray(snap.persona_archetypes) || snap.persona_archetypes.length === 0) {
+    return { ok: false, reason: 'vocabulary_snapshot serves no persona enums (Theo older than 43fff39d)' };
+  }
+  let nestContract;
+  try {
+    nestContract = await callTool('nest_contract', {});
+  } catch (_e) {
+    return { ok: false, reason: 'nest_contract unavailable (threw)' };
+  }
+  if (!nestContract || typeof nestContract !== 'object' || nestContract.degraded || nestContract.error || nestContract.egress_blocked || nestContract.tier_denied) {
+    return { ok: false, reason: 'nest_contract unavailable' };
+  }
+  if (!Array.isArray(nestContract.user_jobs) || !nestContract.section_job_canon || typeof nestContract.section_job_canon !== 'object') {
+    return { ok: false, reason: 'nest_contract unavailable (no user_jobs or section_job_canon)' };
   }
   const recipes = [];
   for (const row of snap.recipes) {
@@ -572,7 +595,7 @@ async function readPinSources(callTool) {
     if (!rec || !Array.isArray(rec.steps)) return { ok: false, reason: 'method_recipe ' + id + ' did not serve the recipe' };
     recipes.push(rec);
   }
-  return { ok: true, snapshot: snap, recipes: recipes };
+  return { ok: true, snapshot: snap, recipes: recipes, nestContract: nestContract };
 }
 
 // ---------------------------------------------------------------------------
@@ -762,7 +785,7 @@ async function runLive(deps) {
       mapped_by: stampMappedBy,
       plugin_version: stampVersion || (typeof d.pluginVersion === 'string' && d.pluginVersion ? d.pluginVersion : readRepoVersionSafe()),
       refreshed_at: now.toISOString(),
-    });
+    }, pulled.nestContract);
     const pinErrors = validateMethodPin(pin, { allowMissingMappedBy: true });
     if (pinErrors.length > 0) {
       return {
@@ -917,12 +940,14 @@ function printHelp() {
       '           mark each, rulings 27 and 28); a degraded or',
       '           partial read writes neither file (exit 4); also',
       '           writes data/theo-method-pin.json (recipe ids and',
-      '           names only, Phase 409 P1)',
+      '           names only, Phase 409 P1; nest_contract and',
+      '           persona enums, Phase 412 plan 18)',
       '  --check  offline: validates the committed snapshot and',
       '           recomputes its hash; never loads brain-client;',
       '           also validates data/framework-jobs.json if present',
       '           and data/theo-method-pin.json (digest, sidecar ids,',
-      '           user jobs equal JOB_VOCABULARY)',
+      '           user jobs equal JOB_VOCABULARY; nest_contract',
+      '           and persona enums required)',
       '  --help   this message',
     ].join('\n')
   );

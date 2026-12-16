@@ -17,6 +17,9 @@
  *   M8 doctor point theo-method-pin: WARN when absent, when --check fails, when user jobs differ from
  *      JOB_VOCABULARY, when the live build differs; ok on a valid pin.
  *
+ * Phase 412 plan 18 (JOBK-12): the fixture builder also serves the persona enums and the recorded nest_contract
+ * (tests/fixtures/412/nest-contract.json), and M1 pins schema mos.theo-method-pin/2.
+ *
  * Hermetic: no network (fixture Theo replies are synthetic, names and ids only). Hyphens only.
  */
 
@@ -37,6 +40,8 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'mos-tr-pin-'));
 const refresh = require(REFRESH);
 const doctorPin = require(path.join(REPO, 'lib', 'core', 'doctor', 'theo-method-pin-module.cjs'));
 const JOB_VOCABULARY = Array.from(require(path.join(REPO, 'lib', 'core', 'section-registry.cjs')).JOB_VOCABULARY);
+// JOBK-12 (Phase 412 plan 18): the recorded Theo nest_contract answer feeds the fixture builder.
+const NEST_FIXTURE = JSON.parse(fs.readFileSync(path.join(REPO, 'tests', 'fixtures', '412', 'nest-contract.json'), 'utf8'));
 
 let checks = 0;
 function ok(label) {
@@ -54,6 +59,9 @@ function fixtureSnapshot() {
     vocabulary_sha256: 'a'.repeat(64),
     frameworks: [{ id: 'alpha-method', name: 'Alpha Method', aliases: [], provenance_tier: 'general' }],
     user_jobs: JOB_VOCABULARY.slice().reverse().map((id) => ({ id: id, label: id })),
+    // JOBK-12: vocabulary_snapshot version 2 serves the persona enums as top-level sorted lists.
+    persona_hats: ['black', 'blue', 'green', 'red', 'white', 'yellow'],
+    persona_archetypes: ['Founder', 'Investor'],
     biases: [
       { id: 'bias:machine:drift', name: 'Drift', family: CANARY, audience: 'machine' },
       { id: 'bias:human:anchoring', name: 'Anchoring', family: CANARY, audience: 'human' },
@@ -101,6 +109,7 @@ function fixtureCallTool(overrides) {
   const o = overrides || {};
   const replies = {
     vocabulary_snapshot: fixtureSnapshot(),
+    nest_contract: JSON.parse(JSON.stringify(NEST_FIXTURE)), // JOBK-12
     'method_recipe:decision-audit': fixtureRecipe('decision-audit', 2, 'Decision audit', ['validate-idea', 'decide-pursue'], [['Assumption Challenging'], ['Devils Advocacy', 'Red Teaming']]),
     'method_recipe:minto-opportunity-pyramid': fixtureRecipe('minto-opportunity-pyramid', 1, 'Minto opportunity pyramid', ['find-problem'], [[], ['The Pyramid Principle']]),
   };
@@ -121,7 +130,7 @@ const STAMP = { mapped_by: 'command-registry@9.9.9', plugin_version: '9.9.9', re
 async function builtFixturePin() {
   const r = await refresh.readPinSources(fixtureCallTool());
   assert.strictEqual(r.ok, true, 'fixture read ok: ' + r.reason);
-  return refresh.buildMethodPin(r.snapshot, r.recipes, STAMP);
+  return refresh.buildMethodPin(r.snapshot, r.recipes, STAMP, r.nestContract); // JOBK-12: nest_contract argument
 }
 
 function writeJson(name, obj) {
@@ -139,7 +148,7 @@ async function main() {
     assert.deepStrictEqual(refresh.validateMethodPin(committed), [], 'the committed pin validates');
     const pin = await builtFixturePin();
     assert.deepStrictEqual(refresh.validateMethodPin(pin), [], 'the fixture pin validates');
-    assert.strictEqual(pin.schema, 'mos.theo-method-pin/1');
+    assert.strictEqual(pin.schema, 'mos.theo-method-pin/2'); // JOBK-12: schema 2 carries nest_contract and persona_enums
     assert.deepStrictEqual(pin.recipes.map((r) => r.recipe_id), ['decision-audit', 'minto-opportunity-pyramid'], 'recipes sorted by recipe_id');
     assert.deepStrictEqual(pin.recipes[0].step_frameworks, [['Assumption Challenging'], ['Devils Advocacy', 'Red Teaming']], 'step frameworks in Theo position order');
     assert.deepStrictEqual(pin.recipes[1].step_frameworks, [[], ['The Pyramid Principle']], 'a practice step is an empty array');
@@ -190,7 +199,8 @@ async function main() {
     assert.strictEqual(refresh.canonicalJson(fixture), HAND_TEXT, 'canonicalJson equals the hand text');
     assert.strictEqual(refresh.pinDigest(fixture), HAND, 'pinDigest equals the hand digest');
     const extra = Object.assign({ schema: 'x', digest: 'y', theo_stamp: { mapped_by: 'z' } }, fixture);
-    assert.strictEqual(refresh.pinDigest(extra), HAND, 'the digest covers recipes, user_job_ids and bias_ids only');
+    // JOBK-12: the digest also covers nest_contract and persona_enums; an absent field leaves the old digest.
+    assert.strictEqual(refresh.pinDigest(extra), HAND, 'the digest covers recipes, user_job_ids, bias_ids, nest_contract and persona_enums only');
     const reordered = { user_job_ids: fixture.user_job_ids, bias_ids: fixture.bias_ids, recipes: fixture.recipes };
     assert.strictEqual(refresh.pinDigest(reordered), HAND, 'key order does not change the digest');
     ok('M2: pinDigest equals a digest computed by hand outside JavaScript');

@@ -304,11 +304,15 @@ async function legG_runLive() {
       user_jobs: [{ id: 'explore' }],
       biases: [{ id: 'bias:human:anchoring' }],
       recipes: [{ id: 'alpha-recipe', version: 1, status: 'approved', title: 'Alpha recipe' }],
+      // Phase 412 plan 18 (JOBK-12): pin schema 2 needs the persona enums and a nest_contract answer.
+      persona_hats: ['black'],
+      persona_archetypes: ['Founder'],
     };
+    const nestReply = { version: 1, user_jobs: ['explore'], section_job_canon: { sha256: '0'.repeat(64), plugin_tag: 'fixture', ratified: false, sections: Array.from({ length: 12 }, (_v, i) => ({ section_kind: 'kind-' + String(i).padStart(2, '0'), job_id: i === 0 ? 'explore' : null, secondary_job_id: null })) } };
     const recipeReply = { refusals: [], recipes: [{ recipe_id: 'alpha-recipe', version: 1, status: 'approved', title: 'Alpha recipe', user_jobs: ['explore'], steps: [{ step_index: 0, frameworks: [{ name: 'Alpha', position: 1 }] }] }] };
     const res = await refresh.runLive({
       askOp: async () => ({ count: refresh.MIN_LIVE_NAMES, rows: manyRows(refresh.MIN_LIVE_NAMES) }),
-      callTool: async (tool) => (tool === 'vocabulary_snapshot' ? snap : recipeReply),
+      callTool: async (tool) => (tool === 'vocabulary_snapshot' ? snap : tool === 'nest_contract' ? nestReply : recipeReply),
       prior: { framework_names: [], curated_extras: [] },
       now: new Date('2026-09-23T00:00:00Z'),
       pluginVersion: '9.9.9',

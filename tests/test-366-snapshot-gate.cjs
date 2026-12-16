@@ -86,9 +86,13 @@ function makePin(mappedBy) {
     user_jobs: [{ id: 'explore' }],
     biases: [{ id: 'bias:human:anchoring' }],
     recipes: [{ id: 'alpha-recipe', version: 1, status: 'approved', title: 'Alpha recipe' }],
+    // Phase 412 plan 18 (JOBK-12): pin schema 2 needs the persona enums and a nest_contract.
+    persona_hats: ['black'],
+    persona_archetypes: ['Founder'],
   };
   const recipes = [{ recipe_id: 'alpha-recipe', version: 1, status: 'approved', title: 'Alpha recipe', user_jobs: ['explore'], steps: [{ step_index: 0, frameworks: [{ name: 'Alpha', position: 1 }] }] }];
-  return mod.buildMethodPin(snap, recipes, { mapped_by: mappedBy, plugin_version: VERSION, refreshed_at: '2026-12-12T00:00:00.000Z' });
+  const nest = { version: 1, user_jobs: ['explore'], section_job_canon: { sha256: '0'.repeat(64), plugin_tag: 'fixture', ratified: false, sections: Array.from({ length: 12 }, (_v, i) => ({ section_kind: 'kind-' + String(i).padStart(2, '0'), job_id: i === 0 ? 'explore' : null, secondary_job_id: null })) } };
+  return mod.buildMethodPin(snap, recipes, { mapped_by: mappedBy, plugin_version: VERSION, refreshed_at: '2026-12-12T00:00:00.000Z' }, nest);
 }
 let passPinPath = null;
 function passPin() {

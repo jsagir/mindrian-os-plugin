@@ -46,7 +46,7 @@ run_known() {
   echo ""
 }
 
-# The explicit 412 test list (19 files). Plan 18 adds tests/test-412-pin-nest-contract.cjs.
+# The explicit 412 test list (20 files). Plan 18 added tests/test-412-pin-nest-contract.cjs (JOBK-12).
 TESTS_412=(
   tests/test-412-guard-schemas.cjs
   tests/test-412-guard-reserved-order.cjs
@@ -67,6 +67,7 @@ TESTS_412=(
   tests/test-412-words-callers.cjs
   tests/test-412-no-words-surface.cjs
   tests/test-412-canon-text.cjs
+  tests/test-412-pin-nest-contract.cjs
 )
 
 # Leg "412 test list": the list must equal `ls tests/test-412-*.cjs`.
