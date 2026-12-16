@@ -11,3 +11,7 @@
 - **tests/test-36925-injection.cjs J6 is flaky:** the two `context_assemble` replies differ only in `_meta.reply_bytes`, which counts the leg timing digits that the test strips (`legTimingsMs`). At 16017b844 it failed 2 of 5 runs. Not fixed here.
 - **tests/test-vi3-icm-walk.cjs I8c fails** (`tagged` 2, expected 3) at 16017b844 too. Not fixed here.
 - **The ICM walk (lib/core/doctor/icm-walk-module.cjs) counts the hub files as authored.** AGENTS.md and ONTOLOGY.md mark their generated block with sentinel lines, which `GENERATED_RE` does not match. The I5 pin in test-vi3 moved (root 4/1 to 7/1). A later plan can decide whether the walk should read the hub sentinel as a generated marker.
+
+## From 415-09 (pre-existing, out of scope)
+
+- **tests/test-341-retired-classes-a-h.cjs arm 2 and tests/test-341-retired-topology-halves.cjs arm 3 pin the doctor registry at 29 entries.** The registry held 35 before 415-09 (36 after), so both arms failed before this plan. tests/test-353-doctor-section-ruling.cjs carries the measured count and moved 35 to 36 here. Not fixed here.

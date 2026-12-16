@@ -257,6 +257,15 @@
       "description": "Rebuilds a room's .mindrian/room-map.json from disk and compares it against six drift classes: missing map, stale map fingerprint, a blocked-kind (root/section/structural/sub-room) directory missing ROOM.md, a stale per-node icm_self.fingerprint, an artifact folder wrongly carrying an icm_self block, and a sub-room registry lineage disagreement (report-only, disk wins). No auto_heal key yet (R-353-A; Phase 352 classifies this row and section-ruling together when it lands, proposed TRUE here since a rebuild-from-disk is mechanical and reversible). --fix refuses (recoverable:false) on any room path outside tests/fixtures/icm-rooms/, so a real fleet room is only ever rebuilt as the navigator's explicit act (D-353-9)."
     },
     {
+      "id": "room-hub",
+      "introduced_version": "2.0.0-beta.112",
+      "cadence": "always",
+      "flag": null,
+      "fix_supported": true,
+      "runner": "lib/core/doctor/room-hub-module.cjs",
+      "description": "Checks the active room hub (AGENTS.md, ONTOLOGY.md and the per-room CLAUDE.md) against a fresh render of the room records, without writing. Five findings: a hub file missing or without its generated block, a stale generated block (the room records changed since it was written), a hand edit inside a generated block, an AGENTS.md generated block over 3072 bytes (report only, never cut), and a CLAUDE.md without an @AGENTS.md line. A sealed room is skipped and never written. --fix calls ensureRoomHub (trigger doctor_fix), which rewrites only the generated blocks and keeps a copy of a hand-edited one, so fix never touches a hand block; an over-cap block stays as remaining."
+    },
+    {
       "id": "section-ruling",
       "introduced_version": "2.0.0-beta.48",
       "cadence": "always",
