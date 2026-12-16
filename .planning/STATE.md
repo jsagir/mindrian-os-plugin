@@ -4,14 +4,14 @@ milestone: v2.1.0
 milestone_name: milestone
 status: executing
 stopped_at: Completed 415-04-PLAN.md
-last_updated: "2026-12-16T15:27:29.280Z"
-last_activity: 2026-12-16, Phase 415 execution continuing (415-04 complete)
+last_updated: "2026-12-16T15:45:09.586Z"
+last_activity: 2026-12-16 -- Phase 415 execution started
 progress:
   total_phases: 183
   completed_phases: 87
   total_plans: 1176
-  completed_plans: 1098
-  percent: 93
+  completed_plans: 1100
+  percent: 48
 ---
 
 <!-- NOTE (267-01 execute-plan, 2026-09-24, resync-clobber pattern, same class as every other
@@ -5424,7 +5424,7 @@ See: .planning/PROJECT.md (updated 2026-04-09)
 ## Current Position
 
 Phase: 415 (room-agents-md-hub-and-ontology-md) — EXECUTING
-Plan: 5 of 18
+Plan: 6 of 18
 Status: Ready to execute
 Phase 412-13 (2026-12-16, COMPLETE): canon v1.31 drafts, each marked DRAFT pending Canon Custodian signature (plan 412-20): entry 45 Amendment 1 (R1, R2), entry 48 need-text channel (R3 to R6, pending counsel), entry 49 the owner rulings of 2026-12-15 (RUNTIME_BLOCKS false; kept refusals brain_write, web credential hit, persona reader room-detail hit, OR-414-6 write scope); counsel brief docs/legal/412-counsel-brief.md; Part 8 byte-unchanged. JOBK-24 green (X1 to X8). Codex round 1 HOLD: 4 Blockers fixed in-plan, 3 design-text Blockers (B1 half, B3, B4, B5) for the owner at plan 20, Majors M9 to M11 deferred. Commits 2e17eccb5 to 37f70cd2e.
 Phase 412-09 (2026-12-15, COMPLETE): Larry's skill holds eight one-line 412 rules (tag lead, tag miss, statement tags, job fit, claim, bias, non-English need, recipes), each 412 line quoted from theo-additive-keys and pinned by W7 to W9. Orchestrator decisions: ', one source' (row_count) left MindrianOS's own words (Theo's verbatim offer lines still carry it; Theo side to change), and no act output shows a confidence number, local or Theo. JOBK-16 SKILL half and JOBK-18 green. Codex rounds 1 to 4 HOLD on test strength only (each fixed with a test and a mutation run); decisions 1 and 2 PASS. Commits c97c68fbd to c7933e337.
@@ -7500,6 +7500,7 @@ Progress: [█████████░] 86%
 | Phase 415 P02 | 8min | 3 tasks | 5 files |
 | Phase 415 P03 | 12min | 2 tasks | 7 files |
 | Phase 415 P04 | 10min | 2 tasks | 3 files |
+| Phase 415 P05 | 25min | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -9320,6 +9321,8 @@ Progress: [█████████░] 86%
 - [Phase 415]: 415-03: PROVENANCE_EDGE_TYPES unchanged; ruling 10 floor pinned both ways (R4 source_edge, R5 none)
 - [Phase 415]: 415-04: root AGENTS.md or ONTOLOGY.md without its generated block reads as content (content wins)
 - [Phase 415]: 415-04: rebuildGraph skip covers the three hub basenames only; root USER.md stays indexed
+- [Phase 415]: 415-05: ONTOLOGY pointers by section name, not number (no digit after a kind name); bias row reads What may bias this room's reasoning? | ONTOLOGY.md kinds, Bias
+- [Phase 415]: 415-05: AGENTS routing table in the sample 7.1 compact form, 12 rows; block 3063 bytes on the 11-section fixture with question and goal
 
 ### Pending Todos
 
@@ -9580,7 +9583,7 @@ Progress: [█████████░] 86%
 **Phase 399 plan 10 (2026-11-24, hand-written):** three commits, a2a2b4bc5 (scripts/bench-decision-routing.cjs, tests/test-399-bench.cjs: top-3 recall, AUC, ECE, Brier, 5 folds by command, a view without the 26 circular D-07 labels, 4 shuffled option orders for Jev and 1 for Gemini, provider mode refuses with egress_line_off), 49a7982a7 (runner runs 5 phase-owned checks) and dda98c8f1 (dash check in the vocabulary test as escapes). Decision: the advisor stays opt-in; the numbers (73.6% per-command top-3 recall excluding the 26 labels, 31.9% random; ECE 0.027) are internal and partly circular. Gates: doctor acceptance 25/25, drift 0 findings, connector OK, shape 55 WARN, 395/36925/3696 failures match base. NEXT: owner README refresh and release-ceremony wiring of the table check.
 
 Last activity: 2026-10-19 - beta.71 cut in progress: Theo command-layer sync applied and verified by the navigator; quicks gct, k22, kl4, ksf landed; Codex's Phase 371 reviewed (371-CLAUDE-RELEASE-REVIEW.md, BLOCK then fixed by ksf); Codex's eureka-adapter wave held in stash@{0} until the cut; SEED-134 (Holonic Focus and Discovery Architecture) planted as critical next with ICM and Neo4j consults and a four-seat council on mindrian-eureka. Earlier: 2026-10-13 - RELEASED v2.0.0-beta.67 (tag at origin, npm latest and next, marketplace synced, website version pushed; post-release doctor --acceptance 24/24 after the eval refresh); placeholder now 2.0.0-beta.68; the cut needed four runs, each stop a real gate: Theo command-layer sync, registry-drift deprecation door (quick 261013-60k), section-command-ledger rebuild, then the post-publish eval refresh
-Last session: 2026-12-16T15:27:29.148Z
+Last session: 2026-12-16T15:44:48.788Z
 Stopped at: Completed 415-04-PLAN.md
 
 **Quick 261108-asx (2026-11-08, hand-written; no gsd-tools state write used):** Phase 391 has 8 plans, summaries 01 to 06 (391-04 ended at owner cards C1 to C6, PENDING; 391-07 and 391-08 wait for owner tokens). Phase 389 has 14 plans, summaries 01 to 05 (389-02 ended at owner cards D1 to D11, PENDING; 389-06 to 389-13 are gated on owner tokens). Phase 390 has 5 plans, all with summaries (Wave 0 complete; 390-05 ended at group answers G1 to G6, PENDING; no cut executed). Release: v2.0.0-beta.81 is cut (tag 8455416a5 on origin, npm latest); repo is 2.0.0-beta.82 in progress; Phase 383 shipped partial, plan 383-11 (Windows retest) pending the owner; website step skipped on purpose. The frontmatter `stopped_at` above is the newer pointer.
