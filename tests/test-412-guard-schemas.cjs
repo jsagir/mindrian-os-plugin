@@ -213,8 +213,21 @@ test('P1 the pin fixture gives the D-01 section map, 12 section kinds and the pe
   resetSeams();
 });
 
-test('P2 the committed pin without nest_contract and persona_enums gives empty sets', () => {
-  F.useSeams(g, {});
+// Plan 18 (JOBK-12): the committed pin now carries nest_contract and persona_enums (the --live re-pin), so the
+// schema-1 pin shape (no nest_contract, no persona_enums) is written here from the contract fixture to keep the
+// fail-closed proof.
+function writeSchema1Pin() {
+  const pin = JSON.parse(fs.readFileSync(F.PIN_FIXTURE, 'utf8'));
+  delete pin.nest_contract;
+  delete pin.persona_enums;
+  fs.mkdirSync(ACT_DIR, { recursive: true });
+  const file = path.join(ACT_DIR, 'schema1-pin.json');
+  fs.writeFileSync(file, JSON.stringify(pin, null, 2) + '\n');
+  return file;
+}
+
+test('P2 a pin without nest_contract and persona_enums gives empty sets', () => {
+  F.useSeams(g, { pinPath: writeSchema1Pin() });
   const e = g.pinnedNestEnums();
   assert.equal(e.section_kinds.size, 0);
   assert.equal(e.section_for_job.size, 0);
@@ -225,6 +238,16 @@ test('P2 the committed pin without nest_contract and persona_enums gives empty s
   const none = g.pinnedNestEnums();
   assert.equal(none.user_job_ids.size, 0);
   assert.equal(none.section_for_job.size, 0);
+  resetSeams();
+});
+
+test('P3 the committed pin (plan 18 --live re-pin) gives the real section map and persona enums (JOBK-12)', () => {
+  F.useSeams(g, {});
+  const e = g.pinnedNestEnums();
+  assert.equal(e.section_kinds.size, 12);
+  assert.equal(e.section_for_job.size, 20);
+  assert.equal(e.persona_hats.size, 6);
+  assert.equal(e.persona_archetypes.size, 7);
   resetSeams();
 });
 

@@ -404,11 +404,22 @@ test('G5 JOBK-39: find_bottlenecks, find_whitespace and persona_card rows', () =
   // persona_card with no text field is not need text and keeps today's flow.
   const noText = cls({ hat: 'white' }, P, bound());
   assert.ok(!/^need_text/.test(String(noText.class)), 'G5 hat only is not need text: ' + JSON.stringify(noText));
-  // The committed pin has no persona enums: every hat fails closed.
+  // A pin with no persona enums (schema 1 shape): every hat fails closed.
+  const schema1 = JSON.parse(fs.readFileSync(F.PIN_FIXTURE, 'utf8'));
+  delete schema1.nest_contract;
+  delete schema1.persona_enums;
+  const schema1Path = path.join(TMP, 'schema1-pin.json');
+  fs.writeFileSync(schema1Path, JSON.stringify(schema1, null, 2) + '\n');
+  setBits({ job_key_channel: false, words_leg: true }, schema1Path);
+  const noEnums = cls({ hat: 'white', question: NEED }, P, bound());
+  isBlock(noEnums, 'schema_invalid', 'G5 pin without persona enums');
+  assert.equal(noEnums.code, 'hat', 'G5 pin without persona enums code');
+  // Plan 18 (JOBK-12): the committed pin is re-pinned by --live and carries the persona enums.
   setBits({ job_key_channel: false, words_leg: true }, null);
-  const committed = cls({ hat: 'white', question: NEED }, P, bound());
-  isBlock(committed, 'schema_invalid', 'G5 committed pin');
-  assert.equal(committed.code, 'hat', 'G5 committed pin code');
+  isAllowNeed(cls({ hat: 'white', question: NEED }, P, bound()), 'G5 committed pin allows an enum hat');
+  const committedPurple = cls({ hat: 'purple', question: NEED }, P, bound());
+  isBlock(committedPurple, 'schema_invalid', 'G5 committed pin hat outside the enum');
+  assert.equal(committedPurple.code, 'hat', 'G5 committed pin hat code');
 });
 
 test('G7 trippedBy names a fixed category for every step 1f and needTextVerdict code', () => {
