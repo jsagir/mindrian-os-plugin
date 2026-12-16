@@ -576,6 +576,13 @@ async function readPinSources(callTool) {
   if (!Array.isArray(nestContract.user_jobs) || !nestContract.section_job_canon || typeof nestContract.section_job_canon !== 'object') {
     return { ok: false, reason: 'nest_contract unavailable (no user_jobs or section_job_canon)' };
   }
+  // Codex review 412-18 m1: an absent section key must not become a valid null in the pin. Theo serves all three
+  // keys on every row (job_id and secondary_job_id may be null on purpose).
+  const canonRows = nestContract.section_job_canon.sections;
+  if (!Array.isArray(canonRows) || !canonRows.every((row) => row && typeof row === 'object'
+    && ['section_kind', 'job_id', 'secondary_job_id'].every((k) => Object.prototype.hasOwnProperty.call(row, k)))) {
+    return { ok: false, reason: 'nest_contract unavailable (a section row lacks section_kind, job_id or secondary_job_id)' };
+  }
   const recipes = [];
   for (const row of snap.recipes) {
     const id = row && typeof row.id === 'string' ? row.id : null;
@@ -786,7 +793,10 @@ async function runLive(deps) {
       plugin_version: stampVersion || (typeof d.pluginVersion === 'string' && d.pluginVersion ? d.pluginVersion : readRepoVersionSafe()),
       refreshed_at: now.toISOString(),
     }, pulled.nestContract);
-    const pinErrors = validateMethodPin(pin, { allowMissingMappedBy: true });
+    // Codex review 412-18 M1: never write a pin that --check would reject. The JOB_VOCABULARY drift check runs here
+    // too, so Theo serving the same new job in both of its lists fails closed before any write (D-04).
+    const pinErrors = validateMethodPin(pin, { allowMissingMappedBy: true })
+      .concat(pinDriftErrors(pin, { sidecarPaths: d.sidecarPaths, jobVocabulary: d.jobVocabulary }));
     if (pinErrors.length > 0) {
       return {
         ok: false,

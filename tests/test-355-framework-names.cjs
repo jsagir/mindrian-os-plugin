@@ -317,6 +317,10 @@ async function legG_runLive() {
       now: new Date('2026-09-23T00:00:00Z'),
       pluginVersion: '9.9.9',
       pinPath: '/never/written/theo-method-pin.json',
+      // Phase 412 plan 18 (Codex M1): --live runs the drift checks before any write; this fixture has one job and
+      // no recipe sidecar, so the test names its own closed lists.
+      jobVocabulary: ['explore'],
+      sidecarPaths: [],
       write: (p, s) => writes.push(['names', p, s]),
       writePin: (p, s) => writes.push(['pin', p, s]),
     });

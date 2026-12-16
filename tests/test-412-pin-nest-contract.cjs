@@ -17,6 +17,8 @@
  *       gives ok false with a typed reason and writes no file; nest_contract is read exactly once per run.
  *   PN4 the built pin's nest_contract and persona_enums deep-equal those of tests/fixtures/412/pin-nest-contract.json
  *       (the plan 01 contract fixture the guard tests read).
+ *   PN5 (Codex M1) --live refuses coordinated job drift from JOB_VOCABULARY before any write.
+ *   PN6 (Codex m1) --live refuses a nest_contract section row that lacks section_kind, job_id or secondary_job_id.
  *
  * Hermetic: no network (the fixtures are recorded generic methodology answers; callTool is injected). No room data.
  * No em dashes or en dashes. Hyphens only.
