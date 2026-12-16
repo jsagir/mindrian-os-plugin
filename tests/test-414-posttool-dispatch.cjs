@@ -14,6 +14,10 @@
  *   P8   lock: with write.lock held on the room, the dispatcher ends within 12.6 s with an envelope.
  *   P9   classifier: planning and memory agree with isPlanningMarkdown and isMemoryMarkdown on 12 paths.
  *   P10  defaults: dispatch() with no new option gives the same result as before (UserPromptSubmit).
+ *   X1   414-06: frontmatter-schema-validator, async-artifact-auto-commit and auto-explore-fingerprint export run()
+ *        and requiring them adds no process listener.
+ *   X2   414-06: CHECKS holds the 7 design 3.3 ids, in order, with the design 3.3 budgets.
+ *   X3   414-06: each of the 3 scripts as a CLI gives the BASE_414 stdout and exit code (room-md, dev-file, room-binary).
  *
  * Fixture rooms only (Canon Part 8): HOME and the rooms home are temp folders, the Brain URL is a
  * dead loopback port. Output "PASS <ID>: <text>" or "FAIL <ID>: <text> -- <why>"; exit 1 on any FAIL.
@@ -298,6 +302,65 @@ async function main() {
     assert.ok(Array.isArray(seen[seen.length - 1].argv), 'argv kept');
     const late = await up.dispatch('{}', { checks, processStartMs: Date.now() - 5000, deadlineMs: 12000 });
     assert.ok(!/skipped_deadline/.test(late.stderr), 'deadlineMs not used: ' + late.stderr);
+  });
+
+  await legs414x06(disp);
+}
+
+
+async function legs414x06(d) {
+  const CONVERTED = ['frontmatter-schema-validator', 'async-artifact-auto-commit', 'auto-explore-fingerprint'];
+
+  await leg('X1', 'the 3 converted scripts export run() and requiring them adds no process listener', () => {
+    const sb = sandbox();
+    const files = CONVERTED.map((n) => path.join(REPO, 'scripts', n + '.cjs'));
+    const code = "const ev=['uncaughtException','exit','unhandledRejection'];const n=()=>ev.map((e)=>process.listeners(e).length);" +
+      "const before=n();const types=" + JSON.stringify(files) + ".map((f)=>typeof require(f).run);" +
+      "console.log(JSON.stringify({before,after:n(),types}))";
+    const out = childJson(sb, sb.room, code);
+    assert.deepStrictEqual(out.types, ['function', 'function', 'function'], 'run types ' + JSON.stringify(out.types));
+    assert.deepStrictEqual(out.after, out.before, 'listeners ' + JSON.stringify(out));
+  });
+
+  await leg('X2', 'CHECKS holds the 7 design 3.3 ids in order with the design 3.3 budgets', () => {
+    if (!d) throw new Error('scripts/posttool-write-dispatch.cjs is missing');
+    const want = [['post-write', 6000], ['frontmatter-schema-validator', 1000], ['async-artifact-auto-commit', 1500],
+      ['memory-completion-detector', 800], ['auto-explore-fingerprint', 800], ['gsd-artifact-graph-hook', 1500],
+      ['memory-artifact-graph-hook', 1500]];
+    assert.deepStrictEqual(d.CHECKS.map((c) => [c.id, c.budgetMs]), want);
+  });
+
+  await leg('X3', 'each converted script as a CLI gives the BASE_414 stdout and exit code (room-md, dev-file, room-binary)', () => {
+    const base = JSON.parse(fs.readFileSync(path.join(REPO, 'tests', 'fixtures', '414', 'weight-before.json'), 'utf8')).base_commit;
+    const tree = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'pt414-base-')));
+    roots.push(tree);
+    fs.mkdirSync(path.join(tree, 'scripts'));
+    for (const top of ['lib', 'node_modules', 'data']) {
+      if (fs.existsSync(path.join(REPO, top))) fs.symlinkSync(path.join(REPO, top), path.join(tree, top));
+    }
+    for (const f of fs.readdirSync(path.join(REPO, 'scripts'))) fs.symlinkSync(path.join(REPO, 'scripts', f), path.join(tree, 'scripts', f));
+    for (const n of CONVERTED) {
+      const dst = path.join(tree, 'scripts', n + '.cjs');
+      fs.unlinkSync(dst);
+      fs.writeFileSync(dst, execFileSync('git', ['-C', REPO, 'show', base + ':scripts/' + n + '.cjs'], { encoding: 'utf8' }));
+    }
+    // room-md twice: once as written by prepare(), once with malformed YAML (the validator advisory path).
+    let emitted = 0;
+    for (const [id, body] of [['room-md', null], ['room-md', '---\nfoo: [unclosed\n---\n# x\n'], ['dev-file', null], ['room-binary', null]]) {
+      for (const n of CONVERTED) {
+        const results = [tree, REPO].map((rootDir) => {
+          const p = prepare(CASES.find((c) => c.id === id));
+          if (body) fs.writeFileSync(JSON.parse(p.text).tool_input.file_path, body);
+          spawnSync('git', ['-C', p.sb.room, 'init', '-q'], { stdio: 'ignore' });
+          const r = spawnSync(process.execPath, [path.join(rootDir, 'scripts', n + '.cjs')],
+            { cwd: p.cwd, env: childEnv(p.sb, p.env), input: p.text, encoding: 'utf8', timeout: 30000 });
+          return { status: r.status, stdout: r.stdout || '' };
+        });
+        assert.deepStrictEqual(results[1], results[0], id + ' ' + n + ': CLI differs from BASE_414');
+        if (/hookSpecificOutput/.test(results[0].stdout)) emitted += 1;
+      }
+    }
+    assert.ok(emitted >= 3, 'only ' + emitted + ' runs printed an advisory');
   });
 }
 
