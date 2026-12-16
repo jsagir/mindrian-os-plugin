@@ -29,3 +29,11 @@ Open: RELEASE-DONE from jsagi-e5 (final Theo sha) -> then the Theo lane may push
 - TOOLING: no Render settings tool in the MCP. Expect NEEDS_HUMAN: the owner sets theo-mcp Settings > Build & Deploy > Auto-Deploy = "After CI Checks Pass". No deploy-hook workaround without telling jsagi-e5.
 - Anchor-latency todo stays with jsagi-e5.
 - WRITER-READY received from jsagi-e5 (theo-context 83d2df0 accepts snapshot v1 or v2).
+
+## Go-live T7 step 2 (plan 412-17), 2026-12-16
+
+- origin/phase412-ci and local Theo main both at 43fff39d7e9028a7b0e5f550aebf078053654ee4 (release sha); origin/main still at 7e28c4ad.
+- CI run 49514833719 (workflow ci, headSha 43fff39d, created 2026-12-15T10:06:08Z): conclusion success. Jobs: verify success, no-forwarding success.
+- Read-only Render read of theo-mcp (srv-dabhg8dcqm1c73dkp7c0) on 2026-12-16: autoDeploy yes, autoDeployTrigger "commit", branch main. Not yet "After CI Checks Pass".
+- WRITER-READY: already recorded above (theo-context 83d2df0 accepts snapshot v1 or v2); the jsagi-e5 gate is met.
+- Open need: the owner sets theo-mcp Auto-Deploy to "After CI Checks Pass" in the Render dashboard (no tool can change it).
