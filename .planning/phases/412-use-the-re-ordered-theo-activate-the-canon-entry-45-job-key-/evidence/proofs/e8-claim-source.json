@@ -1,0 +1,106 @@
+{
+  "captured_at": "2026-12-16T21:54:00.576Z",
+  "tries": [
+    {
+      "framework": "Jobs to Be Done (JTBD)",
+      "status": "served",
+      "claims": 50,
+      "anchor_labels": {
+        "ExternalSource": 50
+      },
+      "picked_line": "In AI-assisted work, the model takes a bounded supporting role. (PwS sources, not reviewed, measured; source: source not stated; held by Jobs to Be Done)",
+      "source_kind_words": "source not stated"
+    },
+    {
+      "framework": "Changing Terms of Competition",
+      "status": "served",
+      "claims": 15,
+      "anchor_labels": {
+        "ExternalSource": 15
+      },
+      "picked_line": "The case paper describes difficulty adapting when established firms face radical technological change. (general method, not reviewed, guidance; source: source not stated; held by Changing Terms of Competition; holds when Technology transitions in established firms, with digital imaging as the studied case.)",
+      "source_kind_words": "source not stated"
+    },
+    {
+      "framework": "Innovation of Meaning",
+      "status": "served",
+      "claims": 14,
+      "anchor_labels": {
+        "ExternalSource": 14
+      },
+      "picked_line": "Experiments demonstrated that sticking to existing concepts can limit conceptual design output. (general method, not reviewed, guidance; source: source not stated; held by Innovation of Meaning; holds when Conceptual design tasks in the fixation experiments.)",
+      "source_kind_words": "source not stated"
+    },
+    {
+      "framework": "Four Actions Framework / Blue Ocean Strategy",
+      "status": "served",
+      "claims": 36,
+      "anchor_labels": {
+        "ExternalSource": 36
+      },
+      "picked_line": "Name the actor job and offering boundary. (PwS sources, not reviewed, measured; source: source not stated; held by Four Actions Framework / Blue Ocean Strategy)",
+      "source_kind_words": "source not stated"
+    },
+    {
+      "framework": "Four Lenses of Innovation",
+      "status": "served",
+      "claims": 50,
+      "anchor_labels": {
+        "ExternalSource": 50
+      },
+      "picked_line": "First lens: what is changing out there? (PwS sources, not reviewed, measured; source: source not stated; held by Four Lenses Framework)",
+      "source_kind_words": "source not stated"
+    },
+    {
+      "framework": "Cross-Disciplinary Thinking",
+      "status": "served",
+      "claims": 7,
+      "anchor_labels": {
+        "ExternalSource": 7
+      },
+      "picked_line": "Reject a match that shares only surface features until the mechanism is shown. (PwS sources, not reviewed, measured; source: source not stated; held by Cross-Disciplinary Thinking)",
+      "source_kind_words": "source not stated"
+    },
+    {
+      "framework": "Mullins Model",
+      "status": "served",
+      "claims": 50,
+      "anchor_labels": {
+        "ExternalSource": 50
+      },
+      "picked_line": "Start small. (PwS sources, not reviewed, measured; source: source not stated; held by John Mullins Framework)",
+      "source_kind_words": "source not stated"
+    },
+    {
+      "framework": "Reverse Salient",
+      "status": "unknown_framework",
+      "claims": 0,
+      "anchor_labels": {}
+    },
+    {
+      "framework": "Minto Pyramid",
+      "status": "unknown_framework",
+      "claims": 0,
+      "anchor_labels": {}
+    },
+    {
+      "framework": "Scenario Planning",
+      "status": "served",
+      "claims": 50,
+      "anchor_labels": {
+        "ExternalSource": 50
+      },
+      "source_kind_words": null
+    }
+  ],
+  "claim_line": null,
+  "known_source_kinds": [
+    "PwsChunk",
+    "MethodologyChunk",
+    "Chunk",
+    "BrainRecord",
+    "unknown"
+  ],
+  "command": "node .planning/phases/412-use-the-re-ordered-theo-activate-the-canon-entry-45-job-key-/evidence/proofs/e8-claim-source.cjs <repo root>",
+  "release_sha_note": "hosted theo-mcp, release sha b365daea5fc9bf94624a37a76eb8b61156d45225 per e9-doctor-brain-smoke.log of the same day"
+}
