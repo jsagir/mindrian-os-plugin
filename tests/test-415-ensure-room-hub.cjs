@@ -19,12 +19,28 @@
  *       GUARDRAIL room, a registry-sealed room and an open room; the eureka projection still refuses a
  *       GUARDRAIL room and a registry-archived room.
  *
+ * Call-site legs C1 to C9 and M1 (plan 415-08, design slice S3 "Call sites"):
+ *   C1  birthRoom of a top-level room: ok true, result.hub.status written, the three files exist.
+ *   C2  a born-wired child birth: ok true, bornResult.hub set, the child holds the three files.
+ *   C3  a child birth with _faultInject s3: born_wired_incomplete; the child dir and its hub files do not exist.
+ *   C4  the hub call is recorded after the STEP 4 registry commit (an order spy on ensureRoomHub reads the
+ *       registry when it is called; no new fault seam, R-m8).
+ *   C5  room_bind (in process, fake server): effective true and hub.status written; a second bind gives
+ *       unchanged; a slug with no room on disk gives effective false, no hub key and no file.
+ *   C6  openRoom with a session id: ok true, session_bound true, hub.status written.
+ *   C7  room_bind of a GUARDRAIL.md room: hub.status sealed, no hub file.
+ *   C8  ensureRoomHub stubbed to throw: room_bind stays ok and effective; birthRoom stays ok.
+ *   C9  graph-catchup --trigger session_start writes AGENTS.md; --trigger stop does not.
+ *   M1  (D-m10) a motj-shaped hand AGENTS.md of 6,705 bytes: prints "M1 bytes <n>" after ensureRoomHub; n > 6,705.
+ *
  * Every room lives in an isolated mkdtemp HOME (tests/fixtures/415/hub-fixtures.cjs). All text is synthetic.
  * No em or en dashes in this file.
  */
 
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 
 const F = require('./fixtures/415/hub-fixtures.cjs');
 const ROOT = F.ROOT;
@@ -74,6 +90,243 @@ function handClaude(n, eol) {
   while (Buffer.byteLength(s, 'utf8') < n - 90) { k += 1; s += 'Rule ' + k + ': keep the synthetic notes short and file them in the right nest.' + e; }
   s += 'z'.repeat(n - Buffer.byteLength(s, 'utf8') - e.length) + e;
   return s;
+}
+
+// ---- call-site legs (plan 415-08) -----------------------------------------------------------------------------------
+
+const BIRTH_PATH = path.join(ROOT, 'lib', 'core', 'navigation', 'room-birth.cjs');
+const OPEN_PATH = path.join(ROOT, 'lib', 'core', 'room-open.cjs');
+const ROUTER_PATH = path.join(ROOT, 'lib', 'mcp', 'tool-router.cjs');
+const RUNNER_PATH = path.join(ROOT, 'scripts', 'graph-catchup.cjs');
+
+function birthMod() { return require(BIRTH_PATH); }
+
+// A top-level birth in its own isolated home; returns the birth result plus iso, roomDir and slug.
+function bornTop(tag, extra) {
+  const iso = F.H.mkIsolatedHome('415c-' + tag);
+  const slug = 'c-' + tag;
+  const b = F.H.birthFixtureRoom(Object.assign({ iso, slug, ventureText: 'A synthetic venture for the 415 call-site legs' }, extra || {}));
+  return Object.assign({ iso }, b);
+}
+
+// A born-wired child under parent (same isolated home as the parent).
+function bornChild(parent, slug, extra) {
+  const roomDir = path.join(parent.iso.roomsHome, slug);
+  const res = birthMod().birthRoom(Object.assign({
+    slug,
+    roomDir,
+    sessionId: 'birth-' + slug,
+    ventureText: 'A synthetic child venture',
+    approvedBy: 'test-415',
+    vname: slug,
+    vstage: 'Pre-Opportunity',
+    parent: parent.slug,
+    parentRoomDir: parent.roomDir,
+    bornWired: true,
+    birthGate: { approved: true, canonical_verb: 'Approve' },
+  }, extra || {}));
+  return Object.assign({ roomDir }, res);
+}
+
+// Remove the three hub files (a room born before plan 415-08 has none).
+function stripHub(roomDir) {
+  for (const p of hubPaths(roomDir)) { try { fs.unlinkSync(p); } catch (_e) { /* absent */ } }
+}
+
+function makeFakeServer() {
+  const tools = {};
+  return {
+    tools,
+    tool(name, _d, _s, handler) { tools[name] = handler; },
+    registerTool(name, _config, handler) { tools[name] = handler; },
+    server: { getClientVersion() { return { name: 'claude-code', version: '2.1.0' }; }, getClientCapabilities() { return {}; } },
+  };
+}
+function parseTool(res) {
+  const text = res && res.content && res.content[0] && res.content[0].text;
+  if (!text) return null;
+  const marker = text.indexOf('\n\n## Suggested Next');
+  try { return JSON.parse(marker === -1 ? text : text.slice(0, marker)); } catch (_e) { return null; }
+}
+let SERVER = null;
+function bindServer() {
+  if (SERVER) return SERVER;
+  delete process.env.MINDRIAN_MCP_FIRST;
+  delete process.env.CLAUDE_ACTIVE_ROOM;
+  const server = makeFakeServer();
+  require(ROUTER_PATH).registerRouterTools(server, path.join(os.tmpdir(), 'no-such-boot-room-415'), ROOT, { compact: '' }, 'cli');
+  if (typeof server.tools.room_bind !== 'function') throw new Error('room_bind not registered');
+  SERVER = server;
+  return server;
+}
+async function roomBind(room, sessionId) {
+  return parseTool(await bindServer().tools.room_bind({ room }, { sessionId }));
+}
+
+// Run fn with process.cwd() in dir (outside the repository), always restored.
+async function inDir(dir, fn) {
+  const saved = process.cwd();
+  process.chdir(dir);
+  try { return await fn(); } finally { process.chdir(saved); }
+}
+
+// A synthetic motj-shaped hand AGENTS.md of exactly n bytes (no sentinel lines).
+function handAgents(n) {
+  let s = '# Agents for this room (hand written)\n\n## Who works here\n\n';
+  let k = 0;
+  while (Buffer.byteLength(s, 'utf8') < n - 120) {
+    k += 1;
+    s += '- Agent ' + k + ': reads the synthetic nest ' + (k % 11) + ', files notes, and never writes outside its lane.\n';
+  }
+  s += 'z'.repeat(n - Buffer.byteLength(s, 'utf8') - 1) + '\n';
+  return s;
+}
+
+async function callSiteLegs() {
+  await leg('C1 a top-level birth returns hub written and the three files exist', () => {
+    const b = bornTop('c1');
+    eq(b.ok, true, 'birth ok: ' + JSON.stringify(b && b.reason));
+    check(b.hub && b.hub.status === 'written', 'result.hub: ' + JSON.stringify(b.hub));
+    eq(b.hub.trigger, 'birth', 'hub trigger');
+    for (const p of hubPaths(b.roomDir)) check(fs.existsSync(p), 'missing ' + path.basename(p));
+  });
+
+  await leg('C2 a born-wired child birth returns hub set and the child holds the three files', () => {
+    const parent = bornTop('c2p');
+    eq(parent.ok, true, 'parent birth');
+    const child = bornChild(parent, 'c2-child');
+    eq([child.ok, child.born_wired], [true, true], 'child birth: ' + JSON.stringify(child.reason));
+    check(child.hub && (child.hub.status === 'written' || child.hub.status === 'unchanged'), 'bornResult.hub: ' + JSON.stringify(child.hub));
+    for (const p of hubPaths(child.roomDir)) check(fs.existsSync(p), 'child missing ' + path.basename(p));
+  });
+
+  await leg('C3 a rolled-back child (fault s3) leaves no child dir and no hub files', () => {
+    const parent = bornTop('c3p');
+    eq(parent.ok, true, 'parent birth');
+    const child = bornChild(parent, 'c3-child', { _faultInject: 's3' });
+    eq([child.ok, child.reason], [false, 'born_wired_incomplete'], 'child result');
+    check(!fs.existsSync(child.roomDir), 'child dir still exists');
+    for (const p of hubPaths(child.roomDir)) check(!fs.existsSync(p), path.basename(p) + ' left behind');
+  });
+
+  await leg('C4 the birth hub call runs after the STEP 4 registry commit', () => {
+    const h = hub();
+    const orig = h.ensureRoomHub;
+    const calls = [];
+    let b;
+    try {
+      h.ensureRoomHub = function spy(roomDir, opts) {
+        let registered = false;
+        try {
+          const reg = JSON.parse(fs.readFileSync(regPath(), 'utf8'));
+          registered = Boolean(reg.rooms && reg.rooms[path.basename(roomDir)]);
+        } catch (_e) { registered = false; }
+        calls.push({ trigger: opts && opts.trigger, registered });
+        return orig.call(this, roomDir, opts);
+      };
+      b = bornTop('c4');
+    } finally {
+      h.ensureRoomHub = orig;
+    }
+    eq(b.ok, true, 'birth ok');
+    const birthCalls = calls.filter((c) => c.trigger === 'birth');
+    eq(birthCalls.length, 1, 'one birth hub call: ' + JSON.stringify(calls));
+    eq(birthCalls[0].registered, true, 'registry held the room when the hub ran');
+  });
+
+  await leg('C5 room_bind: effective gives hub written, then unchanged; a room not on disk gives no hub key and no file', async () => {
+    const b = bornTop('c5');
+    eq(b.ok, true, 'birth ok');
+    stripHub(b.roomDir);
+    await inDir(b.iso.home, async () => {
+      const r1 = await roomBind(b.slug, 'c5-session');
+      check(r1 && r1.ok === true && r1.effective === true, 'first bind: ' + JSON.stringify(r1));
+      check(r1.hub && r1.hub.status === 'written', 'first bind hub: ' + JSON.stringify(r1.hub));
+      eq(r1.hub.trigger, 'room_bind', 'hub trigger');
+      for (const p of hubPaths(b.roomDir)) check(fs.existsSync(p), 'missing ' + path.basename(p));
+      const r2 = await roomBind(b.slug, 'c5-session');
+      check(r2 && r2.effective === true && r2.hub && r2.hub.status === 'unchanged', 'second bind: ' + JSON.stringify(r2 && r2.hub));
+      const ghost = 'c5-ghost-room';
+      const r3 = await roomBind(ghost, 'c5-session-ghost');
+      check(r3 && r3.effective === false, 'ghost bind effective: ' + JSON.stringify(r3));
+      check(!('hub' in r3), 'ghost bind has a hub key');
+      for (const p of hubPaths(path.join(b.iso.roomsHome, ghost))) check(!fs.existsSync(p), 'ghost wrote ' + p);
+    });
+  });
+
+  await leg('C6 openRoom with a session id gives ok, session_bound and hub written', () => {
+    const b = bornTop('c6');
+    eq(b.ok, true, 'birth ok');
+    stripHub(b.roomDir);
+    const opened = require(OPEN_PATH).openRoom({ room: b.slug, sessionId: 'c6-session', home: b.iso.roomsHome });
+    eq([opened.ok, opened.session_bound], [true, true], 'openRoom: ' + JSON.stringify(opened));
+    check(opened.hub && opened.hub.status === 'written', 'openRoom hub: ' + JSON.stringify(opened.hub));
+    eq(opened.hub.trigger, 'open_room', 'hub trigger');
+    for (const p of hubPaths(b.roomDir)) check(fs.existsSync(p), 'missing ' + path.basename(p));
+  });
+
+  await leg('C7 room_bind of a GUARDRAIL.md room gives hub sealed and no hub file', async () => {
+    const b = bornTop('c7');
+    eq(b.ok, true, 'birth ok');
+    stripHub(b.roomDir);
+    fs.writeFileSync(path.join(b.roomDir, 'GUARDRAIL.md'), '# Sealed\n', 'utf8');
+    await inDir(b.iso.home, async () => {
+      const r = await roomBind(b.slug, 'c7-session');
+      check(r && r.ok === true, 'bind: ' + JSON.stringify(r));
+      check(r.hub && r.hub.status === 'sealed', 'hub: ' + JSON.stringify(r.hub));
+    });
+    for (const p of hubPaths(b.roomDir)) check(!fs.existsSync(p), path.basename(p) + ' written in a sealed room');
+  });
+
+  await leg('C8 a throwing ensureRoomHub never changes ok: room_bind and birthRoom stay ok', async () => {
+    const b = bornTop('c8');
+    eq(b.ok, true, 'birth ok');
+    const h = hub();
+    const orig = h.ensureRoomHub;
+    try {
+      h.ensureRoomHub = () => { throw new Error('synthetic hub failure'); };
+      await inDir(b.iso.home, async () => {
+        const r = await roomBind(b.slug, 'c8-session');
+        check(r && r.ok === true && r.effective === true, 'bind with a throwing hub: ' + JSON.stringify(r));
+      });
+      const b2 = bornTop('c8b');
+      eq(b2.ok, true, 'birth with a throwing hub: ' + JSON.stringify(b2.reason));
+    } finally {
+      h.ensureRoomHub = orig;
+    }
+  });
+
+  await leg('C9 graph-catchup: session_start writes AGENTS.md, stop does not', () => {
+    const b = bornTop('c9');
+    eq(b.ok, true, 'birth ok');
+    stripHub(b.roomDir);
+    const env = Object.assign({}, b.iso.env);
+    delete env.MOS_NO_GRAPH_CATCHUP;
+    const agents = path.join(b.roomDir, 'AGENTS.md');
+    const run = (trigger) => spawnSync(process.execPath, [RUNNER_PATH, '--cwd', b.roomDir, '--room', b.roomDir, '--trigger', trigger],
+      { cwd: b.iso.home, env, encoding: 'utf8', timeout: 120000 });
+    const r1 = run('stop');
+    eq(r1.status, 0, 'stop run exit: ' + r1.stderr);
+    check(!fs.existsSync(agents), 'the stop trigger wrote AGENTS.md');
+    const r2 = run('session_start');
+    eq(r2.status, 0, 'session_start run exit: ' + r2.stderr);
+    check(fs.existsSync(agents), 'the session_start trigger did not write AGENTS.md; stderr: ' + r2.stderr);
+  });
+
+  await leg('M1 (D-m10) a motj-shaped hand AGENTS.md of 6,705 bytes grows by the generated block', () => {
+    const b = bornTop('m1');
+    eq(b.ok, true, 'birth ok');
+    stripHub(b.roomDir);
+    const agents = path.join(b.roomDir, 'AGENTS.md');
+    const hand = handAgents(6705);
+    eq(Buffer.byteLength(hand, 'utf8'), 6705, 'synthetic size');
+    fs.writeFileSync(agents, hand, 'utf8');
+    const res = hub().ensureRoomHub(b.roomDir, { trigger: 'open_room' });
+    eq(res.status, 'written', 'status');
+    const n = fs.statSync(agents).size;
+    console.log('M1 bytes ' + n);
+    check(n > 6705, 'AGENTS.md size ' + n);
+  });
 }
 
 async function main() {
@@ -220,6 +473,8 @@ async function main() {
     setRegistry(r.slug, { status: 'archived' });
     eq(project({ node_ids: [nodeId] }, {}, { sessionId }).reason, 'room_sealed', 'archived room refused');
   });
+
+  await callSiteLegs();
 
   console.log('\ntest-415-ensure-room-hub: ' + passed + ' passed, ' + failed + ' failed');
   if (failed > 0) {
