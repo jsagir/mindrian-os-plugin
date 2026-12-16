@@ -34,6 +34,8 @@
   - The offer gives a first step, its source and a warning when one is available. Ask for the full recipe.
 - **A room that remembers.** Keep your notes, decisions and files together on your computer.
   - Run `/mos:ignite` to start a room or resume it in a later session.
+- **A room that tells helpers where to look.** Every room keeps two short guide files: AGENTS.md says where each kind of question is answered, and ONTOLOGY.md says what the room's words and record kinds mean.
+  - Your own notes in those files are never changed. Larry proposes the room's biases, assumptions to revisit and terms; you confirm them on a card.
 
 ## New in 2.0.0-beta.111
 

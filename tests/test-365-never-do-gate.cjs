@@ -548,7 +548,13 @@ async function main() {
     // card's answer path (_answerRecoveryGate) and the gate-raised observer skip for a recovery gate; the gate_render
     // and gate_answer descriptions, titles and input schemas are byte-identical to 80ef6a9d5, so only the
     // byte-identity pin moves.
-    const GATE_BASE = '0d0a879d845c292141da2bcfd2acaa709c6cf52b';
+    // Re-pinned 2026-12-17 (Phase 415 plan 18, once, after the last gate.cjs commit of the phase): gate.cjs gained the
+    // bias subject branch (415-14), the assumption_change answer block and elicitation-off line (415-15) and the
+    // term_batch render and answer blocks (415-17), all add-only; the gate_render and gate_answer descriptions, titles
+    // and input schemas are byte-identical to their bases, so only the byte-identity pin moves. The N12 byte check was
+    // already red on main before this phase (RESEARCH finding 11); this re-pin also covers the earlier unpinned gate.cjs
+    // commits.
+    const GATE_BASE = '4b5cddd3c195401c780ebe190c1a902d2c564272';
     const probe = spawnSync('git', ['cat-file', '-e', PLAN_BASE + ':lib/mcp/tools/chain.cjs'], { cwd: ROOT });
     if (probe.status !== 0) {
       console.log('SKIP: N12 PLAN_BASE object not available (shallow clone)');
@@ -630,6 +636,8 @@ async function main() {
       // added card_pending and the stored renderer; see the dated comment on GATE_BASE above.
       // Re-pinned 2026-10-06 (369.25 plan 13, once, after its last gate.cjs commit): GATE_BASE is now 0d0a879d8, the commit that
       // added the room-recovery card's answer path; see the dated comment on GATE_BASE above.
+      // Re-pinned 2026-12-17 (Phase 415 plan 18, once, after the last gate.cjs commit of the phase): GATE_BASE is now
+      // 4b5cddd3c, the 415-17 term_batch commit; see the dated comment on GATE_BASE above.
       check('N12 lib/mcp/tools/gate.cjs is byte-identical to GATE_BASE',
         spawnSync('git', ['diff', '--quiet', GATE_BASE, '--', 'lib/mcp/tools/gate.cjs'], { cwd: ROOT }).status === 0);
     }
