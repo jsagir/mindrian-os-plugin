@@ -27,6 +27,18 @@
  *   I2  the generated AGENTS.md block of the 11-section fixture is at most 3072 bytes.
  *   I3  a child process that requires room-hub.cjs and renders loads no lib/mcp module and no zod.
  *
+ * Writer legs (W, plan 415-06): writeHubFiles(roomDir).
+ *   W1  a born room gets both files, generated block first, empty hand pair.
+ *   W2  an owner note in the hand block stays byte-identical across three input changes.
+ *   W3  a 6,705-byte hand AGENTS.md without sentinels is adopted byte for byte.
+ *   W4  a 3,898-byte hand CLAUDE.md stays byte-identical.
+ *   W5  a hand block that quotes sentinels in code spans survives two renders.
+ *   W6  unchanged inputs: changed false, bytes and mtime kept.
+ *   W7  GUARDRAIL.md and registry-sealed rooms: status sealed, no read for write, no write.
+ *   W8  a hand edit in the generated block keeps one previous copy and reports it.
+ *   W9  a start line without an end line: not written, reason sentinel_unbalanced.
+ *   W10 an AGENTS.md block over the 3072-byte cap is written whole and reported (over_cap).
+ *
  * Every room is born in an isolated mkdtemp HOME (tests/fixtures/415/hub-fixtures.cjs).
  * All text is synthetic. No em or en dashes in this file.
  */
@@ -404,6 +416,256 @@ leg('I3 a child process that requires room-hub.cjs and renders loads no lib/mcp 
   const parsed = JSON.parse(res.stdout);
   check(parsed.n > 1, 'child loaded nothing');
   eq(parsed.bad, [], 'lib/mcp or zod modules loaded');
+});
+
+// ---- W legs (plan 415-06, the writer) -----------------------------------------------------------------------------
+
+function readText(p) { return fs.readFileSync(p, 'utf8'); }
+function agentsPath(r) { return path.join(r.roomDir, 'AGENTS.md'); }
+function ontologyPath(r) { return path.join(r.roomDir, 'ONTOLOGY.md'); }
+function write(r) { return hub().writeHubFiles(r.roomDir); }
+// Put body into the hand block of a hub file (the owner's edit).
+function setHand(p, pair, body) { fs.writeFileSync(p, sb().spliceBlock(readText(p), pair, body), 'utf8'); }
+// Everything outside the generated pair (the hand block and any free text).
+function outsideGenerated(text, pair) { return sb().stripBlock(text, pair); }
+
+// A synthetic motj-shaped hand AGENTS.md of exactly n bytes: headings, a table, a code fence,
+// a line that quotes the hand end sentinel inside backticks, one CRLF line.
+function motjShaped(n) {
+  const head = [
+    '# Venture hub (hand written)',
+    '',
+    'This file was written by hand before the generator existed.',
+    '',
+    '## Routing table',
+    '',
+    '| Ask | Go to |',
+    '|---|---|',
+    '| Where is the market work? | market-analysis/ |',
+    '| Where are the open risks? | problem-definition/ |',
+    '',
+    '```bash',
+    'ls market-analysis/',
+    '# <!-- mos:hub:generated:start --> inside a fence is text',
+    '```',
+    '',
+    'Close a hand block with `<!-- mos:hub:hand:end -->` on its own line.',
+    'A line with a carriage return.\r',
+    '',
+    '## Notes',
+    '',
+  ].join('\n') + '\n';
+  let text = head;
+  let k = 0;
+  while (Buffer.byteLength(text, 'utf8') < n - 120) {
+    k += 1;
+    text += 'Note ' + k + ': a synthetic paragraph about the pilot, the coast and the inland market.\n';
+  }
+  const rest = n - Buffer.byteLength(text, 'utf8') - 1;
+  text += 'x'.repeat(rest) + '\n';
+  return text;
+}
+
+leg('W1 a born room without hub files gets both, each with its generated block first and an empty hand pair', () => {
+  const r = F.bornRoom('w1');
+  const res = write(r);
+  check(res && res.ok === true, 'ok: ' + JSON.stringify(res));
+  eq(res.status, 'written', 'status');
+  const a = readText(agentsPath(r));
+  const o = readText(ontologyPath(r));
+  check(a.startsWith(sb().HUB_GENERATED.start + '\n'), 'AGENTS.md starts with the generated start line');
+  check(o.startsWith(sb().ONTOLOGY_GENERATED.start + '\n'), 'ONTOLOGY.md starts with the generated start line');
+  eq(sb().readBlock(a, sb().HUB_HAND), '', 'AGENTS.md hand block');
+  eq(sb().readBlock(o, sb().ONTOLOGY_HAND), '', 'ONTOLOGY.md hand block');
+  eq([res.files.agents.changed, res.files.agents.adopted, res.files.agents.hand_edit], [true, false, false], 'agents entry');
+  eq([res.files.ontology.changed, res.files.ontology.adopted, res.files.ontology.hand_edit], [true, false, false], 'ontology entry');
+  const fresh = renderBoth(r.roomDir);
+  eq(sb().readBlock(a, sb().HUB_GENERATED), fresh.agents.block.split('\n').slice(1, -1).join('\n'), 'AGENTS.md generated block is the fresh render');
+});
+
+leg('W2 an owner note in the hand block stays byte-identical across three input changes', () => {
+  const r = F.bornRoom('w2');
+  write(r);
+  const note = '## Owner routing\n\n- Ask the team lead before a pricing change.\n- Keep `pilot-notes/` for field visits.\n';
+  setHand(agentsPath(r), sb().HUB_HAND, note);
+  setHand(ontologyPath(r), sb().ONTOLOGY_HAND, 'Owner term: coast route means the shipping lane.');
+  const outA = outsideGenerated(readText(agentsPath(r)), sb().HUB_GENERATED);
+  const outO = outsideGenerated(readText(ontologyPath(r)), sb().ONTOLOGY_GENERATED);
+  const changes = [
+    () => F.declareCustomNest(r.roomDir, 'pilot-notes', 'validate-idea', ['BRIEF.md']),
+    () => { F.seedClaim(r.roomDir, 'claim:w2a', 'fact'); F.seedClaim(r.roomDir, 'claim:w2b', 'fact'); F.seedEdge(r.roomDir, 'claim:w2a', 'claim:w2b', 'EVIDENCES', {}); },
+    () => F.seedBias(r.roomDir, 'bias:w2'),
+  ];
+  let anyChange = false;
+  for (const change of changes) {
+    const before = readText(agentsPath(r)) + readText(ontologyPath(r));
+    change();
+    const res = write(r);
+    check(res.ok === true, 'ok after a change: ' + JSON.stringify(res));
+    const after = readText(agentsPath(r)) + readText(ontologyPath(r));
+    if (after !== before) anyChange = true;
+    eq(sb().readBlock(readText(agentsPath(r)), sb().HUB_HAND), note, 'AGENTS.md hand block');
+    check(outsideGenerated(readText(agentsPath(r)), sb().HUB_GENERATED) === outA, 'AGENTS.md bytes outside the generated pair changed');
+    check(outsideGenerated(readText(ontologyPath(r)), sb().ONTOLOGY_GENERATED) === outO, 'ONTOLOGY.md bytes outside the generated pair changed');
+  }
+  check(anyChange, 'no input change reached a file (the leg proves nothing)');
+});
+
+leg('W3 a motj-shaped AGENTS.md without sentinels (6,705 bytes) is adopted byte for byte', () => {
+  const r = F.bornRoom('w3');
+  const original = motjShaped(6705);
+  eq(Buffer.byteLength(original, 'utf8'), 6705, 'synthetic hand file size');
+  fs.writeFileSync(agentsPath(r), original, 'utf8');
+  const res = write(r);
+  check(res.ok === true, 'ok: ' + JSON.stringify(res));
+  eq(res.files.agents.adopted, true, 'adopted');
+  const a = readText(agentsPath(r));
+  check(a.startsWith(sb().HUB_GENERATED.start + '\n'), 'generated block first');
+  check(sb().readBlock(a, sb().HUB_HAND) === original, 'the hand block equals the original bytes');
+  const again = write(r);
+  check(sb().readBlock(readText(agentsPath(r)), sb().HUB_HAND) === original, 'the hand block after a second call');
+  eq(again.files.agents.adopted, false, 'a second call does not adopt again');
+});
+
+leg('W4 a mindrianOS-shaped room with a 3,898-byte hand CLAUDE.md: hub files created, CLAUDE.md untouched', () => {
+  const r = F.bornRoom('w4');
+  let claude = '# Room instructions (hand written)\n\nRead ROOM.md first.\n\n';
+  let k = 0;
+  while (Buffer.byteLength(claude, 'utf8') < 3898 - 90) { k += 1; claude += 'Rule ' + k + ': keep the synthetic notes short and file them in the right nest.\n'; }
+  claude += 'y'.repeat(3898 - Buffer.byteLength(claude, 'utf8') - 1) + '\n';
+  eq(Buffer.byteLength(claude, 'utf8'), 3898, 'synthetic CLAUDE.md size');
+  const cp = path.join(r.roomDir, 'CLAUDE.md');
+  fs.writeFileSync(cp, claude, 'utf8');
+  const mtime = fs.statSync(cp).mtimeMs;
+  const res = write(r);
+  check(res.ok === true, 'ok: ' + JSON.stringify(res));
+  check(fs.existsSync(agentsPath(r)) && fs.existsSync(ontologyPath(r)), 'both hub files exist');
+  check(readText(cp) === claude, 'CLAUDE.md bytes changed');
+  eq(fs.statSync(cp).mtimeMs, mtime, 'CLAUDE.md mtime');
+});
+
+leg('W5 a hand block that quotes sentinels in code spans survives two renders byte for byte', () => {
+  const r = F.bornRoom('w5');
+  write(r);
+  const hand = [
+    'The generator owns `<!-- mos:hub:generated:start -->` and the lines up to its end line.',
+    'My notes close with `<!-- mos:hub:hand:end -->`, quoted, never alone on a line.',
+    '  <!-- mos:hub:hand:end -->',
+    'The indented line above is text, not a sentinel.',
+  ].join('\n');
+  setHand(agentsPath(r), sb().HUB_HAND, hand);
+  F.seedBias(r.roomDir, 'bias:w5');
+  const r1 = write(r);
+  check(r1.ok === true, 'first render ok: ' + JSON.stringify(r1));
+  check(sb().readBlock(readText(agentsPath(r)), sb().HUB_HAND) === hand, 'hand block after the first render');
+  F.seedDecision(r.roomDir, 'decision:w5');
+  const r2 = write(r);
+  check(r2.ok === true, 'second render ok: ' + JSON.stringify(r2));
+  check(sb().readBlock(readText(agentsPath(r)), sb().HUB_HAND) === hand, 'hand block after the second render');
+});
+
+leg('W6 unchanged inputs: changed false for both files, bytes and mtime kept', () => {
+  const r = F.bornRoom('w6');
+  write(r);
+  const old = new Date('2026-01-01T00:00:00Z');
+  fs.utimesSync(agentsPath(r), old, old);
+  fs.utimesSync(ontologyPath(r), old, old);
+  const a = readText(agentsPath(r));
+  const o = readText(ontologyPath(r));
+  const res = write(r);
+  check(res.ok === true, 'ok: ' + JSON.stringify(res));
+  eq(res.status, 'unchanged', 'status');
+  eq([res.files.agents.changed, res.files.ontology.changed], [false, false], 'changed flags');
+  check(readText(agentsPath(r)) === a && readText(ontologyPath(r)) === o, 'bytes changed');
+  eq([fs.statSync(agentsPath(r)).mtimeMs, fs.statSync(ontologyPath(r)).mtimeMs], [old.getTime(), old.getTime()], 'mtimes');
+});
+
+leg('W7 a GUARDRAIL.md room and a registry-sealed room: status sealed, nothing read for write, nothing written', () => {
+  const a = F.bornRoom('w7a');
+  fs.writeFileSync(path.join(a.roomDir, 'GUARDRAIL.md'), '# Sealed\n', 'utf8');
+  const ra = write(a);
+  eq([ra.ok, ra.status], [true, 'sealed'], 'GUARDRAIL.md room result');
+  check(!fs.existsSync(agentsPath(a)) && !fs.existsSync(ontologyPath(a)), 'a hub file was created in the GUARDRAIL.md room');
+
+  const b = F.bornRoom('w7b');
+  const hand = '# Hand hub\n\nSealed room notes.\n';
+  fs.writeFileSync(agentsPath(b), hand, 'utf8');
+  const regPath = path.join(process.env.MINDRIAN_ROOMS_HOME, '.rooms', 'registry.json');
+  const reg = JSON.parse(readText(regPath));
+  check(reg.rooms && reg.rooms[b.slug], 'registry entry for the fixture room');
+  reg.rooms[b.slug].sealed = true;
+  fs.writeFileSync(regPath, JSON.stringify(reg, null, 2) + '\n', 'utf8');
+  const touched = [];
+  const origRead = fs.readFileSync;
+  let rb;
+  try {
+    fs.readFileSync = function spyRead(p, ...rest) { touched.push(String(p)); return origRead.call(fs, p, ...rest); };
+    rb = write(b);
+  } finally {
+    fs.readFileSync = origRead;
+  }
+  eq([rb.ok, rb.status], [true, 'sealed'], 'registry-sealed room result');
+  eq(touched.filter((p) => /AGENTS\.md$|ONTOLOGY\.md$/.test(p)), [], 'hub files read in a sealed room');
+  check(readText(agentsPath(b)) === hand, 'AGENTS.md changed in the sealed room');
+  check(!fs.existsSync(ontologyPath(b)), 'ONTOLOGY.md created in the sealed room');
+  check(!fs.existsSync(path.join(b.roomDir, '.mindrian', 'hub-previous')), 'hub-previous created in the sealed room');
+});
+
+leg('W8 a hand edit inside the generated block keeps one previous copy and reports it', () => {
+  const r = F.bornRoom('w8');
+  write(r);
+  const prevDir = path.join(r.roomDir, '.mindrian', 'hub-previous');
+  const edited1 = readText(agentsPath(r)).replace('Stage: ', 'Phase: ');
+  check(edited1 !== readText(agentsPath(r)), 'the edit changed nothing (fixture text moved)');
+  fs.writeFileSync(agentsPath(r), edited1, 'utf8');
+  const r1 = write(r);
+  check(r1.ok === true, 'ok: ' + JSON.stringify(r1));
+  eq([r1.files.agents.hand_edit, r1.files.agents.changed, r1.files.agents.previous_copy], [true, true, '.mindrian/hub-previous/AGENTS.md'], 'agents entry');
+  eq(r1.files.ontology.hand_edit, false, 'ontology hand_edit');
+  check(readText(path.join(prevDir, 'AGENTS.md')) === edited1, 'the previous copy holds the edited file');
+  const clean = readText(agentsPath(r));
+  const fresh = renderBoth(r.roomDir).agents;
+  check(clean.startsWith(fresh.block + '\n'), 'the new file starts with a clean generated block');
+  const body = sb().readBlock(clean, sb().HUB_GENERATED).split('\n');
+  const meta = sb().readMeta(body.pop());
+  eq(meta && meta.fp, hub().hubFingerprint(body.join('\n')), 'on-disk fingerprint matches the body');
+
+  const edited2 = clean.replace('Parent: ', 'Upstream: ');
+  check(edited2 !== clean, 'the second edit changed nothing');
+  fs.writeFileSync(agentsPath(r), edited2, 'utf8');
+  const r2 = write(r);
+  eq(r2.files.agents.hand_edit, true, 'second hand_edit');
+  check(readText(path.join(prevDir, 'AGENTS.md')) === edited2, 'the previous copy holds the second edit');
+  eq(fs.readdirSync(prevDir).filter((n) => !n.startsWith('.')), ['AGENTS.md'], 'one previous copy only');
+});
+
+leg('W9 an AGENTS.md with a start line and no end line is not written; reason sentinel_unbalanced', () => {
+  const r = F.bornRoom('w9');
+  const broken = sb().HUB_GENERATED.start + '\nHalf a generated block.\n\nOwner text below.\n';
+  fs.writeFileSync(agentsPath(r), broken, 'utf8');
+  const res = write(r);
+  eq(res.ok, false, 'ok');
+  eq([res.files.agents.reason, res.files.agents.changed], ['sentinel_unbalanced', false], 'agents entry');
+  check(readText(agentsPath(r)) === broken, 'AGENTS.md bytes changed');
+  eq(res.files.ontology.changed, true, 'ONTOLOGY.md is still written (files are independent)');
+  check(fs.existsSync(ontologyPath(r)), 'ONTOLOGY.md exists');
+});
+
+leg('W10 an AGENTS.md block over the 3072-byte cap is written whole and reported, never cut', () => {
+  const r = F.bornRoom('w10');
+  const words = 'should the pilot expand along the coast before the inland market opens and which channel carries the first orders';
+  let q = '';
+  while (q.length < 700) q += (q ? ' ' : '') + words;
+  q = q.slice(0, 700).trim() + '?';
+  F.setQuestion(r.roomDir, q);
+  const res = write(r);
+  check(res.ok === true, 'ok: ' + JSON.stringify(res));
+  const n = res.files.agents.block_bytes;
+  check(typeof n === 'number' && n > hub().HUB_BLOCK_CAP_BYTES, 'block_bytes ' + n);
+  eq(res.files.agents.over_cap, true, 'over_cap');
+  check(readText(agentsPath(r)).includes(q.slice(-40)), 'the whole question is in the file (no cut)');
+  const small = F.bornRoom('w10b');
+  eq(write(small).files.agents.over_cap, false, 'a small block is not over the cap');
 });
 
 console.log('\ntest-415-room-hub-render: ' + passed + ' passed, ' + failed + ' failed');
