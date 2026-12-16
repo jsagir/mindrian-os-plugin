@@ -1,0 +1,2999 @@
+# command: bash tests/run-all-412.sh  (HEAD bc857d585, 2026-12-16T16:35:57Z)
+--- 412 test list ---
+412 test list: 20 files, list equals the folder
+>>> 412 test list: PASSED
+
+--- 412: tests/test-412-guard-schemas.cjs ---
+TAP version 13
+# Subtest: A1 the committed activation file has exactly schema, job_key_channel and words_leg
+ok 1 - A1 the committed activation file has exactly schema, job_key_channel and words_leg
+  ---
+  duration_ms: 1.972666
+  type: 'test'
+  ...
+# Subtest: A2 a malformed or missing activation file gives false for both bits
+ok 2 - A2 a malformed or missing activation file gives false for both bits
+  ---
+  duration_ms: 1.819955
+  type: 'test'
+  ...
+# Subtest: A3 MINDRIAN_PART8_FORCE_OFF forces the named bits false
+ok 3 - A3 MINDRIAN_PART8_FORCE_OFF forces the named bits false
+  ---
+  duration_ms: 0.835319
+  type: 'test'
+  ...
+# Subtest: A4 no environment variable can set a bit true
+ok 4 - A4 no environment variable can set a bit true
+  ---
+  duration_ms: 0.707817
+  type: 'test'
+  ...
+# Subtest: A5 the guard is the one reader of the activation file in lib and scripts
+ok 5 - A5 the guard is the one reader of the activation file in lib and scripts
+  ---
+  duration_ms: 125.909326
+  type: 'test'
+  ...
+# Subtest: P1 the pin fixture gives the D-01 section map, 12 section kinds and the persona enums
+ok 6 - P1 the pin fixture gives the D-01 section map, 12 section kinds and the persona enums
+  ---
+  duration_ms: 0.934131
+  type: 'test'
+  ...
+# Subtest: P2 a pin without nest_contract and persona_enums gives empty sets
+ok 7 - P2 a pin without nest_contract and persona_enums gives empty sets
+  ---
+  duration_ms: 0.630362
+  type: 'test'
+  ...
+# Subtest: P3 the committed pin (plan 18 --live re-pin) gives the real section map and persona enums (JOBK-12)
+ok 8 - P3 the committed pin (plan 18 --live re-pin) gives the real section map and persona enums (JOBK-12)
+  ---
+  duration_ms: 0.316235
+  type: 'test'
+  ...
+# Subtest: S1 job-bearing reads block outside their exact schema with one fixed code (JOBK-35)
+ok 9 - S1 job-bearing reads block outside their exact schema with one fixed code (JOBK-35)
+  ---
+  duration_ms: 6.695476
+  type: 'test'
+  ...
+# Subtest: S2 every valid unscoped payload keeps its verdict
+ok 10 - S2 every valid unscoped payload keeps its verdict
+  ---
+  duration_ms: 2.188622
+  type: 'test'
+  ...
+# Subtest: S3 every plugin alias output is on the problem_type enum
+ok 11 - S3 every plugin alias output is on the problem_type enum
+  ---
+  duration_ms: 1.616008
+  type: 'test'
+  ...
+# Subtest: S4 the recommend_chain shape key is a proven allow only with an equal problem type (JOBK-05)
+ok 12 - S4 the recommend_chain shape key is a proven allow only with an equal problem type (JOBK-05)
+  ---
+  duration_ms: 2.385605
+  type: 'test'
+  ...
+# Subtest: S5 nest_contract has a handle row and {} allows
+ok 13 - S5 nest_contract has a handle row and {} allows
+  ---
+  duration_ms: 0.1869
+  type: 'test'
+  ...
+# Subtest: S6 _proveKnownToolShape keeps its signature; the new prover gives fixed codes
+ok 14 - S6 _proveKnownToolShape keeps its signature; the new prover gives fixed codes
+  ---
+  duration_ms: 0.524125
+  type: 'test'
+  ...
+# Subtest: T1 trippedBy names a fitting category for a schema_invalid block
+ok 15 - T1 trippedBy names a fitting category for a schema_invalid block
+  ---
+  duration_ms: 0.152985
+  type: 'test'
+  ...
+# Subtest: R1 an own __proto__ key never hides fields from the proof or the scan (B1)
+ok 16 - R1 an own __proto__ key never hides fields from the proof or the scan (B1)
+  ---
+  duration_ms: 0.386449
+  type: 'test'
+  ...
+# Subtest: R2 a non-object payload on a job-bearing read blocks schema_invalid (M1)
+ok 17 - R2 a non-object payload on a job-bearing read blocks schema_invalid (M1)
+  ---
+  duration_ms: 0.143818
+  type: 'test'
+  ...
+# Subtest: R3 exported closed lists cannot widen the guard (M2)
+ok 18 - R3 exported closed lists cannot widen the guard (M2)
+  ---
+  duration_ms: 0.699017
+  type: 'test'
+  ...
+# Subtest: R4 an activation file with a non-boolean bit gives false for both bits (M3)
+ok 19 - R4 an activation file with a non-boolean bit gives false for both bits (M3)
+  ---
+  duration_ms: 1.247708
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 162.97868
+>>> 412: tests/test-412-guard-schemas.cjs: PASSED
+
+--- 412: tests/test-412-guard-reserved-order.cjs ---
+TAP version 13
+# Subtest: R1 JOBK-41: reserved keys block before every early allow (classify)
+ok 1 - R1 JOBK-41: reserved keys block before every early allow (classify)
+  ---
+  duration_ms: 15.312103
+  type: 'test'
+  ...
+# Subtest: R2 JOBK-41: reserved-key payloads through callTool are sent and disclosed (log-only, 261215-q02)
+ok 2 - R2 JOBK-41: reserved-key payloads through callTool are sent and disclosed (log-only, 261215-q02)
+  ---
+  duration_ms: 158.119567
+  type: 'test'
+  ...
+# Subtest: R3 step 0d with the words_leg bit on
+ok 3 - R3 step 0d with the words_leg bit on
+  ---
+  duration_ms: 5.711756
+  type: 'test'
+  ...
+# Subtest: R4 Codex M1: a marked verdict echoes no key name from the payload
+ok 4 - R4 Codex M1: a marked verdict echoes no key name from the payload
+  ---
+  duration_ms: 1.031293
+  type: 'test'
+  ...
+# Subtest: R5 Codex M2: step 0a never allows a nest pending payload
+ok 5 - R5 Codex M2: step 0a never allows a nest pending payload
+  ---
+  duration_ms: 2.399995
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 217.101538
+>>> 412: tests/test-412-guard-reserved-order.cjs: PASSED
+
+--- 412: tests/test-412-guard-nest.cjs ---
+TAP version 13
+# Subtest: N1 JOBK-01: a minted nest block on each ranked read allows on the wire with the bit on
+ok 1 - N1 JOBK-01: a minted nest block on each ranked read allows on the wire with the bit on
+  ---
+  duration_ms: 10.975099
+  type: 'test'
+  ...
+# Subtest: N2 JOBK-02: a bad nest block blocks nest_invalid with a fixed code and echoes no value
+ok 2 - N2 JOBK-02: a bad nest block blocks nest_invalid with a fixed code and echoes no value
+  ---
+  duration_ms: 2.259202
+  type: 'test'
+  ...
+# Subtest: N3 JOBK-03: no wire blocks nest_not_on_wire on every scope; another tool blocks nest_not_accepted
+ok 3 - N3 JOBK-03: no wire blocks nest_not_on_wire on every scope; another tool blocks nest_not_accepted
+  ---
+  duration_ms: 1.542769
+  type: 'test'
+  ...
+# Subtest: N4 JOBK-04: bit off blocks job_key_inactive; plain payloads keep their verdicts
+ok 4 - N4 JOBK-04: bit off blocks job_key_inactive; plain payloads keep their verdicts
+  ---
+  duration_ms: 11.239271
+  type: 'test'
+  ...
+# Subtest: N5 JOBK-05: a shape beside a nest block blocks nest_with_shape
+ok 5 - N5 JOBK-05: a shape beside a nest block blocks nest_with_shape
+  ---
+  duration_ms: 0.485902
+  type: 'test'
+  ...
+# Subtest: N6 JOBK-36: decisions on the raw payload; minted equality
+ok 6 - N6 JOBK-36: decisions on the raw payload; minted equality
+  ---
+  duration_ms: 0.852918
+  type: 'test'
+  ...
+# Subtest: T1 trippedBy names a fitting category for each new block class
+ok 7 - T1 trippedBy names a fitting category for each new block class
+  ---
+  duration_ms: 1.175845
+  type: 'test'
+  ...
+# Subtest: N7 Codex m1: the nest allow comes only after the step 1 scan (source order)
+ok 8 - N7 Codex m1: the nest allow comes only after the step 1 scan (source order)
+  ---
+  duration_ms: 0.777205
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 43.614411
+>>> 412: tests/test-412-guard-nest.cjs: PASSED
+
+--- 412: tests/test-412-guard-words.cjs ---
+TAP version 13
+# Subtest: G1 JOBK-22: with words_leg false every need gets need_text_inactive
+ok 1 - G1 JOBK-22: with words_leg false every need gets need_text_inactive
+  ---
+  duration_ms: 2.446651
+  type: 'test'
+  ...
+# Subtest: G1b proceed-and-log: callTool and the hook send the call and write 1 line (RUNTIME_BLOCKS false)
+ok 2 - G1b proceed-and-log: callTool and the hook send the call and write 1 line (RUNTIME_BLOCKS false)
+  ---
+  duration_ms: 254.567147
+  type: 'test'
+  ...
+# Subtest: G1c switch true (test seam only): callTool refuses with 0 requests and the hook exits 2
+ok 3 - G1c switch true (test seam only): callTool refuses with 0 requests and the hook exits 2
+  ---
+  duration_ms: 136.758757
+  type: 'test'
+  ...
+# Subtest: G2 JOBK-23: needTextVerdict runs its checks in order on the bare string
+ok 4 - G2 JOBK-23: needTextVerdict runs its checks in order on the bare string
+  ---
+  duration_ms: 25.058011
+  type: 'test'
+  ...
+# Subtest: G2b Codex B1: a zero-width or fullwidth variant meets checks 7 to 11
+ok 5 - G2b Codex B1: a zero-width or fullwidth variant meets checks 7 to 11
+  ---
+  duration_ms: 29.795305
+  type: 'test'
+  ...
+# Subtest: G2c Codex B2: no grammar relaxation for a text that needs a script row
+ok 6 - G2c Codex B2: no grammar relaxation for a text that needs a script row
+  ---
+  duration_ms: 10.663631
+  type: 'test'
+  ...
+# Subtest: G3 NB2: needTextVerdict never calls the object scanner
+ok 7 - G3 NB2: needTextVerdict never calls the object scanner
+  ---
+  duration_ms: 3.007534
+  type: 'test'
+  ...
+# Subtest: G4 bit true: shape, extra key and need_text_refused
+ok 8 - G4 bit true: shape, extra key and need_text_refused
+  ---
+  duration_ms: 5.209721
+  type: 'test'
+  ...
+# Subtest: G5 JOBK-39: find_bottlenecks, find_whitespace and persona_card rows
+ok 9 - G5 JOBK-39: find_bottlenecks, find_whitespace and persona_card rows
+  ---
+  duration_ms: 13.020545
+  type: 'test'
+  ...
+# Subtest: G7 trippedBy names a fixed category for every step 1f and needTextVerdict code
+ok 10 - G7 trippedBy names a fixed category for every step 1f and needTextVerdict code
+  ---
+  duration_ms: 0.626604
+  type: 'test'
+  ...
+# Subtest: G6 the switch stays false in the committed module
+ok 11 - G6 the switch stays false in the committed module
+  ---
+  duration_ms: 0.301202
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 539.203578
+>>> 412: tests/test-412-guard-words.cjs: PASSED
+
+--- 412: tests/test-412-tag-leads.cjs ---
+TAP version 13
+# Subtest: T1 (JOBK-14): a tag lead carries anchor_kind and anchor_status in their enums, never rank or score
+ok 1 - T1 (JOBK-14): a tag lead carries anchor_kind and anchor_status in their enums, never rank or score
+  ---
+  duration_ms: 7.937318
+  type: 'test'
+  ...
+# Subtest: T1b (JOBK-14): an off-enum anchor_kind or anchor_status is dropped; a missing fulltext adds nothing
+ok 2 - T1b (JOBK-14): an off-enum anchor_kind or anchor_status is dropped; a missing fulltext adds nothing
+  ---
+  duration_ms: 0.860893
+  type: 'test'
+  ...
+# Subtest: T1c: a vector meaning row and a named row gain no anchor field
+ok 3 - T1c: a vector meaning row and a named row gain no anchor field
+  ---
+  duration_ms: 0.596906
+  type: 'test'
+  ...
+# Subtest: T1d (JOBK-14): a recipe tag lead carries anchor_kind and anchor_status in their enums
+ok 4 - T1d (JOBK-14): a recipe tag lead carries anchor_kind and anchor_status in their enums
+  ---
+  duration_ms: 0.529442
+  type: 'test'
+  ...
+# Subtest: T2 (JOBK-15): a tag hit and a named row with zero leads have no tag_miss key
+ok 5 - T2 (JOBK-15): a tag hit and a named row with zero leads have no tag_miss key
+  ---
+  duration_ms: 1.476039
+  type: 'test'
+  ...
+# Subtest: T2b (JOBK-15): anchor_fulltext with no named row, no lead and candidates.fulltext 0 or absent is a tag miss
+ok 6 - T2b (JOBK-15): anchor_fulltext with no named row, no lead and candidates.fulltext 0 or absent is a tag miss
+  ---
+  duration_ms: 4.015544
+  type: 'test'
+  ...
+# Subtest: T2c (JOBK-15): lexical with anchor_unavailable is a tag miss with its reason; an unknown reason maps to other
+ok 7 - T2c (JOBK-15): lexical with anchor_unavailable is a tag miss with its reason; an unknown reason maps to other
+  ---
+  duration_ms: 0.740815
+  type: 'test'
+  ...
+# Subtest: T2d (JOBK-15, 411 byte identity): lexical with only vector_unavailable stays exactly {search_mode: lexical}
+ok 8 - T2d (JOBK-15, 411 byte identity): lexical with only vector_unavailable stays exactly {search_mode: lexical}
+  ---
+  duration_ms: 0.436587
+  type: 'test'
+  ...
+# Subtest: T2e: a hybrid answer never carries tag_miss
+ok 9 - T2e: a hybrid answer never carries tag_miss
+  ---
+  duration_ms: 0.593422
+  type: 'test'
+  ...
+# Subtest: T2f (JOBK-15): a named row or a lead whose name is over the cap is still a hit, not a tag miss
+ok 10 - T2f (JOBK-15): a named row or a lead whose name is over the cap is still a hit, not a tag miss
+  ---
+  duration_ms: 0.578848
+  type: 'test'
+  ...
+# Subtest: T2g (JOBK-15): an anchor_text row of another kind does not suppress the tag miss
+ok 11 - T2g (JOBK-15): an anchor_text row of another kind does not suppress the tag miss
+  ---
+  duration_ms: 0.214582
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39.525354
+>>> 412: tests/test-412-tag-leads.cjs: PASSED
+
+--- 412: tests/test-412-claims-evidence.cjs ---
+(node:140095) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# Subtest: C1 (JOBK-17): source_kinds holds at most 2 enum anchorLabel values; anchorId and label are dropped
+ok 1 - C1 (JOBK-17): source_kinds holds at most 2 enum anchorLabel values; anchorId and label are dropped
+  ---
+  duration_ms: 4.610616
+  type: 'test'
+  ...
+# Subtest: C1b (JOBK-17): held_by and contested_by are capped at 120, else null
+ok 2 - C1b (JOBK-17): held_by and contested_by are capped at 120, else null
+  ---
+  duration_ms: 0.390207
+  type: 'test'
+  ...
+# Subtest: C1c (JOBK-17): holds_when and not_when come from the anatomy conditions, capped 200, omitted when absent
+ok 3 - C1c (JOBK-17): holds_when and not_when come from the anatomy conditions, capped 200, omitted when absent
+  ---
+  duration_ms: 0.205782
+  type: 'test'
+  ...
+# Subtest: C1d: the row keeps its 2026-12-14 fields and gains no score, rank, quote or confidence
+ok 4 - C1d: the row keeps its 2026-12-14 fields and gains no score, rank, quote or confidence
+  ---
+  duration_ms: 0.227872
+  type: 'test'
+  ...
+# Subtest: C2: a tag lead alone gets no claims read; a named row does
+ok 5 - C2: a tag lead alone gets no claims read; a named row does
+  ---
+  duration_ms: 5.743746
+  type: 'test'
+  ...
+# Subtest: C3: a Brain-ranked recommendation shows no confidence number (412-09: no act output formats one)
+ok 6 - C3: a Brain-ranked recommendation shows no confidence number (412-09: no act output formats one)
+  ---
+  duration_ms: 59.937734
+  type: 'test'
+  ...
+# Subtest: C4 (plan 06 leg C2, JOBK-17 render): one claim line from CLAIM_LINE; parts only when Theo filled them; no number
+ok 7 - C4 (plan 06 leg C2, JOBK-17 render): one claim line from CLAIM_LINE; parts only when Theo filled them; no number
+  ---
+  duration_ms: 20.235929
+  type: 'test'
+  ...
+# Subtest: C5 (plan 06 leg C3, JOBK-17): the claim line never says an anchorId, a claim id or a quote
+ok 8 - C5 (plan 06 leg C3, JOBK-17): the claim line never says an anchorId, a claim id or a quote
+  ---
+  duration_ms: 1.018277
+  type: 'test'
+  ...
+# Subtest: C6 (decision 2): act, act-chain, act-dry-run and act-swarm show no confidence number, local or Theo
+ok 9 - C6 (decision 2): act, act-chain, act-dry-run and act-swarm show no confidence number, local or Theo
+  ---
+  duration_ms: 226.284547
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 334.322465
+>>> 412: tests/test-412-claims-evidence.cjs: PASSED
+
+--- 412: tests/test-412-wording.cjs ---
+TAP version 13
+# Subtest: W1: each wording constant equals the design 5.4 text, is frozen and holds no digit
+ok 1 - W1: each wording constant equals the design 5.4 text, is frozen and holds no digit
+  ---
+  duration_ms: 2.607519
+  type: 'test'
+  ...
+# Subtest: W1b: BIAS_LINE keeps the existing watch template of theo-method-context as its prefix
+ok 2 - W1b: BIAS_LINE keeps the existing watch template of theo-method-context as its prefix
+  ---
+  duration_ms: 0.225672
+  type: 'test'
+  ...
+# Subtest: W1c: no wording constant holds an em dash or an en dash
+ok 3 - W1c: no wording constant holds an em dash or an en dash
+  ---
+  duration_ms: 0.274346
+  type: 'test'
+  ...
+# Subtest: W2 (JOBK-18): statementTag picks the draft tag for any draft and never the ruled tag
+ok 4 - W2 (JOBK-18): statementTag picks the draft tag for any draft and never the ruled tag
+  ---
+  duration_ms: 0.231356
+  type: 'test'
+  ...
+# Subtest: W3 (JOBK-31, OR-412-7): tierWords ignores counts; no digit; TIER_WORDS unchanged
+ok 5 - W3 (JOBK-31, OR-412-7): tierWords ignores counts; no digit; TIER_WORDS unchanged
+  ---
+  duration_ms: 0.300286
+  type: 'test'
+  ...
+# Subtest: W4 (JOBK-25): each widened or new pick-list has the design 5.4 members exactly and is frozen
+ok 6 - W4 (JOBK-25): each widened or new pick-list has the design 5.4 members exactly and is frozen
+  ---
+  duration_ms: 0.202666
+  type: 'test'
+  ...
+# Subtest: W4b (JOBK-25): no list holds a count key; pickNamedKeys keeps every new key
+ok 7 - W4b (JOBK-25): no list holds a count key; pickNamedKeys keeps every new key
+  ---
+  duration_ms: 0.617621
+  type: 'test'
+  ...
+# Subtest: W4c (JOBK-25, rule 8): pickNamedKeys copies ranking only as an order-rule token
+ok 8 - W4c (JOBK-25, rule 8): pickNamedKeys copies ranking only as an order-rule token
+  ---
+  duration_ms: 0.566657
+  type: 'test'
+  ...
+# Subtest: W5 (OR-412-7, JOBK-25): the bias line adds how, else quote; with neither it is today's watch line byte for byte
+ok 9 - W5 (OR-412-7, JOBK-25): the bias line adds how, else quote; with neither it is today's watch line byte for byte
+  ---
+  duration_ms: 33.566019
+  type: 'test'
+  ...
+# Subtest: W6 (JOBK-19, D-06): the recipe offer says turn1 say and next_move_line word for word; a bad next_move_line is dropped alone
+ok 10 - W6 (JOBK-19, D-06): the recipe offer says turn1 say and next_move_line word for word; a bad next_move_line is dropped alone
+  ---
+  duration_ms: 3.151902
+  type: 'test'
+  ...
+# Subtest: W6b (JOBK-19, Codex r1 M2): a refused next_move_line at the byte cap keeps Theo's say lines
+ok 11 - W6b (JOBK-19, Codex r1 M2): a refused next_move_line at the byte cap keeps Theo's say lines
+  ---
+  duration_ms: 2.07826
+  type: 'test'
+  ...
+# Subtest: W7 (JOBK-16 SKILL half): the Sourced Claims section quotes each 412 constant exactly once
+ok 12 - W7 (JOBK-16 SKILL half): the Sourced Claims section quotes each 412 constant exactly once
+  ---
+  duration_ms: 0.529992
+  type: 'test'
+  ...
+# Subtest: W8 (JOBK-16, T-412-37): every quoted Theo or 412-slot string in the section is a constant, no paraphrase
+ok 13 - W8 (JOBK-16, T-412-37): every quoted Theo or 412-slot string in the section is a constant, no paraphrase
+  ---
+  duration_ms: 0.515601
+  type: 'test'
+  ...
+# Subtest: W9 (JOBK-18, JOBK-40, design 5.11): no words-leg rule, no draft-as-ruled rule, no digit, no score or count to say
+ok 14 - W9 (JOBK-18, JOBK-40, design 5.11): no words-leg rule, no draft-as-ruled rule, no digit, no score or count to say
+  ---
+  duration_ms: 1.007369
+  type: 'test'
+  ...
+# Subtest: W10 (rule 8, decision 1): the local warning line carries no count phrase from row_count
+ok 15 - W10 (rule 8, decision 1): the local warning line carries no count phrase from row_count
+  ---
+  duration_ms: 0.811946
+  type: 'test'
+  ...
+# Subtest: W10b (JOBK-16 offer): job_fit_words follow Theo's step order; none and statement_fit give no words; no digit
+ok 16 - W10b (JOBK-16 offer): job_fit_words follow Theo's step order; none and statement_fit give no words; no digit
+  ---
+  duration_ms: 8737.88555
+  type: 'test'
+  ...
+# Subtest: W10c (JOBK-16 offer): digit-free clauses from real names; Theo's chain order, not the row order
+ok 17 - W10c (JOBK-16 offer): digit-free clauses from real names; Theo's chain order, not the row order
+  ---
+  duration_ms: 5395.069075
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14197.250904
+>>> 412: tests/test-412-wording.cjs: PASSED
+
+--- 412: tests/test-412-file-a-source.cjs ---
+(node:143595) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# Subtest: F1: each intake command holds the step once, before its write step
+ok 1 - F1: each intake command holds the step once, before its write step
+  ---
+  duration_ms: 2.461684
+  type: 'test'
+  ...
+# Subtest: F2: each step says the lines word for word, the practice text and the owner tier words
+ok 2 - F2: each step says the lines word for word, the practice text and the owner tier words
+  ---
+  duration_ms: 0.832294
+  type: 'test'
+  ...
+# Subtest: F3: the skill mirrors match their commands
+ok 3 - F3: the skill mirrors match their commands
+  ---
+  duration_ms: 58.963455
+  type: 'test'
+  ...
+# Subtest: F4: method_view file-a-source resolves from the pin; an empty step reads the practice text
+ok 4 - F4: method_view file-a-source resolves from the pin; an empty step reads the practice text
+  ---
+  duration_ms: 36.471898
+  type: 'test'
+  ...
+# Subtest: F5: the step payload is allowed on the shim and method_view never reaches the wire
+ok 5 - F5: the step payload is allowed on the shim and method_view never reaches the wire
+  ---
+  duration_ms: 12.712926
+  type: 'test'
+  ...
+# Subtest: F6: the MCP meeting tool reference response carries the same step (Tri-Polar)
+ok 6 - F6: the MCP meeting tool reference response carries the same step (Tri-Polar)
+  ---
+  duration_ms: 272.210041
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 398.638451
+>>> 412: tests/test-412-file-a-source.cjs: PASSED
+
+--- 412: tests/test-412-destination.cjs ---
+TAP version 13
+# Subtest: D1 a non-hosted brainUrl fails origin; a trailing slash on the hosted origin passes
+ok 1 - D1 a non-hosted brainUrl fails origin; a trailing slash on the hosted origin passes
+  ---
+  duration_ms: 1.912352
+  type: 'test'
+  ...
+# Subtest: D2 served_as stdio fails not_hosted
+ok 2 - D2 served_as stdio fails not_hosted
+  ---
+  duration_ms: 0.126494
+  type: 'test'
+  ...
+# Subtest: D3 build_stamp.dirty true fails dirty; a missing dirty flag fails dirty
+ok 3 - D3 build_stamp.dirty true fails dirty; a missing dirty flag fails dirty
+  ---
+  duration_ms: 0.437321
+  type: 'test'
+  ...
+# Subtest: D4 nest_no_forwarding.attested false fails not_attested; a truthy non-boolean fails too
+ok 4 - D4 nest_no_forwarding.attested false fails not_attested; a truthy non-boolean fails too
+  ---
+  duration_ms: 0.296619
+  type: 'test'
+  ...
+# Subtest: D5 the recorded 7e28c4ad health fails not_attested
+ok 5 - D5 the recorded 7e28c4ad health fails not_attested
+  ---
+  duration_ms: 0.173426
+  type: 'test'
+  ...
+# Subtest: D6 an attestation for another build fails attestation_sha
+ok 6 - D6 an attestation for another build fails attestation_sha
+  ---
+  duration_ms: 0.276912
+  type: 'test'
+  ...
+# Subtest: D7 a null, non-object or non-plain health fails health_unreachable
+ok 7 - D7 a null, non-object or non-plain health fails health_unreachable
+  ---
+  duration_ms: 0.466378
+  type: 'test'
+  ...
+# Subtest: D8 the attested fixture and the hosted origin pass
+ok 8 - D8 the attested fixture and the hosted origin pass
+  ---
+  duration_ms: 0.493876
+  type: 'test'
+  ...
+# Subtest: D9a 2 checks within 60 s make 1 theo_health request
+ok 9 - D9a 2 checks within 60 s make 1 theo_health request
+  ---
+  duration_ms: 91.837423
+  type: 'test'
+  ...
+# Subtest: D9b a pass at 60 s is re-read and replaced by the new verdict
+ok 10 - D9b a pass at 60 s is re-read and replaced by the new verdict
+  ---
+  duration_ms: 7.900561
+  type: 'test'
+  ...
+# Subtest: D9c a fail is cached 60 s, then re-read and replaced by the new verdict
+ok 11 - D9c a fail is cached 60 s, then re-read and replaced by the new verdict
+  ---
+  duration_ms: 7.981865
+  type: 'test'
+  ...
+# Subtest: D9d a reply delayed past 1500 ms gives health_unreachable near 1500 ms
+ok 12 - D9d a reply delayed past 1500 ms gives health_unreachable near 1500 ms
+  ---
+  duration_ms: 1502.28511
+  type: 'test'
+  ...
+# Subtest: D9e a theo_health 500 gives health_unreachable after exactly 1 request
+ok 13 - D9e a theo_health 500 gives health_unreachable after exactly 1 request
+  ---
+  duration_ms: 6.985404
+  type: 'test'
+  ...
+# Subtest: D9f the default hosted origin with an overridden brainUrl fails origin and reads nothing
+ok 14 - D9f the default hosted origin with an overridden brainUrl fails origin and reads nothing
+  ---
+  duration_ms: 0.306061
+  type: 'test'
+  ...
+# Subtest: D9g the cached check passes the capped read options to callTool
+ok 15 - D9g the cached check passes the capped read options to callTool
+  ---
+  duration_ms: 0.827711
+  type: 'test'
+  ...
+# Subtest: D9h overlapping checks share 1 read and 1 verdict (codex round 1 M2)
+ok 16 - D9h overlapping checks share 1 read and 1 verdict (codex round 1 M2)
+  ---
+  duration_ms: 168.591715
+  type: 'test'
+  ...
+# Subtest: D9i a 403 or a 429 sentinel gives health_unreachable after exactly 1 request (codex round 1 M3)
+ok 17 - D9i a 403 or a 429 sentinel gives health_unreachable after exactly 1 request (codex round 1 M3)
+  ---
+  duration_ms: 4.721803
+  type: 'test'
+  ...
+# Subtest: D9j a cold session whose initialize is slow stops near 1500 ms (codex round 1 M1)
+ok 18 - D9j a cold session whose initialize is slow stops near 1500 ms (codex round 1 M1)
+  ---
+  duration_ms: 1503.543635
+  type: 'test'
+  ...
+# Subtest: D9k a redirected theo_health reply gives health_unreachable and the other origin gets nothing (codex round 2 M4)
+ok 19 - D9k a redirected theo_health reply gives health_unreachable and the other origin gets nothing (codex round 2 M4)
+  ---
+  duration_ms: 4.303364
+  type: 'test'
+  ...
+# Subtest: D9l an MCP tool error result gives health_unreachable; plain callTool keeps its contract (codex round 2 M3)
+ok 20 - D9l an MCP tool error result gives health_unreachable; plain callTool keeps its contract (codex round 2 M3)
+  ---
+  duration_ms: 14.159908
+  type: 'test'
+  ...
+# Subtest: D10 a cached pass older than 60 s is re-read; a failing re-read sends unscoped
+ok 21 - D10 a cached pass older than 60 s is re-read; a failing re-read sends unscoped
+  ---
+  duration_ms: 21.01231
+  type: 'test'
+  ...
+# Subtest: D11 two scoped dispatches within 60 s make 1 theo_health read
+ok 22 - D11 two scoped dispatches within 60 s make 1 theo_health read
+  ---
+  duration_ms: 12.038658
+  type: 'test'
+  ...
+# Subtest: D12 a retry after the destination fails restores the original args with the shape and re-runs the guard
+ok 23 - D12 a retry after the destination fails restores the original args with the shape and re-runs the guard
+  ---
+  duration_ms: 16.915553
+  type: 'test'
+  ...
+# Subtest: D13 a 307 on a scoped attempt is not followed with the nest; the call goes on unscoped at once
+ok 24 - D13 a 307 on a scoped attempt is not followed with the nest; the call goes on unscoped at once
+  ---
+  duration_ms: 14.461202
+  type: 'test'
+  ...
+# Subtest: D13s (switch true) a 307 fails the scoped attempt through the transport error path; the target gets 0
+ok 25 - D13s (switch true) a 307 fails the scoped attempt through the transport error path; the target gets 0
+  ---
+  duration_ms: 18.970439
+  type: 'test'
+  ...
+1..25
+# tests 25
+# suites 0
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3727.518309
+>>> 412: tests/test-412-destination.cjs: PASSED
+
+--- 412: tests/test-412-clinical-off.cjs ---
+TAP version 13
+# Subtest: K1 the committed activations file has words_leg false
+ok 1 - K1 the committed activations file has words_leg false
+  ---
+  duration_ms: 0.795262
+  type: 'test'
+  ...
+# Subtest: K2 a room that is not bound gives room_unbound
+ok 2 - K2 a room that is not bound gives room_unbound
+  ---
+  duration_ms: 1.756801
+  type: 'test'
+  ...
+# Subtest: K3 no STATE.md, an unreadable STATE.md or no frontmatter block gives room_no_state
+ok 3 - K3 no STATE.md, an unreadable STATE.md or no frontmatter block gives room_no_state
+  ---
+  duration_ms: 3.013125
+  type: 'test'
+  ...
+# Subtest: K4 a line that readFrontmatter would skip gives room_state_malformed
+ok 4 - K4 a line that readFrontmatter would skip gives room_state_malformed
+  ---
+  duration_ms: 4.28769
+  type: 'test'
+  ...
+# Subtest: K5 the clinical rule: medicine only, first non-empty of domain, industry, sector
+ok 5 - K5 the clinical rule: medicine only, first non-empty of domain, industry, sector
+  ---
+  duration_ms: 5.030338
+  type: 'test'
+  ...
+# Subtest: K6 (E7 b) a medicine room sends no nest key on recommend_chain and commands_for_problem_type
+ok 6 - K6 (E7 b) a medicine room sends no nest key on recommend_chain and commands_for_problem_type
+  ---
+  duration_ms: 100.387595
+  type: 'test'
+  ...
+# Subtest: K7 (E7 c) no bound room, no STATE.md frontmatter, a malformed line: no nest key
+ok 7 - K7 (E7 c) no bound room, no STATE.md frontmatter, a malformed line: no nest key
+  ---
+  duration_ms: 27.744818
+  type: 'test'
+  ...
+# Subtest: K8 (E7 c2) domain "" with industry medicine: no nest key
+ok 8 - K8 (E7 c2) domain "" with industry medicine: no nest key
+  ---
+  duration_ms: 11.523791
+  type: 'test'
+  ...
+# Subtest: K9 (E7 d) domain healthcare sends the nest block: near-synonyms are not excluded
+ok 9 - K9 (E7 d) domain healthcare sends the nest block: near-synonyms are not excluded
+  ---
+  duration_ms: 13.406352
+  type: 'test'
+  ...
+# Subtest: K10 (E7 e) domain unknown sends the nest block: the rule, not a dead path
+ok 10 - K10 (E7 e) domain unknown sends the nest block: the rule, not a dead path
+  ---
+  duration_ms: 10.548319
+  type: 'test'
+  ...
+# Subtest: K11 (E7 b) a marked need from a medicine room is logged need_text_clinical and sent; switch true: 0 requests
+ok 11 - K11 (E7 b) a marked need from a medicine room is logged need_text_clinical and sent; switch true: 0 requests
+  ---
+  duration_ms: 28.243186
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 249.344319
+>>> 412: tests/test-412-clinical-off.cjs: PASSED
+
+--- 412: tests/test-412-byte-identity.cjs ---
+TAP version 13
+# Subtest: fixture: the baseline holds _base 0ac2c2c81 and 8 body strings
+ok 1 - fixture: the baseline holds _base 0ac2c2c81 and 8 body strings
+  ---
+  duration_ms: 2.379921
+  type: 'test'
+  ...
+# Subtest: B1 (JOBK-08): the three job-bearing reads send the baseline bytes
+ok 2 - B1 (JOBK-08): the three job-bearing reads send the baseline bytes
+  ---
+  duration_ms: 84.157952
+  type: 'test'
+  ...
+# Subtest: B2 (JOBK-08): 5 other tools send the baseline bytes
+ok 3 - B2 (JOBK-08): 5 other tools send the baseline bytes
+  ---
+  duration_ms: 31.722322
+  type: 'test'
+  ...
+# Subtest: B3 (JOBK-08): with a job scope and the channel bit off, the baseline bytes
+ok 4 - B3 (JOBK-08): with a job scope and the channel bit off, the baseline bytes
+  ---
+  duration_ms: 14.498601
+  type: 'test'
+  ...
+# Subtest: B4 (JOBK-08): with a job scope and an unattested destination, the baseline bytes
+ok 5 - B4 (JOBK-08): with a job scope and an unattested destination, the baseline bytes
+  ---
+  duration_ms: 21.125054
+  type: 'test'
+  ...
+# Subtest: B5 (JOBK-08): with a job scope and an ineligible room, the baseline bytes
+ok 6 - B5 (JOBK-08): with a job scope and an ineligible room, the baseline bytes
+  ---
+  duration_ms: 9.749941
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 191.505194
+>>> 412: tests/test-412-byte-identity.cjs: PASSED
+
+--- 412: tests/test-412-calltool-scoped.cjs ---
+TAP version 13
+# Subtest: S1 (JOBK-36): the guard decides a frozen payload equal to the arguments on the wire
+ok 1 - S1 (JOBK-36): the guard decides a frozen payload equal to the arguments on the wire
+  ---
+  duration_ms: 74.107817
+  type: 'test'
+  ...
+# Subtest: S2 (JOBK-36): non-plain args proceed with the bytes of one JSON.stringify and 1 args_not_plain line
+ok 2 - S2 (JOBK-36): non-plain args proceed with the bytes of one JSON.stringify and 1 args_not_plain line
+  ---
+  duration_ms: 30.859137
+  type: 'test'
+  ...
+# Subtest: S2s (switch true): non-plain args return the args_not_plain sentinel, 0 requests, 0 session inits
+ok 3 - S2s (switch true): non-plain args return the args_not_plain sentinel, 0 requests, 0 session inits
+  ---
+  duration_ms: 1.96964
+  type: 'test'
+  ...
+# Subtest: S3 (JOBK-37): a caller nest never reaches the wire, the call goes on and logs nest_not_accepted
+ok 4 - S3 (JOBK-37): a caller nest never reaches the wire, the call goes on and logs nest_not_accepted
+  ---
+  duration_ms: 15.242073
+  type: 'test'
+  ...
+# Subtest: S3s (switch true): nest_not_accepted and args_not_plain sentinels, 0 requests, 0 session inits
+ok 5 - S3s (switch true): nest_not_accepted and args_not_plain sentinels, 0 requests, 0 session inits
+  ---
+  duration_ms: 1.465406
+  type: 'test'
+  ...
+# Subtest: S4 (JOBK-39 spy): the three words-leg tools get roomDir, roomStatus and lexiconScope
+ok 6 - S4 (JOBK-39 spy): the three words-leg tools get roomDir, roomStatus and lexiconScope
+  ---
+  duration_ms: 18.521661
+  type: 'test'
+  ...
+# Subtest: S5: a 503 then a 200 sends two byte-identical bodies
+ok 7 - S5: a 503 then a 200 sends two byte-identical bodies
+  ---
+  duration_ms: 7.098332
+  type: 'test'
+  ...
+# Subtest: S6: the return value keys equal those of the 0ac2c2c81 archive copy
+ok 8 - S6: the return value keys equal those of the 0ac2c2c81 archive copy
+  ---
+  duration_ms: 614.315739
+  type: 'test'
+  ...
+# Subtest: C1 (codex B1): a proxy that hides nest from the own-key test still sends no nest
+ok 9 - C1 (codex B1): a proxy that hides nest from the own-key test still sends no nest
+  ---
+  duration_ms: 5.30065
+  type: 'test'
+  ...
+# Subtest: C2 (codex B2): brain_write with a caller nest keeps its write_blocked refusal, 0 requests
+ok 10 - C2 (codex B2): brain_write with a caller nest keeps its write_blocked refusal, 0 requests
+  ---
+  duration_ms: 0.782247
+  type: 'test'
+  ...
+# Subtest: C3 (codex M1): a class instance with an own nest and a private-field toJSON is still sent, without nest
+ok 11 - C3 (codex M1): a class instance with an own nest and a private-field toJSON is still sent, without nest
+  ---
+  duration_ms: 3.097637
+  type: 'test'
+  ...
+# Subtest: C4 (codex M2): toJSON gets the key "arguments", as in the old envelope serialization
+ok 12 - C4 (codex M2): toJSON gets the key "arguments", as in the old envelope serialization
+  ---
+  duration_ms: 2.413195
+  type: 'test'
+  ...
+# Subtest: C5 (codex Minor): an array with a negative or fractional index key is not plain
+ok 13 - C5 (codex Minor): an array with a negative or fractional index key is not plain
+  ---
+  duration_ms: 6.233223
+  type: 'test'
+  ...
+# Subtest: C6 (codex r2 B1): brain_write with a key that serializes to nothing, or to a throw, keeps write_blocked
+ok 14 - C6 (codex r2 B1): brain_write with a key that serializes to nothing, or to a throw, keeps write_blocked
+  ---
+  duration_ms: 0.650253
+  type: 'test'
+  ...
+# Subtest: C7 (codex r2 M1): an accessor nest on a class instance with a private-field toJSON: sent, getter never called
+ok 15 - C7 (codex r2 M1): an accessor nest on a class instance with a private-field toJSON: sent, getter never called
+  ---
+  duration_ms: 4.439116
+  type: 'test'
+  ...
+# Subtest: C8 (codex r2 M2): the toJSON of a caller nest value is never called
+ok 16 - C8 (codex r2 M2): the toJSON of a caller nest value is never called
+  ---
+  duration_ms: 4.002436
+  type: 'test'
+  ...
+# Subtest: C9 (codex r2 m1): a non-enumerable array index or an empty accessor index is not plain
+ok 17 - C9 (codex r2 m1): a non-enumerable array index or an empty accessor index is not plain
+  ---
+  duration_ms: 5.28571
+  type: 'test'
+  ...
+# Subtest: C10 (codex r3 B1): brain_write args that the guard sees as empty keep the plan-start outcome
+ok 18 - C10 (codex r3 B1): brain_write args that the guard sees as empty keep the plan-start outcome
+  ---
+  duration_ms: 512.75725
+  type: 'test'
+  ...
+# Subtest: C11 (codex r3 M1): a toJSON that returns this, or a copy with nest, never reads the caller nest
+ok 19 - C11 (codex r3 M1): a toJSON that returns this, or a copy with nest, never reads the caller nest
+  ---
+  duration_ms: 8.139158
+  type: 'test'
+  ...
+# Subtest: C12 (codex r3 M2): the write_blocked refusal keeps the plan-start return value (lexicon_scope)
+ok 20 - C12 (codex r3 M2): the write_blocked refusal keeps the plan-start return value (lexicon_scope)
+  ---
+  duration_ms: 1.77055
+  type: 'test'
+  ...
+# Subtest: C13 (codex r3 m1): a toJSON given by an accessor keeps private-field access with an own nest
+ok 21 - C13 (codex r3 m1): a toJSON given by an accessor keeps private-field access with an own nest
+  ---
+  duration_ms: 6.201874
+  type: 'test'
+  ...
+# Subtest: C14 (codex r3 m2): the write rule matches the guard tool-name rule (contains brain_write)
+ok 22 - C14 (codex r3 m2): the write rule matches the guard tool-name rule (contains brain_write)
+  ---
+  duration_ms: 0.589572
+  type: 'test'
+  ...
+# Subtest: S7 (JOBK-05): a scoped recommend_chain sends problem_type, max_steps and nest last, and drops the shape
+ok 23 - S7 (JOBK-05): a scoped recommend_chain sends problem_type, max_steps and nest last, and drops the shape
+  ---
+  duration_ms: 7.534645
+  type: 'test'
+  ...
+# Subtest: S8 (JOBK-06): no prov value reaches the wire; the return value is unchanged
+ok 24 - S8 (JOBK-06): no prov value reaches the wire; the return value is unchanged
+  ---
+  duration_ms: 7.597709
+  type: 'test'
+  ...
+# Subtest: S9 (JOBK-38): one request_id per dispatch; a 503 then a 200 sends two identical bodies
+ok 25 - S9 (JOBK-38): one request_id per dispatch; a 503 then a 200 sends two identical bodies
+  ---
+  duration_ms: 23.225039
+  type: 'test'
+  ...
+# Subtest: S11: jobScope on another tool is ignored; an unpinned job is unscoped; the D-01 section of 2 more jobs
+ok 26 - S11: jobScope on another tool is ignored; an unpinned job is unscoped; the D-01 section of 2 more jobs
+  ---
+  duration_ms: 12.700735
+  type: 'test'
+  ...
+# Subtest: S12 (no refusal): a guard block on a scoped snapshot is sent and logged; switch true gives the sentinel
+ok 27 - S12 (no refusal): a guard block on a scoped snapshot is sent and logged; switch true gives the sentinel
+  ---
+  duration_ms: 11.080512
+  type: 'test'
+  ...
+# Subtest: S10 (E6 wire scan): every scoped body recorded here passes classify with mintedNest and the egress audit
+ok 28 - S10 (E6 wire scan): every scoped body recorded here passes classify with mintedNest and the egress audit
+  ---
+  duration_ms: 16.932053
+  type: 'test'
+  ...
+1..28
+# tests 28
+# suites 0
+# pass 28
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1427.835852
+>>> 412: tests/test-412-calltool-scoped.cjs: PASSED
+
+--- 412: tests/test-412-job-scope.cjs ---
+TAP version 13
+# Subtest: J1 (JOBK-07): first valid source wins (chat, nest, room); invalid ids fall through; one shape
+ok 1 - J1 (JOBK-07): first valid source wins (chat, nest, room); invalid ids fall through; one shape
+  ---
+  duration_ms: 27.865354
+  type: 'test'
+  ...
+# Subtest: J2 (JOBK-11, D-01): section_kind on the wire follows from job_id alone
+ok 2 - J2 (JOBK-11, D-01): section_kind on the wire follows from job_id alone
+  ---
+  duration_ms: 112.58602
+  type: 'test'
+  ...
+# Subtest: J3 (JOBK-28 picker half): same output with the channel on and off; no activation read in the picker
+ok 3 - J3 (JOBK-28 picker half): same output with the channel on and off; no activation read in the picker
+  ---
+  duration_ms: 1.861846
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 194.400074
+>>> 412: tests/test-412-job-scope.cjs: PASSED
+
+--- 412: tests/test-412-feyminto-nest.cjs ---
+TAP version 13
+# Subtest: F1 (JOBK-29): find_frameworks sends exactly {problem_type}; the two ranked reads carry nest
+ok 1 - F1 (JOBK-29): find_frameworks sends exactly {problem_type}; the two ranked reads carry nest
+  ---
+  duration_ms: 121.868116
+  type: 'test'
+  ...
+# Subtest: F2 (JOBK-09): mismatch job_not_in_canon gives one unscoped call and canon_mismatch:job_not_in_canon
+ok 2 - F2 (JOBK-09): mismatch job_not_in_canon gives one unscoped call and canon_mismatch:job_not_in_canon
+  ---
+  duration_ms: 36.263183
+  type: 'test'
+  ...
+# Subtest: F2 (JOBK-09): refused build_not_attested gives one unscoped call and theo_refused:build_not_attested
+ok 3 - F2 (JOBK-09): refused build_not_attested gives one unscoped call and theo_refused:build_not_attested
+  ---
+  duration_ms: 23.660069
+  type: 'test'
+  ...
+# Subtest: F3: handles_on_wire is strings and holds nest only when scoped; no request_id in the result
+ok 4 - F3: handles_on_wire is strings and holds nest only when scoped; no request_id in the result
+  ---
+  duration_ms: 51.560438
+  type: 'test'
+  ...
+# Subtest: F4: a custom section with a declared job yields the job; CORE_SECTIONS is not read in nestHandles
+ok 5 - F4: a custom section with a declared job yields the job; CORE_SECTIONS is not read in nestHandles
+  ---
+  duration_ms: 2.869032
+  type: 'test'
+  ...
+# Subtest: F5: scopedWithFallback maps the closed codes and makes one unscoped call, never a loop
+ok 6 - F5: scopedWithFallback maps the closed codes and makes one unscoped call, never a loop
+  ---
+  duration_ms: 0.62752
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 266.547049
+>>> 412: tests/test-412-feyminto-nest.cjs: PASSED
+
+--- 412: tests/test-412-suggest-next-job.cjs ---
+(node:145426) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# Subtest: SN1 (JOBK-10): room, nest, chat and goal-job-mapped nest sources
+ok 1 - SN1 (JOBK-10): room, nest, chat and goal-job-mapped nest sources
+  ---
+  duration_ms: 349.007231
+  type: 'test'
+  ...
+# Subtest: SN2 (JOBK-09): mismatch job_not_in_canon gives one unscoped fallback and canon_mismatch:job_not_in_canon, with no write
+ok 2 - SN2 (JOBK-09): mismatch job_not_in_canon gives one unscoped fallback and canon_mismatch:job_not_in_canon, with no write
+  ---
+  duration_ms: 22.387611
+  type: 'test'
+  ...
+# Subtest: SN2 (JOBK-09): refused build_not_attested gives one unscoped fallback and theo_refused:build_not_attested, with no write
+ok 3 - SN2 (JOBK-09): refused build_not_attested gives one unscoped fallback and theo_refused:build_not_attested, with no write
+  ---
+  duration_ms: 18.370417
+  type: 'test'
+  ...
+# Subtest: SN3: both bits false: the recommend_chain body is the baseline string and no theo_health request
+ok 4 - SN3: both bits false: the recommend_chain body is the baseline string and no theo_health request
+  ---
+  duration_ms: 13.325872
+  type: 'test'
+  ...
+# Subtest: SN4: the schema lists the 20 pinned ids; an unpinned job_id is dropped, never refused
+ok 5 - SN4: the schema lists the 20 pinned ids; an unpinned job_id is dropped, never refused
+  ---
+  duration_ms: 20.257745
+  type: 'test'
+  ...
+# SN6: read-only room.db opens per pull = 1 (stated upper bound 2), plus 2 from the recipe-offer check
+# Subtest: SN5 and SN6: the job is picked before the chain offer; read-only room.db opens per pull
+ok 6 - SN5 and SN6: the job is picked before the chain offer; read-only room.db opens per pull
+  ---
+  duration_ms: 18.321929
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 467.703098
+>>> 412: tests/test-412-suggest-next-job.cjs: PASSED
+
+--- 412: tests/test-412-doctor-live.cjs ---
+TAP version 13
+# Subtest: L1: attested health and matching shas give destination_verified pass and theo-method-pin-live ok
+ok 1 - L1: attested health and matching shas give destination_verified pass and theo-method-pin-live ok
+  ---
+  duration_ms: 5.447493
+  type: 'test'
+  ...
+# Subtest: L2: the recorded 7e28c4ad health gives destination_verified not_attested
+ok 2 - L2: the recorded 7e28c4ad health gives destination_verified not_attested
+  ---
+  duration_ms: 1.964507
+  type: 'test'
+  ...
+# Subtest: L3: a vocabulary sha drift gives theo-method-pin-live warn naming the vocabulary sha
+ok 3 - L3: a vocabulary sha drift gives theo-method-pin-live warn naming the vocabulary sha
+  ---
+  duration_ms: 1.090965
+  type: 'test'
+  ...
+# Subtest: L4: a canon sha drift gives theo-method-pin-live warn naming the canon sha
+ok 4 - L4: a canon sha drift gives theo-method-pin-live warn naming the canon sha
+  ---
+  duration_ms: 1.037434
+  type: 'test'
+  ...
+# Subtest: L4b: a pin without nest_contract reports the canon sha as not pinned; every drift reason is listed
+ok 5 - L4b: a pin without nest_contract reports the canon sha as not pinned; every drift reason is listed
+  ---
+  duration_ms: 0.489477
+  type: 'test'
+  ...
+# Subtest: L5: the personas drift is its own point; theo-method-pin-live stays ok
+ok 6 - L5: the personas drift is its own point; theo-method-pin-live stays ok
+  ---
+  duration_ms: 0.775555
+  type: 'test'
+  ...
+# Subtest: L6: a rejected and a hung theo_health give health_unreachable and never change the smoke verdict
+ok 7 - L6: a rejected and a hung theo_health give health_unreachable and never change the smoke verdict
+  ---
+  duration_ms: 204.223986
+  type: 'test'
+  ...
+# Subtest: L3b: a build sha drift through class-m gives theo-method-pin-live warn naming the live Theo build
+ok 8 - L3b: a build sha drift through class-m gives theo-method-pin-live warn naming the live Theo build
+  ---
+  duration_ms: 1.723435
+  type: 'test'
+  ...
+# Subtest: L6b: a failed vocabulary_snapshot is reported as a not-run compare and never changes the verdict
+ok 9 - L6b: a failed vocabulary_snapshot is reported as a not-run compare and never changes the verdict
+  ---
+  duration_ms: 204.37257
+  type: 'test'
+  ...
+# Subtest: L8: the production read path makes 1 capped theo_health and 1 uncached vocabulary_snapshot call with {}
+ok 10 - L8: the production read path makes 1 capped theo_health and 1 uncached vocabulary_snapshot call with {}
+  ---
+  duration_ms: 203.50242
+  type: 'test'
+  ...
+# Subtest: L9: the pin is read once per run
+ok 11 - L9: the pin is read once per run
+  ---
+  duration_ms: 1.014427
+  type: 'test'
+  ...
+# Subtest: L9b: an unreadable pin is read once per run
+ok 12 - L9b: an unreadable pin is read once per run
+  ---
+  duration_ms: 0.767305
+  type: 'test'
+  ...
+# Subtest: L10: the real callTool path against a local capture server
+ok 13 - L10: the real callTool path against a local capture server
+  ---
+  duration_ms: 408.139254
+  type: 'test'
+  ...
+# Subtest: L11: theo_health without a canon sha reports that the canon compare did not run
+ok 14 - L11: theo_health without a canon sha reports that the canon compare did not run
+  ---
+  duration_ms: 0.902966
+  type: 'test'
+  ...
+# Subtest: L12: a vocabulary outage alone recommends a retry, not a re-pin
+ok 15 - L12: a vocabulary outage alone recommends a retry, not a re-pin
+  ---
+  duration_ms: 1.055217
+  type: 'test'
+  ...
+# Subtest: L7: L1 to L6 open no socket under the net-guard-381 preload
+ok 16 - L7: L1 to L6 open no socket under the net-guard-381 preload
+  ---
+  duration_ms: 699.629828
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3740.211436
+>>> 412: tests/test-412-doctor-live.cjs: PASSED
+
+--- 412: tests/test-412-words-callers.cjs ---
+TAP version 13
+# Subtest: WC1 JOBK-22: bit off, every need-text call is sent and logged need_text_inactive
+ok 1 - WC1 JOBK-22: bit off, every need-text call is sent and logged need_text_inactive
+  ---
+  duration_ms: 132.516807
+  type: 'test'
+  ...
+# Subtest: WC1s switch true (test seam only): every need-text call returns need_text_inactive with 0 requests
+ok 2 - WC1s switch true (test seam only): every need-text call returns need_text_inactive with 0 requests
+  ---
+  duration_ms: 4.934368
+  type: 'test'
+  ...
+# Subtest: WC2 JOBK-30: bit on in the seam, the four tools reach the wire with the exact 4.6 bodies
+ok 3 - WC2 JOBK-30: bit on in the seam, the four tools reach the wire with the exact 4.6 bodies
+  ---
+  duration_ms: 17.565347
+  type: 'test'
+  ...
+# Subtest: WC3 JOBK-39: an unmarked find_bottlenecks question with a room term is sent and logged room_content
+ok 4 - WC3 JOBK-39: an unmarked find_bottlenecks question with a room term is sent and logged room_content
+  ---
+  duration_ms: 4.058626
+  type: 'test'
+  ...
+# Subtest: WC4 need_text from an unbound session: the room predicate logs need_text_room before the guard
+ok 5 - WC4 need_text from an unbound session: the room predicate logs need_text_room before the guard
+  ---
+  duration_ms: 7.683138
+  type: 'test'
+  ...
+# Subtest: WC5 need_text with a jobScope, and needTextCall on another tool: need_text_refused
+ok 6 - WC5 need_text with a jobScope, and needTextCall on another tool: need_text_refused
+  ---
+  duration_ms: 11.825726
+  type: 'test'
+  ...
+# Subtest: WC6 412-07 carry: needTextCall cuts a pasted span before the wire
+ok 7 - WC6 412-07 carry: needTextCall cuts a pasted span before the wire
+  ---
+  duration_ms: 6.735074
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 224.225719
+>>> 412: tests/test-412-words-callers.cjs: PASSED
+
+--- 412: tests/test-412-no-words-surface.cjs ---
+TAP version 13
+# Subtest: NS1 JOBK-40: no model-facing words-leg field, rule or command step ships
+ok 1 - NS1 JOBK-40: no model-facing words-leg field, rule or command step ships
+  ---
+  duration_ms: 147.890874
+  type: 'test'
+  ...
+# Subtest: NS2 JOBK-28: one picker, one minting point, one activation reader
+ok 2 - NS2 JOBK-28: one picker, one minting point, one activation reader
+  ---
+  duration_ms: 244.209577
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 403.150347
+>>> 412: tests/test-412-no-words-surface.cjs: PASSED
+
+--- 412: tests/test-412-canon-text.cjs ---
+TAP version 13
+# Subtest: X1: entry 45 carries Amendment 1 with its labels, reads, handles and the never-both rule
+ok 1 - X1: entry 45 carries Amendment 1 with its labels, reads, handles and the never-both rule
+  ---
+  duration_ms: 0.98482
+  type: 'test'
+  ...
+# Subtest: X2: entry 48 follows entry 47 and is pending counsel
+ok 2 - X2: entry 48 follows entry 47 and is pending counsel
+  ---
+  duration_ms: 0.272512
+  type: 'test'
+  ...
+# Subtest: X3: canon v1.31 or later in header, footer and the phase map
+ok 3 - X3: canon v1.31 or later in header, footer and the phase map
+  ---
+  duration_ms: 0.866576
+  type: 'test'
+  ...
+# Subtest: X4: no em dash and no en dash in the amendment and entry 48
+ok 4 - X4: no em dash and no en dash in the amendment and entry 48
+  ---
+  duration_ms: 0.150509
+  type: 'test'
+  ...
+# Subtest: X5: the counsel brief
+ok 5 - X5: the counsel brief
+  ---
+  duration_ms: 4.09089
+  type: 'test'
+  ...
+# Subtest: X6: the Part 8 body is byte-unchanged against the plan base
+ok 6 - X6: the Part 8 body is byte-unchanged against the plan base
+  ---
+  duration_ms: 14.518491
+  type: 'test'
+  ...
+# Subtest: X7: the ruling replacements R1 to R10
+ok 7 - X7: the ruling replacements R1 to R10
+  ---
+  duration_ms: 0.20734
+  type: 'test'
+  ...
+# Subtest: X8: entry 49 records the owner rulings of 2026-12-15 and the code that enforces them
+ok 8 - X8: entry 49 records the owner rulings of 2026-12-15 and the code that enforces them
+  ---
+  duration_ms: 0.503043
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34.611977
+>>> 412: tests/test-412-canon-text.cjs: PASSED
+
+--- 412: tests/test-412-pin-nest-contract.cjs ---
+TAP version 13
+# Subtest: PN1: buildMethodPin writes nest_contract and persona_enums in the design 5.6 shape (JOBK-12)
+ok 1 - PN1: buildMethodPin writes nest_contract and persona_enums in the design 5.6 shape (JOBK-12)
+  ---
+  duration_ms: 3.456953
+  type: 'test'
+  ...
+# Subtest: PN1b: the digest covers nest_contract and persona_enums
+ok 2 - PN1b: the digest covers nest_contract and persona_enums
+  ---
+  duration_ms: 2.119325
+  type: 'test'
+  ...
+# Subtest: PN2: runCheck passes the new pin and fails each broken case (JOBK-12)
+ok 3 - PN2: runCheck passes the new pin and fails each broken case (JOBK-12)
+  ---
+  duration_ms: 105.472656
+  type: 'test'
+  ...
+# Subtest: PN3: --live refuses with a typed reason before any write; nest_contract is read once
+ok 4 - PN3: --live refuses with a typed reason before any write; nest_contract is read once
+  ---
+  duration_ms: 5.85035
+  type: 'test'
+  ...
+# Subtest: PN4: the built pin equals the plan 01 contract fixture on nest_contract and persona_enums
+ok 5 - PN4: the built pin equals the plan 01 contract fixture on nest_contract and persona_enums
+  ---
+  duration_ms: 1.326354
+  type: 'test'
+  ...
+# Subtest: PN5: --live refuses coordinated job drift from JOB_VOCABULARY before any write (JOBK-12, D-04)
+ok 6 - PN5: --live refuses coordinated job drift from JOB_VOCABULARY before any write (JOBK-12, D-04)
+  ---
+  duration_ms: 1.38181
+  type: 'test'
+  ...
+# Subtest: PN6: --live refuses a nest_contract section row without job_id or secondary_job_id
+ok 7 - PN6: --live refuses a nest_contract section row without job_id or secondary_job_id
+  ---
+  duration_ms: 2.998733
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 141.653984
+>>> 412: tests/test-412-pin-nest-contract.cjs: PASSED
+
+--- neighbour: tests/test-261213-dnf-named-framework-wins.cjs ---
+TAP version 13
+# Subtest: named mention wins guided.framework; chain choice kept beside it
+ok 1 - named mention wins guided.framework; chain choice kept beside it
+  ---
+  duration_ms: 12.487895
+  type: 'test'
+  ...
+# Subtest: an alias match also wins (row carries the canonical name)
+ok 2 - an alias match also wins (row carries the canonical name)
+  ---
+  duration_ms: 0.929639
+  type: 'test'
+  ...
+# Subtest: first row wins by the longest-match order; a shorter second mention is not a tie
+ok 3 - first row wins by the longest-match order; a shorter second mention is not a tie
+  ---
+  duration_ms: 1.259715
+  type: 'test'
+  ...
+# Subtest: named mention equal to the chain choice: no chain_framework key
+ok 4 - named mention equal to the chain choice: no chain_framework key
+  ---
+  duration_ms: 0.864376
+  type: 'test'
+  ...
+# Subtest: no mention row keeps the chain choice (today)
+ok 5 - no mention row keeps the chain choice (today)
+  ---
+  duration_ms: 2.054703
+  type: 'test'
+  ...
+# Subtest: ambiguous mention (two names tie at the longest length) keeps the chain choice
+ok 6 - ambiguous mention (two names tie at the longest length) keeps the chain choice
+  ---
+  duration_ms: 0.789397
+  type: 'test'
+  ...
+# Subtest: empty chain and catch path still honour a single named mention
+ok 7 - empty chain and catch path still honour a single named mention
+  ---
+  duration_ms: 1.129372
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27.478355
+>>> neighbour: tests/test-261213-dnf-named-framework-wins.cjs: PASSED
+
+--- neighbour: tests/test-c8j-suggest-next-offer.cjs ---
+(node:146532) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# Subtest: Leg 1: top reach carries the companion and the Brain is reachable -> chain_offer.grounded === true, non-empty chain
+ok 1 - Leg 1: top reach carries the companion and the Brain is reachable -> chain_offer.grounded === true, non-empty chain
+  ---
+  duration_ms: 203.896019
+  type: 'test'
+  ...
+# Subtest: Leg 2: top reach carries the companion, Brain unreachable/keyless -> grounded:false, ok:true, suggestion intact
+ok 2 - Leg 2: top reach carries the companion, Brain unreachable/keyless -> grounded:false, ok:true, suggestion intact
+  ---
+  duration_ms: 17.330508
+  type: 'test'
+  ...
+# Subtest: Leg 3: top reach carries NO brain_framework_chain companion -> chain_offer key is absent entirely
+ok 3 - Leg 3: top reach carries NO brain_framework_chain companion -> chain_offer key is absent entirely
+  ---
+  duration_ms: 9.069072
+  type: 'test'
+  ...
+# Subtest: Leg 4: no candidate reach fired -> unchanged payload, zero Brain calls
+ok 4 - Leg 4: no candidate reach fired -> unchanged payload, zero Brain calls
+  ---
+  duration_ms: 14.026722
+  type: 'test'
+  ...
+# Subtest: Leg 5: the call performs no room.db write of any kind (zero memory_event rows added)
+ok 5 - Leg 5: the call performs no room.db write of any kind (zero memory_event rows added)
+  ---
+  duration_ms: 167.578572
+  type: 'test'
+  ...
+# Subtest: reach_candidates is unchanged: no Brain call, no chain_offer field, even with a fired companion reach
+ok 6 - reach_candidates is unchanged: no Brain call, no chain_offer field, even with a fired companion reach
+  ---
+  duration_ms: 3.591789
+  type: 'test'
+  ...
+# Subtest: static fence: lib/mcp/tools/sensors.cjs contains no require of brain-client.cjs and no executable is/ensureAvailable( call
+ok 7 - static fence: lib/mcp/tools/sensors.cjs contains no require of brain-client.cjs and no executable is/ensureAvailable( call
+  ---
+  duration_ms: 1.012869
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 434.175027
+>>> neighbour: tests/test-c8j-suggest-next-offer.cjs: PASSED
+
+--- neighbour: lib/core/part8-egress-guard.test.cjs ---
+PASS: G1 find_frameworks_for_problem_type {problem_type} is known_tool_shape
+PASS: G2 commands_for_problem_type with and without limit is known_tool_shape
+PASS: G3 framework_neighborhood {framework: canonical} is known_tool_shape
+PASS: G4a an off-enum problem_type is never allowed on any of the two problem-type reads
+PASS: G4b an extra key is never allowed
+PASS: G4c a limit outside the integer 1..100 is never allowed
+PASS: G4d a framework handle that is not canonical is never allowed
+PASS: part8-egress-guard unit + CSV parity (PB8-01/03/05/09) -- all assertions green
+>>> neighbour: lib/core/part8-egress-guard.test.cjs: PASSED
+
+--- neighbour: tests/test-361-egress-shapes.cjs ---
+--- Arm A: happy path ---
+Arm A ok (18 assertions cumulative)
+--- Arm B: not-allow shape/vocabulary negatives ---
+Arm B ok (102 assertions cumulative)
+--- Arm C: block (content-carrying) ---
+Arm C ok (117 assertions cumulative)
+--- Arm D: fail-closed guard present in source ---
+Arm D ok (120 assertions cumulative)
+LEG 1 ok (120 assertions)
+--- LEG 2: part8-egress-guard-hook.cjs child-process exit codes ---
+LEG 2 ok (128 assertions cumulative)
+--- LEG 3: find_connections slice, working tree vs HEAD ---
+LEG 3 ok (131 assertions cumulative)
+--- LEG 4: find_connections slice, per-361-commit parity ---
+LEG 4 ok (133 assertions cumulative)
+--- LEG 5: arm order ---
+LEG 5 ok (146 assertions cumulative)
+PASS: test-361-egress-shapes (147 assertions)
+>>> neighbour: tests/test-361-egress-shapes.cjs: PASSED
+
+--- neighbour: tests/test-386-typed-theo-allow-arms.cjs ---
+ok - setup: canonical phrases loaded
+ok - TA1 normalize_framework_name {raw}
+ok - TA2 discover_structure {framework_name}
+ok - TA3 orchestration_readiness {framework_name}
+ok - TA4 feeds_into_chains {seeds, max_hops}
+ok - TA5 framework_concepts {framework}
+ok - TA6 search {query, topK}
+ok - TA7 classify_problem_type {statement}
+ok - TA8 brain_ask {op, params}
+ok - TA9 theo_health {}
+ok - TA10 search decides a sprout, an edge and a body as brain_ask does
+ok - TB1 a handle tool with a sentence and a name is not allow
+ok - TB2 an extra key stays ambiguous
+ok - TB3 an email address is block content_set
+ok - TB4 search with a clear body is block sprouts_required
+ok - TB5 search with a first-person edge is block sprouts_required
+ok - TB6 find_connections arm unchanged
+ok - TB7 a credential-shaped token on search and classify_problem_type is block
+ok - TR0 TYPED_READ_TOOLS has 16 rows (7 before Phase 409 P2, 8 added, nest_contract added by Phase 412 D-02)
+ok - TR0 method_recipe row carries genericFallback (CTO-1)
+ok - TR0 method_biases row carries genericFallback (CTO-1)
+ok - TR0 method_claims row carries genericFallback (CTO-1)
+ok - TR0 vocabulary_snapshot row carries genericFallback (CTO-1)
+ok - TR0 theo_find_job row carries genericFallback (CTO-1)
+ok - TR0 theo_method_step row carries genericFallback (CTO-1)
+ok - TR0 theo_explain_method row carries genericFallback (CTO-1)
+ok - TR0 theo_search_sources row carries genericFallback (CTO-1)
+ok - TR1 method_recipe {recipe_id}
+ok - TR1 method_recipe {framework}
+ok - TR2 method_biases {framework}
+ok - TR3 method_claims {method}
+ok - TR3 method_claims {method, limit 200, claim_type anatomy}
+ok - TR4 vocabulary_snapshot {sections}
+ok - TR5 theo_find_job {job_tags}
+ok - TR5 theo_find_job {job_tags 3, problem_type, suspected_biases 5}
+ok - TR5 theo_find_job {suspected_biases []}
+ok - TR6 theo_method_step view by recipe
+ok - TR6 theo_method_step view by method without optional ids
+ok - TR6 a process step needs proof for the selected method
+ok - TR6 a different recipe version is unverified
+ok - TR6 a position outside the pinned step list is unverified
+ok - TR6 a step from a different recipe is unverified
+ok - TR6 theo_method_step report_complete
+ok - TR7 theo_explain_method {method}
+ok - TR8 theo_search_sources {query} is decided by theoVerdict (no typed allow class)
+ok - TD1 an extra key declines
+ok - TD2 both keys of the exactlyOne pair decline (method_recipe)
+ok - TD2 both keys of the exactlyOne pair decline (theo_method_step)
+ok - TD2 neither key of the exactlyOne pair declines
+ok - TD3 a recipe id outside the pin declines
+ok - TD3 a claim_type outside the enum declines
+ok - TD3 an action outside the enum declines
+ok - TR6 the room scan checks an unverified step_id
+ok - TR6 the room scan checks an unverified definition_version
+ok - TR6 an invalid id still reaches the room scan when its words are known methodology
+ok - TD3 a bias id outside the pin declines
+ok - TD3 a free-text step_id declines
+ok - TD3 a non-boolean sections declines
+ok - TD4 limit 201 declines
+ok - TD5 an unknown job tag declines
+ok - TD5 four job tags decline
+ok - TD5 a repeated job tag declines
+ok - TD6 a sentence in a handle field declines
+ok - TG1 method_claims claim_type FEEDS_INTO still allows (generic arm)
+ok - TG1 method_claims limit 150 allows (typed)
+ok - TG2 theo_search_sources {method} still allows (generic arm)
+ok - TG3 a declined handle with a name is not allow (generic arm decides)
+ok - TS1 theo_search_sources decides a sprout, an edge and a body as brain_ask does
+ok - TS2 a credential-shaped token on theo_search_sources is block
+ok - TP1 unreadable pin: a pinned recipe id is not typed
+ok - TP1 unreadable pin: a pinned job tag is not typed
+ok - TP1 unreadable pin: a handle-only shape is still typed
+ok - TP2 the reset seam restores the pin
+ALL PASS
+>>> neighbour: tests/test-386-typed-theo-allow-arms.cjs: PASSED
+
+--- neighbour: tests/test-396-bypass-5-theo-tool-arms.cjs ---
+Plan 392-06 Task 2: bypass 5, Theo tool classes and arms
+
+    classes: content 65, operational 8, auth 0, total 73
+  ok - B0 data/theo-tool-classes.json: schema_version 1, source, classes map with closed values
+    live Theo catalog: content 47, operational 5, health 1
+  ok - B1 every registered Theo tool name has a class; operational and content directories agree with the table
+  ok - B2 the connector tool names of MAPS.md map 2 are in the table as content
+  ok - B3 _theoToolClass: operational, content, unknown is content, brain_write is content
+  ok - B4 the matcher sees every Theo route (host simulation)
+  ok - B5 hook: mcp__theo__search with a room paragraph exits 0; classify still blocks (log-only, 261215-q02)
+  ok - B6 hook: mcp__theo__text2cypher with a generic cypher and a paragraph under params exits 0; classify still blocks (log-only, 261215-q02)
+  ok - B7 hook: mcp__theo__room_bind {room} exits 0; classify answers allow, class operational_tool
+  ok - B8 hook: mcp__theo-context__canon_search with a generic query exits 0; with a paragraph exits 0 and classify blocks (log-only, 261215-q02)
+  ok - B9 brain_write stays write_blocked on every Theo route
+  ok - B10 the generic content arm: decided by the free-form rules, 256 cap, no-string payload stays ambiguous
+    classify with the class lookup: 0.06 ms per call (mean of 20)
+    hook wall time on 20 names: mean 120 ms, max 146 ms
+  ok - B11 timing: class lookup under 5 ms per call; hook wall time under 2,000 ms on the 20-name sample
+
+12 passed, 0 failed, 0 skipped
+>>> neighbour: tests/test-396-bypass-5-theo-tool-arms.cjs: PASSED
+
+--- neighbour: tests/test-3692-theo-verdict.cjs ---
+(node:148627) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS: V1a: theoVerdict is exported with 9 token classes
+PASS: V1b: the 10 Phase 0 prompts give 9 allow (2 typed_question, 7 generic_question) and 1 block sprouts_required
+PASS: V1c: PB8-03 generic allows, the leaky sentence blocks content_set
+PASS: V1d: each of the 10 test-354 PRIVATE canaries blocks (content_set or room_content)
+PASS: V1e: the CANARY7F3A2B cypher blocks room_content with token_class identifier
+PASS: V1f: a bound room lexicon blocks "solar cold locker" (room_term); no room bound allows the same sentence
+PASS: V1g: a bound room with a corrupt room.db: a clear sprout blocks room_check_unavailable (plan 392-11), an edge or a body is sprouts_required/room_check_unavailable
+[mindrian-os] brain_query_unrecognized_shape: the Brain returned a response shape (object, keys: [ok]) that query() does not recognize. This is a CONTRACT MISMATCH, NOT an empty answer -- the caller still receives records: [] so it does not crash, but every downstream reader should treat this as unresolved until the response contract is reconciled.
+  V2a phase0 disagreements=0 of 10; all-rows disagreements=0 of 23
+PASS: V2a: every row (no room bound) gives one disposition across ask, search, query and the hook; phase0 disagreements=0
+PASS: V2b: the expected disposition holds on every row (every row reaches the wire; a block row is disclosed on every surface, an allow row on none) (log-only, 261215-q02)
+PASS: V2c: every block row returns a non-null result with no egress_blocked sentinel; the disclosure lines name the tool and the verdict; brain_query never returns null (log-only, 261215-q02)
+PASS: V2d: with the room bound, the "solar cold locker" sentence proceeds and is disclosed room_content/room_term on all four; the plain Phase 0 rows proceed undisclosed (log-only, 261215-q02)
+PASS: V2e: a bound room with a corrupt room.db: an edge proceeds on every verb and the hook, disclosed sprouts_required/room_check_unavailable; a clear sprout proceeds, disclosed room_check_unavailable (plan 392-11) (log-only, 261215-q02)
+PASS: V3a: loadRoomLexicon creates nothing in a room with no room.db
+  V3b lexicon read ms=0.88 entries=6
+PASS: V3b: lexicon read on the 363 fixture room is under 50 ms
+PASS: V3c: a second call with an unchanged room.db mtime returns the memoized object
+PASS: V4: every test-354 Case E typed row answers typed_question
+PASS: V5: no refusal carries the matched room term, the canary, the city or a private marker
+PASS: V8a: a lexicon block carries exactly 3 new fields; every other block and every allow keeps the 4 old keys
+PASS: V8b: the count, the claim size, the artifact size, the cap and the sentence builder
+PASS: V8c: ask, search and query on a lexicon match are sent and disclosed room_content/room_term; the reversal sentinel from the same verdict carries the 3 fields (log-only, 261215-q02)
+PASS: V8d: the CLI hook proceeds with empty stderr; its disclosure line names room_content/room_term; other blocks too (log-only, 261215-q02)
+PASS: V8e: the chokepoint copy, the third next move and the shim forwarding
+PASS: V8f: theo-ask records the kind and size on each egress refusal and on the not-asked result
+PASS: V8g: no new output carries a token of any canary entry; every new field is a closed kind or an integer
+  V6 hook ms min=125 median=142 p95=162
+PASS: V6: 10 hook spawns on a plain question with a bound room, p95 under 400 ms
+PASS: V7: no stray socket was opened (net guard)
+PASS: 26 FAIL: 0
+>>> neighbour: tests/test-3692-theo-verdict.cjs: PASSED
+
+--- neighbour: tests/part8-egress-guard-hook.test.cjs ---
+PASS: part8-egress-guard-hook (PB8-04/05/07/08 + T3) -- exit codes + F.1 gate contract green
+>>> neighbour: tests/part8-egress-guard-hook.test.cjs: PASSED
+
+--- neighbour: tests/test-260917-dgf-part8-hook-disposition.cjs ---
+PASS: test-260917-dgf-part8-hook-disposition (all legs green)
+>>> neighbour: tests/test-260917-dgf-part8-hook-disposition.cjs: PASSED
+
+--- neighbour: tests/test-407-part8.cjs ---
+ok Z1 the door modules hold no Brain, Theo or network require and no fetch(; the gate.cjs door text holds no brain_, brainClient or fetch(
+ok Z0 control: the spies record a call (brain-client export and fetch), then reset
+ok Z2 audited path with the canary: open, file_audit, draw_findings, approve, reject plus reason, defer, draw_commit, approve, list; zero Brain, fetch, http, https, net and tls calls
+ok Z3 override path with the canary: open, draw_commit override no_audit, approve, list; zero Brain, fetch, http, https, net and tls calls
+ok Z4 the decision_audit_override event and the decision_audit_requested events hold no canary
+ok Z5 decision-auditor grants Read only; the open dispatch names the local agent and no Brain route
+ok Z6 every wrapped function is restored
+# pass 7
+# fail 0
+>>> neighbour: tests/test-407-part8.cjs: PASSED
+
+--- neighbour: tests/test-408-part8.cjs ---
+ok   P1 the module and the script call no node or edge writer and require no Brain, Theo or network module (T23)
+ok   P0 control: the spies record a brain-client call and a fetch call, then reset
+ok   P2 sources, check, card, render with the canary each return code 0 and every spy records zero calls (T13, CTO-1)
+ok   P2 control: the canary reached the subcommands (topic in render, source in sources)
+(node:158771) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok   P4 a full in-process flow ending in file makes zero spied calls; the canary is in the filed artifact and in no spy argument (T13, CTO-1)
+ok   P5 SUBCOMMANDS lists the five subcommands, each ran with code 0, and P1 scans the final script
+ok   P3 every spied function is restored: globalThis.fetch and each wrapped function are the originals
+passed=7 failed=0
+>>> neighbour: tests/test-408-part8.cjs: PASSED
+
+--- neighbour: tests/test-396-compose-envelope.cjs ---
+TAP version 13
+# Subtest: Arm 1 (D-05, D-03, D-04): shaped fixture with a structured rung -> Theo rank order, blend, signal, evidence, chain_coverage full, grounding_order
+ok 1 - Arm 1 (D-05, D-03, D-04): shaped fixture with a structured rung -> Theo rank order, blend, signal, evidence, chain_coverage full, grounding_order
+  ---
+  duration_ms: 16.957167
+  type: 'test'
+  ...
+# Subtest: Arm 2 (D-03): coverage_label reads no_lead_for_type on rank1_leads_total 0, partial when leads are missing, unknown without the block
+ok 2 - Arm 2 (D-03): coverage_label reads no_lead_for_type on rank1_leads_total 0, partial when leads are missing, unknown without the block
+  ---
+  duration_ms: 1.517287
+  type: 'test'
+  ...
+# Subtest: Arm 3 (F2): no rung and no shape -> heuristic and inferred; no grounding_order on the payload -> lexical
+ok 3 - Arm 3 (F2): no rung and no shape -> heuristic and inferred; no grounding_order on the payload -> lexical
+  ---
+  duration_ms: 1.052009
+  type: 'test'
+  ...
+# Subtest: Arm 4 (D-05, T-392-28): a validated shape decides the rung -> signal with rung_source signal; an invalid shape falls back to heuristic
+ok 4 - Arm 4 (D-05, T-392-28): a validated shape decides the rung -> signal with rung_source signal; an invalid shape falls back to heuristic
+  ---
+  duration_ms: 2.466542
+  type: 'test'
+  ...
+# Subtest: Arm 5: recommend_chain failure keeps the labels; chain_status unchanged; chain_coverage null; coverage_label unknown
+ok 5 - Arm 5: recommend_chain failure keeps the labels; chain_status unchanged; chain_coverage null; coverage_label unknown
+  ---
+  duration_ms: 0.978954
+  type: 'test'
+  ...
+# Subtest: Arm 6 (D-05, 261212-r7t): equal ranks keep Theo chain order within 0.04; a step without rank or step sorts last; the series stays non-increasing
+ok 6 - Arm 6 (D-05, 261212-r7t): equal ranks keep Theo chain order within 0.04; a step without rank or step sorts last; the series stays non-increasing
+  ---
+  duration_ms: 1.794749
+  type: 'test'
+  ...
+# Subtest: Arm 7: _blendConfidence is exported and follows the documented formula with its clamp
+ok 7 - Arm 7: _blendConfidence is exported and follows the documented formula with its clamp
+  ---
+  duration_ms: 0.686918
+  type: 'test'
+  ...
+# Subtest: Arm 8 (Part 8): only the named Theo fields are copied into grounding; a canary in an unnamed reply key never reaches grounding
+ok 8 - Arm 8 (Part 8): only the named Theo fields are copied into grounding; a canary in an unnamed reply key never reaches grounding
+  ---
+  duration_ms: 0.722575
+  type: 'test'
+  ...
+# Subtest: Arm 9 (409 P5): a method_context on the Theo payload never survives the composer
+ok 9 - Arm 9 (409 P5): a method_context on the Theo payload never survives the composer
+  ---
+  duration_ms: 1.125247
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37.680649
+>>> neighbour: tests/test-396-compose-envelope.cjs: PASSED
+
+--- neighbour: tests/test-36925-theo-ask.cjs ---
+PASS: H1 ok
+PASS: H1 handles are exactly problem_type, section_kind, job_id, frameworks
+PASS: H2 no MINTO and room rung Wicked gives Wicked
+PASS: H2 neither lens gives no_handle_to_send
+PASS: H2 a non-rung room goal gives no_handle_to_send
+PASS: H2 the nest own lens wins over the room rung
+PASS: H3 at most three, all canonical
+PASS: H3 a venture name never reaches a handle
+PASS: H3 frameworks only (no problem type) still asks, duplicates collapse
+PASS: H3 a non-core section slug never becomes a section_kind handle
+PASS: H4 identity not ready gives room_not_ready
+PASS: Q1 call order
+PASS: Q1 find_frameworks args
+PASS: Q1 commands args carry no limit key
+PASS: Q1 recommend_chain args
+PASS: Q1 one neighborhood per handle
+PASS: Q1 asked true, queries_sent 5
+PASS: Q1 rows_returned per read
+PASS: Q1 provenance origin, asked_at, refusals
+PASS: Q1 handles_sent and fingerprint recorded
+PASS: Q1 handles_on_wire names only the handle keys that appear in a query
+PASS: Q1 frameworks-only handles skip the three problem-type reads
+PASS: Q2 all null gives theo_unavailable with queries counted
+PASS: Q2 a thrown call counts as transport, never throws
+PASS: Q3 one refusal listed
+PASS: Q3 the other reads still count
+PASS: Q3 all four egress-blocked gives not_asked egress_blocked
+PASS: Q3 a mix of refusal and transport failure is theo_unavailable
+PASS: Q4 offline sends nothing
+PASS: Q5 no result carries the string (no signal)
+PASS: Q6 equal handles, equal fingerprint
+PASS: Q6 any handle changing changes the fingerprint
+PASS: Q7 at_birth sends nothing
+PASS: Q8 row matched and total are carried into results.coverage
+PASS: Q8 a top-level coverage block wins and only matched and total are kept
+PASS: Q8 no matched or total from Theo means no coverage key (the face then says it was not returned)
+PASS: NOT_ASKED is the closed six
+PASS: every reason has a reader line
+PASS: THEO_READS is the four reads
+PASS: NOT_ASKED and THEO_READS are frozen
+PASS: S1 framework_route named in the header, never called
+PASS: S1 THEO_ORIGINS still one element
+PASS: D1 no em or en dash in the files this plan wrote
+
+PASS=43 FAIL=0
+>>> neighbour: tests/test-36925-theo-ask.cjs: PASSED
+
+--- neighbour: tests/test-36925-theo-wiring.cjs ---
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+(node:159656) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS: T1 the wired face leads BRAIN.md; frontmatter carries the provenance keys; schema accepts it
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+PASS: T1b list scalars: a comma and an apostrophe in a canonical name survive the frontmatter and decode
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+PASS: T2 Canon Part 8 canary: only handles cross the wire
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+PASS: T3 the six response classes read honestly in the legacy sections
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+PASS: T4 offline: zero calls, every line says the run was offline
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+PASS: T5 a nest with no MINTO.md still gets its face
+PASS: T6 birth writes every core nest face as not asked at birth and keys FEYNMAN to the room id
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+PASS: T7 the walk counts only untagged restatements, reports tagged, asked and the per-face room key
+PASS: T8 dash guard; the empty-answer sentinel appears only in the empty-records room
+PASS: T9 the engine does not count a "not asked" or shape line as a consumed section
+
+test-36925-theo-wiring: 10 passed, 0 failed
+>>> neighbour: tests/test-36925-theo-wiring.cjs: PASSED
+
+--- neighbour: tests/test-36925-theo-face.cjs ---
+PASS: F0 exports and heading order
+PASS: F1 asked: flat provenance frontmatter and a plain paragraph
+PASS: F2 six not-asked reasons: the exact line, a reason, no (no signal)
+PASS: F3 capability label and source tag on every framework, operation and command line; section marker
+PASS: F4 ledger sequence is a link plus counts; contract-only and table-only carry their source
+PASS: F4b every command name in the Command sources section is listed once, across all eleven sections
+PASS: F5 at most three why-it-fits lines, naming lens and job, linking the open question
+PASS: F6 limitations: fixed lines, coverage, already-in-play, refusals, zero-query lead
+PASS: F7 shared premise names both frameworks and the chapter; the corroboration stem never appears
+PASS: F8 no shared chapter means no Shared premise heading
+PASS: F9 foreign keys on the inputs never leak into the output
+PASS: F10 frontmatter is flat; suggested_commands and suggested_frameworks match the lists
+PASS: F11 dash guard over the test and the module
+PASS: F12 provenance names only handles that crossed the wire (handles_on_wire)
+PASS: FACE (JOBK-21): each FACE_JOB_LINES key gives exactly its line; item 2 stays; the old text appears nowhere
+PASS: F13 Theo text is single-line and never carries the corroboration stem or (no signal)
+PASS: F14 the module is pure: no fs, no network, no brain-client
+PASS: F15 an unready identity gives room_id null; an unknown command is marked, not guessed
+PASS: F16 across every render, the corroboration stem matched 0 times
+
+PASS=19 FAIL=0
+>>> neighbour: tests/test-36925-theo-face.cjs: PASSED
+
+--- neighbour: tests/test-411-byte-identity.cjs ---
+TAP version 13
+# Subtest: B1: each compose golden equals the new output of the same seam as JSON text
+ok 1 - B1: each compose golden equals the new output of the same seam as JSON text
+  ---
+  duration_ms: 9.19905
+  type: 'test'
+  ...
+# Subtest: B2: a payload with no search_mode key equals the compose-chunk golden minus its top-level search_mode
+ok 2 - B2: a payload with no search_mode key equals the compose-chunk golden minus its top-level search_mode
+  ---
+  duration_ms: 1.049259
+  type: 'test'
+  ...
+# Subtest: B3: a fallback answer differs from the lexical golden only by grounding.meaning {search_mode: lexical}
+ok 3 - B3: a fallback answer differs from the lexical golden only by grounding.meaning {search_mode: lexical}
+  ---
+  duration_ms: 4.361661
+  type: 'test'
+  ...
+# Subtest: B4: bc.ask with an incumbent reply is deep-equal to golden-ask-incumbent
+ok 4 - B4: bc.ask with an incumbent reply is deep-equal to golden-ask-incumbent
+  ---
+  duration_ms: 85.334071
+  type: 'test'
+  ...
+# Subtest: B5: bc.ask with the lexical replies equals golden-ask-lexical as JSON text
+ok 5 - B5: bc.ask with the lexical replies equals golden-ask-lexical as JSON text
+  ---
+  duration_ms: 23.5223
+  type: 'test'
+  ...
+# Subtest: B6: a hybrid answer keeps none of the 8 hybrid top-level keys; search_mode and raw rows stay; same on the catch path
+ok 6 - B6: a hybrid answer keeps none of the 8 hybrid top-level keys; search_mode and raw rows stay; same on the catch path
+  ---
+  duration_ms: 2.767286
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 220.920374
+>>> neighbour: tests/test-411-byte-identity.cjs: PASSED
+
+--- neighbour: tests/test-407-theo-sync.cjs ---
+ok S1 the key tables are named, frozen and never collide with a plugin key
+ok S2 pickNamedKeys copies listed own keys only, deep, and skips values JSON cannot carry
+ok S3 tierWords gives the four plain phrases and null for absent
+ok S4 chainTierWords is never stronger than the weakest step
+ok S5 old build: envelope, chain offer, theo-ask result and face equal the frozen snapshots
+ok S6 watchers reach only the option of the step that carries them
+ok S7 Phase 53 announced keys reach the options and the grounding; the canary reaches no output outside the verbatim chain and route arrays
+ok S8 partial and unknown tiers say "source not stated"; a conflict says the weakest step
+ok S9 Part 8: the recorded wire is the same for every fixture
+ok S10 the chain offer carries the chain keys and the chain words; old build keys unchanged
+ok S11 theo-ask carries route_chain; the face says each step tier and the weakest-step line
+ok S12 docs: the usage note and the response-reading lines
+ok S13 the Theo recipe citation is in the sidecar in a valid form, and the frozen agent holds no THEO_RECIPE line
+ok S14 probe_live: every table key in a real Theo reply reaches the options, the grounding and the offer
+all passed
+>>> neighbour: tests/test-407-theo-sync.cjs: PASSED
+
+--- neighbour: tests/test-tr-context.cjs ---
+TAP version 13
+# Subtest: C1: named keys only, a canary in an unnamed key never passes
+ok 1 - C1: named keys only, a canary in an unnamed key never passes
+  ---
+  duration_ms: 26.331751
+  type: 'test'
+  ...
+# Subtest: C2: the 4 renderings equal the goldens in key order, each with its say array
+ok 2 - C2: the 4 renderings equal the goldens in key order, each with its say array
+  ---
+  duration_ms: 2.43886
+  type: 'test'
+  ...
+# Subtest: C3: no digit in a word field
+ok 3 - C3: no digit in a word field
+  ---
+  duration_ms: 2.16479
+  type: 'test'
+  ...
+# Subtest: C4: the never-show list
+ok 4 - C4: the never-show list
+  ---
+  duration_ms: 2.009789
+  type: 'test'
+  ...
+# Subtest: C5: states A and B never in one rendering
+ok 5 - C5: states A and B never in one rendering
+  ---
+  duration_ms: 0.927806
+  type: 'test'
+  ...
+# Subtest: C6: caps and the drop order
+ok 6 - C6: caps and the drop order
+  ---
+  duration_ms: 3.016975
+  type: 'test'
+  ...
+# Subtest: C6b: multibyte recipe titles that exceed the cap return a bounded unavailable view
+ok 7 - C6b: multibyte recipe titles that exceed the cap return a bounded unavailable view
+  ---
+  duration_ms: 3.550999
+  type: 'test'
+  ...
+# Subtest: C7c: renamed and ambiguous live recipe titles cannot produce an unrecordable offer
+ok 8 - C7c: renamed and ambiguous live recipe titles cannot produce an unrecordable offer
+  ---
+  duration_ms: 2.9958
+  type: 'test'
+  ...
+# Subtest: C7d: a changed recipe step omits warnings and claims for the old method
+ok 9 - C7d: a changed recipe step omits warnings and claims for the old method
+  ---
+  duration_ms: 1.4182
+  type: 'test'
+  ...
+# Subtest: C7b: a refused sole recipe becomes unavailable after narrowing
+ok 10 - C7b: a refused sole recipe becomes unavailable after narrowing
+  ---
+  duration_ms: 0.646495
+  type: 'test'
+  ...
+# Subtest: C7: CANARY_RE hits and misses (10 each)
+ok 11 - C7: CANARY_RE hits and misses (10 each)
+  ---
+  duration_ms: 0.373708
+  type: 'test'
+  ...
+# Subtest: C8: the selector order equals the theo_find_job order for all 20 job ids
+ok 12 - C8: the selector order equals the theo_find_job order for all 20 job ids
+  ---
+  duration_ms: 0.615421
+  type: 'test'
+  ...
+# Subtest: C9: a variant only with problem type source signal
+ok 13 - C9: a variant only with problem type source signal
+  ---
+  duration_ms: 1.208568
+  type: 'test'
+  ...
+# Subtest: C10: the warning rule 11.2 on a 6-row fixture
+ok 14 - C10: the warning rule 11.2 on a 6-row fixture
+  ---
+  duration_ms: 0.316235
+  type: 'test'
+  ...
+# Subtest: C11: the four how_to texts and their bytes equal Section 15
+ok 15 - C11: the four how_to texts and their bytes equal Section 15
+  ---
+  duration_ms: 0.197441
+  type: 'test'
+  ...
+# Subtest: C12: howToFor
+ok 16 - C12: howToFor
+  ---
+  duration_ms: 0.109903
+  type: 'test'
+  ...
+# Subtest: C13: the reader re-exports resolve; no chain and no method_view give null; the pull side is filled behind the gate
+ok 17 - C13: the reader re-exports resolve; no chain and no method_view give null; the pull side is filled behind the gate
+  ---
+  duration_ms: 2.414936
+  type: 'test'
+  ...
+# Subtest: C14: composeSayLines, line by line
+ok 18 - C14: composeSayLines, line by line
+  ---
+  duration_ms: 0.332276
+  type: 'test'
+  ...
+# Subtest: C15: no voiced string outside say; every source phrase used is in say
+ok 19 - C15: no voiced string outside say; every source phrase used is in say
+  ---
+  duration_ms: 1.256599
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 65.051577
+>>> neighbour: tests/test-tr-context.cjs: PASSED
+
+--- neighbour: tests/test-tr-offer-read.cjs ---
+(node:162975) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# Subtest: The ask reader uses the checked offer for both views
+ok 1 - The ask reader uses the checked offer for both views
+  ---
+  duration_ms: 23.240346
+  type: 'test'
+  ...
+# Subtest: The pull reader finds the recipe and Step 1 in the Theo lines
+ok 2 - The pull reader finds the recipe and Step 1 in the Theo lines
+  ---
+  duration_ms: 1.380802
+  type: 'test'
+  ...
+# Subtest: The reader ignores unknown keys and sanitizes the selected turn
+ok 3 - The reader ignores unknown keys and sanitizes the selected turn
+  ---
+  duration_ms: 0.486086
+  type: 'test'
+  ...
+# Subtest: A next-step offer with unknown contract uses the local composer
+ok 4 - A next-step offer with unknown contract uses the local composer
+  ---
+  duration_ms: 1.072175
+  type: 'test'
+  ...
+# Subtest: A next-step offer with non-array say uses the local composer
+ok 5 - A next-step offer with non-array say uses the local composer
+  ---
+  duration_ms: 0.628437
+  type: 'test'
+  ...
+# Subtest: A next-step offer with non-string line uses the local composer
+ok 6 - A next-step offer with non-string line uses the local composer
+  ---
+  duration_ms: 1.420491
+  type: 'test'
+  ...
+# Subtest: A next-step offer with canary line uses the local composer
+ok 7 - A next-step offer with canary line uses the local composer
+  ---
+  duration_ms: 0.503409
+  type: 'test'
+  ...
+# Subtest: A next-step offer with em dash uses the local composer
+ok 8 - A next-step offer with em dash uses the local composer
+  ---
+  duration_ms: 1.18776
+  type: 'test'
+  ...
+# Subtest: A next-step offer with en dash uses the local composer
+ok 9 - A next-step offer with en dash uses the local composer
+  ---
+  duration_ms: 1.152929
+  type: 'test'
+  ...
+# Subtest: A next-step offer with invalid first line uses the local composer
+ok 10 - A next-step offer with invalid first line uses the local composer
+  ---
+  duration_ms: 0.900032
+  type: 'test'
+  ...
+# Subtest: A next-step offer with too many lines uses the local composer
+ok 11 - A next-step offer with too many lines uses the local composer
+  ---
+  duration_ms: 0.456936
+  type: 'test'
+  ...
+# Subtest: A next-step offer with line over 420 characters uses the local composer
+ok 12 - A next-step offer with line over 420 characters uses the local composer
+  ---
+  duration_ms: 2.685982
+  type: 'test'
+  ...
+# Subtest: A full offer rejects more than 3 lines beyond its step count
+ok 13 - A full offer rejects more than 3 lines beyond its step count
+  ---
+  duration_ms: 1.201968
+  type: 'test'
+  ...
+# Subtest: A refusal reason preserves a fallback at the byte cap
+ok 14 - A refusal reason preserves a fallback at the byte cap
+  ---
+  duration_ms: 0.479303
+  type: 'test'
+  ...
+# Subtest: An offer over the 1700-byte cap uses the local composer
+ok 15 - An offer over the 1700-byte cap uses the local composer
+  ---
+  duration_ms: 0.558774
+  type: 'test'
+  ...
+# Subtest: An offer over the 1434-byte cap uses the local composer
+ok 16 - An offer over the 1434-byte cap uses the local composer
+  ---
+  duration_ms: 0.740815
+  type: 'test'
+  ...
+# Subtest: An offer over the 6500-byte cap uses the local composer
+ok 17 - An offer over the 6500-byte cap uses the local composer
+  ---
+  duration_ms: 0.641086
+  type: 'test'
+  ...
+# Subtest: The fixture matches the local composer up to the OR-412-7 parts
+ok 18 - The fixture matches the local composer up to the OR-412-7 parts
+  ---
+  duration_ms: 0.868959
+  type: 'test'
+  ...
+# Subtest: Framework views keep the local recipe reference
+ok 19 - Framework views keep the local recipe reference
+  ---
+  duration_ms: 1.063466
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 59.733236
+>>> neighbour: tests/test-tr-offer-read.cjs: PASSED
+
+--- neighbour: tests/test-tr-pin.cjs ---
+test-tr-pin:
+  ok - M1: the committed and the fixture pin pass the schema; 11 broken pins fail
+  ok - M2: pinDigest equals a digest computed by hand outside JavaScript
+  ok - M8b: an absent mapped_by is valid for the gate only and the digest is still checked
+  ok - M9: check warns about a new recipe status and names Section 16
+  ok - M3: --check passes under the net guard, opens no socket and never loads brain-client
+  ok - M4: 8 degraded pin reads write no file and exit 4; a clean read writes the pin
+  ok - M5: every recipe sidecar id is in the pin; an id outside it fails --check
+  ok - M6: the committed pin user_job_ids equal JOB_VOCABULARY (20 jobs)
+  ok - M7: the pin carries names and ids only (key allowlist; no Theo text field reaches it)
+  ok - M8: doctor point theo-method-pin warns on absent, --check failure, vocabulary drift and a newer live build; ok otherwise
+
+10 checks passed.
+>>> neighbour: tests/test-tr-pin.cjs: PASSED
+
+--- neighbour: tests/test-270-tool-schema-budget.cjs ---
+Phase 270-06 (MEMOP-10): tool-schema token baseline, measured not assumed
+  ok - harness reached real data
+  ok - the measured surface matches the recorded AFTER toolCount
+  ok - the measured totalBytes is within 10 percent of the recorded AFTER
+  ok - router tools and atomic tools are accounted separately
+  ok - the phase's token effect is stated as a measured delta
+
+budget: 77 tools, 39157 desc bytes, 54929 schema bytes, 94086 total, ~23522 approx tokens (router 9 / atomic 68)
+delta 270-06 -> 412-15: toolCount +41 (113.89%), totalBytes +65417 (228.18%), approxTokens +16355 (228.2%)
+
+5 passed, 0 failed
+>>> neighbour: tests/test-270-tool-schema-budget.cjs: PASSED
+
+--- neighbour: tests/test-254-composition-census.cjs ---
+  ok    census module loads
+  ok    Arm 1: declared covers discovered
+  ok    Arm 2: discovered covers declared (no stale entries)
+  ok    Arm 3: no lib/mcp/ file opens its own wire
+  ok    Arm 4: every reaching entry states a numeric bound_ms > 0
+  ok    Arm 5: every reaching entry names belt: callTool
+  ok    Arm 6: validateSites enforces a non-empty reason
+  ok    Arm 7: each call site carries the brain-composition-census provenance string
+  ok    Arm 9 (Quick 260911-ddd, DDD-02): the brain-router bound_ms is the single-source leaf constant, and no raced literal survives in brain-router.cjs
+  ok    Arm 8: the declaration module never hardcodes a site count (identity, not count)
+
+test-254-composition-census.cjs: 10 passed, 0 failed
+>>> neighbour: tests/test-254-composition-census.cjs: PASSED
+
+--- neighbour: tests/test-job-key-payload.cjs ---
+job-key-payload
+  ok   K1 job ids equal the vocabulary and the entry-45 list; enums are as approved
+  ok   K2 a payload has only the fixed keys and enum values
+  ok   K3 an unknown or missing job id fails closed
+  ok   K4 no input key is copied: extra fields, reasons and sentences stay out
+  ok   K5 unknown values are omitted; disorder needs an explicit classification
+  ok   K6 no reason word of the real matcher reaches a payload value
+  ok   K7 phase_id and framework_id are never sent before the schema lists exist
+  ok   K8 the default is off: with the switch unset the matcher gives no job id and so no payload
+  ok   K9 the signed annex lists exactly the values in the code
+job-key-payload: all passed
+>>> neighbour: tests/test-job-key-payload.cjs: PASSED
+
+--- canon floor: tests/test-canon-entry-31-two-gauge-floor.cjs ---
+  ok - Part 5 slice is non-empty
+  ok - Part 10 slice is non-empty
+  ok - Appendix D slice is non-empty
+  ok - Appendix D entry 31 heading is present
+  ok - entry 31 body names the two-gauge instrument
+  ok - Part 5: carries the "two-gauge" token
+  ok - Part 5: Gauge 1 invocation density must RISE
+  ok - Part 5: Gauge 2 transfer-per-invocation must HOLD or CLIMB
+  ok - Part 5: the two are "reported TOGETHER"
+  ok - Part 5: "never as one number"
+  ok - Part 10: carries the "two-gauge" token
+  ok - Part 10: Gauge 1 invocation density must RISE
+  ok - Part 10: Gauge 2 transfer-per-invocation must HOLD or CLIMB
+  ok - Part 10: the two are "reported TOGETHER"
+  ok - Part 10: "never as one number"
+  ok - the canon states invocation density is un-reportable without the transfer denominator
+  ok - the Hooked Dealer regression "volume-up-quality-flat" is named
+  ok - the inverse regression quality-up-by-(starving|suppressing)-volume is named
+  ok - a Hooked gate "retired" statement is present
+  ok - the Manipulation Matrix is kept
+  ok - the self-binding clause blocks entry 32 until a live navigator reading on the gate
+  ok - the two-gauge canon text carries a "LOCAL telemetry" marker
+  ok - prior Appendix D entry 1 is still present in the Appendix D slice
+  ok - prior Appendix D entry 2 is still present in the Appendix D slice
+  ok - prior Appendix D entry 3 is still present in the Appendix D slice
+  ok - prior Appendix D entry 4 is still present in the Appendix D slice
+  ok - prior Appendix D entry 5 is still present in the Appendix D slice
+  ok - prior Appendix D entry 6 is still present in the Appendix D slice
+  ok - prior Appendix D entry 7 is still present in the Appendix D slice
+  ok - prior Appendix D entry 8 is still present in the Appendix D slice
+  ok - prior Appendix D entry 9 is still present in the Appendix D slice
+  ok - prior Appendix D entry 10 is still present in the Appendix D slice
+  ok - prior Appendix D entry 11 is still present in the Appendix D slice
+  ok - prior Appendix D entry 12 is still present in the Appendix D slice
+  ok - prior Appendix D entry 13 is still present in the Appendix D slice
+  ok - prior Appendix D entry 14 is still present in the Appendix D slice
+  ok - prior Appendix D entry 15 is still present in the Appendix D slice
+  ok - prior Appendix D entry 16 is still present in the Appendix D slice
+  ok - prior Appendix D entry 17 is still present in the Appendix D slice
+  ok - prior Appendix D entry 18 is still present in the Appendix D slice
+  ok - prior Appendix D entry 19 is still present in the Appendix D slice
+  ok - prior Appendix D entry 20 is still present in the Appendix D slice
+  ok - prior Appendix D entry 21 is still present in the Appendix D slice
+  ok - prior Appendix D entry 22 is still present in the Appendix D slice
+  ok - prior Appendix D entry 23 is still present in the Appendix D slice
+  ok - prior Appendix D entry 24 is still present in the Appendix D slice
+  ok - prior Appendix D entry 25 is still present in the Appendix D slice
+  ok - prior Appendix D entry 26 is still present in the Appendix D slice
+  ok - prior Appendix D entry 27 is still present in the Appendix D slice
+  ok - prior Appendix D entry 28 is still present in the Appendix D slice
+  ok - prior Appendix D entry 29 is still present in the Appendix D slice
+  ok - prior Appendix D entry 30 is still present in the Appendix D slice
+  ok - header and footer carry the same canon version, at or above v1.19 (monotonic floor; moved by 367-09)
+  ok - CANON-PHASE-MAP carries a "v1.21" token
+  ok - CANON-PHASE-MAP references entry 31 / two-gauge
+
+PASS 55 assertions
+>>> test-canon-entry-31-two-gauge-floor.cjs: PASSED
+>>> canon floor: tests/test-canon-entry-31-two-gauge-floor.cjs: PASSED
+
+--- canon floor: tests/test-canon-entry-36-shape-declaration-floor.cjs ---
+  ok - Part 11 slice is non-empty
+  ok - Appendix D slice is non-empty
+  ok - Part 11 carries the R16 born-declared-shape rule
+  ok - R16 names the command surface class
+  ok - R16 names the agent surface class
+  ok - R16 names the pipeline surface class
+  ok - R16 names the skill surface class alongside commands/agents/pipelines
+  ok - R16 names the hitl_shape declaration field
+  ok - R16 names the hitl_stages declaration field
+  ok - R16 names the connector.excluded skill exemption
+  ok - R16 names the enforcing gate scripts/check-shape-declaration.cjs
+  ok - the closed CIRS ruling set now references R1-R16
+  ok - Appendix D entry 36 heading is present
+  ok - entry 36 body names R16
+  ok - entry 36 body names hitl_shape
+  ok - entry 36 body names the skills fold-in
+  ok - entry 36 frames the count as enumerated-from-disk
+  ok - entry 36 marks the count as an illustrative snapshot, not a canon-frozen constant
+  ok - R16 itself states the count is NEVER a frozen scalar
+  ok - prior Appendix D entry 1 is still present in the Appendix D slice
+  ok - prior Appendix D entry 2 is still present in the Appendix D slice
+  ok - prior Appendix D entry 3 is still present in the Appendix D slice
+  ok - prior Appendix D entry 4 is still present in the Appendix D slice
+  ok - prior Appendix D entry 5 is still present in the Appendix D slice
+  ok - prior Appendix D entry 6 is still present in the Appendix D slice
+  ok - prior Appendix D entry 7 is still present in the Appendix D slice
+  ok - prior Appendix D entry 8 is still present in the Appendix D slice
+  ok - prior Appendix D entry 9 is still present in the Appendix D slice
+  ok - prior Appendix D entry 10 is still present in the Appendix D slice
+  ok - prior Appendix D entry 11 is still present in the Appendix D slice
+  ok - prior Appendix D entry 12 is still present in the Appendix D slice
+  ok - prior Appendix D entry 13 is still present in the Appendix D slice
+  ok - prior Appendix D entry 14 is still present in the Appendix D slice
+  ok - prior Appendix D entry 15 is still present in the Appendix D slice
+  ok - prior Appendix D entry 16 is still present in the Appendix D slice
+  ok - prior Appendix D entry 17 is still present in the Appendix D slice
+  ok - prior Appendix D entry 18 is still present in the Appendix D slice
+  ok - prior Appendix D entry 19 is still present in the Appendix D slice
+  ok - prior Appendix D entry 20 is still present in the Appendix D slice
+  ok - prior Appendix D entry 21 is still present in the Appendix D slice
+  ok - prior Appendix D entry 22 is still present in the Appendix D slice
+  ok - prior Appendix D entry 23 is still present in the Appendix D slice
+  ok - prior Appendix D entry 24 is still present in the Appendix D slice
+  ok - prior Appendix D entry 25 is still present in the Appendix D slice
+  ok - prior Appendix D entry 26 is still present in the Appendix D slice
+  ok - prior Appendix D entry 27 is still present in the Appendix D slice
+  ok - prior Appendix D entry 28 is still present in the Appendix D slice
+  ok - prior Appendix D entry 29 is still present in the Appendix D slice
+  ok - prior Appendix D entry 30 is still present in the Appendix D slice
+  ok - prior Appendix D entry 31 is still present in the Appendix D slice
+  ok - prior Appendix D entry 32 is still present in the Appendix D slice
+  ok - prior Appendix D entry 33 is still present in the Appendix D slice
+  ok - prior Appendix D entry 34 is still present in the Appendix D slice
+  ok - prior Appendix D entry 35 is still present in the Appendix D slice
+  ok - frozen scalar MAX_K=3 is byte-present
+  ok - frozen scalar DIAL_REACH_K=6 is byte-present
+  ok - the frozen 0.70/0.15 gate is byte-present
+  ok - R16 restates the frozen scalars UNCHANGED
+  ok - header and footer carry the same canon version, at or above v1.23 (monotonic floor; moved by 367-09)
+  ok - CANON-PHASE-MAP carries a "v1.28" token
+  ok - CANON-PHASE-MAP references entry 36 / R16
+  ok - CANON-PHASE-MAP flips Phase 190 shape-f-declaration-mandate to shipped
+
+PASS 62 assertions
+>>> test-canon-entry-36-shape-declaration-floor.cjs: PASSED
+>>> canon floor: tests/test-canon-entry-36-shape-declaration-floor.cjs: PASSED
+
+--- canon floor: tests/test-canon-entry-38-sourced-claims-floor.cjs ---
+  ok - Part 12 slice is non-empty
+  ok - Appendix D slice is non-empty
+  ok - Part 12 slice carries the Sourced Claims Doctrine heading
+  ok - Part 12 slice carries the "sourced or absent" anchor
+  ok - Part 12 slice carries the "A hedge word is not a source." anchor
+  ok - Part 12 slice still carries the Elevation tone requirement byte-identical
+  ok - agents/larry-extended.md carries the "sourced or absent" anchor
+  ok - agents/larry-extended.md carries the "A hedge word is not a source." anchor
+  ok - Appendix D entry 38 heading is present
+  ok - entry 38 body names CANON-01
+  ok - entry 38 body references SEED-086
+  ok - entry 38 body carries navigator-approval language
+  ok - entry 38 body restates the frozen scalars byte-identical
+  ok - prior Appendix D entry 1 is still present in the Appendix D slice
+  ok - prior Appendix D entry 2 is still present in the Appendix D slice
+  ok - prior Appendix D entry 3 is still present in the Appendix D slice
+  ok - prior Appendix D entry 4 is still present in the Appendix D slice
+  ok - prior Appendix D entry 5 is still present in the Appendix D slice
+  ok - prior Appendix D entry 6 is still present in the Appendix D slice
+  ok - prior Appendix D entry 7 is still present in the Appendix D slice
+  ok - prior Appendix D entry 8 is still present in the Appendix D slice
+  ok - prior Appendix D entry 9 is still present in the Appendix D slice
+  ok - prior Appendix D entry 10 is still present in the Appendix D slice
+  ok - prior Appendix D entry 11 is still present in the Appendix D slice
+  ok - prior Appendix D entry 12 is still present in the Appendix D slice
+  ok - prior Appendix D entry 13 is still present in the Appendix D slice
+  ok - prior Appendix D entry 14 is still present in the Appendix D slice
+  ok - prior Appendix D entry 15 is still present in the Appendix D slice
+  ok - prior Appendix D entry 16 is still present in the Appendix D slice
+  ok - prior Appendix D entry 17 is still present in the Appendix D slice
+  ok - prior Appendix D entry 18 is still present in the Appendix D slice
+  ok - prior Appendix D entry 19 is still present in the Appendix D slice
+  ok - prior Appendix D entry 20 is still present in the Appendix D slice
+  ok - prior Appendix D entry 21 is still present in the Appendix D slice
+  ok - prior Appendix D entry 22 is still present in the Appendix D slice
+  ok - prior Appendix D entry 23 is still present in the Appendix D slice
+  ok - prior Appendix D entry 24 is still present in the Appendix D slice
+  ok - prior Appendix D entry 25 is still present in the Appendix D slice
+  ok - prior Appendix D entry 26 is still present in the Appendix D slice
+  ok - prior Appendix D entry 27 is still present in the Appendix D slice
+  ok - prior Appendix D entry 28 is still present in the Appendix D slice
+  ok - prior Appendix D entry 29 is still present in the Appendix D slice
+  ok - prior Appendix D entry 30 is still present in the Appendix D slice
+  ok - prior Appendix D entry 31 is still present in the Appendix D slice
+  ok - prior Appendix D entry 32 is still present in the Appendix D slice
+  ok - prior Appendix D entry 33 is still present in the Appendix D slice
+  ok - prior Appendix D entry 34 is still present in the Appendix D slice
+  ok - prior Appendix D entry 35 is still present in the Appendix D slice
+  ok - prior Appendix D entry 36 is still present in the Appendix D slice
+  ok - prior Appendix D entry 37 is still present in the Appendix D slice
+  ok - frozen scalar MAX_K=3 is byte-present
+  ok - frozen scalar DIAL_REACH_K=6 is byte-present
+  ok - the frozen 0.70/0.15 gate is byte-present
+  ok - header and footer carry the same canon version, at or above v1.25 (monotonic floor; moved by 367-09)
+  ok - CANON-PHASE-MAP carries a "v1.26" token
+  ok - CANON-PHASE-MAP references entry 38
+  ok - CANON-PHASE-MAP names the phase slug
+
+PASS 57 assertions
+>>> test-canon-entry-38-sourced-claims-floor.cjs: PASSED
+>>> canon floor: tests/test-canon-entry-38-sourced-claims-floor.cjs: PASSED
+
+--- canon floor: tests/test-canon-entry-39-graph-substrate-floor.cjs ---
+  ok - Part 4 slice is non-empty
+  ok - Part 9 slice is non-empty
+  ok - Appendix B slice is non-empty
+  ok - Appendix D slice is non-empty
+  ok - Part 9 slice carries "two constitutional chokepoints"
+  ok - Part 9 slice carries lib/core/navigation.cjs
+  ok - Part 9 slice carries lib/core/node-insert.cjs
+  ok - Part 9 slice carries epistemic_type
+  ok - Part 9 slice carries fail-closed
+  ok - Part 9 slice still carries the SQL role invariant byte-identical
+  ok - Part 9 slice still carries the human-confirms-truth invariant byte-identical
+  ok - Part 9 slice still carries readSextuple
+  ok - Part 9 slice still carries the seven-kind memory complement language (entry 35)
+  ok - Part 4 slice carries lib/core/navigation/edges.cjs
+  ok - Part 4 slice carries "enumerated from disk"
+  ok - Part 4 slice ratifies edge type ATTRIBUTED_TO
+  ok - Part 4 slice ratifies edge type AUTHORED_BY
+  ok - Part 4 slice ratifies edge type COMPETES_WITH
+  ok - Part 4 slice ratifies edge type CONCERNS
+  ok - Part 4 slice ratifies edge type DISCOVERED
+  ok - Part 4 slice ratifies edge type ELEVATES_TO
+  ok - Part 4 slice ratifies edge type MAPS_TO_SECTION
+  ok - Part 4 slice ratifies edge type NOT_REMEMBERED_BECAUSE
+  ok - Part 4 slice ratifies edge type REMEMBERED_AS
+  ok - Part 4 slice ratifies edge type SHARES_JOB
+  ok - Part 4 slice ratifies edge type SOURCED_FROM
+  ok - Part 4 slice ratifies edge type SUPPLIES_TO
+  ok - Part 4 slice ratifies edge type UMBILICAL_TO
+  ok - Part 4 slice ratifies edge type USES_COMPONENT
+  ok - Part 4 slice ratifies edge type USES_FRAMEWORK
+  ok - Part 4 slice still carries pre-existing edge type INFORMS
+  ok - Part 4 slice still carries pre-existing edge type CONTRADICTS
+  ok - Part 4 slice still carries pre-existing edge type REFINES
+  ok - Part 4 slice still carries pre-existing edge type ROOT_CAUSES
+  ok - Part 4 slice still carries pre-existing edge type INSTANTIATES
+  ok - Part 4 slice still carries pre-existing edge type NESTED_WITHIN
+  ok - Part 4 slice still carries pre-existing edge type DECOMPOSED_INTO
+  ok - Part 4 slice still carries "Appendix D entry 18"
+  ok - Part 4 slice still carries "Appendix D entry 21"
+  ok - Part 4 slice still carries "Appendix D entry 23"
+  ok - Appendix B slice carries lib/core/room-skeleton-scaffold.cjs
+  ok - Appendix B slice carries STATEMENT
+  ok - Appendix B slice carries CONTEXT.md
+  ok - Appendix B slice carries references/
+  ok - Appendix B slice carries lib/core/section-registry.cjs
+  ok - Appendix B slice still carries "Layer 0 - Identity"
+  ok - Appendix B slice still carries "Layer 1 - Routing"
+  ok - Appendix B slice still carries "Layer 2 - Contracts"
+  ok - Appendix B slice still carries "Layer 3 - Reference"
+  ok - Appendix B slice still carries "Layer 4 - Artifacts"
+  ok - Appendix D entry 39 heading is present
+  ok - entry 39 body names CANON-02
+  ok - entry 39 body names CANON-03
+  ok - entry 39 body names CANON-04
+  ok - entry 39 body carries navigator-approval language
+  ok - entry 39 body restates the frozen scalars byte-identical
+  ok - entry 39 body does NOT contain the false phrase "mints NO new edge type"
+  ok - prior Appendix D entry 1 is still present in the Appendix D slice
+  ok - prior Appendix D entry 2 is still present in the Appendix D slice
+  ok - prior Appendix D entry 3 is still present in the Appendix D slice
+  ok - prior Appendix D entry 4 is still present in the Appendix D slice
+  ok - prior Appendix D entry 5 is still present in the Appendix D slice
+  ok - prior Appendix D entry 6 is still present in the Appendix D slice
+  ok - prior Appendix D entry 7 is still present in the Appendix D slice
+  ok - prior Appendix D entry 8 is still present in the Appendix D slice
+  ok - prior Appendix D entry 9 is still present in the Appendix D slice
+  ok - prior Appendix D entry 10 is still present in the Appendix D slice
+  ok - prior Appendix D entry 11 is still present in the Appendix D slice
+  ok - prior Appendix D entry 12 is still present in the Appendix D slice
+  ok - prior Appendix D entry 13 is still present in the Appendix D slice
+  ok - prior Appendix D entry 14 is still present in the Appendix D slice
+  ok - prior Appendix D entry 15 is still present in the Appendix D slice
+  ok - prior Appendix D entry 16 is still present in the Appendix D slice
+  ok - prior Appendix D entry 17 is still present in the Appendix D slice
+  ok - prior Appendix D entry 18 is still present in the Appendix D slice
+  ok - prior Appendix D entry 19 is still present in the Appendix D slice
+  ok - prior Appendix D entry 20 is still present in the Appendix D slice
+  ok - prior Appendix D entry 21 is still present in the Appendix D slice
+  ok - prior Appendix D entry 22 is still present in the Appendix D slice
+  ok - prior Appendix D entry 23 is still present in the Appendix D slice
+  ok - prior Appendix D entry 24 is still present in the Appendix D slice
+  ok - prior Appendix D entry 25 is still present in the Appendix D slice
+  ok - prior Appendix D entry 26 is still present in the Appendix D slice
+  ok - prior Appendix D entry 27 is still present in the Appendix D slice
+  ok - prior Appendix D entry 28 is still present in the Appendix D slice
+  ok - prior Appendix D entry 29 is still present in the Appendix D slice
+  ok - prior Appendix D entry 30 is still present in the Appendix D slice
+  ok - prior Appendix D entry 31 is still present in the Appendix D slice
+  ok - prior Appendix D entry 32 is still present in the Appendix D slice
+  ok - prior Appendix D entry 33 is still present in the Appendix D slice
+  ok - prior Appendix D entry 34 is still present in the Appendix D slice
+  ok - prior Appendix D entry 35 is still present in the Appendix D slice
+  ok - prior Appendix D entry 36 is still present in the Appendix D slice
+  ok - prior Appendix D entry 37 is still present in the Appendix D slice
+  ok - prior Appendix D entry 38 is still present in the Appendix D slice
+  ok - frozen scalar MAX_K=3 is byte-present
+  ok - frozen scalar DIAL_REACH_K=6 is byte-present
+  ok - the frozen 0.70/0.15 gate is byte-present
+  ok - header and footer carry the same canon version, at or above v1.26 (monotonic floor; moved by 367-09)
+  ok - CANON-PHASE-MAP carries a "v1.26" token
+  ok - CANON-PHASE-MAP references entry 39
+  ok - CANON-PHASE-MAP names the phase slug
+
+PASS 102 assertions
+>>> test-canon-entry-39-graph-substrate-floor.cjs: PASSED
+>>> canon floor: tests/test-canon-entry-39-graph-substrate-floor.cjs: PASSED
+
+--- canon floor: tests/test-canon-entry-40-corpus-figures-floor.cjs ---
+  ok - Part 2 slice is non-empty
+  ok - Part 7 slice is non-empty
+  ok - Part 11 slice is non-empty
+  ok - Appendix C slice is non-empty
+  ok - Appendix D slice is non-empty
+  ok - Appendix C slice carries theo-mcp.onrender.com
+  ok - Appendix C slice does NOT carry pws-brain-mcp.onrender.com
+  ok - Appendix C slice still carries the boundary sentence byte-identical
+  ok - Part 2 slice carries multilingual-e5-large
+  ok - Part 2 slice carries embedded LOCALLY
+  ok - Part 2 slice does NOT carry Pinecone
+  ok - Part 2 slice still carries command wrapper /mos:whitespace
+  ok - Part 2 slice still carries command wrapper /mos:find-bottlenecks
+  ok - Part 2 slice still carries command wrapper /mos:find-connections
+  ok - Part 2 slice still carries command wrapper /mos:find-analogies
+  ok - Part 2 slice still carries command wrapper /mos:score-innovation
+  ok - Part 7 slice carries "enumerated from disk"
+  ok - Part 7 slice does NOT carry "25 methodology commands"
+  ok - Part 7 slice still carries "Reuse compounds the moat." byte-identical
+  ok - Part 11 slice still carries "NEVER a frozen scalar" byte-identical
+  ok - Part 11 slice still carries "ALWAYS enumerated from disk at run time" byte-identical
+  ok - Part 11 slice still carries "not a canon-frozen constant a future gate may hardcode" byte-identical
+  ok - Part 11 slice does NOT carry "126 as of this phase"
+  ok - Appendix D slice still carries Pinecone (historical record)
+  ok - Appendix D slice still carries the entry-16 phrase "Corpus figures corrected (2026-06-11)"
+  ok - CLAUDE.md does NOT carry "25 methodology commands"
+  ok - CLAUDE.md does NOT carry "126 declared + 5 skill-exempt"
+  ok - CLAUDE.md does NOT carry "docu-optimizer" (Ruling B = REMOVE ROW)
+  ok - CLAUDE.md still carries theo-mcp.onrender.com
+  ok - CLAUDE.md still carries multilingual-e5-large
+  ok - Appendix D entry 40 heading is present
+  ok - entry 40 body names CANON-05
+  ok - entry 40 body names CANON-07
+  ok - entry 40 body carries navigator-approval language
+  ok - entry 40 body restates the frozen scalars byte-identical
+  ok - prior Appendix D entry 1 is still present in the Appendix D slice
+  ok - prior Appendix D entry 2 is still present in the Appendix D slice
+  ok - prior Appendix D entry 3 is still present in the Appendix D slice
+  ok - prior Appendix D entry 4 is still present in the Appendix D slice
+  ok - prior Appendix D entry 5 is still present in the Appendix D slice
+  ok - prior Appendix D entry 6 is still present in the Appendix D slice
+  ok - prior Appendix D entry 7 is still present in the Appendix D slice
+  ok - prior Appendix D entry 8 is still present in the Appendix D slice
+  ok - prior Appendix D entry 9 is still present in the Appendix D slice
+  ok - prior Appendix D entry 10 is still present in the Appendix D slice
+  ok - prior Appendix D entry 11 is still present in the Appendix D slice
+  ok - prior Appendix D entry 12 is still present in the Appendix D slice
+  ok - prior Appendix D entry 13 is still present in the Appendix D slice
+  ok - prior Appendix D entry 14 is still present in the Appendix D slice
+  ok - prior Appendix D entry 15 is still present in the Appendix D slice
+  ok - prior Appendix D entry 16 is still present in the Appendix D slice
+  ok - prior Appendix D entry 17 is still present in the Appendix D slice
+  ok - prior Appendix D entry 18 is still present in the Appendix D slice
+  ok - prior Appendix D entry 19 is still present in the Appendix D slice
+  ok - prior Appendix D entry 20 is still present in the Appendix D slice
+  ok - prior Appendix D entry 21 is still present in the Appendix D slice
+  ok - prior Appendix D entry 22 is still present in the Appendix D slice
+  ok - prior Appendix D entry 23 is still present in the Appendix D slice
+  ok - prior Appendix D entry 24 is still present in the Appendix D slice
+  ok - prior Appendix D entry 25 is still present in the Appendix D slice
+  ok - prior Appendix D entry 26 is still present in the Appendix D slice
+  ok - prior Appendix D entry 27 is still present in the Appendix D slice
+  ok - prior Appendix D entry 28 is still present in the Appendix D slice
+  ok - prior Appendix D entry 29 is still present in the Appendix D slice
+  ok - prior Appendix D entry 30 is still present in the Appendix D slice
+  ok - prior Appendix D entry 31 is still present in the Appendix D slice
+  ok - prior Appendix D entry 32 is still present in the Appendix D slice
+  ok - prior Appendix D entry 33 is still present in the Appendix D slice
+  ok - prior Appendix D entry 34 is still present in the Appendix D slice
+  ok - prior Appendix D entry 35 is still present in the Appendix D slice
+  ok - prior Appendix D entry 36 is still present in the Appendix D slice
+  ok - prior Appendix D entry 37 is still present in the Appendix D slice
+  ok - prior Appendix D entry 38 is still present in the Appendix D slice
+  ok - prior Appendix D entry 39 is still present in the Appendix D slice
+  ok - frozen scalar MAX_K=3 is byte-present
+  ok - frozen scalar DIAL_REACH_K=6 is byte-present
+  ok - the frozen 0.70/0.15 gate is byte-present
+  ok - header and footer carry the same canon version, at or above v1.27 (monotonic floor; moved by 367-09)
+  ok - CANON-PHASE-MAP carries a "v1.28" token
+  ok - CANON-PHASE-MAP references entry 40
+  ok - CANON-PHASE-MAP names the phase slug
+
+PASS 81 assertions
+>>> test-canon-entry-40-corpus-figures-floor.cjs: PASSED
+>>> canon floor: tests/test-canon-entry-40-corpus-figures-floor.cjs: PASSED
+
+--- canon floor: tests/test-canon-entry-41-supersession-narrowing-floor.cjs ---
+  ok - Part 9 slice is non-empty
+  ok - Appendix D slice is non-empty
+  ok - Part 9 slice carries the narrowing heading phrase naming Phase 348 and entry 41
+  ok - Part 9 slice carries the human-attributed-gate-answer requirement
+  ok - Part 9 slice ties the reason to role 5's confirmed bar
+  ok - Part 9 slice states rejected and stale remain agent-reachable (NOT over-narrowed)
+  ok - Part 9 slice states the audit-node carve-out is untouched
+  ok - Part 9 slice cites the chokepoint lib/core/navigation/transitions.cjs::promoteNodeStatus
+  ok - Part 9 slice points to docs/SUPERSESSION-CONTRACT.md
+  ok - Truth states (canonical) subsection is non-empty
+  ok - Truth states subsection still carries the pre-existing closing sentence
+  ok - the subsection does NOT end right after the pre-existing sentence - a narrowing paragraph follows it (silent-revert guard)
+  ok - the content following the pre-existing sentence is the narrowing paragraph itself
+  ok - Part 9 slice still carries the closed eight-value status list
+  ok - Part 9 slice still carries the pre-existing propose/promote sentence byte-identical
+  ok - Part 9 slice still carries the Audit-node carve-out subsection heading
+  ok - Appendix D entry 41 heading is present
+  ok - entry 41 body names Phase 348
+  ok - entry 41 body carries navigator-approval language
+  ok - entry 41 body carries the entry-31 self-binding release language
+  ok - entry 41 body carries the mints-nothing statement
+  ok - entry 41 body restates the frozen scalars byte-identical
+  ok - entry 41 body names requirement id SUPER-15
+  ok - prior Appendix D entry 1 is still present in the Appendix D slice
+  ok - prior Appendix D entry 2 is still present in the Appendix D slice
+  ok - prior Appendix D entry 3 is still present in the Appendix D slice
+  ok - prior Appendix D entry 4 is still present in the Appendix D slice
+  ok - prior Appendix D entry 5 is still present in the Appendix D slice
+  ok - prior Appendix D entry 6 is still present in the Appendix D slice
+  ok - prior Appendix D entry 7 is still present in the Appendix D slice
+  ok - prior Appendix D entry 8 is still present in the Appendix D slice
+  ok - prior Appendix D entry 9 is still present in the Appendix D slice
+  ok - prior Appendix D entry 10 is still present in the Appendix D slice
+  ok - prior Appendix D entry 11 is still present in the Appendix D slice
+  ok - prior Appendix D entry 12 is still present in the Appendix D slice
+  ok - prior Appendix D entry 13 is still present in the Appendix D slice
+  ok - prior Appendix D entry 14 is still present in the Appendix D slice
+  ok - prior Appendix D entry 15 is still present in the Appendix D slice
+  ok - prior Appendix D entry 16 is still present in the Appendix D slice
+  ok - prior Appendix D entry 17 is still present in the Appendix D slice
+  ok - prior Appendix D entry 18 is still present in the Appendix D slice
+  ok - prior Appendix D entry 19 is still present in the Appendix D slice
+  ok - prior Appendix D entry 20 is still present in the Appendix D slice
+  ok - prior Appendix D entry 21 is still present in the Appendix D slice
+  ok - prior Appendix D entry 22 is still present in the Appendix D slice
+  ok - prior Appendix D entry 23 is still present in the Appendix D slice
+  ok - prior Appendix D entry 24 is still present in the Appendix D slice
+  ok - prior Appendix D entry 25 is still present in the Appendix D slice
+  ok - prior Appendix D entry 26 is still present in the Appendix D slice
+  ok - prior Appendix D entry 27 is still present in the Appendix D slice
+  ok - prior Appendix D entry 28 is still present in the Appendix D slice
+  ok - prior Appendix D entry 29 is still present in the Appendix D slice
+  ok - prior Appendix D entry 30 is still present in the Appendix D slice
+  ok - prior Appendix D entry 31 is still present in the Appendix D slice
+  ok - prior Appendix D entry 32 is still present in the Appendix D slice
+  ok - prior Appendix D entry 33 is still present in the Appendix D slice
+  ok - prior Appendix D entry 34 is still present in the Appendix D slice
+  ok - prior Appendix D entry 35 is still present in the Appendix D slice
+  ok - prior Appendix D entry 36 is still present in the Appendix D slice
+  ok - prior Appendix D entry 37 is still present in the Appendix D slice
+  ok - prior Appendix D entry 38 is still present in the Appendix D slice
+  ok - prior Appendix D entry 39 is still present in the Appendix D slice
+  ok - prior Appendix D entry 40 is still present in the Appendix D slice
+  ok - frozen scalar MAX_K=3 is byte-present
+  ok - frozen scalar DIAL_REACH_K=6 is byte-present
+  ok - the frozen 0.70/0.15 gate is byte-present
+  ok - header and footer carry the same canon version, at or above v1.28 (monotonic floor; moved by 367-09)
+  ok - CLAUDE.md Part 9 bullet carries the identical narrowing clause
+  ok - CANON-PHASE-MAP reference line names a canon version
+  ok - CANON-PHASE-MAP has a v1.28 version-history row referencing entry 41
+
+PASS 70 assertions
+>>> test-canon-entry-41-supersession-narrowing-floor.cjs: PASSED
+>>> canon floor: tests/test-canon-entry-41-supersession-narrowing-floor.cjs: PASSED
+
+--- canon floor: tests/test-canon-entry-50-edge-vocab-floor.cjs ---
+Canon Appendix D entry 50 floor (C1)
+  ok - Part 4 slice is non-empty
+  ok - Part 4 names EVIDENCES
+  ok - Part 4 names DEPENDS_ON
+  ok - Part 4 names ASSUMES
+  ok - Part 4 names BELONGS_TO
+  ok - Part 4 names REVERSE_SALIENT
+  ok - Part 4 names Appendix D entry 50
+  ok - Part 4 states the BELONGS_TO endpoint rule (Artifact to Section)
+  ok - Appendix D entry 50 heading is present
+  ok - entry 50 body is non-empty
+  ok - entry 50 names EVIDENCES
+  ok - entry 50 names DEPENDS_ON
+  ok - entry 50 names ASSUMES
+  ok - entry 50 names BELONGS_TO
+  ok - entry 50 names REVERSE_SALIENT
+  ok - entry 50 names owner ruling 9
+  ok - entry 50 states it is DRAFT
+  ok - entry 50 direction: EVIDENCES runs from the evidence to the claim
+  ok - entry 50 direction: DEPENDS_ON and ASSUMES run from the dependent to what it rests on
+  ok - entry 50 direction: BELONGS_TO runs from an Artifact to a Section
+  ok - entry 50 direction: REVERSE_SALIENT has the artifact pair and the section pair
+  ok - entry 50 states the BELONGS_TO endpoint rule and its refusal reason
+  ok - entry 50 states BELONGS_TO is regenerable on rebuild
+  ok - entry 50 keeps NESTED_WITHIN as the room lineage edge
+  ok - entry 50 states the Brain ingestion exclusion
+  ok - entry 50 names owner ruling 10
+  ok - entry 50 cites entry 44 as unchanged
+  ok - entry 50 cites entries 22 and 23 as amended in part
+  ok - entry 50 carries the entry-31 release sentence
+  ok - prior Appendix D entry 1 is still present
+  ok - prior Appendix D entry 2 is still present
+  ok - prior Appendix D entry 3 is still present
+  ok - prior Appendix D entry 4 is still present
+  ok - prior Appendix D entry 5 is still present
+  ok - prior Appendix D entry 6 is still present
+  ok - prior Appendix D entry 7 is still present
+  ok - prior Appendix D entry 8 is still present
+  ok - prior Appendix D entry 9 is still present
+  ok - prior Appendix D entry 10 is still present
+  ok - prior Appendix D entry 11 is still present
+  ok - prior Appendix D entry 12 is still present
+  ok - prior Appendix D entry 13 is still present
+  ok - prior Appendix D entry 14 is still present
+  ok - prior Appendix D entry 15 is still present
+  ok - prior Appendix D entry 16 is still present
+  ok - prior Appendix D entry 17 is still present
+  ok - prior Appendix D entry 18 is still present
+  ok - prior Appendix D entry 19 is still present
+  ok - prior Appendix D entry 20 is still present
+  ok - prior Appendix D entry 21 is still present
+  ok - prior Appendix D entry 22 is still present
+  ok - prior Appendix D entry 23 is still present
+  ok - prior Appendix D entry 24 is still present
+  ok - prior Appendix D entry 25 is still present
+  ok - prior Appendix D entry 26 is still present
+  ok - prior Appendix D entry 27 is still present
+  ok - prior Appendix D entry 28 is still present
+  ok - prior Appendix D entry 29 is still present
+  ok - prior Appendix D entry 30 is still present
+  ok - prior Appendix D entry 31 is still present
+  ok - prior Appendix D entry 32 is still present
+  ok - prior Appendix D entry 33 is still present
+  ok - prior Appendix D entry 34 is still present
+  ok - prior Appendix D entry 35 is still present
+  ok - prior Appendix D entry 36 is still present
+  ok - prior Appendix D entry 37 is still present
+  ok - prior Appendix D entry 38 is still present
+  ok - prior Appendix D entry 39 is still present
+  ok - prior Appendix D entry 40 is still present
+  ok - prior Appendix D entry 41 is still present
+  ok - prior Appendix D entry 42 is still present
+  ok - prior Appendix D entry 43 is still present
+  ok - prior Appendix D entry 44 is still present
+  ok - prior Appendix D entry 45 is still present
+  ok - prior Appendix D entry 46 is still present
+  ok - prior Appendix D entry 47 is still present
+  ok - prior Appendix D entry 48 is still present
+  ok - prior Appendix D entry 49 is still present
+  ok - header version is >= 1.32
+  ok - footer version is >= 1.32
+  ok - header and footer versions agree
+  ok - CANON-PHASE-MAP has a v1.32 version-history row naming entry 50
+  ok - CANON-PHASE-MAP Part 4 table has a Phase 415 row
+
+test-canon-entry-50-edge-vocab-floor: 83 passed, 0 failed
+>>> canon floor: tests/test-canon-entry-50-edge-vocab-floor.cjs: PASSED
+
+--- check: skill mirrors ---
+build-skill-mirrors --check: OK (113 mirrors match expected content; skip-list verified: trending-to-absurd)
+>>> check: skill mirrors: PASSED
+
+--- check: connector registry ---
+connector-registry: OK
+(node:163205) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+>>> check: connector registry: PASSED
+
+--- check: orchestration projection ---
+orchestration-projection: OK
+>>> check: orchestration projection: PASSED
+
+--- check: render coverage ---
+render-coverage report: 17 covered, 0 excluded, 0 gap (17 entries)
+render-coverage md-keyspace: 195 wired, 2 excluded, 0 unwired (197 declaring commands)
+>>> check: render coverage: PASSED
+
+--- check: tool grants ---
+tool-grants: OK (260 files; host-read 118 files 449 entries; pending 109 files 516 entries)
+>>> check: tool grants: PASSED
+
+--- check: framework names ---
+~/dev/MindrianOS-Plugin-412/data/framework-names.json OK (434 names, hash verified); ~/dev/MindrianOS-Plugin-412/data/framework-jobs.json OK (job statements of 361 frameworks, hash verified); ~/dev/MindrianOS-Plugin-412/data/theo-method-pin.json OK (3 recipes, digest verified, user jobs equal JOB_VOCABULARY)
+>>> check: framework names: PASSED
+
+--- check: Class O scan (AgentShield totalFlagged 0) ---
+AgentShield totalFlagged=0 totalAmbiguous=3
+>>> check: Class O scan (AgentShield totalFlagged 0): PASSED
+
+--- check: committed bit words_leg is false ---
+words_leg=false
+>>> check: committed bit words_leg is false: PASSED
+
+--- neighbour: tests/test-260906-fda-known-tool-shapes.cjs (pre-412 find_bottlenecks) ---
+FAIL: AssertionError [ERR_ASSERTION]: find_connections shape under wrong name "mcp__plugin_mos_mindrian-brain__find_bottlenecks": must NOT be allow, got {"verdict":"allow","class":"generic_question","
+PRE412_FDA_ONLY_RED: find_connections under find_bottlenecks is the one FAIL
+>>> neighbour: tests/test-260906-fda-known-tool-shapes.cjs (pre-412 find_bottlenecks): KNOWN (pre-existing red, signature matched)
+
+--- canon floor: tests/test-canon-entry-42-card-answer-confirm-floor.cjs (pre-412 entry 42 slice) ---
+AssertionError [ERR_ASSERTION]: entry 42 names Phase 367 and OR-1
+PRE412_ENTRY42_ONLY_RED: entry 42 names Phase 367 and OR-1 is the one FAIL
+>>> canon floor: tests/test-canon-entry-42-card-answer-confirm-floor.cjs (pre-412 entry 42 slice): KNOWN (pre-existing red, signature matched)
+
+PASSED=59 FAILED=0 SKIPPED=0 KNOWN=2
+# exit 0

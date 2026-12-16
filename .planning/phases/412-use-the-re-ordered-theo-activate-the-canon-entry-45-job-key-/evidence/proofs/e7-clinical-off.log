@@ -1,0 +1,78 @@
+# command: node tests/test-412-clinical-off.cjs  (HEAD bc857d585, 2026-12-16T16:46:31Z)
+TAP version 13
+# Subtest: K1 the committed activations file has words_leg false
+ok 1 - K1 the committed activations file has words_leg false
+  ---
+  duration_ms: 0.926065
+  type: 'test'
+  ...
+# Subtest: K2 a room that is not bound gives room_unbound
+ok 2 - K2 a room that is not bound gives room_unbound
+  ---
+  duration_ms: 2.259751
+  type: 'test'
+  ...
+# Subtest: K3 no STATE.md, an unreadable STATE.md or no frontmatter block gives room_no_state
+ok 3 - K3 no STATE.md, an unreadable STATE.md or no frontmatter block gives room_no_state
+  ---
+  duration_ms: 2.039579
+  type: 'test'
+  ...
+# Subtest: K4 a line that readFrontmatter would skip gives room_state_malformed
+ok 4 - K4 a line that readFrontmatter would skip gives room_state_malformed
+  ---
+  duration_ms: 4.565335
+  type: 'test'
+  ...
+# Subtest: K5 the clinical rule: medicine only, first non-empty of domain, industry, sector
+ok 5 - K5 the clinical rule: medicine only, first non-empty of domain, industry, sector
+  ---
+  duration_ms: 4.228567
+  type: 'test'
+  ...
+# Subtest: K6 (E7 b) a medicine room sends no nest key on recommend_chain and commands_for_problem_type
+ok 6 - K6 (E7 b) a medicine room sends no nest key on recommend_chain and commands_for_problem_type
+  ---
+  duration_ms: 80.01353
+  type: 'test'
+  ...
+# Subtest: K7 (E7 c) no bound room, no STATE.md frontmatter, a malformed line: no nest key
+ok 7 - K7 (E7 c) no bound room, no STATE.md frontmatter, a malformed line: no nest key
+  ---
+  duration_ms: 27.737943
+  type: 'test'
+  ...
+# Subtest: K8 (E7 c2) domain "" with industry medicine: no nest key
+ok 8 - K8 (E7 c2) domain "" with industry medicine: no nest key
+  ---
+  duration_ms: 8.84835
+  type: 'test'
+  ...
+# Subtest: K9 (E7 d) domain healthcare sends the nest block: near-synonyms are not excluded
+ok 9 - K9 (E7 d) domain healthcare sends the nest block: near-synonyms are not excluded
+  ---
+  duration_ms: 11.730947
+  type: 'test'
+  ...
+# Subtest: K10 (E7 e) domain unknown sends the nest block: the rule, not a dead path
+ok 10 - K10 (E7 e) domain unknown sends the nest block: the rule, not a dead path
+  ---
+  duration_ms: 10.567385
+  type: 'test'
+  ...
+# Subtest: K11 (E7 b) a marked need from a medicine room is logged need_text_clinical and sent; switch true: 0 requests
+ok 11 - K11 (E7 b) a marked need from a medicine room is logged need_text_clinical and sent; switch true: 0 requests
+  ---
+  duration_ms: 21.173178
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 211.50161
+# exit 0

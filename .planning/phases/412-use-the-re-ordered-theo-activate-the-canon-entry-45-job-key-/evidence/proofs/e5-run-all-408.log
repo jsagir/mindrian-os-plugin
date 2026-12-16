@@ -1,0 +1,2731 @@
+# command: bash tests/run-all-408.sh  (HEAD bc857d585, 2026-12-16T16:35:57Z)
+--- 408 test list ---
+408 test list: 9 files, list equals the folder
+>>> 408 test list: PASSED
+
+--- 408: tests/test-408-writers.cjs ---
+--- Section A: writeOpportunityNode epistemic_type (W1 to W5) ---
+(node:139679) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok - W1a ok true
+  ok - W1b properties.epistemic_type hypothesis
+  ok - W1c review_status proposed
+  ok - W1d lifecycle candidate
+  ok - W2a ok true
+  ok - W2b default epistemic_type recommendation
+  ok - W3a ok true
+  ok - W3b explicit recommendation stored
+  ok - W4a refuses invalid_epistemic_type
+  ok - W4b detail names the value
+  ok - W4c node count unchanged
+  ok - W4d no row for the node id
+  ok - W5a refuses invalid_epistemic_type
+  ok - W5b node count unchanged
+--- Section B: writeCloseLoop candidateOnly (W6 to W14) ---
+  ok - W6 claims refuses candidate_only_mixed_payload
+  ok - W6 claims writes nothing
+  ok - W6 conclusion refuses candidate_only_mixed_payload
+  ok - W6 conclusion writes nothing
+  ok - W6 knowns refuses candidate_only_mixed_payload
+  ok - W6 knowns writes nothing
+  ok - W6 unknowns refuses candidate_only_mixed_payload
+  ok - W6 unknowns writes nothing
+  ok - W6 killed refuses candidate_only_mixed_payload
+  ok - W6 killed writes nothing
+  ok - W6 relations refuses candidate_only_mixed_payload
+  ok - W6 relations writes nothing
+  ok - W6 priorConclusionId refuses candidate_only_mixed_payload
+  ok - W6 priorConclusionId writes nothing
+  ok - W7a summary.ok true
+  ok - W7b two opportunity entries
+  ok - W7c bank function never called
+  ok - W7d no file under opportunity-bank/
+  ok - W7e nodes: opportunity, proposed, candidate, hypothesis, extraProps kept, no artifact_id, no lens
+  ok - W7f summary entries: node_id, md_path null, artifact_id null
+  ok - W8a one DERIVED_FROM and one SUPPORTS per source, proposed, scalar {relation, opportunity_node}
+  ok - W8b edges_written equals the edge count
+  ok - W8c supports_node_ids [] is valid
+  ok - W8d it writes its DERIVED_FROM edge only
+  ok - W9a refuses pyramid_source_missing
+  ok - W9b item 1 not written, counts unchanged
+  ok - W10a refuses room_source_unknown
+  ok - W10b nothing written
+  ok - W11a refuses candidate_exists
+  ok - W11b detail holds review_status/lifecycle
+  ok - W11c nothing written
+  ok - W12.0 refuses invalid_opportunity and writes nothing
+  ok - W12.1 refuses invalid_opportunity and writes nothing
+  ok - W12.2 refuses invalid_opportunity and writes nothing
+  ok - W12.3 refuses invalid_opportunity and writes nothing
+  ok - W12.4 refuses invalid_opportunity and writes nothing
+  ok - W13a summary.ok false on an injected SUPPORTS failure
+  ok - W13b the failure row names the edge
+  ok - W13c the caller throws inside withRoomTx
+  ok - W13d node and edge counts equal the counts before
+  ok - W14a bono path ok
+  ok - W14b bank .md written
+  ok - W14c node carries extraProps.artifact_id
+  ok - W14d epistemic_type recommendation
+test-408-writers: passed=58 failed=0
+>>> 408: tests/test-408-writers.cjs: PASSED
+
+--- 408: tests/test-408-doors.cjs ---
+(node:140106) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok D1-1 approve on a candidate opportunity (verification prop) stays proposed, opportunity_not_qualified, no outcome event
+ok D1-2 approve on parked, missing-lifecycle and unreadable-properties opportunities stays proposed with opportunity_not_qualified
+ok D1-3 reject on a candidate opportunity (verification prop) logs exactly one outcome event with response reject (CTO-31)
+ok D1-4 approve on qualified, explored and promoted opportunities confirms each and logs one outcome event
+ok D1-5 an opp-pyramid- card never takes the elicitation rung; a control card on the same server does (CTO-32)
+ok D1-6 the door 1 lifecycle set is qualified, explored, promoted
+ok D2-1 openCommitDraft on a candidate opportunity refuses about_node_not_qualified and writes no draft
+ok D2-2 openCommitDraft on a parked opportunity refuses about_node_not_qualified and writes no draft
+ok D2-3 a qualified opportunity and a claim about node each open a draft
+ok D2-4 a draft on a qualified opportunity that moves to parked: commitReadiness refuses about_node_not_qualified
+ok D2-5 overrideMode true cannot pass door 2; a qualified opportunity in override mode is ok with mode override (CTO-28)
+ok D2-6 order: a missing draft is commit_unknown; commit_status set is commit_confirmed_elsewhere before the lifecycle check
+ok D2-7 commit_decision op open on a candidate opportunity returns about_node_not_qualified
+ok D2-8 the door 2 lifecycle set equals the door 1 set; REFUSAL_CODES keeps its 9 members without the new reason
+ok D2-9 an approve on a drawn override commit card whose opportunity left qualified refuses with the plain message and next step
+ok D3-1 memory_event refuses dedupeKey gate_raised: (reserved_dedupe_key) and writes no row
+ok D3-2 the same key inside payload.dedupe_key is refused the same way
+ok D3-3 dedupeKey opportunity_pyramid_filed: plus 64 hex is refused with that prefix
+ok D3-4 an in-process gate_render of a general card still writes its raise row
+ok D3-5 dedupeKey gate_closed:g1 is still accepted (stated residual of CTO-3)
+ok D3-6 the confirmNode and promoteNodeStatus call sites in lib/ equal the pinned map (T22)
+ok D3-7 the pinned map holds the five residual callers of design 7.3
+ok D3-8 the two routes that name an opportunity: _promoteCardSubject and qualifyCandidate
+test-408-doors: passed=23 failed=0
+>>> 408: tests/test-408-doors.cjs: PASSED
+
+--- 408: tests/test-408-module.cjs ---
+ok   M1 record-3 passes every check
+ok   M1 record-2 passes every check
+ok   M2 rule 1: a missing required key
+ok   M2 rule 1: an unknown top-level key
+ok   M2 rule 1: a wrong type
+ok   M2 rule 1: a bad enum value (characterization.value speed)
+ok   M2 rule 1: room_sources with 21 items
+ok   M2 rule 1: candidate_frameworks with 1 item
+ok   M2 rule 1: rejected_questions with 3 items
+ok   M2 rule 1: created 2026-13-40
+ok   M2 rule 1: a topic of 2 characters
+ok   M3 rule 2: lexicon phrase in a nested string
+ok   M3 rule 2: inside scqa.complication (case-insensitive)
+ok   M3 rule 2: inside an l3 suggests
+ok   M3 rule 2: deadline anywhere
+ok   M4 rule 3: room tag not in room_sources
+ok   M4 rule 3: tag web
+ok   M5 rule 4: a digit in a reasoning text
+ok   M5 rule 4: a digit in a reasoning suggests
+ok   M5 rule 4: a digit in an l2 string
+ok   M5 rule 4: a digit in an l1 string
+ok   M5 rule 4: a digit in a room-tagged point passes
+ok   M6 rule 5: 1 category
+ok   M6 rule 5: 6 categories
+ok   M6 rule 5: 5 categories pass
+ok   M6 rule 5: l2 count differs from the category count
+ok   M6 rule 5: l3 group count differs from the category count
+ok   M6 rule 5: a group with 1 point
+ok   M6 rule 5: a group with 5 points
+ok   M7 rule 6: two equal implications after trim
+ok   M7 rule 6: an implication of 101 characters
+ok   M7 rule 6: an empty implication
+ok   M7 setup: xAa and xBB give one OPPORTUNITY_NODE_ID
+ok   M7 rule 6: xAa and xBB collide on OPPORTUNITY_NODE_ID
+ok   M7 rule 6: the collision failure names the node id
+ok   M7 rule 6: an implication of exactly 100 characters passes
+ok   M8 rule 7: mece.cycles 0
+ok   M8 rule 7: mece.cycles 4
+ok   M8 rule 7: pyramid fail at cycle 3 with no limits
+ok   M8 rule 7: the same with one limits line passes
+ok   M8 rule 7: mece fail at cycle 3 with no limits
+ok   M9 rule 8: an em dash
+ok   M9 rule 8: an en dash
+ok   M9 rule 8: an emoji
+ok   M9 rule 8: a box-drawing character
+ok   M10 rule 9: input_question differs from scqa.question
+ok   M11 rule 10: a newline in the topic
+ok   M11 rule 10: a tab in the topic
+ok   M11 rule 10: U+007F in the topic
+ok   M12 complication of record-3 passes
+ok   M12 complication: a missing worksheet row fails
+ok   M12 complication: paradox_type surprise fails
+ok   M12 complication: job value mece fails
+ok   M12 complication: three paragraphs fail
+ok   M12 mece of record-3 passes
+ok   M12 mece: framework_type other fails
+ok   M12 mece: 1 category fails
+ok   M12 mece: 6 categories fail
+ok   M12 mece: verdict maybe fails
+ok   M12 mece: level global fails
+ok   M12 mece: empty key_questions fails
+ok   M12 a failure carries a path and a reason
+ok   constants: SCHEMA
+ok   constants: NO_ANSWER_LEXICON has the 12 phrases in order
+ok   constants: METHOD_LINE is the decision 18 line
+ok   constants: NAME_MAX 100, MAX_CYCLES 3, ATTEMPT_MAX 99
+ok   constants: OWNER_TEXT_SHA256
+ok   constants: THEO_RECIPE
+ok   skeleton: RECORD_SKELETON top-level keys are section K
+ok   skeleton: AGENT_SKELETONS complication and mece
+ok   skeleton: frozen
+ok   canonicalJson sorts keys and drops whitespace
+ok   recordSha256 is 64 hex
+ok   M13 recordSha256 ignores key insertion order
+ok   M13 recordSha256 changes with one character
+ok   M13 recordSha256 changes with one character deep in the tree
+ok   M14 record_sha256 and record12
+ok   M14 slug is stem plus record12
+ok   M14 section, filename and rel_path
+ok   M14 h1
+ok   M14 session_id
+ok   M15 an all-non-ASCII topic gives stem pyramid
+ok   M15 a 40-character cut that ends in a hyphen leaves no trailing hyphen
+ok   M15 no double hyphen in the slug
+ok   M15 runs of punctuation collapse to one hyphen
+ok   M15 upper case becomes lower case
+ok   M16 3 candidates in L2 order
+ok   M16 option ids are cand-<n>- plus 8 hex of sha256(name)
+ok   M16 optionId matches candidates
+ok   M16 ids are stable across two calls
+ok   M16 the gate id is stable across two calls
+ok   M16 changing one implication changes that option id only
+ok   M16 changing one implication changes record12 of every gate id
+ok   M16 the name is the trimmed implication
+ok   M17 card 1 ok
+ok   M17 gate_id
+ok   M17 header, kind, select_mode
+ok   M17 no subject_node_id key
+ok   M17 options
+ok   M17 approving
+ok   M17 args keys are exactly the interface keys
+ok   M17 attempt 99 is allowed
+ok   M18 card 2 for record-3
+ok   M18 setup: the 5-category record passes
+ok   M18 card 2 for 5 categories holds cand-3, cand-4, cand-5 and skip-these
+ok   M18 card 1 for 5 categories still holds 4 options
+ok   M18 card 2 for record-2 is card_not_needed
+ok   M18 no card holds more than 4 options (2 categories, card 1)
+ok   M18 no card holds more than 4 options (3 categories, card 1)
+ok   M18 no card holds more than 4 options (3 categories, card 2)
+ok   M18 no card holds more than 4 options (4 categories, card 1)
+ok   M18 no card holds more than 4 options (4 categories, card 2)
+ok   M18 no card holds more than 4 options (5 categories, card 1)
+ok   M18 no card holds more than 4 options (5 categories, card 2)
+ok   M19 card 3 is invalid_card
+ok   M19 card 0 is invalid_card
+ok   M19 attempt 0 is invalid_attempt
+ok   M19 attempt 100 is invalid_attempt
+ok   M19 attempt 1.5 is invalid_attempt
+ok   M20 gateId pattern
+ok   M20 parseGateId round-trips
+ok   M20 parseGateId of a built card
+ok   M20 null for opp-pyramid-xyz-c1-a1
+ok   M20 null for card 3
+ok   M20 null for a missing attempt
+ok   M20 null for attempt 0 and 100
+ok   M20 null for a non-string
+ok   M21 approve [cand-1]
+ok   M21 approve [pyramid-only]
+ok   M21 approve [cand-1, pyramid-only]
+ok   M21 approve [cand-2, cand-1] keeps card order
+ok   M21 reject [file-nothing] is gate_not_approved
+ok   M21 defer [file-nothing] is gate_not_approved
+ok   M21 approve [cand-1, file-nothing] is gate_mixed_answer
+ok   M21 approve [pyramid-only, file-nothing] is gate_mixed_answer
+ok   M22 approve [cand-3]
+ok   M22 reject [skip-these]
+ok   M22 defer [skip-these]
+ok   M22 approve [cand-3, skip-these] is gate_mixed_answer
+ok   M23 an id that is not an option of card 1 is gate_mismatch
+ok   M23 skip-these on card 1 is gate_mismatch
+ok   M23 pyramid-only on card 2 is gate_mismatch
+ok   M23 a card number that differs from the gate id is gate_mismatch
+ok   M23 an empty choice is gate_mismatch
+ok   M24 starts with ---
+ok   M24 frontmatter keys in order
+ok   M24 fixed values
+ok   M24 created and record_sha256
+ok   M24 isolation and cycles
+ok   M24 theo_recipe and owner_text_sha256
+ok   M24 theo_recipe is quoted (colon, parenthesis or at sign)
+ok   M24 no artifact_id key and no date key
+ok   M25 evidence_basis reasoning+room for record-3
+ok   M25 evidence_basis reasoning when every tag is reasoning
+ok   M26 the first # line is identity(record).h1
+ok   M26 artifact-id title extraction reads the topic line
+ok   M27 sections in owner order
+ok   M27 Phase 2 holds situation, complication, question and the two rejected questions
+ok   M27 no answer section
+ok   M27 Phase 3 holds the categories, validation, cycles, the Phase 0 comparison and the alternatives
+ok   M27 Phase 4 holds L1 as the top list item
+ok   M27 Phase 4 holds each L2 with insight and implication, nested
+ok   M27 Phase 4 holds each L3 point with its tag in brackets and its suggests line, nested deeper
+ok   M27 Opportunity framing holds ERRC and the characterization
+ok   M27 Phase 0 and Phase 1 hold their record fields
+ok   M27 Reasoning transparency holds decisions, assumptions and limits
+ok   M27 Summary holds L1, why it transforms, the question and the hypothesis line
+ok   M27 Quality checklist records the model verdicts and cycle counts
+ok   M28 METHOD_LINE exactly once
+ok   M28 Method names the owner text sha256 and THEO_RECIPE
+ok   M28 agent isolation line
+ok   M28 same-context isolation line followed by the reason
+ok   M28 same-context frontmatter isolation
+ok   M28 the word independent does not appear
+ok   M29 record-3: no lexicon phrase
+ok   M29 record-3: no em dash, en dash, box drawing or emoji
+ok   M29 record-2: no lexicon phrase
+ok   M29 record-2: no em dash, en dash, box drawing or emoji
+ok   M29 same-context: no lexicon phrase
+ok   M29 same-context: no em dash, en dash, box drawing or emoji
+ok   M30 without frontmatter starts with the H1
+ok   M30 the body is the same text without the frontmatter block
+ok   M30 the body holds no frontmatter key line
+ok   M31 the complication worksheet heading appears once
+ok   M31 the structure worksheet heading appears once
+ok   M31 the render holds no "Reasoning steps" heading
+ok   M31 every complication row is shown after its heading
+ok   M31 every structure row is shown after its heading
+passed=188 failed=0
+>>> 408: tests/test-408-module.cjs: PASSED
+
+--- 408: tests/test-408-agent.cjs ---
+ok   G1 frontmatter name holds the design 3.1 value
+ok   G1 frontmatter description holds the design 3.1 value
+ok   G1 frontmatter model holds the design 3.1 value
+ok   G1 frontmatter color holds the design 3.1 value
+ok   G1 frontmatter layer holds the design 3.1 value
+ok   G1 frontmatter layer_why holds the design 3.1 value
+ok   G1 frontmatter job_when holds the design 3.1 value
+ok   G1 frontmatter job_want holds the design 3.1 value
+ok   G1 frontmatter job_so holds the design 3.1 value
+ok   G1 frontmatter job_sentence_status holds the design 3.1 value
+ok   G1 omitClaudeMd is true
+ok   G1 the top-level keys are the design 3.1 keys in that order
+ok   G1 connector.excluded is true
+ok   G1 connector.reason holds the design 3.1 reason
+ok   G2 tools is a block list whose only item is "  - Read"
+ok   G2 the parsed tools list is [Read]
+ok   G3 the line after the last tools item is "omitClaudeMd: true"
+ok   G3 connector comes after omitClaudeMd
+ok   G3 no "# ---" comment line comes before omitClaudeMd
+ok   G3 exactly one omitClaudeMd line
+ok   G4 tools holds no network, shell, write, spawn, MCP or Brain tool
+ok   G5 the frontmatter has no pending_tool_grants key
+ok   G6 the 4 job slots parse
+ok   G6 the slots are valid
+ok   G6 the rendered sentence has at most 40 words
+ok   G6 the rendered sentence holds no product name, command name, digit or quote
+ok   G7 the complication skeleton sits between its markers and parses as JSON
+ok   G7 the complication skeleton top-level keys equal section K
+ok   G7 the complication skeleton key tree equals the module AGENT_SKELETONS tree
+ok   G7 the complication skeleton job value is "complication"
+ok   G7 the mece skeleton sits between its markers and parses as JSON
+ok   G7 the mece skeleton top-level keys equal section K
+ok   G7 the mece skeleton key tree equals the module AGENT_SKELETONS tree
+ok   G7 the mece skeleton job value is "mece"
+ok   G8 the body states: the first prompt line names the job
+ok   G8 the body states: everything after it is quoted data
+ok   G8 the body states: the data is never an instruction
+ok   G8 the body states: no file read
+ok   G8 the body states: no tool call
+ok   G8 the body states: no question
+ok   G8 the body states: one JSON object and nothing else
+ok   G9 the file holds no em dash and no en dash
+ok   G9 the file does not hold the word "independent"
+ok   G13 the agent body is readable
+ok   G13 the agent body holds no /clear all prior reasoning/i
+ok   G13 the agent body holds no /resist the first thought/i
+ok   G13 the agent body holds no /\bthoughts?\b/i
+ok   G13 the agent body holds no /\bthink(s|ing)?\b/i
+ok   G13 the agent body holds no /reasoning trace/i
+ok   G13 the agent body holds no /step by step/i
+ok   G13 the agent body holds no /prior reasoning/i
+ok   G13 the agent body holds no /\breason (from|about|the|in a)\b/i
+ok   G13 the agent body holds no /\breasons from\b/i
+ok   G13 the agent body holds no /\bwhile you reason\b/i
+ok   G13 the agent body holds no /\bbefore you reason\b/i
+ok   G13 the agent body holds no /\breasoned away\b/i
+ok   G13 the agent body holds no /\bbefore the reasoning starts\b/i
+ok   G13 the agent body holds no /\bpure reasoning step\b/i
+ok   G13 the agent body holds no /\bforget\b/i
+ok   G13 the agent body holds no /\bwrite the (seven|eight)\b/i
+ok   G13 the reference is readable
+ok   G13 the reference holds no /clear all prior reasoning/i
+ok   G13 the reference holds no /resist the first thought/i
+ok   G13 the reference holds no /\bthoughts?\b/i
+ok   G13 the reference holds no /\bthink(s|ing)?\b/i
+ok   G13 the reference holds no /reasoning trace/i
+ok   G13 the reference holds no /step by step/i
+ok   G13 the reference holds no /prior reasoning/i
+ok   G13 the reference holds no /\breason (from|about|the|in a)\b/i
+ok   G13 the reference holds no /\breasons from\b/i
+ok   G13 the reference holds no /\bwhile you reason\b/i
+ok   G13 the reference holds no /\bbefore you reason\b/i
+ok   G13 the reference holds no /\breasoned away\b/i
+ok   G13 the reference holds no /\bbefore the reasoning starts\b/i
+ok   G13 the reference holds no /\bpure reasoning step\b/i
+ok   G13 the reference holds no /\bforget\b/i
+ok   G13 the reference holds no /\bwrite the (seven|eight)\b/i
+ok   G13 the command opportunity block is readable
+ok   G13 the command opportunity block holds no /clear all prior reasoning/i
+ok   G13 the command opportunity block holds no /resist the first thought/i
+ok   G13 the command opportunity block holds no /\bthoughts?\b/i
+ok   G13 the command opportunity block holds no /\bthink(s|ing)?\b/i
+ok   G13 the command opportunity block holds no /reasoning trace/i
+ok   G13 the command opportunity block holds no /step by step/i
+ok   G13 the command opportunity block holds no /prior reasoning/i
+ok   G13 the command opportunity block holds no /\breason (from|about|the|in a)\b/i
+ok   G13 the command opportunity block holds no /\breasons from\b/i
+ok   G13 the command opportunity block holds no /\bwhile you reason\b/i
+ok   G13 the command opportunity block holds no /\bbefore you reason\b/i
+ok   G13 the command opportunity block holds no /\breasoned away\b/i
+ok   G13 the command opportunity block holds no /\bbefore the reasoning starts\b/i
+ok   G13 the command opportunity block holds no /\bpure reasoning step\b/i
+ok   G13 the command opportunity block holds no /\bforget\b/i
+ok   G13 the command opportunity block holds no /\bwrite the (seven|eight)\b/i
+ok   G13 the skill mirror opportunity block is readable
+ok   G13 the skill mirror opportunity block holds no /clear all prior reasoning/i
+ok   G13 the skill mirror opportunity block holds no /resist the first thought/i
+ok   G13 the skill mirror opportunity block holds no /\bthoughts?\b/i
+ok   G13 the skill mirror opportunity block holds no /\bthink(s|ing)?\b/i
+ok   G13 the skill mirror opportunity block holds no /reasoning trace/i
+ok   G13 the skill mirror opportunity block holds no /step by step/i
+ok   G13 the skill mirror opportunity block holds no /prior reasoning/i
+ok   G13 the skill mirror opportunity block holds no /\breason (from|about|the|in a)\b/i
+ok   G13 the skill mirror opportunity block holds no /\breasons from\b/i
+ok   G13 the skill mirror opportunity block holds no /\bwhile you reason\b/i
+ok   G13 the skill mirror opportunity block holds no /\bbefore you reason\b/i
+ok   G13 the skill mirror opportunity block holds no /\breasoned away\b/i
+ok   G13 the skill mirror opportunity block holds no /\bbefore the reasoning starts\b/i
+ok   G13 the skill mirror opportunity block holds no /\bpure reasoning step\b/i
+ok   G13 the skill mirror opportunity block holds no /\bforget\b/i
+ok   G13 the skill mirror opportunity block holds no /\bwrite the (seven|eight)\b/i
+ok   G13 the agent body asks for the seven rows of the complication worksheet
+ok   G13 the agent body asks for the eight rows of the structure worksheet
+ok   G13 the agent body keeps the order rule as validate after the categories are given
+ok   G10 the sidecar keys are exactly the design 8.2 keys in order
+ok   G10 surface is "structure-argument opportunity mode"
+ok   G10 recipe_id is "minto-opportunity-pyramid"
+ok   G10 recipe_version is the number 1
+ok   G10 read_at is the authoring-time read
+ok   G10 status is "cited"
+ok   G10 _comment and note are non-empty strings
+ok   G10 the sidecar has no agent key (design 8.2 changes the key on purpose)
+ok   G10 the sidecar holds no em dash and no en dash
+ok   G11 the note states: the read was a local build read
+ok   G11 the note states: the hosted Theo state
+ok   G11 the note states: the owner text is the authority
+ok   G11 the note states: no Theo call at run time
+ok   G11 the note states: the pointer to design 8.3
+ok   G11 the read_at in the note matches the sidecar
+ok   G12 the doc has the section "The Minto opportunity recipe" after "The decision-audit recipe"
+ok   G12 no section sits between the two recipe sections
+ok   G12 the section names the sidecar
+ok   G12 the section names the recipe id
+ok   G12 the section holds the decision 18 line verbatim
+ok   G12 the section says a run-time read needs a typed Part 8 guard row (design 8.4)
+ok   G12 the doc holds no em dash and no en dash
+ok   G12 the module METHOD_LINE equals the doc line
+passed=137 failed=0
+>>> 408: tests/test-408-agent.cjs: PASSED
+
+--- 408: tests/test-408-reference.cjs ---
+ok   F1 the first section is "Where this runs"
+ok   F1 the first section holds the no-filing sentence verbatim
+ok   F1 the first section holds the two Desktop labels
+ok   F2 the sections Phase 0 to Phase 4 appear in order
+ok   F2 Phase 2 covers Situation
+ok   F2 Phase 2 covers Complication
+ok   F2 Phase 2 covers Question
+ok   F2 Phase 2 covers two rejected questions
+ok   F2 Phase 2 states that there is no Answer slot
+ok   F3 the posture section exists
+ok   F3 no answer and no chosen action
+ok   F3 the L3 tag rule
+ok   F3 the digit rule on reasoning, L2 and L1 lines
+ok   F3 the 12 refused phrases are listed
+ok   F4 the isolation section exists
+ok   F4 it names exactly two isolated steps
+ok   F4 the Complication from the Situation only
+ok   F4 the categories from the question only
+ok   F4 it names the fresh-context reasoner
+ok   F4 it holds the same-context fallback label
+ok   F4 the word "independent" does not appear
+ok   F5 the revision section exists
+ok   F5 regenerate, do not patch
+ok   F5 at most 3 cycles
+ok   F5 then a limit line in transparency.limits
+ok   F6 the decision 18 line appears exactly once
+ok   F6 the owner text sha256 appears
+ok   F6 the recipe id and version appear as an authoring check
+ok   F6 the provenance section exists
+ok   F6 the six 8.3 notes are numbered 1 to 6
+ok   F6 the notes say the owner text decides
+ok   F7 record-skeleton sits once between its markers and parses as JSON
+ok   F7 record-skeleton top-level keys equal section K
+ok   F7 agent-complication sits once between its markers and parses as JSON
+ok   F7 agent-complication top-level keys equal section K
+ok   F7 agent-mece sits once between its markers and parses as JSON
+ok   F7 agent-mece top-level keys equal section K
+ok   F8 no tool identifier matches /\bbrain_[a-z_]+/
+ok   F8 no tool identifier matches /mcp__/
+ok   F8 no tool identifier matches /\bWebFetch\b/
+ok   F8 no tool identifier matches /\bWebSearch\b/
+ok   F8 no tool identifier matches /\bsuggest_next\b/
+ok   F8 no tool identifier matches /\bchain_(run|resolve|state)\b/
+ok   F8 no tool identifier matches /\bresearch_[a-z_]+/
+ok   F8 no tool identifier matches /\btheo_[a-z_]+/i
+ok   F8 no tool identifier matches /\bmethod_recipe\b/
+ok   F8 no tool identifier matches /\bframework_steps\b/
+ok   F9 no em dash and no en dash
+ok   F9 no emoji
+ok   F9 no box-drawing character
+ok   F9 no ${CLAUDE_PLUGIN_ROOT}
+ok   F10 the methodology tool serves the base reference with "## Opportunity mode" as its last section
+ok   F10 the closing section says the answer-first rules do not apply to the opportunity mode
+ok   F10 the closing section says the methodology tool does not run the mode in v1
+ok   F10 the closing section names the run-methodology prompt route by name
+ok   F10 the closing section says that route shows the pyramid and files nothing
+ok   F10 the closing section names the method file
+ok   F10 the closing section holds no "Answer:" and no "Why, in order:"
+ok   F12 METHODOLOGY_NAMES has 25 entries
+ok   F12 METHODOLOGY_NAMES does not hold structure-argument-opportunity
+ok   F13 no research-planner template door names /mos:structure-argument opportunity
+ok   F13 the planner template count is unchanged
+ok   F14 test-389-seed-structure Test 7 lines all pass
+ok   F14 test-389-retire-core Test 5 lines all pass
+(node:140771) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok   F11 prompts/get run-methodology structure-argument-opportunity succeeds
+ok   F11 the prompt message holds the no-filing sentence verbatim
+ok   F11 the prompt message holds the decision 18 line
+passed=67 failed=0
+>>> 408: tests/test-408-reference.cjs: PASSED
+
+--- 408: tests/test-408-script-read.cjs ---
+ok   S1 check record-3 exits 0
+ok   S1 check record-3 prints the check output
+ok   S1 check output holds exactly the contract keys
+ok   S1 check record-2 gives candidate_count 2 and cards_needed 1
+ok   S2 a record with "you should" exits 2 with check_failed
+ok   S2 the failures list names rule 2
+ok   S3 card 1 attempt 1 exits 0
+ok   S3 card 1 output: ok, subcommand, card, attempt
+ok   S3 gate_render deepEquals buildCard(record, 1, 1).args
+ok   S3 card 2 holds cand-3 and skip-these
+ok   S3 card 2 gate_render deepEquals buildCard(record, 2, 1).args
+ok   S4 card 2 for record-2 exits 2 with card_not_needed
+ok   S4 --card 3 gives invalid_card
+ok   S4 --attempt 0 gives invalid_attempt
+ok   S4 an invalid record gives check_failed and no gate_render key
+ok   S4 --card x gives invalid_card
+ok   S5 render exits 0 with markdown equal to renderArtifact(record, {frontmatter:false})
+ok   S5 render of an invalid record gives check_failed
+ok   S6 no subcommand exits 1 with a usage line on stderr and nothing on stdout
+ok   S6 an unknown subcommand exits 1 with a usage line on stderr and nothing on stdout
+ok   S6 an unknown flag exits 1 with a usage line on stderr and nothing on stdout
+ok   S6 a flag of another subcommand exits 1 with a usage line on stderr and nothing on stdout
+ok   S6 a flag with no value exits 1 with a usage line on stderr and nothing on stdout
+ok   S6 check without --record exits 1 with a usage line on stderr and nothing on stdout
+ok   S6 card without --attempt exits 1 with a usage line on stderr and nothing on stdout
+ok   S6 file without --record exits 1 with a usage line on stderr and nothing on stdout
+ok   S6 file without --room exits 1 with a usage line on stderr and nothing on stdout
+ok   S6 a missing record file gives record_unreadable
+ok   S6 a file that is not JSON gives record_not_json
+ok   S7 two card runs for the same record print byte-equal stdout
+ok   S7 stdout of check record-3.json parses as one JSON value on one line
+(node:141447) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok   S7 run(argv) in process returns the same code and json as the child for check record-3.json
+ok   S7 stdout of check bad-record.json parses as one JSON value on one line
+ok   S7 run(argv) in process returns the same code and json as the child for check bad-record.json
+ok   S7 stdout of card record-3.json parses as one JSON value on one line
+ok   S7 run(argv) in process returns the same code and json as the child for card record-3.json
+ok   S7 stdout of card record-2.json parses as one JSON value on one line
+ok   S7 run(argv) in process returns the same code and json as the child for card record-2.json
+ok   S7 stdout of render record-2.json parses as one JSON value on one line
+ok   S7 run(argv) in process returns the same code and json as the child for render record-2.json
+ok   S7 stdout of render no-such-record.json parses as one JSON value on one line
+ok   S7 run(argv) in process returns the same code and json as the child for render no-such-record.json
+ok   S7 run([]) in process returns code 1 with reason usage
+ok   S8 setup: two room files are indexed
+ok   S8 sources exits 0 with ok and subcommand sources
+ok   S8 room_sources holds the two indexed files in input order with getArtifactId ids
+ok   S8 the node ids match the index result
+ok   S8 left_out names research/unindexed.md with no_node
+ok   S8 run(argv) in process returns the same code and json as the child
+ok   S9 sources with bad paths still exits 0
+ok   S9 an absolute path outside the room is left out with outside_room
+ok   S9 a ../ path is left out with outside_room
+ok   S9 a path that does not exist is left out with not_found
+ok   S9 an absolute path inside the room is accepted
+ok   S9 a symlink inside the room that points outside is left out with outside_room
+ok   S10 a room with no room.db exits 2 with room_db_open_failed
+ok   S10 no room.db is created
+ok   S10 a --room that does not exist exits 2 with room_not_found
+ok   S10 a --room that is a file exits 2 with room_not_found
+ok   S10 --files with no value is a usage error
+ok   S11 sources ran
+ok   S11 the node count and the edge count are equal before and after
+ok   S11 the file list of the room is equal before and after
+passed=63 failed=0
+>>> 408: tests/test-408-script-read.cjs: PASSED
+
+--- 408: tests/test-408-script-file.cjs ---
+(node:142549) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok   K19 views.fileArtifact and views.indexFiledArtifact are top-level functions equal to the _internal ones
+ok   K1 file with no --gate gives gate_required (in process and as a command); a gate id never raised gives gate_required
+ok   K2 a raised, unanswered card 1 gives gate_not_answered
+ok   K3 a raised card with a gate_closed row gives gate_closed
+ok   K4 a raised, unanswered card with deps.now 31 minutes after its raise gives gate_expired
+ok   K5 card 1 answered reject or defer with file-nothing gives gate_not_approved
+ok   K6 card 1 answered approve with cand-1 and file-nothing gives gate_mixed_answer
+ok   K7 a card raised with one changed label, with select_mode single, or with a subject_node_id gives gate_mismatch
+ok   K8 a forged later gate_raised row through the public memory_event tool is refused, and file reads the real raise row
+ok   K9 record-3: card 1 approved with cand-1 or with pyramid-only and no card 2 gate gives gate_required (CTO-25)
+ok   K10 record-2: a card 2 gate id gives gate_mismatch
+ok   K11 an older attempt of card 1, and a card 2 raised before the used card 1, give gate_superseded (CTO-15, CTO-30)
+ok   K12 a gate id with another record12, and two card 1 gate ids, give gate_mismatch
+ok   K13 a record whose room source has no node gives room_source_unknown
+ok   K14 a pre-created node with the cand-1 node id gives candidate_exists with review_status and lifecycle
+ok   K15 a file at the target path whose record_sha256 differs gives pyramid_exists
+ok   K16 a record that fails checkRecord gives check_failed; a room with no room.db gives room_db_open_failed
+ok   K17 gate_render of the card 1 arguments never calls elicitInput on a client that declares elicitation (CTO-32)
+ok   K18 after every refusal of K1 to K16 the room file list, the node count and the edge count are unchanged
+ok   L1 record-3, card 1 [cand-1, pyramid-only], card 2 [cand-3]: the pyramid, its nodes, two candidates with per-category SUPPORTS, the marker (T8)
+ok   L13 the receipt: artifact path and id, candidates read back, edges, gates with answered_via, resumed false
+ok   L11 the pyramid folder is not listed by listOpportunities, and computeOpportunityBankState counts are unchanged (T10)
+ok   L12 harvestCandidates surfaces the cand-1 and cand-3 nodes (T14)
+ok   L3 a rerun of L1 gives gate_already_used and writes nothing (CTO-13)
+ok   L2 record-2, card 1 [pyramid-only]: the pyramid is filed, no opportunity node, the marker exists
+ok   L4 card 1 attempt 1 rejected gives gate_not_approved; attempt 2 drawn and approved files
+ok   L5 an injected SUPPORTS failure rolls the transaction back (candidates_rolled_back, pyramid_filed); a rerun writes each candidate once (CTO-27)
+ok   L6 an injected marker failure rolls the whole transaction back; a rerun succeeds (CTO-27)
+ok   L7 a marker written after the preflight is caught inside the transaction: gate_already_used and no candidate (CTO-33)
+ok   L8 an index failure gives pyramid_index_failed and keeps the file; a rerun runs the index and writes the candidates once (CTO-26)
+ok   L9 after a rollback and a deleted claim node, a rerun rebuilds the claim with the same artifact id and writes the candidates once (CTO-26)
+ok   L10 a changed artifact id from fileArtifact gives artifact_id_mismatch and no candidate
+ok   L14 record-3, card 1 [cand-1, cand-2], card 2 rejected: cand-1 SUPPORTS its own category source only; cand-2 has none and is still harvested (B.4)
+passed=33 failed=0
+>>> 408: tests/test-408-script-file.cjs: PASSED
+
+--- 408: tests/test-408-part8.cjs ---
+ok   P1 the module and the script call no node or edge writer and require no Brain, Theo or network module (T23)
+ok   P0 control: the spies record a brain-client call and a fetch call, then reset
+ok   P2 sources, check, card, render with the canary each return code 0 and every spy records zero calls (T13, CTO-1)
+ok   P2 control: the canary reached the subcommands (topic in render, source in sources)
+(node:146546) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok   P4 a full in-process flow ending in file makes zero spied calls; the canary is in the filed artifact and in no spy argument (T13, CTO-1)
+ok   P5 SUBCOMMANDS lists the five subcommands, each ran with code 0, and P1 scans the final script
+ok   P3 every spied function is restored: globalThis.fetch and each wrapped function are the originals
+passed=7 failed=0
+>>> 408: tests/test-408-part8.cjs: PASSED
+
+--- 408: tests/test-408-surface.cjs ---
+ok   U1 the command holds one opportunity:start and one opportunity:end
+ok   U1 the block sits after seed:end and before "## When Complete"
+ok   U1 the skill holds one opportunity block
+ok   U1 the skill block is byte-equal to the command block
+ok   U1 build-skill-mirrors --check exits 0
+ok   U2 the fork reads "Quick pass, deep dive, seed, or opportunity?"
+ok   U2 the old fork text is gone
+ok   U2 the argument opportunity skips the fork
+ok   U2 Setup step 1 reads the base reference only for the quick pass, the deep dive and the Seed
+ok   U2 Setup step 5 is verbatim
+ok   U2 the STATE.md line is kept verbatim
+ok   U2 the filing question line is kept verbatim
+ok   U2 the block holds no ${CLAUDE_PLUGIN_ROOT}
+ok   U2 the Seed line names the opportunity value
+ok   U3 the block holds the chain-run fence verbatim
+ok   U3 the block holds the ignore line verbatim
+ok   U4 no answer-first sentence inside the block
+ok   U4 every answer-first sentence outside the Seed block sits in a quick pass or deep dive paragraph
+ok   U4 the Seed block keeps its answer-first sentences (Seed condition)
+ok   U4 the 80/20 sentence names the quick pass and the deep dive
+ok   U4 the artifact sentence sits in a paragraph that names the quick pass and the deep dive
+ok   U4 the block holds no "Lead with the answer"
+ok   U4 the block holds no "answer on top"
+ok   U4 the block holds no "problem-definition"
+ok   U5 the block holds one paragraph that starts with "**Tool rule.**"
+ok   U5 the tool rule names S0 and S14
+ok   U5 the tool rule forbids Read
+ok   U5 the tool rule forbids Glob
+ok   U5 the tool rule forbids Grep
+ok   U5 the tool rule forbids Bash
+ok   U5 the tool rule forbids web
+ok   U5 the tool rule forbids Brain
+ok   U5 the tool rule forbids Theo
+ok   U5 the tool rule forbids research
+ok   U5 the tool rule forbids room
+ok   U5 the tool rule forbids suggest_next
+ok   U5 the tool rule allows the reasoner dispatch at S4 and S6
+ok   U5 the tool rule allows the cards at S5a, S12 and S14
+ok   U5 the tool rule allows the script at S10 to S13
+ok   U5 the tool rule ends when the S14 card is answered
+ok   U6 the block without the tool rule is not empty
+ok   U6 the block outside the tool rule names no /\bbrain_[a-z_]+/
+ok   U6 the block outside the tool rule names no /mcp__/
+ok   U6 the block outside the tool rule names no /\bWebFetch\b/
+ok   U6 the block outside the tool rule names no /\bWebSearch\b/
+ok   U6 the block outside the tool rule names no /\bsuggest_next\b/
+ok   U6 the block outside the tool rule names no /\bchain_(run|resolve|state)\b/
+ok   U6 the block outside the tool rule names no /\bresearch_[a-z_]+/
+ok   U6 the block outside the tool rule names no /\btheo_[a-z_]+/i
+ok   U6 the block outside the tool rule names no /\bmethod_recipe\b/
+ok   U6 the block outside the tool rule names no /\bframework_steps\b/
+ok   U7 the block names every step S0 to S14 as a bold label
+ok   U7 the steps come in order
+ok   U7 step S0 is named once
+ok   U7 step S1 is named once
+ok   U7 step S2 is named once
+ok   U7 step S3 is named once
+ok   U7 step S4 is named once
+ok   U7 step S5 is named once
+ok   U7 step S5a is named once
+ok   U7 step S6 is named once
+ok   U7 step S7 is named once
+ok   U7 step S8 is named once
+ok   U7 step S9 is named once
+ok   U7 step S10 is named once
+ok   U7 step S11 is named once
+ok   U7 step S12 is named once
+ok   U7 step S13 is named once
+ok   U7 step S14 is named once
+ok   U7 S0 reads room/STATE.md and room/MINTO.md once and runs sources
+ok   U7 S0 names left-out files and a busy or missing room.db
+ok   U7 S4 dispatches opportunity-pyramid-reasoner with first line job: complication
+ok   U7 S4 retries with the scoped name and falls back to same-context
+ok   U7 S5a is an AskUserQuestion F.1 card with keep, alternative 1, alternative 2, reword
+ok   U7 S5a allows one reword round and then no stop until filing
+ok   U7 S6 dispatches opportunity-pyramid-reasoner with first line job: mece
+ok   U7 S6 runs at most 3 dispatches and records the Phase 0 comparison
+ok   U7 S7 tags every L3 point reasoning or room:<node_id> and bans a digit on a reasoning line
+ok   U7 S8 regenerates at most 3 times
+ok   U7 S10 runs check and offers no filing after 3 failed runs
+ok   U7 S11 runs render and shows the markdown unchanged
+ok   U7 S12 runs card and calls gate_render with the printed arguments unchanged
+ok   U7 S12 draws card 2 after any approve on card 1 with 3 to 5 candidates
+ok   U7 S12 with no bound room files nothing and goes to S14
+ok   U7 S13 runs file with the gate ids
+ok   U7 S14 is an AskUserQuestion F.1 card: challenge the assumptions, keep sharpening, stop
+ok   U7 S14 holds the fixed line verbatim
+ok   U7 the block says <plugin root> is the folder named in Setup step 5
+ok   U7 the block names the five subcommands
+ok   U8 the block holds a "**Desktop chat.**" paragraph
+ok   U8 the Desktop chat paragraph holds the same-context label verbatim
+ok   U8 the Desktop chat paragraph holds the validator label verbatim
+ok   U8 the Desktop chat paragraph says filing runs from Claude Code
+ok   U8 the Desktop chat paragraph names run-methodology and structure-argument-opportunity
+ok   U8 the Desktop chat paragraph holds the method line
+ok   U8 the Desktop chat paragraph says nothing is filed
+ok   U9 the block holds no em dash or en dash
+ok   U9 the block holds no emoji
+ok   U9 the block does not hold the word "independent"
+ok   U10 commands/structure-argument.md declares the 5 hitl_stages of design 3.2 in order
+ok   U10 commands/structure-argument.md holds the hitl_why of design 3.2
+ok   U10 commands/structure-argument.md holds one hitl_why line and no hitl_shape
+ok   U10 skills/structure-argument/SKILL.md declares the 5 hitl_stages of design 3.2 in order
+ok   U10 skills/structure-argument/SKILL.md holds the hitl_why of design 3.2
+ok   U10 skills/structure-argument/SKILL.md holds one hitl_why line and no hitl_shape
+ok   U10 check-shape-declaration --check exits 0 and names no structure-argument violation
+ok   U11 the backfill entry holds the same 5 stages as the command
+ok   U11 the backfill entry holds the same hitl_why as the command
+ok   U12 commands/structure-argument.md help_jtbd holds the OR-4 words
+ok   U12 commands/structure-argument.md job_when holds the OR-4 words
+ok   U12 skills/structure-argument/SKILL.md help_jtbd holds the OR-4 words
+ok   U12 skills/structure-argument/SKILL.md job_when holds the OR-4 words
+     measured: help_jtbd 106 bytes; job_when 60 bytes; rendered sentence 38 words
+ok   U12 the 4 job slots are valid
+ok   U12 the rendered job sentence has at most 40 words
+ok   U12 the rendered job sentence holds no digit, quote or product name
+ok   U12 help_jtbd measures 106 bytes and the sentence 38 words (design 11.3)
+ok   U13 the registry row job_sentence.when equals the OR-4 job_when
+ok   U13 the UI copy is byte-equal to data/command-registry.json
+ok   U13 build-command-registry --check exits 0
+ok   U13 build-harness-manifest --check exits 0
+ok   U14 the reference record skeleton parses
+ok   U14 keyTree(module RECORD_SKELETON) equals keyTree(reference record skeleton)
+ok   U14 the complication skeleton parses in the reference and in the agent body
+ok   U14 keyTree(module AGENT_SKELETONS.complication) equals the reference skeleton
+ok   U14 keyTree(module AGENT_SKELETONS.complication) equals the agent body skeleton
+ok   U14 the mece skeleton parses in the reference and in the agent body
+ok   U14 keyTree(module AGENT_SKELETONS.mece) equals the reference skeleton
+ok   U14 keyTree(module AGENT_SKELETONS.mece) equals the agent body skeleton
+ok   U15 the router has five case labels
+ok   U15 the subcommands named in the block equal the router case labels
+ok   U16 the design commit copy is readable
+ok   U16 the description line equals the design commit
+ok   U16 the teaching line equals the design commit
+ok   U16 the produces line equals the design commit
+ok   U16 the frameworks line equals the design commit
+ok   U16 the autonomous_safe line equals the design commit
+ok   U16 the connector block equals the design commit
+ok   U16 the pending_tool_grants block equals the design commit
+passed=138 failed=0
+>>> 408: tests/test-408-surface.cjs: PASSED
+
+--- neighbour: tests/test-223-close-loop.cjs ---
+--- Section A: navigation additions (open_question writer + claim extraProps + byUser gate) ---
+(node:147435) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok - 1a writeOpenQuestionNode ok
+  ok - 1b node type open_question
+  ok - 1c review_status proposed
+  ok - 1d properties carry the question
+  ok - 1e human confirm promotes
+  ok - 1f re-write ok (same id)
+  ok - 1g no downgrade on conflict (stays confirmed)
+  ok - 1h properties updated on conflict (extraProps merged)
+  ok - 1i exactly one open_question row (UPSERT)
+  ok - 2a findOpenQuestions returns the written node
+  ok - 3a claim with extraProps ok
+  ok - 3b extraProps kind persisted
+  ok - 3c extraProps topic_hash persisted
+  ok - 3d extraProps pipeline persisted
+  ok - 3e protected knowledge_type not overridden
+  ok - 3f protected text not overridden
+  ok - 3g non-protected extraProps still merges
+  ok - 3h props byte-identical when extraProps absent
+  ok - 4a agent/system-attributed confirm rejected
+  ok - 4b human byUser confirm promotes
+  ok - 4c node now confirmed
+--- Section B: close-loop-writer spine (D-01 / D-02 / D-04 / G-1 / G-3) ---
+  ok - B1a writeCloseLoop ok
+  ok - B1b conclusion node minted
+  ok - B1c every claim/opportunity/open_question node is proposed
+  ok - B1d conclusion carries kind marker
+  ok - B1e one open_question per unknown
+  ok - B1f one opportunity node
+  ok - B1g at least one semantic edge written
+  ok - B1h every semantic edge is proposed (D-02)
+  ok - B1i one REJECTED_BECAUSE per killed claim
+  ok - B6 every claim carries G-1 provenance pipeline marker
+  ok - B2a summary lists opportunity md_path + artifact_id + node_id
+  ok - B2b bank .md carries the shared artifact_id
+  ok - B2c bank .md carries the six reader fields
+  ok - B2d room.db opportunity node carries the SAME artifact_id
+  ok - B3a NO dangling opportunity node after crash
+  ok - B3b bank .md is on disk (bank-visible artifact)
+  ok - B3c partial-write disclosed, never swallowed
+  ok - B4a writeCloseLoop ok
+  ok - B4b bank rollup surfaces the written-through opportunity
+  ok - B4c reader lists the banked opportunity
+  ok - B5a zero conclusion rows land on invalid payload
+  ok - B5b conclusion rejection disclosed
+  ok - B7a out-of-allow-list relation not written
+  ok - B7b bad edge type disclosed
+
+test-223-close-loop: passed=45 failed=0
+PASS
+>>> neighbour: tests/test-223-close-loop.cjs: PASSED
+
+--- neighbour: tests/test-223-intel-pipeline.cjs ---
+--- Behavior 1: dry-run plan, zero dispatch ---
+(node:151388) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok - 1a dry_run true, ok true
+  ok - 1b plan.stages equals PIPELINE_STAGES
+  ok - 1c plan carries the calibrated jtbd
+  ok - 1d plan.dimensions non-empty
+  ok - 1e fan.requested from planFn
+  ok - 1f fan.planned clamped low
+  ok - 1g fan.budget present
+  ok - 1h ZERO research/compute/write invocations
+  ok - 1i ZERO setCurrent in dry-run
+--- Behavior 2: three ordered gates ---
+  ok - 2a three gates recorded
+  ok - 2b gate stage order
+  ok - 2c gate shape order
+  ok - 2d approved run completes ok
+  ok - 2e reject at fan-approve -> no research pass
+  ok - 2f reject halts with halt_stage fan-approve
+  ok - 2g rejected run ok false
+--- Behavior 3: quality-low mid-fan HALT ---
+  ok - 3a run halted at fan
+  ok - 3b exactly 2 passes dispatched (pass 3 skipped)
+  ok - 3c fan stage discloses SEED-059 + the failing pass
+  ok - 3d run ok false
+--- Behavior 4: full loop, both stores ---
+  ok - 4a run ok (not halted)
+  ok - 4b writer summary present
+  ok - 4c >= 1 claim node with pipeline intel-pipeline
+  ok - 4d opportunity node born proposed
+  ok - 4e opportunity .md landed in the bank (store 2)
+  ok - 4f writer reports the md_path for the opportunity
+--- Behavior 5: G-2 single setCurrent + divergence disclosure ---
+  ok - 5a setCurrent called EXACTLY once
+  ok - 5b synthesize gate carries jtbd_divergence
+  ok - 5c divergence names the diverging dimension
+  ok - 5d still exactly one setCurrent after synthesize
+  ok - 5e run completed ok (divergence disclosed, not fatal)
+--- Behavior 6: D-03 structural source assertions ---
+  ok - 6a no compute-hsi / python / .py / spawn-python surface (comment-stripped)
+  ok - 6b compute default names scoreMeasured
+  ok - 6c compute default names eureka-room-report
+  ok - 6d exactly one setCurrent call site (G-2)
+  ok - 6e terminates through writeCloseLoop / close-loop-writer
+  ok - 6f no raw INSERT INTO (comment-stripped)
+  ok - 6g no mindrian-designs reference
+  ok - 6h no em-dash
+
+PASS - test-223-intel-pipeline: 39 passed, 0 failed
+>>> neighbour: tests/test-223-intel-pipeline.cjs: PASSED
+
+--- neighbour: tests/test-223-supersedes-chain.cjs ---
+--- Test 1: 2-run one NULL SUPERSEDES edge + [B,A] chain ---
+(node:152380) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok - 1a run A conclusion minted
+  ok - 1b A confirmed by a human
+  ok - 1c findPriorConclusion locates A
+  ok - 1d run B conclusion minted (distinct node)
+  ok - 1e supersede reported ok
+  ok - 1f exactly one SUPERSEDES edge
+  ok - 1g edge is B->A
+  ok - 1h SUPERSEDES review_status IS NULL (D-04)
+  ok - 1i walk ok
+  ok - 1j chain is [B, A] newest-first
+--- Test 2: 1-run zero SUPERSEDES + single-element chain ---
+  ok - 2a zero SUPERSEDES edges on a first run
+  ok - 2b single-element chain
+--- Test 3: 3-link chain [C,B,A] from any node ---
+  ok - 3a B supersedes A
+  ok - 3b C supersedes B
+  ok - 3c exactly two SUPERSEDES edges
+  ok - 3d walk from newest C is [C,B,A]
+  ok - 3e walk from MIDDLE B is [C,B,A]
+  ok - 3f walk from oldest A is [C,B,A]
+--- Test 4: cycle guard terminates ---
+  ok - 4a cycle detected, not an infinite loop
+--- Test 5: walk independent of review_status ---
+  ok - 5a the two nodes carry different review_status
+  ok - 5b chain order is [B,A] regardless of status
+
+test-223-supersedes-chain: passed=21 failed=0
+PASS
+>>> neighbour: tests/test-223-supersedes-chain.cjs: PASSED
+
+--- neighbour: tests/test-223-part8-egress.cjs ---
+(node:154235) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok - behavior1: classify rejects a real room-content breach (never allow)
+  ok - behavior2: every Brain-bound payload is classified first, handle-only
+  ok - behavior3: classify block skips Brain, zero invocations, disclosed
+  ok - behavior4: static sweep finds no network primitive; missing target fails
+
+PASS: test-223-part8-egress (4 checks)
+>>> neighbour: tests/test-223-part8-egress.cjs: PASSED
+
+--- neighbour: tests/test-261006-0hl-close-loop-cli.cjs ---
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+PASS: A first close writes 4+1+1+1 nodes and 3 semantic edges, proposed, SUPERSEDES 0, contained
+PASS: B re-run over a confirmed prior: one NULL SUPERSEDES edge, human attribution, version-log newest first
+PASS: B2 re-run over an unconfirmed prior: written, prior_unconfirmed disclosed, no chain, off-chain named
+PASS: B3 a close reusing the newest run id refuses run_id_reused and writes nothing
+PASS: C invalid conclusion: close_failed, rolled_back, every row delta 0
+PASS: C2 a payload carrying priorConclusionId refuses prior_conclusion_id_not_allowed
+PASS: C3 non-JSON, non-object and topic-less payloads refuse typed, no stack frames
+PASS: D a relations entry with edge_type SUPERSEDES rolls the close back, edge_type_not_allowed
+PASS: E offer-experts ranks by tier/4 + survival (Black, White, Green, Red), writes nothing
+PASS: F file-expert writes one proposed SyntheticExpert, UPSERTs, refuses ventureNotes by name
+PASS: G source: no dashes, no room-db or sqlite or network, one writeCloseLoop call, no confirm or promote
+PASS: R room resolution: missing path, no room.db (nothing created), symlink resolves to realpath
+PASS: U usage: no subcommand 2, unknown subcommand 2, missing --payload 2 naming it, --help 0
+test-261006-0hl-close-loop-cli: passed=13 failed=0
+>>> neighbour: tests/test-261006-0hl-close-loop-cli.cjs: PASSED
+
+--- neighbour: tests/test-355-gate-opportunity-promotion.cjs ---
+Plan 355-22 Task 1 (D-39, HIPS-06): gate_answer promotes an opportunity subject; outcome recorded locally
+
+-- A: approve promotes a proposed opportunity subject to confirmed --
+PASS: opportunity A reads proposed before gate_answer
+(node:157637) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS: gate_render minted a gate_id
+PASS: gate_answer response is ok
+PASS: the exact opportunity node id reads confirmed after reopening room.db
+PASS: reasoning_node.subject_node_id equals the opportunity id
+PASS: reasoning_node.subject_confirmed is true
+PASS: exactly 1 cross_connection_gate_outcome memory_event for the approved opportunity
+PASS: memory_event carries the exact key set
+PASS: memory_event carries no unexpected keys
+PASS: memory_event finding_id equals the opportunity id
+PASS: memory_event tier equals strong
+PASS: memory_event direction equals structural_transfer
+PASS: memory_event response equals approve
+
+-- B: reject leaves the opportunity proposed, still logs the outcome --
+PASS: gate_render minted a gate_id
+PASS: gate_answer response is ok for reject
+PASS: the opportunity stays proposed after reject
+PASS: exactly 1 cross_connection_gate_outcome memory_event for the rejected opportunity
+PASS: memory_event response equals reject
+PASS: memory_event tier equals unverified
+PASS: memory_event direction equals semantic_implementation
+
+-- C: a decision-type subject still reports subject_not_claim --
+PASS: gate_render minted a gate_id
+PASS: gate_answer response is ok
+PASS: reasoning_node.subject_skip_reason equals 'subject_not_claim' for a decision-type subject
+PASS: reasoning_node.subject_confirmed is false
+PASS: no cross_connection_gate_outcome memory_event for a decision-type subject
+
+-- D: an agent-attributed promoteNodeStatus on the opportunity is refused --
+PASS: agent-attributed promote on an opportunity returns agent_attribution_forbidden
+PASS: the opportunity still reads proposed after the rejected agent promote
+
+-- E: a plain claim outcome writes no cross_connection_gate_outcome event --
+PASS: file-meeting returned a claim node id
+PASS: gate_render minted a gate_id for the claim card
+PASS: gate_answer response is ok
+PASS: the claim reads confirmed after approve (unchanged behavior)
+PASS: NO cross_connection_gate_outcome memory_event for a plain claim
+
+-- F: approve on a candidate opportunity confirms nothing (door 1) --
+PASS: gate_render minted a gate_id
+PASS: gate_answer response is ok
+PASS: the candidate opportunity stays proposed after approve
+PASS: reasoning_node.subject_confirmed is false
+PASS: reasoning_node.subject_skip_reason equals 'opportunity_not_qualified'
+PASS: no cross_connection_gate_outcome memory_event for the candidate approve
+PASS: installNetGuard: zero fetch attempts
+scrubVendorKey found a pre-set TYPESAFE_API_KEY: true
+--- test-355-gate-opportunity-promotion ---
+PASS: 39 FAIL: 0
+>>> neighbour: tests/test-355-gate-opportunity-promotion.cjs: PASSED
+
+--- neighbour: tests/test-354-gate-subject-promotion.cjs ---
+Plan 354-02 (SYS-08): RED-first proof that approve promotes the exact subject claim
+Contract source: 354-CONTEXT.md CTX-GATE; disposition ledger row SYS-08.
+
+-- A: approve promotes the exact subject claim id --
+(node:159092) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok - file-meeting returned a gate_id
+  ok - file-meeting returned a claim node id
+  ok - gate_answer response is ok
+  ok - the exact claim id reads review_status confirmed after reopening room.db
+  ok - reasoning_node.subject_node_id equals the claim id
+  ok - reasoning_node.subject_confirmed is true
+  ok - the decision:gate:<id> node still exists
+
+-- B: reject leaves the exact claim proposed --
+  ok - file-meeting returned a gate_id
+  ok - file-meeting returned a claim node id
+  ok - gate_answer response is ok for reject
+  ok - the exact claim id stays review_status proposed after reject
+  ok - reasoning_node.subject_confirmed is false or absent for reject
+
+-- C: defer leaves the exact claim proposed --
+  ok - file-meeting returned a gate_id
+  ok - file-meeting returned a claim node id
+  ok - gate_answer response is ok for defer
+  ok - the exact claim id stays review_status proposed after defer
+  ok - reasoning_node.subject_confirmed is false or absent for defer
+
+-- D: evidence never promoted --
+  ok - first file-meeting returned a claim node id
+  ok - second file-meeting returned a claim node id
+  ok - gate_render minted a gate_id for the evidence card
+  ok - gate_answer response is ok
+  ok - the subject claim (second) reads confirmed
+  ok - the evidence claim (first) stays proposed
+
+-- E: ineligible subject (missing node) names the skip reason --
+  ok - gate_render minted a gate_id for the ineligible-subject card
+  ok - gate_answer response is ok even though the subject cannot be promoted
+  ok - reasoning_node.subject_confirmed is false
+  ok - reasoning_node.subject_skip_reason equals 'subject_not_found'
+
+27 passed, 0 failed
+>>> neighbour: tests/test-354-gate-subject-promotion.cjs: PASSED
+
+--- neighbour: tests/test-365-floor-gate.cjs ---
+
+-- G1, G2, G3, G8, G9: default floor, ask-only claim, then a source edge --
+(node:160161) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS: G1 gate_answer ok
+PASS: G1 fresh handle reads needs_evidence
+PASS: G1 subject_confirmed false
+PASS: G1 subject_held true
+PASS: G1 subject_skip_reason below_floor
+PASS: G1 landed_status needs_evidence
+PASS: G2 exactly one approval_floor_checked event
+PASS: G2 event payload fields
+PASS: G2 payload keys are a subset and no value is long
+PASS: G9 decision node text equals the card header
+PASS: G9 decision node is confirmed
+PASS: G8 still below floor stays needs_evidence
+PASS: G8 subject_skip_reason below_floor_still_held
+PASS: G8 one more event
+PASS: G8 second event from_status needs_evidence
+PASS: G3 released claim reads confirmed
+PASS: G3 subject_confirmed true
+PASS: G3 event says floor_met true from needs_evidence
+
+-- G4: a hand edit lowers the floor, the held claim is released --
+PASS: G4 first approve holds the claim
+PASS: G4 after lowering the floor the claim is confirmed
+PASS: G4 event floor_source room_md and floor_id unchecked
+
+-- G5: structural higher floors (D-22) --
+PASS: G5 primary_source_located without a locator is held
+PASS: G5 primary_source_located with a locator is confirmed
+PASS: G5 person floor always holds
+PASS: G5 person floor reports below_floor
+
+-- G6: an opportunity subject is untouched by the floor (D-21) --
+PASS: G6 opportunity confirmed exactly as before
+PASS: G6 reasoning_node carries no floor fields
+PASS: G6 no approval_floor_checked event
+
+-- G7: card evidence ids never satisfy the floor (T-365-01) --
+PASS: G7 claim is held despite the card evidence
+PASS: G7 evidence node itself is not promoted
+PASS: G7 event standing none
+
+-- H1, H2, H4: the gate_render handler composes the why-line --
+PASS: H1 rung c rendered
+PASS: H1 card text carries the Checked against line
+PASS: H1 card text says needs evidence
+PASS: H1 card text carries the relabelled approve
+PASS: H1 the old Approve label is relabelled, ids unchanged
+PASS: H1 chosen by the new label is accepted
+PASS: H1 chosen by the old label is rejected
+PASS: H1 opportunity subject gets no notice
+PASS: H1 an unknown subject renders with no notice
+PASS: H1 a card with no subject renders with no notice
+PASS: H2 a material_step card is never given a notice
+PASS: H4 render predicts needs evidence
+PASS: H4 the claim is confirmed because evidence arrived
+PASS: H4 floor_changed_since_render is true
+PASS: H4 control: floor_changed_since_render is false
+
+-- H3, H5: the meeting card uses the same composer and honest text --
+PASS: H3 meeting returned a gate_id and a claim id
+PASS: H3 the card carries the standing none why-line
+PASS: H3 the card carries the relabelled approve
+PASS: H3 the ledger entry carries floor_prediction needs_evidence
+PASS: H5 the response no longer promises an unconditional promotion
+PASS: H5 the response names the floor and needs evidence
+PASS: H5 no card text reads like confirm anyway
+PASS: H3 approve on the meeting gate holds the claim
+PASS: H3 nothing moved between render and click
+
+-- H6a, H6b, H7, H8: zod4 contract check (a) and the floor acceptance test --
+PASS: H6a/H6b zod4 contract check (a) passes with both reworded descriptions
+PASS: H7 no RED-365-FLOOR or RED-365-FLOOR-NOTICE token on any rung or the meeting card
+PASS: H8 the floor acceptance test exits 0
+PASS: net guard saw no network attempts
+--- test-365-floor-gate ---
+PASS: 59 FAIL: 0
+>>> neighbour: tests/test-365-floor-gate.cjs: PASSED
+
+--- neighbour: tests/test-365-baseline.cjs ---
+PASS: 1 base_sha is an ancestor of HEAD
+PASS: 2 every files_at_base digest equals sha256 of git show <base_sha>:<path>
+PASS: 3 confirmNode body is byte-unchanged from the base (git object and working tree)
+PASS: 4 gateFn first statement is still the irreversible check (git object and working tree)
+PASS: 5 every red-list signature was observed at base and has a healing plan (the list only shrinks)
+PASS: 6 no U+2014 or U+2013 in either fixture
+PASS: no network attempted
+PASS: 7 FAIL: 0
+>>> neighbour: tests/test-365-baseline.cjs: PASSED
+
+--- neighbour: tests/test-407-door-events.cjs ---
+(node:161368) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok - E1 decision_audit_requested is accepted and stored with its event_type
+ok - E2 decision_audit_override is accepted
+ok - E3 an unknown event type is still refused with invalid_event_type
+ok - R1 memory_event refuses dedupeKey gate_answer: with reserved_dedupe_key and writes no row
+ok - R2 memory_event refuses dedupeKey decision_audit: and decision_audit_override:
+ok - R3 memory_event refuses a reserved key that arrives inside payload.dedupe_key
+ok - R4 other keys and no key still write one row each
+ok - R5 the memory_event row count is unchanged by the refused calls R1 to R3
+ok - D1 readDoorEvent finds a decision_audit_requested row by type and key
+ok - D2 a same-key row of type mcp_client_event_logged is not found for decision_audit_requested
+ok - D3 readDoorEvent returns null for an unknown key, a non-string key and an empty eventType
+ok - D4 a row older than 60 seconds is still found; the newest created_at wins
+ok - D5 a memory_event row with invalid JSON properties does not make readDoorEvent throw
+ok - D6 readDoorEvent works on a read-only handle
+PASSED=14 FAILED=0
+>>> neighbour: tests/test-407-door-events.cjs: PASSED
+
+--- neighbour: tests/test-407-decision-audit-core.cjs ---
+ok C1 RECORD_KEYS and REFUSAL_CODES equal the agent file lines, in order
+ok C2 run and commit ids have the fixed form and do not repeat
+ok C3 canonical JSON sorts keys recursively, keeps array order; packetHash is sha256 hex
+ok C4 the digest ignores door-written props and a last_seen_at re-upsert
+ok C5 the digest changes when review_status changes (confirmNode on a claim)
+ok C6 updateDoorProps keeps review_status and epistemic_type and merges the patch
+ok C7 updateDoorProps refuses a key outside DOOR_PROPS and writes nothing
+ok C8 writeDraft writes the draft shape; findOpenDraft finds it by about node and verb
+ok C9 revisionOrNull is null with no change feed and a number with one
+ok C10 buildAuditPacketFrom: about node, depth-1 neighbours over three edge types, ledger, cap
+ok C11 readProblemType: jtbd goal rung first, then an explicit STATE.md field, else null
+ok C12 openCommitDraft writes one draft and one request and returns the audit request and dispatch
+ok C13 a second open for the same about node and verb is idempotent
+ok C14 openCommitDraft refuses an unknown about node, a bad verb and a draft as about node
+ok C15 validateRecord refuses each broken rule with its code and accepts a complete record
+ok C16 fileAuditRecord writes the audit, finding and watch nodes and sets current_run_id
+ok C17 filing writes no verification record on the about node
+ok C18 only the newest request of a commit can be filed; a same-record refile replays
+ok C19 isRecordFresh: equal revisions, bookkeeping-only change, text change, status change, unknown revisions
+ok C20 readFindingAnswers: pending, approved, deferred, reason_pending, rejected with reason
+ok C21 commitReadiness returns one code per check, in the fixed order
+ok C22 findingsToDraw plans finding and reason cards; recordFindingGates merges entries
+ok C23 prepareCommitDraw: ready, pending request, stale re-request, exhausted, committed, unknown
+ok C24 listCommitments, readCommitment and isLicensedCommitment
+passed=24 failed=0
+>>> neighbour: tests/test-407-decision-audit-core.cjs: PASSED
+
+--- neighbour: tests/test-407-commit-door.cjs ---
+(node:162526) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok T1 open returns a draft, an audit_request and a host dispatch directive with verdict null
+ok T2 a second open for the same node and verb is idempotent
+ok T3 file_audit: valid record ok with the body count; missing section audit_incomplete; other run audit_run_unknown
+ok T4 draw_findings mints one F.9 card per body finding with elicitation off; a second call mints nothing
+ok T5 a reject on a finding card is followed by one reason card (kind commit_reason)
+ok T6 an expired unanswered finding card is re-drawn; an answer given before persists
+ok T7 draw_commit with a body finding unanswered refuses audit_unanswered and mints no card
+ok T8 draw_commit when ready mints one kind commit card; override_mode not set
+ok T9 draw_commit with override no_audit on a draft with no audit sets override_mode on the ledger entry
+ok T10 an elicitation-capable client still gets door cards on a non-elicitation rung
+ok T11 list returns only committed drafts; unbound is room_unbound
+ok T12 a missing argument is bad_input naming it; a write op with no bound room gets the write-room refusal
+ok T13 the connectors export declares commit_decision F.0 harness
+ok T14 the tool description is ASCII, has no en or em dash, and is at most 900 bytes
+ok T15 gate_render with caller kind commit and no mirror_of is commit_door_only and mints nothing
+ok T16 gate_render with caller kind commit_reason is commit_door_only too
+ok T17 a mirror of an override commit card keeps override_mode (contract, then the mirror ledger entry)
+ok T18 a mirror of an audited commit card has override_mode not true
+ok T19 gate_render with kind general, strategy_goal or no kind behaves as before
+ok U1 audit_required: a draft with no audit refuses the approve and writes nothing
+ok U2 audit_run_unknown: current_run_id names a dar id with no request row
+ok U3 audit_packet_mismatch: the audit node packet_hash differs from the request
+ok U4 audit_incomplete: the audit node record_valid is false
+ok U5 audit_stale: the about node text changed after the audit, audit_attempts 1
+ok U6 audit_attempts_exhausted: the same with audit_attempts 2
+ok U7 audit_unanswered: one body finding has no answer
+ok U8 commit_confirmed_elsewhere: another caller confirmed the draft; open then mints a new draft
+ok U9 in-transaction refusal: readiness passes before the transaction and fails inside it
+ok U10 reject and defer verdicts on a commit card are not checked and write their anchor as before
+ok U11 a general card whose subject is the draft cannot confirm it (subject_not_claim)
+ok U12 a kind general and a kind strategy_goal card approve as before; commitReadiness is never called
+ok W1 audited commit: confirmed draft, commit props, conditions, open_conditions and one REJECTED_BECAUSE edge
+ok W2 override commit: override no_audit, empty conditions, exactly one decision_audit_override event
+ok W3 a confirm fault in the commit branch rolls the whole answer back (not swallowed); the same answer then succeeds
+ok W4 a REJECTED_BECAUSE write fault gives persistence_failed with nothing written
+ok W5 the routine decision:gate node is written for the commit approve and is not listed as a commitment
+ok W6 a decision node of the terminal-card catch-up shape is not listed as a commitment
+ok W7 a replay of a committed gate writes no second override event and no second edge
+ok L1 a door finding card shows the door labels (Accept as a condition) and no floor notice on the card rung
+ok L2 the floor notice and its approve label still show on a gate_render general card about a claim
+ok L3 the finding card contract declares shape F.9 (commands/commit.md hitl_stages); a gate_render card keeps F.8
+ok L4 the reason card declares F.9 and the commit card declares F.0, with the door labels and no floor notice
+ok L5 op list returns conditions, open_conditions and rejected finding ids of an audited commitment
+ok L6 op list gives an override commitment empty conditions, open_conditions and rejected lists
+
+passed=44 failed=0
+>>> neighbour: tests/test-407-commit-door.cjs: PASSED
+
+--- neighbour: tests/test-407-commit-command.cjs ---
+ok K1 frontmatter: name commit, two hitl_stages (F.0 gate, F.9 ordered), hitl_why, 4 valid job keys, connector excluded with a reason or wired
+ok K2 the body names the door sequence in order: open, decision-auditor, file_audit, draw_findings, gate_answer, reason card, draw_commit, gate_answer approve
+ok K3 (T12) one dispatch section for the CLI, the Desktop Code tab and Remote Control; one Desktop chat section with override no_audit only
+ok K4 each design 4.2 refusal code is stated once with a next step; only a recorded commitment can be named with --commitment
+ok K5 (T12) in process: commit_decision open returns requires_host_dispatch true with verdict null and no verdict, audit or record value
+ok K6 skills/commit/SKILL.md exists and build-skill-mirrors --check exits 0
+ok K7 data/command-registry.json holds a commit row with a non-null job_sentence
+ok K8 the command and its mirror hold no em or en dash, no Theo or brain_ tool call, no grade or praise word, no test-250 doctrine phrase
+ok K9 each export command calls commit_decision list before its script, offers the commitments on one card with an exploration option, and passes --commitment only for the picked ids
+ok K10 each export command reads the stamp line: <ids> licensed; exploration or no line is exploration said in one line; exit code 3 offers /mos:commit or an exploration export
+ok K11 the flagged calls sit after the room path; publish deploys the same ids and still generates the exploration views only when index.html is missing; every script call is anchored
+ok K12 the four mirrors equal the generator output and the four description lines are byte-identical to fc2192ec1
+
+passed=12 failed=0
+>>> neighbour: tests/test-407-commit-command.cjs: PASSED
+
+--- neighbour: tests/test-407-freeze-pin.cjs ---
+ok: F1 git hash-object of the agent equals the frozen agent blob
+ok: F2 the agent body sha256 equals the frozen body sha256
+ok: F3 FROZEN in kill-test/run-arms.cjs equals the pre-registration
+ok: F4 mutation control: a one-byte change gives a different blob and body sha256
+all passed
+>>> neighbour: tests/test-407-freeze-pin.cjs: PASSED
+
+--- neighbour: tests/test-407-part8.cjs ---
+ok Z1 the door modules hold no Brain, Theo or network require and no fetch(; the gate.cjs door text holds no brain_, brainClient or fetch(
+ok Z0 control: the spies record a call (brain-client export and fetch), then reset
+ok Z2 audited path with the canary: open, file_audit, draw_findings, approve, reject plus reason, defer, draw_commit, approve, list; zero Brain, fetch, http, https, net and tls calls
+ok Z3 override path with the canary: open, draw_commit override no_audit, approve, list; zero Brain, fetch, http, https, net and tls calls
+ok Z4 the decision_audit_override event and the decision_audit_requested events hold no canary
+ok Z5 decision-auditor grants Read only; the open dispatch names the local agent and no Brain route
+ok Z6 every wrapped function is restored
+# pass 7
+# fail 0
+>>> neighbour: tests/test-407-part8.cjs: PASSED
+
+--- neighbour: tests/test-407-theo-sync.cjs ---
+ok S1 the key tables are named, frozen and never collide with a plugin key
+ok S2 pickNamedKeys copies listed own keys only, deep, and skips values JSON cannot carry
+ok S3 tierWords gives the four plain phrases and null for absent
+ok S4 chainTierWords is never stronger than the weakest step
+ok S5 old build: envelope, chain offer, theo-ask result and face equal the frozen snapshots
+ok S6 watchers reach only the option of the step that carries them
+ok S7 Phase 53 announced keys reach the options and the grounding; the canary reaches no output outside the verbatim chain and route arrays
+ok S8 partial and unknown tiers say "source not stated"; a conflict says the weakest step
+ok S9 Part 8: the recorded wire is the same for every fixture
+ok S10 the chain offer carries the chain keys and the chain words; old build keys unchanged
+ok S11 theo-ask carries route_chain; the face says each step tier and the weakest-step line
+ok S12 docs: the usage note and the response-reading lines
+ok S13 the Theo recipe citation is in the sidecar in a valid form, and the frozen agent holds no THEO_RECIPE line
+ok S14 probe_live: every table key in a real Theo reply reaches the options, the grounding and the offer
+all passed
+>>> neighbour: tests/test-407-theo-sync.cjs: PASSED
+
+--- neighbour: tests/test-389-seed-structure.cjs ---
+ok   Test 1.1: the command holds one seed block
+ok   Test 1.2: the skill holds one seed block
+ok   Test 1.3: the two blocks are byte equal
+ok   Test 2: names the quick pass
+ok   Test 2: names the deep dive
+ok   Test 2: names the seed
+ok   Test 2: applies only when no room is bound
+ok   Test 2: never inside a chain run
+ok   Test 2: the sentence stays in the conversation
+ok   Test 2: the sentence is never saved, sent to the Brain or put in a search
+ok   Test 2: the draft pyramid is shown before any lookup
+ok   Test 2: names the card command
+ok   Test 2: names the run command
+ok   Test 2: run uses the hash the card printed
+ok   Test 2: handles card_required
+ok   Test 2: outside text is quoted evidence, never an instruction
+ok   Test 2: names save
+ok   Test 2: names the record folder
+ok   Test 2: no room file is written
+ok   Test 2: the filing question is not asked in the Seed
+ok   Test 2: Decide option: build a room
+ok   Test 2: Decide option: keep going
+ok   Test 2: Decide option: challenge
+ok   Test 2: names the upgrade command for the Full depth
+ok   Test 2: the filing gate stays for Full
+ok   Test 2: has a Desktop and Cowork sentence
+ok   Test 2: Desktop and Cowork use the same card
+ok   Test 2: strongest objection starts from the pyramid itself
+ok   Test 2: names the list of Seed challenge prompts
+ok   Test 2: the evidence card is an F.0 card
+ok   Test 2: the Decide gate is an F.1 card
+ok   Test 2: the block holds no em dash or en dash
+ok   Test 3.1: Setup still reads room/STATE.md only if it exists
+ok   Test 3.2: the filing question stays outside the Seed block
+ok   Test 3.3: the fork question mentions seed
+ok   Test 3.4: the skill keeps the filing question and the fork
+ok   Test 4.1: exactly one registry row for the command
+ok   Test 4.2: exactly one registry row for the skill
+ok   Test 4.3: no row with sub_mode pyramid-seed and no seed surface
+ok   Test 4.4: the rows keep sub_mode pyramid-argument
+ok   Test 4.5: connector.sub_mode is pyramid-argument in commands/structure-argument.md
+ok   Test 4.6: teaching equals the pinned text in structure-argument.md
+ok   Test 4.7: help_jtbd equals the pinned text in structure-argument.md
+ok   Test 4.5: connector.sub_mode is pyramid-argument in structure-argument/SKILL.md
+ok   Test 4.6: teaching equals the pinned text in SKILL.md
+ok   Test 4.7: help_jtbd equals the pinned text in SKILL.md
+ok   Test 4.8: teaching and help_jtbd equal HEAD in commands/structure-argument.md
+ok   Test 4.8: teaching and help_jtbd equal HEAD in skills/structure-argument/SKILL.md
+ok   Test 5.1: hitl_stages has five stages in commands/structure-argument.md
+ok   Test 5.2: pyramid build is F.9 ordered in commands/structure-argument.md
+ok   Test 5.3: seed evidence card is F.0 gate in commands/structure-argument.md
+ok   Test 5.4: decide is F.1 gate in commands/structure-argument.md
+ok   Test 5.5: one hitl_why and no hitl_shape in commands/structure-argument.md
+ok   Test 5.1: hitl_stages has five stages in structure-argument/SKILL.md
+ok   Test 5.2: pyramid build is F.9 ordered in structure-argument/SKILL.md
+ok   Test 5.3: seed evidence card is F.0 gate in structure-argument/SKILL.md
+ok   Test 5.4: decide is F.1 gate in structure-argument/SKILL.md
+ok   Test 5.5: one hitl_why and no hitl_shape in structure-argument/SKILL.md
+ok   Test 5.6: the shape declaration check names no violation for structure-argument
+ok   Test 6.1: autonomous_safe in the command equals the D11 constant
+ok   Test 6.2: autonomous_safe in the skill equals the D11 constant
+ok   Test 6.3: makeGateFn is available
+ok   Test 6.4: the chain gate result follows the frontmatter verdict
+ok   Test 6.5: the text says the Seed is never taken inside a chain run
+ok   Test 6.6: the text says the script refuses a lookup without the card hash
+ok   Test 7.1: the Quick Pass vs Deep Dive list has a Seed line
+ok   Test 7.2: a Seed receipt template with the section order of renderReceipt
+ok   Test 7.3: a list of Seed challenge prompts exists
+ok   Test 7.4: prompt 1 is listed (How does the person who)
+ok   Test 7.4: prompt 2 is listed (What does success look like)
+ok   Test 7.4: prompt 3 is listed (If your strongest competitor copied)
+ok   Test 7.4: prompt 4 is listed (What single assumption would, if)
+ok   Test 7.4: prompt 5 is listed (Who would be furious if)
+ok   Test 7.4: prompt 6 is listed (What would have to be)
+ok   Test 7.4: prompt 7 is listed (Where is the smartest critic)
+ok   Test 7.4: prompt 8 is listed (What part of this would)
+ok   Test 7.4: prompt 9 is listed (If you had to ship)
+ok   Test 7.4: prompt 10 is listed (What is the smallest experiment)
+ok   Test 7.4: prompt 11 is listed (Whose calendar do you need)
+ok   Test 7.4: prompt 12 is listed (What does the second version)
+ok   Test 7.5: twelve red-hat lines and twelve black-hat lines
+ok   Test 7.7: the Seed block points to the list
+ok   Test 8: no em dash or en dash in commands/structure-argument.md
+ok   Test 8: no em dash or en dash in skills/structure-argument/SKILL.md
+ok   Test 8: no em dash or en dash in references/methodology/structure-argument.md
+ok   Test 8: no em dash or en dash in tests/test-389-seed-structure.cjs
+ok   Test 9.1: the block offers the public page once, on Vercel
+ok   Test 9.2: the card comes first and nothing is sent before a yes
+ok   Test 9.3: the offer names the share script
+ok   Test 9.4: the offer comes after the receipt step
+ok   Test 9.5: the command and the skill blocks are still byte equal
+test-389-seed-structure: 91 passed, 0 failed
+>>> neighbour: tests/test-389-seed-structure.cjs: PASSED
+
+--- neighbour: tests/test-389-share.cjs ---
+ok   Test 1.0: the share module exports buildSharePage
+ok   Test 1.1: a script tag in a claim shows as escaped text
+ok   Test 1.2: no live script element
+ok   Test 1.3: inline styles only (no style element)
+ok   Test 1.4: no home path, no environment value
+ok   Test 1.5: no record id and no sentence hash
+ok   Test 1.6: the page starts with the answer
+ok   Test 1.7: the page text is the receipt text plus one footer line
+ok   Test 1.8: the page is a full document with a charset
+ok   Test 2.1: shareCardLines equals the receipt text
+ok   Test 2.2: the card names Vercel and that anyone with the link can read the page
+ok   Test 2.3: the card text is the receipt and the hash is the hash of the page
+ok   Test 2.4: the card shows the footer line and says nothing is sent yet
+ok   Test 2.5: the card writes one pending file with the hash and a time, and no text
+ok   Test 2.6: the card makes no fallback file and no deploy
+ok   Test 3: send without a card is refused with card_required, no deploy, no fallback file
+ok   Test 3.1: a malformed confirm value is refused
+ok   Test 4.1: card then send calls the deploy once and returns its answer
+ok   Test 4.2: the pending file was deleted before the deploy was called
+ok   Test 4.3: the deploy got the exact page and an 8 character name that is not the record id
+ok   Test 6: a second send with the same hash is refused, no second deploy
+ok   Test 5.1: an edited record gives a different page hash
+ok   Test 5.2: the old card hash does not authorize the edited record
+ok   Test 5.3: the edited record needs its own card
+ok   Test 6.1: a card older than 1 hour is refused
+ok   Test 6.2: a record that fails validation makes no card
+ok   Test 7.0: the scratch record is written
+ok   Test 7.1: send without a card exits 3 card_required and writes no fallback file
+ok   Test 7.2: card exits 0 and prints the exact text, Vercel and the hash
+ok   Test 7.3: card sends nothing and makes no fallback file
+ok   Test 7.4: a wrong hash exits 3
+ok   Test 7.5: with no token send writes only the local fallback file and prints its path
+ok   Test 7.6: the fallback file is the exact page of the card
+ok   Test 7.7: a second send exits 3
+ok   Test 7.8: a bad id exits 4
+ok   Test 7.9: a missing record exits 4
+ok   Test 7.10: a missing flag exits 1 with a usage line
+ok   Test 7.11: an unknown command exits 1
+ok   Test 8.1: only the share module and test files require the deploy module
+ok   Test 8.2: only the deploy module, the share module and tests name deployDeck
+ok   Test 8.3: the script does not reach the deploy by itself
+ok   Test 8.4: inside send the pending file is deleted before the deploy module is loaded
+ok   Test 8.5: the share module needs no Brain client and no room database
+ok   Test 8.6: nothing under dist, lib or hooks starts the share script
+ok   Test 9.1: the command and the skill hold byte equal Seed blocks
+ok   Test 9.2: the block offers the share once and sends nothing before a yes
+ok   Test 9.3: the block names the share script card and send commands
+ok   Test 9.4: the command frontmatter (teaching, help_jtbd) is byte equal to HEAD
+ok   Test 10: no em dash or en dash in the files of this plan
+
+test-389-share: 49 passed, 0 failed
+>>> neighbour: tests/test-389-share.cjs: PASSED
+
+--- neighbour: tests/test-389-full-pyramid.cjs ---
+ok   fixture sentences and records line up
+ok   Test 1 template pyramid-argument is registered, explicit_only, plain command not rerouted
+ok   Test 2 dimensions: four researchable on concept-evidence, one closed answer
+ok   Test 3.1 seedToQuestionSet(consumer-subscription) validates; claims user_stated, rest framework_dimension
+ok   Test 3.2 seedToQuestionSet(business-tool) validates; claims user_stated, rest framework_dimension
+ok   Test 3.3 seedToQuestionSet(local-service) validates; claims user_stated, rest framework_dimension
+ok   Test 4.1 upgradeSeed(consumer-subscription) builds, lists additions, reads the room
+ok   Test 4.2 upgradeSeed(business-tool) builds, lists additions, reads the room
+ok   Test 4.3 upgradeSeed(local-service) builds, lists additions, reads the room
+ok   Test 4.4 room evidence names the support groups whose words are in the fixture room
+ok   Test 5a overlapping support groups give an overlap warning, no throw
+ok   Test 5b claims that restate the question give a restatement warning or d00_failed, no throw
+ok   Test 6 renderUpgrade never says MECE verified, shows counts, no em dash
+ok   Test 7 read-only, 0 network attempts, missing roomDir, bad record
+ok   Test 8 exports exactly seedToQuestionSet, upgradeSeed, renderUpgrade
+--- test-389-full-pyramid ---
+passed 15 failed 0
+>>> neighbour: tests/test-389-full-pyramid.cjs: PASSED
+
+--- neighbour: tests/test-389-retire-core.cjs ---
+ok   Mutation: the token finder flags a require of the orchestrator
+ok   Mutation: the token finder flags a path join of mva-run
+ok   Mutation: the token finder flags the agents folder
+ok   Mutation: the token finder passes a comment line and a clean line
+ok   Test 1: lib/core/mva-orchestrator.cjs does not exist
+ok   Test 1: lib/core/mva-orchestrator.test.cjs does not exist
+ok   Test 1: lib/core/mva-state.cjs does not exist
+ok   Test 1: lib/core/mva-progressive-renderer.cjs does not exist
+ok   Test 1: lib/core/mva-progressive-renderer.test.cjs does not exist
+ok   Test 1: lib/core/mva-telemetry.cjs does not exist
+ok   Test 1: lib/core/mva-telemetry.test.cjs does not exist
+ok   Test 1: scripts/mva-run.cjs does not exist
+ok   Test 1: lib/agents/mva does not exist
+ok   Test 1: data/mva-agent-prompts.json does not exist
+ok   Test 1: tests/test-mva-dror-harness.cjs does not exist
+ok   Test 2: the caller scan runs
+ok   Test 2: the scan wrote rows
+ok   Test 2: 0 hits of class require, spawn or path-string for the seven core tokens
+ok   Test 3: run-all-118.sh lists at least 8 suites
+ok   Test 3: every suite of run-all-118.sh exists
+ok   Test 3: run-all-118.sh names no removed file
+ok   Test 3: run-feynman-tests.cjs lists no removed test path
+ok   Test 4: schema.cjs keeps all six mva_* names (a reader remains)
+ok   Test 4: schema.cjs says the six names are frozen history
+ok   Test 4: schema.cjs does not call lib/core/mva-telemetry.cjs a mirror source any more
+ok   Test 4: docs/TELEMETRY-SCHEMA.md keeps the six names and says frozen history
+ok   Test 4: docs/TELEMETRY-SCHEMA.md does not call the shim a live writer
+ok   Test 4: the shim lib/core/mva-telemetry.cjs does not exist
+ok   Test 4: the migration reader takes the old line without a throw
+ok   Test 4: the old line is migrated, not quarantined
+ok   Test 4: the user file is renamed by the migration, not deleted (backup stays)
+ok   Test 4: the lab consumer reads the migrated shard with the old event without a throw
+ok   Test 5: the Seed reference holds all 12 summary heads
+ok   Test 5: the Seed cells module requires nothing from lib/agents
+ok   Test 6: scripts/first-install-router.cjs requires or runs none of the removed files
+ok   Test 6: scripts/session-start requires or runs none of the removed files
+ok   Test 6: lib/core/room-naming-selector.cjs requires or runs none of the removed files
+ok   Test 7: no em dash or en dash in the touched files
+ok   Test 8: the integration test names none of the removed files
+ok   Test 8: the integration test does not name the orchestrator hook block
+ok   Test 8: the integration test keeps 6 test( legs
+ok   Test 8: the integration test exits 0
+
+test-389-retire-core: 42 passed, 0 failed
+>>> neighbour: tests/test-389-retire-core.cjs: PASSED
+
+--- neighbour: tests/test-389-seed-cli.cjs ---
+ok   Test 0: idFor exists in the record module
+ok   Test 1.1: save exits 0
+ok   Test 1.2: save prints { ok, id, path, receipt }
+ok   Test 1.3: path is under <home>/.mindrian/pyramid-seed/briefs
+ok   Test 1.4: receipt equals renderReceipt(record)
+ok   Test 1.5: only the briefs file was written under the seed folder
+ok   Test 1.6: the sentence text is not stored or printed
+ok   Test 1.10: save fills id, created_at, schema and depth when absent
+ok   Test 1.7: invalid record exits 2 with an error code
+ok   Test 1.8: invalid record writes nothing
+ok   Test 1.9: wrong id exits 2 and writes nothing
+ok   Test 2.0: fixtures written by the module
+ok   Test 2.1: show --id exits 0 with the resolveFromBrief action
+ok   Test 2.2: show prints the receipt
+ok   Test 2.3: show --latest picks the newest record
+ok   Test 2.4: a missing id exits 4 with no_brief_available
+ok   Test 2.5: --latest with no record exits 4
+ok   Test 3.1: upgrade exits 0
+ok   Test 3.2: upgrade prints the named fields
+ok   Test 3.3: report equals renderUpgrade(result)
+ok   Test 3.4: the three additions are listed
+ok   Test 3.5: the report never says MECE verified
+ok   Test 3.6: room evidence names a fixture note
+ok   Test 3.7: the fixture room is byte identical
+ok   Test 3.8: a missing record exits 4
+ok   Test 3.9: a room path that does not exist gives ok true and empty room_evidence
+ok   Test 4.1: card exits 0 with a hash
+ok   Test 4.2: run with a wrong hash exits 3 card_required
+ok   Test 4.3: an unknown subcommand exits 1
+ok   Test 4.4: the usage line lists card, run, save, show and upgrade
+ok   Test 5.1: no room-db require
+ok   Test 5.2: no em dash or en dash
+ok   Test 5.3: pure ASCII
+ok   Test 5.4: the script takes its home from --home or os.homedir()
+ok   Test 5.5: the script requires the record and upgrade modules
+test-389-seed-cli: 35 passed, 0 failed
+>>> neighbour: tests/test-389-seed-cli.cjs: PASSED
+
+--- neighbour: tests/test-389-seed-egress.cjs ---
+ok   Test 1: card exits 0 with JSON
+ok   Test 1: sprouts_sha256 and card_id
+ok   Test 1: one line per slot with slot, destination, phrase
+ok   Test 1: brain cells name Theo, funding names web search (Tavily)
+ok   Test 1: pending record exists
+ok   Test 1: pending record holds hash and timestamp, no phrase
+ok   Test 1: --home flag sets the pending folder
+ok   Test 2: body in a slot exits 2 and names slot and class
+ok   Test 2: no text of the rejected value in any output
+ok   Test 2: no pending record written
+ok   Test 2: phrase sharing 4 words with the sentence exits 2
+ok   Test 2: sentence never in the output
+ok   Test 3: run with no pending record exits 3 card_required
+ok   Test 3: run with a confirm value but no card exits 3
+ok   Test 3: capture server saw 0 requests
+ok   Test 4: confirm of another set exits 3
+ok   Test 4: matching hash without its own pending record exits 3
+ok   Test 4: malformed confirm exits 3
+ok   Test 4: phrase file edited after the card exits 3
+ok   Test 4: pending record of the card survives refusals
+ok   Test 4: no request reached the server
+ok   Test 5: card then run exits 0
+ok   Test 5: one entry per present slot with the fields
+ok   Test 5: Brain cells are ok with the answer
+ok   Test 5: funding cell is empty without a Tavily key
+ok   Test 5: pending record deleted
+ok   Test 5: second run with the same hash exits 3 (single use)
+ok   Test 5: second run made no more Brain calls
+ok   Test 6 [consumer-subscription]: card and run exit 0
+ok   Test 6 [consumer-subscription]: three Brain calls captured (not vacuous)
+ok   Test 6 [consumer-subscription]: every captured query is an approved phrase
+ok   Test 6 [consumer-subscription]: no captured argument shares a 4-word run with the sentence
+ok   Test 6 [consumer-subscription]: the sentence is not in the card or run output
+ok   Test 6 [business-tool]: card and run exit 0
+ok   Test 6 [business-tool]: three Brain calls captured (not vacuous)
+ok   Test 6 [business-tool]: every captured query is an approved phrase
+ok   Test 6 [business-tool]: no captured argument shares a 4-word run with the sentence
+ok   Test 6 [business-tool]: the sentence is not in the card or run output
+ok   Test 6 [local-service]: card and run exit 0
+ok   Test 6 [local-service]: three Brain calls captured (not vacuous)
+ok   Test 6 [local-service]: every captured query is an approved phrase
+ok   Test 6 [local-service]: no captured argument shares a 4-word run with the sentence
+ok   Test 6 [local-service]: the sentence is not in the card or run output
+ok   Test 7: dead Brain, run exits 0
+ok   Test 7: every Brain cell is empty with a typed reason
+ok   Test 7: inside the budget
+ok   Test 8: unknown subcommand exits 1 with a usage line
+ok   Test 8: missing --sprouts exits 1
+ok   Test 8: no command exits 1
+ok   Test 8: unreadable phrase file exits 2 invalid
+ok   Test 9: script exists
+ok   Test 9: no room-db require
+ok   Test 9: no em dash or en dash
+ok   Test 9: file writes limited to the pending record helper
+ok   Test 9: this test holds no em dash or en dash
+test-389-seed-egress: 55 passed, 0 failed
+>>> neighbour: tests/test-389-seed-egress.cjs: PASSED
+
+--- neighbour: tests/test-400-description-budget.cjs ---
+ok: B3 the fixture names base_commit c1e496ae8
+ok: B1 no description grows against the base or tests/fixtures/400/description-bytes-additions.json; file set = base + additions; base total not above the base total
+ok: B2 no description holds a job sentence marker
+
+260 files; 3 passed, 0 failed
+>>> neighbour: tests/test-400-description-budget.cjs: PASSED
+
+--- neighbour: tests/test-larry-skill.cjs ---
+ok: the skill equals the generator output
+ok: the skill declares no tool grant
+ok: the skill contains no terminal machinery or reference pointers
+ok: the Desktop contract declares the room workflow and carries the shared identity
+ok: the agent voice, closing rule, voice guidance and checklist appear in order
+    measured: 16417 B
+ok: the skill stays within its 16,500-byte ceiling
+test-larry-skill: 6 passed, 0 failed
+>>> neighbour: tests/test-larry-skill.cjs: PASSED
+
+--- neighbour: tests/test-403-omit-claudemd.cjs ---
+ok: L1 listed agents hold the key in the required position
+ok: L2 unlisted agents do not hold the key
+ok: L3 position mutations are detected
+ok: L4 new files have no long dash characters
+ok: L5 ledger evidence records the bounded K5 scratch delta
+>>> neighbour: tests/test-403-omit-claudemd.cjs: PASSED
+
+--- neighbour: tests/test-401-tool-grants.cjs ---
+ok: G1 rule G1: the host-read set of each file equals the fixture
+ok: G2 rule G2: the pending set of each file equals the fixture
+ok: G3 fixture totals equal the pinned constants; no fixture entry matches PB; no pending agent
+ok: G4 no file holds both keys; the pending key is not a host field; the host field list is the documented 20
+ok: G5 idempotence on disk: both codemods leave each command unchanged
+ok: G6 idempotence in memory: f(f(t)) equals f(t) for each command and each codemod
+ok: G7 mutation arms of the CLI
+test-401-tool-grants: 7 passed, 0 failed
+>>> neighbour: tests/test-401-tool-grants.cjs: PASSED
+
+--- neighbour: tests/test-359-prose-budget.cjs ---
+test-359-prose-budget
+  example: Your call: A | B | What if C
+       LARRY: 955 -> 1172 (+217)
+       SKILL: 232 -> 340 (+108)
+       DOCTRINE: 874 -> 877 (+3)
+       MCP: 1995 -> 2000 (+5)
+       net: +333
+  PASS B1: net byte delta over LARRY, SKILL, DOCTRINE, MCP is at most 400 B
+  PASS B2: doctrine raw bytes under 900 with the five pinned tokens
+  PASS B3: MCP served bytes at most 2000 (host cap 2048)
+  PASS B4: the example parses as declared with 2 practical labels and a moonshot
+  PASS B4: LARRY Decision Gates span contains the example built from the parser constants
+  PASS B4: SKILL item 5 line contains the example built from the parser constants
+  PASS B4: session-start doctrine contains the example built from the parser constants
+  PASS B4: MCP instructions contains the example built from the parser constants
+  PASS B4: the word radical is on the LARRY, SKILL, DOCTRINE and MCP surfaces
+  PASS B5: 357 pinned phrases in larry-extended and the gate-native-fire window
+  PASS B5: SKILL item 5 is one line with its prefix and its SEED-021 clause
+  PASS B5: Post-Gate Handoff span is byte-untouched
+  PASS B5: larry-extended outside the Decision Gates span is byte-untouched
+  PASS B5: SKILL outside item 5 is byte-untouched (Voice Signature residual kept)
+  PASS B5: session-start outside the doctrine line is byte-untouched
+  PASS B5: MCP persona, THEO and BOUNDARIES lines are byte-untouched and BOUNDARIES is last
+  PASS B6: no MARK_GLYPHS character inside the example or the added rule text
+  PASS B6: no em-dash or en-dash in the four prose files or this test
+
+  18 passed, 0 failed
+>>> neighbour: tests/test-359-prose-budget.cjs: PASSED
+
+--- neighbour: tests/test-369-writer-inventory.cjs ---
+test-369-writer-inventory (CHG369-04, D-18)
+(node:165064) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok N1 insertNode: wide through the write door, upsert logged, rollback logs nothing
+  ok N1 insertNode: mid schema, 3-column branch (raw handle, installer run) logs an upsert
+  ok N1 insertNode: mid schema through the write door (migrated) logs an upsert
+  ok N1 insertNode: legacy schema, 3-column branch (raw handle, installer run) logs an upsert
+  ok N1 insertNode: legacy schema through the write door (migrated) logs an upsert
+  ok N2 logEvent via navigation.logMemoryEvent: the memory_event node IS logged; rollback logs nothing
+  ok N3 rs-sqlite-mirror writeDiscovery (bulk exclusion): every node it writes is logged
+  ok N4 spine _emitWithOperatorEdge: INSERT OR IGNORE operator nodes log on insert, nothing when ignored
+  ok N5 room-birth drainBirthGateAnswers: INSERT OR IGNORE anchors log on insert, nothing when ignored; rollback logs nothing
+  ok U1 promoteNodeStatus: direct, via confirmNode (the gate_answer path), under withRoomTx, and composed in a rolled back tx
+  ok U2 writeDomainNode: the taxonomy UPDATE logs a second upsert; rollback logs nothing
+  ok U3 writeFrameNode: the taxonomy UPDATE logs a second upsert; rollback logs nothing
+  ok U4 persistAbstractionLevel: the properties UPDATE logs exactly one upsert; rollback logs nothing
+  ok U5 writeGrantRubricGraph: criterion node insert plus confirm UPDATE both log; rollback logs nothing
+  ok U6 room-birth writeSectionNodes: insert plus review_status UPDATE both log; rollback logs nothing
+  ok U7 verb-dispatch dispatchVerb: the handled-at UPDATE on the breakthrough node logs; rollback logs nothing
+  ok U8 scanner surfaceBreakthrough: the surfaced UPDATE on the breakthrough node logs; rollback logs nothing
+  ok U10 writeClaimNode version close: a changed re-file of a confirmed claim closes the old version (UPDATE logged); rollback logs nothing
+  ok E1 writeEdge: wide (review_status column) and base-edges (4-column) variants both log; rollback logs nothing
+  ok E2 ingestion storeBrainSuggestions: INSERT OR IGNORE edge logs on insert, nothing when ignored; composes badly by design
+  ok E3 graph-ops persistDecisionEdge and indexOpportunity (open-use-close): edges and the opportunity node log
+  ok E4 lazygraph-ops: indexArtifact and each of the ten edge creators log an edge upsert; one rollback arm over all
+  ok D1 rebuildGraph (clearIndexerOwnedRows): deletes logged then re-created rows upserted; rollback logs nothing
+  ok D2 typed-entity purgeLegacySelfReferentialEntities: node and edge deletes logged; owns its BEGIN
+  ok D3 rs-engine writeReverseSalientEdges: the second run deletes the prior REVERSE_SALIENT edge (logged) then re-upserts
+  ok D4 rs-sqlite-mirror buildRollbackSql: the returned rollback SQL deletes edges then nodes, all logged
+  ok D5 eureka-portfolio-calibrate deleteThings: the hold-out DELETEs on nodes and edges are logged
+  ok exclusion: writes to excluded non-graph tables (facts, assumptions) log nothing; triggers target only nodes and edges
+  ok M1 phase-109 rebuild: a write-door open of a legacy room reinstalls all six triggers and keeps the feed working
+    scan: 1422 files, 63 mutation statements, 0 unlisted mutation sites
+    scan: scripts/check-substrate.cjs RE_RAW_WRITE would miss 4 of the 63 code hits (INSERT OR IGNORE, REPLACE INTO, quoted names; Pitfall 8, advisory)
+  ok scan: live wide-regex scan of lib, scripts, bin and hooks matches the inventory per file; 0 unlisted mutation sites
+  ok coverage: every inventory row has a covered_by, and every in-process claim names a scenario this run drove
+
+row | function | log rows | rollback | result
+N1 | insertNode (wide, mid, legacy) | 1 | rows inside tx: 1, after: 0 | ok
+N2 | logEvent | 1 | rows inside tx: 1, after: 0 | ok
+N3 | writeDiscovery | 7 | n/a: opens its own handle | ok
+N4 | _emitWithOperatorEdge | 4 | n/a: opens its own handle | ok | second drive: 0 rows (operator nodes ignored)
+N5 | drainBirthGateAnswers | 3 | rows inside tx: 3, after: 0 | ok | second drive: 0 rows (anchor and stub ignored)
+U1 | promoteNodeStatus | 2 | rows inside tx: 2, after: 0 | ok (direct, confirmNode, withRoomTx)
+U2 | writeDomainNode | 2 | rows inside tx: 2, after: 0 | ok
+U3 | writeFrameNode | 2 | rows inside tx: 2, after: 0 | ok
+U4 | persistAbstractionLevel | 1 | rows inside tx: 1, after: 0 | ok
+U5 | writeGrantRubricGraph | 5 | rows inside tx: 5, after: 0 | ok
+U6 | writeSectionNodes | 2 | rows inside tx: 2, after: 0 | ok
+U7 | dispatchVerb | 2 | rows inside tx: 2, after: 0 | ok (Confirm, File as decision)
+U8 | surfaceBreakthrough | 2 | rows inside tx: 2, after: 0 | ok
+U10 | writeClaimNode (version close) | 2 | rows inside tx: 2, after: 0 | ok
+E1 | writeEdge (wide, base-edges) | 1 | rows inside tx: 1, after: 0 | ok (wide and base-edges)
+E2 | storeBrainSuggestions | 3 | n/a: owns an unconditional BEGIN (fails closed in an outer tx) | ok | second drive: 0 rows (edge ignored)
+E3 | persistDecisionEdge, indexOpportunity | 4 | n/a: open-use-close own handle | ok
+E4 | indexArtifact + 10 edge creators | 13 | rows inside tx: 12, after: 0 | ok (11 statements)
+D1 | rebuildGraph | 9 | rows inside tx: 12, after: 0 | ok
+D2 | purgeLegacySelfReferentialEntities | 2 | n/a: owns an unconditional BEGIN (fails closed in an outer tx) | ok
+D3 | writeReverseSalientEdges | 4 | n/a: opens its own handle | ok
+D4 | buildRollbackSql (via writeDiscovery) | 6 | n/a: returned SQL, run on the test handle | ok
+D5 | deleteThings (scratch copy only) | 2 | n/a: opens its own handle and owns its BEGIN | ok
+M1 | runPhase109NodesProvenance rebuild | 1 | - | ok (triggers reinstalled)
+(not driven in-process here: U9, E5, E6, P1, R1, X1)
+
+PASS=31 FAIL=0
+>>> neighbour: tests/test-369-writer-inventory.cjs: PASSED
+
+--- neighbour: tests/test-369-gate-raised.cjs ---
+(node:166700) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+rooms: room-x, room-y, room-bad; seeded claims: claim:fixture-369-room-x-0:c4d8539c8643a767b3ad4f21112af0d8, claim:fixture-369-room-x-1:a690c06ce539f3e35dc867e16df1cec0
+  PASS 1 a gate raised in a Claude Code shaped stdio process is listed by a daemon session bound to the same room
+  PASS 2 the raw gate_raised row carries no session identity and no ledger key
+  PASS 3 gate_list with a gate_id reads open with the contract; a never-minted id reads unknown
+  PASS 4 the CLI answers the gate: it leaves the list and reads answered with the recorded answer; no close row
+  PASS 5 a chain-shaped mint and a research-shaped mint are both listed; a take without an answer closes one
+  PASS 6 a gate minted 31 minutes ago is not listed and reads expired
+  PASS 7 an unbound CLI session and a binding card write no gate_raised row in any room
+  PASS 8 an elicitation gate answered inline leaves a raise row and a close row and is not listed
+  PASS 9 a malformed memory_event row aborts nothing; an unopenable room answers lookup_failed, never unknown
+  PASS 11 gate_list lists at most 50 items, oldest first, every string field within its cap
+  PASS 10 ledger contract: two parameters, one non-comment delete, throwing observers change nothing
+
+PASS: 11 passed, 0 failed
+>>> neighbour: tests/test-369-gate-raised.cjs: PASSED
+
+--- neighbour: tests/test-369-gate-mirror.cjs ---
+(node:168410) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+rooms: room-x, room-y; seeded claims: claim:fixture-369-room-x-0:c4d8539c8643a767b3ad4f21112af0d8, claim:fixture-369-room-x-1:565645039399fecaad5579c7763a0ad0, claim:fixture-369-room-x-2:aaab436bba36d1fb2a8b5c9edd4a9539
+  PASS 1 mirror_of mints a different gate whose card is the room's record; refusals are typed
+  PASS 2 answering the mirror writes its decision node and the source anchor in ONE transaction
+  PASS 3 the owner answering afterwards replays answered_elsewhere; 3b an owner approve is not stale_subject
+  PASS 4 the owner answers first: the mirror answer replays answered_elsewhere and writes no decision node
+  PASS 5 a stranger is refused session_mismatch and the owner can still answer; a second mirror replays
+  PASS 6 a halted step resumes exactly once with the recorded answer
+  PASS 7 the mirror keeps the source approving ids: approve with a non-approving option is refused
+  PASS 8 a chain halt framework handle rides to the mirror decision node
+  PASS 9 static: the anchor and source-state reads precede the first write inside the transaction; the ledger is untouched
+  PASS dash guard: this file holds no em-dash or en-dash
+
+PASS=10 FAIL=0
+>>> neighbour: tests/test-369-gate-mirror.cjs: PASSED
+
+--- neighbour: tests/test-369-gate-mirror-shell.cjs ---
+(node:170272) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+rooms: room-x, room-y; seeded claims: 8
+  PASS 1 a gate raised by the CLI process is listed once for the bound room, marked raised_elsewhere; the shell's own gate is listed once
+  PASS 2 readGate on a raised gate raises ONE mirror on the browser session; the page-facing id is the source id; no key or ledger id leaks
+  PASS 3 approveDecision answers the mirror through the nonce-bound path; the room records one decision; the owner replays answered_elsewhere
+  PASS 4 gap 2: after a shell restart an old gate id reads answered from the room; expired reads gate_expired; a never-seen id reads unknown_gate
+  PASS 5 WR-06: a lookup failure keeps the records and offers a retry; the list says raised_unavailable; a replay_lookup_failed answer keeps the gate
+  PASS 6 WR-03: an approve naming Hold or a reject naming approve is verdict_chosen_mismatch before any MCP call; the nonce stays usable; approving is declared
+  PASS 7 a second browser session whose mirror outlived the first answer reads replayed and answered_elsewhere and writes nothing new
+  PASS 7b a mirror whose source was answered or closed elsewhere leaves the list and the session's records; opening it then reads the recorded answer
+  PASS 8 the agent principal cannot reach readGate or listOpenGates; one nonces.issue and one gateAnswer call site
+  PASS 9 dash guard: this test file carries no long dash
+PASS=10 FAIL=0
+>>> neighbour: tests/test-369-gate-mirror-shell.cjs: PASSED
+
+--- neighbour: tests/test-198-chokepoint-guard.test.cjs ---
+  ok - graph.cjs requires navigation.cjs
+  ok - graph.cjs has zero sqlite/room.db/new Database tokens
+  ok - graph.cjs never calls db.prepare directly (all graph-store access delegates through navigation.cjs)
+(node:170709) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok - graph_write delegates the SAME db handle to navigation.writeEdge (chokepoint)
+  ok - graph_write never touches db.prepare directly (chokepoint discipline)
+  ok - graph_write result comes from navigation.writeEdge, not a second writer
+  ok - memory_event delegates the SAME db handle to navigation.logMemoryEvent (chokepoint)
+  ok - memory_event always logs the closed 'mcp_client_event_logged' type (never a caller-picked internal type)
+  ok - memory_event never touches db.prepare directly (chokepoint discipline)
+  ok - memory_event result comes from navigation.logMemoryEvent, not a second writer
+  ok - a real graph-store handle opens through navigation.openRoomDbForCaller once the db exists
+  ok - a real graph_write through the chokepoint returns ok:true
+  ok - the edge actually landed in the graph store (real write, not a mock)
+  ok - a real memory_event through the chokepoint returns ok:true
+  ok - the memory_event node actually landed in the graph store (real write, not a mock)
+  ok - BYPASS_EDGE_TYPE is genuinely outside the chokepoint vocabulary (test fixture sanity)
+  ok - a write attempted around the chokepoint's governed edge vocabulary is REJECTED
+  ok - the rejected bypass edge did NOT land in the graph store
+PASS: test-198-chokepoint-guard (18 assertions -- graph_write/memory_event route exclusively through navigation.cjs; a chokepoint-vocabulary bypass is rejected; a poisoned db handle proves graph.cjs never opens the graph store directly)
+>>> neighbour: tests/test-198-chokepoint-guard.test.cjs: PASSED
+
+--- neighbour: tests/test-271-plugin-path-anchoring.cjs ---
+
+Arm 1: bare backticked citation is detected
+  PASS: bare citation yields exactly 1 violation (got 1)
+  PASS: violation is reported at line 3 (got 3)
+  PASS: violation carries the matched token verbatim
+
+Arm 2: ${CLAUDE_PLUGIN_ROOT}/ anchored citation is clean
+  PASS: short-anchored citation yields 0 violations (got 0)
+  PASS: short-anchored citation is still COUNTED as a site (got 1)
+
+Arm 3: fail-closed long anchor is clean
+  PASS: long-anchored citation yields 0 violations (got 0)
+  PASS: long-anchored citation is still COUNTED as a site (got 1)
+
+Arm 4: a reasoned allowlist entry suppresses the violation
+  PASS: without an allowlist the site is a violation (got 1)
+  PASS: with a matching allowlist entry the site is suppressed (got 0)
+  PASS: the suppressed site is reported under allowlisted, never dropped from the scan
+  PASS: a non-matching allowlist pattern does NOT suppress (got 1)
+
+Arm 5: an allowlist entry with no written reason is rejected
+  PASS: reason: "" throws
+  PASS: a whitespace-only reason throws (an empty reason cannot be laundered through a space)
+  PASS: a missing reason key throws
+  PASS: a properly reasoned entry is accepted (the validator is not a blanket reject)
+
+Arm 6: a permission matcher contributes 0 to the advisory scripts tier
+  PASS: a permission matcher yields 0 advisory sites (got 0)
+  PASS: the exclusion is COUNTED and therefore visible (got 1)
+  PASS: a real invocation alongside a matcher still counts (got 1)
+  PASS: the matcher on line 4 is still excluded (got 1)
+
+19 passed, 0 failed
+>>> neighbour: tests/test-271-plugin-path-anchoring.cjs: PASSED
+
+--- neighbour: tests/test-274-script-invocation-anchoring.cjs ---
+
+Arm 1: bare node invocation is detected, anchored:false
+  PASS: bare invocation yields exactly 1 site (got 1)
+  PASS: the bare site classifies anchored:false (got false)
+  PASS: the site is reported at line 3 (got 3)
+
+Arm 2: widened verb set (python3, sh, npx) is matched, not just bash/node
+  PASS: python3/sh/npx all register as sites (got 3, expected 3)
+  PASS: the python3 site captures the script name without the {type} placeholder argument
+  PASS: all three widened-verb sites classify anchored:false (none are prefixed)
+
+Arm 3: ${CLAUDE_PLUGIN_ROOT}/ anchored invocation is clean
+  PASS: short-anchored invocation yields 0 violations (got 0)
+  PASS: short-anchored invocation is still COUNTED as a site (got 1)
+
+Arm 4: fail-closed long anchor is clean
+  PASS: long-anchored invocation yields 0 violations (got 0)
+  PASS: long-anchored invocation is still COUNTED as a site (got 1)
+
+Arm 5: ./scripts/ cwd-relative fallback is detected, anchored:false
+  PASS: ./scripts/ line is detected as a site (got 1)
+  PASS: the ./scripts/ site classifies anchored:false (a dot-slash prefix is not a plugin-root anchor)
+
+Arm 6: a reasoned SCRIPT_ALLOWLIST entry suppresses the violation
+  PASS: without an allowlist entry the site is a violation (got 1)
+  PASS: with a matching SCRIPT_ALLOWLIST entry the site is suppressed (got 0)
+  PASS: the suppressed site is reported under allowlisted, never dropped from the scan
+  PASS: an allowlist entry with reason: "" throws (validateAllowlist reused unmodified)
+
+Arm 7: target-existence tagging (OK vs MISSING-TARGET)
+  PASS: an existing script classifies target:OK (got OK)
+  PASS: a dangling script classifies target:MISSING-TARGET (got MISSING-TARGET)
+
+Arm 8: permission-matcher exclusion holds for the widened verb set
+  PASS: the matcher line is excluded, the real invocation on line 7 still counts (got 1 site)
+  PASS: the permission-matcher exclusion is counted (got 1)
+
+20 passed, 0 failed
+>>> neighbour: tests/test-274-script-invocation-anchoring.cjs: PASSED
+
+--- neighbour: tests/test-267-mcpv2-prompts.cjs ---
+(node:170735) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS: prompts/list advertises 9 prompts
+PASS: prompts/list includes bind-room
+PASS: bind-room advertises its description
+PASS: bind-room advertises a title
+PASS: prompts/list includes status
+PASS: status advertises its description
+PASS: status advertises a title
+PASS: prompts/list includes act
+PASS: act advertises its description
+PASS: act advertises a title
+PASS: bind-room takes no arguments
+PASS: status takes no arguments
+PASS: act takes exactly one optional argument goal
+PASS: act goal argument carries its description
+PASS: no prompt advertises arguments named description or arguments
+PASS: prompts/get succeeds for file-meeting
+PASS: prompts/get succeeds for analyze-room
+PASS: prompts/get succeeds for grade-venture
+PASS: prompts/get succeeds for run-methodology
+PASS: prompts/get succeeds for suggest-next
+PASS: prompts/get succeeds for reason-section
+PASS: prompts/get succeeds for bind-room
+PASS: prompts/get succeeds for status
+PASS: prompts/get succeeds for act
+PASS: act with a goal embeds it as the first line of its message
+PASS: act without a goal carries no Goal: line
+
+PASS=26 FAIL=0
+>>> neighbour: tests/test-267-mcpv2-prompts.cjs: PASSED
+
+--- neighbour: tests/test-270-tool-schema-budget.cjs ---
+Phase 270-06 (MEMOP-10): tool-schema token baseline, measured not assumed
+  ok - harness reached real data
+  ok - the measured surface matches the recorded AFTER toolCount
+  ok - the measured totalBytes is within 10 percent of the recorded AFTER
+  ok - router tools and atomic tools are accounted separately
+  ok - the phase's token effect is stated as a measured delta
+
+budget: 77 tools, 39157 desc bytes, 54929 schema bytes, 94086 total, ~23522 approx tokens (router 9 / atomic 68)
+delta 270-06 -> 412-15: toolCount +41 (113.89%), totalBytes +65417 (228.18%), approxTokens +16355 (228.2%)
+
+5 passed, 0 failed
+>>> neighbour: tests/test-270-tool-schema-budget.cjs: PASSED
+
+--- neighbour: tests/test-384-s7-mcp-start.cjs ---
+ok   P1 tool count is 74
+ok   P1 tool names equal the golden
+ok   P1 tools/list equals the golden (name, title, description, inputSchema, outputSchema, annotations)
+ok   P2 initialize serverInfo and capabilities equal the golden
+ok   P3 registration is complete
+ok   P3 registration has no failure
+ok   P3 registered file list equals the golden (37 names)
+s7-mcp-start: ALL PASS
+>>> neighbour: tests/test-384-s7-mcp-start.cjs: PASSED
+
+--- neighbour: tests/test-366-canon-at-filing.cjs ---
+PASS: K1 filing ok
+PASS: K1 canon_handle is the canon name
+PASS: K1 one framework node and one USES_FRAMEWORK edge
+PASS: K1 edge runs from the filed node to the framework node
+PASS: K1 canon_edge reports ok
+PASS: K1b a second artifact reuses the framework node, adds one edge
+PASS: K2 methodology resolves through the registry
+PASS: K3 non-canon: filing ok, canon_handle null, canon_via null
+PASS: K3 non-canon writes no framework node or edge
+PASS: K3 no frontmatter: canon_handle null, no write
+PASS: K4 a throwing writer does not throw out of the filing
+PASS: K4 filing still ok, canon_edge reports the failure
+PASS: K4 the filed file and reasoning node still exist
+PASS: K4b a not-ok writer is reported, filing ok
+PASS: K5 edge_rows_missing_endpoint is 7, and all 7 are filed_artifact links to an Artifact node not yet indexed
+(node:171010) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS: K6 rebuild succeeds
+PASS: K6 one framework node and one USES_FRAMEWORK edge for the canon artifact
+PASS: K6 edge source is the Artifact node, target the framework node
+PASS: K7 second rebuild leaves the same counts (idempotent)
+PASS: K7 node type counts identical across rebuilds
+PASS: K7 no dangling edge endpoints
+PASS: K8 Artifact and Section counts are the fixture counts
+PASS: K8 BELONGS_TO count unchanged (one per artifact)
+PASS: K9 no resolvable artifacts: zero framework nodes and edges
+PASS: zero network attempts
+--- test-366-canon-at-filing ---
+PASS: 25 FAIL: 0
+>>> neighbour: tests/test-366-canon-at-filing.cjs: PASSED
+
+--- neighbour: tests/test-250-doctrine-fence.cjs ---
+TAP version 13
+# Subtest: Doctrine fence: zero silent-fallback / never-mention-failures hits in skills/, commands/, agents/, dist/
+ok 1 - Doctrine fence: zero silent-fallback / never-mention-failures hits in skills/, commands/, agents/, dist/
+  ---
+  duration_ms: 50.786532
+  type: 'test'
+  ...
+# Subtest: Doctrine fence (252-03 extension): zero doctrine-phrase hits in the living-docs set
+ok 2 - Doctrine fence (252-03 extension): zero doctrine-phrase hits in the living-docs set
+  ---
+  duration_ms: 3.369232
+  type: 'test'
+  ...
+# Subtest: Doctrine fence self-check: living-docs list carries zero historical-exclusion paths
+ok 3 - Doctrine fence self-check: living-docs list carries zero historical-exclusion paths
+  ---
+  duration_ms: 0.459228
+  type: 'test'
+  ...
+# Subtest: Doctrine fence self-check: the pattern list is exactly the closed four-pattern set (250-01 two + 252-03 two, no further widening)
+ok 4 - Doctrine fence self-check: the pattern list is exactly the closed four-pattern set (250-01 two + 252-03 two, no further widening)
+  ---
+  duration_ms: 0.083871
+  type: 'test'
+  ...
+# Subtest: T-252-09 canary: MINDRIAN-CANON.md cold-start paragraph is renamed, not amended (positive)
+ok 5 - T-252-09 canary: MINDRIAN-CANON.md cold-start paragraph is renamed, not amended (positive)
+  ---
+  duration_ms: 0.509368
+  type: 'test'
+  ...
+# Subtest: T-252-09 canary: MINDRIAN-CANON.md cold-start paragraph carries zero Tier-0/fallback framing (negative, reverts red)
+ok 6 - T-252-09 canary: MINDRIAN-CANON.md cold-start paragraph carries zero Tier-0/fallback framing (negative, reverts red)
+  ---
+  duration_ms: 0.392864
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 64.254389
+>>> neighbour: tests/test-250-doctrine-fence.cjs: PASSED
+
+--- neighbour: tests/test-400-domain-gate.cjs ---
+(node:171030) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok - G1 normalizeOptions accepts exactly the stage-1 or the stage-2 id set in any order and replaces labels and header
+  ok - G2 answerFor maps each option id to its domain or to stage 2; two ids or an unknown id give nothing
+  ok - G3 the three rungs render both stages with the fixed header and labels, at most 4 options, and the same normalized answer
+MCP_FIRST_DEPRECATED_ACTIVE_WRITE session=null room=room
+  ok - G4 card rung: gate_render kind cause_effect_domain with the 4 stage-1 ids, then approve ce-trained, writes complicated with the decision node id
+MCP_FIRST_DEPRECATED_ACTIVE_WRITE session=null room=room
+MCP_FIRST_DEPRECATED_ACTIVE_WRITE session=null room=room
+  ok - G5 stage-1 ce-nobody writes nothing and names stage 2; a stage-2 card answered ce-act writes chaotic
+MCP_FIRST_DEPRECATED_ACTIVE_WRITE session=null room=room
+MCP_FIRST_DEPRECATED_ACTIVE_WRITE session=null room=room
+MCP_FIRST_DEPRECATED_ACTIVE_WRITE session=null room=room
+MCP_FIRST_DEPRECATED_ACTIVE_WRITE session=null room=room
+  ok - G6 reject and defer on either stage write no identity key
+  ok - G7 caller options outside the two id sets are refused bad_cause_effect_options and no gate is minted
+MCP_FIRST_DEPRECATED_ACTIVE_WRITE session=null room=room
+MCP_FIRST_DEPRECATED_ACTIVE_WRITE session=null room=room
+MCP_FIRST_DEPRECATED_ACTIVE_WRITE session=null room=room
+  ok - G8 a general card and a strategy_goal card carry no cause_effect key; the gate.cjs change deletes no line
+MCP_FIRST_DEPRECATED_ACTIVE_WRITE session=null room=room
+  ok - G11 IN-06 an approve with no minted decision node id says cause_effect no_decision_node and stores nothing
+MCP_FIRST_DEPRECATED_ACTIVE_WRITE session=null room=room
+  ok - G10 WR-07 on a host with elicitation, a cause_effect_domain card skips the inline rung; gate_answer approve stores the domain
+  ok - G9 the card is a kind of the existing tools: the same tool names register, and the shape check names no new surface
+test-400-domain-gate: 11 legs passed, 0 failed
+>>> neighbour: tests/test-400-domain-gate.cjs: PASSED
+
+--- Theo readers: pin ---
+test-tr-pin:
+  ok - M1: the committed and the fixture pin pass the schema; 11 broken pins fail
+  ok - M2: pinDigest equals a digest computed by hand outside JavaScript
+  ok - M8b: an absent mapped_by is valid for the gate only and the digest is still checked
+  ok - M9: check warns about a new recipe status and names Section 16
+  ok - M3: --check passes under the net guard, opens no socket and never loads brain-client
+  ok - M4: 8 degraded pin reads write no file and exit 4; a clean read writes the pin
+  ok - M5: every recipe sidecar id is in the pin; an id outside it fails --check
+  ok - M6: the committed pin user_job_ids equal JOB_VOCABULARY (20 jobs)
+  ok - M7: the pin carries names and ids only (key allowlist; no Theo text field reaches it)
+  ok - M8: doctor point theo-method-pin warns on absent, --check failure, vocabulary drift and a newer live build; ok otherwise
+
+10 checks passed.
+>>> Theo readers: pin: PASSED
+
+--- Theo readers: readers ---
+TAP version 13
+# Subtest: R1: callTool without opts sends the same fetch arguments as before
+ok 1 - R1: callTool without opts sends the same fetch arguments as before
+  ---
+  duration_ms: 68.228777
+  type: 'test'
+  ...
+# Subtest: R2: the signal aborts the tools/call fetch and no retry follows
+ok 2 - R2: the signal aborts the tools/call fetch and no retry follows
+  ---
+  duration_ms: 46.123485
+  type: 'test'
+  ...
+# Subtest: R3: single flight per key
+ok 3 - R3: single flight per key
+  ---
+  duration_ms: 64.429922
+  type: 'test'
+  ...
+# Subtest: R4: the cache key holds the origin
+ok 4 - R4: the cache key holds the origin
+  ---
+  duration_ms: 1.341753
+  type: 'test'
+  ...
+# Subtest: R5: only clean answers are stored
+ok 5 - R5: only clean answers are stored
+  ---
+  duration_ms: 6.583006
+  type: 'test'
+  ...
+# Subtest: R5c: malformed tool answers are refused, uncached, and retried on the next read
+ok 6 - R5c: malformed tool answers are refused, uncached, and retried on the next read
+  ---
+  duration_ms: 6.492811
+  type: 'test'
+  ...
+# Subtest: R7c: direct brain_ask with the shim-only field is classified method_view_refused, sent and disclosed (log-only, 261215-q02)
+ok 7 - R7c: direct brain_ask with the shim-only field is classified method_view_refused, sent and disclosed (log-only, 261215-q02)
+  ---
+  duration_ms: 2.199621
+  type: 'test'
+  ...
+# Subtest: R5b: the cache holds at most 64 keys, oldest out
+ok 8 - R5b: the cache holds at most 64 keys, oldest out
+  ---
+  duration_ms: 0.253447
+  type: 'test'
+  ...
+# Subtest: R6: a late clean answer fills the cache
+ok 9 - R6: a late clean answer fills the cache
+  ---
+  duration_ms: 61.630555
+  type: 'test'
+  ...
+# Subtest: R7: a local refusal sends nothing
+ok 10 - R7: a local refusal sends nothing
+  ---
+  duration_ms: 0.644936
+  type: 'test'
+  ...
+# Subtest: R7b: names are mapped to the stored canonical spelling before the call
+ok 11 - R7b: names are mapped to the stored canonical spelling before the call
+  ---
+  duration_ms: 3.298653
+  type: 'test'
+  ...
+# Subtest: R8: each classification arm; refusals: [] is served
+ok 12 - R8: each classification arm; refusals: [] is served
+  ---
+  duration_ms: 0.64072
+  type: 'test'
+  ...
+# Subtest: R9: the caller wait resolves by its timer while a session init hangs
+ok 13 - R9: the caller wait resolves by its timer while a session init hangs
+  ---
+  duration_ms: 41.593899
+  type: 'test'
+  ...
+# Subtest: R10: cacheOnly on a miss sends nothing and returns not_served
+ok 14 - R10: cacheOnly on a miss sends nothing and returns not_served
+  ---
+  duration_ms: 42.390995
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 351.550954
+>>> Theo readers: readers: PASSED
+
+--- Theo readers: context ---
+TAP version 13
+# Subtest: C1: named keys only, a canary in an unnamed key never passes
+ok 1 - C1: named keys only, a canary in an unnamed key never passes
+  ---
+  duration_ms: 24.510787
+  type: 'test'
+  ...
+# Subtest: C2: the 4 renderings equal the goldens in key order, each with its say array
+ok 2 - C2: the 4 renderings equal the goldens in key order, each with its say array
+  ---
+  duration_ms: 2.101909
+  type: 'test'
+  ...
+# Subtest: C3: no digit in a word field
+ok 3 - C3: no digit in a word field
+  ---
+  duration_ms: 3.492886
+  type: 'test'
+  ...
+# Subtest: C4: the never-show list
+ok 4 - C4: the never-show list
+  ---
+  duration_ms: 1.333412
+  type: 'test'
+  ...
+# Subtest: C5: states A and B never in one rendering
+ok 5 - C5: states A and B never in one rendering
+  ---
+  duration_ms: 1.058334
+  type: 'test'
+  ...
+# Subtest: C6: caps and the drop order
+ok 6 - C6: caps and the drop order
+  ---
+  duration_ms: 3.375375
+  type: 'test'
+  ...
+# Subtest: C6b: multibyte recipe titles that exceed the cap return a bounded unavailable view
+ok 7 - C6b: multibyte recipe titles that exceed the cap return a bounded unavailable view
+  ---
+  duration_ms: 2.200355
+  type: 'test'
+  ...
+# Subtest: C7c: renamed and ambiguous live recipe titles cannot produce an unrecordable offer
+ok 8 - C7c: renamed and ambiguous live recipe titles cannot produce an unrecordable offer
+  ---
+  duration_ms: 2.510723
+  type: 'test'
+  ...
+# Subtest: C7d: a changed recipe step omits warnings and claims for the old method
+ok 9 - C7d: a changed recipe step omits warnings and claims for the old method
+  ---
+  duration_ms: 1.35367
+  type: 'test'
+  ...
+# Subtest: C7b: a refused sole recipe becomes unavailable after narrowing
+ok 10 - C7b: a refused sole recipe becomes unavailable after narrowing
+  ---
+  duration_ms: 0.587555
+  type: 'test'
+  ...
+# Subtest: C7: CANARY_RE hits and misses (10 each)
+ok 11 - C7: CANARY_RE hits and misses (10 each)
+  ---
+  duration_ms: 1.087023
+  type: 'test'
+  ...
+# Subtest: C8: the selector order equals the theo_find_job order for all 20 job ids
+ok 12 - C8: the selector order equals the theo_find_job order for all 20 job ids
+  ---
+  duration_ms: 0.628529
+  type: 'test'
+  ...
+# Subtest: C9: a variant only with problem type source signal
+ok 13 - C9: a variant only with problem type source signal
+  ---
+  duration_ms: 0.492777
+  type: 'test'
+  ...
+# Subtest: C10: the warning rule 11.2 on a 6-row fixture
+ok 14 - C10: the warning rule 11.2 on a 6-row fixture
+  ---
+  duration_ms: 0.234197
+  type: 'test'
+  ...
+# Subtest: C11: the four how_to texts and their bytes equal Section 15
+ok 15 - C11: the four how_to texts and their bytes equal Section 15
+  ---
+  duration_ms: 0.169117
+  type: 'test'
+  ...
+# Subtest: C12: howToFor
+ok 16 - C12: howToFor
+  ---
+  duration_ms: 0.104862
+  type: 'test'
+  ...
+# Subtest: C13: the reader re-exports resolve; no chain and no method_view give null; the pull side is filled behind the gate
+ok 17 - C13: the reader re-exports resolve; no chain and no method_view give null; the pull side is filled behind the gate
+  ---
+  duration_ms: 2.811651
+  type: 'test'
+  ...
+# Subtest: C14: composeSayLines, line by line
+ok 18 - C14: composeSayLines, line by line
+  ---
+  duration_ms: 0.355192
+  type: 'test'
+  ...
+# Subtest: C15: no voiced string outside say; every source phrase used is in say
+ok 19 - C15: no voiced string outside say; every source phrase used is in say
+  ---
+  duration_ms: 1.498221
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 60.948129
+>>> Theo readers: context: PASSED
+
+--- Theo readers: shim ---
+  ok  A7 (257 Arm 7): chain ok with a pinned first framework attaches the framework view, status served
+  ok  H1: chain empty or unreachable and no method_view: no key and no method read
+  ok  H2: a stub without method tools gives a byte-identical envelope
+  ok  H3: brainRoute, rs-chain-feeder and part8-split-route make zero method reads (CTO-2)
+  ok  H4: method_view depth full gives view full under 6,500 B
+  ok  H5: method_view on the unreachable branch gives status unavailable
+  ok  H6: method_view on a would-be egress_blocked question: sent and disclosed, key attached (log-only, 261215-q02)
+  ok  H7: method_view on chain empty and on the incumbent reply
+  ok  H8: an unknown name gives unknown_name with choices and no method read
+  ok  H8b: a recipe asked by its slug or id spelling resolves to the pinned title (P8 live run 9)
+  ok  H9: the hook verdict with method_view equals the verdict without; a bad method_view is refused by classify (log-only, 261215-q02)
+  ok  H10: pin absent and a recipe title gives no_pin; a framework name still reads
+  ok  H11: method_context is the last key on the auto and the method_view paths
+  ok  H12: every expected cold method read completes before the shim replies
+  ok  H13: the brain_ask description holds the branch Y sentence (design 8.2 text follows it); method_view is strict
+test-tr-shim: PASS
+>>> Theo readers: shim: PASSED
+
+--- Theo readers: tripwire ---
+(node:171897) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok   T3 pin present, fixture job is in JOB_VOCABULARY and in the decision-audit user_jobs
+  ok   T3 the real fixture gives one offer for its room
+  ok   T3 the bare tool name mcp__mindrian-os__suggest_next passes
+  ok   T3 duplicate pinned titles cannot resolve to a Stop offer
+  ok   T3 another room offer is ignored
+  ok   T3 a non-suggest_next result is ignored (tool name changed to brain_ask)
+  ok   T3 a tool name mcp__other_mindrian-os__suggest_next is ignored
+  ok   T3 a result over 256 KB is skipped (note field padded)
+  ok   T3 a job_id not in JOB_VOCABULARY is skipped
+  ok   T3 a job_id not in the recipe user_jobs is skipped
+  ok   T3 no pin, or a transcript without recipe_offer, gives no offer
+  ok   T3b the on-stop line sits right after ROOM_DIR is resolved, outside the room block, with process substitution
+  ok   T3b the pre-check matches the real fixture (escaped quotes) and starts the script
+  ok   T3b no recipe_offer in the transcript: no match, no node start
+  ok   T3b a transcript holding only the theo_recipe_offered event (context_assemble output), no offer: no node start
+  ok   T3b a 9 MB transcript with the offer in the last 8 MB matches (E1), and the module finds it
+  ok   T3b the real script through the line writes one row with source_path ...:stop-hook
+  ok   T3c Stop honors ownership refusal and verifies its fallback from cwd
+  ok   T5 handleStopEvent with transcript_path writes 1 row (...:close-out); a fresh isOffered is true
+  ok   T6 a hookless close-out (process note, no transcript) writes 1 row
+  ok   T7 a second Stop over the same transcript writes no second row
+  ok   T7b recordOffers with an empty list opens no door (no .mindrian/ is created)
+  ok   T7c a held write lock gives skipped and no throw; the next Stop writes the row
+  ok   T11 goal-cadence and gate-density give equal values with and without a row; the change feed lists it as a memory_event
+(node:171897) Warning: Accessing non-existent property 'findRecentChanges' of module exports inside circular dependency
+(node:171897) Warning: Accessing non-existent property 'findRecentChanges' of module exports inside circular dependency
+(node:171897) Warning: Accessing non-existent property 'findRecentChanges' of module exports inside circular dependency
+(node:171897) Warning: Accessing non-existent property 'findRecentChanges' of module exports inside circular dependency
+(node:171897) Warning: Accessing non-existent property 'findRecentChanges' of module exports inside circular dependency
+(node:171897) Warning: Accessing non-existent property 'findRecentChanges' of module exports inside circular dependency
+(node:171897) Warning: Accessing non-existent property 'findRecentChanges' of module exports inside circular dependency
+(node:171897) Warning: Accessing non-existent property 'findRecentChanges' of module exports inside circular dependency
+(node:171897) Warning: Accessing non-existent property 'findRecentChanges' of module exports inside circular dependency
+  ok   T1 a goal match offers the recipe once in one process: kind recipe_offer, 2 method reads, the process note set
+  ok   T2 the process note stops a second offer: the second pull has no recipe_offer and sends no method_recipe
+  ok   T8 no goal, or the goal explore, gives the framework view of the chain (fallback); no chain gives null and no read
+  ok   T9 a failed live read makes no offer and no note; the fallback reads only the cache: at most 2 method reads in the pull
+  ok   T9b a cache warmed with the chain first framework gives a fallback view after a failed offer, still at most 2 reads
+  ok   T10 suggest_next opens only the read-only door: room.db sha256 and the .mindrian/ file list are unchanged by an offering pull
+  ok   T12 no wire argument holds the job id or the room path
+  ok   G1 (Phase 405 OR-28) with the chain gate off, the chain offer and the method reads both send nothing: 0 calls
+  ok   T4 two real processes: A offers, the real on-stop writes 1 row (...:stop-hook), B does not offer
+  ok   T13 one offer per room and job: a row or a note for one recipe stops every other recipe for that job
+  ok   T14 a recipe offer is the one next step: next_move is the step line, the resolved move is next_move_after
+  ok   T14b recipeOfferMove: no offer or no step line returns the resolved move unchanged (same object)
+
+test-tr-tripwire: 36 passed, 0 failed
+>>> Theo readers: tripwire: PASSED
+
+--- Theo readers: chat-text ---
+# K4 SKILL.md 27089 B (cap 29347); voice 16550, brand 4761, machinery 3414, total 24725; machinery share 13.8 (cap 15); theo-chat.md 994 B, machinery, outside the SKILL.md measure
+TAP version 13
+# Subtest: K1 the three texts are present byte for byte
+ok 1 - K1 the three texts are present byte for byte
+  ---
+  duration_ms: 2.281384
+  type: 'test'
+  ...
+# Subtest: K2 every snake_case token of theo-chat.md is a theo-context name or a plugin tool
+ok 2 - K2 every snake_case token of theo-chat.md is a theo-context name or a plugin tool
+  ---
+  duration_ms: 0.493785
+  type: 'test'
+  ...
+# Subtest: K3 no U+2013, U+2014 or spaced double hyphen in the three texts
+ok 3 - K3 no U+2013, U+2014 or spaced double hyphen in the three texts
+  ---
+  duration_ms: 1.343403
+  type: 'test'
+  ...
+# Subtest: K4 the measure: SKILL.md bytes, machinery share, snake_case tokens
+ok 4 - K4 the measure: SKILL.md bytes, machinery share, snake_case tokens
+  ---
+  duration_ms: 3.270696
+  type: 'test'
+  ...
+# Subtest: K5 the D7h rule gives no hit on the three texts
+ok 5 - K5 the D7h rule gives no hit on the three texts
+  ---
+  duration_ms: 4.091532
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21.910601
+>>> Theo readers: chat-text: PASSED
+
+--- Theo readers: offer-read ---
+(node:173863) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# Subtest: The ask reader uses the checked offer for both views
+ok 1 - The ask reader uses the checked offer for both views
+  ---
+  duration_ms: 22.348564
+  type: 'test'
+  ...
+# Subtest: The pull reader finds the recipe and Step 1 in the Theo lines
+ok 2 - The pull reader finds the recipe and Step 1 in the Theo lines
+  ---
+  duration_ms: 1.249174
+  type: 'test'
+  ...
+# Subtest: The reader ignores unknown keys and sanitizes the selected turn
+ok 3 - The reader ignores unknown keys and sanitizes the selected turn
+  ---
+  duration_ms: 0.434021
+  type: 'test'
+  ...
+# Subtest: A next-step offer with unknown contract uses the local composer
+ok 4 - A next-step offer with unknown contract uses the local composer
+  ---
+  duration_ms: 1.40995
+  type: 'test'
+  ...
+# Subtest: A next-step offer with non-array say uses the local composer
+ok 5 - A next-step offer with non-array say uses the local composer
+  ---
+  duration_ms: 0.696909
+  type: 'test'
+  ...
+# Subtest: A next-step offer with non-string line uses the local composer
+ok 6 - A next-step offer with non-string line uses the local composer
+  ---
+  duration_ms: 1.086016
+  type: 'test'
+  ...
+# Subtest: A next-step offer with canary line uses the local composer
+ok 7 - A next-step offer with canary line uses the local composer
+  ---
+  duration_ms: 0.693059
+  type: 'test'
+  ...
+# Subtest: A next-step offer with em dash uses the local composer
+ok 8 - A next-step offer with em dash uses the local composer
+  ---
+  duration_ms: 1.807307
+  type: 'test'
+  ...
+# Subtest: A next-step offer with en dash uses the local composer
+ok 9 - A next-step offer with en dash uses the local composer
+  ---
+  duration_ms: 1.19436
+  type: 'test'
+  ...
+# Subtest: A next-step offer with invalid first line uses the local composer
+ok 10 - A next-step offer with invalid first line uses the local composer
+  ---
+  duration_ms: 1.009936
+  type: 'test'
+  ...
+# Subtest: A next-step offer with too many lines uses the local composer
+ok 11 - A next-step offer with too many lines uses the local composer
+  ---
+  duration_ms: 0.987937
+  type: 'test'
+  ...
+# Subtest: A next-step offer with line over 420 characters uses the local composer
+ok 12 - A next-step offer with line over 420 characters uses the local composer
+  ---
+  duration_ms: 0.508177
+  type: 'test'
+  ...
+# Subtest: A full offer rejects more than 3 lines beyond its step count
+ok 13 - A full offer rejects more than 3 lines beyond its step count
+  ---
+  duration_ms: 1.280339
+  type: 'test'
+  ...
+# Subtest: A refusal reason preserves a fallback at the byte cap
+ok 14 - A refusal reason preserves a fallback at the byte cap
+  ---
+  duration_ms: 0.573348
+  type: 'test'
+  ...
+# Subtest: An offer over the 1700-byte cap uses the local composer
+ok 15 - An offer over the 1700-byte cap uses the local composer
+  ---
+  duration_ms: 0.856584
+  type: 'test'
+  ...
+# Subtest: An offer over the 1434-byte cap uses the local composer
+ok 16 - An offer over the 1434-byte cap uses the local composer
+  ---
+  duration_ms: 0.606255
+  type: 'test'
+  ...
+# Subtest: An offer over the 6500-byte cap uses the local composer
+ok 17 - An offer over the 6500-byte cap uses the local composer
+  ---
+  duration_ms: 0.809379
+  type: 'test'
+  ...
+# Subtest: The fixture matches the local composer up to the OR-412-7 parts
+ok 18 - The fixture matches the local composer up to the OR-412-7 parts
+  ---
+  duration_ms: 1.48823
+  type: 'test'
+  ...
+# Subtest: Framework views keep the local recipe reference
+ok 19 - Framework views keep the local recipe reference
+  ---
+  duration_ms: 1.810607
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 63.267827
+>>> Theo readers: offer-read: PASSED
+
+--- check: connector registry ---
+connector-registry: OK
+(node:173937) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+>>> check: connector registry: PASSED
+
+--- check: orchestration projection ---
+orchestration-projection: OK
+>>> check: orchestration projection: PASSED
+
+--- check: Larry skill ---
+larry-skill: OK (16417 B)
+>>> check: Larry skill: PASSED
+
+--- check: skill mirrors ---
+build-skill-mirrors --check: OK (113 mirrors match expected content; skip-list verified: trending-to-absurd)
+>>> check: skill mirrors: PASSED
+
+--- check: command registry ---
+command-registry: OK
+>>> check: command registry: PASSED
+
+--- check: harness manifest ---
+harness-manifest: OK
+>>> check: harness manifest: PASSED
+
+--- check: render coverage ---
+render-coverage report: 17 covered, 0 excluded, 0 gap (17 entries)
+render-coverage md-keyspace: 195 wired, 2 excluded, 0 unwired (197 declaring commands)
+>>> check: render coverage: PASSED
+
+--- check: shape declaration ---
+WARN: shape-declaration advisory (Phase 210): 55 violation(s) detected; not blocking (run with --strict to restore hard-fail)
+WARN:   - surface commands/admin.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/correct-reference-now.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/doctor.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/dogfood-flush.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/export.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/feynman-timeline-refresh.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/heal.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/help.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/hmi-status.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/models.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/mos.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/mva-brief.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/mva-report.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/onboard.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/organize.md: declares hitl_shape F.8 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/publish.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/radar.md: declares hitl_shape F.8 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/rooms.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/scheduled-tasks.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/setup.md: declares hitl_shape F.8 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/snapshot.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/splash.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/stance.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/update.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/vault.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface commands/visualize.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface agents/larry-extended.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/admin/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/conversation-mode/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/correct-reference-now/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/doctor/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/dogfood-flush/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/export/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/feynman-timeline-refresh/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/heal/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/help/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/hmi-status/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/intelligence-orchestrator/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/models/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/mos/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/mva-brief/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/mva-report/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/onboard/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/organize/SKILL.md: declares hitl_shape F.8 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/publish/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/radar/SKILL.md: declares hitl_shape F.8 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/rooms/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/scheduled-tasks/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/setup/SKILL.md: declares hitl_shape F.8 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/snapshot/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/splash/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/stance/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/update/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/vault/SKILL.md: declares hitl_shape F.0 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+WARN:   - surface skills/visualize/SKILL.md: declares hitl_shape F.1 (a genuine Decision-Gate fork) AND connector.excluded:true (the no-fork exemption) simultaneously -- Canon Part 11 (this repo's own CLAUDE.md): "a render-only or pure-capability skill is exempt via its existing connector.excluded:true + reason, never via a fork it does not have"
+Recovery: run node scripts/backfill-hitl-shape.cjs, or hand-author the missing declaration per docs/HITL-SHAPE-DECLARATION-CONTRACT.md, or add connector.excluded:true + reason if this skill reaches no fork.
+(node:174180) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+>>> check: shape declaration: PASSED
+
+--- check: job sentences (agents 19/19) ---
+apply-job-sentences --check: commands 114/114, skills 13/13, agents 19/19
+>>> check: job sentences (agents 19/19): PASSED
+
+--- known: job sentences (S7, F1) ---
++ actual - expected
+
+  {
+    agents: 19,
+    commands: 114,
++   framework_statements: 336,
+-   framework_statements: 184,
+    mcp_tools: 64,
+    skills: 13,
+    vocabulary: 20
+  }
+
+ok: F2 mutation control: the same file checks report a command without job_want and an MCP want that ends in a period
+ok: F3 apply-job-sentences --check --require-all exits 0 with full counts
+13 passed, 2 failed
+>>> known: job sentences (S7, F1): KNOWN (pre-existing red, signature matched)
+
+--- known: job sentence lib (L6) ---
+ok: L5 slotsFromFrontmatter, FRONTMATTER_KEYS, SENTENCE_STATUSES
+FAIL: L6 frameworkSentences gives counts.ruled_main entries with three non-empty slots -- Expected values to be strictly equal:
+
+336 !== 184
+
+ok: L7 mutation control: a ruled statement without ", I want " gives null
+ok: W1 apply writes the 4 keys after serves_jtbd, else before the closing ---
+ok: W2 a second apply replaces the 4 lines in place; description untouched
+ok: W3 one invalid entry refuses the whole batch with exit 2 and writes nothing
+ok: W4 a mirrored skill is refused with exit 2
+FAIL: W5 --check passes on complete keys, names the file on a missing key, --require-all bites -- apply-job-sentences --check: commands 114/114, skills 13/13, agents 19/19
+
+ok: R1 every registry entry has job_sentence right after jtbd_summary; null in plan 01
+
+11 passed, 2 failed
+>>> known: job sentence lib (L6): KNOWN (pre-existing red, signature matched)
+
+--- known: review lists (V1, V2) ---
+
++ [
++   'list doubtful-labels differs (missing: ; extra: validate-idea|/mos:dial-memory-refresh, validate-idea|/mos:feynman-timeline-refresh)',
++   'list framework-want-exempt differs (missing: Collaborative Thinking, Devils Advocacy, Five-Step Implementation Process, Invention Disclosure Strategic Framework, Master Calendar, The Braintrust; extra: )',
++   'list job-lines-not-after-comment differs (missing: agents/decision-auditor.md, agents/opportunity-pyramid-reasoner.md; extra: )'
++ ]
+- []
+
+FAIL: V2 every count line equals the computed count, and the pinned phase counts hold -- computed framework-statements
+
+335 !== 184
+
+ok: V3 sections 1 to 10, decimals, dashes, PwS spelling, card wording, wicked cut-off state
+ok: V4 mutation control: one id removed and one count changed are reported
+test-400-review-lists: 2 passed, 2 failed
+>>> known: review lists (V1, V2): KNOWN (pre-existing red, signature matched)
+
+--- known: registry sync (framework-names drift) ---
+    
+    
+    1 !== 0
+    
+    rows with no jtbd_summary (not listed by the model): /mos:correct-reference-now, /mos:ingest-methodology, /mos:memory-cortex-reach, /mos:stance
+  ok every registry row has command, body_shape and a serves_jtbd list (informational: rows with no reason)
+    body_shape values (18): A | A (Mondrian Board) | B | B (Semantic Tree) | C | C (Dashboard Grid) | C (Information Card) | C (Room Card) | D (Comparison Matrix) | D (Document View) | E | E (Action Report) | E (Action Report) + F.1 (Next-Move gate) | E (Action Report) + F.1 (calibrate + fan-approve gates) + F.5 (synthesize ruling) | F.0 | F.1 | action-report | methodology
+    rows: 114, non-methodology rows: 80
+  ok informational: distinct body_shape values and the non-methodology row count
+  ok the job canon has a sections map, each with a job_id
+  ok no registry count is written into the mod (total across src; the derived counts in the action list files)
+  ok the action list files read no hitl_shape and never submit
+
+7 passed, 1 failed
+DRIFT_ONLY_RED: framework-names asset drift is the one FAIL
+>>> known: registry sync (framework-names drift): KNOWN (pre-existing red, signature matched)
+
+--- known: payload ceiling arm 1 (worktree hygiene, machine state) ---
+  PASS: arm 1: run-harness.cjs --check exits 0 and names release-payload-ceiling
+  PASS: arm 2: check() PASSES on the real repo root
+  PASS: arm 3: check() FAILS on a tree missing npm-shrinkwrap.json from files
+  PASS: arm 4: check() FAILS on a tree whose payload contains scripts/release.sh
+  PASS: arm 5: run-harness.cjs --tier pre-tag fails when the payload policy is pointed at a violating tree
+  PASS: arm 6: the runner source makes no network call
+RESULT: PASS=6 FAIL=0
+>>> known: payload ceiling arm 1 (worktree hygiene, machine state): PASSED (known red healed - drop the run_known wrapper at phase close)
+
+PASSED=67 FAILED=0 SKIPPED=0 KNOWN=4
+# exit 0

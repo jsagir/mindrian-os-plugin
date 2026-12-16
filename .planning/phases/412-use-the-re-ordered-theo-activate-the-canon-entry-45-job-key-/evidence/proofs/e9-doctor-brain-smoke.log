@@ -1,0 +1,19 @@
+# command: node scripts/doctor.cjs --brain-smoke  (HEAD bc857d585, 2026-12-16T16:56:20Z)
+Class M -- Brain end-to-end smoke (7-layer probe)
+  Overall: PASS  (15585ms)
+    [PASS] L0 origin and shadow connector -- no shadowing mindrian-brain entry found; resolved origin=https://theo-mcp.onrender.com is_theo=true. this check reads Claude Code's ~/.claude.json only; Claude Desktop and Cowork keep the mindrian-brain connector by design (docs/339-NOTE-theo-desktop-connector-key.md), so a Desktop config is never read and never flagged. (5215ms)
+        origin=https://theo-mcp.onrender.com theo=true
+        theo_health mode=ok sha=b365daea5fc9bf94624a37a76eb8b61156d45225
+    [PASS] L1 plugin-root-resolver -- resolved (source=installed_plugins.json, topology=marketplace-cache) (0ms)
+    [PASS] L2 theo-origin-configured -- Theo origin configured (1ms)
+    [PASS] L3 HTTPS schema probe -- schema probe returned non-null payload (3463ms)
+    [PASS] L4 MCP stdio handshake -- handshake succeeded, server=mindrian-brain v2.0.0-beta.112 (512ms)
+    [PASS] L5 e2e brain_schema via shim -- e2e brain_schema returned a payload (4129ms)
+    [PASS] L6 store identity -- node_count=31434 at or above floor=27000, endpoint=https://theo-mcp.onrender.com (2264ms)
+        endpoint=https://theo-mcp.onrender.com node_count=31434 canon=true
+        GraphRagMeta stamp: refreshed_at=2026-10-16T09:07:21Z
+  destination_verified: pass
+  [OK] theo-method-pin-live -- theo-method-pin: 3 recipes, 20 user jobs equal JOB_VOCABULARY, digest verified, mapped_by command-registry@2.0.0-beta.110; live build equal, live vocabulary sha equal, live canon sha equal
+  [WARN] section-job-canon-drift -- section-job-canon-drift: the pinned Theo sections differ from data/section-job-canon.json (known, O1)
+      personas: plugin job validate-idea, pinned Theo job understand-market
+# exit 0

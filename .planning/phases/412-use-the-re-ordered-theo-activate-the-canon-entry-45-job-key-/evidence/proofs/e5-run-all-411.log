@@ -1,0 +1,1914 @@
+# command: bash tests/run-all-411.sh  (HEAD bc857d585, 2026-12-16T16:35:57Z)
+--- 411 test list ---
+411 test list: 9 files, list equals the folder
+>>> 411 test list: PASSED
+
+--- 411: tests/test-411-byte-identity.cjs ---
+TAP version 13
+# Subtest: B1: each compose golden equals the new output of the same seam as JSON text
+ok 1 - B1: each compose golden equals the new output of the same seam as JSON text
+  ---
+  duration_ms: 10.33603
+  type: 'test'
+  ...
+# Subtest: B2: a payload with no search_mode key equals the compose-chunk golden minus its top-level search_mode
+ok 2 - B2: a payload with no search_mode key equals the compose-chunk golden minus its top-level search_mode
+  ---
+  duration_ms: 1.002786
+  type: 'test'
+  ...
+# Subtest: B3: a fallback answer differs from the lexical golden only by grounding.meaning {search_mode: lexical}
+ok 3 - B3: a fallback answer differs from the lexical golden only by grounding.meaning {search_mode: lexical}
+  ---
+  duration_ms: 6.143485
+  type: 'test'
+  ...
+# Subtest: B4: bc.ask with an incumbent reply is deep-equal to golden-ask-incumbent
+ok 4 - B4: bc.ask with an incumbent reply is deep-equal to golden-ask-incumbent
+  ---
+  duration_ms: 90.88221
+  type: 'test'
+  ...
+# Subtest: B5: bc.ask with the lexical replies equals golden-ask-lexical as JSON text
+ok 5 - B5: bc.ask with the lexical replies equals golden-ask-lexical as JSON text
+  ---
+  duration_ms: 18.122746
+  type: 'test'
+  ...
+# Subtest: B6: a hybrid answer keeps none of the 8 hybrid top-level keys; search_mode and raw rows stay; same on the catch path
+ok 6 - B6: a hybrid answer keeps none of the 8 hybrid top-level keys; search_mode and raw rows stay; same on the catch path
+  ---
+  duration_ms: 1.628565
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 215.140514
+>>> 411: tests/test-411-byte-identity.cjs: PASSED
+
+--- 411: tests/test-411-projection.cjs ---
+TAP version 13
+# Subtest: P1: a framework meaning row has exactly the 2.2 keys; no match
+ok 1 - P1: a framework meaning row has exactly the 2.2 keys; no match
+  ---
+  duration_ms: 8.119451
+  type: 'test'
+  ...
+# Subtest: P2: a recipe meaning row is projected per 2.3, never {} and never a chunk row
+ok 2 - P2: a recipe meaning row is projected per 2.3, never {} and never a chunk row
+  ---
+  duration_ms: 0.667302
+  type: 'test'
+  ...
+# Subtest: P3: a meaning row name over 128 chars drops the row; 128 chars is kept
+ok 3 - P3: a meaning row name over 128 chars drops the row; 128 chars is kept
+  ---
+  duration_ms: 0.404231
+  type: 'test'
+  ...
+# Subtest: P4: at most 5 meaning rows are kept, the first 5 in input order
+ok 4 - P4: at most 5 meaning rows are kept, the first 5 in input order
+  ---
+  duration_ms: 0.431363
+  type: 'test'
+  ...
+# Subtest: P5: an unknown kind is dropped; no kind or kind null keeps the chunk projection
+ok 5 - P5: an unknown kind is dropped; no kind or kind null keeps the chunk projection
+  ---
+  duration_ms: 0.359408
+  type: 'test'
+  ...
+# Subtest: P6: the projection of a name row deep-equals today's projection (golden-compose-named row 1)
+ok 6 - P6: the projection of a name row deep-equals today's projection (golden-compose-named row 1)
+  ---
+  duration_ms: 0.267563
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21.154754
+>>> 411: tests/test-411-projection.cjs: PASSED
+
+--- 411: tests/test-411-meaning-block.cjs ---
+TAP version 13
+# Subtest: M1: a fallback answer gives {search_mode: lexical} for each reason; a lexical answer gives no block
+ok 1 - M1: a fallback answer gives {search_mode: lexical} for each reason; a lexical answer gives no block
+  ---
+  duration_ms: 9.127095
+  type: 'test'
+  ...
+# Subtest: M2: rules 1 to 4 hold: a confident framework pick, keys in order, no choices
+ok 2 - M2: rules 1 to 4 hold: a confident framework pick, keys in order, no choices
+  ---
+  duration_ms: 1.036885
+  type: 'test'
+  ...
+# Subtest: M3: each broken rule gives pick.confident false
+ok 3 - M3: each broken rule gives pick.confident false
+  ---
+  duration_ms: 1.418566
+  type: 'test'
+  ...
+# Subtest: M4: a named row gives the block {search_mode: hybrid} only
+ok 4 - M4: a named row gives the block {search_mode: hybrid} only
+  ---
+  duration_ms: 0.59553
+  type: 'test'
+  ...
+# Subtest: M5: a tie of two named rows gives the block {search_mode: hybrid} only
+ok 5 - M5: a tie of two named rows gives the block {search_mode: hybrid} only
+  ---
+  duration_ms: 1.173737
+  type: 'test'
+  ...
+# Subtest: M6: no meaning row and no named row gives pick null
+ok 6 - M6: no meaning row and no named row gives pick null
+  ---
+  duration_ms: 0.185433
+  type: 'test'
+  ...
+# Subtest: M7: choices only when not confident with 2 or more meaning rows; at most 3; the pick is first
+ok 7 - M7: choices only when not confident with 2 or more meaning rows; at most 3; the pick is first
+  ---
+  duration_ms: 0.715424
+  type: 'test'
+  ...
+# Subtest: M8: next_methods takes FEEDS_INTO out and NEXT_IN_RECIPE out of the pick; deduplicated; pick removed; at most 5
+ok 8 - M8: next_methods takes FEEDS_INTO out and NEXT_IN_RECIPE out of the pick; deduplicated; pick removed; at most 5
+  ---
+  duration_ms: 0.384157
+  type: 'test'
+  ...
+# Subtest: M9: a recipe pick has recipe_id; next_methods takes FIRST_STEP out of the recipe only
+ok 9 - M9: a recipe pick has recipe_id; next_methods takes FIRST_STEP out of the recipe only
+  ---
+  duration_ms: 0.616155
+  type: 'test'
+  ...
+# Subtest: M10: the worst-case block is at most 1,700 bytes
+ok 10 - M10: the worst-case block is at most 1,700 bytes
+  ---
+  duration_ms: 0.803787
+  type: 'test'
+  ...
+# Subtest: M11: every block has only the 4 keys of design 3.2; pick keys are a subset of its 4
+ok 11 - M11: every block has only the 4 keys of design 3.2; pick keys are a subset of its 4
+  ---
+  duration_ms: 2.302833
+  type: 'test'
+  ...
+# Subtest: M12: grounding.meaning sits after option_order and before shape_source on both paths
+ok 12 - M12: grounding.meaning sits after option_order and before shape_source on both paths
+  ---
+  duration_ms: 0.700759
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34.892647
+>>> 411: tests/test-411-meaning-block.cjs: PASSED
+
+--- 411: tests/test-411-directive.cjs ---
+TAP version 13
+# Subtest: D1: a named row wins over a confident meaning pick
+ok 1 - D1: a named row wins over a confident meaning pick
+  ---
+  duration_ms: 6.675036
+  type: 'test'
+  ...
+# Subtest: D2: a confident framework pick with meaningDirective true takes the directive with source meaning
+ok 2 - D2: a confident framework pick with meaningDirective true takes the directive with source meaning
+  ---
+  duration_ms: 1.636998
+  type: 'test'
+  ...
+# Subtest: D3: the same confident payload without the opt keeps the chain shape
+ok 3 - D3: the same confident payload without the opt keeps the chain shape
+  ---
+  duration_ms: 0.477103
+  type: 'test'
+  ...
+# Subtest: D4: MINDRIAN_MEANING_DIRECTIVE=0 turns off the directive change and the claims read; grounding.meaning stays
+ok 4 - D4: MINDRIAN_MEANING_DIRECTIVE=0 turns off the directive change and the claims read; grounding.meaning stays
+  ---
+  duration_ms: 0.579122
+  type: 'test'
+  ...
+# Subtest: D5: a pick that is not confident keeps the chain shape
+ok 5 - D5: a pick that is not confident keeps the chain shape
+  ---
+  duration_ms: 0.3551
+  type: 'test'
+  ...
+# Subtest: D6: a recipe pick never takes the directive
+ok 6 - D6: a recipe pick never takes the directive
+  ---
+  duration_ms: 0.391948
+  type: 'test'
+  ...
+# Subtest: D7: a meaning row of the same name length never makes a tie; the named row wins
+ok 7 - D7: a meaning row of the same name length never makes a tie; the named row wins
+  ---
+  duration_ms: 0.420364
+  type: 'test'
+  ...
+# Subtest: D8: a tie of two named rows keeps the chain shape, even with a confident-looking meaning row
+ok 8 - D8: a tie of two named rows keeps the chain shape, even with a confident-looking meaning row
+  ---
+  duration_ms: 0.312202
+  type: 'test'
+  ...
+# Subtest: D9: a pick equal to the chain choice has source meaning and no chain_framework
+ok 9 - D9: a pick equal to the chain choice has source meaning and no chain_framework
+  ---
+  duration_ms: 0.605613
+  type: 'test'
+  ...
+# Subtest: D10: the catch path follows the same rules; the chain choice there is null
+ok 10 - D10: the catch path follows the same rules; the chain choice there is null
+  ---
+  duration_ms: 2.988376
+  type: 'test'
+  ...
+# Subtest: C1: claims are read for the named row and attach to it
+ok 11 - C1: claims are read for the named row and attach to it
+  ---
+  duration_ms: 1.818856
+  type: 'test'
+  ...
+# Subtest: C2: claims are read for the pick when the directive took it
+ok 12 - C2: claims are read for the pick when the directive took it
+  ---
+  duration_ms: 0.541724
+  type: 'test'
+  ...
+# Subtest: C3: a confident pick without the opt gives zero claims reads
+ok 13 - C3: a confident pick without the opt gives zero claims reads
+  ---
+  duration_ms: 0.212198
+  type: 'test'
+  ...
+# Subtest: C4: a pick that is not confident gives zero claims reads
+ok 14 - C4: a pick that is not confident gives zero claims reads
+  ---
+  duration_ms: 0.173059
+  type: 'test'
+  ...
+# Subtest: S0: meaningDirective appears only in brain-client.cjs and the brain_ask shim (lib, scripts, bin, hooks)
+ok 15 - S0: meaningDirective appears only in brain-client.cjs and the brain_ask shim (lib, scripts, bin, hooks)
+  ---
+  duration_ms: 87.072814
+  type: 'test'
+  ...
+# Subtest: anchor_fulltext suggestions never act as explicit mentions or trigger claims
+ok 16 - anchor_fulltext suggestions never act as explicit mentions or trigger claims
+  ---
+  duration_ms: 2.274876
+  type: 'test'
+  ...
+# Subtest: anchor failure retains the lexical answer and suppresses backend diagnostics
+ok 17 - anchor failure retains the lexical answer and suppresses backend diagnostics
+  ---
+  duration_ms: 0.193958
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 127.765121
+>>> 411: tests/test-411-directive.cjs: PASSED
+
+--- 411: tests/test-411-canon-release.cjs ---
+(node:139935) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# Subtest: R1: a hybrid not-found reply gives did_you_mean with the first 3 candidates as {kind, name}
+ok 1 - R1: a hybrid not-found reply gives did_you_mean with the first 3 candidates as {kind, name}
+  ---
+  duration_ms: 14.283102
+  type: 'test'
+  ...
+# Subtest: R2: a normalize fallback not-found reply gives no did_you_mean key
+ok 2 - R2: a normalize fallback not-found reply gives no did_you_mean key
+  ---
+  duration_ms: 2.1086
+  type: 'test'
+  ...
+# Subtest: R3: a hybrid not-found reply proposes no translation row; miss, release_miss 1, proposed false, no canon_name
+ok 3 - R3: a hybrid not-found reply proposes no translation row; miss, release_miss 1, proposed false, no canon_name
+  ---
+  duration_ms: 2.762061
+  type: 'test'
+  ...
+# Subtest: R4: the audit row of a hybrid not-found reply has the same 23 keys as an old not-found row and result_ids []
+ok 4 - R4: the audit row of a hybrid not-found reply has the same 23 keys as an old not-found row and result_ids []
+  ---
+  duration_ms: 2.720539
+  type: 'test'
+  ...
+# Subtest: R5: an old not-found reply gives today's output object, outcome miss
+ok 5 - R5: an old not-found reply gives today's output object, outcome miss
+  ---
+  duration_ms: 0.774272
+  type: 'test'
+  ...
+# Subtest: R6: invalid meaning candidates are dropped; no valid item gives no did_you_mean key
+ok 6 - R6: invalid meaning candidates are dropped; no valid item gives no did_you_mean key
+  ---
+  duration_ms: 4.45754
+  type: 'test'
+  ...
+# Subtest: R7: through mintReleaseGate and gate_answer, the approve chain_result holds did_you_mean with 3 items
+ok 7 - R7: through mintReleaseGate and gate_answer, the approve chain_result holds did_you_mean with 3 items
+  ---
+  duration_ms: 235.009428
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 427.027839
+>>> 411: tests/test-411-canon-release.cjs: PASSED
+
+--- 411: tests/test-411-shim.cjs ---
+TAP version 13
+# Subtest: S1: a lexical reply gives the shim-lexical golden as JSON text
+ok 1 - S1: a lexical reply gives the shim-lexical golden as JSON text
+  ---
+  duration_ms: 549.879492
+  type: 'test'
+  ...
+# Subtest: S2: a confident hybrid reply gives grounding.meaning, framework_source meaning and no top-level hybrid key
+ok 2 - S2: a confident hybrid reply gives grounding.meaning, framework_source meaning and no top-level hybrid key
+  ---
+  duration_ms: 18.848346
+  type: 'test'
+  ...
+# Subtest: S3: a hybrid reply that is not confident gives 2 or 3 choices and the chain directive
+ok 3 - S3: a hybrid reply that is not confident gives 2 or 3 choices and the chain directive
+  ---
+  duration_ms: 16.12469
+  type: 'test'
+  ...
+# Subtest: S4: a fallback reply differs from the S1 output only by grounding.meaning
+ok 4 - S4: a fallback reply differs from the S1 output only by grounding.meaning
+  ---
+  duration_ms: 19.133049
+  type: 'test'
+  ...
+# Subtest: S5: the brain_ask wire carries {question} or {question, shape} only; no meaningDirective leaves
+ok 5 - S5: the brain_ask wire carries {question} or {question, shape} only; no meaningDirective leaves
+  ---
+  duration_ms: 0.561615
+  type: 'test'
+  ...
+# Subtest: S6: the auto method_context targets the pick when the directive took it, else the chain choice
+ok 6 - S6: the auto method_context targets the pick when the directive took it, else the chain choice
+  ---
+  duration_ms: 30.552252
+  type: 'test'
+  ...
+# Subtest: S7: the brain_ask description holds the design 8.2 text and keeps the H13 sentence
+ok 7 - S7: the brain_ask description holds the design 8.2 text and keeps the H13 sentence
+  ---
+  duration_ms: 3.347784
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 687.823076
+>>> 411: tests/test-411-shim.cjs: PASSED
+
+--- 411: tests/test-411-contract.cjs ---
+ok   live-confident.json (confident)
+ok   live-unsure.json (unsure)
+ok   live-fallback.json (fallback)
+test-411-contract: PASS (3 live fixtures)
+>>> 411: tests/test-411-contract.cjs: PASSED
+
+--- 411: tests/test-411-part8-asks.cjs ---
+TAP version 13
+# Subtest: A1: a generic method question and a third-person job sentence are allowed
+ok 1 - A1: a generic method question and a third-person job sentence are allowed
+  ---
+  duration_ms: 13.260701
+  type: 'test'
+  ...
+# Subtest: A2: the design 8.2 example sentence is allowed
+ok 2 - A2: the design 8.2 example sentence is allowed
+  ---
+  duration_ms: 1.220943
+  type: 'test'
+  ...
+# Subtest: K1: a first-person body blocks with sprouts_required and edge_rule
+ok 3 - K1: a first-person body blocks with sprouts_required and edge_rule
+  ---
+  duration_ms: 2.844832
+  type: 'test'
+  ...
+# Subtest: K2: a private marker blocks with sprouts_required and private_marker
+ok 4 - K2: a private marker blocks with sprouts_required and private_marker
+  ---
+  duration_ms: 0.782888
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28.848433
+>>> 411: tests/test-411-part8-asks.cjs: PASSED
+
+--- 411: tests/test-411-larry-text.cjs ---
+TAP version 13
+# Subtest: L1: the Larry agent and its skill hold move 4 with a named or sure pick, not framework row names
+ok 1 - L1: the Larry agent and its skill hold move 4 with a named or sure pick, not framework row names
+  ---
+  duration_ms: 1.008195
+  type: 'test'
+  ...
+# Subtest: L2: the Brain files, act and the personality skill hold the design 8.3 lines; the sprout sentence stays
+ok 2 - L2: the Brain files, act and the personality skill hold the design 8.3 lines; the sprout sentence stays
+  ---
+  duration_ms: 2.429052
+  type: 'test'
+  ...
+# Subtest: L3: no em dash or en dash in any file that phase 411 changes, nor in the added CHANGELOG lines
+ok 3 - L3: no em dash or en dash in any file that phase 411 changes, nor in the added CHANGELOG lines
+  ---
+  duration_ms: 36.210386
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48.476733
+>>> 411: tests/test-411-larry-text.cjs: PASSED
+
+--- neighbour: tests/test-261213-dnf-named-framework-wins.cjs ---
+TAP version 13
+# Subtest: named mention wins guided.framework; chain choice kept beside it
+ok 1 - named mention wins guided.framework; chain choice kept beside it
+  ---
+  duration_ms: 13.759251
+  type: 'test'
+  ...
+# Subtest: an alias match also wins (row carries the canonical name)
+ok 2 - an alias match also wins (row carries the canonical name)
+  ---
+  duration_ms: 0.945222
+  type: 'test'
+  ...
+# Subtest: first row wins by the longest-match order; a shorter second mention is not a tie
+ok 3 - first row wins by the longest-match order; a shorter second mention is not a tie
+  ---
+  duration_ms: 0.795904
+  type: 'test'
+  ...
+# Subtest: named mention equal to the chain choice: no chain_framework key
+ok 4 - named mention equal to the chain choice: no chain_framework key
+  ---
+  duration_ms: 1.817389
+  type: 'test'
+  ...
+# Subtest: no mention row keeps the chain choice (today)
+ok 5 - no mention row keeps the chain choice (today)
+  ---
+  duration_ms: 2.205396
+  type: 'test'
+  ...
+# Subtest: ambiguous mention (two names tie at the longest length) keeps the chain choice
+ok 6 - ambiguous mention (two names tie at the longest length) keeps the chain choice
+  ---
+  duration_ms: 0.65007
+  type: 'test'
+  ...
+# Subtest: empty chain and catch path still honour a single named mention
+ok 7 - empty chain and catch path still honour a single named mention
+  ---
+  duration_ms: 0.851727
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29.163385
+>>> neighbour: tests/test-261213-dnf-named-framework-wins.cjs: PASSED
+
+--- neighbour: tests/test-brain-client-theo-rows-shape.cjs ---
+brain-client Theo {rows, diagnostics} shape regression suite
+  ok  Theo populated {rows, diagnostics} normalizes into records
+  ok  Theo genuinely empty {rows: [], diagnostics} is distinguishable from the blind fallback
+  ok  incumbent bare array keeps behaving exactly as today
+  ok  already-normalized {records} passes through unchanged
+  ok  Theo error envelope {text} still passes through unchanged
+[mindrian-os] brain_query_unrecognized_shape: the Brain returned a response shape (object, keys: [foo]) that query() does not recognize. This is a CONTRACT MISMATCH, NOT an empty answer -- the caller still receives records: [] so it does not crash, but every downstream reader should treat this as unresolved until the response contract is reconciled.
+  ok  unrecognized object {foo} returns the typed brain_query_unrecognized_shape error, never a bare empty
+  ok  malformed {rows: not-an-array} is NOT the Theo branch and also returns the typed error
+  ok  the unrecognized-shape warning fires exactly once on the first occurrence
+  ok  the unrecognized-shape warning is once-per-process, not once-per-call
+  ok  Part 8: the warning names response KEY NAMES only, never a response VALUE
+
+brain-client Theo rows-shape suite: PASS (0 failures)
+>>> neighbour: tests/test-brain-client-theo-rows-shape.cjs: PASSED
+
+--- neighbour: tests/test-fw-claims.cjs ---
+test-fw-claims: 5/5 passed
+>>> neighbour: tests/test-fw-claims.cjs: PASSED
+
+--- neighbour: tests/test-396-compose-envelope.cjs ---
+TAP version 13
+# Subtest: Arm 1 (D-05, D-03, D-04): shaped fixture with a structured rung -> Theo rank order, blend, signal, evidence, chain_coverage full, grounding_order
+ok 1 - Arm 1 (D-05, D-03, D-04): shaped fixture with a structured rung -> Theo rank order, blend, signal, evidence, chain_coverage full, grounding_order
+  ---
+  duration_ms: 17.72044
+  type: 'test'
+  ...
+# Subtest: Arm 2 (D-03): coverage_label reads no_lead_for_type on rank1_leads_total 0, partial when leads are missing, unknown without the block
+ok 2 - Arm 2 (D-03): coverage_label reads no_lead_for_type on rank1_leads_total 0, partial when leads are missing, unknown without the block
+  ---
+  duration_ms: 1.34817
+  type: 'test'
+  ...
+# Subtest: Arm 3 (F2): no rung and no shape -> heuristic and inferred; no grounding_order on the payload -> lexical
+ok 3 - Arm 3 (F2): no rung and no shape -> heuristic and inferred; no grounding_order on the payload -> lexical
+  ---
+  duration_ms: 2.009239
+  type: 'test'
+  ...
+# Subtest: Arm 4 (D-05, T-392-28): a validated shape decides the rung -> signal with rung_source signal; an invalid shape falls back to heuristic
+ok 4 - Arm 4 (D-05, T-392-28): a validated shape decides the rung -> signal with rung_source signal; an invalid shape falls back to heuristic
+  ---
+  duration_ms: 2.954735
+  type: 'test'
+  ...
+# Subtest: Arm 5: recommend_chain failure keeps the labels; chain_status unchanged; chain_coverage null; coverage_label unknown
+ok 5 - Arm 5: recommend_chain failure keeps the labels; chain_status unchanged; chain_coverage null; coverage_label unknown
+  ---
+  duration_ms: 1.183361
+  type: 'test'
+  ...
+# Subtest: Arm 6 (D-05, 261212-r7t): equal ranks keep Theo chain order within 0.04; a step without rank or step sorts last; the series stays non-increasing
+ok 6 - Arm 6 (D-05, 261212-r7t): equal ranks keep Theo chain order within 0.04; a step without rank or step sorts last; the series stays non-increasing
+  ---
+  duration_ms: 1.959282
+  type: 'test'
+  ...
+# Subtest: Arm 7: _blendConfidence is exported and follows the documented formula with its clamp
+ok 7 - Arm 7: _blendConfidence is exported and follows the documented formula with its clamp
+  ---
+  duration_ms: 0.773081
+  type: 'test'
+  ...
+# Subtest: Arm 8 (Part 8): only the named Theo fields are copied into grounding; a canary in an unnamed reply key never reaches grounding
+ok 8 - Arm 8 (Part 8): only the named Theo fields are copied into grounding; a canary in an unnamed reply key never reaches grounding
+  ---
+  duration_ms: 1.146696
+  type: 'test'
+  ...
+# Subtest: Arm 9 (409 P5): a method_context on the Theo payload never survives the composer
+ok 9 - Arm 9 (409 P5): a method_context on the Theo payload never survives the composer
+  ---
+  duration_ms: 1.358161
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40.006673
+>>> neighbour: tests/test-396-compose-envelope.cjs: PASSED
+
+--- neighbour: tests/test-396-loop-l3-recombine.cjs ---
+test-396-loop-l3-recombine: lib and scripts from this repository
+(node:140963) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok   - L3-1 CLI path: the hook allows the generic sprout (exit 0) and proceeds on the body with a block disclosure line (log-only, 261215-q02); runSplitRoute files the claims locally, the assembled text holds both room words and the Theo methods, the wire holds neither room word, the envelope carries Theo evidence, the wire carried {question, shape}
+ok   - L3-2 shim-alone path (Desktop): brain_ask through the shim with session S1, then assembleLocal from the shim envelope and the same claims; room words in the local text, none on the wire, Theo evidence on the envelope
+ok   - L3-3 the body claim and both room words are in no captured record of any arm; sprouts only reached the wire
+ok   - L3-0 no em dash or en dash in this file
+
+4 passed, 0 failed.
+PASS: test-396-loop-l3-recombine
+>>> neighbour: tests/test-396-loop-l3-recombine.cjs: PASSED
+
+--- neighbour: tests/test-407-theo-sync.cjs ---
+ok S1 the key tables are named, frozen and never collide with a plugin key
+ok S2 pickNamedKeys copies listed own keys only, deep, and skips values JSON cannot carry
+ok S3 tierWords gives the four plain phrases and null for absent
+ok S4 chainTierWords is never stronger than the weakest step
+ok S5 old build: envelope, chain offer, theo-ask result and face equal the frozen snapshots
+ok S6 watchers reach only the option of the step that carries them
+ok S7 Phase 53 announced keys reach the options and the grounding; the canary reaches no output outside the verbatim chain and route arrays
+ok S8 partial and unknown tiers say "source not stated"; a conflict says the weakest step
+ok S9 Part 8: the recorded wire is the same for every fixture
+ok S10 the chain offer carries the chain keys and the chain words; old build keys unchanged
+ok S11 theo-ask carries route_chain; the face says each step tier and the weakest-step line
+ok S12 docs: the usage note and the response-reading lines
+ok S13 the Theo recipe citation is in the sidecar in a valid form, and the frozen agent holds no THEO_RECIPE line
+ok S14 probe_live: every table key in a real Theo reply reaches the options, the grounding and the offer
+all passed
+>>> neighbour: tests/test-407-theo-sync.cjs: PASSED
+
+--- neighbour: tests/test-261212-r7t-theo-tie-order.cjs ---
+TAP version 13
+# Subtest: R7T-1: the live three-row example keeps Theo order MECE, The Pyramid Principle, Root Cause Analysis
+ok 1 - R7T-1: the live three-row example keeps Theo order MECE, The Pyramid Principle, Root Cause Analysis
+  ---
+  duration_ms: 14.233513
+  type: 'test'
+  ...
+# Subtest: R7T-2: a tie group after a rank-1 step keeps chain order; unranked steps sort last by degree
+ok 2 - R7T-2: a tie group after a rank-1 step keeps chain order; unranked steps sort last by degree
+  ---
+  duration_ms: 1.236983
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25.825775
+>>> neighbour: tests/test-261212-r7t-theo-tie-order.cjs: PASSED
+
+--- neighbour: tests/test-261212-u5k-utility-command-filter.cjs ---
+TAP version 13
+# Subtest: U5K-0: the fixture commands carry the registry kinds this test relies on
+ok 1 - U5K-0: the fixture commands carry the registry kinds this test relies on
+  ---
+  duration_ms: 0.616155
+  type: 'test'
+  ...
+# Subtest: U5K-1: a utility command is dropped from a framework, a methodology command stays
+ok 2 - U5K-1: a utility command is dropped from a framework, a methodology command stays
+  ---
+  duration_ms: 15.476088
+  type: 'test'
+  ...
+# Subtest: U5K-2: a graph-only command (not in the registry) is dropped
+ok 3 - U5K-2: a graph-only command (not in the registry) is dropped
+  ---
+  duration_ms: 1.137622
+  type: 'test'
+  ...
+# Subtest: U5K-3: a framework whose only command is filtered out stays an option with commands []
+ok 4 - U5K-3: a framework whose only command is filtered out stays an option with commands []
+  ---
+  duration_ms: 1.251191
+  type: 'test'
+  ...
+# Subtest: U5K-4: the shared filter lives on the one registry door (command-resolver)
+ok 5 - U5K-4: the shared filter lives on the one registry door (command-resolver)
+  ---
+  duration_ms: 1.615549
+  type: 'test'
+  ...
+# Subtest: U5K-5: theo-ask keeps only method-running commands from commands_for_problem_type and neighborhoods
+ok 6 - U5K-5: theo-ask keeps only method-running commands from commands_for_problem_type and neighborhoods
+  ---
+  duration_ms: 17.3361
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46.593347
+>>> neighbour: tests/test-261212-u5k-utility-command-filter.cjs: PASSED
+
+--- neighbour: tests/test-257-envelope-passthrough.cjs ---
+TAP version 13
+# Subtest: Arm 1: egress_disclosure survives wrapDirective with all five fields intact
+ok 1 - Arm 1: egress_disclosure survives wrapDirective with all five fields intact
+  ---
+  duration_ms: 0.765656
+  type: 'test'
+  ...
+# Subtest: Arm 2: a real refusalResponse() object survives wrapDirective with status/kind/reason/command_context/next_moves
+ok 2 - Arm 2: a real refusalResponse() object survives wrapDirective with status/kind/reason/command_context/next_moves
+  ---
+  duration_ms: 0.871984
+  type: 'test'
+  ...
+# Subtest: Arm 3: absence of both fields keeps the exact seven-key array in order; Tier-0 sentinel is unchanged
+ok 3 - Arm 3: absence of both fields keeps the exact seven-key array in order; Tier-0 sentinel is unchanged
+  ---
+  duration_ms: 0.408631
+  type: 'test'
+  ...
+# Subtest: Arm 4: a canary on an unknown top-level key never reaches the envelope (no generic pass-through)
+ok 4 - Arm 4: a canary on an unknown top-level key never reaches the envelope (no generic pass-through)
+  ---
+  duration_ms: 0.221548
+  type: 'test'
+  ...
+# Subtest: Arm 5: mutating the source egress_disclosure/refusal after the call does not change the envelope copies
+ok 5 - Arm 5: mutating the source egress_disclosure/refusal after the call does not change the envelope copies
+  ---
+  duration_ms: 0.141618
+  type: 'test'
+  ...
+# Subtest: Arm 6: non-object egress_disclosure/refusal values (string, array, null) are not attached
+ok 6 - Arm 6: non-object egress_disclosure/refusal values (string, array, null) are not attached
+  ---
+  duration_ms: 0.201474
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12.021517
+>>> neighbour: tests/test-257-envelope-passthrough.cjs: PASSED
+
+--- neighbour: tests/test-366-gated-term-release.cjs ---
+(node:141354) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS: R0 canon-release loads and the plans were built
+PASS: R1 the basket lists one canon_term item for the carried framework term, with a gate id; never a title
+PASS: R1b a distinct term is offered once even when two pairs carry it
+PASS: R1c with the theo line off the item shows with no gate and the off note, and mints nothing
+PASS: R2 no gate answer: the injected callTool is called zero times
+PASS: R9 the release card says term only and NOT sent, names intent, section, perspective as recorded locally, never implies intent reaches Theo
+PASS: R3 a yes calls normalize_framework_name once with {raw: term} and the guard allowed navigator_released
+PASS: R4 one audit row with exactly the 23 keys and the release fields
+PASS: R5 a hit in the snapshot writes a proposed row with ratified_at null; the resolver ignores it
+PASS: R5b a miss writes nothing and counts release_miss
+PASS: R5c a canonical name outside the snapshot is a counted miss, never a row
+PASS: R5d a failed call (null) writes nothing, audits outcome failed, never throws
+PASS: R6 single-use: a second answer calls nothing
+PASS: R6b session-scoped: another session is refused and does NOT spend the gate; the owning session still consumes it
+PASS: R6c releaseTerm refuses a gate id it did not mint, and a mismatched term, with zero calls
+PASS: R6d a not-now answer calls nothing and writes nothing
+PASS: R6e the theo line off at answer time: the call is not made and no row is written
+PASS: R7 the next basket lists a canon_translation item; confirming sets ratified_at and the resolver then resolves via translation
+PASS: R8a free text on --item is refused with exit 2 and never echoed
+PASS: R8b canon-release without --approved-via, without --item, and with a translation item are refused
+PASS: R8c without MOS_366_LIVE or a replay file the CLI refuses live_not_enabled and sends nothing
+PASS: R8d canon-release with a replay transport answers the release: a proposed row, one audit row with the minted gate id
+PASS: R8e canon-confirm needs --approved-via, the right item kind and a proposed row; then it ratifies
+PASS: R10 fileRun ignores the canon item kinds; a canon-only selection files nothing
+PASS: R13 the recorded live answer (366-theo-replay) replays offline as a counted miss with the same audit shape
+PASS: R11 the module reaches Theo by normalize_framework_name only and never offers a title
+PASS: R12 the gate ledger gained only gates this test minted (no leak of the term into the ledger entries)
+PASS: zero network attempts
+--- test-366-gated-term-release ---
+PASS: 28 FAIL: 0
+>>> neighbour: tests/test-366-gated-term-release.cjs: PASSED
+
+--- neighbour: tests/test-366-mcp-release-route.cjs ---
+(node:141996) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS: C1 replay on, theo line on: one release offer with a minted gate id and an F.8 card; canon ids stay off the filing gate
+PASS: C1b mint and consume agree through the one shared resolver, session-less caller included
+PASS: C2 nothing answered yet: zero theo audit rows
+PASS: C3 gate_answer release + approve sends exactly {raw: term} once; navigator_released
+PASS: C4 one 23-key audit row for the release
+PASS: C5 one PROPOSED row; the next basket lists it under confirm_items, not as an offer
+PASS: C6 a second answer on the same gate is a replay and writes nothing more
+PASS: C7 not_now / reject sends nothing
+PASS: C8 an answer from another session sends nothing
+PASS: C9 no replay and no MOS_366_LIVE: no gate, live_not_enabled with the hint, nothing sent
+PASS: C10 theo line off: no gate, egress_line_off with the off note
+PASS: C11 transportFromEnv unit legs
+PASS: C12 zero network attempts; no em-dash or en-dash in the touched files
+--- test-366-mcp-release-route ---
+PASS: 13 FAIL: 0
+>>> neighbour: tests/test-366-mcp-release-route.cjs: PASSED
+
+--- neighbour: tests/test-3692-theo-verdict.cjs ---
+(node:142196) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS: V1a: theoVerdict is exported with 9 token classes
+PASS: V1b: the 10 Phase 0 prompts give 9 allow (2 typed_question, 7 generic_question) and 1 block sprouts_required
+PASS: V1c: PB8-03 generic allows, the leaky sentence blocks content_set
+PASS: V1d: each of the 10 test-354 PRIVATE canaries blocks (content_set or room_content)
+PASS: V1e: the CANARY7F3A2B cypher blocks room_content with token_class identifier
+PASS: V1f: a bound room lexicon blocks "solar cold locker" (room_term); no room bound allows the same sentence
+PASS: V1g: a bound room with a corrupt room.db: a clear sprout blocks room_check_unavailable (plan 392-11), an edge or a body is sprouts_required/room_check_unavailable
+[mindrian-os] brain_query_unrecognized_shape: the Brain returned a response shape (object, keys: [ok]) that query() does not recognize. This is a CONTRACT MISMATCH, NOT an empty answer -- the caller still receives records: [] so it does not crash, but every downstream reader should treat this as unresolved until the response contract is reconciled.
+  V2a phase0 disagreements=0 of 10; all-rows disagreements=0 of 23
+PASS: V2a: every row (no room bound) gives one disposition across ask, search, query and the hook; phase0 disagreements=0
+PASS: V2b: the expected disposition holds on every row (every row reaches the wire; a block row is disclosed on every surface, an allow row on none) (log-only, 261215-q02)
+PASS: V2c: every block row returns a non-null result with no egress_blocked sentinel; the disclosure lines name the tool and the verdict; brain_query never returns null (log-only, 261215-q02)
+PASS: V2d: with the room bound, the "solar cold locker" sentence proceeds and is disclosed room_content/room_term on all four; the plain Phase 0 rows proceed undisclosed (log-only, 261215-q02)
+PASS: V2e: a bound room with a corrupt room.db: an edge proceeds on every verb and the hook, disclosed sprouts_required/room_check_unavailable; a clear sprout proceeds, disclosed room_check_unavailable (plan 392-11) (log-only, 261215-q02)
+PASS: V3a: loadRoomLexicon creates nothing in a room with no room.db
+  V3b lexicon read ms=1.03 entries=6
+PASS: V3b: lexicon read on the 363 fixture room is under 50 ms
+PASS: V3c: a second call with an unchanged room.db mtime returns the memoized object
+PASS: V4: every test-354 Case E typed row answers typed_question
+PASS: V5: no refusal carries the matched room term, the canary, the city or a private marker
+PASS: V8a: a lexicon block carries exactly 3 new fields; every other block and every allow keeps the 4 old keys
+PASS: V8b: the count, the claim size, the artifact size, the cap and the sentence builder
+PASS: V8c: ask, search and query on a lexicon match are sent and disclosed room_content/room_term; the reversal sentinel from the same verdict carries the 3 fields (log-only, 261215-q02)
+PASS: V8d: the CLI hook proceeds with empty stderr; its disclosure line names room_content/room_term; other blocks too (log-only, 261215-q02)
+PASS: V8e: the chokepoint copy, the third next move and the shim forwarding
+PASS: V8f: theo-ask records the kind and size on each egress refusal and on the not-asked result
+PASS: V8g: no new output carries a token of any canary entry; every new field is a closed kind or an integer
+  V6 hook ms min=121 median=130 p95=149
+PASS: V6: 10 hook spawns on a plain question with a bound room, p95 under 400 ms
+PASS: V7: no stray socket was opened (net guard)
+PASS: 26 FAIL: 0
+>>> neighbour: tests/test-3692-theo-verdict.cjs: PASSED
+
+--- neighbour: tests/test-386-sprout-guidance.cjs ---
+ok - SG1
+ok - SG2
+ok - SG3
+ok - SG4
+ok - SG5
+ALL PASS
+>>> neighbour: tests/test-386-sprout-guidance.cjs: PASSED
+
+--- neighbour: tests/test-265-mcp-description-hygiene.cjs ---
+Phase 265-09 (RADAR-14): MCP tool description hygiene, both servers
+  ok - mindrian-os: server answered tools/list (harness reached ground truth)
+  mindrian-os: 77 tool(s) over the wire
+  ok - mindrian-os: tools/list returned a non-trivial catalog (>= 1 tool, got 77)
+  ok - mindrian-os/room_state: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/room_state: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/room_state: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/room_state: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/room_content: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/room_content: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/room_content: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/room_content: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/room_graph: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/room_graph: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/room_graph: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/room_graph: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/methodology: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/methodology: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/methodology: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/methodology: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/analysis: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/analysis: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/analysis: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/analysis: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/intelligence: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/intelligence: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/intelligence: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/intelligence: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/meeting: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/meeting: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/meeting: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/meeting: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/export: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/export: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/export: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/export: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/orchestration: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/orchestration: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/orchestration: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/orchestration: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/room_bind: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/room_bind: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/room_bind: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/room_bind: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/eureka_critic: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/eureka_critic: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/eureka_critic: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/eureka_critic: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/contract_version: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/contract_version: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/contract_version: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/contract_version: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/room_artifact: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/room_artifact: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/room_artifact: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/room_artifact: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/chain_resolve: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/chain_resolve: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/chain_resolve: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/chain_resolve: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/chain_run: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/chain_run: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/chain_run: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/chain_run: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/claim_verify: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/claim_verify: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/claim_verify: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/claim_verify: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/claim_read: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/claim_read: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/claim_read: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/claim_read: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/claim_write: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/claim_write: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/claim_write: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/claim_write: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/context_assemble: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/context_assemble: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/context_assemble: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/context_assemble: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/detect_dual_path: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/detect_dual_path: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/detect_dual_path: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/detect_dual_path: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/extract_shallow: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/extract_shallow: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/extract_shallow: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/extract_shallow: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/eureka_capability_start: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/eureka_capability_start: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/eureka_capability_start: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/eureka_capability_start: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/eureka_capability_job_status: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/eureka_capability_job_status: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/eureka_capability_job_status: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/eureka_capability_job_status: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/eureka_capability_job_result: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/eureka_capability_job_result: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/eureka_capability_job_result: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/eureka_capability_job_result: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/eureka_capability_job_cancel: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/eureka_capability_job_cancel: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/eureka_capability_job_cancel: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/eureka_capability_job_cancel: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/eureka_capability_job_forget: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/eureka_capability_job_forget: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/eureka_capability_job_forget: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/eureka_capability_job_forget: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/eureka_capability_run: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/eureka_capability_run: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/eureka_capability_run: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/eureka_capability_run: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/eureka_graph_analyze: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/eureka_graph_analyze: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/eureka_graph_analyze: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/eureka_graph_analyze: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/eureka_graph_backtest: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/eureka_graph_backtest: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/eureka_graph_backtest: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/eureka_graph_backtest: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/eureka_graph_compare_topics: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/eureka_graph_compare_topics: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/eureka_graph_compare_topics: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/eureka_graph_compare_topics: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/eureka_graph_find_shared_neighbor_gaps: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/eureka_graph_find_shared_neighbor_gaps: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/eureka_graph_find_shared_neighbor_gaps: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/eureka_graph_find_shared_neighbor_gaps: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/eureka_graph_find_network_holes: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/eureka_graph_find_network_holes: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/eureka_graph_find_network_holes: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/eureka_graph_find_network_holes: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/eureka_graph_find_community_bridge_pairs: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/eureka_graph_find_community_bridge_pairs: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/eureka_graph_find_community_bridge_pairs: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/eureka_graph_find_community_bridge_pairs: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/eureka_graph_assess_category_edge_patterns: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/eureka_graph_assess_category_edge_patterns: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/eureka_graph_assess_category_edge_patterns: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/eureka_graph_assess_category_edge_patterns: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/eureka_graph_find_similar_unlinked_items: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/eureka_graph_find_similar_unlinked_items: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/eureka_graph_find_similar_unlinked_items: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/eureka_graph_find_similar_unlinked_items: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/eureka_graph_genesis_plan: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/eureka_graph_genesis_plan: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/eureka_graph_genesis_plan: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/eureka_graph_genesis_plan: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/eureka_graph_map_neighbourhoods: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/eureka_graph_map_neighbourhoods: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/eureka_graph_map_neighbourhoods: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/eureka_graph_map_neighbourhoods: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/eureka_graph_opportunity_scout: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/eureka_graph_opportunity_scout: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/eureka_graph_opportunity_scout: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/eureka_graph_opportunity_scout: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/eureka_graph_package_relationships: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/eureka_graph_package_relationships: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/eureka_graph_package_relationships: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/eureka_graph_package_relationships: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/eureka_graph_prepare_artifacts: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/eureka_graph_prepare_artifacts: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/eureka_graph_prepare_artifacts: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/eureka_graph_prepare_artifacts: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/eureka_graph_project: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/eureka_graph_project: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/eureka_graph_project: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/eureka_graph_project: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/eureka_graph_propose_relationships: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/eureka_graph_propose_relationships: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/eureka_graph_propose_relationships: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/eureka_graph_propose_relationships: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/eureka_graph_rank_paths: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/eureka_graph_rank_paths: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/eureka_graph_rank_paths: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/eureka_graph_rank_paths: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/eureka_graph_score_surprise: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/eureka_graph_score_surprise: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/eureka_graph_score_surprise: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/eureka_graph_score_surprise: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/eureka_hsi_interpret_whitespace: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/eureka_hsi_interpret_whitespace: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/eureka_hsi_interpret_whitespace: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/eureka_hsi_interpret_whitespace: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/room_changes: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/room_changes: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/room_changes: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/room_changes: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/gate_list: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/gate_list: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/gate_list: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/gate_list: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/gate_render: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/gate_render: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/gate_render: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/gate_render: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/gate_answer: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/gate_answer: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/gate_answer: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/gate_answer: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/commit_decision: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/commit_decision: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/commit_decision: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/commit_decision: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/graph_reason: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/graph_reason: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/graph_reason: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/graph_reason: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/graph_query: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/graph_query: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/graph_query: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/graph_query: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/graph_write: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/graph_write: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/graph_write: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/graph_write: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/memory_event: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/memory_event: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/memory_event: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/memory_event: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/identity_write: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/identity_write: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/identity_write: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/identity_write: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/question_read: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/question_read: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/question_read: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/question_read: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/question_set: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/question_set: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/question_set: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/question_set: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/research_run: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/research_run: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/research_run: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/research_run: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/room_list: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/room_list: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/room_list: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/room_list: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/room_state_bound: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/room_state_bound: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/room_state_bound: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/room_state_bound: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/room_search: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/room_search: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/room_search: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/room_search: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/rs_experts_find: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/rs_experts_find: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/rs_experts_find: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/rs_experts_find: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/rs_thesis_read: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/rs_thesis_read: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/rs_thesis_read: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/rs_thesis_read: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/suggest_next: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/suggest_next: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/suggest_next: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/suggest_next: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/reach_candidates: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/reach_candidates: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/reach_candidates: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/reach_candidates: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/contradiction_check: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/contradiction_check: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/contradiction_check: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/contradiction_check: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/whitespace_scan: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/whitespace_scan: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/whitespace_scan: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/whitespace_scan: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/framework_run: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/framework_run: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/framework_run: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/framework_run: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/room_create: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/room_create: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/room_create: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/room_create: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/room_startup: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/room_startup: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/room_startup: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/room_startup: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/status_read: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/status_read: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/status_read: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/status_read: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/stop_gate_check: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/stop_gate_check: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/stop_gate_check: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/stop_gate_check: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/view_compile: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/view_compile: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/view_compile: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/view_compile: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/artifact_file: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/artifact_file: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/artifact_file: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/artifact_file: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/room-dashboard: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/room-dashboard: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/room-dashboard: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/room-dashboard: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/room-wiki: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/room-wiki: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/room-wiki: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/room-wiki: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-os/room-graph: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-os/room-graph: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-os/room-graph: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-os/room-graph: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-brain: server answered tools/list (harness reached ground truth)
+  mindrian-brain: 6 tool(s) over the wire
+  ok - mindrian-brain: tools/list returned a non-trivial catalog (>= 1 tool, got 6)
+  ok - mindrian-brain/brain_ask: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-brain/brain_ask: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-brain/brain_ask: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-brain/brain_ask: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-brain/brain_query: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-brain/brain_query: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-brain/brain_query: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-brain/brain_query: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-brain/brain_schema: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-brain/brain_schema: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-brain/brain_schema: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-brain/brain_schema: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-brain/brain_search: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-brain/brain_search: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-brain/brain_search: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-brain/brain_search: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-brain/brain_stats: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-brain/brain_stats: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-brain/brain_stats: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-brain/brain_stats: description carries no em-dash (CLAUDE.md hard rule)
+  ok - mindrian-brain/brain_write: no markdown leak (heading/newline/unbalanced-emphasis/Voice-DNA-canary)
+  ok - mindrian-brain/brain_write: no retired-backend name in description (pinecone, neo4j, aura)
+  ok - mindrian-brain/brain_write: description ends with a sentence terminator (no mid-word cut)
+  ok - mindrian-brain/brain_write: description carries no em-dash (CLAUDE.md hard rule)
+
+  336 passed, 0 failed
+>>> neighbour: tests/test-265-mcp-description-hygiene.cjs: PASSED
+
+--- neighbour: tests/test-267-mcpv2-brain-shim.cjs ---
+[mindrian-brain] MCP server v2.0.0-beta.112 started (stdio)
+  ok 2025 arm (default v2 client, legacy mode): negotiates 2025-11-25 and lists the 6 brain tools, byte-matching the pinned snapshot
+[mindrian-brain] MCP server v2.0.0-beta.112 started (stdio)
+  ok 2025 arm: brain_stats with Theo unreachable returns the unreachable refusal shape, no key sentence
+[mindrian-brain] MCP server v2.0.0-beta.112 started (stdio)
+  ok 2026 arm (auto-negotiating v2 client): negotiates 2026-07-28 and lists the same 6 tools -- RED before migration
+[mindrian-brain] MCP server v2.0.0-beta.112 started (stdio)
+  ok 2026 arm: brain_stats with Theo unreachable returns the unreachable refusal shape, no key sentence
+  ok source arm: the shim requires @modelcontextprotocol/server via requireWithHeal and never requires @modelcontextprotocol/sdk -- RED before migration
+  ok process hygiene: no spawned mindrian-brain-mcp-client.cjs process survives this test
+
+RESULT: PASS=6 FAIL=0
+>>> neighbour: tests/test-267-mcpv2-brain-shim.cjs: PASSED
+
+--- neighbour: tests/test-267-mcpv2-zod4-contract.cjs ---
+PASS: Check (a) (zero description diffs) -- every tool and prompt description byte-identical to the zod 3 snapshot
+PASS: Check (b) (observed zod-4 diff set equals pinned accepted set) -- 71 pinned deltas reproduced exactly, zero extras
+PASS: Check (c) (6 brain tools advertise additionalProperties:false) -- brain_ask, brain_query, brain_schema, brain_search, brain_stats, brain_write
+PASS: Check (d) (zod importer set stays inside the CTX boundary) -- 51 zod importers, all inside lib/mcp/, bin/, or the recorded baseline
+
+RESULT: PASS=4 FAIL=0
+>>> neighbour: tests/test-267-mcpv2-zod4-contract.cjs: PASSED
+
+--- neighbour: tests/test-larry-skill.cjs ---
+ok: the skill equals the generator output
+ok: the skill declares no tool grant
+ok: the skill contains no terminal machinery or reference pointers
+ok: the Desktop contract declares the room workflow and carries the shared identity
+ok: the agent voice, closing rule, voice guidance and checklist appear in order
+    measured: 16417 B
+ok: the skill stays within its 16,500-byte ceiling
+test-larry-skill: 6 passed, 0 failed
+>>> neighbour: tests/test-larry-skill.cjs: PASSED
+
+--- neighbour: tests/test-359-prose-budget.cjs ---
+test-359-prose-budget
+  example: Your call: A | B | What if C
+       LARRY: 955 -> 1172 (+217)
+       SKILL: 232 -> 340 (+108)
+       DOCTRINE: 874 -> 877 (+3)
+       MCP: 1995 -> 2000 (+5)
+       net: +333
+  PASS B1: net byte delta over LARRY, SKILL, DOCTRINE, MCP is at most 400 B
+  PASS B2: doctrine raw bytes under 900 with the five pinned tokens
+  PASS B3: MCP served bytes at most 2000 (host cap 2048)
+  PASS B4: the example parses as declared with 2 practical labels and a moonshot
+  PASS B4: LARRY Decision Gates span contains the example built from the parser constants
+  PASS B4: SKILL item 5 line contains the example built from the parser constants
+  PASS B4: session-start doctrine contains the example built from the parser constants
+  PASS B4: MCP instructions contains the example built from the parser constants
+  PASS B4: the word radical is on the LARRY, SKILL, DOCTRINE and MCP surfaces
+  PASS B5: 357 pinned phrases in larry-extended and the gate-native-fire window
+  PASS B5: SKILL item 5 is one line with its prefix and its SEED-021 clause
+  PASS B5: Post-Gate Handoff span is byte-untouched
+  PASS B5: larry-extended outside the Decision Gates span is byte-untouched
+  PASS B5: SKILL outside item 5 is byte-untouched (Voice Signature residual kept)
+  PASS B5: session-start outside the doctrine line is byte-untouched
+  PASS B5: MCP persona, THEO and BOUNDARIES lines are byte-untouched and BOUNDARIES is last
+  PASS B6: no MARK_GLYPHS character inside the example or the added rule text
+  PASS B6: no em-dash or en-dash in the four prose files or this test
+
+  18 passed, 0 failed
+>>> neighbour: tests/test-359-prose-budget.cjs: PASSED
+
+--- neighbour: tests/test-3696-voice-first-budget.cjs ---
+MEASURE agents/larry-extended.md: body 13520 B (max 13530); strict core 2913 B = 21.5 percent (min 20)
+MEASURE loose shares: voice 48.5 / brand 7.1 / machinery 29.9 (max 30) / operation 14.5
+PASS: V0 the base snapshot body is 19619 B and its strict core share is 12.5 percent (L2)
+PASS: V1 the identity line, then "## Voice" first
+PASS: V2 the level-2 headings equal the D-01 order
+PASS: V3 body at most 13530 B
+PASS: V4 strict core share at least 20 percent
+PASS: V5 loose machinery share at most 30 percent, operation apart
+PASS: V6 the body names references/personality/agent-operations.md and the file exists
+PASS: V7 the frontmatter is byte-identical to the base frontmatter
+PASS: V8 none of the D-03 sections remains in the body
+PASS: V9 the Decision Gates section text is byte-identical to the base (D-09)
+PASS: V10 no em dash or en dash in this file
+PASS: no network call was attempted
+KNOWN legs: 0
+--- test-3696-voice-first-budget ---
+PASS: 12 FAIL: 0
+>>> neighbour: tests/test-3696-voice-first-budget.cjs: PASSED
+
+--- neighbour: tests/test-3696-skill-budget.cjs ---
+MEASURE skills/larry-personality/SKILL.md: 27089 B (max 29347)
+MEASURE loose shares: voice 66.9 / brand 19.3 / machinery 13.8 (max 15) / operation 0
+PASS: S0 the base snapshot is 73369 B and its machinery share is 72.0 percent (L2)
+PASS: S1 SKILL.md at most 29347 B (40 percent of 73369 B)
+PASS: S2 loose machinery share at most 15 percent
+PASS: S3 the frontmatter is byte-identical to the base frontmatter
+PASS: S4 the heading "## The Three Directions of Elevation (Part 12)" is present
+PASS: S5 the three references exist and are named under "## References"
+PASS: S6 the item-5 line is present exactly once and byte-identical to the base
+PASS: S7 the reach trigger words (deep research, Eureka, Dominant Design, contradiction) are present outside the References section
+PASS: S8 no Provoked every-3-to-5-turns cadence in SKILL.md or onboarding.md
+PASS: S9 no em dash or en dash in this file
+PASS: no network call was attempted
+KNOWN legs: 0
+--- test-3696-skill-budget ---
+PASS: 11 FAIL: 0
+>>> neighbour: tests/test-3696-skill-budget.cjs: PASSED
+
+--- neighbour: tests/test-3696-persona-drift.cjs (pre-411 R1 method_view) ---
+FAIL: R1 no new unresolved name (168 distinct names, 10 unresolved, all of them KNOWN) (tool|method_view at agents/larry-extended.md:101 (no tool, brain tool or NON_TOOL entry named method_view))
+PASS: 19 FAIL: 1
+PRE411_DRIFT_ONLY_RED: R1 method_view (and the local-file R2) are the only FAILs
+>>> neighbour: tests/test-3696-persona-drift.cjs (pre-411 R1 method_view): KNOWN (pre-existing red, signature matched)
+
+--- neighbour: tests/test-339-theo-ask-compose.cjs ---
+# Subtest: Arm 7: _normalizeAskOpResult leaves the incumbent count-keyed shape byte-identical, including its own degraded sentinel; a non-array rows still degrades
+ok 12 - Arm 7: _normalizeAskOpResult leaves the incumbent count-keyed shape byte-identical, including its own degraded sentinel; a non-array rows still degrades
+  ---
+  duration_ms: 1.725635
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 11
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 76.843388
+>>> neighbour: tests/test-339-theo-ask-compose.cjs: KNOWN (pre-existing red, signature matched)
+
+--- Theo readers: pin ---
+test-tr-pin:
+  ok - M1: the committed and the fixture pin pass the schema; 11 broken pins fail
+  ok - M2: pinDigest equals a digest computed by hand outside JavaScript
+  ok - M8b: an absent mapped_by is valid for the gate only and the digest is still checked
+  ok - M9: check warns about a new recipe status and names Section 16
+  ok - M3: --check passes under the net guard, opens no socket and never loads brain-client
+  ok - M4: 8 degraded pin reads write no file and exit 4; a clean read writes the pin
+  ok - M5: every recipe sidecar id is in the pin; an id outside it fails --check
+  ok - M6: the committed pin user_job_ids equal JOB_VOCABULARY (20 jobs)
+  ok - M7: the pin carries names and ids only (key allowlist; no Theo text field reaches it)
+  ok - M8: doctor point theo-method-pin warns on absent, --check failure, vocabulary drift and a newer live build; ok otherwise
+
+10 checks passed.
+>>> Theo readers: pin: PASSED
+
+--- Theo readers: readers ---
+TAP version 13
+# Subtest: R1: callTool without opts sends the same fetch arguments as before
+ok 1 - R1: callTool without opts sends the same fetch arguments as before
+  ---
+  duration_ms: 63.735764
+  type: 'test'
+  ...
+# Subtest: R2: the signal aborts the tools/call fetch and no retry follows
+ok 2 - R2: the signal aborts the tools/call fetch and no retry follows
+  ---
+  duration_ms: 44.585116
+  type: 'test'
+  ...
+# Subtest: R3: single flight per key
+ok 3 - R3: single flight per key
+  ---
+  duration_ms: 64.577408
+  type: 'test'
+  ...
+# Subtest: R4: the cache key holds the origin
+ok 4 - R4: the cache key holds the origin
+  ---
+  duration_ms: 1.713903
+  type: 'test'
+  ...
+# Subtest: R5: only clean answers are stored
+ok 5 - R5: only clean answers are stored
+  ---
+  duration_ms: 7.514662
+  type: 'test'
+  ...
+# Subtest: R5c: malformed tool answers are refused, uncached, and retried on the next read
+ok 6 - R5c: malformed tool answers are refused, uncached, and retried on the next read
+  ---
+  duration_ms: 5.512849
+  type: 'test'
+  ...
+# Subtest: R7c: direct brain_ask with the shim-only field is classified method_view_refused, sent and disclosed (log-only, 261215-q02)
+ok 7 - R7c: direct brain_ask with the shim-only field is classified method_view_refused, sent and disclosed (log-only, 261215-q02)
+  ---
+  duration_ms: 2.292659
+  type: 'test'
+  ...
+# Subtest: R5b: the cache holds at most 64 keys, oldest out
+ok 8 - R5b: the cache holds at most 64 keys, oldest out
+  ---
+  duration_ms: 0.339151
+  type: 'test'
+  ...
+# Subtest: R6: a late clean answer fills the cache
+ok 9 - R6: a late clean answer fills the cache
+  ---
+  duration_ms: 61.115687
+  type: 'test'
+  ...
+# Subtest: R7: a local refusal sends nothing
+ok 10 - R7: a local refusal sends nothing
+  ---
+  duration_ms: 0.733024
+  type: 'test'
+  ...
+# Subtest: R7b: names are mapped to the stored canonical spelling before the call
+ok 11 - R7b: names are mapped to the stored canonical spelling before the call
+  ---
+  duration_ms: 2.54143
+  type: 'test'
+  ...
+# Subtest: R8: each classification arm; refusals: [] is served
+ok 12 - R8: each classification arm; refusals: [] is served
+  ---
+  duration_ms: 0.783438
+  type: 'test'
+  ...
+# Subtest: R9: the caller wait resolves by its timer while a session init hangs
+ok 13 - R9: the caller wait resolves by its timer while a session init hangs
+  ---
+  duration_ms: 41.387567
+  type: 'test'
+  ...
+# Subtest: R10: cacheOnly on a miss sends nothing and returns not_served
+ok 14 - R10: cacheOnly on a miss sends nothing and returns not_served
+  ---
+  duration_ms: 40.801478
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 343.437919
+>>> Theo readers: readers: PASSED
+
+--- Theo readers: context ---
+TAP version 13
+# Subtest: C1: named keys only, a canary in an unnamed key never passes
+ok 1 - C1: named keys only, a canary in an unnamed key never passes
+  ---
+  duration_ms: 31.338074
+  type: 'test'
+  ...
+# Subtest: C2: the 4 renderings equal the goldens in key order, each with its say array
+ok 2 - C2: the 4 renderings equal the goldens in key order, each with its say array
+  ---
+  duration_ms: 1.972023
+  type: 'test'
+  ...
+# Subtest: C3: no digit in a word field
+ok 3 - C3: no digit in a word field
+  ---
+  duration_ms: 2.295317
+  type: 'test'
+  ...
+# Subtest: C4: the never-show list
+ok 4 - C4: the never-show list
+  ---
+  duration_ms: 1.922435
+  type: 'test'
+  ...
+# Subtest: C5: states A and B never in one rendering
+ok 5 - C5: states A and B never in one rendering
+  ---
+  duration_ms: 1.611974
+  type: 'test'
+  ...
+# Subtest: C6: caps and the drop order
+ok 6 - C6: caps and the drop order
+  ---
+  duration_ms: 3.586198
+  type: 'test'
+  ...
+# Subtest: C6b: multibyte recipe titles that exceed the cap return a bounded unavailable view
+ok 7 - C6b: multibyte recipe titles that exceed the cap return a bounded unavailable view
+  ---
+  duration_ms: 2.39477
+  type: 'test'
+  ...
+# Subtest: C7c: renamed and ambiguous live recipe titles cannot produce an unrecordable offer
+ok 8 - C7c: renamed and ambiguous live recipe titles cannot produce an unrecordable offer
+  ---
+  duration_ms: 2.508157
+  type: 'test'
+  ...
+# Subtest: C7d: a changed recipe step omits warnings and claims for the old method
+ok 9 - C7d: a changed recipe step omits warnings and claims for the old method
+  ---
+  duration_ms: 1.732785
+  type: 'test'
+  ...
+# Subtest: C7b: a refused sole recipe becomes unavailable after narrowing
+ok 10 - C7b: a refused sole recipe becomes unavailable after narrowing
+  ---
+  duration_ms: 0.614871
+  type: 'test'
+  ...
+# Subtest: C7: CANARY_RE hits and misses (10 each)
+ok 11 - C7: CANARY_RE hits and misses (10 each)
+  ---
+  duration_ms: 5.628985
+  type: 'test'
+  ...
+# Subtest: C8: the selector order equals the theo_find_job order for all 20 job ids
+ok 12 - C8: the selector order equals the theo_find_job order for all 20 job ids
+  ---
+  duration_ms: 0.824595
+  type: 'test'
+  ...
+# Subtest: C9: a variant only with problem type source signal
+ok 13 - C9: a variant only with problem type source signal
+  ---
+  duration_ms: 0.593697
+  type: 'test'
+  ...
+# Subtest: C10: the warning rule 11.2 on a 6-row fixture
+ok 14 - C10: the warning rule 11.2 on a 6-row fixture
+  ---
+  duration_ms: 0.277828
+  type: 'test'
+  ...
+# Subtest: C11: the four how_to texts and their bytes equal Section 15
+ok 15 - C11: the four how_to texts and their bytes equal Section 15
+  ---
+  duration_ms: 0.185983
+  type: 'test'
+  ...
+# Subtest: C12: howToFor
+ok 16 - C12: howToFor
+  ---
+  duration_ms: 0.784171
+  type: 'test'
+  ...
+# Subtest: C13: the reader re-exports resolve; no chain and no method_view give null; the pull side is filled behind the gate
+ok 17 - C13: the reader re-exports resolve; no chain and no method_view give null; the pull side is filled behind the gate
+  ---
+  duration_ms: 3.939097
+  type: 'test'
+  ...
+# Subtest: C14: composeSayLines, line by line
+ok 18 - C14: composeSayLines, line by line
+  ---
+  duration_ms: 0.407531
+  type: 'test'
+  ...
+# Subtest: C15: no voiced string outside say; every source phrase used is in say
+ok 19 - C15: no voiced string outside say; every source phrase used is in say
+  ---
+  duration_ms: 1.443315
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77.777244
+>>> Theo readers: context: PASSED
+
+--- Theo readers: shim ---
+  ok  A7 (257 Arm 7): chain ok with a pinned first framework attaches the framework view, status served
+  ok  H1: chain empty or unreachable and no method_view: no key and no method read
+  ok  H2: a stub without method tools gives a byte-identical envelope
+  ok  H3: brainRoute, rs-chain-feeder and part8-split-route make zero method reads (CTO-2)
+  ok  H4: method_view depth full gives view full under 6,500 B
+  ok  H5: method_view on the unreachable branch gives status unavailable
+  ok  H6: method_view on a would-be egress_blocked question: sent and disclosed, key attached (log-only, 261215-q02)
+  ok  H7: method_view on chain empty and on the incumbent reply
+  ok  H8: an unknown name gives unknown_name with choices and no method read
+  ok  H8b: a recipe asked by its slug or id spelling resolves to the pinned title (P8 live run 9)
+  ok  H9: the hook verdict with method_view equals the verdict without; a bad method_view is refused by classify (log-only, 261215-q02)
+  ok  H10: pin absent and a recipe title gives no_pin; a framework name still reads
+  ok  H11: method_context is the last key on the auto and the method_view paths
+  ok  H12: every expected cold method read completes before the shim replies
+  ok  H13: the brain_ask description holds the branch Y sentence (design 8.2 text follows it); method_view is strict
+test-tr-shim: PASS
+>>> Theo readers: shim: PASSED
+
+--- Theo readers: tripwire ---
+(node:148720) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok   T3 pin present, fixture job is in JOB_VOCABULARY and in the decision-audit user_jobs
+  ok   T3 the real fixture gives one offer for its room
+  ok   T3 the bare tool name mcp__mindrian-os__suggest_next passes
+  ok   T3 duplicate pinned titles cannot resolve to a Stop offer
+  ok   T3 another room offer is ignored
+  ok   T3 a non-suggest_next result is ignored (tool name changed to brain_ask)
+  ok   T3 a tool name mcp__other_mindrian-os__suggest_next is ignored
+  ok   T3 a result over 256 KB is skipped (note field padded)
+  ok   T3 a job_id not in JOB_VOCABULARY is skipped
+  ok   T3 a job_id not in the recipe user_jobs is skipped
+  ok   T3 no pin, or a transcript without recipe_offer, gives no offer
+  ok   T3b the on-stop line sits right after ROOM_DIR is resolved, outside the room block, with process substitution
+  ok   T3b the pre-check matches the real fixture (escaped quotes) and starts the script
+  ok   T3b no recipe_offer in the transcript: no match, no node start
+  ok   T3b a transcript holding only the theo_recipe_offered event (context_assemble output), no offer: no node start
+  ok   T3b a 9 MB transcript with the offer in the last 8 MB matches (E1), and the module finds it
+  ok   T3b the real script through the line writes one row with source_path ...:stop-hook
+  ok   T3c Stop honors ownership refusal and verifies its fallback from cwd
+  ok   T5 handleStopEvent with transcript_path writes 1 row (...:close-out); a fresh isOffered is true
+  ok   T6 a hookless close-out (process note, no transcript) writes 1 row
+  ok   T7 a second Stop over the same transcript writes no second row
+  ok   T7b recordOffers with an empty list opens no door (no .mindrian/ is created)
+  ok   T7c a held write lock gives skipped and no throw; the next Stop writes the row
+  ok   T11 goal-cadence and gate-density give equal values with and without a row; the change feed lists it as a memory_event
+(node:148720) Warning: Accessing non-existent property 'findRecentChanges' of module exports inside circular dependency
+(node:148720) Warning: Accessing non-existent property 'findRecentChanges' of module exports inside circular dependency
+(node:148720) Warning: Accessing non-existent property 'findRecentChanges' of module exports inside circular dependency
+(node:148720) Warning: Accessing non-existent property 'findRecentChanges' of module exports inside circular dependency
+(node:148720) Warning: Accessing non-existent property 'findRecentChanges' of module exports inside circular dependency
+(node:148720) Warning: Accessing non-existent property 'findRecentChanges' of module exports inside circular dependency
+(node:148720) Warning: Accessing non-existent property 'findRecentChanges' of module exports inside circular dependency
+(node:148720) Warning: Accessing non-existent property 'findRecentChanges' of module exports inside circular dependency
+(node:148720) Warning: Accessing non-existent property 'findRecentChanges' of module exports inside circular dependency
+  ok   T1 a goal match offers the recipe once in one process: kind recipe_offer, 2 method reads, the process note set
+  ok   T2 the process note stops a second offer: the second pull has no recipe_offer and sends no method_recipe
+  ok   T8 no goal, or the goal explore, gives the framework view of the chain (fallback); no chain gives null and no read
+  ok   T9 a failed live read makes no offer and no note; the fallback reads only the cache: at most 2 method reads in the pull
+  ok   T9b a cache warmed with the chain first framework gives a fallback view after a failed offer, still at most 2 reads
+  ok   T10 suggest_next opens only the read-only door: room.db sha256 and the .mindrian/ file list are unchanged by an offering pull
+  ok   T12 no wire argument holds the job id or the room path
+  ok   G1 (Phase 405 OR-28) with the chain gate off, the chain offer and the method reads both send nothing: 0 calls
+  ok   T4 two real processes: A offers, the real on-stop writes 1 row (...:stop-hook), B does not offer
+  ok   T13 one offer per room and job: a row or a note for one recipe stops every other recipe for that job
+  ok   T14 a recipe offer is the one next step: next_move is the step line, the resolved move is next_move_after
+  ok   T14b recipeOfferMove: no offer or no step line returns the resolved move unchanged (same object)
+
+test-tr-tripwire: 36 passed, 0 failed
+>>> Theo readers: tripwire: PASSED
+
+--- Theo readers: chat-text ---
+# K4 SKILL.md 27089 B (cap 29347); voice 16550, brand 4761, machinery 3414, total 24725; machinery share 13.8 (cap 15); theo-chat.md 994 B, machinery, outside the SKILL.md measure
+TAP version 13
+# Subtest: K1 the three texts are present byte for byte
+ok 1 - K1 the three texts are present byte for byte
+  ---
+  duration_ms: 2.039304
+  type: 'test'
+  ...
+# Subtest: K2 every snake_case token of theo-chat.md is a theo-context name or a plugin tool
+ok 2 - K2 every snake_case token of theo-chat.md is a theo-context name or a plugin tool
+  ---
+  duration_ms: 0.431638
+  type: 'test'
+  ...
+# Subtest: K3 no U+2013, U+2014 or spaced double hyphen in the three texts
+ok 3 - K3 no U+2013, U+2014 or spaced double hyphen in the three texts
+  ---
+  duration_ms: 0.960163
+  type: 'test'
+  ...
+# Subtest: K4 the measure: SKILL.md bytes, machinery share, snake_case tokens
+ok 4 - K4 the measure: SKILL.md bytes, machinery share, snake_case tokens
+  ---
+  duration_ms: 1.862029
+  type: 'test'
+  ...
+# Subtest: K5 the D7h rule gives no hit on the three texts
+ok 5 - K5 the D7h rule gives no hit on the three texts
+  ---
+  duration_ms: 2.017213
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15.799289
+>>> Theo readers: chat-text: PASSED
+
+--- Theo readers: offer-read ---
+(node:154835) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# Subtest: The ask reader uses the checked offer for both views
+ok 1 - The ask reader uses the checked offer for both views
+  ---
+  duration_ms: 22.053869
+  type: 'test'
+  ...
+# Subtest: The pull reader finds the recipe and Step 1 in the Theo lines
+ok 2 - The pull reader finds the recipe and Step 1 in the Theo lines
+  ---
+  duration_ms: 1.898327
+  type: 'test'
+  ...
+# Subtest: The reader ignores unknown keys and sanitizes the selected turn
+ok 3 - The reader ignores unknown keys and sanitizes the selected turn
+  ---
+  duration_ms: 0.542733
+  type: 'test'
+  ...
+# Subtest: A next-step offer with unknown contract uses the local composer
+ok 4 - A next-step offer with unknown contract uses the local composer
+  ---
+  duration_ms: 1.01122
+  type: 'test'
+  ...
+# Subtest: A next-step offer with non-array say uses the local composer
+ok 5 - A next-step offer with non-array say uses the local composer
+  ---
+  duration_ms: 3.335134
+  type: 'test'
+  ...
+# Subtest: A next-step offer with non-string line uses the local composer
+ok 6 - A next-step offer with non-string line uses the local composer
+  ---
+  duration_ms: 1.080149
+  type: 'test'
+  ...
+# Subtest: A next-step offer with canary line uses the local composer
+ok 7 - A next-step offer with canary line uses the local composer
+  ---
+  duration_ms: 0.513767
+  type: 'test'
+  ...
+# Subtest: A next-step offer with em dash uses the local composer
+ok 8 - A next-step offer with em dash uses the local composer
+  ---
+  duration_ms: 3.95853
+  type: 'test'
+  ...
+# Subtest: A next-step offer with en dash uses the local composer
+ok 9 - A next-step offer with en dash uses the local composer
+  ---
+  duration_ms: 0.970429
+  type: 'test'
+  ...
+# Subtest: A next-step offer with invalid first line uses the local composer
+ok 10 - A next-step offer with invalid first line uses the local composer
+  ---
+  duration_ms: 0.853193
+  type: 'test'
+  ...
+# Subtest: A next-step offer with too many lines uses the local composer
+ok 11 - A next-step offer with too many lines uses the local composer
+  ---
+  duration_ms: 0.438788
+  type: 'test'
+  ...
+# Subtest: A next-step offer with line over 420 characters uses the local composer
+ok 12 - A next-step offer with line over 420 characters uses the local composer
+  ---
+  duration_ms: 0.332001
+  type: 'test'
+  ...
+# Subtest: A full offer rejects more than 3 lines beyond its step count
+ok 13 - A full offer rejects more than 3 lines beyond its step count
+  ---
+  duration_ms: 1.008561
+  type: 'test'
+  ...
+# Subtest: A refusal reason preserves a fallback at the byte cap
+ok 14 - A refusal reason preserves a fallback at the byte cap
+  ---
+  duration_ms: 0.486178
+  type: 'test'
+  ...
+# Subtest: An offer over the 1700-byte cap uses the local composer
+ok 15 - An offer over the 1700-byte cap uses the local composer
+  ---
+  duration_ms: 1.03496
+  type: 'test'
+  ...
+# Subtest: An offer over the 1434-byte cap uses the local composer
+ok 16 - An offer over the 1434-byte cap uses the local composer
+  ---
+  duration_ms: 0.450795
+  type: 'test'
+  ...
+# Subtest: An offer over the 6500-byte cap uses the local composer
+ok 17 - An offer over the 6500-byte cap uses the local composer
+  ---
+  duration_ms: 0.831286
+  type: 'test'
+  ...
+# Subtest: The fixture matches the local composer up to the OR-412-7 parts
+ok 18 - The fixture matches the local composer up to the OR-412-7 parts
+  ---
+  duration_ms: 1.399134
+  type: 'test'
+  ...
+# Subtest: Framework views keep the local recipe reference
+ok 19 - Framework views keep the local recipe reference
+  ---
+  duration_ms: 1.304447
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 65.110333
+>>> Theo readers: offer-read: PASSED
+
+--- 411 follow-up: npm pack ships no Python cache (pack-tracked gate) ---
+  PASS: arm 1: files excludes every __pycache__ folder
+  PASS: arm 1: files excludes every .pyc file
+  PASS: arm 2: npm pack --dry-run exits 0
+  PASS: arm 2: no __pycache__ path and no .pyc file in the pack
+  PASS: arm 2: the .py source still ships
+  PASS: arm 2: lib code still ships
+  PASS: arm 3: pack-tracked gate passes with untracked Python caches present
+  PASS: arm 3 control: without the negations the gate reports the caches
+
+8 passed, 0 failed
+>>> 411 follow-up: npm pack ships no Python cache (pack-tracked gate): PASSED
+
+--- 411 follow-up: Step 9.6b website leg (main line bump, no false deploy claim) ---
+  PASS: arm 1: old-style push from book-site exits 0 (the silent success)
+  PASS: arm 1: verifier rejects a commit that is only on book-site
+  PASS: arm 4: dry run exits 0
+  PASS: arm 4: dry run leaves origin/main unchanged
+  PASS: arm 4: dry run warns that the checkout is not on main
+  PASS: arm 2: sync exits 0
+  PASS: arm 2: origin/main carries FALLBACK_VERSION v2.0.0-beta.112
+  PASS: arm 2: output reports the commit verified on origin/main
+  PASS: arm 2: checkout stays on book-site
+  PASS: arm 2: checkout HEAD did not move
+  PASS: arm 2: owner dirty file untouched
+  PASS: arm 2: book-site file did not reach origin/main
+  PASS: arm 2: no temporary worktree left registered
+  PASS: arm 3: second run at the same version exits 0
+  PASS: arm 3: second run adds no commit
+  PASS: arm 5: rejected push returns 1
+  PASS: arm 5: rejected push prints a failure line
+  PASS: arm 5: origin/main unchanged
+  PASS: arm 6: release.sh sources website-sync.sh
+  PASS: arm 6: Step 9.6b calls mos_website_sync for real and dry runs
+  PASS: arm 6: Step 9.6b has no in-checkout git push origin main
+  PASS: arm 7: live line note exits 0
+  PASS: arm 7: note says the step does not deploy mindrian-os.com
+  PASS: arm 7: note names project mos-book-site and branch book-site
+  PASS: arm 7: note names the live release files
+  PASS: arm 7: note prints the exact deploy commands
+  PASS: arm 7: note names the version
+  PASS: arm 7: note never claims an auto-deploy
+  PASS: arm 8: release.sh never prints "auto-deploy triggered"
+  PASS: arm 8: Step 9.6b prints the live line note on the real and the dry path
+  PASS: arm 8: Step 9.6b has no live-poll loop waiting for a build it did not start
+  PASS: arm 8: Step 9.6b failure line does not equate origin/main with mindrian-os.com
+  PASS: arm 8: dry-run listing for Step 9.6b does not claim a git-push deploy
+
+33 passed, 0 failed
+>>> 411 follow-up: Step 9.6b website leg (main line bump, no false deploy claim): PASSED
+
+--- check: Larry skill ---
+larry-skill: OK (16417 B)
+>>> check: Larry skill: PASSED
+
+--- check: skill mirrors ---
+build-skill-mirrors --check: OK (113 mirrors match expected content; skip-list verified: trending-to-absurd)
+>>> check: skill mirrors: PASSED
+
+--- check: connector registry ---
+connector-registry: OK
+(node:156004) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+>>> check: connector registry: PASSED
+
+--- check: orchestration projection ---
+orchestration-projection: OK
+>>> check: orchestration projection: PASSED
+
+PASSED=43 FAILED=0 SKIPPED=0 KNOWN=2
+# exit 0

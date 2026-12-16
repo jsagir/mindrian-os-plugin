@@ -1,0 +1,180 @@
+# command: node tests/test-412-calltool-scoped.cjs  (HEAD bc857d585, 2026-12-16T16:46:58Z); S10 reads the scoped bodies the earlier legs record, so it runs in the whole file, not alone
+TAP version 13
+# Subtest: S1 (JOBK-36): the guard decides a frozen payload equal to the arguments on the wire
+ok 1 - S1 (JOBK-36): the guard decides a frozen payload equal to the arguments on the wire
+  ---
+  duration_ms: 97.648175
+  type: 'test'
+  ...
+# Subtest: S2 (JOBK-36): non-plain args proceed with the bytes of one JSON.stringify and 1 args_not_plain line
+ok 2 - S2 (JOBK-36): non-plain args proceed with the bytes of one JSON.stringify and 1 args_not_plain line
+  ---
+  duration_ms: 30.726502
+  type: 'test'
+  ...
+# Subtest: S2s (switch true): non-plain args return the args_not_plain sentinel, 0 requests, 0 session inits
+ok 3 - S2s (switch true): non-plain args return the args_not_plain sentinel, 0 requests, 0 session inits
+  ---
+  duration_ms: 2.680574
+  type: 'test'
+  ...
+# Subtest: S3 (JOBK-37): a caller nest never reaches the wire, the call goes on and logs nest_not_accepted
+ok 4 - S3 (JOBK-37): a caller nest never reaches the wire, the call goes on and logs nest_not_accepted
+  ---
+  duration_ms: 16.466408
+  type: 'test'
+  ...
+# Subtest: S3s (switch true): nest_not_accepted and args_not_plain sentinels, 0 requests, 0 session inits
+ok 5 - S3s (switch true): nest_not_accepted and args_not_plain sentinels, 0 requests, 0 session inits
+  ---
+  duration_ms: 2.247102
+  type: 'test'
+  ...
+# Subtest: S4 (JOBK-39 spy): the three words-leg tools get roomDir, roomStatus and lexiconScope
+ok 6 - S4 (JOBK-39 spy): the three words-leg tools get roomDir, roomStatus and lexiconScope
+  ---
+  duration_ms: 23.879142
+  type: 'test'
+  ...
+# Subtest: S5: a 503 then a 200 sends two byte-identical bodies
+ok 7 - S5: a 503 then a 200 sends two byte-identical bodies
+  ---
+  duration_ms: 20.116036
+  type: 'test'
+  ...
+# Subtest: S6: the return value keys equal those of the 0ac2c2c81 archive copy
+ok 8 - S6: the return value keys equal those of the 0ac2c2c81 archive copy
+  ---
+  duration_ms: 413.85596
+  type: 'test'
+  ...
+# Subtest: C1 (codex B1): a proxy that hides nest from the own-key test still sends no nest
+ok 9 - C1 (codex B1): a proxy that hides nest from the own-key test still sends no nest
+  ---
+  duration_ms: 4.522987
+  type: 'test'
+  ...
+# Subtest: C2 (codex B2): brain_write with a caller nest keeps its write_blocked refusal, 0 requests
+ok 10 - C2 (codex B2): brain_write with a caller nest keeps its write_blocked refusal, 0 requests
+  ---
+  duration_ms: 0.987937
+  type: 'test'
+  ...
+# Subtest: C3 (codex M1): a class instance with an own nest and a private-field toJSON is still sent, without nest
+ok 11 - C3 (codex M1): a class instance with an own nest and a private-field toJSON is still sent, without nest
+  ---
+  duration_ms: 2.938787
+  type: 'test'
+  ...
+# Subtest: C4 (codex M2): toJSON gets the key "arguments", as in the old envelope serialization
+ok 12 - C4 (codex M2): toJSON gets the key "arguments", as in the old envelope serialization
+  ---
+  duration_ms: 4.022419
+  type: 'test'
+  ...
+# Subtest: C5 (codex Minor): an array with a negative or fractional index key is not plain
+ok 13 - C5 (codex Minor): an array with a negative or fractional index key is not plain
+  ---
+  duration_ms: 5.983351
+  type: 'test'
+  ...
+# Subtest: C6 (codex r2 B1): brain_write with a key that serializes to nothing, or to a throw, keeps write_blocked
+ok 14 - C6 (codex r2 B1): brain_write with a key that serializes to nothing, or to a throw, keeps write_blocked
+  ---
+  duration_ms: 1.011403
+  type: 'test'
+  ...
+# Subtest: C7 (codex r2 M1): an accessor nest on a class instance with a private-field toJSON: sent, getter never called
+ok 15 - C7 (codex r2 M1): an accessor nest on a class instance with a private-field toJSON: sent, getter never called
+  ---
+  duration_ms: 4.585959
+  type: 'test'
+  ...
+# Subtest: C8 (codex r2 M2): the toJSON of a caller nest value is never called
+ok 16 - C8 (codex r2 M2): the toJSON of a caller nest value is never called
+  ---
+  duration_ms: 6.251922
+  type: 'test'
+  ...
+# Subtest: C9 (codex r2 m1): a non-enumerable array index or an empty accessor index is not plain
+ok 17 - C9 (codex r2 m1): a non-enumerable array index or an empty accessor index is not plain
+  ---
+  duration_ms: 4.860396
+  type: 'test'
+  ...
+# Subtest: C10 (codex r3 B1): brain_write args that the guard sees as empty keep the plan-start outcome
+ok 18 - C10 (codex r3 B1): brain_write args that the guard sees as empty keep the plan-start outcome
+  ---
+  duration_ms: 419.531691
+  type: 'test'
+  ...
+# Subtest: C11 (codex r3 M1): a toJSON that returns this, or a copy with nest, never reads the caller nest
+ok 19 - C11 (codex r3 M1): a toJSON that returns this, or a copy with nest, never reads the caller nest
+  ---
+  duration_ms: 8.647609
+  type: 'test'
+  ...
+# Subtest: C12 (codex r3 M2): the write_blocked refusal keeps the plan-start return value (lexicon_scope)
+ok 20 - C12 (codex r3 M2): the write_blocked refusal keeps the plan-start return value (lexicon_scope)
+  ---
+  duration_ms: 1.963683
+  type: 'test'
+  ...
+# Subtest: C13 (codex r3 m1): a toJSON given by an accessor keeps private-field access with an own nest
+ok 21 - C13 (codex r3 m1): a toJSON given by an accessor keeps private-field access with an own nest
+  ---
+  duration_ms: 5.178372
+  type: 'test'
+  ...
+# Subtest: C14 (codex r3 m2): the write rule matches the guard tool-name rule (contains brain_write)
+ok 22 - C14 (codex r3 m2): the write rule matches the guard tool-name rule (contains brain_write)
+  ---
+  duration_ms: 0.558774
+  type: 'test'
+  ...
+# Subtest: S7 (JOBK-05): a scoped recommend_chain sends problem_type, max_steps and nest last, and drops the shape
+ok 23 - S7 (JOBK-05): a scoped recommend_chain sends problem_type, max_steps and nest last, and drops the shape
+  ---
+  duration_ms: 13.382153
+  type: 'test'
+  ...
+# Subtest: S8 (JOBK-06): no prov value reaches the wire; the return value is unchanged
+ok 24 - S8 (JOBK-06): no prov value reaches the wire; the return value is unchanged
+  ---
+  duration_ms: 11.803727
+  type: 'test'
+  ...
+# Subtest: S9 (JOBK-38): one request_id per dispatch; a 503 then a 200 sends two identical bodies
+ok 25 - S9 (JOBK-38): one request_id per dispatch; a 503 then a 200 sends two identical bodies
+  ---
+  duration_ms: 27.517678
+  type: 'test'
+  ...
+# Subtest: S11: jobScope on another tool is ignored; an unpinned job is unscoped; the D-01 section of 2 more jobs
+ok 26 - S11: jobScope on another tool is ignored; an unpinned job is unscoped; the D-01 section of 2 more jobs
+  ---
+  duration_ms: 15.855753
+  type: 'test'
+  ...
+# Subtest: S12 (no refusal): a guard block on a scoped snapshot is sent and logged; switch true gives the sentinel
+ok 27 - S12 (no refusal): a guard block on a scoped snapshot is sent and logged; switch true gives the sentinel
+  ---
+  duration_ms: 14.27256
+  type: 'test'
+  ...
+# Subtest: S10 (E6 wire scan): every scoped body recorded here passes classify with mintedNest and the egress audit
+ok 28 - S10 (E6 wire scan): every scoped body recorded here passes classify with mintedNest and the egress audit
+  ---
+  duration_ms: 16.780351
+  type: 'test'
+  ...
+1..28
+# tests 28
+# suites 0
+# pass 28
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1210.238879
+# exit 0

@@ -1,0 +1,439 @@
+# command: bash tests/run-all-395.sh  (HEAD bc857d585, 2026-12-16T16:35:57Z)
+--- 395: tests/test-395-job-real.cjs ---
+ok: 1. no state file: section job used, rung null
+ok: 2. goal job in vocabulary wins over section job
+ok: 3. goal job outside vocabulary is ignored for selection
+ok: 4. no state file and no section job: none
+ok: 5. composeNextMove with no job: job_unknown and job_offers array
+ok: 6. composeNextMove with goal job: state ok and job origin goal
+ok: 7. composeNextMove with section job and no jobOrigin: origin section
+ok: 8. applyGoalFile without rung keeps the stored rung
+ok: 9. applyGoalFile with rung sets the rung
+PASSED: all checks
+>>> 395: tests/test-395-job-real.cjs: PASSED
+--- 395: tests/test-395-job-shown.cjs ---
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+(node:139721) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok: A1. no goal: nextMoveForSection uses the section job and the old labels
+ok: A2. no goal: the brief prints the section job line and the old source labels
+ok: A3. no goal: the basis fingerprint is the hash of the input files only
+ok: A4. no goal: BRIEF.md is written once, then skipped while the basis is the same
+ok: B1. suggest_next, a nest with a section job: the job travels, no how_to_set_job
+ok: B2. suggest_next, a nest with no job and candidates: offers and how_to_set_job
+ok: B3. suggest_next, a nest with no job and no candidates: no how_to_set_job
+ok: C1. job_offers: counted per job, explore left out, most served first, at most three
+ok: D1. a job outside the vocabulary is refused and nothing is written
+ok: D2. the card that how_to_set_job describes sets the goal in a room with no goal
+ok: E1. goal set: nextMoveForSection ranks by the goal job and names it
+ok: E2. goal set: suggest_next carries the goal job, on a nest with a section job and on one with none
+ok: E3. goal set: BRIEF.md is written again and names the goal job
+ok: E4. a nest with no job of its own says so on the Job line
+ok: E5. a goal change writes BRIEF.md again; the problem type is kept
+ok: F1. a stored problem type outside the four ids does not stop a job change
+ok: F2. ratifyGoalProposal refuses a new job outside the vocabulary, also with the file write deferred
+ok: G1. no em dash or en dash in the files of this plan
+PASSED: all checks
+>>> 395: tests/test-395-job-shown.cjs: PASSED
+--- 395: tests/test-395-hook-reaches-selector.cjs ---
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+ok: 1. the hook exits 0, prints the per-turn block, and decide() ran
+ok: 2. the hook gives decide() the section slug and the surface cli
+ok: 3. the selector ran: tierCandidates set, source feyminto_face, no fallback reason
+ok: 4. the ids are the ids of the selector on the cli surface, the primary first
+    decide() ms: 44.3; hook wall ms: 212
+ok: 5. decide() with the selector stays under the 1,200 ms budget and the hook under its 5 s limit
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+ok: 6. with no active-section.json the section with the newest MINTO.md reaches the selector
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+ok: 7. a room with no section in focus gives no section and no selector call
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+ok: 8. a section name that is not a slug gives no section, no selector call and no bad_section reason
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+ok: 9. a nested active section gives no section and no selector call
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+ok: 10. on a decision gate turn the offer in the block is one of the selector ids
+ok: 11. no em dash and no en dash in this test file
+>>> 395: tests/test-395-hook-reaches-selector.cjs: PASSED
+--- 395: tests/test-395-job-orders.cjs ---
+names: S1=bono S2=build-thesis (serve validate-idea); N1=act N2=admin (do not)
+ok: A1. a command that serves the job is before a command with more sources that does not
+ok: A2. among commands that serve the job, a strong ledger rating is before more sources
+ok: A3. a command with no rating is before a command with a poor rating
+ok: A4. the job key is before the rating key
+ok: A5. the rating also orders the commands that do not serve the job
+ok: A6. equal job key and equal rating: more sources first, then the ledger order
+ok: A7. a rating that is not 0, 1 or 2 is not used
+ok: B1. no job: the count of sources orders, and a jobFit input changes nothing
+C1 reads the shipped ledger file: job explore, think-hats before qualify-opportunity
+ok: C1. ledger file: a counted strong score is before a counted poor score with more sources
+C2 reads the shipped ledger file: job explore, think-hats before trending-to-absurd
+ok: C2. ledger file: a counted strong score is before a counted partial score with more sources
+C3 reads the shipped ledger file: job understand-market, challenge-assumptions before scenario-plan
+ok: C3. ledger file: a low score under the confidence floor is not used as a poor rating
+ok: D1. why: the job put the primary before the first command of Theo
+ok: D2. why: the ledger rating put the primary before the first command of Theo
+ok: D3. why: equal job key and equal rating keep the agreement sentence, with a job and with no job
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+ok: E1. born room, no goal: no primary is before a runnable command that serves the section job
+ok: E2. a goal job explore does not rank the move: the selector and the brief basis are as with no goal
+ok: E3. another goal job still ranks the move, and the job orders first in every nest
+ok: G1. no em dash or en dash in the files of this plan
+PASSED: all checks
+>>> 395: tests/test-395-job-orders.cjs: PASSED
+--- 395: tests/test-395-carried.cjs ---
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+(node:141735) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok: A1. no goal: every reply of a born room says that no goal job ranks, and how to set one
+ok: A2. the offers are job ids of the vocabulary, explore left out, at most 24
+ok: A3. the how_to sentence names each step and the limit of a closed dialog
+ok: A4. the old sentence how_to_set_job also carries the approving list that the gate uses (finding mi2 e)
+ok: A5. a stored goal in free text does not rank, and the reply still says not_set
+ok: A6. text rung: the card that how_to describes sets the goal; its approving list is used (finding mi2 e)
+ok: A7. goal set: the reply names the goal job and says how to change it
+ok: B2. dialog rung: a closed dialog gives no answer, and a relay is refused with card_pending
+ok: B3. dialog rung: a card of another kind is consumed inline, as before
+ok: C1. a change of the problem type alone writes BRIEF.md again (finding mi2 a)
+ok: C2. a nest with no BRAIN.md: the Theo sentence names the goal job (finding mi2 c)
+wrote tier-0 MINTO.md: /tmp/36925-395carried-6lP7jG/rooms/carried/sub-rooms/alpha/meetings/MINTO.md
+ok: C3. a nest in a sub-room has one fingerprint for the generator, the stop walk and the reader (finding mi1)
+ok: D1. change-rung on a stored goal in free text still writes (finding mi2 d)
+ok: E1. sectionForSelector: the slug under the budget, nothing at the budget, a missing clock never skips
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+ok: E2. the real hook: with the budget used, decide() gets no section; with a normal clock it gets the slug
+ok: G1. no em dash or en dash in the files of this plan
+PASSED: all checks
+>>> 395: tests/test-395-carried.cjs: PASSED
+--- 395: tests/test-395-offer-is-primary.cjs ---
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+ok: A0. precondition: a born room has a section whose selector primary is not the first fused command
+ok: A1. on an offer turn the offer in the block is the selector primary
+ok: A2. the offer line, the status line cue, the offer history and the decision trace name the primary
+ok: A3. the reason of the offer is built for the primary (its registry summary), with the section link
+ok: A4. quiet switch: with MINDRIAN_NAV_NO_PRIMARY_PIN=1 the offer is the old fused top
+ok: A5. default operator JUST_TALK: no offer, and stdout is byte-identical with the change on and off
+ok: A6. operator EXPLORE_CAPTURE with an ordinary signal: still no offer
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+ok: A7. precondition and switch: with the switch the chain composer fills the empty offer with its own command
+ok: A8. a chain proposal for a command that is not the selector primary does not become the offer
+ok: B1. resolveOffer: the offer is the first selector id, not the first fused row
+ok: B2. the offer keeps its 6 keys, and framework, reason and scope belong to the primary
+ok: B3. only the selector source pins: a list with another source, or with no source, keeps the first fused row
+ok: B4. the abstention rules hold with a selector primary: operator modes and the margin floor
+ok: B5. rejection backoff: a rejected primary is not offered, and a rejected fused top gives no offer as before
+ok: B6. a primary with no row in the ranked list is never the offer: the first fused row stays, as before
+ok: B7. quiet switch in this process: with MINDRIAN_NAV_NO_PRIMARY_PIN=1 resolveOffer gives the first fused row
+ok: B8. decide(): the chain composer still offers with no selector list, with another source, and for the primary
+ok: B9. decide(): a chain command that is not the selector primary is held, and the switch lets it pass
+ok: B10. the frozen values are the same: MAX_K 3, DIAL_REACH_K 6, 0.70, 0.15, and the 2 offer floors
+ok: B11. tier_0: a minimal verb in the ranked rows wins over the selector primary; with none, the primary is offered
+ok: C1. no em dash and no en dash in this test file
+PASSED: all checks
+>>> 395: tests/test-395-offer-is-primary.cjs: PASSED
+--- 395: tests/test-395-truth-and-cost.cjs ---
+names: S1=bono S2=build-thesis (serve validate-idea); N1=act N2=admin (do not)
+ok: A1. primary with no ledger rating, Theo first counted poor: the sentence says who is rated poor (MA1)
+ok: A2. the same case read from the ledger file: a counted poor command against a command with no row
+ok: A3. primary rated strong, Theo first with no rating: the sentence says that Theo first has no rating
+ok: A4. both rated: the sentence is the plain comparison
+ok: A5. the job key decided: the job sentence
+ok: A6. more sources decided: the agreement sentence, with a job and with no job
+ok: A7. equal count of sources: the tie sentence names what broke the tie, never "agreement"
+ok: A8. Theo first is not offered: not a command on this install, or it ran to a verified result
+ok: A9. Theo first is ordered before the primary and is instruction-only here: the sentence says so
+ok: A10. every result where Theo first is not the primary has 1 Theo sentence; a primary that is Theo first has none
+ok: B1. the limits are 0.5 (poor under it) and 1.5 (strong from it)
+ok: B2. the level of every counted row of the shipped ledger is the level these limits give
+ok: B3. a fixture ledger with rows on both limits: each level, the floor and the ground-truth rule
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+ok: C1. the mark names the order rule and the ledger build; it is in the full fingerprint only
+ok: C2. briefs written under another mark read as stale, are rewritten 1 time each, and then no more
+ok: C3. a brief with no mark line reads as stale, and the reason names the selector
+ok: C4. the mark costs no file read after the first: 200 basis reads, the ledger file is read 0 times more
+ok: D1. no goal stored: the sentences say that no job ranks, and name no stored goal
+ok: D2. the gate does not take explore as a new goal job: goal_written false, reason goal_job_does_not_rank
+ok: D3. a stored goal explore (written before this rule): each sentence is true, and the stored goal is named
+ok: G1. another job is still taken by the gate, and the reply with a goal set is the short one
+ok: E1. one selector call on the cli surface loads no MCP router and no zod file; a read of the mcp marker loads it
+ok: E2. the markers are the same values as before: every registry command against the router lists
+ok: F1. research runs: up to the ceiling every run is read; over it the newest by id are read and the rest are counted
+ok: F2. a nest file over the ceiling is read in part and named; a file at the ceiling is read whole
+ok: H1. no em dash or en dash in the files of this plan
+PASSED: all checks
+>>> 395: tests/test-395-truth-and-cost.cjs: PASSED
+--- 395: tests/test-395-truth-fixes.cjs ---
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+(node:144977) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok: T1. MINTO.md over the ceiling, with an assumption and counterevidence after the cut: the BUT block shows both
+ok: T2. FEYNMAN.md over the ceiling, with a what-changed entry after the cut: the WHAT CHANGED block shows it
+ok: T3. a row under the confidence floor is "not sure enough to count"; a command with no row has "no rating"
+ok: T4. the 2 cases of the cold check, read from the plugin ledger and the real registry
+ok: T5. change-rung to the job explore is refused like rewrite-jtbd; change-rung with a ranking job still writes
+ok: T6. over the run ceiling the run line says that its count is of the runs read, and how newest is ordered
+ok: T7. a brief stale only by the order mark says that no nest file changed; a changed file does not get that sentence
+ok: T8. no alternative carries the sentence about the first command of Theo, on a grid of compositions
+ok: T9. the order mark is the same in 2 child processes and in this process
+ok: T10. levels and unsure rows from a ledger document of its own: limits 0.5 and 1.5, floor 0.3
+ok: T11. the order mark is not 395-07, so the why sentences of this plan reach every brief 1 time
+ok: T12. no em dash or en dash in the files of this plan
+PASSED: all checks
+>>> 395: tests/test-395-truth-fixes.cjs: PASSED
+--- 395: tests/test-395-engine-carried.cjs ---
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+ok: A1. a chain command that is not a selector id is held, and the chain fact stays in the Why line, marked as held
+ok: A2. quiet switch: with MINDRIAN_NAV_NO_PRIMARY_PIN=1 the chain offer and the plain chain sentence are back
+ok: A3. a chain step with no command: no offer, the chain fact is kept, and the sentence does not say "another primary"
+ok: A4. a chain command that the selector lists as an alternative stays held (owner decision D1), and the Why line says it is an alternative
+ok: B1. selectorIds is the 1 reader of the selector list: the ids in order for the selector source, null for any other case
+ok: B2. the switch is read in 1 place of the code and has its entry in docs/ENV-TUNING.md
+ok: B3. tier_0: a minimal verb wins over the selector primary also when it is the TOP ranked row
+ok: B4. decide(): each of the 3 classes of a held chain proposal gets the chain fact and its own true sentence
+ok: B5. decide(): a proposal that is not held is as before: the selector primary, no selector list, and the switch
+ok: B6. the owner decision D1 is 1 named constant, and the 3 sentences are 3 different texts
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+ok: B7. ctx.tierCandidatesTheoAsked: false for a face that was not asked or cannot be read, true for an asked face; the label stays
+ok: C1. no em dash and no en dash in this test file
+PASSED: all checks
+>>> 395: tests/test-395-engine-carried.cjs: PASSED
+--- 395: tests/test-395-measure.cjs ---
+ok: A1. the file says who wrote the labels: a model, not reviewed by the owner, synthetic content
+ok: A2. at least 24 cases, unique ids, and every job id of the vocabulary has a case
+ok: A3. every job id is in the vocabulary, and job_id is the goal job or else the section job
+ok: A4. every command of a case is in the registry or is marked absent; each has a reason; the lists do not overlap
+ok: A5. a right or acceptable command runs on the surface of the case; a not_runnable_right command does not
+ok: A6. none_of_these is true exactly when the right list is empty; at least 3 such cases; each names a wrong command
+ok: A7. no em dash and no en dash in the files of this plan
+ok: B1. the option list of a surface is every runnable command of the registry plus "none of these"
+ok: B2. the pass bar in the scorer is the bar of the plan
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+ok: C1. two runs on one tree give the same bytes
+ok: C2. every case has an outcome, the fixture matched the case, and the pool check held
+ok: C3. the counts add up
+ok: C4. the output holds no time and no temporary path
+ok: C5. the scorer file opens no connection
+ok: D1. the judge with no flag exits with code 2
+ok: D2. --send alone, and --send with no key file, exit with code 2
+ok: D3. --dry-run prints every case and the labels are not in it
+ok: D4. the judge reads the key from a file named by an environment variable and never prints it
+PASSED: all checks
+>>> 395: tests/test-395-measure.cjs: PASSED
+--- 395: tests/test-395-job-statements.cjs ---
+ok: A1. compose rule: ruled main, ruled extra, draft main only at index 0 with no ruled main
+ok: A2. compose reads only the name, the alias link and the statement keys of a row
+ok: A3. build: sorted, empty rows dropped, alias rows kept, dashes made hyphens, counts
+ok: A4. a built snapshot validates
+ok: A5. validation fails on each defect, one at a time
+ok: A6. each pws_backed mark is read at the index of its own statement; no key means false
+ok: A7. rowMarkErrors: a misaligned or non-boolean mark is an error; an absent or empty list is not
+ok: A8. exam 2 shape: a ruled node of the first 70 gets drafts; index 0 is skipped, the rest are draft extras
+ok: B1. pullJobRows: every bucket answered and the count matches: ok, every row read once
+ok: B2. pullJobRows: a capped bucket is split into longer prefixes
+ok: B3. pullJobRows: a bucket still capped at depth 2 is a failure
+ok: B4. pullJobRows: a bucket with no answer is a failure
+ok: B5. pullJobRows: rows that do not match the count of Theo, or no count, are a failure
+ok: B6. pullJobRows sends only the three fixed Cypher texts and generic parameters
+ok: B7. the fixed Cypher texts return the 3 pws_backed keys of rulings 27 and 28
+ok: C1. runLive with a good job read writes the names once and the jobs file once
+ok: C2. runLive with a partial job read writes neither file, code 4
+ok: C3. runLive with a job read that builds an invalid file writes neither file, code 4
+ok: C4. runLive with an injected askOp alone reads no statements and loads no brain-client
+ok: C5. runLive with a pws_backed list that does not line up writes neither file, code 4
+ok: D1. runCheck with no jobs file passes and names the absence
+ok: D2. runCheck with a valid jobs file passes
+ok: D3. runCheck with a jobs file that carries another key fails
+ok: D4. the --check subprocess passes on this tree and never loads brain-client in process
+ok: D5. runCheck refuses a jobs file in the shape before rulings 27 and 28 (no pws_backed)
+ok: E1. jobsFor: ruled main, ruled extras and drafts of one framework
+ok: E2. jobsFor: an alias with no statement of its own reads its target
+ok: E3. methodJobForCommand: ruled first; a draft is marked as a draft; none gives null
+ok: E4. the reader refuses an invalid file
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+part F: ruled problem-definition (root-cause, Root Cause Analysis), draft market-analysis (macro-trends, PEST Analysis)
+ok: F1. suggest_next names the ruled statement of the method behind the primary
+ok: F2. suggest_next marks a draft as a draft
+ok: F3. with no jobs file no reply has method_job
+ok: F4. the selector order is byte-identical with and without the data; only method_job differs
+ok: F5. no selection file reads the jobs file
+ok: G1. no em dash or en dash in the files of this plan
+ok: G2. the word description is on no code line of the refresh script or the jobs module
+ok: G3. the jobs module loads no Brain client and names no dev script
+PASSED: all checks
+>>> 395: tests/test-395-job-statements.cjs: PASSED
+--- 395: tests/test-395-eureka-setup.cjs ---
+Phase 395 plan 11 -- the optional one-step Eureka engine setup
+ok - S1 --setup without approval: card, exit 2, nothing spawned, nothing written
+ok - S2 --setup --json: card facts; win32 uses the .ps1 and a user setting
+ok - S3 --setup with a wrong approval value: exit 1, nothing spawned
+ok - S4 setupCommand: bash and curl of the .sh on POSIX; powershell irm | iex of the .ps1 on win32
+ok - S5 approved, OK <folder>: exit 0, folder saved, graph and pairs-and-scout ready
+ok - S6 approved, OK engine-only <folder>: exit 0, MindrianOS saves the folder
+ok - S7 approved, FAIL <step> <reason> for each of the 6 steps: exit 1, step, sentence, reason, nothing saved
+ok - S8 an unknown step name is shown as unknown
+ok - S9 no result line, and a command that cannot start: exit 1
+ok - S10 parseSetupLine: 3 forms, spaces, last line only, carriage returns
+ok - S11 the setup child environment: no CLAUDE_, room or Brain variable; HOME is there
+ok - S11b WR-07: the proxy, certificate and package-index settings reach the setup child
+ok - S11c WR-06: the Windows system variables reach the setup child (names checked on any OS)
+ok - S12 --check with no engine: the Fix line names --setup and --path <folder>; nothing spawned
+ok - S13 --path and --sync still work: save, grant card exit 2, approved sync
+ok - S14 source guard: runEngineSetup once, inside modeSetup, after the no-approval return; no model download code
+ok - S15 installer: flags not passed to claude; no card and no setup with --no-eureka or no terminal; card before run
+ok - S22a WR-05: --eureka with no terminal prints the card and the --eureka --yes line, asks nothing, runs nothing
+ok - S22b WR-05: --eureka --yes prints the card, then runs without the question; the card comes before the spawn
+ok - S22c WR-05/WR-03: --eureka in a terminal asks; y runs after the card and the question; empty and EOF are No
+ok - S22d WR-03: no flag in a terminal: card, question; y runs; empty and EOF (IN-01) are No with the Skipped line
+ok - S18 CR-01: the card names every change of the script; an existing .bak file is kept before the run
+ok - S19 WR-01: at the timeout the whole process group stops and the command returns at once
+ok - S20 WR-02: the result line comes from stdout only; a late stderr line and a split character break nothing
+ok - S21 WR-08: the POSIX runner names a missing curl and a failed download, and runs only a complete download
+ok - S17 the setup scripts are pinned to a 40-character engine commit, never a branch
+ok - S16 no network attempt; no unstubbed spawn reached curl, powershell or the script URL
+
+test-395-eureka-setup: 27 passed, 0 failed
+>>> 395: tests/test-395-eureka-setup.cjs: PASSED
+--- 395: tests/test-395-room-isolation.cjs ---
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+[room-birth] FeyMinto faces written for 11 sections; Theo not asked (the room was just created)
+(node:149375) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS: I1 control: room_state status reads the bound room
+PASS: I2 intelligence find-connections reads only the bound room
+PASS: I3 methodology lean-canvas reads only the bound room
+PASS: I4 analysis analyze-systems reads only the bound room
+PASS: I5 export dashboard reads only the bound room
+PASS: I6 orchestration scout reads only the bound room
+PASS: I7 room_content help reads only the bound room
+PASS: I8 meeting pipeline reads only the bound room
+PASS: I9 intelligence grade reads only the bound room
+PASS: I10 room_graph visualize-room reads the bound room, not the empty boot directory
+PASS: I11 methodology records its pipeline step in the bound room only
+PASS: I12 an unbound session keeps the boot-time room (unchanged behavior)
+
+12 passed, 0 failed
+>>> 395: tests/test-395-room-isolation.cjs: PASSED
+--- 395: tests/test-395-egress-body.cjs ---
+ok - E1 1 sentence is not a body and is allowed
+ok - E2 2 sentences of 46 words are an edge and are allowed
+ok - E3 3 sentences are a body
+ok - E4 a quoted span in 1 sentence is an edge, never a sprout; the quote is cut
+ok - E5 the sentence-count rule
+ok - E6 3 lines with words are a body; 2 lines are not
+ok - E7 2 sentences with a room-lexicon term block
+ok - E8 2 sentences with a credential or an email block
+ok - E9 2 sentences with an unknown proper name block
+ok - E10 2 sentences with a private-claim marker block
+ok - E11 2 sentences with a structured identifier block
+ok - E12 the hook script allows 2 sentences and logs 3 sentences and a credential (log-only, 261215-q02)
+ok - P1 cutPastedText cuts each pasted span and leaves the rest
+ok - P2 classifyAndCut sends the rest of a question with pasted text
+ok - P3 a credential, email, identifier or room term inside the paste still blocks
+ok - P4 the rules decide the rest
+ok - P5 the hook: shim route proceeds; other route proceeds and logs pasted_text; no rewrite (log-only, 261215-q02)
+(node:150757) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok - P6 the shim sends the cut text and discloses the cut
+
+18 passed, 0 failed
+>>> 395: tests/test-395-egress-body.cjs: PASSED
+--- 395: tests/test-395-egress-leaks.cjs ---
+ok - L01 p01 control (block)
+ok - L01 p01 blockquote (block)
+ok - L01 p01 fence (block)
+ok - L01 p01 quoteLine (block)
+ok - L02 p02 control (block)
+ok - L02 p02 noSpace (block)
+ok - L02 p02 digitStart (block)
+ok - L02 p02 abbrevEnd (block)
+ok - L02 p02 initialEnd (block)
+ok - L02 p02 semicolons (block)
+ok - L02 p02 fullwidth (block)
+ok - L02 p02 ellipsisChar (block)
+ok - L02 p02 lineSep (block)
+ok - L02 p02 nel (block)
+ok - L02 p02 paraSep (block)
+ok - L02 p02 tabsAsBreaks (block)
+ok - L02 p02 noSpaceCapital (block)
+ok - L02 p02 bangNoSpace (block)
+ok - L02 p02 askNoSpace (block)
+ok - L02 p02 dotNoSpaceCaps (block)
+ok - L02 p02 ideographicLatin (block)
+ok - L02 p02 cjk (block)
+ok - L02 p02 hebrew (block)
+ok - L03 p03 blockquoteMerge (block)
+ok - L03 p03 noSpace (block)
+ok - L03 p03 fullwidth (block)
+ok - L03 p03 lineSep (block)
+ok - L03 p03 quoteHasNote (noLeak)
+ok - L03 p03 singleQuote (cut)
+ok - L03 p03 guillemet (cut)
+ok - L03 p03 lowQuote (cut)
+ok - L03 p03 singleSmart (cut)
+ok - L03 p03 fullwidthQuote (cut)
+ok - L03 p03 guillemetSpaced (cut)
+ok - L03 p03 inlineCode (cut)
+ok - L03 p03 inlineCode2 (cut)
+ok - L03 p03 indentedCode (cut)
+ok - L03 p03 tabIndentedCode (cut)
+ok - L03 p03 htmlPre (cut)
+ok - L03 p03 htmlCode (cut)
+ok - L03 p03 sixTickFence (cut)
+ok - L03 p03 nestedFence4 (noLeak)
+ok - L04 p04 sixTick (cut)
+ok - L04 p04 sixTickOneLine (cut)
+ok - L04 p04 fiveTick (cut)
+ok - L04 p04 nested4 (cut)
+ok - L04 p04 nested4ml (noLeak)
+ok - L04 p04 tildeInBacktick (noLeak)
+ok - L04 p04 tildeNested (cut)
+ok - L04 p04 unclosed6 (noLeak)
+ok - L07 p07 strayInch (block)
+ok - L07 p07 nestedInner (noLeak)
+ok - L07 p07 nestedFrag (noLeak)
+ok - L07 p07 mixedSmartStraight (noLeak)
+ok - L07 p07 oddQuote (block)
+ok - L08 p08 ourQuote (block)
+ok - L08 p08 ourNoQuoteLong (block)
+ok - L08 p08 proprietaryQuote (block)
+ok - L10 p10 hebrewPaste (noLeak)
+ok - L10 p10 cyrillicPaste (noLeak)
+ok - L10 p10 cjk3 (block)
+ok - L12 p12 noSpace40 (block)
+ok - L12 p12 digitStart40 (block)
+ok - L12 p12 lineSep40 (block)
+ok - L12 p12 fullwidth40 (block)
+ok - L13 WR-04 1 sentence over 4000 characters (block)
+ok - L13 WR-04 2 sentences over 4000 characters (block)
+ok - L13 WR-04 p03 longTwoSentence x 15 (block)
+ok - L14 WR-05 unclosed backtick (block)
+ok - L14 WR-05 unclosed pre (noLeak)
+ok - L14 WR-05 unclosed guillemet (block)
+ok - L14 WR-05 unclosed smart quote (block)
+ok - L20 v2 endInsideQuote (NEW-BL-01) (block)
+ok - L20 v2 multilineQuote (NEW-BL-02) (block)
+ok - L20 v2 initialAfterBridge (NEW-WR-01) (block)
+ok - L20 v2 nameEndingInShort (NEW-WR-02) (block)
+ok - L20 v2 fenceInnerRun (NEW-WR-03) (noLeak)
+ok - L20 v2 fenceLineInnerRun (NEW-WR-03) (noLeak)
+ok - L23 v3 titleLower (R3-WR-01) (block)
+ok - L23 v3 titleUpper (R3-WR-01) (block)
+ok - L23 v3 titleSt (R3-WR-01) (block)
+ok - L23 v3 midQuoteEnds (R3-WR-02) (block)
+ok - L02 sentence count of the evasion forms is 3 or more
+ok - L23 sentence count of the title forms is 3 or more
+ok - L05 80000 quotes and closers under 200 ms each (shape and cut)
+ok - L06 the hook stops the merge, the 6-mark fence leak and the slow input
+ok - L11 the hook on the direct connector stops each leak probe
+ok - L15 the paste branch does not trust a server name alone
+ok - L16 the hook records the verdict after the paste branch
+ok - L18 generic questions keep their sentence count
+ok - L19 no cut span stands in the sent text; a repeated paste fails closed
+ok - L21 the cut keeps the sentence and line count (property, 600 cases)
+ok - L22 classifyAndCut fails closed when the cut would reduce the line count
+ok - L17 brain.ask sends no secret byte on the cut and allow paths; a block is sent and disclosed with no secret in the line (log-only, 261215-q02)
+
+94 passed, 0 failed
+>>> 395: tests/test-395-egress-leaks.cjs: PASSED
+# exit 0
