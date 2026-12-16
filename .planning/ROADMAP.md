@@ -4707,7 +4707,7 @@ Plans:
 **Goal:** Every room carries a generated AGENTS.md (where an agent looks for each kind of question) and ONTOLOGY.md (what the room's words and record kinds mean), built deterministically from the room's own records with an owner hand block never touched; larry-extended loads the hub first through context_assemble; the five missing edge types land first; biases, assumptions to change and room terms become owner-confirmed room kinds.
 **Requirements**: ROOMHUB-01 to ROOMHUB-24 (minted in 415-01-PLAN.md from the design slices S1 to S6)
 **Depends on:** Phase 414
-**Plans:** 7/18 plans executed
+**Plans:** 8/18 plans executed
 
 Plans:
 
@@ -4718,7 +4718,7 @@ Plans:
 - [x] 415-05-PLAN.md - deterministic AGENTS.md and ONTOLOGY.md renderer (wave 3)
 - [x] 415-06-PLAN.md - writeHubFiles: hand block safe, adopt, skip unchanged, refuse sealed (wave 4)
 - [x] 415-07-PLAN.md - ensureRoomHub, per-room CLAUDE.md line, one seal rule wired (wave 5)
-- [ ] 415-08-PLAN.md - hub on birth, room_bind, openRoom and CLI session start (wave 6)
+- [x] 415-08-PLAN.md - hub on birth, room_bind, openRoom and CLI session start (wave 6)
 - [ ] 415-09-PLAN.md - room-hub doctor module (wave 6)
 - [ ] 415-10-PLAN.md - context_assemble hub leg, born wired (wave 7)
 - [ ] 415-11-PLAN.md - Larry, framework-runner, context-engine, canon Appendix B (wave 8)
