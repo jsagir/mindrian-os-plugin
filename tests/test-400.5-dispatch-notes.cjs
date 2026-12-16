@@ -10,7 +10,7 @@
 // M5  block (E4) after {k:2, started, pending 0}: exit 2, no stdout, file {k:3, done, pending 1}; the next run shows 1.
 // M6  session id '../x', empty, absent: no marker file, the note turn_marker_no_session, the normal output.
 // M7  a corrupt marker file: no note, the stderr note turn_marker_corrupt, a valid file after the run.
-// M8  every marker file the legs wrote has exactly the keys v, k, state, pending, at.
+// M8  every marker file the legs wrote has exactly the keys v, k, state, pending, at, nc (nc: 414-05).
 // B1  a trip in check 2 (child process): room_db_busy_trip for it, room_db_no_wait for each later room.db check.
 // B2  no trip (child process): no busy note.
 // R1  MOS_USERPROMPT_TRACE: one start line, a begin and an end line per check in CHECKS order, one exit line.
@@ -159,9 +159,9 @@ function noteCount(r) { const c = contextOf(r); const m = c ? NOTE_RE.exec(c) : 
 
 // ---------- M8 ----------
 (function legM8() {
-  const want = 'at,k,pending,state,v';
+  const want = 'at,k,nc,pending,state,v';
   const bad = WRITTEN.filter((m) => !m || Object.keys(m).sort().join(',') !== want);
-  check('M8 every marker file written has exactly the keys v, k, state, pending, at (' + WRITTEN.length + ' files)', WRITTEN.length >= 8 && bad.length === 0, brief(bad));
+  check('M8 every marker file written has exactly the keys v, k, state, pending, at, nc (' + WRITTEN.length + ' files)', WRITTEN.length >= 8 && bad.length === 0, brief(bad));
 })();
 
 // ---------- B1, B2 (child processes: the trip is module state) ----------

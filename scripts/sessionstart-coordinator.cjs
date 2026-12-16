@@ -227,6 +227,19 @@ async function main() {
     // D-05/D-07: flag-ON ('cli' or 'all') dispatches to the thin daemon-query
     // adapter; flag OFF (unset/empty, the default) runs the full 11-
     // contributor runAll() exactly as shipped -- byte-identical legacy.
+    // Phase 414-05 (OR-414-7): after a compact, the only writer of <session>.compact, which restarts the voice
+    // reminder count in userprompt-dispatch. The id must pass SAFE_SESSION_RE before any path join.
+    try {
+      if (process.stdin.isTTY !== true) {
+        const ev = JSON.parse(fs.readFileSync(0, 'utf8') || '{}');
+        const { SAFE_SESSION_RE } = require('../lib/statusline/next-move-cache.cjs');
+        if (ev && ev.source === 'compact' && typeof ev.session_id === 'string' && SAFE_SESSION_RE.test(ev.session_id)) {
+          const dir = path.join(process.env.HOME || process.env.USERPROFILE || os.homedir(), '.mindrian', 'userprompt-turns');
+          fs.mkdirSync(dir, { recursive: true });
+          fs.writeFileSync(path.join(dir, ev.session_id + '.compact'), '');
+        }
+      }
+    } catch (_) { /* never blocks */ }
     // Phase 414-04 (OR-414-7): the voice reminder automatic revert, on both flag values.
     try { require('../lib/hmi/voice-style-log.cjs').checkReminderRevert(); } catch (_) { /* never blocks */ }
     const envelope = isMcpFirst('cli') ? await runThinAdapter() : await runAll();

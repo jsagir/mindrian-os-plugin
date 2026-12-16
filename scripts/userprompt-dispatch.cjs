@@ -246,7 +246,8 @@ function readMarker(p) {
   try { raw = fs.readFileSync(p, 'utf8'); } catch (_e) { return { record: null }; }
   try {
     const o = JSON.parse(raw);
-    if (o && typeof o === 'object' && o.v === 1 && isCount(o.k) && (o.state === 'started' || o.state === 'done') && isCount(o.pending)) {
+    if (o && typeof o === 'object' && o.v === 1 && isCount(o.k) && (o.state === 'started' || o.state === 'done') && isCount(o.pending)
+      && (o.nc === undefined || isCount(o.nc))) {
       return { record: o };
     }
   } catch (_e) { /* corrupt */ }
@@ -257,7 +258,7 @@ function writeMarker(p, rec) {
   try {
     fs.mkdirSync(path.dirname(p), { recursive: true });
     const tmp = p + '.tmp-' + process.pid;
-    fs.writeFileSync(tmp, JSON.stringify({ v: 1, k: rec.k, state: rec.state, pending: rec.pending, at: rec.at }), 'utf8');
+    fs.writeFileSync(tmp, JSON.stringify({ v: 1, k: rec.k, state: rec.state, pending: rec.pending, at: rec.at, nc: rec.nc }), 'utf8');
     fs.renameSync(tmp, p);
     return true;
   } catch (_e) {
@@ -267,9 +268,10 @@ function writeMarker(p, rec) {
 
 function pushNote(notes, n) { if (Array.isArray(notes)) notes.push(n); }
 
-// beginTurn(sessionId, {home, now, notes}): write state started with the next k. Returns {path, k, carry}, or null with
-// the note turn_marker_no_session or turn_marker_write_failed. carry is the number of earlier prompts with no help.
-// Never throws.
+// beginTurn(sessionId, {home, now, notes, promptText}): write state started with the next k. Returns {path, k, carry, nc},
+// or null with the note turn_marker_no_session or turn_marker_write_failed. carry is the number of earlier prompts with
+// no help. nc (414-05, OR-414-7) counts the non-command prompts of the session (blank or slash prompts do not count); a
+// <session>.compact file, written by the SessionStart coordinator after a compact, restarts it at 0. Never throws.
 function beginTurn(sessionId, opts) {
   const o = opts || {};
   try {
@@ -282,10 +284,15 @@ function beginTurn(sessionId, opts) {
     if (prior && prior.state === 'started') carry = prior.pending + 1;
     else if (prior && prior.state === 'done') carry = prior.pending;
     const k = (prior ? prior.k : 0) + 1;
+    let base = prior && isCount(prior.nc) ? prior.nc : 0;
+    const compact = p.replace(/\.json$/, '.compact');
+    try { if (fs.existsSync(compact)) { base = 0; fs.unlinkSync(compact); } } catch (_e) { /* the count still restarts */ }
+    const t = typeof o.promptText === 'string' ? o.promptText.replace(/^\s+/, '') : '';
+    const nc = base + (t.length > 0 && t.charAt(0) !== '/' ? 1 : 0);
     const now = Number.isFinite(o.now) ? o.now : Date.now();
-    if (!writeMarker(p, { k, state: 'started', pending: carry, at: now })) { pushNote(o.notes, 'turn_marker_write_failed'); return null; }
+    if (!writeMarker(p, { k, state: 'started', pending: carry, at: now, nc })) { pushNote(o.notes, 'turn_marker_write_failed'); return null; }
     if (k % 20 === 1) nextMoveCache.pruneSessionDir(path.dirname(p), p);
-    return { path: p, k, carry };
+    return { path: p, k, carry, nc };
   } catch (_e) {
     pushNote(o.notes, 'turn_marker_write_failed');
     return null;
@@ -305,7 +312,7 @@ function endTurn(info, opts) {
   const elapsed = Math.round(Number(o.elapsedMs) || 0);
   if (elapsed > DEADLINE_MS) { pushNote(o.notes, 'turn_marker_late ' + elapsed); return false; }
   const now = Number.isFinite(o.now) ? o.now : Date.now();
-  return writeMarker(info.path, { k: info.k, state: 'done', pending: o.delivered ? 0 : info.carry, at: now });
+  return writeMarker(info.path, { k: info.k, state: 'done', pending: o.delivered ? 0 : info.carry, at: now, nc: info.nc });
 }
 
 // finishDispatch(result, onFlushed, onExit): the order of finishCli of lib/core/hook-io.cjs (stdout, then stderr, then
@@ -361,6 +368,11 @@ function sessionIdOf(input) {
   try { const o = JSON.parse(input); return o && typeof o === 'object' && typeof o.session_id === 'string' ? o.session_id : null; } catch (_e) { return null; }
 }
 
+// promptOf(input): the prompt field of the hook input, or '' (414-05: it decides whether nc advances).
+function promptOf(input) {
+  try { const o = JSON.parse(input); return o && typeof o === 'object' && typeof o.prompt === 'string' ? o.prompt : ''; } catch (_e) { return ''; }
+}
+
 function readStdin() {
   try { return fs.readFileSync(0, 'utf8'); } catch (_e) { return ''; }
 }
@@ -374,7 +386,7 @@ if (require.main === module) {
   let info = null;
   const trace = makeTracer(process.env, () => (info ? info.k : null));
   const preNotes = [];
-  info = beginTurn(sessionIdOf(input), { notes: preNotes });
+  info = beginTurn(sessionIdOf(input), { notes: preNotes, promptText: promptOf(input) });
   trace({ ev: 'start' });
   hookBusyCap.setHookBusyCap(hookBusyCap.HOOK_BUSY_MS);
   const skipNote = info && info.carry > 0 ? formatSkipNote(info.carry) : undefined;
@@ -388,7 +400,7 @@ if (require.main === module) {
       return late.map((n) => NOTE_PREFIX + n + '\n').join('');
     }, (code) => trace({ ev: 'exit', code, elapsed_ms: Math.round(process.uptime() * 1000) }));
   };
-  dispatch(input, { skipNote, onTrace: trace }).then(finish, () => finish({ code: 0, stdout: JSON.stringify({ continue: true }), stderr: '' }));
+  dispatch(input, { skipNote, onTrace: trace, runOpts: { promptIndex: info ? info.nc : null } }).then(finish, () => finish({ code: 0, stdout: JSON.stringify({ continue: true }), stderr: '' }));
 }
 
 module.exports = {

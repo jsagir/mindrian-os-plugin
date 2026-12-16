@@ -150,10 +150,10 @@ const LINE = ID.REMINDER_LINE;
   const block = ic.block;
   check('B4b the navigation block render does not hold the line', typeof block === 'string' && block.indexOf(LINE) === -1);
   const mainAt = src.indexOf('const code = main();');
-  const callAt = src.indexOf('emitVoiceReminder();', mainAt);
+  const callAt = src.indexOf('emitVoiceReminder({', mainAt);
   const injectAt = src.indexOf('injectGraphFindings(injectionStart);', mainAt);
   check('B4c emitVoiceReminder() is called once, after main() and before injectGraphFindings',
-    mainAt !== -1 && callAt > mainAt && callAt < injectAt && count(src, 'emitVoiceReminder();') === 1);
+    mainAt !== -1 && callAt > mainAt && callAt < injectAt && count(src, 'emitVoiceReminder({') === 1);
   // A second identical turn: whatever the navigation block does (full or the marker), the line is still there.
   const t1 = spawnClassifier(PLAIN);
   const t2 = spawnClassifier(PLAIN);
@@ -211,7 +211,7 @@ const LINE = ID.REMINDER_LINE;
   check('B7b the classifier holds no literal copy of REMINDER_LINE or its opening words',
     src.indexOf(LINE) === -1 && src.indexOf(LINE.slice(0, 40)) === -1);
   check('B7c the helper is fail-silent (a try around the require and the write)',
-    /function emitVoiceReminder\(\)\s*\{\s*try\s*\{/.test(src));
+    /function emitVoiceReminder\(ctx\)\s*\{\s*try\s*\{/.test(src));
 }
 
 check('NET no network call in the test process', NET.attempts() === 0);
