@@ -95,21 +95,9 @@ t131_known_only() {
 }
 run_known "known red: tests/test-131-substrate.cjs (pre-415 exact Set delta)" "PRE415_T131_EXACT_DELTA_RED: test1 and test2 exact-delta legs are the two FAILs" t131_known_only
 
-# test-365-never-do-gate: N12 byte identity against GATE_BASE (PASS 74, FAIL 1).
-t365_known_only() {
-  local out status fails
-  out="$(node tests/test-365-never-do-gate.cjs 2>&1)"
-  status=$?
-  printf '%s\n' "$out" | grep -E '^FAIL' | cut -c1-200
-  [ "$status" -eq 0 ] && return 0
-  fails="$(printf '%s\n' "$out" | grep -E '^FAIL:')"
-  if [ "$(printf '%s\n' "$fails" | grep -c '^FAIL:')" -eq 1 ] \
-     && printf '%s\n' "$fails" | grep -qF 'FAIL: N12 lib/mcp/tools/gate.cjs is byte-identical to GATE_BASE'; then
-    echo "PRE415_T365_N12_BYTE_RED: N12 gate.cjs byte identity is the one FAIL"
-  fi
-  return "$status"
-}
-run_known "known red: tests/test-365-never-do-gate.cjs (pre-415 N12 GATE_BASE)" "PRE415_T365_N12_BYTE_RED: N12 gate.cjs byte identity is the one FAIL" t365_known_only
+# test-365-never-do-gate: GATE_BASE re-pinned by plan 415-18 to the last gate.cjs commit of the phase (4b5cddd3c);
+# the N12 byte check is green again, so the test runs with run, not run_known.
+run "neighbour: tests/test-365-never-do-gate.cjs (GATE_BASE re-pinned, 415-18)" node tests/test-365-never-do-gate.cjs
 
 echo "PASSED=$PASS FAILED=$FAIL SKIPPED=$SKIP KNOWN=$KNOWN"
 if [ "$FAIL" -gt 0 ]; then exit 1; fi
