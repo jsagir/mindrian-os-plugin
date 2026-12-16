@@ -1,12 +1,12 @@
 {
-  "schema": "mos.theo-method-pin/1",
+  "schema": "mos.theo-method-pin/2",
   "theo_stamp": {
     "mapped_by": "command-registry@2.0.0-beta.110",
-    "plugin_version": "2.0.0-beta.110",
-    "refreshed_at": "2026-12-14T17:35:15.064Z",
-    "build_sha": "a3a00998a0590d1812386e1d36e425e3fabe6454"
+    "plugin_version": "2.0.0-beta.112",
+    "refreshed_at": "2026-12-16T16:11:04.937Z",
+    "build_sha": "b365daea5fc9bf94624a37a76eb8b61156d45225"
   },
-  "vocabulary_sha256": "62adc55bb853207ef328174d52c51c8d328d3f13201a13ea69b05fd93414e3da",
+  "vocabulary_sha256": "d16d17c08530fe7486d36d1541fb27df7d4b2eff89d652a334e7a63ca34b7ac5",
   "recipes": [
     {
       "recipe_id": "decision-audit",
@@ -178,5 +178,116 @@
   "claim_types_used": [
     "anatomy"
   ],
-  "digest": "ffdf7d6fd45b1ebe7fc596f647ebc39b40b95cfdeab0d4e0bb9b1296b53b98bf"
+  "nest_contract": {
+    "version": 1,
+    "user_jobs": [
+      "audit-room",
+      "build",
+      "compare-options",
+      "connect-domains",
+      "decide-pursue",
+      "design-solution",
+      "explore",
+      "file-meeting",
+      "find-bottleneck",
+      "find-problem",
+      "model-business",
+      "model-finances",
+      "navigate",
+      "plan-execution",
+      "prepare-pitch",
+      "protect-assets",
+      "surface-contradiction",
+      "temporal-correction",
+      "understand-market",
+      "validate-idea"
+    ],
+    "section_job_canon": {
+      "sha256": "198cffa85325413864f85087b425bd63fb08179bda3904e3aea61a15c615eb3c",
+      "plugin_tag": "v2.0.0-beta.83",
+      "ratified": false,
+      "sections": [
+        {
+          "section_kind": "problem-definition",
+          "job_id": "find-problem",
+          "secondary_job_id": null
+        },
+        {
+          "section_kind": "market-analysis",
+          "job_id": "understand-market",
+          "secondary_job_id": null
+        },
+        {
+          "section_kind": "solution-design",
+          "job_id": "design-solution",
+          "secondary_job_id": null
+        },
+        {
+          "section_kind": "business-model",
+          "job_id": "model-business",
+          "secondary_job_id": null
+        },
+        {
+          "section_kind": "competitive-analysis",
+          "job_id": "understand-market",
+          "secondary_job_id": "validate-idea"
+        },
+        {
+          "section_kind": "team-execution",
+          "job_id": "plan-execution",
+          "secondary_job_id": null
+        },
+        {
+          "section_kind": "legal-ip",
+          "job_id": "protect-assets",
+          "secondary_job_id": null
+        },
+        {
+          "section_kind": "financial-model",
+          "job_id": "model-finances",
+          "secondary_job_id": null
+        },
+        {
+          "section_kind": "opportunity-bank",
+          "job_id": "explore",
+          "secondary_job_id": null
+        },
+        {
+          "section_kind": "funding",
+          "job_id": "plan-execution",
+          "secondary_job_id": null
+        },
+        {
+          "section_kind": "strategy",
+          "job_id": "find-bottleneck",
+          "secondary_job_id": "explore"
+        },
+        {
+          "section_kind": "personas",
+          "job_id": "understand-market",
+          "secondary_job_id": null
+        }
+      ]
+    }
+  },
+  "persona_enums": {
+    "hats": [
+      "black",
+      "blue",
+      "green",
+      "red",
+      "white",
+      "yellow"
+    ],
+    "archetypes": [
+      "Domain Expert",
+      "Founder",
+      "Investor",
+      "Mentor",
+      "Operator",
+      "Researcher",
+      "Student"
+    ]
+  },
+  "digest": "989d849e76c650a57e084bf37030d6b0ae2f63fc370c85a60b96065f275a7530"
 }
