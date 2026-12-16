@@ -39,7 +39,7 @@ run_known() {
   printf '%s\n' "$out" | tail -n 15
   if [ "$status" -eq 0 ]; then
     echo ">>> $label: PASSED (known red healed - drop the run_known wrapper at phase close)"; PASS=$((PASS+1))
-  elif printf '%s' "$out" | grep -qF -- "$signature"; then
+  elif printf '%s' "$out" | grep -qF -e "$signature"; then
     echo ">>> $label: KNOWN (pre-existing red, signature matched)"; KNOWN=$((KNOWN+1))
   else
     echo ">>> $label: FAILED (exit $status, recorded signature NOT found: $signature)"; FAIL=$((FAIL+1))
