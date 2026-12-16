@@ -239,11 +239,13 @@ async function measureT6(entries, n) {
 
 // ---------- T8: voice reminder tokens per 20-turn session ----------
 
-function reminderLeg(sb, cwd, turns) {
+// label: each leg runs as its own session, so the 414-05 prompt count (nc) of one leg never carries into the next.
+function reminderLeg(sb, cwd, turns, label) {
   let count = 0;
   const notes = {};
   for (let i = 0; i < turns; i += 1) {
-    const payload = Object.assign(payloadFor('UserPromptSubmit', Object.assign({}, sb, { cwd }), null), { prompt: 'Help me think about the next step' });
+    const base = payloadFor('UserPromptSubmit', Object.assign({}, sb, { cwd }), null);
+    const payload = Object.assign(base, { prompt: 'Help me think about the next step', session_id: base.session_id + '-t8-' + label });
     const r = spawnSync(process.execPath, [path.join(REPO_ROOT, 'scripts', 'userprompt-dispatch.cjs')],
       { cwd, env: hookEnv(sb, REPO_ROOT), input: JSON.stringify(payload), encoding: 'utf8', timeout: 4000, maxBuffer: 16 * 1024 * 1024 });
     let ctxText = '';
@@ -260,9 +262,9 @@ function reminderLeg(sb, cwd, turns) {
 function measureT8(turns) {
   const sb = makeSandbox('hw414-');
   try {
-    const noRoom = reminderLeg(sb, sb.cwd, turns);
+    const noRoom = reminderLeg(sb, sb.cwd, turns, 'noroom');
     const room = buildRoom(sb);
-    const withRoom = reminderLeg(sb, room.dir, turns);
+    const withRoom = reminderLeg(sb, room.dir, turns, 'room');
     return { tokens_per_line_assumed: TOKENS_PER_REMINDER, no_room: noRoom, room: withRoom, reap: reap(sb, []) };
   } finally {
     sb.cleanup();
@@ -379,4 +381,4 @@ if (require.main === module) {
   main(process.argv.slice(2)).then((c) => process.exit(c), (e) => { process.stderr.write(String((e && e.stack) || e) + '\n'); process.exit(1); });
 }
 
-module.exports = { measureT1, ledger, buildRoom, matches, SESSION_ID, ROOM_SLUG };
+module.exports = { measureT1, measureT8, ledger, buildRoom, matches, SESSION_ID, ROOM_SLUG };

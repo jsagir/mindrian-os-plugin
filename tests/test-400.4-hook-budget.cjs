@@ -169,7 +169,9 @@ async function main() {
     var countsMid = JSON.stringify(rowCounts(fx.roomDir));
 
     // ---- K5: intent-classifier.cjs under the same lock ----
-    const ic = await runHook('scripts/intent-classifier.cjs', [], fx.env, fx.roomDir, stdin, 9000);
+    // 414-05 (OR-414-7): the voice line goes only to a room session, so the classifier stdin names the room cwd.
+    const icStdin = JSON.stringify(Object.assign(JSON.parse(stdin), { cwd: fx.roomDir }));
+    const ic = await runHook('scripts/intent-classifier.cjs', [], fx.env, fx.roomDir, icStdin, 9000);
     console.log('INFO intent-classifier measured ' + ic.ms + ' ms (code ' + ic.code + ')');
     check('K5 intent-classifier exits 0 within ' + CLASSIFIER_BUDGET_MS + ' ms under the lock',
       ic.code === 0 && ic.ms <= CLASSIFIER_BUDGET_MS, 'code=' + ic.code + ' ms=' + ic.ms + ' stderr=' + ic.stderr.slice(-300));

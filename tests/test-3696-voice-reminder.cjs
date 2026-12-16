@@ -131,13 +131,23 @@ const LINE = ID.REMINDER_LINE;
   check('B3a MINDRIAN_VOICE_REMINDER=0 carries no line', off.status === 0 && (off.stdout || '').indexOf(LINE) === -1);
   const on1 = spawnClassifier(PLAIN, { MINDRIAN_VOICE_REMINDER: '1' });
   check('B3b MINDRIAN_VOICE_REMINDER=1 keeps the line (on by default)', count(on1.stdout || '', LINE) === 1);
+  // 414-05 (OR-414-7): the third argument ctx {roomBound, promptIndex, mode}; no room means no line.
+  const R1 = { roomBound: true, promptIndex: 1 };
   check('B3c shouldEmitVoiceReminder truth table',
-    ID.shouldEmitVoiceReminder('hello', {}) === true
-    && ID.shouldEmitVoiceReminder('hello', { MINDRIAN_VOICE_REMINDER: '0' }) === false
-    && ID.shouldEmitVoiceReminder('', {}) === false
-    && ID.shouldEmitVoiceReminder('  /mos:x', {}) === false
-    && ID.shouldEmitVoiceReminder('hello', undefined) === true
-    && ID.shouldEmitVoiceReminder(undefined, {}) === false);
+    ID.shouldEmitVoiceReminder('hello', {}, R1) === true
+    && ID.shouldEmitVoiceReminder('hello', { MINDRIAN_VOICE_REMINDER: '0' }, R1) === false
+    && ID.shouldEmitVoiceReminder('', {}, R1) === false
+    && ID.shouldEmitVoiceReminder('  /mos:x', {}, R1) === false
+    && ID.shouldEmitVoiceReminder('hello', undefined, R1) === true
+    && ID.shouldEmitVoiceReminder(undefined, {}, R1) === false
+    && ID.shouldEmitVoiceReminder('hello', {}) === false
+    && ID.shouldEmitVoiceReminder('hello', {}, { roomBound: false, promptIndex: 1 }) === false
+    && ID.shouldEmitVoiceReminder('hello', {}, { roomBound: true, promptIndex: 2 }) === false
+    && ID.shouldEmitVoiceReminder('hello', {}, { roomBound: true, promptIndex: 6 }) === true
+    && ID.shouldEmitVoiceReminder('hello', {}, { roomBound: true, promptIndex: null }) === true
+    && ID.shouldEmitVoiceReminder('hello', {}, { roomBound: true, promptIndex: 2, mode: 'every' }) === true
+    && ID.shouldEmitVoiceReminder('hello', { MINDRIAN_VOICE_REMINDER: 'every' }, { roomBound: true, promptIndex: 2 }) === true
+    && ID.shouldEmitVoiceReminder('hello', {}, { roomBound: false, promptIndex: 2, mode: 'every' }) === false);
 }
 
 // ---- B4 outside the navigation block ----------------------------------------------------------------------
