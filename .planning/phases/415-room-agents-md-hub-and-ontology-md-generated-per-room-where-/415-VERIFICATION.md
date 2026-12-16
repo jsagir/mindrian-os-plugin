@@ -82,3 +82,5 @@ ROADMAP.md holds no separate success-criteria list for Phase 415. This check rea
 
 - A live Desktop render of the bias, assumption_change and term_batch cards (no live host in this lane).
 - Agent run and token counts of the EGM steps (not in the review files).
+
+Addendum 2026-12-17: ROOMHUB-24 host check run headless by the orchestrator (see 415-18-SUMMARY.md Host check): Codex PASS, Claude Code PASS. Remaining gap: Canon Appendix D entries 50 and 51 signature (412-20 lane).

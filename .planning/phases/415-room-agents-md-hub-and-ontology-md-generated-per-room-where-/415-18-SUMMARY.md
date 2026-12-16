@@ -123,3 +123,11 @@ VERIFIED: N12 75/0, G8 11/0, run-all-415 19/0/1 known, registry, projection, ren
 UNVERIFIED: the host check (/memory in Claude Code, one Codex session)
 RISKS: the scratch room lives in a session scratchpad and can be cleared; the recipe above rebuilds it
 NEXT: the owner runs the host check on the scratch room and records the result
+
+## Host check (2026-12-17, orchestrator, headless; owner ruling "concede as bare minimal")
+Scratch room built by hostcheck-birth.cjs (AGENTS.md, ONTOLOGY.md, CLAUDE.md first line @AGENTS.md).
+- Codex (`codex exec -s read-only`, room as cwd, no tools asked): named `AGENTS.md` as an instruction source and quoted its first heading `# hub-hostcheck: front door for agents`. PASS.
+- Claude Code (`claude -p --tools ""`, hooks disabled, copy of the three hub files in a folder under $HOME): "the project CLAUDE.md ... is loaded, and its `@AGENTS.md` import brought the AGENTS.md content into my context", first heading quoted. PASS.
+- Note: with the room under the session scratch path (/tmp/claude-1000/...), Claude Code loaded no project CLAUDE.md at all; the same files under $HOME load. Host behaviour for its own temp folders, not a room-hub defect. With plugin hooks on, the -p reply was replaced by a Stop-hook card message; hooks were disabled for the check.
+- Not checked: interactive /memory listing (headless answer from the model's loaded context used instead).
+Scratch folder deleted after the check.
