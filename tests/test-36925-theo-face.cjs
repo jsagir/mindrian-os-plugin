@@ -196,7 +196,9 @@ arm('F2 six not-asked reasons: the exact line, a reason, no (no signal)', () => 
     eq(r.frontmatter.rows_commands, null, 'a question never asked has null rows, not 0 (' + reason + ')');
     eq(r.recommendations.length, 0, 'no recommendations when not asked');
     const fits = sectionText(r.body, H.fits);
-    check(fits.indexOf('Nothing to fit yet: Theo was not asked (' + reason + ').') !== -1, 'why-it-fits says nothing to fit: ' + fits);
+    // Phase 416 L5 (7.3): the birth face says it in plain words, with no reason code; every other reason is unchanged.
+    const wantFits = reason === 'at_birth' ? 'Nothing to fit yet: Theo has not been asked about this section yet.' : 'Nothing to fit yet: Theo was not asked (' + reason + ').';
+    check(fits.indexOf(wantFits) !== -1, 'why-it-fits says nothing to fit: ' + fits);
   }
 });
 

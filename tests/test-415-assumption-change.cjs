@@ -33,6 +33,8 @@
  *   A12 the bias_propose and claim_write input schemas have no resolved key.
  *   A13 room-hub kinds.assumption_to_change is yes for an assumption in to_change and
  *       none yet after it is kept.
+ *   A14 Phase 416 L5 (7.1): an INVALIDATES edge with no relation marks the assumption to_change;
+ *       INVALIDATES with another relation and CONTRADICTS with no relation do not.
  *
  * Harness: tests/test-355-gate-opportunity-promotion.cjs (registerRouterTools plus
  * gate.register on a captured server; a scratch room is the boot room). Every check
@@ -486,6 +488,28 @@ leg('A13 the hub kind assumption to change is yes while to_change and none yet a
     const ans = await answer(h, 's-a13', card.gate_id, ['keep'], 'approve');
     assert.ok(ans && ans.ok === true, JSON.stringify(ans));
     assert.equal(roomHub.readHubInputs(h.room).kinds.assumption_to_change, 'none yet', 'after keep');
+  } finally {
+    h.scratch.cleanup();
+  }
+});
+
+leg('A14 an INVALIDATES edge with no relation marks the assumption; other relations and a bare CONTRADICTS do not', () => {
+  const h = harness('416-l5-a14');
+  try {
+    const ids = withDb(h.room, (db) => {
+      const bare = claimNode(db, 'assumption', 'Buyers read the weekly report');
+      const other = claimNode(db, 'assumption', 'Buyers renew every year');
+      const bareC = claimNode(db, 'assumption', 'Buyers trust the panel');
+      const x = claimNode(db, 'fact', 'Half of the buyers never opened the report');
+      edge(db, x, bare, 'INVALIDATES', {});
+      edge(db, x, other, 'INVALIDATES', { relation: 'note' });
+      edge(db, x, bareC, 'CONTRADICTS', {});
+      return { bare, other, bareC };
+    });
+    const s = stateOf(h.room, ids.bare);
+    assert.ok(s && s.state === 'to_change', 'bare INVALIDATES lists to_change: ' + JSON.stringify(s));
+    assert.equal(stateOf(h.room, ids.other), null, 'INVALIDATES with relation note is not listed');
+    assert.equal(stateOf(h.room, ids.bareC), null, 'CONTRADICTS with no relation is not listed');
   } finally {
     h.scratch.cleanup();
   }

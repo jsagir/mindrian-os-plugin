@@ -220,7 +220,7 @@ const NOT_ASKED = {
   unavailable: 'not asked: Theo did not answer',
   egress: 'not asked: the question named something from this room',
   offline: 'not asked: this run was offline',
-  birth: 'not asked: the room was just created',
+  birth: 'not asked: Theo has not been asked about this section yet',
   tier_denied: 'not asked: Theo refused this read (tier_denied)',
 };
 

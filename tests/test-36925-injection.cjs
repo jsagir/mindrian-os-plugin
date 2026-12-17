@@ -22,8 +22,8 @@
  *        returns the readiness line plus the recovery card body (header, notice, options, gate id) and does not create
  *        room.db; for a legacy room (identity missing) it carries the card body beside the real context; a ready room
  *        carries neither
- *   J7   fmtBrainLine: a feyminto-theo face with asked false at_birth renders 'FeyMinto Theo face: not asked (the room
- *        was just created)' and no 'Brain derivation: fresh'; an asked face renders 'asked <age> (<n> queries)'; a
+ *   J7   fmtBrainLine: a feyminto-theo face with asked false at_birth renders 'FeyMinto Theo face: not asked (Theo has not
+ *        been asked about this section yet)' and no 'Brain derivation: fresh'; an asked face renders 'asked <age> (<n> queries)'; a
  *        legacy BRAIN.md object still renders 'Brain derivation:'
  *   dash guard over the test and the three files this plan edits
  *
@@ -335,14 +335,21 @@ async function main() {
 
   // ---- J5 + J7 (hook level): the hook in room B, no briefs --------------------------------------------------------
   {
-    const ss = spawnSync('bash', [path.join(ROOT, 'scripts', 'session-start')], { cwd: bRoom.roomDir, env: isoB.env, encoding: 'utf8', timeout: 240000 });
+    // Phase 416 ruling R1: an unbound session gets no room block. Bind this session to room B (the binding file
+    // .rooms/sessions/<id>.json) and pass its id in the env and in the hook stdin, so J5 and J7 test a bound session.
+    const SESSION_B = 'inj-sess-36925-b';
+    const bd = require(path.join(ROOT, 'lib', 'core', 'session-binding.cjs'))
+      .writeSessionBinding(SESSION_B, { bound: [bRoom.slug], primary: bRoom.slug, sticky: false }, { home: isoB.roomsHome });
+    check('J5 setup: the session is bound to room B', !!bd && bd.ok === true, JSON.stringify(bd));
+    const envB = Object.assign({}, isoB.env, { CLAUDE_CODE_SESSION_ID: SESSION_B });
+    const ss = spawnSync('bash', [path.join(ROOT, 'scripts', 'session-start')], { cwd: bRoom.roomDir, env: envB, input: JSON.stringify({ session_id: SESSION_B, cwd: bRoom.roomDir, hook_event_name: 'SessionStart', source: 'startup' }), encoding: 'utf8', timeout: 240000 });
     const ctx = hookContext(ss.stdout);
     check('J5 session-start exits 0 in the born room with no briefs', ss.status === 0, 'exit ' + ss.status + ' ' + String(ss.stderr || '').slice(-200));
     check('J5 a room with no briefs keeps today\'s per-section header', ctx.indexOf('## ACTIVE ROOM MEMORY (per-section triple)') !== -1, ctx.slice(0, 300));
     check('J5 no FeyMinto brief head and no Other nests line', ctx.indexOf('(from BRIEF.md)') === -1 && ctx.indexOf('Other nests:') === -1);
     check('J5 a per-section block is present', /### [a-z-]+\//.test(ctx));
-    check('J7 the hook says "FeyMinto Theo face: not asked (the room was just created)" for a face that asked nothing',
-      ctx.indexOf('FeyMinto Theo face: not asked (the room was just created)') !== -1, ctx.slice(0, 300));
+    check('J7 the hook says "FeyMinto Theo face: not asked (Theo has not been asked about this section yet)" for a face that asked nothing',
+      ctx.indexOf('FeyMinto Theo face: not asked (Theo has not been asked about this section yet)') !== -1, ctx.slice(0, 300));
     check('J7 the hook does not say "Brain derivation: fresh" for that face', ctx.indexOf('Brain derivation: fresh') === -1);
   }
 
@@ -446,7 +453,7 @@ async function main() {
   {
     const F2 = fmt();
     const notAsked = F2.fmtBrainLine({ staleness: 'fresh', age_days: 0, brain_graph_version: 0, face: 'feyminto-theo', asked: false, not_asked_reason: 'at_birth', queries_sent: 0 });
-    check('J7 a not-asked face reads "FeyMinto Theo face: not asked (the room was just created)"', notAsked === 'FeyMinto Theo face: not asked (the room was just created)', notAsked);
+    check('J7 a not-asked face reads "FeyMinto Theo face: not asked (Theo has not been asked about this section yet)"', notAsked === 'FeyMinto Theo face: not asked (Theo has not been asked about this section yet)', notAsked);
     check('J7 a not-asked face never says "Brain derivation: fresh"', String(notAsked).indexOf('Brain derivation: fresh') === -1);
     const offline = F2.fmtBrainLine({ staleness: 'fresh', age_days: 0, face: 'feyminto-theo', asked: false, not_asked_reason: 'offline' });
     check('J7 another reason reads from the one table of reason lines', offline === 'FeyMinto Theo face: not asked (this run was offline)', offline);

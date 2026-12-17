@@ -371,18 +371,25 @@ async function main() {
 
   // ---- C. the brief ----
   await check('C1. a change of the problem type alone writes BRIEF.md again (finding mi2 a)', () => {
+    // Phase 416 R2: the goal ranks only a nest with no job of its own (FREE), so its brief carries the goal and the
+    // problem type. A nest with its own job (SEC) is ranked by that job: a rung change alone does not rewrite it.
     const job = ensureGoal().jtbd;
     assert.strictEqual(goalGate.applyGoalFile(roomDir, { jtbd: job, rung: 'IllDefined' }).goal_file, 'ok');
+    generator.renderBriefForSection(roomDir, freeDir);
     generator.renderBriefForSection(roomDir, sectionPath);
-    const skipped = generator.renderBriefForSection(roomDir, sectionPath);
+    const skipped = generator.renderBriefForSection(roomDir, freeDir);
     assert.strictEqual(skipped.skipped, true, 'the same goal and problem type: ' + JSON.stringify(skipped));
     assert.strictEqual(goalGate.applyGoalFile(roomDir, { jtbd: job, rung: 'Wicked' }).goal_file, 'ok');
     assert.strictEqual(jtbdState.getGoal(roomDir).jtbd, job, 'the job is the same');
-    const res = generator.renderBriefForSection(roomDir, sectionPath);
+    const res = generator.renderBriefForSection(roomDir, freeDir);
     assert.strictEqual(res.written, true, JSON.stringify(res));
     assert.strictEqual(res.reason, 'record_basis_changed');
-    const text = fs.readFileSync(path.join(sectionPath, 'BRIEF.md'), 'utf8');
+    const text = fs.readFileSync(path.join(freeDir, 'BRIEF.md'), 'utf8');
     assert.ok(block(text, '## RECORD BASIS').indexOf('- selection job: ' + job + ' (your goal job), problem type Wicked') !== -1, 'RECORD BASIS names the new problem type');
+    const own = generator.renderBriefForSection(roomDir, sectionPath);
+    assert.strictEqual(own.skipped, true, 'a nest with its own job is not rewritten by a rung change: ' + JSON.stringify(own));
+    const ownText = fs.readFileSync(path.join(sectionPath, 'BRIEF.md'), 'utf8');
+    assert.ok(block(ownText, '## RECORD BASIS').indexOf('selection job') === -1, 'a nest with its own job names no goal selection job');
   });
 
   await check('C2. a nest with no BRAIN.md: the Theo sentence names the goal job (finding mi2 c)', () => {
@@ -415,13 +422,13 @@ async function main() {
     // The stop walk of a session bound to the sub-room, then the generator path again: no rewrite.
     assert.strictEqual(generator.renderBriefForSection(subRoom, subSection).skipped, true, 'the stop walk does not write it again');
     assert.strictEqual(generator.renderBriefForSection(roomDir, subSection).skipped, true, 'the generator path does not write it again');
-    // A goal of the sub-room changes the brief of its nest, for both writers. Phase 416 R2: this nest declares a job of
-    // its own, so the nest job ranks the move and the Job line names it, not the goal job.
+    // Phase 416 R2: this nest declares a job of its own, so a goal of the sub-room does not rank it. Both writers
+    // agree that the basis is unchanged, and the Job line names the nest job, not the goal job.
     assert.strictEqual(goalGate.applyGoalFile(subRoom, { jtbd: JOB_A === rootJob ? JOB_B : JOB_A }).goal_file, 'ok');
     const subJob = jtbdState.getGoal(subRoom).jtbd;
     assert.notStrictEqual(subJob, rootJob);
     const fromRoot = generator.renderBriefForSection(roomDir, subSection);
-    assert.strictEqual(fromRoot.written, true, JSON.stringify(fromRoot));
+    assert.strictEqual(fromRoot.skipped, true, 'a goal does not move the basis of a nest with its own job: ' + JSON.stringify(fromRoot));
     const second = fs.readFileSync(path.join(subSection, 'BRIEF.md'), 'utf8');
     const subNestJob = require(path.join(ROOT, 'lib', 'core', 'feyminto', 'next-move.cjs')).gatherNest({ roomDir: subRoom, sectionDir: subSection }).job.id;
     assert.ok(subNestJob, 'precondition: the nest of the sub-room declares a job');

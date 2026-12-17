@@ -608,9 +608,9 @@ arm('BR9 THEO\'S CONTRIBUTION: not asked with its reason, decoded lists, legacy 
   const fresh = born('br9a');
   const t1 = brief().renderBrief({ sectionPath: fresh.sectionPath, roomDir: fresh.roomDir });
   const tb = block(t1, "## THEO'S CONTRIBUTION");
-  has(tb, 'not asked: the room was just created', 'the not-asked reason line');
-  has(tb, 'no Theo guidance', 'says what the absence means');
-  has(tb, 'tier_0', 'a not-asked face behaves as tier_0');
+  // Phase 416 L5 (7.3): the birth face is said in plain words, with no reason code.
+  check(tb.indexOf('Theo: Theo has not been asked about this section yet. The move above comes from ') === 0, 'the birth sentence: ' + tb);
+  check(tb.indexOf('at_birth') === -1, 'no reason code: ' + tb);
   check(tb.length > 40 && tb.indexOf(NO_SIGNAL) === -1, 'never blank, never the empty sentinel');
 
   // an asked face: what the face recorded, and a decoded framework name with a comma
@@ -638,6 +638,26 @@ arm('BR9 THEO\'S CONTRIBUTION: not asked with its reason, decoded lists, legacy 
   fs.rmSync(path.join(bare.sectionPath, 'BRAIN.md'));
   const t4 = brief().renderBrief({ sectionPath: bare.sectionPath, roomDir: bare.roomDir });
   has(block(t4, "## THEO'S CONTRIBUTION"), 'not asked', 'no face reads not asked');
+});
+
+// ---- BR12 (Phase 416 L5, ruling R2) ------------------------------------------------------------------------------
+
+arm('BR12 a nest with its own job and a room goal: RECORD BASIS names no goal selection job; a nest with no job names the goal', () => {
+  const room = born('br12');
+  const jtbdState = require(path.join(ROOT, 'lib', 'hmi', 'jtbd-state.cjs'));
+  jtbdState.setGoal(room.roomDir, { jtbd: 'validate-idea', rung: 'Wicked' });
+  const own = nextMove().gatherNest({ roomDir: room.roomDir, sectionDir: room.sectionPath }).job.id;
+  check(typeof own === 'string' && own.length > 0 && own !== 'validate-idea', 'the fixture nest has its own job: ' + own);
+  const t = brief().renderBrief({ sectionPath: room.sectionPath, roomDir: room.roomDir });
+  const rb = block(t, '## RECORD BASIS');
+  check(rb.indexOf('selection job') === -1, 'no goal selection line for a nest with its own job:\n' + rb);
+  check(brief().recordBasis(room.sectionPath).selection === undefined, 'recordBasis carries no selection');
+  check(block(t, '## THIS NEST SERVES').indexOf('Job: ' + own + '.') === 0, 'the Job line names the nest job');
+  // A nest that declares no job: the goal job ranks it, and the basis says so.
+  const free = path.join(room.roomDir, 'free-nest-br12');
+  fs.mkdirSync(free, { recursive: true });
+  const t2 = brief().renderBrief({ sectionPath: free, roomDir: room.roomDir });
+  has(block(t2, '## RECORD BASIS'), '- selection job: validate-idea (your goal job), problem type Wicked', 'a nest with no job names the goal');
 });
 
 // ---- BR10 --------------------------------------------------------------------------------------------------------
