@@ -2,7 +2,7 @@
 // and pin the result.
 //
 // Why: the mod was built without GSD and its handoff claimed 29 tests. The count is measured, not
-// trusted: panel.test.tsx declares 34, the engine must pass all of them, and the pass count must
+// trusted: panel.test.tsx declares 36, the engine must pass all of them, and the pass count must
 // equal the number of test( declarations found on disk. No original test may be deleted.
 // Exit codes: 0 all pass; 1 any failure; 77 the claude CLI is missing (the aggregator treats 77
 // from this leg as a FAIL, never a silent skip). Hermetic: needs no network. Hyphens only.
@@ -15,7 +15,7 @@ const { spawnSync } = require('node:child_process');
 
 const REPO = path.resolve(__dirname, '..');
 const MOD = path.join(REPO, 'ui', 'mos-face');
-const ORIGINAL_COUNT = 34;
+const ORIGINAL_COUNT = 36; // 34 originals, plus the 2 unbound-session tests of Phase 416 (R1)
 const TIMEOUT_MS = 240000;
 
 let failed = 0;

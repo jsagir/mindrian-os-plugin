@@ -160,8 +160,15 @@ const P414 = {
     { event: 'PreToolUse', sub: 'run-hook.cmd" write-scope-check', to: 'node "${CLAUDE_PLUGIN_ROOT}/scripts/write-scope-check.cjs"' },
   ],
 };
+// Phase 416 (code review F2): one SessionStart entry was ADDED on purpose, matcher resume. A resumed talk must record
+// its id, or chat and the screens can read two different rooms after /clear.
+const P416 = {
+  added: [
+    { event: 'SessionStart', sub: 'sessionstart-attach-room.cjs', timeout: 5 },
+  ],
+};
 const EXPECTED = 46 - P385.removed.length - P389.removed.length + P386.added.length + P370.added.length + P40021.added.length
-  - P4005.removed.length + P4005.added.length + P367.added.length - P414.removed.length + P414.added.length;
+  - P4005.removed.length + P4005.added.length + P367.added.length - P414.removed.length + P414.added.length + P416.added.length;
 
 let failed = 0;
 function check(name, fn) {
@@ -184,6 +191,7 @@ const TABLE = [
   ['SessionStart', 'sessionstart-post-update-preflight.cjs', 12],
   ['SessionStart', 'run-hook.cmd" session-start', 180],
   ['SessionStart', 'sessionstart-coordinator.cjs', 40],
+  ['SessionStart', 'sessionstart-attach-room.cjs', 5],
   ['SessionStart', 'sessionstart-reference-now-seed.cjs', 5],
   ['SessionStart', 'check-pending-breakthrough.cjs', 3],
   ['SessionStart', 'check-pending-ambiguous.cjs', 3],
@@ -273,7 +281,7 @@ check('A1 shape: only timeout and onFailure differ from ' + BASE_SHA, () => {
   }
   // Plan 386-36, plan 370-06 and plan 367-04: take the deliberate additions (P386, P370, P367) out of the
   // current document before the comparison, because the base commit does not hold them.
-  const addedAll = P386.added.concat(P370.added).concat(P40021.added).concat(P367.added).concat(P414.added);
+  const addedAll = P386.added.concat(P370.added).concat(P40021.added).concat(P367.added).concat(P414.added).concat(P416.added);
   const current = JSON.parse(JSON.stringify(doc));
   for (const ev of Object.keys(current.hooks || {})) {
     current.hooks[ev] = (current.hooks[ev] || []).filter((group) => !(group.hooks || []).some((h) =>

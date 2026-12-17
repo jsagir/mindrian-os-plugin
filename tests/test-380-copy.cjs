@@ -297,7 +297,7 @@ check(banned('Johns Hopkins').length === 1 && banned('JHU').length === 1 && bann
 {
   const text = fs.readFileSync(path.join(MOD, 'panel.test.tsx'), 'utf8');
   const titles = [...text.matchAll(/^test\((['"`])(.*?)\1/gm)].map(m => m[2]);
-  check(titles.length === 34, 'S4 panel.test.tsx declares 34 tests (' + titles.length + ')');
+  check(titles.length === 36, 'S4 panel.test.tsx declares 36 tests (' + titles.length + ')');
   const bad = titles.filter(t => /\bLarry\b/i.test(t));
   for (const b of bad) say('    ' + b);
   check(bad.length === 0, 'S4 no test title of panel.test.tsx holds the word Larry');

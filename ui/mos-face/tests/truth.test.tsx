@@ -216,16 +216,20 @@ const REGISTRY_416 = json({
 })
 const DIRS_416 = FOLDER_CASES.filter(c => c.folder !== null).map(c => `${HOME}/${c.folder}`)
 
-for (const c of FOLDER_CASES) {
-  test(`${c.id}: the panel reader finds the folder the core reader finds`, async () => {
+// One test( per declaration: tests/test-380-engine-tests.cjs compares the pass count with the declarations.
+test('P1 to P6: the panel reader finds the folder the core reader finds, case by case', async () => {
+  for (const c of FOLDER_CASES) {
     const files = { [`${HOME}/.rooms/registry.json`]: REGISTRY_416, [`${HOME}/.rooms/sessions/sess-1.json`]: bindingFor(c.slug) }
     const got = await boundRoom(engineFor('sess-1', files, DIRS_416))
 
-    expect(got.dir).toBe(c.found)
-    expect(got.room).toBe(c.found === null ? null : c.slug)
-    expect(got.how).toBe(c.found === null ? NO_ROOM_WORDS : 'bound to this session')
-  })
-}
+    expect({ id: c.id, ...got }).toEqual({
+      id: c.id,
+      dir: c.found,
+      room: c.found === null ? null : c.slug,
+      how: c.found === null ? NO_ROOM_WORDS : 'bound to this session',
+    })
+  }
+})
 
 // ---- P8 to P12: drive paths (Phase 416 L2, Windows). The engine gives no platform, so a rooms home with a
 // drive letter means native Windows, where a drive path is the normal form. Elsewhere a drive path maps to its
@@ -248,17 +252,17 @@ const WIN_CASES: { id: string; slug: string; entry: Record<string, string> | nul
   { id: 'P12 Windows no entry', slug: 'p12-none', entry: null, found: `${WIN}/p12-none` },
 ]
 
-for (const c of WIN_CASES) {
-  test(`${c.id}: the panel on native Windows accepts the drive path`, async () => {
+test('the panel on native Windows accepts the drive path, case by case', async () => {
+  for (const c of WIN_CASES) {
     const registry = json({ rooms: WIN_CASES.map(one => one.entry).filter(Boolean) })
     const files = { [`${WIN}/.rooms/registry.json`]: registry, [`${WIN}/.rooms/sessions/sess-1.json`]: bindingFor(c.slug) }
     const dirs = WIN_CASES.map(one => one.found ?? '')
     const got = await boundRoom(engineFor('sess-1', files, dirs, WIN))
-    expect(got).toEqual({ room: c.slug, how: 'bound to this session', dir: c.found })
+    expect({ id: c.id, ...got }).toEqual({ id: c.id, room: c.slug, how: 'bound to this session', dir: c.found })
     const gone = await boundRoom(engineFor('sess-1', files, [], WIN))
     expect(gone.room).toBe(null)
-  })
-}
+  }
+})
 
 test('P7 no binding file, __no_room__ and an unsafe session id read no room, and the registry session fields never bind', async () => {
   const registryOnly = { [`${HOME}/.rooms/registry.json`]: REGISTRY_416 }

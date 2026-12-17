@@ -83,7 +83,7 @@ check('no command in any hooks.json event runs mva-detect.cjs', () => {
   assert.strictEqual(hits.length, 0, 'still run mva-detect.cjs: ' + hits.join(', '));
 });
 
-check('the census dropped by exactly one command (UserPromptSubmit one less) and gained the plan 370-06 review hook and the 400.2.1 reader search guard (PreToolUse two more), and the 414-07 write dispatcher (PostToolUse 6 less), every other count equal', () => {
+check('the census dropped by exactly one command (UserPromptSubmit one less) and gained the plan 370-06 review hook and the 400.2.1 reader search guard (PreToolUse two more), and the 414-07 write dispatcher (PostToolUse 6 less), and the 416 resume hook (SessionStart one more), every other count equal', () => {
   const now = census();
   // Plan 370-06 (owner answers O6B and O8, 2026-11-08) then ADDED one PreToolUse command on purpose
   // (the review contract hook, matcher Write, timeout 3, log-only). It is a deliberate change: total
@@ -97,7 +97,9 @@ check('the census dropped by exactly one command (UserPromptSubmit one less) and
   // Phase 414 plan 07 (2026-12-16, M2 wiring): the 7 PostToolUse write commands became one dispatcher
   // command (scripts/posttool-write-dispatch.cjs): PostToolUse and PostToolUse:Write drop by 6 (7 out, 1 in).
   const expected = Object.assign({}, BEFORE, {
-    total: BEFORE.total - 1 + 1 + 1 - 6 + 1 + 1 - 7 + 1,
+    // Phase 416 ADDED one SessionStart command on purpose: sessionstart-attach-room.cjs, matcher resume, timeout 5.
+    total: BEFORE.total - 1 + 1 + 1 - 6 + 1 + 1 - 7 + 1 + 1,
+    SessionStart: BEFORE.SessionStart + 1,
     UserPromptSubmit: BEFORE.UserPromptSubmit - 1 - 6 + 1,
     PreToolUse: BEFORE.PreToolUse + 1 + 1,
     PostToolUse: BEFORE.PostToolUse + 1 - 7 + 1,
