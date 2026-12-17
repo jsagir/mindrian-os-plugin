@@ -1,4 +1,4 @@
-## [Unreleased] -- v2.0.0-beta.114 (in progress)
+## [2.0.0-beta.115] - 2026-12-17
 
 This release makes every screen agree on which room you are in, and makes the room guide files safe for any agent to follow.
 
