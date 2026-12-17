@@ -99,7 +99,7 @@ async function arm(name, fn) {
 // -- raw reads of room.db (tests/ is on the Canon Part 9 allow-list) ------------------------
 function withDb(roomDir, fn) {
   const { DatabaseSync } = require('node:sqlite');
-  const db = new DatabaseSync(path.join(roomDir, '.mindrian', 'room.db'), { readOnly: true });
+  const db = new DatabaseSync(path.join(roomDir, '.mindrian', 'room.db'), { readOnly: true, timeout: 5000 });
   try {
     return fn(db);
   } finally {

@@ -4749,3 +4749,9 @@ Plans:
 - [x] 415-16-PLAN.md - concept records grown from framework runs (wave 13)
 - [x] 415-17-PLAN.md - one server-authored term_batch card per session (wave 14)
 - [x] 415-18-PLAN.md - GATE_BASE re-pin, README, roll-up, host check (wave 15, human checkpoint)
+
+### Phase 416: After beta.113: one room truth, honest room guides, warnings that clear, small leaks
+
+**Goal:** Every surface shows the room this session is bound to; the room guides are safe for any agent; a warning clears when its check passes; every F1 to F9 finding of the beta.113 owner QA run is fixed or recorded.
+**Depends on:** Phase 415
+**Plans:** one design with ten lanes (416-DESIGN.md), all committed. Verification: code complete 2026-12-17; the beta.115 cut waits for the owner (416-VERIFICATION.md). Follow-ups: SEED-177.
