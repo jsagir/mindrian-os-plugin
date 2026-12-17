@@ -273,7 +273,8 @@ function main() {
     });
     const n = jobFirstHolds(moves);
     assert.ok(n >= 10, 'at least 10 selector results have a primary: ' + n);
-    assert.notStrictEqual(B.recordBasis(path.join(roomDir, 'problem-definition')).fingerprint, basisNoGoal);
+    // problem-definition has its own job, so the goal does not rank there and its brief does not change.
+    assert.strictEqual(B.recordBasis(path.join(roomDir, 'problem-definition')).fingerprint, basisNoGoal);
   });
 
   // ---- G. dash guard ----

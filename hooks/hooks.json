@@ -108,6 +108,17 @@
             "statusMessage": "Scanning plugin surfaces for security drift..."
           }
         ]
+      },
+      {
+        "matcher": "resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/sessionstart-attach-room.cjs\"",
+            "timeout": 5,
+            "async": false
+          }
+        ]
       }
     ],
     "PreCompact": [

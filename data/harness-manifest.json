@@ -37,7 +37,7 @@
     {
       "role": "cockpit",
       "path": "lib/statusline/cockpit-renderer.cjs",
-      "digest": "f7d6cef6a8c4828dc5e172b9b64e92fa46caf32c57bf9e6e613c9c24be2891ca"
+      "digest": "725f4dd8b4a5ce9432db1b63563e6992bc25b77a57c3246d6cf6c80d8d0b7cfa"
     },
     {
       "role": "brain_orchestration",

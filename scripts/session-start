@@ -138,8 +138,9 @@ ROOM_TRUTH_OUT=$(env PLUGIN_ROOT_TRUTH="$PLUGIN_ROOT_FOR_NODE" PWD_TRUTH="$PWD" 
       out.cwd = clean(ev.cwd);
       out.words = truth.NO_ROOM_WORDS;
       // /clear gives the window a new session id: the room goes along, and the chat server follows the new id.
-      sb.linkSessionStart({ sessionId: sid, source: out.source, hostPid: process.env.CLAUDE_PID });
-      truth.bindFolderRoom({ sessionId: sid, cwd: out.cwd || process.env.PWD_TRUTH || process.cwd() });
+      // The coordinator hook calls the same function, because hooks may run at the same time.
+      require(process.env.PLUGIN_ROOT_TRUTH + "/scripts/sessionstart-attach-room.cjs").attachSessionRoom({
+        sessionId: sid, source: out.source, cwd: out.cwd || process.env.PWD_TRUTH || process.cwd() });
       const t = truth.readSessionRoomTruth({ sessionId: sid });
       if (t.bound) { out.dir = clean(t.dir); out.slug = clean(t.slug); }
       else out.hint = clean(truth.bindHint({}));

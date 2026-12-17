@@ -294,7 +294,7 @@ function formatVerifyLine(label, local) {
 // unchanged, but the stored local record says a check failed: run the same local
 // tier again and rewrite only the local record (recordLocalCheck keeps wire, theo,
 // insight and eureka_optin). No probe. A pass is silent; a failure names only the
-// points that fail now; an inconclusive result is written and says nothing.
+// points that fail now; a check that did not finish changes nothing, so the warning stays.
 function formatRecheckLine(local) {
   const n = typeof local.failed_count === 'number' ? local.failed_count : (local.failed_points || []).length;
   const names = (local.failed_points || []).slice(0, 4).join(', ');
@@ -308,6 +308,7 @@ function runFailedRecheck(vs) {
   const stored = state && state.local && typeof state.local === 'object' ? state.local : null;
   if (!stored || stored.ok !== false || typeof vs.recordLocalCheck !== 'function') return emitEmpty();
   const local = runLocalVerification();
+  if (local.ok !== true && local.ok !== false) return emitEmpty();
   vs.recordLocalCheck(local);
   if (local.ok !== false) return emitEmpty();
   const line = formatRecheckLine(local);

@@ -152,6 +152,13 @@ async function test(name, fn) {
     assert.equal(res.content.length, 1);
   });
 
+  await test('C3c a tool that reads no room (gate_render) keeps its one JSON body', async () => {
+    const reply = { content: [{ type: 'text', text: '{"ok":true}' }] };
+    const note = require('../lib/mcp/unbound-read-note.cjs')._test;
+    assert.equal(note.withNote('gate_render', reply, UNBOUND, ctx), reply);
+    assert.equal(note.withNote('room_search', reply, UNBOUND, ctx).content.length, 2, 'control: a room read gets the note');
+  });
+
   await test('C4 the wrapper forwards every config untouched (names and configs equal)', async () => {
     const plain = makeStub();
     register(plain, ctx);

@@ -156,7 +156,8 @@ function resolveRoomRootInfo(cwd) {
   try {
     if (sessionRoomTruth && typeof sessionRoomTruth.readSessionRoomTruth === 'function') {
       const truth = sessionRoomTruth.readSessionRoomTruth({
-        sessionId: process.env.MINDRIAN_HOOK_SESSION_ID || process.env.CLAUDE_CODE_SESSION_ID,
+        sessionId: process.env.MINDRIAN_HOOK_SESSION_ID ||
+          require('../lib/core/session-binding.cjs').followSessionId(process.env.CLAUDE_CODE_SESSION_ID),
       });
       if (truth && truth.bound && typeof truth.dir === 'string' && truth.dir.length > 0) {
         return { dir: truth.dir, source: 'session' };

@@ -4,7 +4,7 @@ This release makes every screen agree on which room you are in, and makes the ro
 
 ### Fixed
 - **One room, everywhere.** The side panel, the status line, session start, `/mos:status` and chat now all show the room this session is bound to. Before, three of them read other places, so a bound session could say "No room bound" or show another session's room. With no room bound, every screen says so in the same words and tells you how to pick one.
-- **Your room stays after `/clear`.** Clearing the talk gives the window a new session id. The room now goes along, and chat follows the new id.
+- **Your room stays after `/clear`.** Clearing the talk gives the window a new session id. The room now goes along, and chat follows the new id. A talk you resume keeps its own room, also when another window once held it.
 - **The update warning clears.** A failed check after an update is checked again at the next start and after `/mos:doctor --fix`, and the warning goes away when the check passes. The false alarm about the status line command is gone.
 - **Changed assumptions show up.** An assumption that a later record invalidates is now listed as "to change"; links without an extra label were skipped before.
 - **The research check names the true reason** when a plan is not ready, and two questions that only share everyday words are no longer called overlapping.

@@ -120,6 +120,17 @@ arm('W2 real failure: the record names only that point and the hook says the exa
   must(r.json.hookSpecificOutput && r.json.hookSpecificOutput.additionalContext.indexOf(line) !== -1, 'additionalContext lacks the line');
 });
 
+arm('W2b a check that cannot finish changes nothing: the warning stays', () => {
+  const iso = makeHome('w2b');
+  plant(iso, PLANTED);
+  const preload = path.join(iso.home, 'no-doctor.cjs');
+  fs.writeFileSync(preload, "const cp=require('node:child_process');const s=cp.spawnSync;cp.spawnSync=function(c,a,o){if(Array.isArray(a)&&a.some((x)=>/doctor\\.cjs$/.test(String(x))))return {status:null,stdout:'',stderr:'',error:Object.assign(new Error('timed out'),{code:'ETIMEDOUT'})};return s.apply(this,arguments);};");
+  const r = runHook(iso, { NODE_OPTIONS: '--require ' + preload });
+  must(r.status === 0 && r.json && r.json.systemMessage === undefined, 'hook spoke: ' + r.stdout);
+  must(readState(iso).local.ok === false, 'the failed record was lost: ' + JSON.stringify(readState(iso).local));
+  must(segment(iso).indexOf(GLYPH_WARN) !== -1, 'the warning went away with no passing check');
+});
+
 arm('W3 the recheck keeps wire, theo, insight, eureka_optin and last_seen_version', () => {
   const iso = makeHome('w3');
   plant(iso, PLANTED);

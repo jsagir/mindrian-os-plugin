@@ -98,7 +98,8 @@ const FROZEN_SHA = Object.freeze({
   // re-based by 383-05 (QA383-02, QA383-03, D-row C1 and C7), 2026-11-05: was d4ea...93ed (Mode 1 paragraph routes a named method need; one no-room memory sentence; the NAV_CARD_FIRE_DOCTRINE line is unchanged)
   // re-based by 383-07 (QA383-07, D-row C2), 2026-11-05: was f685765b084a...4447 (the MODE_MENU and the cold-start line say "when the reply is talk instead of a pick" instead of "if the navigator starts talking instead of picking"; the NAV_CARD_FIRE_DOCTRINE line is unchanged)
   // re-based by 367-06 (design 5.3: one graph catch-up runner spawn after the heal net), 2026-11-26: was c7a69e82ab28...dbf4; the pin was already red at BASE from earlier session-start commits (the last one before BASE is 7f93a9ccf); the NAV_CARD_FIRE_DOCTRINE line is unchanged
-  SESSION_START_OUTSIDE_DOCTRINE: 'c6f16559868c627f5b352bf4d252fed21160193f2e071670da88759330e8afb0',
+  // re-based by 416-L1 (design 3.2, 3.3, R1), 2026-12-17: was c6f16559868c...afb0 (the hook reads its stdin once and loads only the room this session is bound to; the NAV_CARD_FIRE_DOCTRINE line is unchanged)
+  SESSION_START_OUTSIDE_DOCTRINE: '34ce303d4d11302a07136cb5174e1ed7084a42fcd87312eb574ba354c10b81dc',
   // MCP persona line, THEO line and BOUNDARIES line (never trimmed)
   // re-based by 369.6-07 (D-05), 2026-10-30: was 2f3c40f2ed1c...588c (the persona line spells PwS; the length stays 2000 bytes)
   MCP_PERSONA: 'd609af7d3f764a49b47d3d170db0af2ddbde72e7ea6965c798c06cc91689dba9',

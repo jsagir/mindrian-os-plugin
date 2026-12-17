@@ -161,6 +161,17 @@ leg('T6b home defaults to MINDRIAN_ROOMS_HOME', () => {
   eq(mod().readSessionRoomTruth({ sessionId: 'sess-a' }).dir, roomA, 'env home');
 });
 
+leg('T7b archived is refused when only MINDRIAN_ROOMS_ROOT names the rooms home', () => {
+  const saved = { h: process.env.MINDRIAN_ROOMS_HOME, r: process.env.MINDRIAN_ROOMS_ROOT };
+  try {
+    delete process.env.MINDRIAN_ROOMS_HOME; process.env.MINDRIAN_ROOMS_ROOT = HOME;
+    eq(mod().bindFolderRoom({ sessionId: 'sess-root', cwd: roomD }), { written: false, reason: 'archived' }, 'archived by ROOT');
+  } finally {
+    if (saved.h === undefined) delete process.env.MINDRIAN_ROOMS_HOME; else process.env.MINDRIAN_ROOMS_HOME = saved.h;
+    if (saved.r === undefined) delete process.env.MINDRIAN_ROOMS_ROOT; else process.env.MINDRIAN_ROOMS_ROOT = saved.r;
+  }
+});
+
 leg('T7 bindFolderRoom', () => {
   const m = mod();
   const inA = m.bindFolderRoom({ sessionId: 'sess-new', cwd: path.join(roomA, 'notes'), home: HOME });
