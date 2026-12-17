@@ -418,6 +418,9 @@ async function main() {
         let reason = null;
         try { reason = toolJson(r).reason; } catch (_e) { /* router tools may answer in prose */ }
         assert.ok(reason === 'no_bound_room' || /no_bound_room/.test(text), name + ' must carry the typed reason no_bound_room, got: ' + text.slice(0, 200));
+        // Phase 416 L9: a refused write never carries the registry fallback note.
+        const all = (r.content || []).map((c) => c.text || '').join('\n');
+        assert.ok(all.indexOf('from your room list, not a binding') === -1, name + ' refusal must not carry the Showing note');
       }
       assert.deepEqual(roomSnapshot(world.roomA), world.baseA, 'room-a room.db must be unchanged');
       assert.deepEqual(leaksIntoRoom(world.roomA), [], 'no file may land under room-a');
@@ -441,7 +444,15 @@ async function main() {
       const bound = toolJson(await call(conn, 'room_state_bound', {}));
       assert.equal(bound.room_binding.bound, false);
       assert.equal(bound.room_binding.registry_fallback, true);
-      assert.match(bound.note, /registry/i, 'a plain-words note must say this is the registry fallback');
+      // Phase 416 L9 (ruling R1): room_state_bound shows no room when none is bound, never the registry room STATE.md.
+      assert.equal(bound.room_dir, null, 'room_state_bound must not show the registry room');
+      assert.equal(bound.state, '', 'no STATE.md of the registry room');
+      assert.equal(bound.note, 'No room is bound to this session. Your room list has 2 rooms. Run /mos:rooms or call room_bind to choose one.');
+
+      // Phase 416 L9: a read tool served from the registry fallback carries the one shared note as its last item.
+      const search = await call(conn, 'room_search', { query: 'state' });
+      const items = (search.content || []).map((c) => c.text);
+      assert.equal(items[items.length - 1], 'No room is bound to this session. Showing room-a from your room list, not a binding. Call room_bind to bind a room.');
 
       const rs = bodyText(await call(conn, 'room_state', { command: 'status' }));
       assert.match(rs, /registry fallback/i, 'room_state text must carry the registry-fallback label');

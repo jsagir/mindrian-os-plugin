@@ -248,6 +248,13 @@ function createServer() {
   } catch (e) {
     try { process.stderr.write('[mindrian-os] graph catch-up wrapper not installed: ' + (e && e.message ? e.message : String(e)) + '\n'); } catch (_w) { /* ignore */ }
   }
+  // Phase 416 L9 (ruling R1): a reply read from the registry fallback room says so in one shared note. Installed
+  // after the catch-up wrapper, before any tool registration; configs are forwarded untouched (wire unchanged).
+  try {
+    require('../lib/mcp/unbound-read-note.cjs').installUnboundReadNote(s, { ctx: { fallbackRoomDir: roomDir, surface: surface.surface } });
+  } catch (e) {
+    try { process.stderr.write('[mindrian-os] unbound read note not installed: ' + (e && e.message ? e.message : String(e)) + '\n'); } catch (_w) { /* ignore */ }
+  }
 
   // quick 261026-s8c item 2: one stderr line per connection with the client
   // name and version. oninitialized fires on a legacy-era connection only; the

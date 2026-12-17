@@ -205,13 +205,28 @@ console.log('test-270-resource-session-room');
       const boundTool = stub.tools.get('room_state_bound');
       assert.ok(boundTool, 'room_state_bound tool was not registered on the stub');
 
-      const toolResultRaw = await boundTool.cb({}, { sessionId: 'sess-270-a' });
+      // Phase 416 L9 (ruling R1): room_state_bound shows only a BOUND room; an unbound session gets room_dir null
+      // and no STATE.md of a fallback room. So parity is checked on a session bound to roomB, and the unbound
+      // session is checked for the no-room reply.
+      const unboundRaw = await boundTool.cb({}, { sessionId: 'sess-270-a' });
+      const unbound = JSON.parse(unboundRaw.content[0].text);
+      assert.equal(unbound.room_dir, null, 'an unbound session must get room_dir null');
+      assert.ok(!/ROOM-MARKER-/.test(unboundRaw.content[0].text), 'an unbound session must not see a fallback STATE.md');
+
+      fs.mkdirSync(path.join(emptyRoomsHome, '.rooms'), { recursive: true });
+      fs.writeFileSync(path.join(emptyRoomsHome, '.rooms', 'registry.json'), JSON.stringify({
+        rooms: { 'room-270-b': { slug: 'room-270-b', name: 'room-270-b', path: roomB, status: 'active' } },
+      }));
+      require(path.join(REPO_ROOT, 'lib', 'core', 'session-binding.cjs'))
+        .addSessionRoom('sess-270-bound', 'room-270-b', { home: emptyRoomsHome });
+
+      const toolResultRaw = await boundTool.cb({}, { sessionId: 'sess-270-bound' });
       const toolText = toolResultRaw.content[0].text;
 
       const roomStateReg = stub.resources.get('room-state');
       let resourceText;
       try {
-        const resourceResult = await roomStateReg.cb({ href: 'room://state' }, { sessionId: 'sess-270-a' });
+        const resourceResult = await roomStateReg.cb({ href: 'room://state' }, { sessionId: 'sess-270-bound' });
         resourceText = resourceResult.contents[0].text;
       } catch (innerErr) {
         throw ctxTypeErrorGuard('room-state', innerErr);
@@ -238,6 +253,8 @@ console.log('test-270-resource-session-room');
         'room-intelligence', 'reasoning-state', 'reasoning-section',
         // plan 270-08 additions:
         'mos-tree', 'mos-room-tree',
+        // lib/mcp/room-app.cjs registers the room picker app resource through the same server.
+        'mindrian-rooms',
       ];
       const actualNames = Array.from(stub.resources.keys())
         .concat(Array.from(stub.templates.keys()))
