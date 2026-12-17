@@ -10,7 +10,7 @@
  *       folder STATE.md that says current_room mindrianOS: the line names room-a, not room-b, not mindrianOS.
  *   S2  session C (no binding): the line says "no room" and names no registry room.
  *   S3  scanRatificationNext() with no roomDir returns null, even with registry.active and CLAUDE_ACTIVE_ROOM set.
- *   S4  a bound room whose STATE.md frontmatter has venture_name shows that name.
+ *   S4  a bound room shows its slug, never STATE.md venture_name (a new room reads "untitled" there).
  *   S5  collectSignals with no roomName gives room "no room", not "MindrianOS".
  *   S6  /mos:status (mos-status.cjs) with session A names room-a, not the registry.active room-b, also from
  *       the room-b folder; session C gets the no-room words plus the bind hint, and in the room-b folder the
@@ -135,9 +135,9 @@ leg('S3 scanRatificationNext() with no roomDir returns null with registry.active
   }
 });
 
-leg('S4 a bound room with STATE.md venture_name shows that name', function () {
+leg('S4 a bound room shows its slug, not STATE.md venture_name', function () {
   const r = runMonitor({ session_id: 'sess-v', workspace: { current_dir: work }, model: { display_name: 'M' } });
-  check(r.out.indexOf('Synthetic Venture Vee') !== -1, 'shows venture_name: ' + JSON.stringify(r.out));
+  check(r.out.indexOf('room-v') !== -1 && r.out.indexOf('Synthetic Venture Vee') === -1, 'shows the slug: ' + JSON.stringify(r.out));
 });
 
 leg('S5 collectSignals with no roomName gives "no room"', function () {

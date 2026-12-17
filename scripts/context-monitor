@@ -455,20 +455,6 @@ function getBridgeFile(roomDir) {
 // shape from a state object; this script collects the state from local
 // sources (STATE.md, room/, ~/.mindrian/update-check.json, bridge files)
 // and delegates rendering to the renderer module.
-// Phase 416 lane L1: the venture_name of a room STATE.md frontmatter, or '' when absent. Never throws.
-function readVentureName(roomDir) {
-  try {
-    const text = fs.readFileSync(path.join(roomDir, 'STATE.md'), 'utf8');
-    const m = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
-    if (!m) return '';
-    const v = /^\s*venture_name:\s*(.+?)\s*$/m.exec(m[1]);
-    if (!v) return '';
-    return String(v[1]).trim().replace(/^["']|["']$/g, '').replace(/[\x00-\x1f\x7f]/g, '').slice(0, 80);
-  } catch (_e) {
-    return '';
-  }
-}
-
 const twoRowRenderer = require('../lib/statusline/two-row-renderer.cjs');
 const versionResolver = require('../lib/statusline/version-resolver.cjs');
 
@@ -675,7 +661,8 @@ process.stdin.on('end', () => {
     // Phase 416 lane L1 (ruling R1, design 3.1): the room is the one THIS session is bound to, read through
     // lib/core/session-room-truth.cjs. Never registry.active, never a STATE.md current_room in the working
     // folder (that read showed "mindrianOS" for a session bound to another room). Bound: the room folder and
-    // its STATE.md venture_name, else the slug. Unbound: no room folder, the name "no room", no section crumb.
+    // the slug, the name the panel, chat and /mos:rooms use (venture_name reads "untitled" in a new
+    // room). Unbound: no room folder, the name "no room", no section crumb.
     let roomDir = '';
     let roomName = '';
     try {
@@ -683,7 +670,7 @@ process.stdin.on('end', () => {
       const truth = truthMod.readSessionRoomTruth({ sessionId: cueSessionId });
       if (truth && truth.bound && truth.dir) {
         roomDir = truth.dir;
-        roomName = readVentureName(truth.dir) || truth.slug;
+        roomName = truth.slug;
       } else {
         roomName = truthMod.NO_ROOM_SHORT;
       }
