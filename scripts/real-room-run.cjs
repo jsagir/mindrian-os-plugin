@@ -180,8 +180,12 @@ async function openalexReachable(offline) {
     const ctl = new AbortController();
     const timer = setTimeout(function () { ctl.abort(); }, 6000);
     try {
-      const res = await fetch('https://api.openalex.org/works?per-page=1&select=id', { method: 'HEAD', signal: ctl.signal });
-      return res && typeof res.status === 'number' ? 'reachable' : 'unreachable';
+      // Phase 416 (8a): a GET on a real search, so a 401, 403 or 429 shows as refused, not as reachable
+      const res = await fetch('https://api.openalex.org/works?search=test&per-page=1&select=id', { method: 'GET', signal: ctl.signal });
+      const st = res && typeof res.status === 'number' ? res.status : 0;
+      if (st >= 200 && st < 300) return 'reachable';
+      if (st === 401 || st === 403 || st === 429) return 'refused (' + st + ')';
+      return 'unreachable';
     } finally { clearTimeout(timer); }
   } catch (_e) { return 'unreachable'; }
 }
@@ -446,18 +450,30 @@ function jobQuick(ctx) {
   out.verdict = ran.json.verdict || null;
   out.answer_line = ran.json.answer_line ? noDash(ran.json.answer_line) : null;
   const run = readJson(path.join(ctx.roomDir, '.mindrian', 'research-runs', planned.run_id, 'run.json'), {});
-  const rows = list(run.rows);
+  quickRunCounts(out, run);
+  return out;
+}
+
+// Phase 416 (L8): the quick counts from the run's own record. The executed number comes only from the run's
+// completion (operation ledger); with no completion it stays 0, never the planned number, so a receipt never
+// claims a web search that nobody proved was sent.
+function quickRunCounts(out, run) {
+  const rows = list(run && run.rows);
   out.rows = rows.length;
-  const perLane = {};
-  rows.forEach(function (r) { perLane[r.lane || 'openalex'] = true; });
-  const lr = list(run.lane_results).length ? run.lane_results : list(run.lanes);
+  const lr = list(run && run.lane_results).length ? run.lane_results : list(run && run.lanes);
   out.lane_lines.push('lane openalex: ' + (rows.length > 0 ? 'ran (' + rows.length + ' evidence rows)' : (lr.length ? 'empty (searched, nothing matched)' : 'empty')));
   out.lanes_ran = rows.length > 0 ? 1 : 0;
   out.lanes_empty = rows.length > 0 ? 0 : 1;
-  out.searches_executed = out.searches_planned;
+  out.searches_executed = 0;
   // 369.2-16: from here on the counts come from the run's own completion, not from the plan
   applyCompletion(out, run, { skipFalsifiers: false });
   return out;
+}
+
+// Phase 416 (L8): a deep state entry counts as a sent search only when its provider answered (ok, cache_hit,
+// empty_valid), the same rule as completion's executed_with_results plus executed_empty
+function countLiveSearches(executed) {
+  return list(executed).filter(function (e) { return laneClass(e && e.outcome) !== 'unavailable'; }).length;
 }
 
 // -- job 2: deep ----------------------------------------------------------------------------------
@@ -542,7 +558,7 @@ function jobDeep(ctx) {
   }
   const state = readJson(path.join(ctx.roomDir, '.mindrian', 'research-runs', planned.run_id, 'state.json'), {});
   const executed = list(state.executed);
-  out.searches_executed = executed.length;
+  out.searches_executed = countLiveSearches(executed);
   const t = tally(executed);
   out.lanes_ran = t.ran;
   out.lanes_empty = t.empty;
@@ -1039,4 +1055,4 @@ if (require.main === module) {
   main(process.argv.slice(2)).then(function (code) { process.exitCode = code; });
 }
 
-module.exports = { buildRoom };
+module.exports = { buildRoom, openalexReachable, quickRunCounts, countLiveSearches, emptyCounts };

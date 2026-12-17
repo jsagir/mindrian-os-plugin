@@ -552,6 +552,19 @@ if [ "$DRY_RUN" = "1" ]; then
     echo "  ...and $((CURRENT_AHEAD - 10)) more"
   fi
   echo ""
+  # Phase 416 (8c): the pre-tag doctor compares the saved ICM eval with the NEW version, so a stale eval
+  # stopped the beta.113 cut only after the bump. Same rule, same file, checked here against NEW_VERSION.
+  (cd "$PLUGIN_DIR" && node -e '
+    const rule = require("./lib/core/icm-eval-freshness.cjs");
+    let v = null;
+    try { v = JSON.parse(require("fs").readFileSync("evals/icm/last-run.json", "utf8")).plugin_version; } catch (_e) { v = null; }
+    if (typeof v !== "string") { console.log("  [DRY RUN] icm-eval: not run on this machine (the pre-tag doctor accepts that)."); process.exit(0); }
+    const r = rule.evalFreshness(v, process.argv[1]);
+    console.log(r.fresh
+      ? "  [DRY RUN] icm-eval: PASS -- the saved eval (" + v + ") is fresh enough for " + process.argv[1] + "."
+      : "  [DRY RUN] icm-eval: STALE (" + r.detail + "). A real release would ABORT at the pre-tag doctor. Recovery: node scripts/eval-icm-writers.cjs, commit evals/icm, then sign a new real-room run.");
+  ' "$NEW_VERSION") || true
+  echo ""
   echo -e "${GREEN}=== DRY-RUN COMPLETE. No changes made. ===${NC}"
   echo "To run the actual release: bash scripts/release.sh $BUMP_MODE $([ "$ALLOW_AHEAD" = "1" ] && echo "--allow-ahead ")$([ "$NO_NEXT_BUMP" = "1" ] && echo "--no-next-bump")"
   exit 0

@@ -56,6 +56,7 @@
 #   LAST <sha> <reader> <read_at>   NORECEIPT only: the newest receipt in the dir, if any
 #   LINE <text>        a summary line (OK only; one is 'negative leg: refused <n> of <n> (<reasons>)')
 #   WARN <text>        a loud warning (OK only)
+#   NOSEARCH <text>    OK only: the receipt holds 0 live web searches (quick and deep); printed as is, never a refusal
 _real_room_check() {
   MINDRIAN_RR_DIR="${1:-}" MINDRIAN_RR_HEAD="${2:-}" node -e '
     var fs = require("fs"), path = require("path");
@@ -143,6 +144,11 @@ _real_room_check() {
     p("LINE", "negative leg: refused " + nlJobs + " of " + nlJobs + " (" + nlReasons.join(", ") + ")");
     var llDrain = ll.drain && typeof ll.drain === "object" ? ll.drain : {}, llScout = ll.scout && typeof ll.scout === "object" ? ll.scout : {}, llScope = ll.scope && typeof ll.scope === "object" ? ll.scope : {};
     p("LINE", "large room leg: ok (artifacts=" + Number(ll.artifact_count || 0) + ", excluded=" + Number(llScope.excluded_artifacts || 0) + ", drain=" + String(llDrain.outcome).slice(0, 30) + " " + Number(llDrain.clock_ms || 0) + " ms " + Number(llDrain.max_rss_mb || 0) + " MB, scout=" + String(llScout.degraded).slice(0, 30) + " " + Number(llScout.max_rss_mb || 0) + " MB)");
+    // Phase 416 (L8, owner binding 2026-12-17): the live web search count. 0 in quick and deep warns, never refuses.
+    function sx(k) { var b = persp[k], n = b && b.counts ? b.counts.searches_executed : 0; return typeof n === "number" && isFinite(n) && n > 0 ? n : 0; }
+    var sq = sx("quick"), sd = sx("deep");
+    p("LINE", "web searches: quick " + sq + ", deep " + sd);
+    if (sq + sd === 0) p("NOSEARCH", "WARNING: this receipt holds 0 live web searches; live research was not tested.");
     var dv = r.desktop_verified && typeof r.desktop_verified === "object" ? r.desktop_verified : {};
     if (dv.mac || dv.win) {
       p("LINE", "desktop verified: mac " + (dv.mac || "not run") + ", win " + (dv.win || "not run"));
@@ -201,6 +207,12 @@ mos_real_room_gate() {
     w="$(printf '%s\n' "$out" | sed -n 's/^WARN //p')"
     if [ -n "$w" ]; then
       echo -e "${YELLOW:-}    ${w}${NC:-}"
+    fi
+    # Phase 416 (L8): a receipt with 0 live web searches passes with this exact line; the release continues
+    local ns
+    ns="$(printf '%s\n' "$out" | sed -n 's/^NOSEARCH //p' | head -n 1)"
+    if [ -n "$ns" ]; then
+      printf '%s\n' "$ns"
     fi
     return 0
   fi

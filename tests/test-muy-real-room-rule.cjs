@@ -13,6 +13,7 @@
  *   G2  gate, receipt for another sha refuses, shows both shas (also a mislabelled file)
  *   G3  gate, receipt for HEAD        passes, prints the reader and the four counts
  *   G4  gate, desktop leg             WARN naming desktop when absent, none when mac is set
+ *   G4c gate, web searches (416 L8)   0 live searches -> PASS plus the exact WARNING line; else the counts line
  *   G5  gate, audited opt-out         passes with a line naming the flag and the consequence
  *   G6  real-room-run --offline       births a room through the chokepoint, prints the report, no receipt
  *   G7  real-room-run --read-by       writes the receipt; --desktop-verified updates only that leg;
@@ -129,8 +130,8 @@ function receiptFor(sha, over) {
     read_at: '2026-10-05T12:00:00.000Z',
     offline: false,
     perspectives: {
-      quick: { status: 'ran', counts: counts({ rows: 4 }) },
-      deep: { status: 'ran', counts: counts({ rows: 7 }) },
+      quick: { status: 'ran', counts: counts({ rows: 4, searches_executed: 2 }) },
+      deep: { status: 'ran', counts: counts({ rows: 7, searches_executed: 5 }) },
       eureka: { status: 'ran', counts: counts({ candidates: 11 }) },
       analogies: { status: 'ran', counts: counts({ pairs: 13 }) },
     },
@@ -202,6 +203,22 @@ arm('G4 no desktop leg prints a WARN naming desktop; a set leg prints none', () 
   const r2 = runGate(dir2, false, false);
   check(r2.code === 0, 'gate refused: ' + r2.out);
   check(!/WARN/.test(r2.out), 'a WARN printed with the mac leg set: ' + r2.out);
+});
+
+// G4c (Phase 416 L8, owner binding 2026-12-17): a receipt with 0 live web searches passes with one exact WARNING
+// line and the release continues; one with searches prints the counts line and no WARNING.
+arm('G4c a 0-search receipt passes with the exact WARNING line; a receipt with searches prints its counts', () => {
+  const W = 'WARNING: this receipt holds 0 live web searches; live research was not tested.';
+  const dir = mk('g4c');
+  putReceipt(dir, HEAD, { desktop_verified: { mac: 'ok', win: null }, perspectives: Object.assign({}, receiptFor(HEAD).perspectives, {
+    quick: { status: 'ran', counts: counts({ searches_executed: 0 }) }, deep: { status: 'ran', counts: counts({ searches_executed: 0 }) } }) });
+  const r = runGate(dir, false, false);
+  check(r.code === 0 && /PASS/.test(r.out) && r.out.split('\n').indexOf(W) !== -1, 'no pass with the exact WARNING line: ' + r.out);
+  check(/web searches: quick 0, deep 0/.test(r.out), 'no counts line: ' + r.out);
+  const dir2 = mk('g4d');
+  putReceipt(dir2, HEAD);
+  const r2 = runGate(dir2, false, false);
+  check(r2.code === 0 && /web searches: quick 2, deep 5/.test(r2.out) && r2.out.indexOf(W) === -1, 'counts line or WARNING wrong: ' + r2.out);
 });
 
 arm('G5 the audited opt-out passes and names the flag and the consequence; dry-run reports without aborting', () => {
