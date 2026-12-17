@@ -1,4 +1,4 @@
-## [Unreleased] -- v2.0.0-beta.112 (in progress)
+## [2.0.0-beta.113] - 2026-12-17
 
 ### Added
 - **Theo orders methods by the job you are doing.** In a room, MindrianOS now tells Theo which of 20 fixed jobs you are working on (from this turn, your current section or the room goal) as closed codes, never your words. Theo puts the methods that serve that job first, and Larry says why in plain words with no score. It runs only from a room that is not in the medicine domain and only to the checked hosted Theo. The job key itself carries none of your words.
