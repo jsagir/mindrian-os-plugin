@@ -37,13 +37,13 @@
 - **A room that tells helpers where to look.** Every room keeps two short guide files: AGENTS.md says where each kind of question is answered, and ONTOLOGY.md says what the room's words and record kinds mean.
   - Your own notes in those files are never changed. Larry proposes the room's biases, assumptions to revisit and terms; you confirm them on a card.
 
-## New in 2.0.0-beta.111
+## New in 2.0.0-beta.115
 
-- When you name a method, Larry brings Theo's checked claims about it, your own method notes first.
-- Larry opens a room card from your first message and offers a filing card at natural pauses; only what you tick is filed.
-- Choices come as cards. A named method runs with Theo in the same turn: its steps, their source and step 1 applied to your material.
-- Ask for a method in your own words: when Theo finds it by meaning, Larry runs a sure match at once, shows close matches as one choice card, and says plainly when a name has no match.
-- Theo now puts the methods that serve your job first, and Larry says why in plain words. The job key adds only fixed job codes, never your words.
+- Chat, the side panel, the status line and `/mos:status` all show the same room: the one this session is bound to.
+- Your room stays after `/clear`. A talk you resume goes back to its own room.
+- The warning after an update goes away when its check passes.
+- The two room guide files use plain words, name only files that exist, and refresh after you file a note.
+- The next move follows the job you name first, then the job of the section you are in, then the goal of the room.
 
 ## Install
 
