@@ -100,7 +100,75 @@ fi
 
 # Determine working directory (where user's project is)
 WORK_DIR="${PWD}"
-ROOM_DIR=$("${SCRIPT_DIR}/resolve-room" "$WORK_DIR") || ROOM_DIR=""
+
+# ---------------------------------------------------------------------------
+# Phase 416 L1b (416-DESIGN 3.2 and 3.3, ruling R1): the room is the room THIS session is bound to.
+# One node process reads the hook stdin JSON (session_id, source, cwd), binds the room folder Claude was
+# started in when the session has no binding (bindFolderRoom: listed rooms only, sealed and archived
+# refused), then reads the binding (readSessionRoomTruth). registry.active is never read here.
+# Stdin can never hang the hook: a TTY is skipped, and the read stops after 1500 ms even when the pipe
+# stays open (git-bash mintty reports its terminal as a pipe, so a [ -t 0 ] test alone is not enough).
+# HOOK_SESSION falls back to env CLAUDE_CODE_SESSION_ID. Output: one line per field, CR and LF removed.
+# ---------------------------------------------------------------------------
+HOOK_SESSION=""
+HOOK_SOURCE=""
+HOOK_CWD=""
+ROOM_DIR=""
+ROOM_SLUG_BOUND=""
+BIND_HINT=""
+NO_ROOM_WORDS="No room is bound to this session."
+ROOM_TRUTH_OUT=$(env PLUGIN_ROOT_TRUTH="$PLUGIN_ROOT_FOR_NODE" PWD_TRUTH="$PWD" node -e '
+  "use strict";
+  const out = { session: "", source: "", cwd: "", dir: "", slug: "", hint: "", words: "" };
+  const clean = (v) => (typeof v === "string" ? v.replace(/[\r\n]/g, "") : "");
+  let done = false;
+  function finish(raw) {
+    if (done) return;
+    done = true;
+    try {
+      let ev = {};
+      try { ev = JSON.parse(String(raw || "").trim() || "{}") || {}; } catch (_e) { ev = {}; }
+      const truth = require(process.env.PLUGIN_ROOT_TRUTH + "/lib/core/session-room-truth.cjs");
+      const sb = require(process.env.PLUGIN_ROOT_TRUTH + "/lib/core/session-binding.cjs");
+      let sid = clean(ev.session_id);
+      if (!sid) sid = clean(process.env.CLAUDE_CODE_SESSION_ID || "");
+      if (sid && !sb.isSafeSlug(sid)) sid = "";
+      out.session = sid;
+      out.source = clean(ev.source);
+      out.cwd = clean(ev.cwd);
+      out.words = truth.NO_ROOM_WORDS;
+      truth.bindFolderRoom({ sessionId: sid, cwd: out.cwd || process.env.PWD_TRUTH || process.cwd() });
+      const t = truth.readSessionRoomTruth({ sessionId: sid });
+      if (t.bound) { out.dir = clean(t.dir); out.slug = clean(t.slug); }
+      else out.hint = clean(truth.bindHint({}));
+    } catch (_e) { /* soft-fail: unbound */ }
+    process.stdout.write([out.session, out.source, out.cwd, out.dir, out.slug, out.hint, out.words].join("\n") + "\n");
+    process.exit(0);
+  }
+  try {
+    if (process.stdin.isTTY) { finish(""); }
+    else {
+      let buf = "";
+      const timer = setTimeout(() => finish(buf), 1500);
+      process.stdin.setEncoding("utf8");
+      process.stdin.on("data", (d) => { buf += d; if (buf.length > 65536) { clearTimeout(timer); finish(buf); } });
+      process.stdin.on("end", () => { clearTimeout(timer); finish(buf); });
+      process.stdin.on("error", () => { clearTimeout(timer); finish(buf); });
+    }
+  } catch (_e) { finish(""); }
+' 2>/dev/null || true)
+if [ -n "$ROOM_TRUTH_OUT" ]; then
+  HOOK_SESSION=$(printf '%s\n' "$ROOM_TRUTH_OUT" | sed -n 1p)
+  HOOK_SOURCE=$(printf '%s\n' "$ROOM_TRUTH_OUT" | sed -n 2p)
+  HOOK_CWD=$(printf '%s\n' "$ROOM_TRUTH_OUT" | sed -n 3p)
+  ROOM_DIR=$(printf '%s\n' "$ROOM_TRUTH_OUT" | sed -n 4p)
+  ROOM_SLUG_BOUND=$(printf '%s\n' "$ROOM_TRUTH_OUT" | sed -n 5p)
+  BIND_HINT=$(printf '%s\n' "$ROOM_TRUTH_OUT" | sed -n 6p)
+  _words=$(printf '%s\n' "$ROOM_TRUTH_OUT" | sed -n 7p)
+  if [ -n "$_words" ]; then NO_ROOM_WORDS="$_words"; fi
+fi
+if [ -n "$ROOM_DIR" ] && [ ! -d "$ROOM_DIR" ]; then ROOM_DIR=""; ROOM_SLUG_BOUND=""; fi
+export MINDRIAN_HOOK_SESSION_ID="${HOOK_SESSION}"
 
 # ---------------------------------------------------------------------------
 # 369.25 plan 13 (HEAL-02): the heal net, at session start. Ask whether the room itself is ready (room.db present,
@@ -132,7 +200,8 @@ fi
 # --- end 369.25 plan 13 heal net ---
 # Phase 367 design 5.3 and Goldfish R5 IR-B2: one detached catch-up run per session start; the runner exits
 # when there is no room. The whole subshell is detached from the hook pipes.
-( node "${SCRIPT_DIR}/graph-catchup.cjs" --cwd "$PWD" --room "${ROOM_DIR:-}" --trigger session_start || true ) </dev/null >/dev/null 2>&1 &
+# Phase 416 L1b (A-M2): --session carries the hook stdin session id, so the run knows the bound room.
+( node "${SCRIPT_DIR}/graph-catchup.cjs" --cwd "$PWD" --session "${HOOK_SESSION:-}" --room "${ROOM_DIR:-}" --trigger session_start || true ) </dev/null >/dev/null 2>&1 &
 
 # Read current version from plugin.json via platform.cjs (plan 85-06 sweep).
 # python3 is a Microsoft Store alias stub on Windows and produces "vunknown".
@@ -283,11 +352,24 @@ env \
             observed = content.indexOf(s.expected) !== -1 ? s.expected : null;
             ok = !!observed;
           } else if (s.check_kind === "exact-value") {
-            var c = "";
-            try { c = fs.readFileSync(fp, "utf8"); } catch (_) { /* missing -> ok=false */ }
-            var exp = (s.expected === "<active_version>") ? activeVersion : String(s.expected).replace(/\$HOME/g, home);
-            observed = c.trim();
-            ok = c.indexOf(exp) !== -1;
+            // Phase 416 L1b (416-DESIGN 3.3): the doctor reconcile reads the value, so a JSON-escaped
+            // statusLine.command (path_within_file) reads ok. Only observed and ok are copied; the
+            // snapshot keeps its own field shape. The old text search stays as the fallback.
+            var cs = null;
+            try {
+              cs = require(process.env.PLUGIN_ROOT_FOR_RESOLVE + "/lib/core/doctor/deployment-surfaces-module.cjs")
+                .checkSurface(s, { home: home, activeVersion: activeVersion, activeRoot: r.root, topology: r.topology });
+            } catch (_) { cs = null; }
+            if (cs && cs.path) {
+              observed = cs.observed;
+              ok = cs.ok;
+            } else {
+              var c = "";
+              try { c = fs.readFileSync(fp, "utf8"); } catch (_) { /* missing -> ok=false */ }
+              var exp = (s.expected === "<active_version>") ? activeVersion : String(s.expected).replace(/\$HOME/g, home);
+              observed = c.trim();
+              ok = c.indexOf(exp) !== -1;
+            }
           } else {
             // observed-only
             observed = fs.existsSync(fp) ? "present" : "absent";
@@ -390,7 +472,7 @@ ctx_mark() {
 
 context=""
 
-if [ -d "$ROOM_DIR" ]; then
+if [ -n "$ROOM_DIR" ] && [ -d "$ROOM_DIR" ]; then
   # Fire-and-forget local SQLite room hierarchy graph sync (Phase 59.2, D-16: never
   # blocks). The Brain half was removed 2026-09-10 as a Canon Part 8 breach (quick
   # task 260910-h32).
@@ -668,6 +750,11 @@ try {
 
   # Combine: stable prefix + dynamic suffix
   context="${CTX_SEP}identity${CTX_SEP}${stable_prefix}${context}${CTX_SEP}room-flag${CTX_SEP}\n\nThe user has an active Data Room."
+elif [ -n "$BIND_HINT" ]; then
+  # Phase 416 L1b (416-DESIGN 3.3, A-M1, ruling R1): no binding, but the room list holds at least one room that
+  # is neither sealed nor archived. Say so in the shared words and point at the bind. No mode menu, no command
+  # menu, no banner, and never another session's room. A machine with no usable room keeps the cold start below.
+  context="${CTX_SEP}identity${CTX_SEP}${stable_prefix}${CTX_SEP}room-flag${CTX_SEP}\n\n[MindrianOS] ${NO_ROOM_WORDS} ${BIND_HINT} Nothing from this talk is filed until a room is bound."
 else
   # Cold start: show De Stijl Mondrian banner on EVERY cold start (no room detected).
   # Banner path resolved via platform.cjs.resolveHookScript (plan 85-06).
@@ -819,54 +906,22 @@ fi
 # ---------------------------------------------------------------------------
 # ACTIVE ROOM CONTEXT injection (Phase 83-02, SCOPE-INJ-01/03)
 #
-# Reads ~/MindrianRooms/.rooms/registry.json "active" field, resolves the
-# room path and project name from its STATE.md, and appends a locked
-# ACTIVE ROOM CONTEXT + CROSS-ROOM POLICY block to $context. Graceful
-# no-registry / no-active fallback: block is omitted silently, no error.
+# Takes the room this session is bound to (ROOM_DIR, Phase 416 L1b), reads the
+# project name from its STATE.md, and appends a locked
+# ACTIVE ROOM CONTEXT + CROSS-ROOM POLICY block to $context. No bound room:
+# the block is omitted silently, no error.
 # See .planning/phases/83-cross-session-scope-injection/83-02-PLAN.md
 # ---------------------------------------------------------------------------
 inject_active_room_context() {
-  # Resolve MindrianRooms root (3-way fallback).
-  local rooms_root=""
-  if [ -n "${MINDRIAN_ROOMS_ROOT:-}" ]; then
-    rooms_root="${MINDRIAN_ROOMS_ROOT}"
-  elif [ -d "${HOME}/MindrianRooms" ]; then
-    rooms_root="${HOME}/MindrianRooms"
-  else
-    local found
-    found=$(find "${HOME}" -maxdepth 2 -type d -name MindrianRooms 2>/dev/null | head -1 || true)
-    if [ -n "$found" ]; then
-      rooms_root="$found"
-    fi
-  fi
-
-  if [ -z "$rooms_root" ]; then
-    echo "[scope-injection] no MindrianRooms root resolved, skipping" >&2
+  # Phase 416 L1b (416-DESIGN 3.3, ruling R1): the block names the room THIS session is bound to (ROOM_DIR from
+  # readSessionRoomTruth above), never registry.active. No bound room: the block is left out.
+  if [ -z "${ROOM_DIR:-}" ] || [ ! -d "${ROOM_DIR}" ]; then
+    echo "[scope-injection] no room bound to this session, skipping" >&2
     return 0
   fi
-
-  local registry="${rooms_root}/.rooms/registry.json"
-  if [ ! -f "$registry" ]; then
-    echo "[scope-injection] no registry at ${registry}, skipping" >&2
-    return 0
-  fi
-
-  # Extract active field via node (python3 is a Microsoft Store alias
-  # stub on Windows; node is a hard plugin dependency so it works
-  # everywhere). Ported from inline python3 in plan 85-01.
-  local active
-  active=$(node -e "try{const d=require(process.argv[1]);const a=(d.active||'').toString();process.stdout.write(a.trim())}catch(_){}" "$registry" 2>/dev/null || echo "")
-
-  if [ -z "$active" ]; then
-    echo "[scope-injection] registry active field empty, skipping" >&2
-    return 0
-  fi
-
-  local active_path="${rooms_root}/${active}"
-  if [ ! -d "$active_path" ]; then
-    echo "[scope-injection] active room directory missing: ${active_path}, skipping" >&2
-    return 0
-  fi
+  local active="${ROOM_SLUG_BOUND:-}"
+  if [ -z "$active" ]; then active=$(basename "${ROOM_DIR}"); fi
+  local active_path="${ROOM_DIR}"
 
   # Parse project name from STATE.md frontmatter (bounded read, prompt-injection safe).
   local project="unspecified"
@@ -1438,8 +1493,10 @@ unset SEALED_ROOMS_ROOT
 # byte-identical. See .planning/phases/84-smart-notebook/84-03-PLAN.md
 # ---------------------------------------------------------------------------
 memory_block=""
-if [ -x "$(command -v node)" ] && [ -f "${PLUGIN_ROOT}/scripts/memory-lifecycle.cjs" ]; then
-  memory_block=$(node "${PLUGIN_ROOT}/scripts/memory-lifecycle.cjs" session-start 2>/dev/null || true)
+# Phase 416 L1b (ruling R1): only for the room this session is bound to. Without a room argument the runner
+# falls back to registry.active, which may be another session's room, so it is not called unbound.
+if [ -n "${ROOM_DIR:-}" ] && [ -d "${ROOM_DIR}" ] && [ -x "$(command -v node)" ] && [ -f "${PLUGIN_ROOT}/scripts/memory-lifecycle.cjs" ]; then
+  memory_block=$(node "${PLUGIN_ROOT}/scripts/memory-lifecycle.cjs" session-start "${ROOM_DIR}" 2>/dev/null || true)
 fi
 if [ -n "$memory_block" ]; then
   ctx_mark recent-sessions

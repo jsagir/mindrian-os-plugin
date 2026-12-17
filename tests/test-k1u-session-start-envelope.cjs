@@ -131,6 +131,10 @@ function runSessionStart(fx, opts) {
     MINDRIAN_DOGFOOD_DRAIN_SKIP: '1',
     MINDRIAN_BRAIN_URL: 'http://127.0.0.1:9',
     MINDRIAN_BRAIN_PREWARM_TIMEOUT_MS: '1000',
+    // Phase 416 L1b (ruling R1): the hook shows only the room this session is bound to. A run started inside
+    // the fixture room with a session id is bound to it by bindFolderRoom (the cwd rule), so each run gets
+    // its own id. stdin is /dev/null, so the id comes from this env fallback.
+    CLAUDE_CODE_SESSION_ID: 'k1u-' + key,
   };
   Object.assign(env, o.extraEnv || {});
   const outPath = path.join(runDir, 'stdout');

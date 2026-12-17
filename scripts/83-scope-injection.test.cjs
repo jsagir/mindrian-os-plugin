@@ -124,7 +124,16 @@ function mkSettings(home, command) {
 
 // Invoke scripts/session-start with HOME overridden to the fixture. Returns
 // the decoded additionalContext string (or '' if emission failed).
-function runSessionStart(home, mindrianRoomsRoot) {
+// Phase 416 L1b (ruling R1): the ACTIVE ROOM CONTEXT block names the room THIS session is bound to, so a
+// caller passes sessionId and binds it first (bindSession). Without a session id the hook reads stdin '' and
+// stays unbound. MINDRIAN_ROOMS_HOME equals the rooms root passed in, so no live rooms home is read.
+function bindSession(mindrianRoomsRoot, sessionId, slug) {
+  const { addSessionRoom } = require(path.join(REPO_ROOT, 'lib', 'core', 'session-binding.cjs'));
+  const r = addSessionRoom(sessionId, slug, { home: mindrianRoomsRoot });
+  assert.ok(r && r.effective === true, 'fixture bind failed: ' + JSON.stringify(r));
+}
+
+function runSessionStart(home, mindrianRoomsRoot, sessionId) {
   const env = Object.assign({}, process.env, {
     HOME: home,
     CLAUDE_CONFIG_DIR: path.join(home, '.claude'),
@@ -136,10 +145,14 @@ function runSessionStart(home, mindrianRoomsRoot) {
     // the real code path.
     SESSION_START_NODE_PREFLIGHT_SKIP: '1'
   });
+  delete env.CLAUDE_CODE_SESSION_ID;
+  delete env.MINDRIAN_ACTIVE_SESSION_ID;
   if (mindrianRoomsRoot) {
     env.MINDRIAN_ROOMS_ROOT = mindrianRoomsRoot;
+    env.MINDRIAN_ROOMS_HOME = mindrianRoomsRoot;
   } else {
     delete env.MINDRIAN_ROOMS_ROOT;
+    env.MINDRIAN_ROOMS_HOME = path.join(home, 'MindrianRooms');
   }
   // Work dir is a neutral temp dir so resolve-room returns empty and
   // session-start takes the cold-start branch (faster, no room analysis).
@@ -147,7 +160,8 @@ function runSessionStart(home, mindrianRoomsRoot) {
     env: env,
     cwd: home,
     encoding: 'utf8',
-    timeout: 20000
+    input: sessionId ? JSON.stringify({ session_id: sessionId, cwd: home, source: 'startup' }) : '',
+    timeout: 180000
   });
   if (res.status !== 0 && res.status !== null) {
     throw new Error(
@@ -192,7 +206,8 @@ test('83-02 scope injection happy path', () => {
       registry: { active: 'room-alpha', rooms: { 'room-alpha': {} } },
       rooms: { 'room-alpha': { project: 'Alpha Venture' } }
     });
-    const { ctx } = runSessionStart(fx, root);
+    bindSession(root, 'sess-83-alpha', 'room-alpha');
+    const { ctx } = runSessionStart(fx, root, 'sess-83-alpha');
     assert.ok(
       ctx.includes('ACTIVE ROOM CONTEXT'),
       'expected ACTIVE ROOM CONTEXT block in context'
@@ -200,6 +215,22 @@ test('83-02 scope injection happy path', () => {
     assert.ok(ctx.includes('room-alpha'), 'expected active room name');
     assert.ok(ctx.includes('Alpha Venture'), 'expected project name');
     assert.ok(ctx.includes('CROSS-ROOM POLICY'), 'expected CROSS-ROOM POLICY clause');
+  } finally {
+    cleanup(fx);
+  }
+});
+
+// Phase 416 L1b (ruling R1): registry.active without a session binding injects no room block.
+test('416 registry.active alone is not this session room', () => {
+  const fx = mkFixtureDir('t1b');
+  try {
+    const root = mkFixtureMindrianRoomsRoot(fx, {
+      registry: { active: 'room-alpha', rooms: { 'room-alpha': {} } },
+      rooms: { 'room-alpha': { project: 'Alpha Venture' } }
+    });
+    const { ctx } = runSessionStart(fx, root, 'sess-83-unbound');
+    assert.ok(!ctx.includes('ACTIVE ROOM CONTEXT'), 'registry.active was injected for an unbound session');
+    assert.ok(!ctx.includes('Alpha Venture'), 'registry.active project leaked');
   } finally {
     cleanup(fx);
   }

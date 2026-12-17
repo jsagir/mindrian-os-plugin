@@ -185,6 +185,10 @@ leg('T7 bindFolderRoom', () => {
   fs.mkdirSync(stray, { recursive: true });
   fs.copyFileSync(path.join(roomA, '.room-root'), path.join(stray, '.room-root'));
   eq(m.bindFolderRoom({ sessionId: 'sess-stray', cwd: stray, home: HOME }), { written: false, reason: 'not_registered' }, 'a room folder the room list does not know');
+  const inHome = path.join(HOME, 'room-unlisted');
+  fs.mkdirSync(inHome, { recursive: true });
+  fs.copyFileSync(path.join(roomA, '.room-root'), path.join(inHome, '.room-root'));
+  eq(m.bindFolderRoom({ sessionId: 'sess-unlisted', cwd: inHome, home: HOME }), { written: false, reason: 'not_registered' }, 'an unlisted folder under the rooms home');
   eq(m.bindFolderRoom().written, false, 'no argument');
 });
 
