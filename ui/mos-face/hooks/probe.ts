@@ -1,7 +1,8 @@
 import type { EngineInterface } from 'claude-code'
 
 import type { Reach, RoomInfo, Snapshot } from '../types'
-import { mindrianDir, registryRoot, roomsHome } from './paths'
+import { NO_ROOM_WORDS, boundRoom } from './bind'
+import { mindrianDir, roomsHome } from './paths'
 import { NO_HOST } from './status'
 
 // Everything here is read-only: files are read and two public pages are fetched.
@@ -98,19 +99,19 @@ export async function probe($: Engine, far: FarReading): Promise<Snapshot> {
   const notes: string[] = []
   const dir = await mindrianDir($)
 
-  // --- Bound room: the registry names the active room.
+  // --- Bound room: the room this session is bound to (Phase 416 R1), never the registry's active room.
   let room: RoomInfo | null = null
   const registry = await readJson($, `${await roomsHome($)}/.rooms/registry.json`, notes, 'The rooms registry')
-  const slug = typeof registry?.active === 'string' ? registry.active : ''
   const rooms = registry && typeof registry.rooms === 'object' && registry.rooms ? Object.keys(registry.rooms).length : 0
-  const root = await registryRoot($, registry?.root)
+  const bound = await boundRoom($)
+  const slug = bound.room ?? ''
 
-  if (!SLUG.test(slug)) {
-    notes.push('No active room is named in the registry')
+  if (bound.dir === null || !SLUG.test(slug)) {
+    notes.push(NO_ROOM_WORDS)
   } else {
     // The graph numbers need the room tools. They were out of reach, and nothing else is run.
     notes.push('The graph numbers were not read: they need the room tools, which were out of reach')
-    const path = `${root}/${slug}`
+    const path = bound.dir
     const state = await $.fs.read(`${path}/STATE.md`).then(String, () => '')
     if (state === '') notes.push('The room STATE.md could not be read')
     const fm = frontmatter(state)

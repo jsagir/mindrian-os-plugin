@@ -2,7 +2,8 @@ import { expect, test } from 'claude-code/testing'
 import type { TestBody } from 'claude-code/testing'
 
 import { wordsTexts } from '../hooks/advice'
-import { PANE, RAW, SHIM, recordCalls, takeTurn, turnHooks } from './support'
+import { NO_ROOM_WORDS, boundRoom } from '../hooks/bind'
+import { PANE, RAW, SHIM, bindingFor, recordCalls, takeTurn, turnHooks } from './support'
 import type { WorldOptions } from './support'
 
 // Phase 380 plan 19 (D-03, D-04, D-08; gaps 9, 11, 12 and 13 of the first real terminal run).
@@ -10,7 +11,8 @@ import type { WorldOptions } from './support'
 // The words of the panel say only what is true:
 //   W1 to W3   the chat text after /mos-advice makes no claim of delivery (gap 9)
 //   W4         the load notice is one short line (gap 12)
-//   W5 to W8   the ROOM row says not bound when the session is not bound (gap 11)
+//   W5 to W8c the ROOM row reads only the room bound to this session (gap 11; Phase 416 R1)
+//   P1 to P12  the six folder cases of Phase 416 design 4.5, the unbound cases and the drive paths
 //   W9 to W14  NOW does not fail a Theo that was never checked (gap 13)
 // Only canary data. Every tool, http and process call is answered from memory by world().
 
@@ -117,11 +119,11 @@ test('W4 the load notice at session start is one line of at most 40 characters a
 
 // ---- W5 to W8 (gap 11) ----------------------------------------------------------------------------
 
-test('W5 a session that is not bound shows the room read with "not bound" on the ROOM row, and WRITES TO still says nothing is bound', async ($, on) => {
+test('W5 a session the tools call not bound shows no room read, and WRITES TO says nothing is bound (Phase 416 R1)', async ($, on) => {
   const { ui, texts } = await open($, on, { files: NO_THEO_RECORD, isBound: false })
 
-  const room = rowOf(texts, 'ROOM')
-  expect(room).toMatch(/^ROOM\s+demo-room, Design stage, not bound$/)
+  expect(rowOf(texts, 'ROOM')).toMatch(/^ROOM\s+not read$/)
+  expect(texts.some(text => text.includes('demo-room'))).toBe(false)
   expect(rowOf(texts, 'WRITES TO')).toContain('nothing - this session is not bound')
   await ui.unmount()
 })
@@ -134,34 +136,138 @@ test('W6 a bound session keeps the ROOM row as it was, with no qualifier', async
   await ui.unmount()
 })
 
-test('W7 a different room bound than the room read keeps the old words "not the room this session writes to"', async ($, on) => {
+test('W7 on the files path registry.sessions and registry.active are ignored: the session file names the room (Phase 416 R1)', async ($, on) => {
   const registry = json({
-    active: 'demo-room',
-    active_session: 'someone-else',
+    active: 'other-room',
+    active_session: 'sess-1',
     sessions: { 'sess-1': { room: 'other-room' } },
     root: '~/MindrianRooms',
     rooms: { 'demo-room': { path: 'demo-room' }, 'other-room': { path: 'other-room' } },
   })
-  const { ui, texts } = await open($, on, { files: { ...NO_THEO_RECORD, 'registry.json': registry }, mcp: false })
+  const { ui, texts } = await open($, on, { files: { ...NO_THEO_RECORD, 'registry.json': registry, '/.rooms/sessions/sess-1.json': bindingFor('demo-room') }, mcp: false })
 
-  const room = rowOf(texts, 'ROOM')
-  expect(room).toMatch(/^ROOM\s+demo-room, Design stage, not the room this session writes to$/)
-  expect(room?.includes('not bound')).toBe(false)
+  expect(rowOf(texts, 'ROOM')).toMatch(/^ROOM\s+demo-room, Design stage$/)
+  expect(rowOf(texts, 'WRITES TO')).toContain('demo-room')
+  expect(texts.some(text => text.includes('other-room'))).toBe(false)
   await ui.unmount()
 })
 
-test('W8 on the files path the ROOM row says not bound without a registry record for this session, and does not with one', async ($, on) => {
+test('W8 on the files path a session with no binding file reads no room, even when the registry names an active room', async ($, on) => {
   const without = await open($, on, { files: NO_THEO_RECORD, mcp: false, isBound: false })
 
-  expect(rowOf(without.texts, 'ROOM')).toMatch(/^ROOM\s+demo-room, Design stage, not bound$/)
+  expect(rowOf(without.texts, 'ROOM')).toMatch(/^ROOM\s+not read$/)
+  expect(rowOf(without.texts, 'WRITES TO')).toContain('nothing - this session is not bound')
   await without.ui.unmount()
 })
 
-test('W8b on the files path a registry record for this session leaves the ROOM row without a qualifier', async ($, on) => {
+test('W8b on the files path a binding file for this session leaves the ROOM row without a qualifier', async ($, on) => {
   const withRecord = await open($, on, { files: NO_THEO_RECORD, mcp: false, isBound: true })
 
   expect(rowOf(withRecord.texts, 'ROOM')).toMatch(/^ROOM\s+demo-room, Design stage$/)
   await withRecord.ui.unmount()
+})
+
+test('W8c the owner screenshot: a bound session with no registry session record does not say No room bound (Phase 416 R1)', async ($, on) => {
+  const registry = json({ root: '~/MindrianRooms', rooms: { 'demo-room': { path: 'demo-room' } } })
+  const { ui, texts } = await open($, on, { files: { ...NO_THEO_RECORD, 'registry.json': registry, '/.rooms/sessions/sess-1.json': bindingFor('demo-room') }, mcp: false })
+
+  expect(rowOf(texts, 'WRITES TO')).toContain('demo-room')
+  expect(texts.some(text => text.includes('No room bound'))).toBe(false)
+  expect(texts.some(text => text.includes('Choose the room for this session'))).toBe(false)
+  await ui.unmount()
+})
+
+// ---- P1 to P6: the six folder cases of design 4.5 (Phase 416 lane L2) -------------------------------------
+// The same table is in tests/test-416-panel-binding.cjs, which runs it through the core registryRoomPath too.
+
+const HOME = '/home/t/MindrianRooms'
+const FOLDER_CASES: { id: string; slug: string; entry: Record<string, string> | null; folder: string | null; found: string | null }[] = [
+  { id: 'P1 abs_path', slug: 'p1-abs', entry: { slug: 'p1-abs', abs_path: `${HOME}/elsewhere/p1-abs` }, folder: 'elsewhere/p1-abs', found: `${HOME}/elsewhere/p1-abs` },
+  { id: 'P2 relative path', slug: 'p2-rel', entry: { name: 'p2-rel', path: 'nest/p2-rel' }, folder: 'nest/p2-rel', found: `${HOME}/nest/p2-rel` },
+  { id: 'P3 absolute path field', slug: 'p3-absp', entry: { slug: 'p3-absp', path: `${HOME}/abs/p3-absp` }, folder: 'abs/p3-absp', found: `${HOME}/abs/p3-absp` },
+  { id: 'P4 no entry', slug: 'p4-none', entry: null, folder: 'p4-none', found: `${HOME}/p4-none` },
+  { id: 'P5 drive path', slug: 'p5-drive', entry: { slug: 'p5-drive', abs_path: 'Z:\\no-such-416\\p5-drive' }, folder: 'p5-drive', found: null },
+  { id: 'P6 folder missing', slug: 'p6-gone', entry: { slug: 'p6-gone', path: 'p6-gone' }, folder: null, found: null },
+]
+
+// An engine with only the calls boundRoom makes: a session id, the rooms home, file reads and folder lists.
+const engineFor = (id: string, files: Record<string, string>, dirs: string[], home = HOME) =>
+  ({
+    session: { id: async () => id },
+    env: { get: async (name: string) => (name === 'MINDRIAN_ROOMS_HOME' ? home : undefined) },
+    fs: {
+      read: async (path: string) => {
+        if (path in files) return files[path]
+        throw new Error('missing')
+      },
+      list: async (path: string) => {
+        if (dirs.includes(path)) return []
+        throw new Error('missing')
+      },
+    },
+  }) as never
+
+const REGISTRY_416 = json({
+  root: '~/MindrianRooms',
+  active: 'p4-none',
+  active_session: 'sess-1',
+  sessions: { 'sess-1': { room: 'p4-none' } },
+  rooms: FOLDER_CASES.map(c => c.entry).filter(Boolean),
+})
+const DIRS_416 = FOLDER_CASES.filter(c => c.folder !== null).map(c => `${HOME}/${c.folder}`)
+
+for (const c of FOLDER_CASES) {
+  test(`${c.id}: the panel reader finds the folder the core reader finds`, async () => {
+    const files = { [`${HOME}/.rooms/registry.json`]: REGISTRY_416, [`${HOME}/.rooms/sessions/sess-1.json`]: bindingFor(c.slug) }
+    const got = await boundRoom(engineFor('sess-1', files, DIRS_416))
+
+    expect(got.dir).toBe(c.found)
+    expect(got.room).toBe(c.found === null ? null : c.slug)
+    expect(got.how).toBe(c.found === null ? NO_ROOM_WORDS : 'bound to this session')
+  })
+}
+
+// ---- P8 to P12: drive paths (Phase 416 L2, Windows). The engine gives no platform, so a rooms home with a
+// drive letter means native Windows, where a drive path is the normal form. Elsewhere a drive path maps to its
+// WSL form /mnt/<drive>/..., as windowsDrivePathToPosix of lib/core/platform.cjs does. The folder must list.
+
+test('P8 on Linux or WSL a drive path maps to /mnt/<drive>/... and is found when that folder lists', async () => {
+  const registry = json({ rooms: [{ slug: 'p8-wsl', abs_path: 'D:\\rooms\\p8-wsl' }] })
+  const files = { [`${HOME}/.rooms/registry.json`]: registry, [`${HOME}/.rooms/sessions/sess-1.json`]: bindingFor('p8-wsl') }
+  const got = await boundRoom(engineFor('sess-1', files, ['/mnt/d/rooms/p8-wsl']))
+  expect(got).toEqual({ room: 'p8-wsl', how: 'bound to this session', dir: '/mnt/d/rooms/p8-wsl' })
+  const missing = await boundRoom(engineFor('sess-1', files, ['D:/rooms/p8-wsl']))
+  expect(missing.room).toBe(null)
+})
+
+const WIN = 'C:/Users/t/MindrianRooms'
+const WIN_CASES: { id: string; slug: string; entry: Record<string, string> | null; found: string | null }[] = [
+  { id: 'P9 Windows abs_path with a drive letter', slug: 'p9-win', entry: { slug: 'p9-win', abs_path: 'C:\\rooms\\p9-win' }, found: 'C:/rooms/p9-win' },
+  { id: 'P10 Windows relative path with backslashes', slug: 'p10-rel', entry: { slug: 'p10-rel', path: 'nest\\p10-rel' }, found: `${WIN}/nest/p10-rel` },
+  { id: 'P11 Windows absolute path field on another drive', slug: 'p11-abs', entry: { slug: 'p11-abs', path: 'E:\\work\\p11-abs' }, found: 'E:/work/p11-abs' },
+  { id: 'P12 Windows no entry', slug: 'p12-none', entry: null, found: `${WIN}/p12-none` },
+]
+
+for (const c of WIN_CASES) {
+  test(`${c.id}: the panel on native Windows accepts the drive path`, async () => {
+    const registry = json({ rooms: WIN_CASES.map(one => one.entry).filter(Boolean) })
+    const files = { [`${WIN}/.rooms/registry.json`]: registry, [`${WIN}/.rooms/sessions/sess-1.json`]: bindingFor(c.slug) }
+    const dirs = WIN_CASES.map(one => one.found ?? '')
+    const got = await boundRoom(engineFor('sess-1', files, dirs, WIN))
+    expect(got).toEqual({ room: c.slug, how: 'bound to this session', dir: c.found })
+    const gone = await boundRoom(engineFor('sess-1', files, [], WIN))
+    expect(gone.room).toBe(null)
+  })
+}
+
+test('P7 no binding file, __no_room__ and an unsafe session id read no room, and the registry session fields never bind', async () => {
+  const registryOnly = { [`${HOME}/.rooms/registry.json`]: REGISTRY_416 }
+  const none = await boundRoom(engineFor('sess-1', registryOnly, DIRS_416))
+  expect(none).toEqual({ room: null, how: NO_ROOM_WORDS, dir: null })
+  const chose = await boundRoom(engineFor('sess-1', { ...registryOnly, [`${HOME}/.rooms/sessions/sess-1.json`]: bindingFor('__no_room__') }, DIRS_416))
+  expect(chose.room).toBe(null)
+  for (const bad of ['../x', 'a/b', 'a\\b']) expect((await boundRoom(engineFor(bad, registryOnly, DIRS_416))).how).toBe(NO_ROOM_WORDS)
+  expect(NO_ROOM_WORDS).toBe('No room is bound to this session.')
 })
 
 // ---- W9 to W14 (gap 13) ---------------------------------------------------------------------------

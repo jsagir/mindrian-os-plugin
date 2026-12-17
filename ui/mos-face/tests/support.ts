@@ -46,6 +46,10 @@ export const registryFor = (slug: string, isBound = true): string =>
     rooms: { [slug]: { path: slug } },
   })
 
+// The session binding file of lib/core/session-binding.cjs: { bound, primary, sticky, updated }.
+export const bindingFor = (slug: string): string =>
+  JSON.stringify({ bound: [slug], primary: slug, sticky: false, updated: '2026-10-20T21:00:00Z' })
+
 export const REGISTRY = registryFor('demo-room')
 export const REGISTRY_UNBOUND = registryFor('demo-room', false)
 
@@ -185,6 +189,13 @@ export function world(on: Parameters<TestBody>[1], options: WorldOptions = {}) {
     options.reads?.push(`read ${e.path}`)
     for (const [ending, text] of Object.entries(options.files ?? {})) if (e.path.endsWith(ending)) return { value: text }
     if (e.path.endsWith('registry.json')) return { value: registryFor(slug, options.isBound !== false) }
+    // Phase 416 (R1): the binding of this session lives in its own file, as the plugin writes it. The old
+    // fixture bound the session through the default registry, so a test that serves its own registry.json
+    // gets no binding file unless it serves one too (files: { '/.rooms/sessions/sess-1.json': ... }).
+    if (e.path.endsWith('/.rooms/sessions/sess-1.json')) {
+      const ownRegistry = Object.keys(options.files ?? {}).some(ending => ending.endsWith('registry.json'))
+      return options.isBound === false || ownRegistry ? { deny: 'no binding in this test' } : { value: bindingFor(slug) }
+    }
     if (e.path.endsWith('STATE.md')) return { value: '---\ncomputed: 2026-10-20\nventure_stage: Design\ntotal_entries: 14\n---\n' }
     return { deny: 'not in this test' }
   })

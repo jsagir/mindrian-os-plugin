@@ -70,13 +70,13 @@ const STATE_MD = [
   '- problem-definition: No entries.',
 ].join('\n')
 
-const mcpAnswer = (tool: string, isBound: boolean): string | null => {
+const mcpAnswer = (tool: string, isBound: boolean, identityReady = true): string | null => {
   if (tool.endsWith('room_state_bound')) {
     return JSON.stringify({
       room_dir: '/home/t/MindrianRooms/demo-room',
       state: STATE_MD,
       room_binding: isBound
-        ? { bound: true, source: 'session', slug: 'demo-room', room_id: 'r1', identity: { state: 'ready' }, note: '' }
+        ? { bound: true, source: 'session', slug: 'demo-room', room_id: 'r1', identity: identityReady ? { state: 'ready' } : { state: 'not_ready', reason: 'identity_missing' }, note: '' }
         : { bound: false, source: 'reg.active', registry_fallback: true, slug: 'demo-room', room_id: null, identity: { state: 'not_ready', reason: 'identity_missing' }, note: 'No room is bound to this session.' },
     })
   }
@@ -93,7 +93,7 @@ const mcpAnswer = (tool: string, isBound: boolean): string | null => {
 
 // Everything beneath the plugin is answered from memory, so no file, network or
 // command is touched.
-function world(on: Parameters<TestBody>[1], options: { isBound?: boolean; statuses?: (string | undefined)[]; cwd?: string; env?: Record<string, string>; hang?: { on: boolean }; mcp?: boolean; tool?: (e: { tool: string }) => unknown } = {}) {
+function world(on: Parameters<TestBody>[1], options: { isBound?: boolean; identityReady?: boolean; statuses?: (string | undefined)[]; cwd?: string; env?: Record<string, string>; hang?: { on: boolean }; mcp?: boolean; tool?: (e: { tool: string }) => unknown } = {}) {
   const clock = mock.clock(on, { now: 1_800_000_000_000 })
   mock.env(on, { HOME: '/home/t', ...(options.env ?? {}) })
   on('tool.call', (_, e) => {
@@ -102,7 +102,7 @@ function world(on: Parameters<TestBody>[1], options: { isBound?: boolean; status
     const tool = String(e.tool)
     if (tool.includes('mindrian-os__')) {
       if (options.mcp === false) return { deny: 'not allowed in this test' }
-      const text = mcpAnswer(tool, options.isBound !== false)
+      const text = mcpAnswer(tool, options.isBound !== false, options.identityReady !== false)
       return { result: {}, text: text ?? '{}' }
     }
 
@@ -125,6 +125,10 @@ function world(on: Parameters<TestBody>[1], options: { isBound?: boolean; status
   }))
   on('fs.read', (_, e) => {
     if (e.path.endsWith('registry.json')) return { value: options.isBound === false ? REGISTRY_UNBOUND : REGISTRY }
+    // Phase 416 R1: the binding of this session is its own file, as the plugin writes it.
+    if (e.path.endsWith('/.rooms/sessions/sess-1.json')) {
+      return options.isBound === false ? { deny: 'no binding in this test' } : { value: JSON.stringify({ bound: ['demo-room'], primary: 'demo-room', sticky: false }) }
+    }
     if (e.path.endsWith('STATE.md')) return { value: '---\ncomputed: 2026-10-20\nventure_stage: Design\ntotal_entries: 14\n---\n' }
     return { deny: 'not in this test' }
   })
@@ -318,7 +322,8 @@ test('the panel never calls a room both bound and not bound', async ($, on) => {
 
   await ui.press({ key: 'block-session' } as never)
   expect((await ui.find({ type: 'Text', text: /^writes /i }))?.text).toContain('not bound')
-  expect((await ui.find({ type: 'Text', text: /^reads /i }))?.text).toContain('demo-room')
+  // Phase 416 R1: an unbound session reads no room, not the registry's active room.
+  expect((await ui.find({ type: 'Text', text: /^reads /i }))?.text).toContain('no room')
   await ui.unmount()
 })
 
@@ -390,12 +395,24 @@ test('the status line is the NOW line in one breath, and says nothing when all i
 })
 
 test('the panel names the folder, the room read and the room bound separately', async ($, on) => {
-  world(on, { isBound: false, cwd: '/home/t/MindrianRooms/other-room/notes' })
+  // Phase 416 R1: the room read is the bound room, so the terminal folder differs from it only when bound.
+  world(on, { cwd: '/home/t/MindrianRooms/other-room/notes' })
   await $.session.start({ cwd: '/home/t/MindrianRooms/other-room/notes', surface: 'terminal', isInteractive: true })
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' } as never)
   await ui.press({ key: 'block-session' } as never)
   expect((await ui.find({ type: 'Text', text: /^folder /i }))?.text).toContain('other-room')
   expect((await ui.find({ type: 'Text', text: /terminal is in other-room/ }))?.text).toContain('demo-room')
+  await ui.unmount()
+})
+
+test('unbound in another room folder: the panel names the folder and reads no room, with no warning about a room read', async ($, on) => {
+  world(on, { isBound: false, cwd: '/home/t/MindrianRooms/other-room/notes' })
+  await $.session.start({ cwd: '/home/t/MindrianRooms/other-room/notes', surface: 'terminal', isInteractive: true })
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' } as never)
+  await ui.press({ key: 'block-session' } as never)
+  expect((await ui.find({ type: 'Text', text: /^folder /i }))?.text).toContain('other-room')
+  expect((await ui.find({ type: 'Text', text: /^reads /i }))?.text).toContain('no room')
+  expect(await ui.find({ type: 'Text', text: /terminal is in other-room/ })).toBeUndefined()
   await ui.unmount()
 })
 
@@ -560,12 +577,13 @@ test('the tool answers are parsed exactly: first JSON object, sections table, cl
 })
 
 test('/mos-text prints the whole state as plain linear text: words only, same facts as the panel', async ($, on) => {
-  const clock = world(on, { isBound: false })
+  // Phase 416 R1: the room facts belong to a bound session; this one is bound to a room with no identity.
+  const clock = world(on, { identityReady: false })
   await $.session.start({ cwd: '/home/t/MindrianRooms/demo-room', surface: 'terminal', isInteractive: true })
   await clock.advance(200)
   const out = (await $.command.run({ command: 'mos-text', args: '' } as never)) as { text: string }
   const text = out.text
-  expect(text).toContain('WRITES TO: nothing, this session is not bound')
+  expect(text).toContain('WRITES TO: demo-room')
   expect(text).toContain('READS: demo-room')
   expect(text).toContain('NOW: This room has no identity yet')
   expect(text).toContain('CONTEXT: 62% used')
@@ -573,6 +591,21 @@ test('/mos-text prints the whole state as plain linear text: words only, same fa
   expect(text).toContain('CLAIMS: 2117 in all, 0 checked')
   expect(text).toContain('A count is not a verdict')
   expect(text).toContain('GRAPH (structure): 60 nodes')
+  expect(text).not.toMatch(/[▌▸▾◆⚠▀]/)
+  expect(text).not.toContain('\u2014')
+})
+
+test('/mos-text for an unbound session says nothing is bound, reads no room, and shows no counts of another room', async ($, on) => {
+  const clock = world(on, { isBound: false })
+  await $.session.start({ cwd: '/home/t/MindrianRooms/demo-room', surface: 'terminal', isInteractive: true })
+  await clock.advance(200)
+  const text = ((await $.command.run({ command: 'mos-text', args: '' } as never)) as { text: string }).text
+  expect(text).toContain('WRITES TO: nothing, this session is not bound')
+  expect(text).toContain('READS: no room')
+  expect(text).toContain('ROOM: not read')
+  expect(text).not.toContain('CLAIMS:')
+  expect(text).not.toContain('GRAPH (')
+  expect(text).not.toContain('section market-analysis')
   expect(text).not.toMatch(/[▌▸▾◆⚠▀]/)
   expect(text).not.toContain('\u2014')
 })

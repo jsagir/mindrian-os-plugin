@@ -1,3 +1,4 @@
+import { NO_ROOM_WORDS } from './bind'
 import type { Advice, FaceId, Snapshot, StatusLocal, TheoCall, TheoTotals } from '../types'
 import { DOCTOR, STATE_COMMANDS, TERM_COMMANDS, WHY } from './commands'
 import { NO_HOST, factLabel, nextMove, pluginFacts, reachFailed, roomFacts } from './status'
@@ -192,7 +193,7 @@ export function stateBlocks(i: PaneInput): Block[] {
     add => {
       add('plain', `writes  ${bound ? `bound to ${bound}` : 'not bound - run /mos:rooms to bind'}`)
       add('dim', `        ${i.boundHow}`)
-      add('plain', `reads   ${reading ?? 'no room'}${reading ? " (the registry's active room)" : ''}`)
+      add('plain', `reads   ${reading ?? 'no room'}`)
       add('plain', `folder  ${i.workspace !== '' ? `${i.workspace} (this terminal sits inside it)` : 'this terminal is not inside a room'}`)
       if (i.workspace !== '' && reading && i.workspace !== reading) {
         add('strong', `⚠ the terminal is in ${i.workspace}, but ${reading} is the room read`)
@@ -212,6 +213,8 @@ export function stateBlocks(i: PaneInput): Block[] {
     add => {
       if (!r) {
         add('dim', 'No room could be read')
+        if (snap) add('dim', snap.source === 'mindrian-os' ? 'read through the MindrianOS tools' : 'read from files: the MindrianOS tools were out of reach')
+        if (!bound) add('dim', NO_ROOM_WORDS)
         return
       }
       add('plain', `reading ${r.slug} (${bound === r.slug ? 'bound' : 'not bound'})`)
@@ -231,10 +234,10 @@ export function stateBlocks(i: PaneInput): Block[] {
     ? `${c.total} claims, ${c.checked} checked${g ? ` - ${g.nodes} nodes` : ''}`
     : g
       ? `${g.nodes} nodes - ${g.contradictions} contradictions`
-      : 'not read'
+      : bound ? 'not read' : 'no room'
   const graph = make('graph', 'Graph', graphSummary, add => {
     if (!g && !c) {
-      add('dim', 'Not read')
+      add('dim', bound ? 'Not read' : NO_ROOM_WORDS)
       return
     }
     if (!c && snap?.source === 'mindrian-os') add('dim', 'claims were not read (see the notes in Room)')

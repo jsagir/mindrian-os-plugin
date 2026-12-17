@@ -1,6 +1,7 @@
 import type { EngineInterface } from 'claude-code'
 
 import type { Binding, ClaimsInfo, GraphInfo, RoomInfo, Section, Snapshot } from '../types'
+import { NO_ROOM_WORDS } from './bind'
 import { probe, probeReach } from './probe'
 import type { FarReading } from './probe'
 
@@ -195,6 +196,9 @@ export async function readViaTools($: Engine, notes: string[]): Promise<ToolRead
     if (!state) return null
 
     const binding = parseBinding(state)
+    // Phase 416 R1: a session the tools call not bound reads no room. The tools then name the registry's
+    // active room, which is not this session's room, so it is not shown as the room read.
+    const isUnbound = binding !== null && !binding.bound
     const text = typeof state.state === 'string' ? state.state : ''
     const fm = frontmatter(text)
     const roomPath = typeof state.room_dir === 'string' ? state.room_dir : ''
@@ -204,6 +208,12 @@ export async function readViaTools($: Engine, notes: string[]): Promise<ToolRead
     const floor = obj(obj(status?.segments)?.capability_floor)
     if (binding && typeof floor?.write_path_enabled === 'boolean') binding.writePath = floor.write_path_enabled
 
+    // Unbound: the graph and claim tools would count the fallback room, so they are not asked.
+    if (isUnbound) {
+      notes.push(NO_ROOM_WORDS)
+
+      return { room: null, graph: null, binding, claims: null }
+    }
     const graph = parseGraph(await call($, 'room_graph', notes, { command: 'graph-stats' }))
     if (!graph) notes.push('The room graph counts were not read')
     const claims = parseClaims(await call($, 'claim_read', notes, { limit: 1 }))
