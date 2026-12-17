@@ -441,7 +441,8 @@ async function main() {
     assert.strictEqual(r.goal_job.state, 'set');
     assert.strictEqual(r.goal_job.id, JOB_B);
     const how = r.goal_job.how_to;
-    assert.strictEqual(how.indexOf('The goal job of this room ranks the next move in every nest: ' + JOB_B + '. To change it:'), 0, how.slice(0, 120));
+    // Phase 416 R2: the goal job ranks a nest with no job of its own; chat, then the nest job, rank first.
+    assert.strictEqual(how.indexOf('The goal job of this room ranks the next move in a nest that has no job of its own: ' + JOB_B + '. A job you name in chat ranks first, then the nest job. To change it:'), 0, how.slice(0, 200));
     const card = cardFromSentence(how);
     assert.strictEqual(card.kind, 'strategy_goal');
     assert.deepStrictEqual(card.approving, ['rewrite-jtbd']);

@@ -261,11 +261,16 @@ function main() {
     assert.strictEqual(B.recordBasis(path.join(roomDir, 'problem-definition')).fingerprint, basisNoGoal);
   });
 
-  check('E3. another goal job still ranks the move, and the job orders first in every nest', () => {
+  // Phase 416 R2 (OR-412-2): the nest job ranks before the goal job; the goal job ranks a nest with no job of its own.
+  check('E3. another goal job ranks the move in a nest with no job; a nest job ranks first; the job orders first', () => {
     assert.ok(jtbdState.setGoal(roomDir, { jtbd: JOB }), 'the goal ' + JOB + ' is stored');
-    assert.strictEqual(jtbdState.resolveSelectionJob(roomDir, 'find-problem').origin, 'goal');
+    assert.strictEqual(jtbdState.resolveSelectionJob(roomDir, 'find-problem').origin, 'section');
+    assert.strictEqual(jtbdState.resolveSelectionJob(roomDir, null).origin, 'goal');
     const moves = sweep();
-    Object.keys(moves).forEach((k) => assert.deepStrictEqual(moves[k].job, { id: JOB, origin: 'goal' }, k));
+    Object.keys(moves).forEach((k) => {
+      const own = noGoal[k].job;
+      assert.deepStrictEqual(moves[k].job, own ? { id: own.id, origin: 'section' } : { id: JOB, origin: 'goal' }, k);
+    });
     const n = jobFirstHolds(moves);
     assert.ok(n >= 10, 'at least 10 selector results have a primary: ' + n);
     assert.notStrictEqual(B.recordBasis(path.join(roomDir, 'problem-definition')).fingerprint, basisNoGoal);

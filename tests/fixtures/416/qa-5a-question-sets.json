@@ -1,0 +1,128 @@
+{
+ "sets": [
+  {
+   "question_set": {
+    "schema": "mos.research-question-set/1",
+    "template_id": "root-cause",
+    "command": "/mos:root-cause",
+    "stated_question": "Why do people abandon at the first intake form?",
+    "scqa": {
+     "situation": "People start the intake.",
+     "complication": "Many stop at the first form.",
+     "question": "Why do people abandon at the first intake form?",
+     "answer_hypothesis": "Form length causes abandonment."
+    },
+    "mode_hint": "quick",
+    "key_line": [
+     {
+      "id": "K1",
+      "label": "Form length drives abandonment",
+      "dimension": "rc:why_link"
+     }
+    ],
+    "leaves": [
+     {
+      "id": "L1",
+      "parent": null,
+      "question": "Does form length cause abandonment of online intake forms?",
+      "origin": "user_stated",
+      "dimension": "rc:why_link",
+      "lens": "rc.why_link",
+      "researchable": true,
+      "corpus": "openalex",
+      "slots": {
+       "cause": "form length",
+       "effect": "form abandonment"
+      },
+      "falsifier": {
+       "text": "Short forms show the same abandonment rate as long forms."
+      }
+     }
+    ]
+   },
+   "stated_question": "Why do people abandon at the first intake form?",
+   "refusal": "## This plan is not ready to run\n\nQuestions not yet asked:\n- Every sub-question restates yours. Add at least one question you had not asked: this run exists to find those.\n- Only 1 branch -- a breakdown needs >= 2 to be a decomposition.",
+   "refusal_envelope": {
+    "ok": true,
+    "status": "incomplete",
+    "next": "revise",
+    "reason": "incomplete",
+    "errors": [
+     "d00_failed"
+    ]
+   },
+   "note": "Reproduced on installed 2.0.0-beta.113 against a scratch copy of the beta113-test room; same errors as the original run. Original run did not save these plans to research-runs."
+  },
+  {
+   "question_set": {
+    "schema": "mos.research-question-set/1",
+    "template_id": "root-cause",
+    "command": "/mos:root-cause",
+    "stated_question": "Why do people abandon at the first intake form?",
+    "scqa": {
+     "situation": "People start the intake.",
+     "complication": "Many stop at the first form.",
+     "question": "Why do people abandon at the first intake form?",
+     "answer_hypothesis": "Form length causes abandonment."
+    },
+    "mode_hint": "quick",
+    "key_line": [
+     {
+      "id": "K1",
+      "label": "Form length drives abandonment",
+      "dimension": "rc:why_link"
+     }
+    ],
+    "leaves": [
+     {
+      "id": "L1",
+      "parent": null,
+      "question": "Does form length cause abandonment of online intake forms?",
+      "origin": "user_stated",
+      "dimension": "rc:why_link",
+      "lens": "rc.why_link",
+      "researchable": true,
+      "corpus": "openalex",
+      "slots": {
+       "cause": "form length",
+       "effect": "form abandonment"
+      },
+      "falsifier": {
+       "text": "Short forms show the same abandonment rate as long forms."
+      }
+     },
+     {
+      "id": "L2",
+      "parent": null,
+      "question": "Does asking for personal data up front cause people to abandon online forms?",
+      "origin": "mece_gap",
+      "dimension": "rc:6m_method",
+      "lens": "rc.6m",
+      "researchable": true,
+      "corpus": "openalex",
+      "slots": {
+       "cause": "personal data requests",
+       "effect": "form abandonment"
+      },
+      "falsifier": {
+       "text": "Forms without personal data requests show the same abandonment."
+      }
+     }
+    ],
+    "multi_cause": true
+   },
+   "stated_question": "Why do people abandon at the first intake form?",
+   "refusal": "## This plan is not ready to run\n\nQuestions not yet asked:\n- Man factors: no sub-question covers this yet\n- Machine factors: no sub-question covers this yet\n- Material factors: no sub-question covers this yet\n- Measurement factors: no sub-question covers this yet\n- Nature factors: no sub-question covers this yet\n- Possible overlap (not mutually exclusive): \"Does form length cause abandonment of online intake forms?\" vs \"Does asking for personal data up front cause people to abandon online forms?\" share {does, cause, online, forms}.\n- The question \"Does asking for personal data up front cause people to abandon online forms\" repeats the stated question instead of asking something new: \"Does asking for personal data up front cause people to abandon online forms?\".",
+   "refusal_envelope": {
+    "ok": true,
+    "status": "incomplete",
+    "next": "revise",
+    "reason": "incomplete",
+    "errors": [
+     "uncovered"
+    ]
+   },
+   "note": "Reproduced on installed 2.0.0-beta.113 against a scratch copy of the beta113-test room; same errors as the original run. Original run did not save these plans to research-runs."
+  }
+ ]
+}

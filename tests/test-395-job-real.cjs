@@ -36,9 +36,11 @@ try {
     assert.deepStrictEqual(jtbdState.resolveSelectionJob(room1, 'find-problem'), { id: 'find-problem', origin: 'section', rung: null });
   });
 
-  check('2. goal job in vocabulary wins over section job', () => {
+  // Phase 416 R2 (OR-412-2): the section job wins over the goal job; with no section job the goal job is used.
+  check('2. section job wins over a goal job in vocabulary; with no section job the goal job is used', () => {
     jtbdState.setGoal(room1, { jtbd: 'validate-idea', rung: 'IllDefined' });
-    assert.deepStrictEqual(jtbdState.resolveSelectionJob(room1, 'find-problem'), { id: 'validate-idea', origin: 'goal', rung: 'IllDefined' });
+    assert.deepStrictEqual(jtbdState.resolveSelectionJob(room1, 'find-problem'), { id: 'find-problem', origin: 'section', rung: 'IllDefined' });
+    assert.deepStrictEqual(jtbdState.resolveSelectionJob(room1, null), { id: 'validate-idea', origin: 'goal', rung: 'IllDefined' });
   });
 
   const room2 = room(2);

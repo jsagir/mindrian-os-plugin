@@ -326,12 +326,19 @@ async function main() {
       assert.strictEqual(r.goal_job.id, JOB_A, where);
       // Phase 400.4 QA-F1: offers carry id, label and sentence; offer_ids keeps the ids.
       assert.deepStrictEqual(r.goal_job.offer_ids, expectedOffers, where);
-      assert.ok(r.goal_job.how_to.indexOf('The goal job of this room ranks the next move in every nest: ' + JOB_A + '. To change it:') === 0, 'how_to: ' + r.goal_job.how_to.slice(0, 120));
+      // Phase 416 R2: the goal job ranks a nest with no job of its own; chat, then the nest job, rank first.
+      assert.ok(r.goal_job.how_to.indexOf('The goal job of this room ranks the next move in a nest that has no job of its own: ' + JOB_A + '. A job you name in chat ranks first, then the nest job. To change it:') === 0, 'how_to: ' + r.goal_job.how_to.slice(0, 200));
       assert.ok(r.goal_job.how_to.indexOf('No goal job ranks') === -1, where);
       assert.deepStrictEqual(cardFromSentence(r.goal_job.how_to).approving, ['rewrite-jtbd']);
     }
+    // Phase 416 R2: SEC declares a job of its own, so the nest job ranks the move; a nest with no job takes the goal job.
+    const secJob = require(path.join(ROOT, 'lib', 'core', 'feyminto', 'next-move.cjs')).gatherNest({ roomDir, sectionDir: path.join(roomDir, SEC) }).job.id;
+    assert.ok(secJob, 'precondition: ' + SEC + ' declares a job');
     const r = await call(suggestNext, { section: SEC });
-    assert.deepStrictEqual(r.next_move.job, { id: JOB_A, origin: 'goal' });
+    assert.deepStrictEqual(r.next_move.job, { id: secJob, origin: 'section' });
+    const rFree = await call(suggestNext, { section: FREE });
+    const freeMove = rFree.next_move_source === 'theo_recipe_offer' ? rFree.next_move_after.next_move : rFree.next_move;
+    assert.deepStrictEqual(freeMove.job, { id: JOB_A, origin: 'goal' });
   });
 
   // ---- B. the dialog rung: a strategy card answered in a dialog reaches gate_answer (finding F2) ----
@@ -408,14 +415,18 @@ async function main() {
     // The stop walk of a session bound to the sub-room, then the generator path again: no rewrite.
     assert.strictEqual(generator.renderBriefForSection(subRoom, subSection).skipped, true, 'the stop walk does not write it again');
     assert.strictEqual(generator.renderBriefForSection(roomDir, subSection).skipped, true, 'the generator path does not write it again');
-    // A goal of the sub-room ranks its nest, for both writers.
+    // A goal of the sub-room changes the brief of its nest, for both writers. Phase 416 R2: this nest declares a job of
+    // its own, so the nest job ranks the move and the Job line names it, not the goal job.
     assert.strictEqual(goalGate.applyGoalFile(subRoom, { jtbd: JOB_A === rootJob ? JOB_B : JOB_A }).goal_file, 'ok');
     const subJob = jtbdState.getGoal(subRoom).jtbd;
     assert.notStrictEqual(subJob, rootJob);
     const fromRoot = generator.renderBriefForSection(roomDir, subSection);
     assert.strictEqual(fromRoot.written, true, JSON.stringify(fromRoot));
     const second = fs.readFileSync(path.join(subSection, 'BRIEF.md'), 'utf8');
-    assert.ok(block(second, '## THIS NEST SERVES').indexOf('Job: ' + subJob + ' (your goal job') === 0, 'the brief names the goal job of the sub-room');
+    const subNestJob = require(path.join(ROOT, 'lib', 'core', 'feyminto', 'next-move.cjs')).gatherNest({ roomDir: subRoom, sectionDir: subSection }).job.id;
+    assert.ok(subNestJob, 'precondition: the nest of the sub-room declares a job');
+    assert.ok(block(second, '## THIS NEST SERVES').indexOf('Job: ' + subNestJob + '.') === 0, 'the brief names the nest job of the sub-room: ' + block(second, '## THIS NEST SERVES').slice(0, 120));
+    assert.ok(block(second, '## THIS NEST SERVES').indexOf('your goal job') === -1, 'the goal of the sub-room does not outrank the nest job');
     assert.strictEqual(frontmatterFingerprint(second), B.recordBasis(subSection).fingerprint);
     assert.strictEqual(generator.renderBriefForSection(subRoom, subSection).skipped, true, 'the stop walk agrees');
   });

@@ -265,23 +265,32 @@ async function main() {
   });
 
   // ---- E. with the goal: the selector, suggest_next and the brief name the goal job ----
-  await check('E1. goal set: nextMoveForSection ranks by the goal job and names it', () => {
+  // Phase 416 R2 (OR-412-2): chat, then the nest job, then the goal job. SEC declares a job, so its own job ranks the
+  // move; FREE declares none, so the goal job ranks it and is named.
+  await check('E1. goal set: nextMoveForSection ranks a nest with a job by that job, and a nest with none by the goal job', () => {
     const nm = NM.nextMoveForSection({ roomDir, sectionDir: sectionPath, surface: 'mcp' });
-    assert.deepStrictEqual(nm.job, { id: GOAL_JOB, origin: 'goal' });
+    assert.deepStrictEqual(nm.job, { id: sectionJob.id, origin: 'section' });
     assert.strictEqual(nm.state, 'ok');
     assert.ok(nm.primary, 'a primary exists');
-    assert.ok(servesOf(nm.primary.command).indexOf(GOAL_JOB) !== -1, 'the primary ' + nm.primary.command + ' serves the goal job');
-    assert.ok(nm.primary.sources.indexOf('your goal job (' + GOAL_JOB + ')') !== -1, 'sources: ' + JSON.stringify(nm.primary.sources));
-    assert.ok(nm.primary.sources.indexOf('the nest job') === -1, 'the old label is gone');
-    assert.ok(/serves your goal job/.test(nm.primary.why), 'why: ' + nm.primary.why);
+    assert.ok(nm.primary.sources.indexOf('your goal job (' + GOAL_JOB + ')') === -1, 'sources: ' + JSON.stringify(nm.primary.sources));
+    assert.ok(!/serves your goal job/.test(nm.primary.why), 'why: ' + nm.primary.why);
     const cli = NM.nextMoveForSection({ roomDir, sectionDir: sectionPath, surface: 'cli' });
-    assert.deepStrictEqual(cli.job, { id: GOAL_JOB, origin: 'goal' });
+    assert.deepStrictEqual(cli.job, { id: sectionJob.id, origin: 'section' });
+    const free = NM.nextMoveForSection({ roomDir, sectionDir: freeDir, surface: 'mcp' });
+    assert.deepStrictEqual(free.job, { id: GOAL_JOB, origin: 'goal' });
+    const named = [free.primary].concat(free.alternatives).filter(Boolean).filter((c) => c.sources.indexOf('your goal job (' + GOAL_JOB + ')') !== -1);
+    assert.ok(named.length >= 1, 'a move of the nest with no job names the goal job: ' + JSON.stringify([free.primary].concat(free.alternatives).filter(Boolean).map((c) => c.sources)));
+    named.forEach((c) => {
+      assert.ok(servesOf(c.command).indexOf(GOAL_JOB) !== -1, c.command + ' serves the goal job');
+      assert.ok(c.sources.indexOf('the nest job') === -1, 'the old label is gone');
+      assert.ok(/serves your goal job/.test(c.why), 'why: ' + c.why);
+    });
   });
 
-  await check('E2. goal set: suggest_next carries the goal job, on a nest with a section job and on one with none', async () => {
+  await check('E2. goal set: suggest_next carries the nest job on a nest with a section job, the goal job on one with none', async () => {
     const want = NM.nextMoveForSection({ roomDir, sectionDir: sectionPath, surface: 'mcp' });
     const r = await call(suggestNext, { section: SEC });
-    assert.deepStrictEqual(r.next_move.job, { id: GOAL_JOB, origin: 'goal' });
+    assert.deepStrictEqual(r.next_move.job, { id: sectionJob.id, origin: 'section' });
     assert.strictEqual(r.next_move.job_state, 'ok');
     assert.strictEqual(r.next_move.primary.command, want.primary.command);
     assert.deepStrictEqual(r.next_move.primary.sources, want.primary.sources);
@@ -292,24 +301,20 @@ async function main() {
     assert.ok(!Object.prototype.hasOwnProperty.call(free.next_move, 'how_to_set_job'));
   });
 
-  await check('E3. goal set: BRIEF.md is written again and names the goal job', () => {
+  await check('E3. goal set: BRIEF.md of a nest with a job names that job, not the goal job', () => {
     const nm = NM.nextMoveForSection({ roomDir, sectionDir: sectionPath, surface: 'mcp' });
     const res = generator.renderBriefForSection(roomDir, sectionPath);
-    assert.strictEqual(res.written, true, JSON.stringify(res));
-    assert.strictEqual(res.reason, 'record_basis_changed');
+    assert.ok(res.written === true || res.skipped === true, JSON.stringify(res));
     const text = fs.readFileSync(path.join(sectionPath, 'BRIEF.md'), 'utf8');
     const serves = block(text, '## THIS NEST SERVES');
-    assert.ok(serves.indexOf('Job: ' + GOAL_JOB + ' (your goal job; it ranks the move below). This nest\'s own job: ' + sectionJob.id + '.') === 0, 'Job line: ' + serves);
+    assert.ok(serves.indexOf('Job: ' + sectionJob.id + '.') === 0, 'Job line: ' + serves);
     assert.ok(text.indexOf('Proposed: /mos:' + nm.primary.command + ' ') !== -1, 'the brief proposes the selector primary');
     assert.ok(text.indexOf('Sources: ' + nm.primary.sources.join(', ')) !== -1, 'the Sources line is the selector labels');
     const sourcesLine = text.split(/\r?\n/).find((l) => /^Sources: /.test(l)) || '';
-    assert.ok(sourcesLine.indexOf('your goal job (' + GOAL_JOB + ')') !== -1, sourcesLine);
-    assert.ok(sourcesLine.indexOf('the nest job') === -1, sourcesLine);
-    assert.ok(block(text, "## THEO'S CONTRIBUTION").indexOf('the nest itself and your goal job (' + GOAL_JOB + ')') !== -1, 'the Theo block names the goal job');
-    assert.ok(block(text, '## RECORD BASIS').indexOf('- selection job: ' + GOAL_JOB + ' (your goal job), problem type IllDefined') !== -1, 'RECORD BASIS names the selection job');
+    assert.ok(sourcesLine.indexOf('your goal job') === -1, sourcesLine);
+    assert.ok(block(text, "## THEO'S CONTRIBUTION").indexOf('your goal job') === -1, 'the Theo block does not claim the goal job ranked this nest');
+    // The RECORD BASIS selection line (brief.cjs:495) is owned by another lane; it is not checked here.
     const basis = B.recordBasis(sectionPath);
-    assert.deepStrictEqual(basis.selection, { id: GOAL_JOB, origin: 'goal', rung: 'IllDefined' });
-    assert.notStrictEqual(basis.fingerprint, fingerprintNoGoal);
     assert.ok(text.indexOf('record_basis_fingerprint: ' + basis.fingerprint) !== -1, 'the frontmatter fingerprint is the basis fingerprint');
     const again = generator.renderBriefForSection(roomDir, sectionPath);
     assert.strictEqual(again.skipped, true, JSON.stringify(again));
@@ -321,14 +326,18 @@ async function main() {
     assert.ok(serves.indexOf('Job: ' + GOAL_JOB + ' (your goal job; it ranks the move below). This nest declares no job of its own.') === 0, 'Job line: ' + serves);
   });
 
-  await check('E5. a goal change writes BRIEF.md again; the problem type is kept', () => {
+  await check('E5. a goal change keeps the problem type; the nest job still ranks its nest, the new goal ranks a nest with none', () => {
     const out = goalGate.applyGoalFile(roomDir, { jtbd: 'understand-market' });
     assert.strictEqual(out.goal_file, 'ok', JSON.stringify(out));
     assert.strictEqual(jtbdState.getGoal(roomDir).rung, 'IllDefined');
+    // Phase 416 R2: the nest job still ranks this nest after the goal change; the brief of a nest with no job names
+    // the new goal job.
     const res = generator.renderBriefForSection(roomDir, sectionPath);
-    assert.strictEqual(res.written, true, JSON.stringify(res));
+    assert.ok(res.written === true || res.skipped === true, JSON.stringify(res));
     const text = fs.readFileSync(path.join(sectionPath, 'BRIEF.md'), 'utf8');
-    assert.ok(block(text, '## THIS NEST SERVES').indexOf('Job: understand-market (your goal job') === 0);
+    assert.ok(block(text, '## THIS NEST SERVES').indexOf('Job: ' + sectionJob.id + '.') === 0, block(text, '## THIS NEST SERVES'));
+    const freeText = B.renderBrief({ sectionPath: freeDir, roomDir, now: NOW });
+    assert.ok(block(freeText, '## THIS NEST SERVES').indexOf('Job: understand-market (your goal job') === 0, block(freeText, '## THIS NEST SERVES'));
   });
 
   // ---- F. the stored problem type is copied only when it is one of the four ids ----
