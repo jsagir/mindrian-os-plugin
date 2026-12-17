@@ -17,3 +17,4 @@ scope: medium
 8. Guide improvements from the approving reviewer (2026-12-17, none blocks): skip .heal-backup in a note search; point the files-only "unverified" row at BRIEF.md BUT and STATE.md Gaps as partial evidence; say that disputed rulings in the owner's text are not records.
 9. BRIEF.md "Weakest assumption: none recorded in the room yet" in beta113-test, although the room holds an assumption claim with an INVALIDATES link. Trace the brief's reader.
 10. While an install check keeps failing, every session start runs the local doctor again (5 to 10 s at most). Add a pause between rechecks (416 code review, F4 related).
+11. Research searches use long exact phrases, so most come back empty (beta.106 to beta.115 receipts: quick 1 of 3 with records, deep 0 of 6). The same topic without quotes returns thousands of records. Loosen the main search when the phrase count is 0.

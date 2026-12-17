@@ -4754,4 +4754,4 @@ Plans:
 
 **Goal:** Every surface shows the room this session is bound to; the room guides are safe for any agent; a warning clears when its check passes; every F1 to F9 finding of the beta.113 owner QA run is fixed or recorded.
 **Depends on:** Phase 415
-**Plans:** one design with ten lanes (416-DESIGN.md), all committed. Verification: code complete 2026-12-17; the beta.115 cut waits for the owner (416-VERIFICATION.md). Follow-ups: SEED-177.
+**Plans:** one design with ten lanes (416-DESIGN.md), all committed. Verification PASS; released as v2.0.0-beta.115 on 2026-12-17 (416-VERIFICATION.md). Follow-ups: SEED-177.

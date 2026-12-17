@@ -3,7 +3,7 @@ phase: 416
 verified: 2026-12-17
 verifier: orchestrator, with one independent code review (fresh reviewer, whole range)
 head: c94e6a5e9 plus the test-reader fix in this commit
-verdict: CODE COMPLETE; release owner-held
+verdict: PASS; released as v2.0.0-beta.115 on 2026-12-17
 ---
 
 # Phase 416 Verification
@@ -17,7 +17,7 @@ verdict: CODE COMPLETE; release owner-held
 | The warning clears after a passing check | test-416-warning-clears W1 to W6, W2b (an unfinished check keeps it) | PROVEN |
 | F1 to F9 have a test or a recorded reason | 416-DESIGN section 2, SEED-177 | PROVEN |
 | Release gates green | table below | PROVEN |
-| Receipt signed by the owner; version cut | not done | OWNER-HELD |
+| Receipt signed by the owner; version cut | receipt for 33563b1a7; tag v2.0.0-beta.115 at origin, npm latest, marketplace; doctor --acceptance 25 of 25 | PROVEN |
 
 ## Code review (2026-12-17): 8 findings
 - F1 blocker, F2, F3 major: a resumed talk could send chat writes to the room of another talk. Fixed: one record per
@@ -42,7 +42,7 @@ verdict: CODE COMPLETE; release owner-held
 - The panel inside a live window of the packed version, and native Windows (SEED-177 item 6).
 - test-261029-qef A1 stays red from before this phase (SEED-177 item 7); it is in no release suite.
 
-## Before the cut (v2.0.0-beta.115)
+## Before the cut (v2.0.0-beta.115): all done 2026-12-17
 1. Theo command layer stamp to beta.114 (live write, owner yes), then the two saved copies.
 2. Section-command ledger and ICM ruling eval for the new version.
 3. Real-room run, read and signed by the owner.
