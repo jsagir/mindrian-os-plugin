@@ -588,7 +588,9 @@ function groupS1() {
   const rx = /<\/dev\/null >\/dev\/null 2>&1 &$/;
   check('S1 both spawn lines end with </dev/null >/dev/null 2>&1 &', os1.length === 1 && ss.length === 1 && rx.test(os1[0]) && rx.test(ss[0]), JSON.stringify(os1.concat(ss)));
   check('S1 on-stop passes the Stop stdin cwd and session', os1.length === 1 && os1[0].includes('--cwd "${HOOK_CWD:-$PWD}" --session "${HOOK_SESSION:-}" --trigger stop'), os1[0]);
-  check('S1 session-start passes $PWD and ROOM_DIR', ss.length === 1 && ss[0].includes('--cwd "$PWD" --room "${ROOM_DIR:-}" --trigger session_start'), ss[0]);
+  // Phase 416 (L1 adds --session; L4 runs the hub step only for the session's bound room, 416-DESIGN 6.4).
+  check('S1 session-start passes $PWD, the session and ROOM_DIR', ss.length === 1 && ss[0].includes('--cwd "$PWD"')
+    && /--session "\$\{[A-Z_]+:-\}"/.test(ss[0]) && ss[0].includes('--room "${ROOM_DIR:-}"') && ss[0].includes('--trigger session_start'), ss[0]);
 }
 
 // ---------------------------------------------------------------- main

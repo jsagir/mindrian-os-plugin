@@ -17,11 +17,12 @@
  *   L6  a bound room with no AGENTS.md returns hub null and {leg:'hub', reason:'leg_failed', count:null, detail:'missing'}
  *   L7  estimate_only returns hub.agents null and {leg:'hub', reason:'estimate_only', count:null, detail:'body'};
  *       a following auto call still returns the full body
- *   L8  200 concepts: the hub is under 4097 bytes and {leg:'hub', reason:'char_cap', count:>0, detail:'terms'}
+ *   L8  200 concepts: the hub is under 4609 bytes (HUB_LEG_CAP_BYTES 4608 since Phase 416 review round 3) and {leg:'hub', reason:'char_cap', count:>0, detail:'terms'}
  *   L9  a seeded claim text marker never appears in the hub field (the cortex leg returns claim properties by design)
  *   L10 every terms entry has term, aliases, status and no means; proposed_term_ids lists only proposed ids
  *   L11 two sessions keep separate fingerprints
- *   L13 a bias written through navigation.writeBiasNode plus ensureRoomHub gives the full hub with the bias pointer (415-14)
+ *   L13 a bias written through navigation.writeBiasNode plus ensureRoomHub gives the full hub with Bias yes in its kinds
+ *       (Phase 416 L4: the 416 template has no AGENTS.md bias pointer row; the kinds table of ONTOLOGY.md carries it)
  *   L14 after a term_batch answer confirms 2 terms, the next auto call returns the full hub without their ids (415-17)
  *   L12 _meta.omitted is the last key of _meta in every reply
  *
@@ -126,7 +127,7 @@ async function main() {
 
   // ---- room A: hub files written at birth ----------------------------------------------------------------------
   const roomA = born('hub-leg-a');
-  const purposeLine = 'This file tells any agent where to look in this room';
+  const purposeLine = 'Read this first: where to look in this room'; // Phase 416 L4 template
   F.seedConcept(roomA, { id: 'concept:alpha', name: 'alpha term', aliases: ['alpha'], means: 'MEANS-SECRET-ALPHA' });
   F.seedConcept(roomA, { id: 'concept:beta', name: 'beta term', aliases: [], means: 'MEANS-SECRET-BETA', review_status: 'confirmed' });
   F.seedNode(roomA, 'claim:zebra', 'claim', { text: 'ZEBRA-415-MARKER synthetic claim body', knowledge_type: 'fact', section: 'problem-definition' },
@@ -169,7 +170,7 @@ async function main() {
   const r4 = await ca({}, 's-a');
   check('L4 after room_bind the next auto call returns hub.agents again', !!r4.reply && !!r4.reply.hub && typeof r4.reply.hub.agents === 'string', JSON.stringify(r4.reply && r4.reply.hub));
 
-  // L13 (plan 415-14, R-M12): a bias written through the writer, then ensureRoomHub, gives the full hub with the pointer.
+  // L13 (plan 415-14, R-M12; Phase 416 L4): a bias written through the writer, then ensureRoomHub, gives the full hub with Bias yes.
   F.seedNode(roomA, 'decision:l13', 'decision', { text: 'Synthetic decision body for L13' }, { epistemic_type: 'decision' });
   const l13w = F.withDb(roomA, (adb) => navigation.writeBiasNode(adb, {
     name: 'Anchoring on the L13 estimate', text: 'The room may fix on its first estimate.', source: 'owner', concerns: ['decision:l13'],
@@ -179,7 +180,8 @@ async function main() {
   const r13 = await ca({}, 's-a');
   const h13 = r13.reply && r13.reply.hub;
   check('L13 the next auto call returns the full hub', !!h13 && typeof h13.agents === 'string', JSON.stringify(h13));
-  check('L13 the hub holds the bias pointer line', !!h13 && typeof h13.agents === 'string' && h13.agents.indexOf('graph_query on the bias nodes') !== -1);
+  check('L13 the hub kinds hold Bias yes', !!h13 && Array.isArray(h13.kinds)
+    && h13.kinds.some((k) => k.kind === 'Bias' && k.present === 'yes'), JSON.stringify(h13 && h13.kinds));
 
   // L10
   const terms = (h1 && h1.terms) || [];
@@ -267,7 +269,7 @@ async function main() {
   const r8 = await ca({}, 's-d');
   const h8 = r8.reply && r8.reply.hub;
   const h8bytes = h8 ? Buffer.byteLength(JSON.stringify(h8), 'utf8') : -1;
-  check('L8 the hub is under 4097 bytes', !!h8 && h8bytes > 0 && h8bytes < 4097, String(h8bytes));
+  check('L8 the hub is under 4609 bytes', !!h8 && h8bytes > 0 && h8bytes < 4609, String(h8bytes));
   check('L8 the omitted entry is {leg:hub, reason:char_cap, count:>0, detail:terms}', (() => {
     const e = hubEntry(r8.reply, 'char_cap');
     return !!e && Number.isInteger(e.count) && e.count > 0 && e.detail === 'terms'

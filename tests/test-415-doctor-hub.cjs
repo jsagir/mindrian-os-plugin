@@ -11,7 +11,7 @@
  *   D2  a room with no hub files: warn; drift missing for AGENTS.md and ONTOLOGY.md, and claude_md_no_import.
  *   D3  a new section job declared after the hub was written: drift stale for AGENTS.md.
  *   D4  one word changed inside the AGENTS.md generated block: drift hand_edit.
- *   D5  a very long synthetic governing question (rendered AGENTS.md block above 3072 bytes): drift over_cap.
+ *   D5  a very long synthetic governing question (rendered AGENTS.md block above the cap (3584 bytes since Phase 416)): drift over_cap.
  *   D6  fix() on the D2, D3 and D4 rooms, then check: ok; the hand block bytes are unchanged by fix.
  *   D7  a sealed room (GUARDRAIL.md): skip with a non-empty detail; fix() writes nothing in it.
  *   D8  data/doctor-modules.json holds exactly one row id room-hub: cadence always, flag null, fix_supported true,
@@ -137,7 +137,7 @@ leg('D4 one word changed inside the AGENTS.md generated block gives hand_edit', 
   check(!hasDrift(res, 'stale', 'AGENTS.md'), 'not stale: ' + JSON.stringify(kinds(res)));
 });
 
-leg('D5 a rendered AGENTS.md block above 3072 bytes gives over_cap', () => {
+leg('D5 a rendered AGENTS.md block above the cap (3584 bytes since Phase 416) gives over_cap', () => {
   const r = F.bornRoom('d5');
   F.setQuestion(r.roomDir, longQuestion());
   hub().ensureRoomHub(r.roomDir, { trigger: 'doctor_fix' });

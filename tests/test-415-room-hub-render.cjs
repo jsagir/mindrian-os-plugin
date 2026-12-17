@@ -16,17 +16,19 @@
  *   P6  each of the eight kinds renders yes or none yet (unknown with no room.db); no digit
  *       follows a kind name in either file.
  *   P7  an undeclared edge type renders "undeclared"; EVIDENCES renders "declared" and its gloss.
- *   P8  a bias node makes kind Bias yes; the AGENTS.md block holds the neutral bias row.
+ *   P8  a bias node makes kind Bias yes; the AGENTS.md block holds no bias row (Phase 416 L4: the 416
+ *       template routes kinds of knowledge, Bias included, to ONTOLOGY.md section 1).
+ *   (Phase 416 L4: ONTOLOGY.md terms are section 3 and relations section 4; section 2 is the glossary.)
  *   P9  concept nodes render in two tables (confirmed, proposed); a superseded term names the
  *       replacing term after "use instead"; readHubTerms lists them.
  *   P10 a governing question that holds a word of a person node's name renders
  *       "Governing question: set; see question_read" and none of its words.
  *   P13 writer-made concepts (navigation.writeConceptNode) render in ONTOLOGY.md section 2 (plan 415-16).
- *   P12 a bias node adds "graph_query on the bias nodes" to the AGENTS.md bias row (plan 415-14, R2-m5).
+ *   P12 a bias node leaves the AGENTS.md block unchanged (Phase 416 L4 replaced the 415-14 bias pointer row).
  *   P11 no em dash, no en dash and not the word expired in either file.
  *   I1  readHubInputs never reads part8-lexicon-cache.json, no SQL string holds $.text or
  *       $.statement, and with sockets stubbed to throw the read and both renders complete.
- *   I2  the generated AGENTS.md block of the 11-section fixture is at most 3072 bytes.
+ *   I2  the generated AGENTS.md block of the 11-section fixture is at most 3584 bytes (Phase 416: was 3072).
  *   I3  a child process that requires room-hub.cjs and renders loads no lib/mcp module and no zod.
  *
  * Writer legs (W, plan 415-06): writeHubFiles(roomDir).
@@ -39,7 +41,7 @@
  *   W7  GUARDRAIL.md and registry-sealed rooms: status sealed, no read for write, no write.
  *   W8  a hand edit in the generated block keeps one previous copy and reports it.
  *   W9  a start line without an end line: not written, reason sentinel_unbalanced.
- *   W10 an AGENTS.md block over the 3072-byte cap is written whole and reported (over_cap).
+ *   W10 an AGENTS.md block over the cap (3584 bytes since Phase 416) is written whole and reported (over_cap).
  *
  * Every room is born in an isolated mkdtemp HOME (tests/fixtures/415/hub-fixtures.cjs).
  * All text is synthetic. No em or en dashes in this file.
@@ -154,7 +156,7 @@ leg('P1 both renders are pure: same bytes and same fingerprint on two calls, met
     eq(lines[lines.length - 2], S.metaLine(h.HUB_GENERATOR_VERSION, a1[k].fingerprint), k + ' meta line');
   }
   check(Number.isInteger(hub().HUB_GENERATOR_VERSION) && hub().HUB_GENERATOR_VERSION >= 1, 'HUB_GENERATOR_VERSION integer');
-  check(a1.agents.block.includes('It routes; it holds no findings.'), 'AGENTS purpose statement');
+  check(a1.agents.block.includes('It holds no findings.'), 'AGENTS purpose statement');
   check(a1.ontology.block.includes('It defines; it holds no claims.'), 'ONTOLOGY purpose statement');
 });
 
@@ -232,7 +234,8 @@ leg('P6 the eight kinds render yes or none yet (unknown without room.db); no dig
   ['Claim', 'Fact', 'Assumption', 'Job', 'Decision', 'Assumption to change'].forEach((k) => eq(after[k], 'yes', 'kind ' + k + ' after'));
   KIND_NAMES.forEach((k) => check(after[k] === 'yes' || after[k] === 'none yet', 'kind ' + k + ' after: ' + after[k]));
   for (const k of ['agents', 'ontology']) {
-    const m = out[k].block.match(DIGIT_AFTER_KIND);
+    // Phase 416 L4: a section number ("section 1", "## 2.") is a pointer, not a count.
+    const m = out[k].block.replace(/\bsections? \d+( and \d+)?/gi, 'section N').replace(/^## \d+\./gm, '## N.').match(DIGIT_AFTER_KIND);
     check(!m, k + ' has a digit after a kind name: ' + (m && m[0]));
   }
   // Plan 415-15 (design section 10): a resolved challenge counts only when resolved_by names a gate
@@ -263,38 +266,37 @@ leg('P7 an undeclared edge type renders undeclared; EVIDENCES renders declared w
   F.seedClaim(r.roomDir, 'claim:p7-b', 'fact');
   F.seedEdge(r.roomDir, 'claim:p7-a', 'claim:p7-b', 'EVIDENCES', { relation: 'fixture' });
   F.seedUndeclaredEdge(r.roomDir, 'claim:p7-a', 'claim:p7-b', 'WHITESPACE_DETECTED');
-  const rows = tableRows(section(renderBoth(r.roomDir).ontology.block, '3.'));
+  const rows = tableRows(section(renderBoth(r.roomDir).ontology.block, '4.'));
   const ws = rows.find((row) => row[0] === 'WHITESPACE_DETECTED');
   const ev = rows.find((row) => row[0] === 'EVIDENCES');
   check(ws && ws[1] === 'undeclared', 'WHITESPACE_DETECTED row: ' + JSON.stringify(ws));
   check(ev && ev[1] === 'declared', 'EVIDENCES row: ' + JSON.stringify(ev));
   const gloss = require(path.join(ROOT, 'lib', 'core', 'navigation', 'graph-export.cjs')).EDGE_GLOSS.EVIDENCES;
   check(ev[2] === gloss, 'EVIDENCES gloss: ' + ev[2]);
-  check(ws[2] === 'no gloss yet', 'undeclared gloss: ' + ws[2]);
+  // Phase 416 review round: an undeclared type that MindrianOS itself writes gets a plain gloss (still undeclared).
+  check(ws[2] === 'is a gap area found next to the target.', 'undeclared gloss: ' + ws[2]);
   const sorted = rows.map((row) => row[0]).slice().sort();
   eq(rows.map((row) => row[0]), sorted, 'relation rows sorted by type');
 });
 
-leg('P8 a bias node makes kind Bias yes; the AGENTS.md block holds the neutral bias row', () => {
+leg('P8 a bias node makes kind Bias yes; the AGENTS.md block holds no bias row', () => {
   const r = F.bornRoom('p8');
   eq(kindRows(renderBoth(r.roomDir).ontology.block).Bias, 'none yet', 'Bias before');
   F.seedBias(r.roomDir, 'bias:p8');
   const out = renderBoth(r.roomDir);
   eq(kindRows(out.ontology.block).Bias, 'yes', 'Bias after');
-  check(out.agents.block.includes("What may bias this room's reasoning?"), 'neutral bias row missing');
+  check(!out.agents.block.includes("What may bias this room's reasoning?"), 'the 415 bias row is present');
+  check(out.agents.block.includes('| Fact or assumption | claim_read | You cannot check one record. ONTOLOGY.md section 1 explains the kinds. |'), 'the kinds row is missing');
   check(!out.agents.block.includes('method library'), 'the old method library row is present');
 });
 
-leg('P12 a bias node adds the graph_query pointer to the AGENTS.md bias row; no bias keeps the neutral row', () => {
+leg('P12 a bias node leaves the AGENTS.md block unchanged (the 416 template has no bias pointer row)', () => {
   const r = F.bornRoom('p12');
-  const biasRow = (block) => block.split('\n').find((l) => l.startsWith("| What may bias this room's reasoning?")) || '';
-  const before = biasRow(renderBoth(r.roomDir).agents.block);
-  check(before.length > 0, 'neutral bias row missing');
-  check(!before.includes('graph_query'), 'the neutral row names graph_query: ' + before);
+  const before = renderBoth(r.roomDir).agents;
   F.seedBias(r.roomDir, 'bias:p12');
-  const after = biasRow(renderBoth(r.roomDir).agents.block);
-  check(after.includes('graph_query on the bias nodes'), 'the pointer is missing: ' + after);
-  check(after.includes('ONTOLOGY.md kinds, Bias'), 'the pointer row lost the ONTOLOGY.md route: ' + after);
+  const after = renderBoth(r.roomDir).agents;
+  eq(after.fingerprint, before.fingerprint, 'AGENTS.md fingerprint');
+  check(!after.block.includes('graph_query on the bias nodes'), 'the 415 bias pointer is present');
 });
 
 leg('P9 room terms: confirmed and proposed tables apart; a superseded term says use instead', () => {
@@ -304,7 +306,7 @@ leg('P9 room terms: confirmed and proposed tables apart; a superseded term says 
   F.seedConcept(r.roomDir, { id: 'concept:old-pilot', name: 'trial run', kind: 'event', from: 'owner' });
   F.seedSupersedes(r.roomDir, 'concept:field-pilot', 'concept:old-pilot');
   const out = renderBoth(r.roomDir);
-  const sec = section(out.ontology.block, '2.');
+  const sec = section(out.ontology.block, '3.');
   const confirmed = tableRows(subsection(sec, 'Confirmed'));
   const proposed = tableRows(subsection(sec, 'Proposed'));
   eq(confirmed.map((row) => row[0]), ['signal loop'], 'confirmed table');
@@ -346,7 +348,7 @@ leg('P13 writer-made concepts render: confirmed and proposed apart, use instead 
     if (!sup || sup.ok !== true) throw new Error('SUPERSEDES: ' + JSON.stringify(sup));
     return { a, b, c, d };
   });
-  const sec = section(renderBoth(r.roomDir).ontology.block, '2.');
+  const sec = section(renderBoth(r.roomDir).ontology.block, '3.');
   const confirmed = tableRows(subsection(sec, 'Confirmed'));
   const proposed = tableRows(subsection(sec, 'Proposed'));
   eq(confirmed.map((row) => row[0]), ['harbor index'], 'confirmed table');
@@ -435,7 +437,7 @@ leg('I1 no lexicon cache read, no claim text SQL, sockets stubbed to throw', () 
   check(!/Rowan|Vale/.test(out.agents.block + out.ontology.block), 'a person name in a render');
 });
 
-leg('I2 the generated AGENTS.md block of the 11-section fixture is at most 3072 bytes', () => {
+leg('I2 the generated AGENTS.md block of the 11-section fixture is at most 3584 bytes (Phase 416: was 3072)', () => {
   const r = F.bornRoom('i2');
   F.setQuestion(r.roomDir, 'Should the pilot expand to the coast before the inland market?');
   F.setGoalJob(r.roomDir, 'validate-idea');
@@ -443,8 +445,8 @@ leg('I2 the generated AGENTS.md block of the 11-section fixture is at most 3072 
   const n = Buffer.byteLength(out.agents.block, 'utf8');
   const m = Buffer.byteLength(out.ontology.block, 'utf8');
   console.log('    AGENTS.md generated block: ' + n + ' bytes; ONTOLOGY.md generated block: ' + m + ' bytes');
-  eq(hub().HUB_BLOCK_CAP_BYTES, 3072, 'HUB_BLOCK_CAP_BYTES');
-  check(n <= 3072, 'AGENTS.md block is ' + n + ' bytes');
+  eq(hub().HUB_BLOCK_CAP_BYTES, 3584, 'HUB_BLOCK_CAP_BYTES (Phase 416 review round 3)');
+  check(n <= 3584, 'AGENTS.md block is ' + n + ' bytes');
 });
 
 leg('I3 a child process that requires room-hub.cjs and renders loads no lib/mcp module and no zod', () => {
@@ -697,7 +699,7 @@ leg('W9 an AGENTS.md with a start line and no end line is not written; reason se
   check(fs.existsSync(ontologyPath(r)), 'ONTOLOGY.md exists');
 });
 
-leg('W10 an AGENTS.md block over the 3072-byte cap is written whole and reported, never cut', () => {
+leg('W10 an AGENTS.md block over the cap (3584 bytes since Phase 416) is written whole and reported, never cut', () => {
   const r = F.bornRoom('w10');
   const words = 'should the pilot expand along the coast before the inland market opens and which channel carries the first orders';
   let q = '';

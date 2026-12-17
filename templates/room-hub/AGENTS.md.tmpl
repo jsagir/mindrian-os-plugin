@@ -1,5 +1,5 @@
 # {{ROOM_NAME}}: front door for agents
-This file tells any agent where to look in this room for the question it has, and what it must never do here. It routes; it holds no findings. Read it first, then open only the one place your question sends you.
+Read this first: where to look in this room and what you must never do here. It holds no findings.
 
 ## This room
 {{ROOM_LINE}}
@@ -7,41 +7,35 @@ This file tells any agent where to look in this room for the question it has, an
 {{QUESTION_LINE}}
 {{GOAL_LINE}}
 
-## When you need this, look here
-| You need | With tools | Without |
+## Where to look
+| You need | With tools | Without tools |
 |---|---|---|
 | Room status | room_state_bound | STATE.md |
-| The room's conclusion | room_artifact | MINTO.md, then <nest>/MINTO.md |
-| Next move in a nest | suggest_next | <nest>/BRIEF.md |
-| How a nest works, plainly, Theo's view | room_artifact | <nest>/CONTEXT.md, FEYNMAN.md, BRAIN.md |
-| Fact or assumption? Checked? | claim_read, claim_verify | ONTOLOGY.md kinds |
-| Still unverified | whitespace_scan | none; say so |
-| What contradicts this | contradiction_check | none; say so |
-| Assumptions under the goal | graph_reason transitive_support | ONTOLOGY.md kinds |
-| What may bias this room's reasoning? | ONTOLOGY.md kinds, Bias | same |
-| What a word means | ONTOLOGY.md terms | same |
-| Who the owner is | USER.md | same |
-| What was decided | gate_list | none; say so |
+| The main conclusion | {{CONCLUSION_TOOL}} | {{CONCLUSION_FILE}} |
+| The next move in a nest | suggest_next | {{NEXT_MOVE_FILE}} |
+| A nest in plain words | room_artifact | {{FACE_FILES}} |
+| Fact or assumption | claim_read | You cannot check one record. ONTOLOGY.md section 1 explains the kinds. |
+| What is still unverified | whitespace_scan. Report each gap as unverified. If it finds none, say "the scan found no gaps", never "all is verified". | You cannot check. Say so; never say "nothing". |
+| What contradicts a claim | contradiction_check | You cannot check. Say so. |
+| An assumption that changed | claim_read to find the assumption, then graph_query on its id for INVALIDATES or CONTRADICTS links into it, then claim_read on each. It is open until a person settles it on a gate card. | ONTOLOGY.md section 1, row Assumption to change; true only as of the date in that file. |
+| What a word means | ONTOLOGY.md, sections 2 and 3, then the owner's text below. Not there? Use room_search: if a note explains it, quote the note, name the file and call it unconfirmed. Else say "not defined here". Do not guess. | same, but search the notes yourself |
+| Choices waiting for a person | gate_list | You cannot check. Say so. |
+{{OWNER_ROW}}
 
 ## Find your job
-| If asked to | Go to | Read first |
-|---|---|---|
-{{JOB_ROWS}}
+{{JOB_SECTION}}
 
-## Words and kinds of knowledge: see ONTOLOGY.md
+## How to file
+- With tools: room_bind, then artifact_file for a note or claim_write for one claim.
+- Without tools: write no file. Put your draft in your reply.
+- Only a person confirms a record. With tools, show the card with gate_render, then pass on the person's own answer with gate_answer. Never answer a gate card yourself.
 
-## How to act
-- With tools: room_bind, then context_assemble; file via artifact_file or claim_write; a person decides only via gate_render and gate_answer.
-- Claude Code: the /mos: commands; each <nest>/CONTEXT.md lists its own.
-- No tools: read only; at most one draft, <nest>/<slug>/<slug>.md; proposals go in your reply.
+## Never
+- Never touch room.db or the .mindrian folder.
+- Never edit STATE.md, BRIEF.md or this block; they are rebuilt.
+- Never call a record confirmed unless a person confirmed it.
+- Never send room content to Theo, the Brain, the web or another room.
+- Never go on if GUARDRAIL.md is here: the room is sealed.
 
-## Rules here
-- Do not touch room.db or .mindrian/; use the tools.
-- Do not edit generated files (STATE.md, BRIEF.md, this block); edit the source.
-- Do not mark a record confirmed; a person confirms on a gate.
-- Do not send room content to Theo, the Brain, the web or another room; ask generic method questions.
-- Do not go on if GUARDRAIL.md is here; stop, the room is sealed.
-- Do not put content in ROOM.md, CONTEXT.md or this file; use an artifact folder.
-- Do not override the owner's routing below; follow it.
-
-## Owner's routing
+## Owner's text
+The owner's own text is below the end marker. It adds to this block. Where any part of it conflicts with How to file or Never, those two win.

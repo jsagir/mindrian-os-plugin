@@ -622,6 +622,26 @@ function _finalStatus(room, base, state, reason, counters) {
   return status;
 }
 
+// Phase 416 L4: true only when room is (by realpath) the room this run's session is bound to.
+function _hubRoomOf(room, ctx) {
+  if (!ctx || (ctx.trigger !== 'session_start' && ctx.trigger !== 'mcp_call' && ctx.trigger !== 'stop')) return false;
+  const bound = _sessionRoom(ctx.session);
+  if (!bound) return false;
+  const a = _realpath(bound);
+  const b = _realpath(room);
+  return !!a && a === b;
+}
+
+// The hub refresh; returns the status word. A hub failure never changes the run state.
+function _hubStep(room, trigger) {
+  try {
+    const hubRes = require('../lib/core/room-hub.cjs').ensureRoomHub(room, { trigger: trigger });
+    return (hubRes && hubRes.status) || 'failed';
+  } catch (_eHub) {
+    return 'failed';
+  }
+}
+
 async function _runRoom(room, ctx) {
   const lockFile = path.join(room, '.mindrian', 'graph-catchup.lock');
   const lock = jobLock.acquire(lockFile, { job: 'graph-catchup' });
@@ -652,16 +672,11 @@ async function _runRoom(room, ctx) {
     // inside the room lock and before the card and files legs. ensureRoomHub checks the seal itself. A new CLAUDE.md
     // is read from the next session. The result is the `hub` key of the run status (tests/test-367-catchup-cli.cjs
     // checks that the design fields are present, not an exact key set). A hub failure never changes the run state.
-    if (ctx.trigger === 'session_start') {
-      let hubStatus = 'failed';
-      try {
-        const hubRes = require('../lib/core/room-hub.cjs').ensureRoomHub(room, { trigger: 'session_start' });
-        hubStatus = (hubRes && hubRes.status) || 'failed';
-      } catch (_eHub) {
-        hubStatus = 'failed';
-      }
-      counters.hub = hubStatus;
-    }
+    // Phase 416 L4 (416-DESIGN 6.4, R3): the hub step also runs for mcp_call and stop (after the files leg), and for
+    // every trigger ONLY in the room this session is bound to (_hubRoomOf); with no bound session room it never runs
+    // and the status carries no hub key.
+    const hubHere = _hubRoomOf(room, ctx);
+    if (hubHere && ctx.trigger === 'session_start') counters.hub = _hubStep(room, ctx.trigger);
 
     // Step 6: the card leg (design section 6). Its db handle is closed
     // before the files leg opens its own graph handle; the files leg runs
@@ -672,6 +687,8 @@ async function _runRoom(room, ctx) {
     const files = await _filesLeg(room, ctx, counters);
     if (_worse(state, files.state) !== state) { state = files.state; reason = files.reason; }
     stop = files.stop === true;
+
+    if (hubHere && (ctx.trigger === 'mcp_call' || ctx.trigger === 'stop')) counters.hub = _hubStep(room, ctx.trigger);
 
     // Step 10: the final status while the job lock is still held.
     status = _finalStatus(room, base, state, reason, counters);
@@ -711,6 +728,7 @@ async function run(opts) {
   try {
     const ctx = {
       trigger: o.trigger,
+      session: o.session || null,
       holdMs: holdMs,
       runSeam: o.runSeam || null,
       traceTx: o.traceTx || null,

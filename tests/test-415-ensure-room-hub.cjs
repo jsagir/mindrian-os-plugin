@@ -31,6 +31,8 @@
  *   C7  room_bind of a GUARDRAIL.md room: hub.status sealed, no hub file.
  *   C8  ensureRoomHub stubbed to throw: room_bind stays ok and effective; birthRoom stays ok.
  *   C9  graph-catchup --trigger session_start writes AGENTS.md; --trigger stop does not.
+ *       Phase 416 L4 (416-DESIGN 6.4): the hub step runs only in the room the session is bound to. With no
+ *       --session neither trigger writes AGENTS.md; session_start with --session bound to the room writes it.
  *   M1  (D-m10) a motj-shaped hand AGENTS.md of 6,705 bytes: prints "M1 bytes <n>" after ensureRoomHub; n > 6,705.
  *
  * Every room lives in an isolated mkdtemp HOME (tests/fixtures/415/hub-fixtures.cjs). All text is synthetic.
@@ -296,21 +298,27 @@ async function callSiteLegs() {
     }
   });
 
-  await leg('C9 graph-catchup: session_start writes AGENTS.md, stop does not', () => {
+  await leg('C9 graph-catchup: no bound session writes no AGENTS.md; session_start for the bound room writes it', () => {
     const b = bornTop('c9');
     eq(b.ok, true, 'birth ok');
     stripHub(b.roomDir);
     const env = Object.assign({}, b.iso.env);
     delete env.MOS_NO_GRAPH_CATCHUP;
     const agents = path.join(b.roomDir, 'AGENTS.md');
-    const run = (trigger) => spawnSync(process.execPath, [RUNNER_PATH, '--cwd', b.roomDir, '--room', b.roomDir, '--trigger', trigger],
+    const run = (trigger, session) => spawnSync(process.execPath, [RUNNER_PATH, '--cwd', b.roomDir, '--room', b.roomDir]
+      .concat(session ? ['--session', session] : []).concat(['--trigger', trigger]),
       { cwd: b.iso.home, env, encoding: 'utf8', timeout: 120000 });
     const r1 = run('stop');
     eq(r1.status, 0, 'stop run exit: ' + r1.stderr);
-    check(!fs.existsSync(agents), 'the stop trigger wrote AGENTS.md');
+    check(!fs.existsSync(agents), 'the stop trigger wrote AGENTS.md without a session');
     const r2 = run('session_start');
     eq(r2.status, 0, 'session_start run exit: ' + r2.stderr);
-    check(fs.existsSync(agents), 'the session_start trigger did not write AGENTS.md; stderr: ' + r2.stderr);
+    check(!fs.existsSync(agents), 'the session_start trigger wrote AGENTS.md without a session');
+    const bound = require(path.join(ROOT, 'lib', 'core', 'session-binding.cjs')).addSessionRoom('c9-session', b.slug, { home: b.iso.roomsHome });
+    check(bound && bound.effective === true, 'binding: ' + JSON.stringify(bound));
+    const r3 = run('session_start', 'c9-session');
+    eq(r3.status, 0, 'session_start run exit: ' + r3.stderr);
+    check(fs.existsSync(agents), 'the session_start trigger did not write AGENTS.md for the bound room; stderr: ' + r3.stderr);
   });
 
   await leg('M1 (D-m10) a motj-shaped hand AGENTS.md of 6,705 bytes grows by the generated block', () => {

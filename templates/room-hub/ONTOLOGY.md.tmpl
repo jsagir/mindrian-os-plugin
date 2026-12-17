@@ -1,30 +1,57 @@
-# {{ROOM_NAME}}: ontology
-This file says what the words of this room mean and what kind of knowledge each record is, so an agent can tell a fact from an assumption and find the nest that owns a term. It defines; it holds no claims. The records themselves stay in the room's own stores; this file points to them.
+# {{ROOM_NAME}}: words and kinds of knowledge
+This file says what the words of this room mean and what kind of knowledge each record is. It defines; it holds no claims. The records stay in the room's own stores; this file points to them.
+{{GENERATED_LINE}}
 
 ## 1. Kinds of knowledge
-Every record starts proposed. Only a person confirms it, on a gate. Other review states: needs_evidence, superseded, rejected, stale, validated, invalidated.
-Checks are separate from review: unchecked, checked, disputed or inconclusive. Checked is not confirmed.
-"In this room" says only whether the kind is present: yes, none yet, or unknown (the room database could not be read).
+Review state says whether a person accepted a record:
+- proposed: new; nobody has accepted it yet. Every record starts here.
+- confirmed: a person accepted it on a gate card. Only a person can do this.
+- needs_evidence: a person approved it, but the room asks for a source first. It is not confirmed.
+- validated: a person accepted it with evidence. It counts as confirmed.
+- invalidated: it was validated and then shown wrong. Do not rely on it.
+- stale: it was confirmed but may be out of date. Check it before you rely on it.
+- superseded: a person replaced it with a newer record. Use the newer one.
+- rejected: it was turned down. Do not rely on it.
+Checking is separate from review: unchecked, checked, disputed (a check went against it) or inconclusive. A checked record is not confirmed.
+"In this room" says only whether the kind exists here: yes, none yet, or unknown (the room database could not be read).
 | Kind | What it is | States in plain words | Linked by | In this room |
 |---|---|---|---|---|
-| Claim | One atomic sentence the room holds | proposed until a person confirms it; a check is separate | SOURCED_FROM, SUPPORTS, EVIDENCES, CONTRADICTS, SUPERSEDES | {{KIND_CLAIM}} |
-| Fact | A claim of knowledge type fact or causal | a kind, not a truth: true only when confirmed | as for a claim | {{KIND_FACT}} |
-| Assumption | Something taken as true so work can go on | risky while it needs evidence; blocking when the goal rests on it unconfirmed | DEPENDS_ON, ASSUMES, SUPPORTS, INVALIDATES | {{KIND_ASSUMPTION}} |
+| Claim | One sentence the room holds | proposed until a person confirms it; a check is separate | SOURCED_FROM, SUPPORTS, EVIDENCES, CONTRADICTS, SUPERSEDES | {{KIND_CLAIM}} |
+| Fact | A claim about what is so, or about a cause | a kind, not a truth: true only when confirmed | as for a claim | {{KIND_FACT}} |
+| Assumption | Something taken as true so work can go on | risky while it needs evidence | DEPENDS_ON, ASSUMES, SUPPORTS, INVALIDATES | {{KIND_ASSUMPTION}} |
 | Bias | A known way this room's reasoning may go wrong | proposed until a person confirms it | CONCERNS, SOURCED_FROM | {{KIND_BIAS}} |
-| Job | The job the owner hires the room or a nest for | the goal is set or not set; a nest job is declared or not | SOURCED_FROM to the job, SHARES_JOB | {{KIND_JOB}} |
-| Decision | A choice a person made on a gate | made when the gate is answered | FILED_AS_DECISION, SOURCED_FROM, USES_FRAMEWORK | {{KIND_DECISION}} |
-| Assumption to change | An assumption someone has challenged and nobody has settled | open until a person keeps or replaces it on a gate | INVALIDATES or CONTRADICTS into the assumption | {{KIND_ASSUMPTION_TO_CHANGE}} |
-| Room term | A word this room uses, with its meaning and its home nest | proposed until a person confirms it; superseded points to the term to use | MAPS_TO_SECTION, PART_OF, SUPERSEDES | {{KIND_ROOM_TERM}} |
+| Job | What the owner wants done by the room or by a nest | the goal job is set or not; a nest job is declared or not | SOURCED_FROM, SHARES_JOB | {{KIND_JOB}} |
+| Decision | A choice a person made on a gate card | made when the card is answered | FILED_AS_DECISION, SOURCED_FROM, USES_FRAMEWORK | {{KIND_DECISION}} |
+| Assumption to change | An assumption someone challenged that nobody has settled | open until a person keeps or replaces it on a gate card | INVALIDATES or CONTRADICTS into the assumption | {{KIND_ASSUMPTION_TO_CHANGE}} |
+| Room term | A word this room uses, with its meaning and home nest | proposed until a person confirms it | MAPS_TO_SECTION, PART_OF, SUPERSEDES | {{KIND_ROOM_TERM}} |
 
-## 2. Room terms
-A proposed term may route, but say "proposed term" when you rely on it.
+## 2. Words used here
+- Room: this folder. It holds one venture or question, with its notes, claims and decisions.
+- Nest: one folder inside the room for one part of the work, for example market-analysis. Also called a section.
+- Sub-room: a smaller room inside this one, under sub-rooms/. Read its ROOM.md first, then its AGENTS.md if it has one.
+- Slug: the short folder name of a room or nest, in lower case with hyphens.
+- Stage: how far the work has gone, for example Pre-Opportunity or Investment, worked out from the nests and kept in STATE.md.
+- Governing question: the one question the whole room must answer.
+- Owner role: the owner's role as kept in USER.md. A new room starts with navigator unless the owner sets another.
+- Face: a short file at the top of a nest. BRIEF.md gives the next move, FEYNMAN.md explains the nest in plain words, CONTEXT.md says what the nest is for, BRAIN.md holds method advice from Theo.
+- MINTO.md: a summary that puts the main point first and the reasons under it.
+- Gate card: a question card on which a person chooses. It is the only way a record becomes confirmed.
+- Theo: the remote method library. It knows methods, not this room. Never send it room content.
+- Brain: the method tools whose names start with brain_. Theo answers them. They know methods, not this room. Never send them room content.
+- Job: what the owner wants done, for example "find the real problem". The goal job is the job of the whole room.
+- Link: a typed connection between two records, for example SUPPORTS. Section 4 lists the links this room uses.
+- room.db: the room's local database. Read it only through MindrianOS tools.
+
+## 3. Room terms
+A proposed term may guide you, but say "proposed term" when you rely on it.
 {{TERMS}}
 
-## 3. Relations this room records
-Types only, as found in the room. Undeclared means the type is outside the declared edge vocabulary.
+## 4. Links this room records
+Types only, as found in the room. Undeclared means the type is outside the declared list of link types.
 {{RELATIONS}}
+{{UNUSED_LINKS}}
 
-## 4. Jobs to nests
+## 5. Jobs to nests
 {{JOBS}}
 
-## 5. Owner notes
+## 6. Owner notes
