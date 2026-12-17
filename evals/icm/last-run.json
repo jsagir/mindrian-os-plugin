@@ -1,6 +1,6 @@
 {
-  "run_at": "2026-12-17T09:46:01.080Z",
-  "plugin_version": "2.0.0-beta.112",
+  "run_at": "2026-12-17T18:16:34.568Z",
+  "plugin_version": "2.0.0-beta.114",
   "rooms": [
     {
       "room": "alpha-room",
@@ -95,12 +95,12 @@
       "kind": "jev",
       "ok": null,
       "verdict": null,
-      "confidence": 0.36,
+      "confidence": 0.32,
       "probabilities": {
-        "0": 0.32,
-        "1": 0.68
+        "0": 0.34,
+        "1": 0.66
       },
-      "detail": "ABSTAIN: jev score confidence 0.36 is below the 0.5 floor (spread across levels, not a considered verdict)",
+      "detail": "ABSTAIN: jev score confidence 0.32 is below the 0.5 floor (spread across levels, not a considered verdict)",
       "room": "alpha-room"
     },
     {
@@ -122,7 +122,7 @@
       "verdict": "fail",
       "confidence": null,
       "probabilities": null,
-      "detail": "jev responded: fail (noul 0.33, no confidence -- Noul carries none)",
+      "detail": "jev responded: fail (noul 0.32, no confidence -- Noul carries none)",
       "room": "alpha-room"
     },
     {
@@ -153,12 +153,12 @@
       "kind": "jev",
       "ok": true,
       "verdict": "pass",
-      "confidence": 0.58,
+      "confidence": 0.62,
       "probabilities": {
-        "0": 0.21,
-        "1": 0.79
+        "0": 0.19,
+        "1": 0.81
       },
-      "detail": "jev responded: pass (score 0.79, confidence 0.58)",
+      "detail": "jev responded: pass (score 0.81, confidence 0.62)",
       "room": "alpha-room"
     },
     {
@@ -176,14 +176,14 @@
       "checklist": "entity-extractor",
       "item_id": "item-2-names-a-concept",
       "kind": "jev",
-      "ok": null,
-      "verdict": null,
-      "confidence": 0.34,
+      "ok": false,
+      "verdict": "fail",
+      "confidence": 0.52,
       "probabilities": {
-        "0": 0.67,
-        "1": 0.33
+        "0": 0.76,
+        "1": 0.24
       },
-      "detail": "ABSTAIN: jev score confidence 0.34 is below the 0.5 floor (spread across levels, not a considered verdict)",
+      "detail": "jev responded: fail (score 0.24, confidence 0.52)",
       "room": "alpha-room"
     },
     {
@@ -293,7 +293,7 @@
       "verdict": "fail",
       "confidence": null,
       "probabilities": null,
-      "detail": "jev responded: fail (noul 0.28, no confidence -- Noul carries none)",
+      "detail": "jev responded: fail (noul 0.32, no confidence -- Noul carries none)",
       "room": "gamma-room"
     },
     {
@@ -324,12 +324,12 @@
       "kind": "jev",
       "ok": true,
       "verdict": "pass",
-      "confidence": 0.68,
+      "confidence": 0.66,
       "probabilities": {
-        "0": 0.16,
-        "1": 0.84
+        "0": 0.17,
+        "1": 0.83
       },
-      "detail": "jev responded: pass (score 0.84, confidence 0.68)",
+      "detail": "jev responded: pass (score 0.83, confidence 0.66)",
       "room": "gamma-room"
     },
     {
@@ -349,12 +349,12 @@
       "kind": "jev",
       "ok": null,
       "verdict": null,
-      "confidence": 0.28,
+      "confidence": 0.24,
       "probabilities": {
-        "0": 0.64,
-        "1": 0.36
+        "0": 0.62,
+        "1": 0.38
       },
-      "detail": "ABSTAIN: jev score confidence 0.28 is below the 0.5 floor (spread across levels, not a considered verdict)",
+      "detail": "ABSTAIN: jev score confidence 0.24 is below the 0.5 floor (spread across levels, not a considered verdict)",
       "room": "gamma-room"
     }
   ],
