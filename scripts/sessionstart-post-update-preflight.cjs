@@ -290,12 +290,43 @@ function formatVerifyLine(label, local) {
     '). Nothing is blocked.' + tail;
 }
 
+// Phase 416 L3 (F2, R5): a warning clears when its check passes. The version is
+// unchanged, but the stored local record says a check failed: run the same local
+// tier again and rewrite only the local record (recordLocalCheck keeps wire, theo,
+// insight and eureka_optin). No probe. A pass is silent; a failure names only the
+// points that fail now; an inconclusive result is written and says nothing.
+function formatRecheckLine(local) {
+  const n = typeof local.failed_count === 'number' ? local.failed_count : (local.failed_points || []).length;
+  const names = (local.failed_points || []).slice(0, 4).join(', ');
+  return 'MindrianOS checked itself again: ' + n + ' local check' + (n === 1 ? ' needs' : 's need') +
+    ' attention' + (names ? ' (' + names + ')' : '') + '. Run /mos:doctor --fix.';
+}
+
+function runFailedRecheck(vs) {
+  let state = null;
+  try { state = vs.readVerifyState(); } catch (_) { state = null; }
+  const stored = state && state.local && typeof state.local === 'object' ? state.local : null;
+  if (!stored || stored.ok !== false || typeof vs.recordLocalCheck !== 'function') return emitEmpty();
+  const local = runLocalVerification();
+  vs.recordLocalCheck(local);
+  if (local.ok !== false) return emitEmpty();
+  const line = formatRecheckLine(local);
+  return emitEnvelope({
+    continue: true,
+    systemMessage: line,
+    hookSpecificOutput: {
+      hookEventName: 'SessionStart',
+      additionalContext: 'MindrianOS checked itself again because its last local check failed. Open your first reply with this one short line, in your own voice and in plain words, and add nothing else about it: "' + line + '"',
+    },
+  }, 0);
+}
+
 function runVersionChangeVerification() {
   const vs = loadVersionState();
   if (!vs) return emitEmpty();
   const registered = readRegisteredVersion();
   const change = vs.detectVersionChange(registered);
-  if (!change.changed) return emitEmpty();
+  if (!change.changed) return runFailedRecheck(vs);
 
   const local = runLocalVerification();
   vs.mergeVerifyState({

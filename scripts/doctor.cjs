@@ -4802,7 +4802,44 @@ async function classSEurekaSmoke(flags) {
 }
 
 // -- Output + exit finalizer (extracted Phase 127-02 to allow async injection)
+// Phase 416 L3 (F2, R5): after a --fix pass, run the session-start tier in
+// process and rewrite the local record of the session verify state, so a
+// warning from an older check clears when the check passes now. A throw is one
+// stderr line and never changes the exit code. Never runs under --dry-run.
+async function _recordLocalCheckAfterFix() {
+  try {
+    const home = process.env.HOME || process.env.USERPROFILE || HOME;
+    const prevProgress = process.env.MINDRIAN_ACCEPTANCE_PROGRESS;
+    process.env.MINDRIAN_ACCEPTANCE_PROGRESS = '0';
+    let r;
+    try {
+      r = await runAcceptance({ flagSessionStart: true, home: home, pluginRoot: PLUGIN_ROOT });
+    } finally {
+      if (prevProgress === undefined) delete process.env.MINDRIAN_ACCEPTANCE_PROGRESS;
+      else process.env.MINDRIAN_ACCEPTANCE_PROGRESS = prevProgress;
+    }
+    const vs = require(path.join(__dirname, '..', 'lib', 'core', 'session-verify-state.cjs'));
+    const failedPoints = Array.isArray(r.failed_points) ? r.failed_points.map(String) : [];
+    const failedCount = r.summary && typeof r.summary.failed === 'number' ? r.summary.failed : failedPoints.length;
+    vs.recordLocalCheck({
+      ok: failedCount === 0,
+      ran: true,
+      failed_count: failedCount,
+      failed_points: failedPoints,
+      total: r.summary && typeof r.summary.total === 'number' ? r.summary.total : (Array.isArray(r.points) ? r.points.length : 0),
+      mode: 'session-start',
+    });
+  } catch (err) {
+    try { process.stderr.write('doctor: the local check record was not rewritten (' + String((err && err.message) || err).slice(0, 160) + ')\n'); } catch (_e) { /* ignore */ }
+  }
+}
+
 function _finalizeAndExit(flags, report, classFlagsActive) {
+  if (flags.fix && !flags.dryRun && !flags._localCheckRecorded) {
+    flags._localCheckRecorded = true;
+    _recordLocalCheckAfterFix().then(function () { _finalizeAndExit(flags, report, classFlagsActive); });
+    return;
+  }
   // Output
   if (flags.json) {
     console.log(JSON.stringify(report, null, 2));
