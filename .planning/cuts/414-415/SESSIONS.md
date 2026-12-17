@@ -71,3 +71,10 @@ Dispatched 23:12: 415 lane (finish 13, then 14..18, main) | 414 lane (414-06 SUM
 - 414-08 done (23878a5af, 351d7d34f; summary 9907593ac). run-all-414 40/0 known 6. T1 302.5->212.5, T2 +499 -502, T1-T8 PASS.
 - 414 rebased onto 9907593ac (clean); run-all-414 40/0 known 6 on rebased head; main fast-forwarded to 777be7bd2; 414-VERIFICATION PASS (61a6be989). Branch and worktree kept for the orchestrator.
 - 2026-12-17 cut prep: work/414-hook-diet (777be7bd2) and work/412-close (d7cea321f) verified merged into main (git branch --merged); worktrees ~/dev/MindrianOS-Plugin-414 and -412 removed, branches deleted. .planning/.mindrian/last-cascade.json restored (post-write hook side-channel, gitignore line 55 says it stays ignored; committed once by accident in 329fe5495). ROADMAP 410 DEFERRED, 412 20/20, 413 PARKED, 414 8/8 with criteria; STATE position set to the cut.
+- 2026-12-17 ~07:40 goal check: 413 resumed on worktree ~/dev/MindrianOS-Plugin-413, branch work/413-one-route from ea2eeca4e (main frozen for cut). S1 recorded live e324e7a23. 410 still blocked on G0 (live Desktop render, human). Push/real-room/release owner-held.
+
+## 2026-12-17 Ubuntu session
+- Disk check PASS (rw, no I/O errors). 13 missing objects present; full read of 2596 unpushed objects exit 0.
+- Saved: C:\Users\jsagi\mos-rescue-2026-12-17\full.bundle (verified) + uncommitted/; backup remote rescue/main-2026-12-17, rescue/413-2026-12-17.
+- Joint checks started on ea2eeca4 (412, 414, 415, 366, 395, 408, 411, registry, doctor --acceptance, verify-release).
+- OWNER RULING: ship beta.112 as is. The stale room question fix ("full" reloads files without rebuilding; next-move job choice; room refresh after an accepted change) is the first work AFTER the release, not in the cut.
