@@ -32,7 +32,7 @@
 #
 # Phase 366 Plan 06 (EPV366-01). Hyphens only.
 
-RELEASE_GATE_SUITES=(tests/run-all-366.sh tests/run-all-395.sh tests/run-all-408.sh tests/run-all-411.sh tests/run-all-412.sh) # 2026-12-13: +408 (beta.107 shipped an old-build envelope change only 408 catches); 2026-12-14: +411 (Theo meaning search: the envelope reads lexical, hybrid and fallback answers); 2026-12-15: +412 (job key, tag leads, Theo layer, inert words leg)
+RELEASE_GATE_SUITES=(tests/run-all-366.sh tests/run-all-395.sh tests/run-all-408.sh tests/run-all-411.sh tests/run-all-412.sh tests/run-all-415.sh tests/run-all-416.sh) # 2026-12-13: +408 (beta.107 shipped an old-build envelope change only 408 catches); 2026-12-14: +411 (Theo meaning search: the envelope reads lexical, hybrid and fallback answers); 2026-12-15: +412 (job key, tag leads, Theo layer, inert words leg); 2026-12-17: +415 (its two reds showed only in the beta.113 joint run) and +416 (one room truth, room guides)
 
 # mos_suite_gate(plugin_dir, dry_run, no_check)
 mos_suite_gate() {

@@ -1,7 +1,20 @@
 ## [Unreleased] -- v2.0.0-beta.114 (in progress)
 
-### Added
-- 
+This release makes every screen agree on which room you are in, and makes the room guide files safe for any agent to follow.
+
+### Fixed
+- **One room, everywhere.** The side panel, the status line, session start, `/mos:status` and chat now all show the room this session is bound to. Before, three of them read other places, so a bound session could say "No room bound" or show another session's room. With no room bound, every screen says so in the same words and tells you how to pick one.
+- **Your room stays after `/clear`.** Clearing the talk gives the window a new session id. The room now goes along, and chat follows the new id.
+- **The update warning clears.** A failed check after an update is checked again at the next start and after `/mos:doctor --fix`, and the warning goes away when the check passes. The false alarm about the status line command is gone.
+- **Changed assumptions show up.** An assumption that a later record invalidates is now listed as "to change"; links without an extra label were skipped before.
+- **The research check names the true reason** when a plan is not ready, and two questions that only share everyday words are no longer called overlapping.
+- **Cleaner replies.** No terminal colour codes in the room state, no internal file paths in method text, and a checked claim no longer also says it was not checked.
+
+### Changed
+- **The room guide files (`AGENTS.md`, `ONTOLOGY.md`) are rewritten in plain words.** They point only to files that exist, explain every word and link type, say "you cannot check" instead of leaving a gap, and tell an agent never to answer a confirmation card for you. They refresh after every filing, not only when a room opens. Your own section in `AGENTS.md` is never edited.
+- **The next move follows the job you name first,** then the job of the section you are in, then the goal of the room. The move says which job it serves.
+- **Waiting room terms are offered** when you open a room.
+- **Release checks:** the receipt counts only web searches that really ran, the dry run names an out-of-date ruling eval, and the Phase 415 and 416 suites are part of the release gate.
 
 ## [2.0.0-beta.113] - 2026-12-17
 

@@ -115,13 +115,13 @@ function main() {
 
   // Static legs.
   const lib = fs.readFileSync(GATE_LIB, 'utf8');
-  assert.match(lib, /RELEASE_GATE_SUITES=\(tests\/run-all-366\.sh tests\/run-all-395\.sh tests\/run-all-408\.sh tests\/run-all-411\.sh tests\/run-all-412\.sh\)/, 'the default suite list is run-all-366, run-all-395, run-all-408, run-all-411 and run-all-412 (RCA 395-tests-after-beta93; 408 added 2026-12-13; 411 added 2026-12-14; 412 added 2026-12-15)');
+  assert.match(lib, /RELEASE_GATE_SUITES=\(tests\/run-all-366\.sh tests\/run-all-395\.sh tests\/run-all-408\.sh tests\/run-all-411\.sh tests\/run-all-412\.sh tests\/run-all-415\.sh tests\/run-all-416\.sh\)/, 'the default suite list is run-all-366, run-all-395, run-all-408, run-all-411, run-all-412, run-all-415 and run-all-416 (RCA 395-tests-after-beta93; 408 added 2026-12-13; 411 added 2026-12-14; 412 added 2026-12-15; 415 and 416 added 2026-12-17)');
   assert.strictEqual((lib.match(/\bexit /g) || []).length, 0, 'suite-gate.sh never terminates the caller shell');
   const snapLib = fs.readFileSync(SNAP_LIB, 'utf8');
   for (const [label, text] of [['suite-gate.sh', lib], ['canon-snapshot-gate.sh', snapLib]]) {
     assert.ok(!new RegExp('[' + String.fromCharCode(0x2013) + String.fromCharCode(0x2014) + ']').test(text), label + ' carries no em-dash or en-dash');
   }
-  ok('static: default list is run-all-366, run-all-395, run-all-408, run-all-411 and run-all-412, no exit in the lib, hyphens only');
+  ok('static: default list is run-all-366, run-all-395, run-all-408, run-all-411, run-all-412, run-all-415 and run-all-416, no exit in the lib, hyphens only');
 
   const rel = fs.readFileSync(RELEASE_SH, 'utf8');
   for (const libName of ['canon-snapshot-gate.sh', 'suite-gate.sh']) {

@@ -469,7 +469,8 @@ The instrument-before-steel milestone: canon entry 31 (Phase 180) welded the two
 | Status  | Phase / Component | Reference |
 |---------|-------------------|-----------|
 | shipped | ICM Layer 0 (ROOM.md per folder) | Canon decision 15 |
-| planned | Phase 415 room-agents-md-hub (AGENTS.md agent router, ONTOLOGY.md meaning router, generated with an owner hand block; ROOM.md stays Layer 0) | Canon Appendix B paragraph "Room hub files (Phase 415)" |
+| shipped | Phase 415 room-agents-md-hub (AGENTS.md agent router, ONTOLOGY.md meaning router, generated with an owner hand block; ROOM.md stays Layer 0) | Canon Appendix B paragraph "Room hub files (Phase 415)" |
+| shipped | Phase 416 after-113-one-room-truth-and-honest-guides (canon_parts [3, 7, 8, 9, 11, 12]): every surface reads the session binding through lib/core/session-room-truth.cjs; room guide files point only to what exists and refresh on write; no new Theo call, no new confirm site | `.planning/phases/416-after-113-one-room-truth-and-honest-guides/` |
 
 ### Appendix C - Glossary
 
