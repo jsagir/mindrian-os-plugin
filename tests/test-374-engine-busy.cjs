@@ -97,7 +97,10 @@ const MARK = 'PLANTB-4c19';
 // job tools are unchanged. Now: 39567 desc bytes, 55110 schema bytes, 94677 total.
 // Phase 415 plan 13 (2026-12-16): the new bias_propose tool (77 -> 78 tools, atomic 68 -> 69); the five job tools are
 // unchanged. Now: 39901 desc bytes, 56100 schema bytes, 96001 total.
-const BASELINE_BUDGET_LINE = 'budget: 78 tools, 39901 desc bytes, 56100 schema bytes, 96001 total, ~24000 approx tokens (router 9 / atomic 69)';
+// beta.112 joint checks (2026-12-17): the context_assemble, room_bind and bias_propose descriptions were shortened to
+// bring the 374 D7 growth back under its 11555 cap; schemas and the five job tools are unchanged. Now: 39220 desc bytes,
+// 56100 schema bytes, 95320 total.
+const BASELINE_BUDGET_LINE = 'budget: 78 tools, 39220 desc bytes, 56100 schema bytes, 95320 total, ~23830 approx tokens (router 9 / atomic 69)';
 
 let failed = 0;
 // The check helper: run one arm, print one line. An arm may throw { skip: reason } to print a skip line.

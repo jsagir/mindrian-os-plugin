@@ -245,18 +245,24 @@ function scanConfirmCallSites() {
 
 // Measured with scanConfirmCallSites at the start of Phase 408 plan 02 Task 3 (HEAD 6817c327d).
 // A new or removed call site fails D3-6 with the file name: review the new route first.
+// Re-pinned 2026-12-17 (beta.112 joint checks): Phase 415 added three human-gated routes, reviewed:
+// assumption-change.cjs (415-15, promoteNodeStatus after the owner's keep-or-replace gate answer),
+// term-batch.cjs (415-17, confirmNode on the owner's term_batch card answer) and gate.cjs +1
+// (415-14, confirmNode of a bias on the owner's general card). Each confirms only on a gate answer.
 const PINNED_CONFIRM_CALL_SITES = Object.freeze({
   'lib/core/eureka/qualify-opportunity.cjs': 1,
   'lib/core/futures/orchestrator.cjs': 1,
   'lib/core/lens-engine.cjs': 1,
   'lib/core/navigation/confirm-node.cjs': 3,
+  'lib/core/navigation/assumption-change.cjs': 1,
   'lib/core/navigation/decision-audit.cjs': 1,
   'lib/core/navigation/room-birth.cjs': 1,
+  'lib/core/navigation/term-batch.cjs': 1,
   'lib/core/navigation/transitions.cjs': 1,
   'lib/core/sensors/sensor-expert-skill.cjs': 1,
   'lib/core/strategy/goal-gate.cjs': 1,
   'lib/core/temporal/supersession.cjs': 1,
-  'lib/mcp/tools/gate.cjs': 3,
+  'lib/mcp/tools/gate.cjs': 4,
   'lib/workflow/memory-governance-closer.cjs': 1,
   'lib/workflow/selector-decisions.cjs': 1,
 });
