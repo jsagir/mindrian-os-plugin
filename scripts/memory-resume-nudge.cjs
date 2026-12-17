@@ -122,18 +122,21 @@ function backfillFromWithinSession(acrossSession) {
   } catch (_) { /* graceful */ }
 }
 
-function getCurrentRoomSlug() {
+// Phase 416 lane L1 (ruling R1, design 3.4): the room THIS session is bound to, through the one shared reader
+// (lib/core/session-room-truth.cjs). Never registry.active. The session id comes from the hook stdin (the
+// coordinator sets MINDRIAN_HOOK_SESSION_ID) or the Claude Code env. Unbound returns null: no room.
+function sessionRoomTruth() {
   try {
-    const home = process.env.MINDRIAN_ROOMS_HOME || path.join(os.homedir(), 'MindrianRooms');
-    const regPath = path.join(home, '.rooms', 'registry.json');
-    if (!fs.existsSync(regPath)) return null;
-    const reg = JSON.parse(fs.readFileSync(regPath, 'utf8'));
-    if (!reg) return null;
-    // Two conventions: across-session uses `active`, jtbd-update uses `active_room`.
-    if (typeof reg.active === 'string' && reg.active) return reg.active;
-    if (typeof reg.active_room === 'string' && reg.active_room) return reg.active_room;
-    return null;
-  } catch (_) { return null; }
+    const truthMod = require('../lib/core/session-room-truth.cjs');
+    return truthMod.readSessionRoomTruth({
+      sessionId: process.env.MINDRIAN_HOOK_SESSION_ID || process.env.CLAUDE_CODE_SESSION_ID,
+    });
+  } catch (_) { return { bound: false }; }
+}
+
+function getCurrentRoomSlug() {
+  const truth = sessionRoomTruth();
+  return truth && truth.bound ? truth.slug : null;
 }
 
 // ----- Phase 121.5-00 contributor surface -----
@@ -157,8 +160,9 @@ function contribute() {
     // over memory-resume's priority 4 when both are eligible (single-nudge-per-
     // session discipline enforced by the early return).
     try {
-      const { resolveActiveRoom } = require('../lib/core/resolve-active-room.cjs');
-      const active = resolveActiveRoom();
+      // Phase 416 lane L1: the session's own room; unbound means no room, so no first-touch nudge.
+      const truth = sessionRoomTruth();
+      const active = (truth && truth.bound && truth.dir) ? { abs_path: truth.dir } : null;
       if (active && active.abs_path) {
         const jtbdStatePath = path.join(active.abs_path, '.mindrian', 'jtbd-state.json');
         const roomMdPath = path.join(active.abs_path, 'ROOM.md');

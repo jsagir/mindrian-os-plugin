@@ -27,9 +27,13 @@ const SCRIPT = path.join(REPO_ROOT, 'scripts', 'context-monitor');
 function makeRoom() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), '106-02-'));
   fs.mkdirSync(path.join(tmp, '.mindrian'), { recursive: true });
-  // Legacy room marker so context-monitor resolves roomDir = <tmp>/room
   fs.mkdirSync(path.join(tmp, 'room'), { recursive: true });
   fs.writeFileSync(path.join(tmp, 'STATE.md'), '---\nphase: test\n---\n');
+  // Phase 416 lane L1: the status line shows the room this session is bound to. <tmp> is the rooms home,
+  // its registry lists <tmp>/room as the room "room", and the session sess-d02 is bound to it.
+  fs.mkdirSync(path.join(tmp, '.rooms', 'sessions'), { recursive: true });
+  fs.writeFileSync(path.join(tmp, '.rooms', 'registry.json'), JSON.stringify({ active: 'room', rooms: { room: { path: 'room', name: 'room' } } }));
+  fs.writeFileSync(path.join(tmp, '.rooms', 'sessions', 'sess-d02.json'), JSON.stringify({ bound: ['room'], primary: 'room', sticky: false }));
   return tmp;
 }
 
@@ -80,7 +84,7 @@ function runMonitor(roomDir, payloadObj) {
   return spawnSync('node', [SCRIPT], {
     input: JSON.stringify(payloadObj),
     cwd: roomDir,
-    env: { ...process.env, HOME: roomDir, USERPROFILE: roomDir },
+    env: { ...process.env, HOME: roomDir, USERPROFILE: roomDir, MINDRIAN_ROOMS_HOME: roomDir, MOS_SESSION_VERIFY_HOME: path.join(roomDir, 'verify') },
     encoding: 'utf8',
   });
 }
@@ -89,6 +93,7 @@ function rmTmp(t) { fs.rmSync(t, { recursive: true, force: true }); }
 
 function payload(usedPct) {
   return {
+    session_id: 'sess-d02',
     model: { display_name: 'Sonnet' },
     workspace: { current_dir: '/tmp' },
     context_window: {

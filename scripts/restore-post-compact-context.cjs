@@ -265,14 +265,17 @@ if (require.main === module) {
 // forensicRename happens BEFORE composing the fragment so a subsequent retry
 // cannot re-inject the same context.
 
-// Phase 386-10 (B9): the coordinator resolves the room through the shared
-// resolver (lib/core/resolve-active-room.cjs), the one slug -> directory
-// derivation. last_opened comes from the legacy registry reader when it
-// names the same directory, so the D-04b freshness check keeps its signal.
+// Phase 386-10 (B9), Phase 416 lane L1 (ruling R1, design 3.4): the coordinator restores only the room THIS
+// session is bound to, read through the one shared reader (lib/core/session-room-truth.cjs). Never
+// registry.active. Unbound means no room, so no restore. last_opened comes from the legacy registry reader
+// when it names the same directory, so the D-04b freshness check keeps its signal.
 function resolveContributeRoom() {
   let r = null;
   try {
-    r = require(path.join(__dirname, '..', 'lib', 'core', 'resolve-active-room.cjs')).resolveActiveRoom();
+    const truth = require(path.join(__dirname, '..', 'lib', 'core', 'session-room-truth.cjs')).readSessionRoomTruth({
+      sessionId: process.env.MINDRIAN_HOOK_SESSION_ID || process.env.CLAUDE_CODE_SESSION_ID,
+    });
+    r = (truth && truth.bound && truth.dir) ? { slug: truth.slug, abs_path: truth.dir } : null;
   } catch (_) { r = null; }
   if (!r || !r.abs_path) return null;
   let lastOpened = null;
@@ -339,6 +342,7 @@ module.exports = {
   isFreshComparedToRegistry,
   forensicRename,
   buildTripleContextBlock,
+  resolveContributeRoom,
   main,
   contribute,
 };

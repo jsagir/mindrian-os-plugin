@@ -87,14 +87,25 @@ try {
   navigation = require(path.join(__dirname, '..', 'lib', 'core',
     'navigation.cjs'));
 } catch (_e) { /* graceful fallback; emitSpineRead becomes a no-op */ }
-// 261108-ekl: resolve-active-room.cjs is the ONE registry reader (Canon Part 7).
-// resolveRoomRoot calls it after the explicit marker walk. A load failure
-// drops the registry leg and leaves the older passes in place.
-let activeRoomResolver = null;
+// Phase 416 lane L1 (ruling R1, design 3.4): session-room-truth.cjs is the ONE reader of the room THIS
+// session is bound to. resolveRoomRoot asks it first. registry.active is never read. A load failure drops
+// the session leg and leaves the folder passes in place.
+let sessionRoomTruth = null;
 try {
-  activeRoomResolver = require(path.join(__dirname, '..', 'lib', 'core',
-    'resolve-active-room.cjs'));
-} catch (_e) { /* graceful fallback; the registry leg becomes a no-op */ }
+  sessionRoomTruth = require(path.join(__dirname, '..', 'lib', 'core',
+    'session-room-truth.cjs'));
+} catch (_e) { /* graceful fallback; the session leg becomes a no-op */ }
+
+// Phase 416 lane L1: the words for an unbound session (design 0.7), from the one shared module.
+const NO_ROOM_WORDS = (sessionRoomTruth && sessionRoomTruth.NO_ROOM_WORDS) || 'No room is bound to this session.';
+function noRoomLine() {
+  let hint = '';
+  try { hint = sessionRoomTruth ? sessionRoomTruth.bindHint() : ''; } catch (_e) { hint = ''; }
+  return hint ? NO_ROOM_WORDS + ' ' + hint : NO_ROOM_WORDS;
+}
+function folderRoomLine(dir) {
+  return NO_ROOM_WORDS + ' Showing ' + path.basename(dir) + ', the room of this folder.';
+}
 
 // ---------- Argument parsing ----------
 
@@ -118,17 +129,15 @@ function parseArgs(argv) {
  * resolveRoomRoot(cwd)
  *
  * Resolution order (first hit wins):
- *   1. Explicit marker walk: walk from cwd up 6 levels for a `.room-root`
- *      sentinel file, or a directory with ROOM.md plus at least one subdir
- *      that also has ROOM.md (the 2-level room layout). A marker wins
- *      because the folder you stand in is the room you mean.
- *   2. Registry active room: resolveActiveRoom() from
- *      lib/core/resolve-active-room.cjs (the one registry reader). It beats
- *      a cwd guess, so a folder that is not a room still reports the room
- *      you made active.
+ *   1. Session room (Phase 416 L1, ruling R1): the room THIS session is bound
+ *      to, from lib/core/session-room-truth.cjs with the hook session id
+ *      (MINDRIAN_HOOK_SESSION_ID) or CLAUDE_CODE_SESSION_ID. The status line
+ *      and /mos:status show the same room. registry.active is never read.
+ *   2. Explicit marker walk (unbound session only): walk from cwd up 6 levels
+ *      for a `.room-root` sentinel file, or a directory with ROOM.md plus at
+ *      least one subdir that also has ROOM.md (the 2-level room layout).
  *   3. Legacy `room/` subdir walk: a `room/` folder at any hop that looks
- *      like a room. It loses to the registry (same order as
- *      scripts/resolve-room: registry before the legacy fallback).
+ *      like a room.
  *   4. Fixture pass: the starting cwd only, when any subdir has ROOM.md.
  *      Kept for the test-fixture layout.
  *
@@ -136,7 +145,30 @@ function parseArgs(argv) {
  * throws. Never queries outside the filesystem (no network, no Brain).
  */
 function resolveRoomRoot(cwd) {
+  const info = resolveRoomRootInfo(cwd);
+  return info ? info.dir : null;
+}
+
+// Phase 416 lane L1: the room and where it came from. source 'session' is the binding; source 'folder' is
+// a labelled fallback for an unbound session (the caller must say it is not a binding).
+function resolveRoomRootInfo(cwd) {
   if (!cwd) return null;
+  try {
+    if (sessionRoomTruth && typeof sessionRoomTruth.readSessionRoomTruth === 'function') {
+      const truth = sessionRoomTruth.readSessionRoomTruth({
+        sessionId: process.env.MINDRIAN_HOOK_SESSION_ID || process.env.CLAUDE_CODE_SESSION_ID,
+      });
+      if (truth && truth.bound && typeof truth.dir === 'string' && truth.dir.length > 0) {
+        return { dir: truth.dir, source: 'session' };
+      }
+    }
+  } catch (_e) { /* fall through to the folder passes */ }
+  const dir = resolveFolderRoom(cwd);
+  return dir ? { dir: dir, source: 'folder' } : null;
+}
+
+// The folder passes, for an unbound session only.
+function resolveFolderRoom(cwd) {
 
   // Walk A: walk UP from cwd looking for an EXPLICIT room marker.
   // Explicit markers: .room-root sentinel OR ROOM.md with at least one
@@ -165,16 +197,6 @@ function resolveRoomRoot(cwd) {
     if (parent === dir) break;
     dir = parent;
   }
-
-  // Registry leg: the active room from the shared resolver.
-  try {
-    if (activeRoomResolver && typeof activeRoomResolver.resolveActiveRoom === 'function') {
-      const active = activeRoomResolver.resolveActiveRoom();
-      if (active && typeof active.abs_path === 'string' && active.abs_path.length > 0) {
-        return active.abs_path;
-      }
-    }
-  } catch (_e) { /* fall through to the older passes */ }
 
   // Walk B: legacy room/ subdir at any hop that itself looks like a room.
   dir = cwd;
@@ -503,16 +525,22 @@ function formatSectionDetail(section, triple) {
 function renderStatus(opts) {
   const o = opts || {};
   const cwd = o.cwd || process.cwd();
-  const roomRoot = resolveRoomRoot(cwd);
-
-  if (!roomRoot) {
-    return 'no active room; /mos:rooms to list available rooms';
-  }
+  const info = resolveRoomRootInfo(cwd);
+  if (!info) return noRoomLine();
+  const roomRoot = info.dir;
 
   const sections = enumerateSections(roomRoot);
   if (sections.length === 0) {
-    return 'no active room; /mos:rooms to list available rooms';
+    return info.source === 'folder' ? noRoomLine() : 'no active room; /mos:rooms to list available rooms';
   }
+  // A folder room is a labelled fallback, never shown as if it were the binding.
+  if (info.source === 'folder') {
+    return folderRoomLine(roomRoot) + '\n' + renderRoom(roomRoot, sections, o);
+  }
+  return renderRoom(roomRoot, sections, o);
+}
+
+function renderRoom(roomRoot, sections, o) {
 
   const roomSlug = path.basename(roomRoot);
 
@@ -668,9 +696,10 @@ function main() {
   const args = parseArgs(process.argv);
   if (args.checks) {
     try {
-      const roomDir = resolveRoomRoot(process.cwd());
-      process.stdout.write((roomDir ? renderChecks(roomDir)
-        : 'no active room; /mos:rooms to list available rooms') + '\n');
+      const info = resolveRoomRootInfo(process.cwd());
+      const body = !info ? noRoomLine()
+        : (info.source === 'folder' ? folderRoomLine(info.dir) + '\n' + renderChecks(info.dir) : renderChecks(info.dir));
+      process.stdout.write(body + '\n');
     } catch (_e) {
       process.stdout.write('The checking picture could not be read right now.\n');
     }
@@ -694,7 +723,7 @@ function main() {
     process.exit(0);
   } catch (e) {
     // Last-resort graceful fallback. Never crash /mos:status.
-    process.stdout.write('no active room; /mos:rooms to list available rooms\n');
+    process.stdout.write(NO_ROOM_WORDS + '\n');
     process.exit(0);
   }
 }
@@ -706,6 +735,7 @@ if (require.main === module) {
 module.exports = {
   renderStatus: renderStatus,
   resolveRoomRoot: resolveRoomRoot,
+  resolveRoomRootInfo: resolveRoomRootInfo,
   enumerateSections: enumerateSections,
   formatRow: formatRow,
   formatSummary: formatSummary,

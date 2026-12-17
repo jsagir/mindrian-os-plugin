@@ -455,6 +455,20 @@ function getBridgeFile(roomDir) {
 // shape from a state object; this script collects the state from local
 // sources (STATE.md, room/, ~/.mindrian/update-check.json, bridge files)
 // and delegates rendering to the renderer module.
+// Phase 416 lane L1: the venture_name of a room STATE.md frontmatter, or '' when absent. Never throws.
+function readVentureName(roomDir) {
+  try {
+    const text = fs.readFileSync(path.join(roomDir, 'STATE.md'), 'utf8');
+    const m = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
+    if (!m) return '';
+    const v = /^\s*venture_name:\s*(.+?)\s*$/m.exec(m[1]);
+    if (!v) return '';
+    return String(v[1]).trim().replace(/^["']|["']$/g, '').replace(/[\x00-\x1f\x7f]/g, '').slice(0, 80);
+  } catch (_e) {
+    return '';
+  }
+}
+
 const twoRowRenderer = require('../lib/statusline/two-row-renderer.cjs');
 const versionResolver = require('../lib/statusline/version-resolver.cjs');
 
@@ -658,55 +672,29 @@ process.stdin.on('end', () => {
       who: (data.agent && typeof data.agent.name === 'string' && !/larry/i.test(data.agent.name)) ? 'claude' : 'larry',
       agent_label: (data.agent && typeof data.agent.name === 'string' && !/larry/i.test(data.agent.name)) ? data.agent.name : '',
     };
-    // Resolve room path: try registry first, fall back to room/
+    // Phase 416 lane L1 (ruling R1, design 3.1): the room is the one THIS session is bound to, read through
+    // lib/core/session-room-truth.cjs. Never registry.active, never a STATE.md current_room in the working
+    // folder (that read showed "mindrianOS" for a session bound to another room). Bound: the room folder and
+    // its STATE.md venture_name, else the slug. Unbound: no room folder, the name "no room", no section crumb.
     let roomDir = '';
-    const registryPath = path.join(dir, '.rooms', 'registry.json');
-    if (fs.existsSync(registryPath)) {
-      try {
-        const reg = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
-        if (reg.active && reg.rooms[reg.active]) {
-          const resolved = path.resolve(dir, reg.rooms[reg.active].path);
-          if (fs.existsSync(resolved)) roomDir = resolved;
-        }
-      } catch (e) {}
-    }
-    if (!roomDir) {
-      const legacy = path.join(dir, 'room');
-      if (fs.existsSync(legacy)) roomDir = legacy;
-    }
-
-    // Phase 94-01: STATE.md frontmatter current_room is the canonical
-    // active-room source. Statusline is a derived read-only view.
-    // Lawrence Aronhime (2026-04-28) hit "look at the bottom. It still
-    // says core power" 4x in 38 minutes because the prior implementation
-    // derived roomName from a stale source. getCurrentRoom() reads
-    // STATE.md per invocation -- no caching across calls -- so /mos:rooms
-    // switches propagate on the next prompt cycle's natural re-render.
     let roomName = '';
-    if (folderMemory && typeof folderMemory.getCurrentRoom === 'function') {
-      try {
-        const cr = folderMemory.getCurrentRoom(dir);
-        if (cr && typeof cr.slug === 'string' && cr.slug.length > 0) {
-          roomName = cr.slug;
-        }
-      } catch (_e) { /* graceful fallback */ }
+    try {
+      const truthMod = require('../lib/core/session-room-truth.cjs');
+      const truth = truthMod.readSessionRoomTruth({ sessionId: cueSessionId });
+      if (truth && truth.bound && truth.dir) {
+        roomDir = truth.dir;
+        roomName = readVentureName(truth.dir) || truth.slug;
+      } else {
+        roomName = truthMod.NO_ROOM_SHORT;
+      }
+    } catch (_e) {
+      roomName = 'no room';
     }
-
-    // Fallback chain when STATE.md current_room absent:
-    //   1. Registry rooms[active].name (legacy display name)
-    //   2. Workspace dir basename
-    if (!roomName && fs.existsSync(registryPath)) {
-      try {
-        const reg = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
-        if (reg.active && reg.rooms[reg.active]) {
-          roomName = reg.rooms[reg.active].name || reg.active;
-        }
-      } catch (e) {}
-    }
+    // The degraded two-row fallback reads rowState.room too, so it says the same room or "no room".
+    rowState.room = roomName;
 
     if (roomDir) {
       try {
-        if (!roomName) roomName = path.basename(dir);
         // Phase 121.5-03: stamp room name into the two-row state.
         rowState.room = roomName;
 
@@ -909,7 +897,7 @@ process.stdin.on('end', () => {
     // (📊 / 🎯 / ⚙️ / compaction-imminent) byte-identical. The cockpit line is
     // additive and defensive: on any failure buildCockpitLine returns '' and the
     // statusline degrades to exactly the pre-187 two-row output.
-    const cockpitLine = buildCockpitLine(rowState, rowState.room, ctxPct);
+    const cockpitLine = buildCockpitLine(rowState, rowState.room || roomName, ctxPct);
 
     let twoRow;
     if (rowState.room || roomInfo) {
@@ -956,14 +944,14 @@ process.stdin.on('end', () => {
   } catch (e) {
     // Phase 187 -- graceful fallback: NEVER blank the statusline, even on
     // malformed stdin. Emit a minimal safe navigator cockpit line (the renderer
-    // itself never throws and degrades to '⬡ MindrianOS' on bad input).
+    // itself never throws and degrades to '⬡ no room' on bad input, Phase 416 L1).
     try {
       if (cockpitRenderer && typeof cockpitRenderer.renderCockpit === 'function') {
         process.stdout.write(cockpitRenderer.renderCockpit({}));
       }
     } catch (_e2) {
       // Absolute last resort: still never blank.
-      try { process.stdout.write('⬡ MindrianOS'); } catch (_e3) { /* give up safely */ }
+      try { process.stdout.write('⬡ no room'); } catch (_e3) { /* give up safely */ }
     }
   }
 });

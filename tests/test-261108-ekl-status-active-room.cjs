@@ -1,14 +1,20 @@
-// 261108-ekl task 1: /mos:status resolves the registry active room after the explicit marker walk.
+// 261108-ekl task 1, revised by Phase 416 lane L1 (ruling R1): /mos:status shows the room THIS session is
+// bound to. registry.active is never read. An unbound session gets the folder room only as a labelled
+// fallback ("No room is bound to this session. Showing <slug>, the room of this folder."), else the no-room
+// words plus the bind hint.
 //
 // Legs:
-//   S1  cwd is not a room, registry names fixture-active: output names fixture-active.
-//   S2  cwd holds the legacy room/ layout, registry exists: registry wins over the legacy folder.
-//   S2b same legacy cwd, no registry: the legacy fallback still answers "room: room".
-//   S3  cwd has a .room-root file, registry names another room: the explicit marker wins.
-//   S4  no registry, cwd holds sections with ROOM.md and no root ROOM.md: the fixture pass answers.
-//   S5  no registry, empty cwd: "no active room", exit 0.
-//   S6  S1 with every CLAUDE_* env key removed (Tri-Polar: no CLI-only env var).
-//   S7  source check: requires resolve-active-room.cjs, holds no second registry reader.
+//   S1  unbound, cwd is not a room, registry active fixture-active: no-room words plus the bind hint; the
+//       registry room is never shown as the room.
+//   S1b session bound to fixture-active, cwd is not a room: names fixture-active, no no-room words.
+//   S2  unbound, legacy room/ layout, registry exists: the folder room "room", labelled.
+//   S2b same legacy cwd, no registry: the same labelled folder room.
+//   S3  unbound, cwd has a .room-root, registry names another room: marker-room, labelled.
+//   S3b session bound to fixture-active, cwd is marker-room: the binding wins, no folder label.
+//   S4  no registry, cwd holds sections with ROOM.md: the cwd room, labelled.
+//   S5  no registry, empty cwd: the no-room words only, exit 0.
+//   S6  S1b with every CLAUDE_* env key removed (the hook session id alone carries the session).
+//   S7  source check: requires session-room-truth.cjs, not resolve-active-room.cjs; no registry reader.
 // CJS, Node built-ins only. Hermetic: no network. Hyphens only.
 'use strict';
 
@@ -55,9 +61,18 @@ function writeRegistry(roomsHome, slug, absPath) {
 }
 
 const HOME = mk('home');
+const NO_ROOM = 'No room is bound to this session.';
+function bindSession(roomsHome, sessionId, slug) {
+  const d = path.join(roomsHome, '.rooms', 'sessions');
+  fs.mkdirSync(d, { recursive: true });
+  fs.writeFileSync(path.join(d, sessionId + '.json'), JSON.stringify({ bound: [slug], primary: slug, sticky: false }));
+}
+function firstLine(r) { return r.out.split('\n')[0]; }
 function run(cwd, roomsHome, opts) {
   const o = opts || {};
   let env = Object.assign({}, process.env);
+  delete env.CLAUDE_CODE_SESSION_ID;
+  env.MINDRIAN_HOOK_SESSION_ID = o.session || '';
   if (o.stripClaude) {
     for (const k of Object.keys(env)) { if (k.indexOf('CLAUDE_') === 0) delete env[k]; }
   } else {
@@ -77,30 +92,44 @@ try {
   writeRegistry(regHome, 'fixture-active', activeRoom);
   const emptyHome = mk('rooms-home-empty');
 
-  say('S1 not a room, registry active');
-  const s1cwd = mk('s1-empty');
-  const s1 = run(s1cwd, regHome);
-  check(s1.out.indexOf('room: fixture-active') !== -1, 'S1 names fixture-active (got: ' + s1.out.split('\n')[0] + ')');
+  bindSession(regHome, 'sess-ekl', 'fixture-active');
 
-  say('S2 legacy room/ layout, registry wins');
+  say('S1 unbound, not a room, registry active');
+  const s1 = run(mk('s1-empty'), regHome);
+  check(firstLine(s1) === NO_ROOM + ' Your room list has one room: fixture-active. Run /mos:rooms or call room_bind to bind it.',
+    'S1 no-room words plus the bind hint (got: ' + firstLine(s1) + ')');
+  check(s1.out.indexOf('-- room: fixture-active') === -1, 'S1 never shows the registry room as the room (got: ' + JSON.stringify(s1.out.slice(0, 200)) + ')');
+
+  say('S1b bound session, not a room');
+  const s1b = run(mk('s1b-empty'), regHome, { session: 'sess-ekl' });
+  check(s1b.out.indexOf('room: fixture-active') !== -1, 'S1b names fixture-active (got: ' + firstLine(s1b) + ')');
+  check(s1b.out.indexOf(NO_ROOM) === -1, 'S1b has no no-room words');
+
+  say('S2 unbound, legacy room/ layout, registry exists');
   const s2cwd = mk('s2-legacy');
   const legacy = path.join(s2cwd, 'room', 'market-analysis');
   fs.mkdirSync(legacy, { recursive: true });
   roomMd(legacy, 'market-analysis');
   const s2 = run(s2cwd, regHome);
-  check(s2.out.indexOf('room: fixture-active') !== -1, 'S2 names fixture-active (got: ' + s2.out.split('\n')[0] + ')');
-  check(s2.out.indexOf('room: room') === -1, 'S2 does not name the legacy folder');
+  check(firstLine(s2) === NO_ROOM + ' Showing room, the room of this folder.', 'S2 labelled folder room (got: ' + firstLine(s2) + ')');
+  check(s2.out.indexOf('room: room') !== -1, 'S2 shows the folder room');
+  check(s2.out.indexOf('-- room: fixture-active') === -1, 'S2 never shows the registry room');
 
   say('S2b legacy room/ layout, no registry');
   const s2b = run(s2cwd, emptyHome);
-  check(s2b.out.indexOf('room: room') !== -1, 'S2b legacy fallback names "room" (got: ' + s2b.out.split('\n')[0] + ')');
+  check(firstLine(s2b) === NO_ROOM + ' Showing room, the room of this folder.', 'S2b labelled folder room (got: ' + firstLine(s2b) + ')');
 
-  say('S3 explicit .room-root beats the registry');
+  say('S3 unbound, explicit .room-root');
   const s3cwd = mkFixtureRoom('fixtures/marker-room');
   fs.writeFileSync(path.join(s3cwd, '.room-root'), '', 'utf8');
   const s3 = run(s3cwd, regHome);
-  check(s3.out.indexOf('room: marker-room') !== -1, 'S3 names marker-room (got: ' + s3.out.split('\n')[0] + ')');
-  check(s3.out.indexOf('fixture-active') === -1, 'S3 does not name fixture-active');
+  check(firstLine(s3) === NO_ROOM + ' Showing marker-room, the room of this folder.', 'S3 labelled marker-room (got: ' + firstLine(s3) + ')');
+  check(s3.out.indexOf('room: marker-room') !== -1, 'S3 shows marker-room');
+  check(s3.out.indexOf('-- room: fixture-active') === -1, 'S3 does not name fixture-active');
+
+  say('S3b bound session in a marker folder: the binding wins');
+  const s3b = run(s3cwd, regHome, { session: 'sess-ekl' });
+  check(s3b.out.indexOf('room: fixture-active') !== -1 && s3b.out.indexOf(NO_ROOM) === -1, 'S3b names fixture-active, no label (got: ' + firstLine(s3b) + ')');
 
   say('S4 no registry, fixture cwd layout');
   const s4cwd = mk('s4-fixture');
@@ -108,21 +137,21 @@ try {
   fs.mkdirSync(s4sec, { recursive: true });
   roomMd(s4sec, 'market-analysis');
   const s4 = run(s4cwd, emptyHome);
-  check(s4.out.indexOf('room: ' + path.basename(s4cwd)) !== -1, 'S4 names the cwd basename (got: ' + s4.out.split('\n')[0] + ')');
+  check(firstLine(s4) === NO_ROOM + ' Showing ' + path.basename(s4cwd) + ', the room of this folder.', 'S4 labelled cwd room (got: ' + firstLine(s4) + ')');
 
   say('S5 no registry, empty cwd');
-  const s5cwd = mk('s5-empty');
-  const s5 = run(s5cwd, emptyHome);
-  check(s5.out.indexOf('no active room') !== -1, 'S5 prints "no active room"');
+  const s5 = run(mk('s5-empty'), emptyHome);
+  check(firstLine(s5) === NO_ROOM, 'S5 prints only the no-room words (got: ' + firstLine(s5) + ')');
   check(s5.code === 0, 'S5 exits 0');
 
   say('S6 no CLAUDE_* env var');
-  const s6 = run(mk('s6-empty'), regHome, { stripClaude: true });
-  check(s6.out.indexOf('room: fixture-active') !== -1, 'S6 names fixture-active (got: ' + s6.out.split('\n')[0] + ')');
+  const s6 = run(mk('s6-empty'), regHome, { stripClaude: true, session: 'sess-ekl' });
+  check(s6.out.indexOf('room: fixture-active') !== -1, 'S6 names fixture-active (got: ' + firstLine(s6) + ')');
 
   say('S7 source shape');
   const src = fs.readFileSync(STATUS, 'utf8');
-  check(/resolve-active-room\.cjs/.test(src), 'S7 requires resolve-active-room.cjs');
+  check(/session-room-truth\.cjs/.test(src), 'S7 requires session-room-truth.cjs');
+  check(!/resolve-active-room\.cjs/.test(src), 'S7 does not require resolve-active-room.cjs');
   const code = src.split('\n').filter(function (l) { return !/^\s*(\/\/|\*|\/\*)/.test(l); }).join('\n');
   check(code.indexOf('registry.json') === -1, 'S7 non-comment lines hold no registry.json');
   check(code.indexOf('detectActiveRoom') === -1, 'S7 no navigation.detectActiveRoom fallback');

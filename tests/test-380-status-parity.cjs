@@ -50,8 +50,9 @@ const { buildStatusFixture } = require(path.join(MOD, 'scripts', 'lib', 'tmux-se
 
 // Run the real status line on a fixture and return its line, with ANSI removed and the home scrubbed.
 function runStatusLine(fx, pct) {
-  const input = JSON.stringify({ model: { display_name: 'M' }, workspace: { current_dir: fx.rooms }, context_window: { used_percentage: pct } });
-  const r = spawnSync(process.execPath, [MONITOR], { input, encoding: 'utf8', env: Object.assign({}, process.env, { HOME: fx.home, USERPROFILE: fx.home }) });
+  // Phase 416 lane L1: the line shows the room of the stdin session; the fixture binds sess-1 to demo-room.
+  const input = JSON.stringify({ session_id: 'sess-1', model: { display_name: 'M' }, workspace: { current_dir: fx.rooms }, context_window: { used_percentage: pct } });
+  const r = spawnSync(process.execPath, [MONITOR], { input, encoding: 'utf8', env: Object.assign({}, process.env, { HOME: fx.home, USERPROFILE: fx.home, MINDRIAN_ROOMS_HOME: fx.rooms, MOS_SESSION_VERIFY_HOME: fx.home }) });
   return String(r.stdout || '').replace(/\x1b\[[0-9;]*m/g, '').split(fx.home).join('<home>');
 }
 

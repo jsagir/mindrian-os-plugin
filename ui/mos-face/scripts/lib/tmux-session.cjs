@@ -196,6 +196,8 @@ function buildStatusFixture(root, over) {
     active: 'demo-room', active_session: 'sess-1', sessions: { 'sess-1': { room: 'demo-room' } },
     root: '~/MindrianRooms', rooms: { 'demo-room': { path: 'demo-room', name: 'demo-room' } },
   }));
+  // Phase 416 lane L1: the status line shows the room THIS session is bound to, so sess-1 is bound here.
+  put(path.join(rooms, '.rooms', 'sessions', 'sess-1.json'), JSON.stringify({ bound: ['demo-room'], primary: 'demo-room', sticky: false }));
   put(path.join(room, 'STATE.md'), '---\ncomputed: 2026-10-20T21:00:00Z\nventure_stage: Design\ntotal_entries: 14\ncurrent_room: demo-room\n---\n# Data Room State\n');
   put(path.join(room, 'market-analysis', 'competitors.md'), '# Competitors\n');
   put(path.join(room, 'problem-definition', 'problem.md'), '# Problem\n');

@@ -9,9 +9,8 @@
  * fallbackProvider leg of persistFromDecision); the existing clear-semantics
  * assertions in tests/test-statusline-context-aware.cjs stay untouched.
  *
- * Isolation: scanner tests point resolveActiveRoom at a temp fixture room via
- * CLAUDE_ACTIVE_ROOM (its top-precedence env seam) and pin MINDRIAN_ROOMS_HOME
- * to an empty temp dir for the no-room case; writer tests override HOME to a
+ * Isolation: scanner tests pass a temp fixture room as roomDir (Phase 416 L1:
+ * with no roomDir the scanner returns null and never reads registry.active); writer tests override HOME to a
  * temp dir so the real ~/.mindrian/next-move.json is never touched.
  *
  * Canon Part 8: LOCAL only, no Brain, no network, no user data leaves the box.
@@ -103,7 +102,7 @@ ok('scanner: 2 proposed entries (strong + weak) -> "ratify strong (2 open)"', fu
     { dir: 'b-weak', content: fmBody({ title: 'Beta', status: 'proposed', strength: 'weak', target: 'someday' }) },
   ]));
   withEnv({ CLAUDE_ACTIVE_ROOM: room, MINDRIAN_ROOMS_HOME: undefined }, function () {
-    const r = ratNext.scanRatificationNext();
+    const r = ratNext.scanRatificationNext(room);
     assert.ok(r, 'returns a result');
     assert.equal(r.cue, 'ratify strong (2 open)', 'cue is enum + count, strongest wins');
     assert.equal(r.count, 2, 'count is 2');
@@ -113,7 +112,7 @@ ok('scanner: 2 proposed entries (strong + weak) -> "ratify strong (2 open)"', fu
 
 // --- 2. Degrade: no room / no research / malformed -------------------------
 
-ok('scanner degrade: no active room -> null', function () {
+ok('scanner degrade: no roomDir -> null (Phase 416 L1)', function () {
   const emptyHome = track(fs.mkdtempSync(path.join(os.tmpdir(), 'mos-ratif-empty-')));
   withEnv({ CLAUDE_ACTIVE_ROOM: undefined, MINDRIAN_ROOMS_HOME: emptyHome }, function () {
     assert.equal(ratNext.scanRatificationNext(), null, 'no registry -> null');
@@ -123,7 +122,7 @@ ok('scanner degrade: no active room -> null', function () {
 ok('scanner degrade: room without research/ -> null', function () {
   const room = track(makeRoom(null)); // no research dir
   withEnv({ CLAUDE_ACTIVE_ROOM: room, MINDRIAN_ROOMS_HOME: undefined }, function () {
-    assert.equal(ratNext.scanRatificationNext(), null, 'no research/ -> null');
+    assert.equal(ratNext.scanRatificationNext(room), null, 'no research/ -> null');
   });
 });
 
@@ -133,7 +132,7 @@ ok('scanner degrade: only non-proposed statuses -> null', function () {
     { dir: 'rejected', content: fmBody({ title: 'Nope', status: 'rejected', strength: 'weak' }) },
   ]));
   withEnv({ CLAUDE_ACTIVE_ROOM: room, MINDRIAN_ROOMS_HOME: undefined }, function () {
-    assert.equal(ratNext.scanRatificationNext(), null, 'no proposed -> null');
+    assert.equal(ratNext.scanRatificationNext(room), null, 'no proposed -> null');
   });
 });
 
@@ -143,7 +142,7 @@ ok('scanner degrade: malformed frontmatter entry is skipped, never throws', func
     { dir: 'broken', content: '---\nratification_status: proposed\nno closing fence and : garbage {[' },
   ]));
   withEnv({ CLAUDE_ACTIVE_ROOM: room, MINDRIAN_ROOMS_HOME: undefined }, function () {
-    const r = ratNext.scanRatificationNext();
+    const r = ratNext.scanRatificationNext(room);
     assert.ok(r, 'returns a result from the good entry');
     assert.equal(r.count, 1, 'the malformed (no-fence) entry is skipped -> count 1');
     assert.equal(r.cue, 'ratify medium (1 open)', 'cue reflects only the good entry');
@@ -159,7 +158,7 @@ ok('content-leak guard: cue carries NO title and NO ratification_target prose', 
     { dir: 'leaky', content: fmBody({ title: secretTitle, status: 'proposed', strength: 'strong', owner: 'navigator', target: secretTarget }) },
   ]));
   withEnv({ CLAUDE_ACTIVE_ROOM: room, MINDRIAN_ROOMS_HOME: undefined }, function () {
-    const r = ratNext.scanRatificationNext();
+    const r = ratNext.scanRatificationNext(room);
     assert.ok(r, 'returns a result');
     assert.equal(r.cue.indexOf(secretTitle), -1, 'title substring never in the cue');
     assert.equal(r.cue.indexOf(secretTarget), -1, 'ratification_target prose never in the cue');

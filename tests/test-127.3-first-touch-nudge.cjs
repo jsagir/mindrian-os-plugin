@@ -61,7 +61,30 @@ function makeFreshRoom(opts) {
   return dir;
 }
 
+// Phase 416 lane L1 (ruling R1): the nudge reads the room THIS session is bound to, never a registry or
+// CLAUDE_ACTIVE_ROOM. bindRoom builds an isolated rooms home whose registry lists the fixture room and binds
+// the session sess-1273 to it (tests/helpers/isolated-home-36925.cjs, MINDRIAN_ROOMS_HOME = that home).
+const ISO = require('./helpers/isolated-home-36925.cjs');
+const iso = ISO.mkIsolatedHome('1273');
+process.env.HOME = iso.home;
+process.env.USERPROFILE = iso.home;
+function bindRoom(roomDir) {
+  const home = fs.mkdtempSync(path.join(iso.home, 'rooms-'));
+  fs.mkdirSync(path.join(home, '.rooms', 'sessions'), { recursive: true });
+  fs.writeFileSync(path.join(home, '.rooms', 'registry.json'),
+    JSON.stringify({ rooms: { 'fresh-room': { path: roomDir } } }));
+  fs.writeFileSync(path.join(home, '.rooms', 'sessions', 'sess-1273.json'),
+    JSON.stringify({ bound: ['fresh-room'], primary: 'fresh-room', sticky: false }));
+  return home;
+}
+
 function freshRequire(env) {
+  if (env && env.CLAUDE_ACTIVE_ROOM) {
+    env = { MINDRIAN_ROOMS_HOME: bindRoom(env.CLAUDE_ACTIVE_ROOM), MINDRIAN_HOOK_SESSION_ID: 'sess-1273' };
+  } else {
+    env = Object.assign({ MINDRIAN_HOOK_SESSION_ID: 'sess-1273' }, env || {});
+  }
+  delete process.env.CLAUDE_CODE_SESSION_ID;
   // Reload the module under a controlled env. require() caches by absolute
   // path; delete the cache entry so each test re-evaluates contribute() with
   // the fresh process.env state at module-eval time. (The chokepoint reads
@@ -71,7 +94,7 @@ function freshRequire(env) {
   // Also evict the chokepoint + contributor-interface so a clean read happens.
   delete require.cache[path.join(REPO_ROOT, 'lib', 'core', 'resolve-active-room.cjs')];
   for (const k in process.env) {
-    if (k === 'CLAUDE_ACTIVE_ROOM' || k === 'MINDRIAN_ROOMS_HOME') {
+    if (k === 'CLAUDE_ACTIVE_ROOM' || k === 'MINDRIAN_ROOMS_HOME' || k === 'MINDRIAN_HOOK_SESSION_ID') {
       delete process.env[k];
     }
   }
@@ -131,9 +154,8 @@ function run() {
   // T4: no active room -> first-touch silent, no crash
   // ------------------------------------------------------------------
   {
-    // Point MINDRIAN_ROOMS_HOME at an empty tempdir so registry.json is absent
-    // AND leave CLAUDE_ACTIVE_ROOM unset so the chokepoint returns null.
-    const fakeHome = fs.mkdtempSync(path.join(os.tmpdir(), 'mos-127.3-05-nohome-'));
+    // Point MINDRIAN_ROOMS_HOME at an empty tempdir so the session has no binding (no room).
+    const fakeHome = fs.mkdtempSync(path.join(iso.home, 'mos-127.3-05-nohome-'));
     const mod = freshRequire({ MINDRIAN_ROOMS_HOME: fakeHome });
     const frag = mod.contribute();
     assert.notStrictEqual(frag.id, 'first-touch-jtbd',

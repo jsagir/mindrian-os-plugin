@@ -25,7 +25,7 @@ process.on('exit', () => { for (const d of TMPS) { try { fs.rmSync(d, { recursiv
 
 function mkFixture(opts) {
   const o = opts || {};
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 't386-10b-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), '36925-t386-10b-'));
   TMPS.push(tmp);
   const home = path.join(tmp, 'home');
   const rh = path.join(home, 'MindrianRooms');
@@ -40,13 +40,20 @@ function mkFixture(opts) {
       active: 'venture',
       rooms: { venture: { path: 'venture' } },
     }));
+    // Phase 416 lane L1 (ruling R1): the restore reads the room THIS session is bound to, so the fixture
+    // session t386 is bound to venture. With no registry the binding names a room the list does not know.
+    fs.mkdirSync(path.join(rh, '.rooms', 'sessions'), { recursive: true });
+    fs.writeFileSync(path.join(rh, '.rooms', 'sessions', 't386.json'),
+      JSON.stringify({ bound: ['venture'], primary: 'venture', sticky: false }));
   }
   const env = Object.assign({}, process.env, {
     HOME: home,
     MINDRIAN_ROOMS_HOME: rh,
     MINDRIAN_ROOMS_ROOT: rh,
+    MINDRIAN_HOOK_SESSION_ID: 't386',
   });
   delete env.CLAUDE_ACTIVE_ROOM;
+  delete env.CLAUDE_CODE_SESSION_ID;
   return { tmp, home, rh, room, env };
 }
 
