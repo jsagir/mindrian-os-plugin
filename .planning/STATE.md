@@ -3,9 +3,9 @@ gsd_state_version: 1.0
 milestone: v2.1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 415-18-PLAN.md
-last_updated: "2026-12-16T22:18:26.000Z"
-last_activity: 2026-12-17, Phase 415 plans 01-18 have summaries; 415-18 host check owner-held
+stopped_at: Release cut prep for phases 412, 414, 415 (pre-cut housekeeping and joint gates)
+last_updated: "2026-12-17T00:00:00.000Z"
+last_activity: 2026-12-17, release cut prep: 412 (20/20), 414 (8/8, PASS), 415 (18/18) on main; 410 deferred, 413 parked; owner-held push review, real-room receipt, release.sh
 progress:
   total_phases: 183
   completed_phases: 87
@@ -5423,9 +5423,10 @@ See: .planning/PROJECT.md (updated 2026-04-09)
 
 ## Current Position
 
-Phase: 415 (room-agents-md-hub-and-ontology-md) — EXECUTING
-Plan: 18 of 18 (summaries complete; host check owner-held)
-Status: Awaiting owner host check (415-18 Task 3), then phase verification sign-off
+Phase: release cut for 412, 414, 415 (2026-12-17) — CUT PREP
+Plan: 412 20/20 (activation 00201ed8f, canon v1.34, then v1.35 entries 49 and 51 ACTIVE); 414 8/8 (verification PASS 61a6be989); 415 18/18 (verification 813559206, host check headless PASS)
+Status: Pre-cut housekeeping done (worktrees 412 and 414 removed, branches work/412-close and work/414-hook-diet deleted after merge check). Joint gates and push review: .planning/cuts/414-415/SESSIONS.md and PUSH-REVIEW.md. Owner-held: push review, real-room run with --read-by at the cut HEAD, release.sh.
+Not in this cut: 410 DEFERRED (410-DEFERRED.md, G0 not proven); 413 PARKED (413-HANDOFF.md, 413-01 partial faa96e7ce tests and planning only).
 Phase 412-13 (2026-12-16, COMPLETE): canon v1.31 drafts, each marked DRAFT pending Canon Custodian signature (plan 412-20): entry 45 Amendment 1 (R1, R2), entry 48 need-text channel (R3 to R6, pending counsel), entry 49 the owner rulings of 2026-12-15 (RUNTIME_BLOCKS false; kept refusals brain_write, web credential hit, persona reader room-detail hit, OR-414-6 write scope); counsel brief docs/legal/412-counsel-brief.md; Part 8 byte-unchanged. JOBK-24 green (X1 to X8). Codex round 1 HOLD: 4 Blockers fixed in-plan, 3 design-text Blockers (B1 half, B3, B4, B5) for the owner at plan 20, Majors M9 to M11 deferred. Commits 2e17eccb5 to 37f70cd2e.
 Phase 412-20 (2026-12-17, COMPLETE except the owner-read real-room receipt): the owner signed the 412 evidence pack as Canon Custodian (2026-12-17) and accepted both residual risks in words; activation commit 00201ed8f sets job_key_channel true, words_leg false; canon entry 45 ACTIVE for Amendment 1 from 2026-12-17, canon v1.34; post-activation live check with no seam PASS (nest.status scoped, scoped_final true, Theo b365daea). main merged into work/412-close first (bcfd2c10a). Owner-held: real-room read and --read-by receipt; release cut. Pack commit 3ca54c25b.
 Phase 412-09 (2026-12-15, COMPLETE): Larry's skill holds eight one-line 412 rules (tag lead, tag miss, statement tags, job fit, claim, bias, non-English need, recipes), each 412 line quoted from theo-additive-keys and pinned by W7 to W9. Orchestrator decisions: ', one source' (row_count) left MindrianOS's own words (Theo's verbatim offer lines still carry it; Theo side to change), and no act output shows a confidence number, local or Theo. JOBK-16 SKILL half and JOBK-18 green. Codex rounds 1 to 4 HOLD on test strength only (each fixed with a test and a mutation run); decisions 1 and 2 PASS. Commits c97c68fbd to c7933e337.

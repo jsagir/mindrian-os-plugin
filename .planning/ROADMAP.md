@@ -4624,6 +4624,7 @@ Plans:
 **Requirements**: owner input 2026-12-13 (dependable initiative), DESIGN-r4 (CognitiveUI v1), acceptance checks in 410-CONTEXT.md
 **Depends on:** Phase 409; theo-context Stage 2 pinned and its method_recipe card stage; G0 live inline render
 **Plans:** 4 waves designed (410-01 G0, 410-02 pin and adapt, 410-03 working step, 410-04 release evidence); paused 2026-12-13, resume per 410-HANDOFF-2026-12-13.md
+**Status:** DEFERRED 2026-12-17 (owner ruling: cut from the 412/414/415 release; G0 live Desktop render not proven). See 410-DEFERRED.md.
 
 Plans:
 
@@ -4655,7 +4656,7 @@ Plans:
 **Goal:** MindrianOS asks the re-ordered Theo properly from start to finish: the person's job (picked per call from the chat turn, the active nest, then the room goal) reaches Theo's two ranked reads as three closed handles minted only by callTool, only from an eligible room and only to an attested hosted build; tag leads, claims, biases, recipes and job-fit come back to Larry as plain sourced lines with no score; the pin matches live Theo (nest_contract, persona enums); the words leg is built and refused while off; the entry 45 job-key channel turns on only after the owner signs the evidence pack (412-DESIGN.md r7, OR-412-1 to OR-412-7, D-01 to D-09)
 **Requirements**: JOBK-01 to JOBK-41 (412-DESIGN.md section 9; JOBK-33 and JOBK-34 removed)
 **Depends on:** Phase 411; Theo lane commits up to 43fff39d (origin/phase412-ci)
-**Plans:** 14/20 plans executed
+**Plans:** 20/20 plans complete (activation 00201ed8f; job_key_channel true, words_leg false; canon v1.34)
 
 Plans:
 
@@ -4673,34 +4674,53 @@ Plans:
 - [x] 412-12-PLAN.md - W5: FeyMinto jobScopeFor, scopedWithFallback, nest_provenance and face job lines (JOBK-07, 09, 11, 21, 28, 29)
 - [x] 412-13-PLAN.md - W5: canon entry 45 Amendment 1 and entry 48 (both pending), canon v1.31, counsel brief (JOBK-24)
 - [x] 412-14-PLAN.md - W6: inert words-leg callers (callTool need_text, needTextCall, ask need_text) and the no-surface proof (JOBK-22, 28, 30, 32, 39, 40)
-- [ ] 412-15-PLAN.md - W6: suggest_next job by relevance, job_id input, chain offer job_fit_words, census and schema budget (JOBK-09, 10, 16)
-- [ ] 412-16-PLAN.md - W7: run-all-412 joins RELEASE_GATE_SUITES; full sweep with a differential check (E5, E6)
-- [ ] 412-17-PLAN.md - W8: Theo go-live gates (green CI, owner Render setting, WRITER-READY, reviewed fast-forward to 43fff39d, deploy after CI, live checks, DEPLOYED to jsagi-e5) (JOBK-26)
+- [x] 412-15-PLAN.md - W6: suggest_next job by relevance, job_id input, chain offer job_fit_words, census and schema budget (JOBK-09, 10, 16)
+- [x] 412-16-PLAN.md - W7: run-all-412 joins RELEASE_GATE_SUITES; full sweep with a differential check (E5, E6)
+- [x] 412-17-PLAN.md - W8: Theo go-live gates (green CI, owner Render setting, WRITER-READY, reviewed fast-forward to 43fff39d, deploy after CI, live checks, DEPLOYED to jsagi-e5) (JOBK-26)
 - [x] 412-18-PLAN.md - W9: re-pin by refresh --live: nest_contract and persona enums, --check requires them (JOBK-12)
 - [x] 412-19-PLAN.md - W10: evidence pack E1 to E11 on the release sha, live capture E8 and E9, owner-read E3 and E4 (JOBK-26)
 - [x] 412-20-PLAN.md - W11: owner signs as Canon Custodian; activation commit flips job_key_channel (words_leg stays off); canon v1.32; CHANGELOG and README; real-room run read (JOBK-26)
 
 ### Phase 413: Clean up the old Brain calls: one Theo route for the plugin and the face mod, retired matchers and shim-era names removed, rough-name lookups admitted, guard logs and never blocks (owner rulings 2026-12-15)
 
-**Goal:** [To be planned]
-**Requirements**: TBD
+**Goal:** One Theo route for the plugin and the face mod; retired matchers and shim-era names removed; rough-name lookups admitted; the guard logs and never blocks (413-DESIGN.md r6, owner rulings 2026-12-15)
+**Requirements**: see 413-DESIGN.md
 **Depends on:** Phase 412
-**Plans:** 0 plans
+**Plans:** 0/11 plans complete (413-01 partial: faa96e7ce tests and planning only, no shipped file changed)
+**Status:** PARKED 2026-12-17 (owner ruling: the release cut ships without 413). Resume per 413-HANDOFF.md (S1 live brain_search fixture first).
 
 Plans:
 
-- [ ] TBD (run /gsd-plan-phase 413 to break down)
+- [ ] 413-01-PLAN.md - W0 legs, run-all-413 runner, SPANS, re-pin ledger (partial: Tasks 1, 2, 3, 5 in faa96e7ce; S1 live recording open)
+- [ ] 413-02 to 413-11 (not started; strictly sequential; resume per 413-HANDOFF.md)
 
 ### Phase 414: Hook diet: make MindrianOS light (one process per event, Stop close-out into the server, write dispatcher, merged boot, no fail-closed timeouts, voice reminder once per session), measured against the 2026-12-15 hook census
 
-**Goal:** [To be planned]
-**Requirements**: TBD
-**Depends on:** Phase 413
-**Plans:** 0 plans
+**Goal:** MindrianOS hooks get lighter by deletion first (414-DESIGN.md r4): fewer hook processes per session (G1), shipped lines deleted greater than added (G2), Part 9 intake on every room Stop on both MINDRIAN_MCP_FIRST values (G3), and no hook in scope refuses a call for slowness, a crash or doubt (G4)
+**Requirements**: 414-G1 to 414-G4, 414-T1 to 414-T8 (414-DESIGN.md sections 1 and 5.2), OR-414-1 to OR-414-7 (414-CONTEXT.md)
+**Depends on:** Phase 412 (no collision with 412 or 413 files, OR-414-4)
+**Plans:** 8/8 plans complete (verification PASS 61a6be989; run-all-414 40/0 known 6 on 777be7bd2)
+
+**Success criteria (all PASS, 414-VERIFICATION.md):**
+1. T1: top-level hook processes per session at or below Wave 0 minus 90 (302.5 -> 212.5, idle, n 10)
+2. T2: shipped lines deleted greater than added (+499 -502)
+3. T3: tests/test-414-stop-intake.cjs green on both flag values
+4. T4: Stop wait p50 and child execs at or below the flag-unset Wave 0 values (no room and room)
+5. T5: dev-repo file write wait p50 100 ms or less (23.9 ms)
+6. T6: room .md write wait p50 at or below Wave 0 (900.4 vs 1986.6 ms); p95 12.5 s or less with a held write.lock (5988.6 ms, 0 timeouts)
+7. T7: fail-closed audit green (7 refusal sites, all on the design 3.6 allowlist)
+8. T8: reminder tokens per 20-turn session 0 with no room, 300 with a room
 
 Plans:
 
-- [ ] TBD (run /gsd-plan-phase 414 to break down)
+- [x] 414-01-PLAN.md - W0: weight harness, process counter, write-scope golden, idle baseline at BASE_414 c8332b393
+- [x] 414-02-PLAN.md - D1: delete the CLI flag Stop branch (Part 9 intake on every room Stop); D3: on-stop drops 3 node -e calls
+- [x] 414-03-PLAN.md - M2 core: PostToolUse write dispatcher, one node process (unwired)
+- [x] 414-04-PLAN.md - M4: voice reminder automatic revert (room_bound rows, checkReminderRevert at SessionStart)
+- [x] 414-05-PLAN.md - M4: voice reminder cadence (room sessions only, prompts 1, 6, 11, 16 and after a compact)
+- [x] 414-06-PLAN.md - full write dispatcher (7 checks export run()) and the T2 dead-code close
+- [x] 414-07-PLAN.md - dispatcher wired in hooks.json (7 write entries to 1); M5 write-scope without the bash hop
+- [x] 414-08-PLAN.md - M7 fail-closed audit, run-all-414 aggregator, after-measure
 
 ### Phase 415: Room AGENTS.md hub and ONTOLOGY.md: generated per-room where-to-look hub and record-kind ontology (claims, facts, assumptions, biases, jobs, decisions first class), five missing edge types declared first
 
