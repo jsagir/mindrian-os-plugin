@@ -155,7 +155,7 @@ const OK_REPLIES = {
   recommend_chain: (args) => ({
     status: 200,
     body: scope.sse(Object.prototype.hasOwnProperty.call(args, 'nest')
-      ? { tool: 'recommend_chain', grounded: true, chain: SCOPED_CHAIN, nest: { status: 'ok', job_id: args.nest.job_id } }
+      ? { tool: 'recommend_chain', grounded: true, chain: SCOPED_CHAIN, nest: { ...args.nest, status: 'ok' } }
       : { tool: 'recommend_chain', grounded: true, chain: UNSCOPED_CHAIN }),
   }),
 };
@@ -232,7 +232,7 @@ function mismatchReplies(status, reason) {
     recommend_chain: (args) => ({
       status: 200,
       body: scope.sse(Object.prototype.hasOwnProperty.call(args, 'nest')
-        ? { tool: 'recommend_chain', grounded: true, chain: SCOPED_CHAIN, nest: { status, reason, job_id: args.nest.job_id } }
+        ? { tool: 'recommend_chain', grounded: true, chain: SCOPED_CHAIN, nest: { ...args.nest, status, reason } }
         : { tool: 'recommend_chain', grounded: true, chain: UNSCOPED_CHAIN }),
     }),
   };

@@ -71,6 +71,9 @@ function runMatcher() {
     assert.deepEqual(matcher.matchJobs(msg, {deadlineMs:0}), {ids:[], reason_tokens:[]});
     assert.deepEqual(matcher.matchJobs(msg, {deadlineMs:-1}), {ids:[], reason_tokens:[]});
   }
+  const oneGoal = 'test whether people want this';
+  assert.ok(matcher.matchJobs(oneGoal).ids.length > 1);
+  assert.deepEqual(matcher.matchJobs(oneGoal, {requireFloorForEach:true}).ids, ['validate-idea']);
   const noText = matcher.matchJobs(null); assertShape(noText); assert.deepEqual(noText.ids, []);
   if (previous === undefined) delete process.env.MINDRIAN_INTENT_MATCH; else process.env.MINDRIAN_INTENT_MATCH = previous;
   const all = [...dev.match_rows, ...dev.no_match_rows];
@@ -143,7 +146,7 @@ function runReaders() {
   const hook = require('../scripts/intent-classifier.cjs');
   const sample = dev.match_rows.find((row) => {
     const m = matcher.matchJobs(row.text);
-    return m.ids.length && NM.buildIntentLedgerPool(m.ids, null);
+    return m.ids.length && NM.buildIntentLedgerPool(m.ids, null)?.[0]?.items?.length;
   });
   assert.ok(sample, 'development row with runnable matched ledger pool');
   const sampleIds = matcher.matchJobs(sample.text).ids;
@@ -183,7 +186,7 @@ function runReaders() {
   assert.deepEqual(withoutTiming(offWithIds), withoutTiming(offWithoutIds));
   assert.equal(hook.formatEngineDecisionBlock(offWithIds, null, null), hook.formatEngineDecisionBlock(offWithoutIds, null, null));
   const sensorsSource = fs.readFileSync(path.join(root, 'lib/mcp/tools/sensors.cjs'), 'utf8');
-  assert.match(sensorsSource, /matchJobs\(user_text\)\.ids/);
+  assert.match(sensorsSource, /matchJobs\(user_text, \{ requireFloorForEach: true \}\)\.ids/);
   assert.match(sensorsSource, /resolveNextMoveCore\(sessionId, roomDir, section, opts\)/);
   process.env.MINDRIAN_INTENT_MATCH = 'on';
   const H = require('./helpers/isolated-home-36925.cjs');
@@ -308,14 +311,25 @@ async function runEgress() {
   await suggest({ user_text: marker }, {}); suggestOn = countFetch.count - suggestOff;
   countFetch.count = 0;
   delete process.env.MINDRIAN_INTENT_MATCH;
-  const e4Ids = matcher.matchJobs(rows[0].text, { env: { MINDRIAN_INTENT_MATCH: 'on' } }).ids;
-  assert.ok(e4Ids.length > 0, 'E4 needs an above-floor message');
+  // The beta.112 ledger can have a strong language match and an empty
+  // candidate pool. Exercise both states without changing either threshold.
+  const NM = require('../lib/core/feyminto/next-move.cjs');
+  const matched = dev.match_rows.map(row=>matcher.matchJobs(row.text, {env:{MINDRIAN_INTENT_MATCH:'on'}}).ids).filter(ids=>ids.length);
+  const e4Ids = matched.find(ids=>NM.buildIntentLedgerPool(ids,null)?.[0]?.items?.length);
+  assert.ok(e4Ids, 'E4 needs an above-floor message with an eligible command');
   const e4Ctx = () => ({ surface: 'cli', brainAvailable: false, intentMatchIds: e4Ids.slice(), intentRoomBound: false });
   engine.decide({}, e4Ctx()); decideOff = countFetch.count;
   countFetch.count = 0;
   process.env.MINDRIAN_INTENT_MATCH = 'on';
   const e4On = e4Ctx(); engine.decide({}, e4On); decideOn = countFetch.count;
   assert.equal(e4On.tierCandidatesSource, 'intent_match', 'E4 on-arm must take the matched pool path');
+  const empty = matched.find(ids=>!NM.buildIntentLedgerPool(ids,null)?.[0]?.items?.length);
+  assert.ok(empty, 'E4 needs a match without a runnable command');
+  const noCommand = {...e4Ctx(),intentMatchIds:empty};
+  engine.decide({},noCommand);
+  assert.equal(noCommand.intentMatchReason,'matched_no_runnable');
+  assert.notEqual(noCommand.tierCandidatesSource,'intent_match');
+  assert.equal(countFetch.count,decideOn,'an empty pool never calls the Brain');
   global.fetch = originalFetch;
   assert.equal(suggestOn, suggestOff, 'switch changed suggest_next Brain call count');
   assert.equal(decideOn, decideOff, 'switch changed decide Brain call count');

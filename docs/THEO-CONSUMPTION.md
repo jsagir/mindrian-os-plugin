@@ -137,3 +137,24 @@ Why a sidecar: the agent file is arm 1 of the Phase 407 kill test. Codex froze i
 The opportunity mode of /mos:structure-argument cites Theo recipe `minto-opportunity-pyramid` version 1 in the sidecar `data/minto-opportunity-theo-recipe.json`. The recipe was read once at authoring time from the local Theo build over stdio (`read_at` 2026-12-11T13:35:56.423Z), with no room content (Part 8). Hosted Theo did not serve the recipe at that read; a later probe on 2026-12-11 shows that hosted Theo serves it (build 098bae8a), and the sidecar keeps the local authoring read. The mode makes zero Theo or Brain calls in its own steps (S0 to S14) and shows the decision 18 line on every run: These steps come from the MindrianOS method text, not from Theo this time. The owner method text is the authority where it differs from the recipe (design 8.3).
 
 The v1 opportunity mode uses the authoring-time citation. Larry's separate run-time recipe reader uses the typed Part 8 guard row and a Theo build that serves the tool.
+
+## Local V2 candidate for Phase 412 readers
+
+A person can ask to compare options while the room goal is to prepare a pitch. In `suggest_next` the explicit pinned job takes precedence for that turn. The chain and the recipe read receive the same selection. The local selector receives the explicit job as its sole intent. A turn with several distinct inferred jobs keeps them available locally and supplies no single job to the scoped read. The stored goal and `goal_job` still describe the room. The next turn can resume it.
+
+FeyMinto keeps the existing route and command rows. Two optional fields carry aligned evidence when the final dispatch is scoped and its job, mapped section, contract version and section canon digest match.
+
+- `results.route_chain.nest.job_match` joins by step number. A serving step can explain the recommendation in the Theo face. A missing mark cannot establish a poor fit.
+- `results.commands_nest.job_match` selects each retained command's original row from the parallel arrays. Keep `basis` and `false_means`. In particular, `first_job_only` leaves other jobs unknown.
+
+The reader keeps ruled statement attribution, including the alias twin and model-drafted basis when supplied. It discards unrecognized keys. It leaves the public chain-offer tables intact. A failed set of reads retains `nest_provenance` for the two ranked attempts. The mismatch codes include Core's `build_unattested` and the older `build_not_attested`. Existing fallback and Part 8 rules still apply. The guarded client owns request identifiers. This reader cannot independently check the echoed identifier. Never copy a request identifier to a model-facing result.
+
+The client now checks each returned nest block against its actual final scoped dispatch. The request ID, section and job must all match. A stale or incomplete block returns no answer with response_scope_mismatch in the local dispatch report. It cannot trigger a refusal fallback. The client removes the echoed request ID after a match. Legacy replies with no nest block keep their Phase 412 shape and earn no scoped job evidence. Calls with the feature off retain their prior response.
+
+Run `node tests/test-theo-v2-calibration.cjs` and `node tests/test-412-calltool-scoped.cjs`. Live delivery remains open.
+
+### Local candidate after 415
+
+For a turn with multiple strong inferred jobs, suggest_next returns the candidate IDs and asks the host to clarify. It skips both methodology offers. The matcher still uses the existing score floor. A weak secondary match no longer hides a single clear job. An explicit pinned turn job governs the chain, recipe and local move. Without a turn job, Phase 412 still scopes the chain to the active nest. If the nest conflicts with the stored goal, the Phase 395 local move keeps the goal and a conflicting recipe cannot take over. The turn leaves that goal in place.
+
+A question committed in its own transaction refreshes an existing managed guide through writeHubFiles. The writer still enforces the seal and preserves hand blocks. A caller that owns a surrounding transaction controls its commit. On full and automatic reads, context_assemble checks that both managed files exist and derives the visible hub from current local records using the same renderers. A failed disk refresh leaves the committed question available to the next read. The hub stays local. Neither guide text nor room identifiers become inputs to the methodology service.
