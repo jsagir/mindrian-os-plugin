@@ -484,6 +484,37 @@ async function main() {
     assert.equal(big.ok, true);
   });
 
+  await arm('P10', 'an unverified prepared room or a changed injected owner cannot run', async () => {
+    for (const from of ['different', null, undefined]) {
+      const w = makeWorld();
+      const prepare = w.deps.prepare;
+      w.deps.prepare = async a => ({ ...await prepare(a), room_binding: { room_id: from } });
+      assert.equal((await jobs.startCapability(startArgs(), EXTRA, w.deps)).ok, false);
+      assert.equal(w.calls('scout_plan_pair_screen').length, 0);
+    }
+    for (const roomId of ['different', null]) {
+      const w = makeWorld();
+      const { gate_id } = await jobs.startCapability(startArgs(), EXTRA, w.deps);
+      w.deps.callerIdentity = () => ({ sessionKeyHash: hex(SESSION), roomId });
+      const result = await answer(gate_id, ['approve_run'], 'approve');
+      assert.equal(result.executed, false);
+      assert.equal(w.calls('scout_start_pair_screen').length, 0);
+    }
+  });
+
+  await arm('P11', 'a retained callback cannot dispatch twice, even before the first start resolves', async () => {
+    const w = makeWorld();
+    const { gate_id } = await jobs.startCapability(startArgs(), EXTRA, w.deps);
+    const entry = gateLedger.consumeGate(gate_id, SESSION);
+    const approve = () => entry.resumeFn({ gate_id, chosen: ['approve_run'], verdict: 'approve' });
+    const [first, second] = await Promise.all([approve(), approve()]);
+    assert.equal(first.executed, true);
+    await jobs.closeSession(first.job_id);
+    assert.equal(second.executed, false);
+    assert.equal((await approve()).executed, false);
+    assert.equal(w.calls('scout_start_pair_screen').length, 1);
+  });
+
   cleanup();
   process.exit(failed ? 1 : 0);
 }
