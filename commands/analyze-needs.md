@@ -78,6 +78,14 @@ Then follow the framework phases from the reference file. Start by getting the c
 
 Never accept features as jobs. Never skip the emotional and social dimensions.
 
+### Optional outcome check
+
+Use Strategyn's Opportunity Algorithm only to examine an unmet outcome. Keep the method choice, existing PwS gap and governance checks separate. For one outcome, population segment, period and common respondent set, I is 10 times the share rating it very or extremely important. S is 10 times the share very or extremely satisfied. Compute O = I + max(I - S, 0) on 0 to 20. Example with illustrative counts only: 80 and 30 out of 100 give I = 8, S = 3, O = 13.
+
+Keep the question, scale, source, counts, period and segment with the result. Use only comparable observations. If any are missing or incompatible, leave it unscored and name the missing check. Keep individual impressions qualitative. Never infer ratings, demand, method fit or approval. Check representativeness before generalizing. Retain the previous score and basis when revising. Source: https://strategyn.com/wp-content/uploads/2022/12/The-Language-of-ODI.pdf#page=9
+
+For local calculation use lib/core/odi-opportunity.cjs in the plugin with JSON on stdin containing outcome, segment, source, period, basis (survey or illustration), respondents, important and satisfied. Keep all data local. This optional annotation never changes the command result or filing permissions.
+
 ## When Complete
 
 Create the artifact using the template from the reference file.
