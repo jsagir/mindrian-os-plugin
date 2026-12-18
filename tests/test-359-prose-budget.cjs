@@ -73,7 +73,8 @@ const FROZEN_SHA = Object.freeze({
   // Rebased for the 2026-12-13 owner ruling ("Mindrian moves").
   // re-based by 411 (MEAN-13), 2026-12-15: was 4d4c81824a4e...fb17 (move 4: a named or sure pick runs; a meaning lead does not)
   // re-based by 415-11 (design D-m8, ROOMHUB-17), 2026-12-16: was 7492da1fba01...dfad (one hub line after the cli-only Room Awareness line: the hub leg is the map, ONTOLOGY.md for unsure words, plain kind and status, no hub text in a brain_* call; the Decision Gates span is unchanged)
-  LARRY_OUTSIDE_GATES: 'b613c68d4040fdc443f3c0061ebb488f3035127e4f329830586316d220df6743',
+  // Phase 6, 2026-12-18. replace turn counts with evidence and require approval for handoff. Previous digest b613c68d4040.
+  LARRY_OUTSIDE_GATES: 'be8cf858ae04dca0f119e66326ba0a180024ae25fd87be931358494cf647eb3a',
   // `## Post-Gate Handoff` section (up to `## Decision Gates`)
   // Rebased for the comma in the Post-Gate Handoff heading.
   POST_GATE_HANDOFF: 'f26b09d5c56cfaa73158dcc4fc51d02ff1c24473c63ab82bcee7a0d495769eef',
@@ -91,7 +92,8 @@ const FROZEN_SHA = Object.freeze({
   // Rebased for role inference and the Mindrian moves filing card (2026-12-13).
   // re-based by 411 (MEAN-15), 2026-12-15: was fda9210e4ee9...c988 (one line in Honest about thin grounding: a did-you-mean lead and a lexical fallback are the same signal)
   // re-based by 412-09 (design 5.9, JOBK-16 SKILL half), 2026-12-15: was fe1a0a820a95...2569 (eight one-line 412 rules after the Sourced Claims from Theo paragraph; the paragraph and the item-5 line are unchanged)
-  SKILL_OUTSIDE_ITEM5: 'fc01f4c55329963467f3b877ec1a21b22765a202855d103ae0cc9dc3d3112fc4',
+  // Phase 6, 2026-12-18. keep room safeguards inline and move the exercises to a packaged reference. Previous digest fc01f4c55329.
+  SKILL_OUTSIDE_ITEM5: '69c49fff514d837bd3669ee312105e349de2b97cdc8344bcf11e582e2170cfc3',
   // session-start with the NAV_CARD_FIRE_DOCTRINE line removed (re-pinned by quick 261029-lx3 for the 4 helper call lines, then after the 261029-sof TMPDIR change merged with lx3 on this branch; any later edit of session-start moves this pin again)
   // re-based by 369.6-07 (D-05, D-07, D-11), 2026-10-30: was 5be7b46dc897...2670 (the identity rule line spells PwS)
   // re-based at the origin/main merge (beta.77: c94 preflight floor lines, phase 381) on 2026-10-30
