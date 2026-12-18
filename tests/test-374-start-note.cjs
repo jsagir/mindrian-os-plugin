@@ -13,7 +13,7 @@
  *   N1  the start answer note says a finished job can be read again after a restart from the saved record,
  *       says a running job does not resume, and names server_restarted
  *   N2  the old sentence is absent from the note, the note is ASCII only, and has no em dash or en dash
- *   N3  the job-not-found runtime message (pinned by test-387-eureka-installed-layout) is unchanged
+ *   N3  the job-not-found runtime message directs the host to reconcile the original receipt
  *
  * The engine is an in-process fake client. No engine, no network. A scratch HOME. CJS. Hyphens only.
  */
@@ -137,9 +137,9 @@ async function main() {
     assert.ok(/^[\x20-\x7e]*$/.test(note), 'non-ASCII character in the note');
   });
 
-  await arm('N3', 'the job-not-found message keeps its pinned wording', async () => {
+  await arm('N3', 'a missing record requires reconciliation before any retry', async () => {
     const src = fs.readFileSync(path.join(REPO, 'lib', 'mcp', 'tools', 'eureka-capability-jobs.cjs'), 'utf8');
-    assert.ok(src.includes('No active Eureka MCP session owns this job_id. Jobs cannot resume after the MindrianOS host process restarts; start a new job.'));
+    assert.ok(src.includes('No active Eureka MCP session owns this job_id. The outcome is unknown. Check the original approval and engine receipt before taking further action. Do not start another job.'));
   });
 
   cleanup();

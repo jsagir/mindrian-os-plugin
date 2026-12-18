@@ -236,7 +236,8 @@ async function main() {
   }
   const unknownJob = await capabilityJobs.jobStatus({ job_id: 'job-from-prior-process' });
   assert.equal(unknownJob.reason, 'job_session_not_found');
-  assert.match(unknownJob.message, /start a new job/i);
+  assert.match(unknownJob.message, /check the original approval and engine receipt/i);
+  assert.doesNotMatch(unknownJob.message, /start a new job/i);
   const unknownJobResponse = require('../lib/mcp/eureka-tool-contract.cjs').response(unknownJob);
   assert.equal(unknownJobResponse.structuredContent.engine_state_persistence, 'unknown');
   assert.equal(unknownJobResponse.structuredContent.derived_cache_persistence, 'unknown');

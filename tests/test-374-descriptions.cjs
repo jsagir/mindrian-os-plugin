@@ -83,6 +83,8 @@ async function main() {
     const d = desc('eureka_capability_start');
     has(d, 'opportunity.run_pair_screen', 'start');
     has(d, 'awaiting_approval', 'start');
+    has(d, 'start_unknown', 'start');
+    has(d, 'reconcile the existing receipt', 'start');
     has(d, 'only after the person', 'start');
     has(d, '30 days', 'start');
     has(d, 'local meaning model', 'start');

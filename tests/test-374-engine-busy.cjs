@@ -100,7 +100,8 @@ const MARK = 'PLANTB-4c19';
 // beta.112 joint checks (2026-12-17): the context_assemble, room_bind and bias_propose descriptions were shortened to
 // bring the 374 D7 growth back under its 11555 cap; schemas and the five job tools are unchanged. Now: 39220 desc bytes,
 // 56100 schema bytes, 95320 total.
-const BASELINE_BUDGET_LINE = 'budget: 78 tools, 39220 desc bytes, 56100 schema bytes, 95320 total, ~23830 approx tokens (router 9 / atomic 69)';
+// Phase 6 describes inline outcomes and start_unknown (+55 description bytes). No schema change.
+const BASELINE_BUDGET_LINE = 'budget: 78 tools, 39275 desc bytes, 56100 schema bytes, 95375 total, ~23844 approx tokens (router 9 / atomic 69)';
 
 let failed = 0;
 // The check helper: run one arm, print one line. An arm may throw { skip: reason } to print a skip line.
@@ -469,7 +470,7 @@ async function main() {
     assert.equal(configs.length, 5);
     configs.sort((a, b) => (a[0] < b[0] ? -1 : 1));
     const fingerprint = hex(configs.map(([name, cfg]) => name + '|' + cfg.description + '|' + util.inspect(cfg.inputSchema._def, { depth: 12 })).join('\n'));
-    assert.equal(fingerprint, '73360231292fb99c9e9a6e6c21fc185dba7a3c62c6025bd2dfa6148fc36aa03f', 'job tool fingerprint changed: ' + fingerprint);
+    assert.equal(fingerprint, 'ca4ed31bdc1c3ec26e85e7c73f30e2b394010edfa710116122e7aa3466f7cae0', 'job tool fingerprint changed: ' + fingerprint);
     const out = cp.spawnSync(process.execPath, [path.join(REPO, 'tests', 'test-270-tool-schema-budget.cjs')], { encoding: 'utf8', timeout: 60000 });
     assert.equal(out.status, 0, 'test-270 failed');
     const line = String(out.stdout).split('\n').find((l) => l.indexOf('budget:') === 0);

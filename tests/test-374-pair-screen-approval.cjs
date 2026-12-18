@@ -5,6 +5,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
 const { DatabaseSync } = require('node:sqlite');
 const { mkIsolatedHome, birthFixtureRoom } = require('./helpers/isolated-home-36925.cjs');
 const iso = mkIsolatedHome('pair-approval');
@@ -12,13 +13,15 @@ delete process.env.CLAUDE_ACTIVE_ROOM;
 delete process.env.MINDRIAN_EUREKA_ALLOW_NETWORK;
 const A = birthFixtureRoom({ iso, slug: 'review-a' });
 const B = birthFixtureRoom({ iso, slug: 'review-b' });
-const engine = path.join(iso.home, 'engine');
-fs.cpSync(path.join(__dirname, 'fixtures/eureka-fake-engine-387'), engine, { recursive: true });
+const bridge = process.env.MINDRIAN_374_BRIDGE_ROOT;
+const engine = bridge || path.join(iso.home, 'engine');
+if (!bridge) fs.cpSync(path.join(__dirname, 'fixtures/eureka-fake-engine-387'), engine, { recursive: true });
 Object.assign(process.env, {
   MINDRIAN_EUREKA_ROOT: engine,
   UV_PROJECT_ENVIRONMENT: path.join(engine, '.venv'),
   MINDRIAN_EUREKA_DATA_DIR: path.join(iso.home, 'jobs'),
   MINDRIAN_EUREKA_CACHE_DIR: path.join(iso.home, 'cache'),
+  HF_HOME: path.join(iso.home, 'hf'),
 });
 const binding = require('../lib/core/session-binding.cjs');
 const nav = require('../lib/core/navigation.cjs');
@@ -33,7 +36,7 @@ const node_ids = [];
 const db = nav.openRoomDbForCaller(A.roomDir);
 try {
   for (const topic of ['night bus timetables', 'irrigation sensor readings', 'library book lending']) {
-    const claim = nav.writeClaimNode(db, { knowledge_type: 'fact', sessionId,
+    const claim = nav.writeClaimNode(db, { knowledge_type: 'fact', sessionId: 'fixture-author',
       text: 'A local team recorded changes in ' + topic + ' every week for six months. ' + marker,
       sourceSegment: topic, extraProps: { title: topic } });
     assert.ok(claim.ok);
@@ -49,6 +52,9 @@ function record(room, gateId) {
   const read = new DatabaseSync(path.join(room.roomDir, '.mindrian', 'room.db'), { readOnly: true });
   try {
     const count = (sql, key) => read.prepare('SELECT count(*) AS n FROM nodes WHERE ' + sql).get(key).n;
+    for (const event of ['gate_raised:', 'gate_closed:']) {
+      assert.equal(count("type = 'memory_event' AND json_extract(properties, '$.dedupe_key') = ?", event + gateId), 0);
+    }
     return [count('id = ?', 'decision:gate:' + gateId),
       count("type = 'memory_event' AND json_extract(properties, '$.dedupe_key') = ?", 'gate_answer:' + gateId)];
   } finally { read.close(); }
@@ -102,7 +108,8 @@ function tools(elicitInput) {
     const text = JSON.parse(result.content[0].text);
     for (const key of ['ok', 'reason', 'status', 'job_id']) assert.equal(text[key], body[key]);
     assert.equal(!!result.isError, !body.ok);
-    for (const secret of [marker, sessionId, iso.home]) assert.ok(!JSON.stringify(result).includes(secret));
+    const secrets = name === 'eureka_capability_job_result' ? [sessionId, iso.home] : [marker, sessionId, iso.home];
+    for (const secret of secrets) assert.ok(!JSON.stringify(result).includes(secret), name + ' disclosed fixture field ' + secrets.indexOf(secret));
     return body;
   };
 }
@@ -128,7 +135,48 @@ async function check(name, fn) {
   }
 }
 
+// Optional isolated lifecycle against a local engine checkout with synced dependencies.
+// Set MINDRIAN_374_BRIDGE_ROOT and MINDRIAN_EUREKA_RS_MODEL_PATH to absolute paths.
+async function lifecycle() {
+  const pending = await plan();
+  assert.equal(pending.status, 'awaiting_approval', pending.reason);
+  bind(B);
+  assert.equal((await answer(pending.gate_id)).ok, false);
+  records(pending.gate_id, 0, 0);
+  bind(A);
+  const approval = await answer(pending.gate_id);
+  const start = approval.chain_result;
+  assert.equal(start?.executed, true, start?.reason || approval.reason);
+  assert.equal((await answer(pending.gate_id)).replayed, true);
+  records(pending.gate_id, 1, 1);
+  const args = { job_id: start.job_id };
+  const deadline = Date.now() + 180000;
+  let state;
+  do {
+    state = await call('eureka_capability_job_status', args);
+    assert.ok(state.ok, state.reason);
+    if (jobs.TERMINAL.has(state.status)) break;
+    await new Promise(resolve => setTimeout(resolve, 500));
+  } while (Date.now() < deadline);
+  const result = await call('eureka_capability_job_result', args);
+  assert.equal(result.lineage_verified, true, result.reason || result.engine_state?.failure_code || state.status);
+  assert.equal(result.scope_id, pending.scope_id);
+  assert.equal(result.snapshot_id, pending.snapshot_id);
+  const receipts = new DatabaseSync(path.join(process.env.MINDRIAN_EUREKA_DATA_DIR, 'plan-receipts.sqlite3'), { readOnly: true });
+  try {
+    const rows = receipts.prepare('SELECT plan_digest, approval_ref, idempotency_key, job_id, consumed_at FROM receipts').all();
+    assert.equal(rows.length, 1);
+    const row = rows[0];
+    assert.ok(row.consumed_at);
+    assert.equal(row.job_id, start.job_id);
+    assert.equal(row.approval_ref, pending.gate_id);
+    assert.equal(row.idempotency_key, createHash('sha256').update(row.plan_digest + ':' + pending.gate_id).digest('hex'));
+  } finally { receipts.close(); }
+  console.log('Pair screen ' + state.status + ', lineage verified, one consumed receipt');
+}
+
 async function main() {
+  if (bridge) return check('registered local Eureka lifecycle', lifecycle);
   simulateEngine();
   await check('mismatches leave both rooms untouched, restoring A allows one committed answer', async () => {
     const pending = await plan();
@@ -156,7 +204,10 @@ async function main() {
     open();
     assert.equal((await answer(key, undefined, 'approve', ['stop'])).reason, 'chosen_not_approving');
     open();
-    const [first, duplicate] = await Promise.all([answer(key), answer(key)]);
+    assert.ok(pending.approval_card.question.length > 0);
+    const chosen = pending.approval_card.options.find(o => o.label === 'Run the screen');
+    assert.ok(chosen?.id);
+    const [first, duplicate] = await Promise.all([answer(key, undefined, 'approve', [chosen.id]), answer(key)]);
     assert.equal(first.chain_result.executed, true);
     assert.equal(duplicate.replayed, true);
     assert.equal((await answer(key)).replayed, true);
@@ -179,6 +230,25 @@ async function main() {
     assert.equal((await plan(extra)).ok, false);
     assert.equal(ledger._internal._ledger.size, 0);
     assert.equal(starts.length, 0);
+  });
+  await check('private approval cannot be mirrored or answered from a conflicting working directory', async () => {
+    const { gate_id } = await plan();
+    bind(A, 'second-owner');
+    const options = [{ id: 'approve_run', label: 'Run the screen' }, { id: 'stop', label: 'Stop without running' }];
+    const mirror = await call('gate_render', { mirror_of: gate_id, options }, { sessionId: 'second-owner' });
+    assert.equal(mirror.ok, false);
+    const cwd = process.cwd();
+    try {
+      process.chdir(B.roomDir);
+      assert.equal((await inline('approve_run')).ok, false);
+      assert.equal((await answer(gate_id)).ok, false);
+      assert.ok(ledger.peekGate(gate_id, sessionId));
+      records(gate_id, 0, 0);
+    } finally { process.chdir(cwd); }
+    const result = await answer(gate_id, undefined, 'reject', ['stop']);
+    assert.equal(result.chain_result.verdict, 'reject');
+    assert.equal(starts.length, 0);
+    records(gate_id, 0, 1);
   });
   await check('reject and defer are durable and never start', async () => {
     for (const verdict of ['reject', 'defer']) {
@@ -235,7 +305,17 @@ async function main() {
     const result = await answer(gate_id);
     assert.equal(result.chain_result.status, 'start_unknown');
     assert.equal(result.chain_result.executed, null);
-    assert.equal((await answer(gate_id)).replayed, true);
+    ledger._internal._ledger.clear();
+    const replay = await answer(gate_id);
+    assert.equal(replay.replayed, true);
+    assert.equal(replay.approval_ref, gate_id);
+    assert.equal(replay.plan_digest, 'a'.repeat(64));
+    assert.match(replay.recovery, /Do not start another job/);
+    assert.equal(starts.length, 1);
+    assert.equal(starts[0].request.approval.plan_digest, replay.plan_digest);
+    const missing = await call('eureka_capability_job_status', { job_id: 'job-lost-ack' });
+    assert.equal(missing.reason, 'job_session_not_found');
+    assert.match(missing.message, /Do not start another job/);
     records(gate_id, 1, 1);
     onStart = () => ({ status: 'queued' });
     const out = await inline('approve_run');

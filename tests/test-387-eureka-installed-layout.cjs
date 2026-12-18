@@ -29,7 +29,7 @@
 const probe = require('./helpers/eureka-installed-layout-387.cjs');
 
 const MSG = {
-  JOB_NOT_FOUND: "No active Eureka MCP session owns this job_id. Jobs cannot resume after the MindrianOS host process restarts; start a new job.",
+  JOB_NOT_FOUND: "No active Eureka MCP session owns this job_id. The outcome is unknown. Check the original approval and engine receipt before taking further action. Do not start another job.",
   NO_BOUND_ROOM: "Bind the intended MindrianOS room before preparing an engine projection.",
 };
 
