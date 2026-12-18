@@ -554,7 +554,10 @@ async function main() {
     // and input schemas are byte-identical to their bases, so only the byte-identity pin moves. The N12 byte check was
     // already red on main before this phase (RESEARCH finding 11); this re-pin also covers the earlier unpinned gate.cjs
     // commits.
-    const GATE_BASE = '4b5cddd3c195401c780ebe190c1a902d2c564272';
+    // Re-pinned 2026-12-18 (Phase 6 beta.117 audit, once, after the last gate.cjs commit of the cut): gate.cjs gained
+    // the private-approval session and room binding and the uncertain-dispatch reconcile path (261218-kcy), add-only;
+    // the gate_render and gate_answer descriptions, titles and input schemas are unchanged, so only the byte pin moves.
+    const GATE_BASE = '2228d98814a5ec226c63d2d42acd56a29aff8008';
     const probe = spawnSync('git', ['cat-file', '-e', PLAN_BASE + ':lib/mcp/tools/chain.cjs'], { cwd: ROOT });
     if (probe.status !== 0) {
       console.log('SKIP: N12 PLAN_BASE object not available (shallow clone)');

@@ -1,5 +1,5 @@
 <!-- mindrian-phase6-critical -->
-# CRITICAL — Mindrian Phase 6 is the main critical path
+# CRITICAL: Mindrian Phase 6 is the main critical path
 
 Cross-repository handoff by Codex, coordinating the Mindrian Services Hub on 2026-12-18. This work originated outside the usual repository agent. Treat it as primary project work even when this checkout lacks the integration commits.
 
