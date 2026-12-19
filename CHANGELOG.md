@@ -1,4 +1,4 @@
-## [Unreleased] -- v2.0.0-beta.116 (in progress)
+## [2.0.0-beta.117] - 2026-12-19
 
 ### Added
 - 
