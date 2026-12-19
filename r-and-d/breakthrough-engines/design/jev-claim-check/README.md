@@ -1,4 +1,6 @@
-# Jev claim check (judgment only; PROPOSED)
+# Jev claim check (judgment only, proposed)
+
+When a methods register quotes a number from a paper, you want to know whether the paper really says it. This check asks Jev, a judging model, whether a public excerpt supports each claim. It is a first screen, not a verdict.
 
 What it does: asks Jev whether a public source excerpt supports a claim in the breakthrough methods register. Jev returns supported, contradicted or not_stated, with probabilities.
 What it does not do: decide anything. Backtest pass or fail stays in code, against a baseline. The navigator decides.

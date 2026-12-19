@@ -1,14 +1,16 @@
 # Decision relay: operator guide
 
-Phase 400 (RL-01 to RL-05). Owner rulings O-07, O-08, O-09 and O-10.
+When MindrianOS needs a second model to rank which command serves a job, someone must hold the model key, and that key must never ship to users. The relay is that someone: a small server that keeps the key, accepts only closed labels, and returns answers.
 
-This guide is for the person who runs the relay. It says what the relay is, what it accepts, how it is configured, and which steps only the owner takes. Nothing in this folder ships to users: `services/` is not in the package.json `files` list, and `npm pack` lists 0 files under it (`tests/test-400-relay-packaging.cjs`, leg K1).
+Think of it as a bank teller window. You can pass through a slip with boxes ticked from a fixed form. You cannot pass through a letter.
+
+This guide is for the person who runs the relay. It says what the relay accepts, how it is configured, and which steps only the owner takes. Owner rulings O-07 to O-10 govern it. Nothing in this folder ships to users: `services/` is not in the package.json `files` list, and `npm pack` lists 0 files under it (`tests/test-400-relay-packaging.cjs`, leg K1).
 
 ## What the relay is
 
 The relay is a small Node server that holds the owner's Gemini key, so the key never ships in the plugin, the public repo or the npm package (O-07).
 
-It is a labels-only boundary. A caller sends the neutral, closed-label request of Phase 399: a job id, a short job summary from the shipped vocabulary, and questions whose subjects and options are command names from the shipped registry. The relay checks that request with the same validator the plugin uses (`lib/core/decision-advisor/labels-only.cjs`), builds the Gemini body itself, sends one POST to the pinned Google AI host, and returns the parsed answers.
+It is a labels-only boundary. A caller sends the neutral, closed-label request of the decision advisor: a job id, a short job summary from the shipped vocabulary, and questions whose subjects and options are command names from the shipped registry. The relay checks that request with the same validator the plugin uses (`lib/core/decision-advisor/labels-only.cjs`), builds the Gemini body itself, sends one POST to the pinned Google AI host, and returns the parsed answers.
 
 It is not a content path. Room text, user notes and free text are refused, never stripped and passed on. It is not a general Gemini endpoint: a request that does not pass the shared validator never reaches Google.
 
@@ -101,7 +103,7 @@ The daily counters reset at UTC midnight. They live in memory, so a restart or a
 
 ## Client address and the Theo analog
 
-Render ends TLS at its proxy, so the socket peer is the proxy, not the caller. `server.cjs` takes the caller address from `X-Forwarded-For` through a fixed hop count, counted from the right, because each trusted proxy appends one entry and a caller can only add entries on the left. This is the same pattern as Theo's `clientAddressOf` in `src/http/rate-limit.ts` and its `THEO_HTTP_PROXY_HOPS`, written again here in plain CJS. Theo is not changed by this phase.
+Render ends TLS at its proxy, so the socket peer is the proxy, not the caller. `server.cjs` takes the caller address from `X-Forwarded-For` through a fixed hop count, counted from the right, because each trusted proxy appends one entry and a caller can only add entries on the left. This is the same pattern as Theo's `clientAddressOf` in `src/http/rate-limit.ts` and its `THEO_HTTP_PROXY_HOPS`, written again here in plain CJS. Theo is not changed by the relay.
 
 A candidate entry that is not an IP literal (`net.isIP`) falls back to the socket peer. The hop count is a config value, not a guess: the Blueprint value `"1"` is UNVERIFIED against the live Render proxy chain. After a deploy and before `RELAY_USER_TRAFFIC=on` (OWNER-GATED), send one request and read the one `xff_shape` log line: `{"t":"...","event":"xff_shape","xff_entries":1,"proxy_hops":1}`. It holds the entry count only, never an address. With no client-sent header, `xff_entries` is the number of proxies that append an entry; set `RELAY_PROXY_HOPS` to it. Every address cap depends on this value.
 

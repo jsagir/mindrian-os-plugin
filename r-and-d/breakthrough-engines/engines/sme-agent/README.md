@@ -1,6 +1,8 @@
-# SME Cross-Domain Research Agent
+# Structure-mapping research agent
 
-Turns the Structure-Mapping Engine paper (Falkenhainer, Forbus, Gentner, 1989) into a deep-research agent that looks at a problem through another domain.
+When a problem is stuck in its own field, a field with the same structure may already hold the answer. Water pressure pushes flow through a pipe; temperature difference pushes heat through a bar. Same shape, different stuff. This agent finds that kind of match and lists what it would predict, for a person to test.
+
+It turns the Structure-Mapping Engine paper (Falkenhainer, Forbus, Gentner, 1989) into a deep-research agent that looks at a problem through another domain.
 
 ## What is here
 
@@ -11,7 +13,7 @@ Turns the Structure-Mapping Engine paper (Falkenhainer, Forbus, Gentner, 1989) i
 | `lib/sme_cli.py` | Command line. `--assess` adds the ranking. |
 | `agents/structure-mapping-research-agent.md` | The agent: access, mapping, inference testing, report. |
 | `commands/cross-domain.md` | Slash command that launches it. |
-| `tests/` | 18 tests, including the paper's published numbers. |
+| `tests/` | 18 tests, including the paper's published numbers (all 18 pass, checked 2026-12-19). |
 | `data/examples/` | Water flow and heat flow in the paper's own format. |
 
 ## Quick start

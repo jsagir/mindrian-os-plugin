@@ -1,6 +1,10 @@
-# R&D index: where everything sits (saved 2026-10-09, not yet wired to Theo or MindrianOS)
+# Breakthrough engines: research index
 
-Status of this folder: index only. It moves nothing. Every item below is a file in this workspace.
+When you want to know which discovery engine was tried, how far its tests got, and what is still open, start here. This folder is a parked research copy, saved on 2026-10-09. It is not in the npm package and nothing in the plugin loads it.
+
+Think of it as a lab bench drawer: every prototype is labelled with its test result on the day it was put away. The tables below describe that day, not today.
+
+Since then the Eureka engine moved to its own public repository, `mindrian-eureka`, and the plugin reaches it through `/mos:eureka enable engine` ([engine guide](../../docs/integrations/mindrian-eureka-engine.md)). The copies here were not updated after that move.
 
 ## Engines (engines/)
 | Folder | What it does | Tests | Status |
@@ -37,7 +41,7 @@ Status of this folder: index only. It moves nothing. Every item below is a file 
 | judgment | Jev (TypeSafe API) |
 | web search | Tavily API |
 
-## Before Theo or MindrianOS (this week)
+## Open steps recorded on 2026-10-09
 1. Settle the Theo rule: withdrawn ("no Theo at all") unless the navigator changes it.
 2. Run step 1 on a real room.
 3. Replace the seed gaps in cross-step with real ones.

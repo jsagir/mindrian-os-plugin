@@ -1,7 +1,8 @@
-# UI shell chassis bake-off (Phase 369)
+# UI shell chassis bake-off
 
-Two candidates build the same slice; one harness measures both. The navigator
-picks the chassis from the measured table (D-07), not an executor.
+When two ways to build the browser shell both look good on paper, measure them instead of arguing. Two candidates built the same small slice, and one harness measured both on the same nine questions. The navigator chose from the measured table, not an executor. The choice was the workroom chassis, which `ui/shell` now uses.
+
+This folder keeps the harness and its results so the choice can be checked or run again.
 
 - `workroom/`: candidate A, the workroom chassis (Next, React, BlockNote).
 - `agent-native/`: candidate B, the agent-native scaffold (Vite, React Router, Nitro).

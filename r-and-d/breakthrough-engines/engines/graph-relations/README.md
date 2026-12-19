@@ -1,4 +1,6 @@
-# Graph Relationship Agent
+# Graph relationship agent
+
+When a knowledge graph grows by bulk loads, links go missing, duplicates creep in, and ideas from different fields never meet. This agent reads a Neo4j graph and proposes the links that are most likely missing or wrong, ranked, for a person to approve one at a time.
 
 Finds missing, mistaken and cross-domain relationships in a Neo4j graph. Built for the Mindrian methodology graph; configurable by label and relationship type. Standard library only (numpy, ripser and the neo4j driver are optional).
 
@@ -19,7 +21,7 @@ Finds missing, mistaken and cross-domain relationships in a Neo4j graph. Built f
 | lib/backtest.py | Temporal backtest against baselines |
 | scripts/ | Command-line entry points (below) |
 | cypher/ | Read-only queries: snapshot, date coverage, evidence chunks, exists check |
-| tests/ | 19 tests on synthetic graphs with planted structure |
+| tests/ | 19 tests on synthetic graphs with planted structure (all 19 pass, checked 2026-12-19) |
 
 ## Scripts
     snapshot_from_rows.py NODES.json EDGES.json snap.json

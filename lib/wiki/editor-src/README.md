@@ -1,41 +1,31 @@
-# M:OS Wiki Editor (the one build-step island)
+# Wiki editor source (the one build step)
 
-## The job this does
+When you change the wiki's article editor, you rebuild it here, by hand, and commit the result. Nobody else ever runs a bundler.
 
-The wiki server is CJS with no build step. It just serves files. But the article editor
-is BlockNote, which is React, which needs bundling. So we wall the whole build off in this
-one directory and vendor the compiled result out. This is the ONLY place in the plugin
-that has a build step (Phase 232 decision D-02).
+## Why this folder exists
 
-Think of it like the Cytoscape graph: the browser gets one prebuilt file, committed to the
-repo, served as a static asset. Nobody runs a bundler when the wiki starts. We run the
-bundler here, by hand, when we change the editor, and we commit the output.
+The wiki server is CommonJS with no build step. It only serves files. The article editor is BlockNote, which is React, which needs bundling. So the whole build lives in this one folder, and only the compiled result leaves it.
 
-## How to rebuild
+Think of it like a printed map. You draw it once, print it, and hand out copies. The browser gets one prebuilt file, committed to the repo and served as a static asset. The wiki never builds anything when it starts.
+
+This is the only place in the plugin with a build step. The folder is excluded from the npm package (`!lib/wiki/editor-src` in the root `files` list).
+
+## Rebuild
 
 ```bash
 cd lib/wiki/editor-src
-npm install        # only needed once, or after a dependency change
-npm run build      # writes ../editor-dist/wiki-editor.js + wiki-editor.css
+npm install        # once, or after a dependency change
+npm run build      # writes ../editor-dist/wiki-editor.js and wiki-editor.css
 ```
 
-Then commit the two files in `lib/wiki/editor-dist/`. They are checked in like any other
-static asset (D-01). `node_modules/` here is git-ignored by the repo-root `node_modules/`
-rule and must never be committed; `package-lock.json` IS committed as the supply-chain pin.
+Commit the two files in `lib/wiki/editor-dist/`. They are checked in like any other static asset. Do not commit `node_modules/` here (the root `.gitignore` covers it). Do commit `package-lock.json`: it pins the supply chain.
 
-## The hard rule: never leak into the root package.json
+## Rule: nothing leaks into the root package.json
 
-`react`, `react-dom`, `@blocknote/*`, `esbuild`, `pdfmake`, and `docx` belong ONLY to this
-directory's `package.json`. They must never be added to the plugin's root `package.json`
-(SPEC Req 1). The plugin ships CJS, no-build-step, and its dependency tree stays clean.
-If you ever find one of these packages in the root `package.json`, that is a regression.
+`react`, `react-dom`, `@blocknote/*`, `esbuild`, `pdfmake` and `docx` belong only to this folder's `package.json`. Never add them to the plugin's root `package.json`. The plugin ships CommonJS with no build step on the user's machine, and its dependency tree stays small. If one of these appears in the root manifest, that is a regression.
 
-The three `@blocknote/*` versions are pinned EXACT (no caret) to `0.51.4`. Decision D-07's
-byte-identical markdown round-trip guarantee was verified against 0.51.4 source; a silent
-minor bump would void that verification. Do not loosen these pins without re-verifying.
+The three `@blocknote/*` packages are pinned exactly to `0.51.4`, with no caret. The promise that Markdown survives a round trip through the editor byte for byte was checked against that version. A silent minor update would void the check. Do not loosen the pins without checking again.
 
-## Fallback (only if HMR ever becomes necessary)
+## If hot reload is ever needed
 
-Vite library mode is the documented fallback, and only if hot-module-reload-driven widget
-iteration becomes necessary (D-04). For now, manual esbuild is deliberately the simplest
-thing that works. Do not reach for Vite unless HMR is a proven need.
+Vite library mode is the fallback, and only if live reload while editing widgets becomes a real need. For now a plain esbuild run is the simplest thing that works.

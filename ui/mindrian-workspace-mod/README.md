@@ -1,5 +1,7 @@
 # Mindrian Workspace mod
 
+When you work in a data room from the Claude Code terminal, you lose track of where you are and whether a decision is waiting on you. This mod keeps that in view. It is a development build: it loads only with `--plugin-dir` and does not ship in the install.
+
 Two jobs, one mod. It draws a thin band above the prompt that tells you where you are in your data room, what the folder is for, what to do next and whether anything is waiting on you. It also opens a docked pane with four tabs (Room, Think, Sources, Review) where you can look closer and, on the Review tab, save a recorded decision with one key press.
 
 It is a Claude Code mod: function hooks written in TypeScript (`.tsx`, no DOM, no Node) that the terminal draws natively. The design contract is `.planning/phases/369.26-mindrian-workspace-mod-an-orientation-band-and-docked-review/369.26-UI-SPEC.md`. It is a walled package (Phase 369 D-17 precedent): it declares no dependency of any kind and nothing from it enters the root `package.json`, the root `files` array or the npm tarball. `tests/test-369.26-wall.cjs` guards that.

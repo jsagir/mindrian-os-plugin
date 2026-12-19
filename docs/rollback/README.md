@@ -1,6 +1,8 @@
 # Rollback checkpoints
 
-This folder holds the record of every rollback checkpoint in this repo: the ledger (`LEDGER.md`) and one patch file per closed checkpoint (`patches/<name>.patch`). The tool that writes them is `scripts/rollback-checkpoint`.
+When a piece of work on `main` turns out wrong, you want to see exactly what it changed and take it back without losing history. A rollback checkpoint gives you both.
+
+This folder holds the record of every checkpoint in this repo: the ledger (`LEDGER.md`) and one patch file per closed checkpoint (`patches/<name>.patch`). The tool that writes them is `scripts/rollback-checkpoint`. It is a maintainer tool and is not in the npm package.
 
 ## 1. What a checkpoint is
 

@@ -1,6 +1,10 @@
 # mos-face
 
-The /m:os face panel mod. It draws a side panel, one status line and buttons in the prompt box, natively in the Claude Code terminal. It shows the state of the room in plain English.
+When you come back to a room in the Claude Code terminal, you want to see at a glance which room you are in, what it is for, what Theo was asked and what to do next, without typing a command. This panel shows that beside the conversation.
+
+The /m:os face panel mod. It draws a side panel, one status line and buttons in the prompt box, natively in the Claude Code terminal. It shows the state of the room in plain English. It ships inside the plugin as built output under `lib/mos-face/dist`. Claude Desktop and Cowork do not draw it.
+
+This page is the maintainer's reference: what the panel sends, its limits, its decisions and its tests.
 
 ## Resume work with Theo
 
@@ -16,7 +20,7 @@ This folder is a walled package (CLAUDE.md D-17, Phase 369.26 precedent, D-05 of
 
 - It has its own folder, its own package.json and its own package-lock.json.
 - It is never in the root package.json or the root npm-shrinkwrap.json.
-- Nothing from ui reaches the tarball. Only built output ships, under lib/mos-face/dist, in a later plan.
+- Nothing from ui reaches the tarball. Only built output ships, under lib/mos-face/dist.
 - Its one devDependency is typescript, at the same exact version and integrity as tools/ts-check.
 - The engine writes .claude-plugin/types itself. That folder is never committed.
 
@@ -25,12 +29,12 @@ This folder is a walled package (CLAUDE.md D-17, Phase 369.26 precedent, D-05 of
 Run these commands in this folder.
 
 - Load it in a session: `claude --plugin-dir ui/mos-face` (from the repo root).
-- Test it: `claude plugin test .` (34 original tests and the egress tests).
+- Test it: `claude plugin test .` (or `npm test`).
 - Check the plugin shape: `claude plugin validate .`
 - Review the shipped copy with the book (read only, in a scratch folder): `node scripts/book-review.cjs --out <file>`. It exits 1 if the book changes during the run and 77 if the book or the claude CLI is missing.
 - Draw the contact sheet of the 11 canon faces (the canon renderer's SVG above the panel's block faces, as a PNG): `node scripts/face-sheet.cjs --out <file.png>`. It exits 77 if the claude CLI or the Playwright CLI is missing.
-- Type-check it: `npm run typecheck` (the script lands in a later plan).
-- Build it: `npm run build` (the script lands in a later plan).
+- Type-check it: `npm run typecheck`.
+- Build it: `npm run build` (writes lib/mos-face/dist). `npm run check` fails when the dist is stale.
 - Install the lockfile: `npm ci --ignore-scripts`.
 
 ## How to try the panel from a checkout

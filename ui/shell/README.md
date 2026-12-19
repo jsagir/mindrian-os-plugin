@@ -1,10 +1,12 @@
 # mos-ui-shell
 
-The MindrianOS UI shell: a walled package (Phase 369 D-07, D-17) on the chassis the bake-off chose
+When you want to see and work your room in a browser on your own machine, this is the app that serves it. It binds to 127.0.0.1 only and signs in with a one-time link, so no other machine and no other site can reach it.
+
+The MindrianOS UI shell: a walled package on the chassis the bake-off chose
 (workroom: Next 16 with React 19 and BlockNote). It is private, ESM TypeScript, and has its own
 lockfile. Nothing here enters the plugin's root `package.json` except the three framework runtime
 packages the navigator ruled on 2026-10-03 (`next`, `react`, `react-dom`, pinned to the same exact
-versions in both manifests); only built assets ship, under `lib/ui-shell/dist` (plan 369-28), without a
+versions in both manifests); only built assets ship, under `lib/ui-shell/dist`, without a
 `node_modules` tree.
 
 ## The three folders

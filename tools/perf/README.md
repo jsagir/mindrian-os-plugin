@@ -1,6 +1,8 @@
-# Performance harness (Phase 384)
+# Performance harness
 
-Measures the paths a person or an operator waits for. Node built-ins only. Ships nothing: `tools/` is not in the npm tarball. Carried over from 5850f067e (Phase 382 branch), reviewed in plan 384-01, extended in 384-02 and 384-03.
+When you need to know whether a change made MindrianOS slower for the person waiting on it, this harness times the paths people wait for: session start, hook events, the MCP server start, doctor and the room scans. It measures many runs on a quiet machine and refuses a number it cannot trust.
+
+Node built-ins only. It ships nothing: `tools/` is not in the npm tarball. Result files carry the schema tag `mos.perf-384`, after the work that built the harness.
 
 ## Targets (`node tools/perf/perf-harness.cjs targets` lists the ids)
 
