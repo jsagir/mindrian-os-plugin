@@ -5,7 +5,8 @@
  *
  * Arms (each prints ok - or FAIL - with its label):
  *   K1  README section "### Eureka": the setup command, doctor, uv, Python 3.11, Node.js 22, model; /mos:eureka needs no
- *       engine; the plugin does not download or include the engine; 24 tools listed, 22 need the engine
+ *       engine; the plugin does not download or include the engine; the tool counts (total, run the engine, manage
+ *       engine jobs, work without it) match the counts derived from lib/mcp/eureka-tool-contract.cjs and the registered tools
  *   K2  README section no longer says the engine "is set up separately from the plugin" (the old fragment)
  *   K3  README section: offline after setup, never installs anything by itself, room text stays on the machine,
  *       and the check of the engine itself is still open (no claim of a verified engine)
@@ -58,14 +59,39 @@ function guideSection(heading) {
   return next === -1 ? rest : rest.slice(0, next);
 }
 
-arm('K1 README: setup command, doctor, uv, Python 3.11, Node.js 22, model; no engine for /mos:eureka; engine not downloaded or included; 24 listed, 22 need the engine', () => {
+// The Eureka tool counts, derived from the code so the README sentence cannot drift. The tool modules in
+// lib/mcp/tools register through registerEurekaTool; the contract names the tools its engine gate skips.
+// eureka_critic registers in lib/mcp/tool-router.cjs and calls no engine.
+function eurekaToolCounts() {
+  const contract = require(path.join(REPO, 'lib', 'mcp', 'eureka-tool-contract.cjs'));
+  const toolsDir = path.join(REPO, 'lib', 'mcp', 'tools');
+  const names = new Set();
+  const server = { registerTool(name) { names.add(name); } };
+  for (const f of fs.readdirSync(toolsDir).filter((x) => /^eureka-.*\.cjs$/.test(x)).sort()) {
+    const m = require(path.join(toolsDir, f));
+    if (typeof m.register === 'function') m.register(server, {});
+  }
+  const router = fs.readFileSync(path.join(REPO, 'lib', 'mcp', 'tool-router.cjs'), 'utf8');
+  assert.ok(/registerTool\(\s*'eureka_critic'/.test(router), 'tool-router.cjs no longer registers eureka_critic');
+  assert.ok(!names.has('eureka_critic'), 'eureka_critic now registers through lib/mcp/tools; update this count');
+  const jobs = [...names].filter((n) => contract.JOB_LIFECYCLE_TOOLS.has(n)).length;
+  const free = [...names].filter((n) => contract.ENGINE_FREE_TOOLS.has(n)).length + 1;
+  const gated = names.size - jobs - (free - 1);
+  assert.equal(jobs, contract.JOB_LIFECYCLE_TOOLS.size, 'a job lifecycle tool in the contract is not registered');
+  return { total: names.size + 1, gated, jobs, free };
+}
+
+arm('K1 README: setup command, doctor, uv, Python 3.11, Node.js 22, model; no engine for /mos:eureka; engine not downloaded or included; tool counts match the code', () => {
   const s = readmeSection();
   for (const needle of ['/mos:eureka enable engine', '/mos:eureka enable', '/mos:doctor', 'uv', 'Python 3.11', 'Node.js 22', 'model']) {
     assert.ok(s.includes(needle), 'README section lacks: ' + needle);
   }
   assert.ok(/(no engine|without an engine|needs no extra)/i.test(s), 'README section does not say /mos:eureka needs no engine');
   assert.ok(/does not download or include/i.test(s), 'README section does not say the plugin does not download or include the engine');
-  assert.ok(/24 (Eureka )?tools/.test(s) && /22 of them need the engine/.test(s), 'README section lacks "24 tools" and "22 of them need the engine"');
+  const c = eurekaToolCounts();
+  const sentence = 'It lists ' + c.total + ' Eureka tools: ' + c.gated + ' of them run the engine, ' + c.jobs
+    + ' more manage the jobs that the engine starts, and ' + c.free + ' work without it.';
+  assert.ok(s.includes(sentence), 'README section lacks the counted sentence: ' + sentence);
 });
 
 arm('K2 README: the old fragment is gone', () => {

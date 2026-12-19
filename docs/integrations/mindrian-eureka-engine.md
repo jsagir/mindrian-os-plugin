@@ -108,7 +108,7 @@ Answers. Every refusal carries `engine_state`, `cause`, `fix` and a `message`. T
 | Engine present, one route needs a model | `engine_model_missing` | present | `model_missing` (route_state `needs_model`) |
 | Engine present, one route needs Node.js | `engine_node_missing` | present | `node_missing` or `node_too_old` (route_state `needs_node`) |
 
-`engine_start_failed` can add `engine_start_line`, the cleaned first line of the engine start-up error. The three job lifecycle tools and `eureka_graph_project` need no engine. `eureka_critic` needs none either and is registered by the router.
+`engine_start_failed` can add `engine_start_line`, the cleaned first line of the engine start-up error. The engine gate skips `eureka_graph_project` and the four job lifecycle tools (status, result, cancel and forget). The job tools act only on jobs that the engine started. `eureka_graph_project` needs no engine. `eureka_critic` needs none either and is registered by the router.
 
 The variable `MINDRIAN_EUREKA_ROOT` stays as an advanced override. The development launch example below uses it.
 
