@@ -188,9 +188,9 @@ function runGate({ stampCmd, dryRun, noTheoCheck }) {
   const env = Object.assign({}, process.env, { PATH: nodeBinDir });
   delete env.MINDRIAN_THEO_STAMP_CMD;
   const script = '. "' + GATE_LIB + '"; mos_theo_stamp_gate "' + REPO + '" "0" "0"';
-  const start = Date.now();
+  const start = performance.now();
   const r = cp.spawnSync(bashPath, ['-c', script], { encoding: 'utf8', env: env, timeout: 15000 });
-  const elapsedMs = Date.now() - start;
+  const elapsedMs = performance.now() - start;
 
   assert.notStrictEqual(
     r.status, 0,

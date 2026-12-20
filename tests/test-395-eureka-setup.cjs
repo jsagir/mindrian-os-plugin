@@ -604,9 +604,9 @@ function bodyOf(code, name) {
   await arm('S19 WR-01: at the timeout the whole process group stops and the command returns at once', async () => {
     const iso = mkIsolatedHome('395-s19');
     const pidFile = path.join(iso.home, 'grandchild.pid');
-    const started = Date.now();
+    const started = performance.now();
     const { result, rec } = await approved(iso, ['hang', pidFile], { timeoutMs: 600 });
-    const took = Date.now() - started;
+    const took = performance.now() - started;
     assert.equal(result.exitCode, 1, out(result));
     assert.ok(result.stderr.includes('so MindrianOS stopped it and every process that it started (error timeout)'), result.stderr);
     assert.ok(took < 5000, 'the command did not return at the timeout: ' + took + ' ms');

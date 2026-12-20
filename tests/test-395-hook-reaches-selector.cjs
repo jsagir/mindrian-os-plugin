@@ -96,7 +96,7 @@ function runHook(room, sessionId) {
     { bound: [room.slug], primary: room.slug, sticky: false }, { home: room.iso.roomsHome });
   if (!bind || bind.ok !== true) throw new Error('session binding failed: ' + JSON.stringify(bind));
   try { fs.unlinkSync(room.captureFile); } catch (_e) { /* no earlier capture */ }
-  const t0 = Date.now();
+  const t0 = performance.now();
   const res = spawnSync(process.execPath, [HOOK], {
     input: JSON.stringify({ user_message: 'what should I do next here', session_id: sessionId }),
     env,
@@ -106,7 +106,7 @@ function runHook(room, sessionId) {
   });
   let capture = null;
   try { capture = JSON.parse(fs.readFileSync(room.captureFile, 'utf8')); } catch (_e) { capture = null; }
-  return { status: res.status, stdout: res.stdout || '', wallMs: Date.now() - t0, capture };
+  return { status: res.status, stdout: res.stdout || '', wallMs: performance.now() - t0, capture };
 }
 
 // What the selector returns for the section on the cli surface, in the id form decide() writes.

@@ -330,12 +330,12 @@ function runHook(toolName, input) {
   // Quick 261215-q02 (log-only): dlines are the disclosure lines this spawn wrote.
   const lo = require('./helpers/part8-log-only.cjs');
   const n0 = lo.disclosureLines(TMP).length;
-  const t0 = Date.now();
+  const t0 = performance.now();
   const res = spawnSync(process.execPath, [HOOK], {
     input: JSON.stringify({ tool_name: toolName, tool_input: input, session_id: 's395-13-leaks' }),
     env: env, encoding: 'utf8', timeout: 30000,
   });
-  return { status: res.status, stderr: res.stderr || '', stdout: res.stdout || '', ms: Date.now() - t0, dlines: lo.disclosureLines(TMP).slice(n0) };
+  return { status: res.status, stderr: res.stderr || '', stdout: res.stdout || '', ms: performance.now() - t0, dlines: lo.disclosureLines(TMP).slice(n0) };
 }
 
 // ---- L06 (p06) -----------------------------------------------------------

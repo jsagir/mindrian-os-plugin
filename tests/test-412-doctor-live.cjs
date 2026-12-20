@@ -174,13 +174,13 @@ test('L6: a rejected and a hung theo_health give health_unreachable and never ch
   assert.strictEqual(rejected.destination_verified, 'health_unreachable');
   assert.deepStrictEqual(verdict(rejected), verdict(good));
 
-  const t0 = Date.now();
+  const t0 = performance.now();
   const hung = await checkBrainSmoke(healthy(pinPath, pin, {
     cap: 200,
     health: () => new Promise(() => {}),
     snapshot: () => new Promise(() => {}),
   }));
-  assert.ok(Date.now() - t0 < 5000, 'the hung read is cut by the class-m cap');
+  assert.ok(performance.now() - t0 < 5000, 'the hung read is cut by the class-m cap');
   assert.strictEqual(hung.destination_verified, 'health_unreachable');
   assert.deepStrictEqual(verdict(hung), verdict(good));
   assert.ok(hung.points && hung.points['theo-method-pin-live'], 'the pin point is still reported');
@@ -245,13 +245,13 @@ test('L8: the production read path makes 1 capped theo_health and 1 uncached voc
 
   // A hung call is aborted at the cap.
   const signals = [];
-  const t0 = Date.now();
+  const t0 = performance.now();
   const hung = await checkBrainSmoke(seams({
     mockCallTool: (tool, args, opts) => { signals.push(opts.signal); return new Promise(() => {}); },
     pinCheckCtx: base.pinCheckCtx,
     liveReadCapMs: 200,
   }));
-  assert.ok(Date.now() - t0 < 5000);
+  assert.ok(performance.now() - t0 < 5000);
   assert.strictEqual(hung.destination_verified, 'health_unreachable');
   assert.strictEqual(signals.length, 1, 'no vocabulary read after an unreachable theo_health');
   assert.strictEqual(signals[0].aborted, true, 'the hung theo_health call is aborted at the cap');
@@ -332,9 +332,9 @@ test('L10: the real callTool path against a local capture server', { skip: CHILD
     assert.deepStrictEqual(S.captured.map((c) => c.name), ['theo_health'], 'a 429 is read once and no vocabulary read follows');
 
     reset({ theo_health: { status: 200, body: sse(HEALTH_ATTESTED), delayMs: 3000 } });
-    const t0 = Date.now();
+    const t0 = performance.now();
     r = await run(300);
-    assert.ok(Date.now() - t0 < 2500, 'the slow read ends at the cap');
+    assert.ok(performance.now() - t0 < 2500, 'the slow read ends at the cap');
     assert.strictEqual(r.destination_verified, 'health_unreachable');
     assert.deepStrictEqual(S.captured.map((c) => c.name), ['theo_health']);
   } finally {

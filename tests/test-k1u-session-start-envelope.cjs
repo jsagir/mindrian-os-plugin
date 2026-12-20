@@ -141,7 +141,7 @@ function runSessionStart(fx, opts) {
   const errPath = path.join(runDir, 'stderr');
   const outFd = fs.openSync(outPath, 'w');
   const errFd = fs.openSync(errPath, 'w');
-  const t0 = Date.now();
+  const t0 = performance.now();
   let res;
   try {
     res = spawnSync('bash', [SESSION_START], { cwd, env, stdio: ['ignore', outFd, errFd], timeout: 180000 });
@@ -149,7 +149,7 @@ function runSessionStart(fx, opts) {
     fs.closeSync(outFd);
     fs.closeSync(errFd);
   }
-  const ms = Date.now() - t0;
+  const ms = performance.now() - t0;
   const stdoutBuf = fs.readFileSync(outPath);
   const stdout = stdoutBuf.toString('utf8');
   let parsed = null;

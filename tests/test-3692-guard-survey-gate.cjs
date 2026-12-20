@@ -729,7 +729,7 @@ function doStamp(args) {
 }
 
 function main() {
-  const t0 = Date.now();
+  const t0 = performance.now();
   const args = parseArgs(process.argv.slice(2));
   if (args.bad) {
     usage();
@@ -777,14 +777,14 @@ function main() {
       }
     }
 
-    const elapsed = Date.now() - t0;
+    const elapsed = performance.now() - t0;
     if (fetchCalls > 0) fail('N net and time', 'fetch was called ' + fetchCalls + ' times');
     else if (elapsed >= TIME_BUDGET_MS) fail('N net and time', 'elapsed ' + elapsed + ' ms, budget ' + TIME_BUDGET_MS + ' ms');
     else pass('N net and time (fetch calls 0, ' + elapsed + ' ms of ' + TIME_BUDGET_MS + ' ms)');
 
     console.log('PASS: ' + passed + ' FAIL: ' + failed);
     if (measured) console.log('MEASURED_SHA256: ' + measuredHash(measured));
-    console.log('ELAPSED_MS: ' + (Date.now() - t0));
+    console.log('ELAPSED_MS: ' + (performance.now() - t0));
     return failed === 0 ? 0 : 1;
   } finally {
     cleanup();

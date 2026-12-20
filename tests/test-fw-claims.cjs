@@ -46,9 +46,9 @@ const env = () => ({ grounding: { rows: [{ kind: 'framework', name: 'Trending to
     assert.ok(!('claims' in x.grounding.rows[0]));
   }
   pass++;
-  const t0 = Date.now();
+  const t0 = performance.now();
   const slow = await _attachFrameworkClaims(env(), { methodClaims: () => new Promise(() => {}) });
-  assert.ok(!('claims' in slow.grounding.rows[0])); assert.ok(Date.now() - t0 < 4000); pass++;
+  assert.ok(!('claims' in slow.grounding.rows[0])); assert.ok(performance.now() - t0 < 4000); pass++;
 
   console.log(`test-fw-claims: ${pass}/5 passed`);
 })().catch((e) => { console.error('test-fw-claims FAIL', e); process.exit(1); });

@@ -201,13 +201,13 @@ async function main() {
     const home = mkHome();
     const sp = writeJson(home, 'set.json', SET);
     await runCli(['card', '--sprouts', sp], home, DEAD);
-    const t0 = Date.now();
+    const t0 = performance.now();
     const r = await runCli(['run', '--sprouts', sp, '--confirm', setHash(SET), '--budget-ms', '8000'], home, DEAD);
     const j = parse(r.out);
     check('Test 7: dead Brain, run exits 0', r.code === 0 && j !== null, 'code ' + r.code + ' ' + r.err.slice(0, 200));
     const brainCells = (j && j.cells || []).filter((c) => c.id !== 'funding');
     check('Test 7: every Brain cell is empty with a typed reason', brainCells.length === 3 && brainCells.every((c) => c.status === 'empty' && typeof c.reason === 'string' && c.reason.length > 0), JSON.stringify(brainCells).slice(0, 300));
-    check('Test 7: inside the budget', Date.now() - t0 < 20000, String(Date.now() - t0));
+    check('Test 7: inside the budget', performance.now() - t0 < 20000, String(performance.now() - t0));
   }
 
   // Test 8
