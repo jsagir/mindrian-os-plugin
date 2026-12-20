@@ -1,7 +1,17 @@
 ## [Unreleased] -- v2.0.0-beta.118 (in progress)
 
+This release lets the job you are doing choose the methods Larry suggests next, not only order them.
+
 ### Added
-- **Suggested methods follow your job.** When MindrianOS knows the job you are doing, the next methods it suggests come from the methods for that job, not only from the type of problem.
+- **Suggested methods follow your job.** When MindrianOS knows the job you are doing, Theo now picks the next methods from the methods for that job, not only from the type of problem. The job comes from this turn, then the section you are in, then the goal of the room. It is one of the 20 fixed job codes, never your words, and it goes only to the checked hosted Theo from a bound room that is not in the medicine domain.
+- **The `brain_ask` next step uses your job too.** The next move under a Theo answer is chosen the same way. `brain_ask` takes an optional `job_id` for the job of this turn. The job code goes only on the method suggestion call, never with your question.
+- **You can see where the suggestions came from.** The next step now says whether its methods came from your job or from the type of problem.
+
+### Changed
+- **Older Theo still works.** If a Theo build does not know the job field, MindrianOS asks once more without it and you get today's suggestions.
+- **The Part 8 guard knows the job field.** It checks that the job code is one of the 20 pinned codes and records anything else in one disclosure line. It does not stop the request (owner ruling 2026-12-15).
+- **The /m:os face panel stays in the plugin, for the Claude Code terminal.** It sends the framework name, the problem type and an optional short excerpt of your own words to Theo, and `/mos-words` turns the excerpt off. Desktop and Cowork do not draw it in this beta (Phase 380).
+- **READMEs lead with your job.** Every README now opens with what the reader wants to get done. The Eureka guide states the engine tool count from its contract.
 
 ## [2.0.0-beta.117] - 2026-12-19
 
