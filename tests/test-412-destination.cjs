@@ -228,9 +228,9 @@ test('D9c a fail is cached 60 s, then re-read and replaced by the new verdict', 
 
 test('D9d a reply delayed past 1500 ms gives health_unreachable near 1500 ms', async () => {
   useLocal(HATT, { delayMs: 2600 });
-  const t0 = Date.now();
+  const t0 = performance.now();
   const r = await b._destinationCheckCached();
-  const ms = Date.now() - t0;
+  const ms = performance.now() - t0;
   assert.equal(r.ok, false);
   assert.equal(r.reason, 'health_unreachable');
   assert.ok(ms >= 1400 && ms < 2000, 'the read stops near 1500 ms, took ' + ms + ' ms');
@@ -325,9 +325,9 @@ test('D9j a cold session whose initialize is slow stops near 1500 ms (codex roun
   delete require.cache[CLIENT_PATH];
   try {
     cold._resetDestinationForTest({ hostedOrigin: slowUrl });
-    const t0 = Date.now();
+    const t0 = performance.now();
     const r = await cold._destinationCheckCached();
-    const ms = Date.now() - t0;
+    const ms = performance.now() - t0;
     assert.deepEqual({ ok: r.ok, reason: r.reason }, { ok: false, reason: 'health_unreachable' });
     assert.ok(ms >= 1400 && ms < 1800, 'the whole check stops near 1500 ms, took ' + ms + ' ms');
   } finally {
