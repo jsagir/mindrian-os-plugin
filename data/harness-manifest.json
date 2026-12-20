@@ -42,7 +42,7 @@
     {
       "role": "brain_orchestration",
       "path": "lib/core/directive-envelope.cjs",
-      "digest": "90d9d5949f340e81a149ef78106f06af71709f339d0fb4d48a769541dbc2a825"
+      "digest": "f33e19fcf15c41dd0749289cd2710a37b6ecad0514e10921c8020164ac64a6ab"
     }
   ],
   "policies": {

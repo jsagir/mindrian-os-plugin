@@ -120,6 +120,8 @@ NEIGHBOURS=(
   # Quick 261220-ewe: top-level job_id on recommend_chain and the brain_ask next_gate job scope.
   tests/test-261220-ewe-job-id-wire.cjs
   tests/test-261220-ewe-next-gate-job.cjs
+  # Quick 261220-nbd: Theo 0.28 none_by_design, no_method and job_gap on the chain offer and the next_gate.
+  tests/test-261220-nbd-none-by-design.cjs
 )
 for t in "${NEIGHBOURS[@]}"; do
   run "neighbour: $t" node "$t"
