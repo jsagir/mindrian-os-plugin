@@ -284,6 +284,22 @@ const server = new McpServer({ name: 'mindrian-brain', version: version });
 // build-connector-registry.cjs nor check-shape-declaration.cjs walks bin/).
 // ---------------------------------------------------------------------------
 
+// Quick 261220-ewe (B2, DEC-4): the brain_ask job_id input, built once here like
+// lib/mcp/tools/sensors.cjs suggestNextJobIdSchema. The enum arm lists the
+// pinned user job ids; the string arm keeps an unpinned value from failing the
+// call (brainAskJobScope drops it). A plain optional string when the pin is
+// empty or unreadable (z.enum needs members).
+function brainAskJobIdSchema() {
+  let ids = [];
+  try {
+    ids = Array.from(require('../lib/core/part8-egress-guard.cjs').pinnedNestEnums().user_job_ids).filter((v) => typeof v === 'string' && v.length > 0);
+  } catch (_e) {
+    ids = [];
+  }
+  const base = ids.length > 0 ? z.union([z.enum(ids), z.string()]) : z.string();
+  return base.optional().describe('The job the person is doing in this turn, mapped by you from the 20 ids. Omit when unsure.');
+}
+
 // -- brain_ask: highest-level entry; wraps response in DirectiveEnvelope.
 server.registerTool(
   'brain_ask',
@@ -308,9 +324,11 @@ server.registerTool(
         name: z.string().min(1).max(128),
         depth: z.enum(['next_step', 'full']),
       }).optional(),
+      // Quick 261220-ewe (B2): optional, the same input as suggest_next job_id.
+      job_id: brainAskJobIdSchema(),
     }),
   },
-  async ({ question, shape, method_view }) => {
+  async ({ question, shape, method_view, job_id }) => {
     // Plan 392-12 (T-392-34): the model-supplied shape is ignored. The shape
     // on the wire is the room-built packet of this session's bound room, or
     // none (bare call) when no session id owns a room.
@@ -320,7 +338,19 @@ server.registerTool(
     const mvPromise = method_view !== undefined ? startMethodView(method_view, roomDir) : null;
     const finish = async (env) => asContent(mvPromise ? await attachMethodView(env, mvPromise, method_view) : await attachAuto(env, roomDir));
     // Phase 411 (design 4.3): the person's own ask opts in to the meaning directive (local only, never sent).
-    const raw = await brainClient.ask(question, Object.assign(roomShape.shape ? { shape: roomShape.shape } : {}, { meaningDirective: true }));
+    const askOpts = Object.assign(roomShape.shape ? { shape: roomShape.shape } : {}, { meaningDirective: true });
+    // Quick 261220-ewe (B2, Part 8): job_id is a closed handle (1 of the 20 job
+    // ids). It never goes to Theo's brain_ask; it reaches recommend_chain only
+    // through the callTool scope gates (channel, room, pin, verified
+    // destination). Without a job the ask options stay exactly as before.
+    try {
+      const sessionId = (typeof process.env.CLAUDE_CODE_SESSION_ID === 'string' && process.env.CLAUDE_CODE_SESSION_ID.length > 0)
+        ? process.env.CLAUDE_CODE_SESSION_ID
+        : null;
+      const js = require('../lib/core/feyminto/theo-ask.cjs').brainAskJobScope({ chatJobId: job_id, sessionId: sessionId, roomDir: roomDir });
+      if (js && js.job_id !== null) askOpts.jobScope = { job_id: js.job_id, job_source: js.job_source };
+    } catch (_e) { /* no job scope: the recommend call goes as before */ }
+    const raw = await brainClient.ask(question, askOpts);
     if (raw == null) {
       // Phase 250-01 (HONEST-01): a transport failure is an honest
       // `unreachable` refusal -- wrap refusalResponse('unreachable', ...) in

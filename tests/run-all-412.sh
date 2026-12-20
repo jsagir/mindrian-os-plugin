@@ -117,6 +117,9 @@ NEIGHBOURS=(
   tests/test-270-tool-schema-budget.cjs
   tests/test-254-composition-census.cjs
   tests/test-job-key-payload.cjs
+  # Quick 261220-ewe: top-level job_id on recommend_chain and the brain_ask next_gate job scope.
+  tests/test-261220-ewe-job-id-wire.cjs
+  tests/test-261220-ewe-next-gate-job.cjs
 )
 for t in "${NEIGHBOURS[@]}"; do
   run "neighbour: $t" node "$t"

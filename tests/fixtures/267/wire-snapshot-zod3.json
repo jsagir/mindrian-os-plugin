@@ -1925,6 +1925,39 @@
                 "depth"
               ],
               "additionalProperties": false
+            },
+            "job_id": {
+              "description": "The job the person is doing in this turn, mapped by you from the 20 ids. Omit when unsure.",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "audit-room",
+                    "build",
+                    "compare-options",
+                    "connect-domains",
+                    "decide-pursue",
+                    "design-solution",
+                    "explore",
+                    "file-meeting",
+                    "find-bottleneck",
+                    "find-problem",
+                    "model-business",
+                    "model-finances",
+                    "navigate",
+                    "plan-execution",
+                    "prepare-pitch",
+                    "protect-assets",
+                    "surface-contradiction",
+                    "temporal-correction",
+                    "understand-market",
+                    "validate-idea"
+                  ]
+                },
+                {
+                  "type": "string"
+                }
+              ]
             }
           },
           "required": [

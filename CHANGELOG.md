@@ -1,7 +1,7 @@
 ## [Unreleased] -- v2.0.0-beta.118 (in progress)
 
 ### Added
-- 
+- **Suggested methods follow your job.** When MindrianOS knows the job you are doing, the next methods it suggests come from the methods for that job, not only from the type of problem.
 
 ## [2.0.0-beta.117] - 2026-12-19
 
