@@ -25,7 +25,7 @@
  *   V5  no echo: no refusal carries the matched term, canary or city bytes.
  *   V8  matched kind and size: the refusal names the entry kind and word count,
  *       never the words (quick 261012-sph, D-A). Runs after V5, before V6.
- *   V6  hook budget: 10 spawns with a bound room, p95 under 400 ms.
+ *   V6  hook budget: 20 spawns with a bound room, p95 under 400 ms (20 samples so p95 is not the max).
  *
  * Isolation: HOME, USERPROFILE, MINDRIAN_ROOMS_HOME in mkdtemp dirs; the Brain
  * URL is the loopback capture server; vendor keys deleted; a fetch guard fails
@@ -894,17 +894,20 @@ async function main() {
   // ======================================================================
   // V6: hook budget
   // ======================================================================
-  await leg('V6: 10 hook spawns on a plain question with a bound room, p95 under 400 ms', async function () {
+  await leg('V6: 20 hook spawns on a plain question with a bound room, p95 under 400 ms', async function () {
     const times = [];
-    for (let i = 0; i < 10; i += 1) {
+    // 2026-12-20: 20 samples. With 10, index ceil(0.95 * 10) - 1 = 9 was the maximum, so one scheduler hiccup
+    // failed the budget (403 and 419 ms seen on the beta.120 cut). The 400 ms budget itself is unchanged.
+    const N = 20;
+    for (let i = 0; i < N; i += 1) {
       const h = spawnHook('ask', 'How do I decide which customer segment to pursue first?', room.roomDir);
       ok(h.status === 0, 'hook exit ' + h.status + ' on a plain question: ' + h.stderr.slice(0, 120));
       times.push(h.ms);
     }
     times.sort(function (a, b) { return a - b; });
     const min = times[0];
-    const med = (times[4] + times[5]) / 2;
-    const p95 = times[Math.min(9, Math.ceil(0.95 * 10) - 1)];
+    const med = (times[N / 2 - 1] + times[N / 2]) / 2;
+    const p95 = times[Math.min(N - 1, Math.ceil(0.95 * N) - 1)];
     console.log('  V6 hook ms min=' + min.toFixed(0) + ' median=' + med.toFixed(0) + ' p95=' + p95.toFixed(0));
     ok(p95 < 400, 'p95 ' + p95.toFixed(0) + ' ms');
   });

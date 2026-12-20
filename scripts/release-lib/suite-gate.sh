@@ -78,12 +78,16 @@ mos_suite_gate() {
     ( cd "$plugin_dir" && LC_ALL=C bash "$suite_path" ) >"$log" 2>&1 || status=$?
     if [ "$status" -eq 0 ]; then
       echo -e "${GREEN:-}  ${prefix}suite-gate: PASS -- ${suite}${NC:-}"
+      rm -f "$log" 2>/dev/null || true
     else
       echo -e "${RED:-}  ${prefix}x suite-gate: FAIL -- ${suite} returned ${status}. Last lines:${NC:-}"
       tail -n 12 "$log" 2>/dev/null | sed 's/^/      /' || true
+      # 2026-12-20: name the failed tests (the tail often shows only passing ones) and keep the log.
+      echo "      Failed tests:"
+      grep -E '>>> .*FAILED|^not ok' "$log" 2>/dev/null | head -n 10 | sed 's/^/        /' || true
+      echo "      Full log kept: $log"
       failed=1
     fi
-    rm -f "$log" 2>/dev/null || true
   done
 
   if [ "$failed" -eq 0 ]; then
