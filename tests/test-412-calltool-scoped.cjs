@@ -567,7 +567,9 @@ test('S7 (JOBK-05): a scoped recommend_chain sends problem_type, max_steps and n
     assert.equal(rc.length, 1, '1 recommend_chain request');
     keepScoped(rc);
     const a = scope.argsOf(rc[0]);
-    assert.deepEqual(Object.keys(a), ['problem_type', 'max_steps', 'nest'], 'exactly 3 keys, nest last, no shape');
+    // Quick 261220-ewe (B1): the pinned job rides as top-level job_id beside the nest.
+    assert.deepEqual(Object.keys(a), ['problem_type', 'max_steps', 'job_id', 'nest'], 'exactly 4 keys, nest last, no shape');
+    assert.equal(a.job_id, a.nest.job_id, 'the top-level job_id equals the nest job_id');
     assert.equal(a.problem_type, 'IllDefined');
     assert.equal(a.max_steps, 6);
     assert.deepEqual(Object.keys(a.nest), ['section_kind', 'job_id', 'request_id']);

@@ -257,7 +257,9 @@ test('P3 the committed pin (plan 18 --live re-pin) gives the real section map an
 
 test('S1 job-bearing reads block outside their exact schema with one fixed code (JOBK-35)', () => {
   expectBlock('job id as problem_type', { problem_type: 'prepare-pitch', max_steps: 6 }, 'recommend_chain', 'problem_type');
-  expectBlock('job_id key', { problem_type: 'IllDefined', max_steps: 6, job_id: 'prepare-pitch' }, 'recommend_chain', 'extra_key');
+  // Quick 261220-ewe (B4, DEC-7): job_id is part of the recommend_chain schema, proven against the pin.
+  expectAllow('job_id key', { problem_type: 'IllDefined', max_steps: 6, job_id: 'prepare-pitch' }, 'recommend_chain', 'known_tool_shape');
+  expectBlock('job_id not pinned', { problem_type: 'IllDefined', max_steps: 6, job_id: 'not-a-job' }, 'recommend_chain', 'job_id');
   expectBlock('job_id key', { problem_type: 'IllDefined', job_id: 'prepare-pitch' }, 'commands_for_problem_type', 'extra_key');
   expectBlock('off-enum Trinity', { problem_type: 'Trinity', max_steps: 6 }, 'recommend_chain', 'problem_type');
   expectBlock('max_steps 0', { problem_type: 'IllDefined', max_steps: 0 }, 'recommend_chain', 'max_steps');
@@ -274,8 +276,15 @@ test('S1 job-bearing reads block outside their exact schema with one fixed code 
 
   // No key name and no value reaches the verdict.
   const secretKey = 'acme_launch_plan';
+  // Quick 261220-ewe (B4): on recommend_chain an unpinned job_id blocks with the fixed code job_id; the value
+  // never enters the verdict.
+  const rcBad = v({ problem_type: 'IllDefined', max_steps: 6, job_id: 'acme-launch-plan' }, 'recommend_chain', { wire: true });
+  const rcBadS = JSON.stringify(rcBad);
+  assert.equal(rcBad.class, 'schema_invalid', rcBadS);
+  assert.equal(rcBad.code, 'job_id', rcBadS);
+  assert.ok(rcBadS.indexOf('acme-launch-plan') === -1, 'the verdict holds no value: ' + rcBadS);
+  assert.equal(rcBad.token_class, null);
   [
-    v({ problem_type: 'IllDefined', max_steps: 6, job_id: 'prepare-pitch' }, 'recommend_chain', { wire: true }),
     v({ problem_type: 'IllDefined', job_id: 'prepare-pitch' }, 'commands_for_problem_type'),
     v({ problem_type: 'IllDefined', [secretKey]: 'IllDefined' }, 'find_frameworks_for_problem_type'),
   ].forEach((r) => {
@@ -369,8 +378,9 @@ test('S6 _proveKnownToolShape keeps its signature; the new prover gives fixed co
 
   const okNew = g._proveKnownToolShapeWithReason({ problem_type: 'IllDefined', max_steps: 6 }, 'mcp__theo__recommend_chain');
   assert.deepEqual(okNew, { ok: true, class: 'known_tool_shape', reason: 'recommend_chain problem_type enum' });
+  // Quick 261220-ewe (B4): job_id is in the recommend_chain row; 'x' is not a pinned job id.
   assert.deepEqual(g._proveKnownToolShapeWithReason({ problem_type: 'IllDefined', max_steps: 6, job_id: 'x' }, 'recommend_chain'),
-    { ok: false, code: 'extra_key' });
+    { ok: false, code: 'job_id' });
   assert.deepEqual(g._proveKnownToolShapeWithReason({ framework: 'Nope Not A Method' }, 'framework_techniques'),
     { ok: false, code: 'schema' });
   const h = g._proveKnownToolShapeWithReason({ framework: 'Six Thinking Hats' }, 'framework_techniques');

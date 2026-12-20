@@ -225,7 +225,10 @@ test('N6 JOBK-36: decisions on the raw payload; minted equality', () => {
   const nest = nestA();
   expectBlock('N6 rest {}', onWire({ nest: nest }, 'recommend_chain', clone(nest)), 'schema_invalid', 'problem_type');
   // A rest with an extra key.
-  expectBlock('N6 rest extra key', onWire(rc(nest, { job_id: 'design-solution' }), 'recommend_chain', clone(nest)), 'schema_invalid', 'extra_key');
+  expectBlock('N6 rest extra key', onWire(rc(nest, { note: 'x' }), 'recommend_chain', clone(nest)), 'schema_invalid', 'extra_key');
+  // Quick 261220-ewe (B4): a rest job_id equal to the nest job_id is part of the schema.
+  const withJob = onWire(rc(nest, { job_id: 'design-solution' }), 'recommend_chain', clone(nest));
+  assert.equal(withJob.verdict, 'allow', 'N6 rest job_id: ' + JSON.stringify(withJob));
   // A rest whose problem_type holds a fullwidth letter.
   expectBlock('N6 rest fullwidth type', onWire({ problem_type: 'IllＤefined', max_steps: 6, nest: nest }, 'recommend_chain', clone(nest)), 'schema_invalid', 'problem_type');
   // The snapshot differs from the minted block in one value.
