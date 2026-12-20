@@ -1,8 +1,8 @@
 {
   "snapshot_note": "Every live :Framework name read from Theo via lib/core/brain-client.cjs askOp ('list_frameworks'), not only the FEEDS_INTO-linked subset. Refresh with: node scripts/refresh-framework-names.cjs --live",
-  "snapshot_date": "2026-12-18",
+  "snapshot_date": "2026-12-20",
   "source": "theo list_frameworks via lib/core/brain-client.cjs askOp",
-  "source_sha256": "77fcb8b0e4aef6c79b300bc048f724448f3a0465b67cbc27c6bbff466c96fc06",
+  "source_sha256": "28f2a7858c2535905f2334e7d0f4b80fbf3d4529819d0f8f6bc426d9b6e7902e",
   "framework_names": [
     "10-10-10 Decision Method",
     "12 Leverage Points",
@@ -175,6 +175,7 @@
     "gauge the trend's progression over different horizons",
     "George Church Regenesis",
     "Good Money vs Bad Money",
+    "Governed Panel Debate",
     "Graph-Based Logic Visualization",
     "Green Hat Analysis",
     "Guerrilla Tactics",
@@ -446,7 +447,7 @@
   "stale_review": [],
   "theo_stamp": {
     "mapped_by": "command-registry@2.0.0-beta.116",
-    "plugin_version": "2.0.0-beta.116",
-    "refreshed_at": "2026-12-18T19:22:47.632Z"
+    "plugin_version": "2.0.0-beta.118",
+    "refreshed_at": "2026-12-20T09:54:45.314Z"
   }
 }

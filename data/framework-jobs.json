@@ -1,17 +1,17 @@
 {
   "snapshot_note": "The job statements of each :Framework, read from Theo through lib/core/brain-client.cjs query (a fixed bucketed read). Owner ruling 22: only the job statements and their status marks are carried, no other Theo text. Ruling 21: a draft is shown as a draft and does not steer selection. Rulings 27 and 28: each statement carries one pws_backed mark; in this version the mark is shown and does not steer. Refresh with: node scripts/refresh-framework-names.cjs --live",
-  "snapshot_date": "2026-12-18",
+  "snapshot_date": "2026-12-20",
   "source": "theo brain_query (bucketed, fixed Cypher) via lib/core/brain-client.cjs query",
-  "source_sha256": "3cf268cb68b94eed44ca898addcb230471f6c9650561c121fab2b594c5220569",
+  "source_sha256": "07f2cc5f9e0a6b31b85a2706a8c3259c45a31bee3553bcdd469abb0b6e2fc311",
   "counts": {
-    "frameworks": 361,
-    "ruled_main": 336,
+    "frameworks": 362,
+    "ruled_main": 337,
     "with_extra": 12,
     "ruled_extra": 12,
     "with_drafts": 226,
     "drafts": 383,
-    "with_basis": 116,
-    "aliases": 33,
+    "with_basis": 117,
+    "aliases": 35,
     "ruled_main_pws_backed": 183,
     "ruled_extra_pws_backed": 7,
     "drafts_pws_backed": 383
@@ -634,6 +634,11 @@
           "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
         }
       ]
+    },
+    {
+      "name": "bono",
+      "alias_of": "Governed Panel Debate",
+      "jobs": []
     },
     {
       "name": "BONO Framework",
@@ -2575,6 +2580,11 @@
       ]
     },
     {
+      "name": "genesis",
+      "alias_of": "Governed Panel Debate",
+      "jobs": []
+    },
+    {
       "name": "Good Money vs Bad Money",
       "jobs": [
         {
@@ -2582,6 +2592,18 @@
           "status": "ruled",
           "main": true,
           "pws_backed": false
+        }
+      ]
+    },
+    {
+      "name": "Governed Panel Debate",
+      "jobs": [
+        {
+          "text": "When I face a wicked what-if and one flat opinion will not do, I want a structured argument from viewpoints that really differ, so I can rule on it with the disagreement still visible.",
+          "status": "ruled",
+          "main": true,
+          "pws_backed": false,
+          "basis": "model-drafted from 40-DESIGN-D section A; not owner-ruled"
         }
       ]
     },
