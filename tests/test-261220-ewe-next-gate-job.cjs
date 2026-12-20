@@ -261,3 +261,138 @@ test('N7 (live Theo e3f20ea2): a job-row step with no rank and no degree is kept
   const w = wrapDirective(out, {});
   assert.equal(w.next_gate.options.length, 3, 'wrapDirective keeps every option');
 });
+
+// ---------------------------------------------------------------------------
+// Task 3 (B2 surface): the brain_ask job source and the shim.
+//   J1  brainAskJobScope keeps a pinned chat job and drops anything else; it never throws.
+//   J2  the room goal job is the room source; a chat job wins over it.
+//   J3  the shim brain_ask schema has an optional job_id; the strict schema still refuses an unknown key.
+//   J4  a shim brain_ask call with job_id: job_id never reaches Theo's brain_ask; no room means no job_id and no nest.
+// ---------------------------------------------------------------------------
+
+const cp = require('node:child_process');
+const theoAsk = require(path.join(REPO, 'lib', 'core', 'feyminto', 'theo-ask.cjs'));
+const SHIM = path.join(REPO, 'scripts', 'mindrian-brain-mcp-client.cjs');
+const NONE = Object.freeze({ job_id: null, job_source: null, active_section: null });
+
+test('J1 (B2): brainAskJobScope keeps a pinned chat job only, and never throws', () => {
+  assert.deepEqual(theoAsk.brainAskJobScope({ chatJobId: 'find-problem' }), { job_id: 'find-problem', job_source: 'chat', active_section: null });
+  for (const input of [{ chatJobId: 'not-a-job' }, { chatJobId: 7 }, { chatJobId: null }, {}, undefined, null]) {
+    assert.deepEqual(theoAsk.brainAskJobScope(input), NONE, JSON.stringify(input));
+  }
+  const throwing = {};
+  Object.defineProperty(throwing, 'chatJobId', { get() { throw new Error('invented failure'); } });
+  assert.deepEqual(theoAsk.brainAskJobScope(throwing), NONE);
+  assert.deepEqual(theoAsk.brainAskJobScope({ chatJobId: 'find-problem', roomDir: path.join(TMP, 'no-such-room'), sessionId: 'invented-session' }).job_id, 'find-problem');
+});
+
+test('J2 (B2): the room goal job is the room source; the chat job wins', () => {
+  const room = makeRoom(ROOMS, { state: stateWith(['domain: unknown']) });
+  const set = require(path.join(REPO, 'lib', 'hmi', 'jtbd-state.cjs')).setGoal(room, { jtbd: 'validate-idea' });
+  assert.ok(set, 'the fixture goal is set');
+  const r = theoAsk.brainAskJobScope({ roomDir: room });
+  assert.equal(r.job_id, 'validate-idea');
+  assert.equal(r.job_source, 'room');
+  const c = theoAsk.brainAskJobScope({ roomDir: room, chatJobId: 'find-problem' });
+  assert.equal(c.job_id, 'find-problem');
+  assert.equal(c.job_source, 'chat');
+});
+
+function spawnShim(url) {
+  const env = {
+    HOME,
+    USERPROFILE: HOME,
+    PATH: process.env.PATH || '',
+    MINDRIAN_BRAIN_URL: url,
+    MINDRIAN_BRAIN_KEY: 'synthetic-ewe-gate-key',
+    MINDRIAN_ROOMS_HOME: ROOMS,
+  };
+  const proc = cp.spawn(process.execPath, [SHIM], { stdio: ['pipe', 'pipe', 'pipe'], env, cwd: REPO });
+  let buf = '';
+  let errBuf = '';
+  const pending = new Map();
+  let nextId = 1;
+  proc.stdout.on('data', (c) => {
+    buf += c.toString('utf8');
+    let nl;
+    while ((nl = buf.indexOf('\n')) !== -1) {
+      const line = buf.slice(0, nl).trim();
+      buf = buf.slice(nl + 1);
+      if (!line) continue;
+      let obj;
+      try { obj = JSON.parse(line); } catch (_e) { continue; }
+      if (obj && pending.has(obj.id)) { const p = pending.get(obj.id); pending.delete(obj.id); clearTimeout(p.t); p.resolve(obj); }
+    }
+  });
+  proc.stderr.on('data', (c) => { errBuf += c.toString('utf8'); });
+  function request(method, params) {
+    const id = nextId++;
+    return new Promise((resolve, reject) => {
+      const t = setTimeout(() => { pending.delete(id); reject(new Error('timeout ' + method + '; stderr: ' + errBuf.slice(-400))); }, 30000);
+      pending.set(id, { resolve, reject, t });
+      proc.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n');
+    });
+  }
+  async function init() {
+    await request('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test-261220-ewe', version: '1.0.0' } });
+    proc.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n');
+  }
+  return { proc, request, init };
+}
+
+let shim = null;
+after(() => {
+  if (shim && shim.proc && !shim.proc.killed) shim.proc.kill();
+});
+
+async function shimReady() {
+  if (shim) return shim;
+  shim = spawnShim(started.url);
+  await shim.init();
+  return shim;
+}
+
+test('J3 (B2): the shim brain_ask schema has an optional job_id and stays strict', async () => {
+  const s = await shimReady();
+  const list = await s.request('tools/list', {});
+  const tool = list.result.tools.find((t) => t.name === 'brain_ask');
+  assert.ok(tool, 'brain_ask is listed');
+  assert.ok(tool.inputSchema.properties.job_id, 'job_id is a property');
+  assert.ok(!(tool.inputSchema.required || []).includes('job_id'), 'job_id is optional');
+  capture.setToolReplies({ brain_ask: { status: 200, body: scope.sse({ answer_mode: 'structured_rows', rows: [] }) } });
+  try {
+    const bad = await s.request('tools/call', { name: 'brain_ask', arguments: { question: 'Jobs to be Done', invented_key: 'x' } });
+    const refused = !!bad.error || !!(bad.result && bad.result.isError === true);
+    assert.ok(refused, 'an unknown key is refused: ' + JSON.stringify(bad).slice(0, 300));
+  } finally {
+    capture.setToolReplies(null);
+  }
+});
+
+test('J4 (B2, B4): job_id never reaches Theo brain_ask; with no room no job_id and no nest go out', async () => {
+  const s = await shimReady();
+  capture.setToolReplies({
+    brain_ask: { status: 200, body: scope.sse({ answer_mode: 'structured_rows', rows: [] }) },
+    recommend_chain: { status: 200, body: scope.sse({ tool: 'recommend_chain', grounded: true, chain: twoSteps() }) },
+  });
+  try {
+    for (const job of ['find-problem', 'not-a-job']) {
+      capture.resetCaptured();
+      const resp = await s.request('tools/call', { name: 'brain_ask', arguments: { question: 'Jobs to be Done', job_id: job } });
+      assert.ok(resp.result && resp.result.isError !== true, job + ': a normal envelope: ' + JSON.stringify(resp).slice(0, 300));
+      const env = JSON.parse(resp.result.content[0].text);
+      assert.equal(env.packet_type, 'DirectiveEnvelope');
+      const asks = capture.captured.filter((c) => c.name === 'brain_ask');
+      assert.equal(asks.length, 1, job);
+      assert.deepEqual(Object.keys(asks[0].arguments), ['question'], job + ': brain_ask carries the question only');
+      const rcs = capture.captured.filter((c) => c.name === 'recommend_chain');
+      assert.ok(rcs.length >= 1, job + ': the next_gate recommend call ran');
+      for (const rc of rcs) {
+        assert.equal(Object.prototype.hasOwnProperty.call(rc.arguments, 'job_id'), false, job + ': no job_id without a room');
+        assert.equal(Object.prototype.hasOwnProperty.call(rc.arguments, 'nest'), false, job + ': no nest without a room');
+      }
+    }
+  } finally {
+    capture.setToolReplies(null);
+  }
+});
