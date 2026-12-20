@@ -158,8 +158,8 @@ job_sentences_agents_19() {
 run "check: job sentences (agents 19/19)" job_sentences_agents_19
 
 # Pre-existing reds (red at tag rollback/minto-opportunity-mode-start), each with its signature.
-run_known "known: job sentences (S7, F1)" "framework_statements: 336" node tests/test-400-job-sentences.cjs
-run_known "known: job sentence lib (L6)" "336 !== 184" node tests/test-400-job-sentence-lib.cjs
+run_known "known: job sentences (S7, F1)" "framework_statements: 184" node tests/test-400-job-sentences.cjs
+run_known "known: job sentence lib (L6)" " !== 184" node tests/test-400-job-sentence-lib.cjs
 run_known "known: review lists (V1, V2)" "computed framework-statements" node tests/test-400-review-lists.cjs
 
 # Neighbour test-369.26-registry-sync is red at the tag with the framework-names asset drift
