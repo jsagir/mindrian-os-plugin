@@ -2,19 +2,19 @@
   "snapshot_note": "The job statements of each :Framework, read from Theo through lib/core/brain-client.cjs query (a fixed bucketed read). Owner ruling 22: only the job statements and their status marks are carried, no other Theo text. Ruling 21: a draft is shown as a draft and does not steer selection. Rulings 27 and 28: each statement carries one pws_backed mark; in this version the mark is shown and does not steer. Refresh with: node scripts/refresh-framework-names.cjs --live",
   "snapshot_date": "2026-12-20",
   "source": "theo brain_query (bucketed, fixed Cypher) via lib/core/brain-client.cjs query",
-  "source_sha256": "07f2cc5f9e0a6b31b85a2706a8c3259c45a31bee3553bcdd469abb0b6e2fc311",
+  "source_sha256": "bc96c44f2bfb7d1aaf5c2412a82a76a38700167d3f2eb4648069d4fe0e1a465c",
   "counts": {
     "frameworks": 362,
-    "ruled_main": 337,
+    "ruled_main": 339,
     "with_extra": 12,
     "ruled_extra": 12,
     "with_drafts": 226,
-    "drafts": 383,
-    "with_basis": 117,
+    "drafts": 381,
+    "with_basis": 119,
     "aliases": 35,
-    "ruled_main_pws_backed": 183,
+    "ruled_main_pws_backed": 186,
     "ruled_extra_pws_backed": 7,
-    "drafts_pws_backed": 383
+    "drafts_pws_backed": 381
   },
   "frameworks": [
     {
@@ -3145,11 +3145,10 @@
       "jobs": [
         {
           "text": "When a well-defined problem is too big to attack at once, I want to break it into a tree of smaller, non-overlapping sub-problems, so I can find which branch to work on first.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
           "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "basis": "model-drafted (PwS-Book exam 2, confidence high, PwS-backed); pws_jtbd_drafts[0] promoted unchanged by lane-g 2026-12-20; not owner-ruled"
         },
         {
           "text": "When a question about the future is too wide to explore, I want to build an issue tree to limit the search space before I build scenarios, so I can explore a part of the future I can actually work on.",
@@ -5322,11 +5321,11 @@
       "name": "Scenario Analysis Framework",
       "jobs": [
         {
-          "text": "When I need cross-scenario problems: the problems common to all or most scenarios, each with the scenarios it appears in; the shared inputs, outcomes and uncertainties; what could start today; written as problems, not a strategy. unknowns stay as placeholders, for example [appears in: not checked], I want to use Scenario Planning, so I can examine the result before deciding what to do next.",
+          "text": "When I plan for my domain as if its future runs along one line, I want to lay out several equally possible futures and work inside them, so I can find problems worth solving that today's view hides.",
           "status": "ruled",
           "main": true,
-          "pws_backed": false,
-          "basis": "PWS-Book toolbox methods/scenario-planning/record.json jobs[0], Phase 52"
+          "pws_backed": true,
+          "basis": "model-drafted from the PwS-Book scenario analysis chapter and the method's authored steps, lane-g 2026-12-20; replaces a Phase 52 output specification; not owner-ruled"
         }
       ]
     },
@@ -5850,11 +5849,10 @@
       "jobs": [
         {
           "text": "When a domain has many actors and links, I want to draw a map of its parts and connections, so I can see the system as a whole before I decide where to act.",
-          "status": "draft",
+          "status": "ruled",
           "main": true,
           "pws_backed": true,
-          "confidence": "high",
-          "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
+          "basis": "model-drafted (PwS-Book exam 2, confidence high, PwS-backed); pws_jtbd_drafts[0] promoted unchanged by lane-g 2026-12-20; not owner-ruled"
         },
         {
           "text": "When I am about to act on a systems map, I want to check every box and arrow on it first, so I can trust the map I act on.",
