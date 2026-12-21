@@ -149,7 +149,7 @@ function mismatchReplies(status, reason) {
     recommend_chain: (args) => ({
       status: 200,
       body: scope.sse(Object.prototype.hasOwnProperty.call(args, 'nest')
-        ? { chain: SCOPED_CHAIN, nest: { status, reason, job_id: 'design-solution' } }
+        ? { chain: SCOPED_CHAIN, nest: { ...args.nest, status, reason } }
         : { chain: UNSCOPED_CHAIN }),
     }),
   };

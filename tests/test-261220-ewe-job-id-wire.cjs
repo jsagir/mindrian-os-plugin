@@ -215,6 +215,35 @@ test('W4 (B1, DEC-3): an older Theo refuses job_id; one retry without it keeps t
   });
 });
 
+test('W4b a foreign echo on the compatibility retry cannot authorize a fallback or evidence', async () => {
+  const reply = args => ({ status: 200, body: own(args, 'job_id') ? errSse(OLD_THEO_TEXT)
+    : scope.sse({ ...OK_ANSWER, nest: { ...args.nest, status: 'mismatch', request_id: 'stale' } }) });
+  await withScope({ replies: { recommend_chain: reply } }, async () => {
+    const provs = [];
+    const o = await observe(() => bc.recommendChain('IllDefined', 6, { jobScope: JOB, onScope: p => provs.push(p) }));
+    assert.equal(scope.bodiesFor(o.bodies, 'recommend_chain').length, 2);
+    assert.equal(o.result, null);
+    assert.deepEqual(provs.map(p => p.reason), ['response_scope_mismatch']);
+    assert.doesNotMatch(JSON.stringify(provs), /stale|request_id/);
+  });
+});
+
+test('a scoped reply cannot supply another job’s actions or gap, even without a nest', async () => {
+  for (const [key, value] of [['job_id', 'compare-options'], ['no_method', { job_id: 'compare-options' }],
+    ['job_gap', { job_id: 'compare-options' }]]) {
+    for (const echo of [true, false]) {
+      const reply = args => ({ status: 200, body: scope.sse({ ...OK_ANSWER, [key]: value,
+        ...(echo ? { nest: { ...args.nest, status: 'scoped' } } : {}) }) });
+      await withScope({ replies: { recommend_chain: reply } }, async () => {
+        const provs = [];
+        const o = await observe(() => bc.recommendChain('IllDefined', 6, { jobScope: JOB, onScope: p => provs.push(p) }));
+        assert.equal(o.result, null, key);
+        assert.deepEqual(provs.map(p => p.reason), ['response_scope_mismatch']);
+      });
+    }
+  }
+});
+
 test('W5 (B1, DEC-3): a job_id_unknown or job_id_duplicate refusal gets one retry and its code', async () => {
   for (const [text, code] of [[UNKNOWN_TEXT, 'job_id_unknown'], [DUPLICATE_TEXT, 'job_id_duplicate']]) {
     await withScope({ replies: { recommend_chain: refusesJobId(text) } }, async () => {

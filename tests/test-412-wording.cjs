@@ -74,7 +74,7 @@ const DESIGN = {
     quote: ' Source: "{quote}".',
   },
   FACE_JOB_LINES: {
-    sent: "Theo was told this nest's job ({job_label}) and put the methods that serve it first.",
+    sent: "Theo was told this nest's job ({job_label}).",
     channel_off: "Theo was not told this nest's job: the job channel is off.",
     room_unbound: "Theo was not told this nest's job: no room is bound to this session.",
     room_no_state: "Theo was not told this nest's job: the room's STATE.md could not be read.",
@@ -415,19 +415,24 @@ test('W10 (rule 8, decision 1): the local warning line carries no count phrase f
 
 // ---- Plan 412-15 (JOBK-16 offer half, D-06, design 5.7): the chain offer says in Larry's words which steps serve the
 // job, in Theo's step order. Named W10b because W10 above is the plan 412-09 count-phrase leg.
+function scopedNest(job_id) {
+  const pin = require('../lib/core/theo-method-context.cjs').loadPin().nest_contract;
+  return { status: 'scoped', job_id, section_kind: 'strategy', nest_contract: pin.version,
+    canon: { sha256: pin.section_job_canon.sha256 } };
+}
 test('W10b (JOBK-16 offer): job_fit_words follow Theo\'s step order; none and statement_fit give no words; no digit', async () => {
   const bcPath = path.join(REPO, 'lib', 'core', 'brain-client.cjs');
   const bcm = require(bcPath);
   const cr = require(path.join(REPO, 'lib', 'brain', 'chain-recommender.cjs'));
   const chain = [{ step: 1, framework: 'Alpha Frame' }, { step: 2, framework: 'Beta Frame' }, { step: 3, framework: 'Gamma Frame' }];
   const nest = {
-    status: 'ok', job_id: 'find-problem', steps_serving: 2, steps_total: 3, request_id: 'not-copied',
+    ...scopedNest('find-problem'), steps_serving: 2, steps_total: 3, request_id: 'not-copied',
     job_match: {
-      basis: 'canon', extra: 'not-copied',
+      basis: 'all_jobs', extra: 'not-copied',
       by_step: [
-        { step: 1, job_fit: 'serves_job', fit_source: 'canon', statement_fit: 'fits', statement: { status: 'ruled', pws_jtbd: 'x', pws_jtbd_pws_backed: true, via: 'canon', extra: 1 } },
-        { step: 2, job_fit: 'none', fit_source: 'canon', statement_fit: 'serves_job' },
-        { step: 3, job_fit: 'serves_job', fit_source: 'canon', statement_fit: 'none' },
+        { step: 1, job_fit: 'serves_job', fit_source: 'both', statement_fit: 'strong', statement: { status: 'ruled', pws_jtbd: 'x', pws_jtbd_pws_backed: true, via: 'self', extra: 1 } },
+        { step: 2, job_fit: 'none', fit_source: 'none', statement_fit: null, statement: { status: 'none' } },
+        { step: 3, job_fit: 'serves_job', fit_source: 'command', statement_fit: null, statement: { status: 'none' } },
       ],
     },
   };
@@ -436,7 +441,7 @@ test('W10b (JOBK-16 offer): job_fit_words follow Theo\'s step order; none and st
   bcm.isAvailable = () => true;
   bcm.recommendChain = async (pt, max, opts) => {
     calls.push({ pt, max, opts });
-    if (opts && typeof opts.onScope === 'function') opts.onScope({ tool: 'recommend_chain', job_id: 'find-problem', job_source: 'room', scoped_final: true, reason: null });
+    if (opts && typeof opts.onScope === 'function') opts.onScope({ tool: 'recommend_chain', job_id: 'find-problem', job_source: 'room', section_kind: 'strategy', scoped_final: true, reason: null });
     return { tool: 'recommend_chain', grounded: true, chain: chain, ranking: 'pedagogical', nest: nest };
   };
   const provs = [];
@@ -446,6 +451,12 @@ test('W10b (JOBK-16 offer): job_fit_words follow Theo\'s step order; none and st
     offer = await cr.chainOfferForReach({ companions: ['brain_framework_chain:IllDefined'] },
       { jobScope: { job_id: 'find-problem', job_source: 'room' }, onScope: (p) => provs.push(p) });
     unscoped = await cr.chainOfferForReach({ companions: ['brain_framework_chain:IllDefined'] }, {});
+    nest.canon.sha256 = 'stale';
+    const stale = await cr.chainOfferForReach({ companions: ['brain_framework_chain:IllDefined'] },
+      { jobScope: { job_id: 'find-problem', job_source: 'room' } });
+    assert.equal(stale.grounded, true);
+    assert.equal(stale.nest, undefined);
+    assert.equal(stale.job_fit_words, undefined);
   } finally {
     bcm.isAvailable = orig.avail;
     bcm.recommendChain = orig.rc;
@@ -478,17 +489,20 @@ test('W10c (JOBK-16 offer): digit-free clauses from real names; Theo\'s chain or
   const cr = require(path.join(REPO, 'lib', 'brain', 'chain-recommender.cjs'));
   const chain = [{ step: 1, framework: '5 Whys Technique' }, { step: 2, framework: 'Beta Frame' }, { step: 3, framework: 'Gamma Frame' }];
   const byStep = [
-    { step: 3, job_fit: 'serves_job', fit_source: 'canon' },
-    { step: 2, job_fit: 'none', fit_source: 'canon' },
-    { step: 1, job_fit: 'serves_job', fit_source: 'canon' },
+    { step: 3, job_fit: 'serves_job', fit_source: 'command', statement_fit: null, statement: { status: 'none' } },
+    { step: 2, job_fit: 'none', fit_source: 'none', statement_fit: null, statement: { status: 'none' } },
+    { step: 1, job_fit: 'serves_job', fit_source: 'command', statement_fit: null, statement: { status: 'none' } },
   ];
   const orig = { avail: bcm.isAvailable, rc: bcm.recommendChain };
   const offers = {};
   bcm.isAvailable = () => true;
   try {
     for (const jobId of ['plan-execution', 'find-bottleneck']) {
-      bcm.recommendChain = async () => ({ tool: 'recommend_chain', grounded: true, chain, ranking: 'pedagogical',
-        nest: { status: 'ok', job_id: jobId, job_match: { basis: 'canon', by_step: byStep } } });
+      bcm.recommendChain = async (pt, max, opts) => {
+        opts.onScope({ ...opts.jobScope, section_kind: 'strategy', scoped_final: true, reason: null });
+        return { tool: 'recommend_chain', grounded: true, chain, ranking: 'pedagogical',
+          nest: { ...scopedNest(jobId), job_match: { basis: 'all_jobs', by_step: byStep } } };
+      };
       offers[jobId] = await cr.chainOfferForReach({ companions: ['brain_framework_chain:IllDefined'] },
         { jobScope: { job_id: jobId, job_source: 'chat' }, onScope: () => {} });
     }

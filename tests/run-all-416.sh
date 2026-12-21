@@ -58,6 +58,7 @@ for t in tests/test-desktop-stdio-session-binding.cjs tests/test-261108-ekl-stat
          tests/test-415-context-hub-leg.cjs tests/test-415-assumption-change.cjs tests/test-374-descriptions.cjs; do
   run "neighbour: $t" node "$t"
 done
+run "Theo V2 managed room guides" node tests/test-theo-v2-guide.cjs
 run "panel dist is fresh" node scripts/build-mos-face.cjs --check
 
 echo "PASSED=$PASS FAILED=$FAIL SKIPPED=$SKIP KNOWN=$KNOWN"

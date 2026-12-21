@@ -76,6 +76,16 @@ test('N5 a none_by_design answer is an offer with no_method and its words, never
   assert.equal(offer.no_method_words, keys.noMethodWords(NO_METHOD));
 });
 
+test('N5b an action with a gap keeps both explanations even with no steps', async () => {
+  const gap = { job_id: 'file-meeting', reason: 'no_admitted_row' };
+  const offer = await chainWith({ ...NBD_ANSWER, job_gap: gap }).chainOfferForReach(REACH, {});
+  assert.equal(offer.note, 'none_by_design');
+  assert.deepEqual(offer.no_method, NO_METHOD);
+  assert.deepEqual(offer.job_gap, gap);
+  assert.equal(offer.job_gap_words, keys.JOB_GAP_LINE);
+  assert.equal(offer.no_method_words, keys.noMethodWords(NO_METHOD));
+});
+
 test('N6 a job_gap rides on an empty answer and on a normal chain', async () => {
   const gap = { job_id: 'model-finances', reason: 'no_admitted_row' };
   const empty = await chainWith({ problem_type: 'WellDefined', candidate_source: 'job', chain: [], job_gap: gap }).chainOfferForReach(REACH, {});

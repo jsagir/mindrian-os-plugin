@@ -559,6 +559,41 @@ async function withScope(o, fn) {
   }
 }
 
+test('A stale or incomplete nest echo cannot answer the current scoped read', async () => {
+  for (const name of ['recommend_chain', 'commands_for_problem_type']) {
+    let previous;
+    let answer = 'current';
+    const reply = ({ nest }) => {
+      const echo = { ...nest, status: 'scoped' };
+      if (answer === 'stale') echo.request_id = previous;
+      if (answer === 'missing') delete echo.request_id;
+      if (answer === 'foreign') echo.job_id = 'compare-options';
+      if (answer === 'section') echo.section_kind = 'problem-definition';
+      if (answer === 'refusal') Object.assign(echo, { status: 'mismatch', request_id: previous });
+      previous = nest.request_id;
+      return { body: scope.sse({ ok: true, nest: echo }) };
+    };
+    await withScope({ replies: { [name]: reply } }, async () => {
+      for (answer of ['current', 'stale', 'missing', 'foreign', 'section', 'refusal']) {
+        const reports = [];
+        const o = await observe(() => bc.callTool(name, { problem_type: 'IllDefined' },
+          { jobScope: JOB, onScope: (p) => reports.push(p) }));
+        assert.equal(scope.bodiesFor(o.bodies, name).length, 1);
+        assert.equal(reports.length, 1);
+        assert.equal(JSON.stringify([reports, o.lines]).includes(previous), false);
+        if (answer === 'current') {
+          assert.equal(o.result.ok, true);
+          assert.equal(o.result.nest.job_id, JOB.job_id);
+          assert.equal(Object.hasOwn(o.result.nest, 'request_id'), false);
+        } else {
+          assert.equal(o.result === null, true, name + ' rejected ' + answer);
+          assert.equal(reports[0].reason, 'response_scope_mismatch');
+        }
+      }
+    });
+  }
+});
+
 test('S7 (JOBK-05): a scoped recommend_chain sends problem_type, max_steps and nest last, and drops the shape', async () => {
   await withScope({}, async () => {
     const provs = [];

@@ -122,6 +122,8 @@ NEIGHBOURS=(
   tests/test-261220-ewe-next-gate-job.cjs
   # Quick 261220-nbd: Theo 0.28 none_by_design, no_method and job_gap on the chain offer and the next_gate.
   tests/test-261220-nbd-none-by-design.cjs
+  tests/test-theo-v2-calibration.cjs
+  tests/test-theo-turn-recipe.cjs
 )
 for t in "${NEIGHBOURS[@]}"; do
   run "neighbour: $t" node "$t"
