@@ -110,3 +110,41 @@ An earlier load run in a fixed order (base first, 16 at a time) gave 37/48 and 4
 ## Self-Check: PASSED
 
 The 5 created files exist and the 4 commits are in `git log`. `hooks/hooks.json`, `docs/MINDRIAN-CANON.md`, `lib/core/part8-egress-guard.cjs` and `lib/core/brain-client.cjs` are the same as at da6cf2425.
+
+## Review fixes (2026-12-23)
+
+This section replaces the first 3 known limits, the web hook text of limit 3, F-3 and F-4 above. Owner ruling 2026-12-23, "Block them too": with strict mode on, a question that the check is only unsure about is stopped too. It reverses ruling 1 of the first build.
+
+Commits: 587841cd6 (tests), 6367357ea (checks), b5c42ee54 (user text, status, doctor), and the commit that adds this section.
+
+| Finding | Result | Leg |
+|---------|--------|-----|
+| MA-01 | Fixed. `part8-strict-setting.cjs` holds the one rule, uses Node built-ins only and loads with each caller | MA1a, MA1b, MA1c, MA1d |
+| MA-02 | Fixed. The hook refuses an unsure call on every route, also when brain-client.cjs cannot load | MA2 |
+| MA-03 | Fixed as ruled, at the calltool and packet sites and at the hook. The query site needs no change: query() goes through callTool | MA3a, MA3b, MA3c, MA6e |
+| MA-04 | Fixed. 1 text in setup.md, its mirror and the chat module; the CHANGELOG entry states the same limits | MA4 |
+| MA-05 | Fixed as scoped. `~/.mindrian/telemetry/privacy-changes.log` gets 1 line for each change; the status and the doctor show the last one. The gate is not changed (SEED-114) | MA5a, MA5b, MA5c |
+| MA-06 | Fixed (coverage). With the refusal removed at 1 site, the leg of that site turns red | MA6a to MA6e |
+| MI-01, 02, 03, 04, 06, 07 | Fixed | MI1, MI2, MI3, MI4, MI6, MI7 |
+| MI-08 | Fixed by MA-01 | MA1d |
+| MI-05, MI-09 | Left, as briefed | none |
+
+MA6a, MA6c and MA6d passed before the fix, because those sites already refused. The proof for them is the mutation run.
+
+### Default behaviour
+
+A script ran 9 payloads through the Part 8 hook (Brain available and not available), 2 payloads through each of the 2 other hooks, and 15 in-process calls, at da6cf2425 and now. Exit codes, stdout, stderr, results, sent requests and log fields are the same. 2 parallel requests are compared without their order.
+
+### Deviations
+
+1. The user text says that looking up a method by its name can stop "even when the name is typed correctly". The brief said "a loosely typed method name". Measured: 6 Theo tools give the unsure verdict for a correct name (`normalize_framework_name`, `discover_structure`, `orchestration_readiness`, `feeds_into_chains`, `taxonomy_ladder`, `framework_step`).
+2. MI-03: the first call reaches Theo, because only its answer is the redirect. After that answer 0 requests go out. With the constant set to true the old transport failure stays, because leg D13s of test-412-destination pins it.
+3. Another word after `privacy` in chat now reaches the setup text, not the list of 3 choices (exact match, MI-07). Leg U7 follows this. S4 and U1 follow the new environment rule and the new folder of the change list.
+4. An unsure refusal at the hook in strict mode shows a plain sentence, not the raw card data.
+
+### Known limits
+
+- `Falcon Merger Acme` gets the verdict allow in `brain_ask` and `brain_search`, so strict mode still sends it there. It is stopped in `normalize_framework_name`. The classifier was out of scope.
+- `framework_step` with a correct method name is stopped. A feature that runs methods from the stored steps in Theo does not work with strict mode on until the classifier accepts that call shape.
+- When part8-disposition.cjs cannot load, the refusal holds but no line is written.
+- Not run: Claude Desktop, Cowork, native Windows, live Theo.
