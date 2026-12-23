@@ -1,7 +1,7 @@
 ## [Unreleased] -- v2.0.0-beta.122 (in progress)
 
 ### Added
-- 
+- **You can now stop flagged questions before they go to Theo.** MindrianOS checks each question to Theo, writes down what kind of thing it found and sends the question. That default did not change. If you prefer, a flagged question is now stopped instead. Turn this on or off with `/mos:setup privacy`, or ask for it in Claude Desktop chat with a room open. MindrianOS asks for your yes each time, and `/mos:doctor` shows which one is active. Your choice stays after an update. The check looks for patterns: it does not catch every private detail, and with this on some harmless questions also stop.
 
 ## [2.0.0-beta.121] - 2026-12-20
 
