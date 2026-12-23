@@ -108,6 +108,15 @@ run_if "261215-q02 Part 8 log-only (hook and in-process)" \
   node tests/test-261215-q02-part8-log-only.cjs
 
 # ---------------------------------------------------------------------------
+# Quick 261223-5bs (owner ruling 2026-12-23): strict mode, a user opt-in that
+# turns the refusals back on. The default stays log-only. The setting is
+# ~/.mindrian/privacy.json; a temp HOME is used for every leg.
+# ---------------------------------------------------------------------------
+run_if "261223-5bs Part 8 strict mode switch (hook, in-process, user control)" \
+  scripts/part8-egress-guard-hook.cjs \
+  node tests/test-261223-5bs-part8-strict-mode.cjs
+
+# ---------------------------------------------------------------------------
 # PB8-02: no private FORBIDDEN_PATTERNS copy. The classifier MUST import the
 # pattern set from rs-egress-prompts (re-exported byte-for-byte from
 # cross-room-aggregator); a private local copy silently drifts and defeats the
