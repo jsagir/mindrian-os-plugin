@@ -10,6 +10,8 @@
  * disclosure line. The verdict logic below is unchanged and still decides what
  * the line says. 1 carve-out: a Brain write (class write_blocked) keeps its
  * exit 2 (owner ruling 2026-11-08, 'the Brain stores nothing').
+ * Quick 261223-5bs (owner ruling 2026-12-23): when the user turned strict mode
+ * on (~/.mindrian/privacy.json), every one of these paths exits 2 again.
  *
  * Phase 196-04 (PB8-04/05/08) -- the Part-8 runtime egress PreToolUse hook.
  * ==========================================================================
@@ -231,6 +233,30 @@ function setDisclosureFromVerdict(verdictObj) {
   disclosureCtx.token_class = (verdictObj && verdictObj.token_class) || null;
 }
 
+// Quick 261223-5bs: true when the user turned strict mode on. The rule lives in
+// strictMode() of lib/core/part8-disposition.cjs. When that module cannot load,
+// the catch reads the same setting with the same rule: a file that is there but
+// broken counts as on.
+function strictOn() {
+  try {
+    return require(path.join(LIB_CORE, 'part8-disposition.cjs')).strictMode() === true;
+  } catch (_) { /* read the setting here */ }
+  try {
+    const env = String(process.env.MINDRIAN_PART8_STRICT || '').trim().toLowerCase();
+    if (env === '1' || env === 'true') return true;
+    if (env === '0' || env === 'false') return false;
+    let file;
+    try { file = path.join(require('node:os').homedir(), '.mindrian', 'privacy.json'); } catch (_) { return false; }
+    let raw;
+    try { raw = fs.readFileSync(file, 'utf8'); } catch (e) { return !(e && (e.code === 'ENOENT' || e.code === 'ENOTDIR')); }
+    const saved = JSON.parse(raw.replace(/^\uFEFF/, ''));
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return true;
+    return Object.prototype.hasOwnProperty.call(saved, 'part8_strict') && saved.part8_strict !== false;
+  } catch (_) {
+    return true;
+  }
+}
+
 // Quick 261215-q02: the one deny function. It asks the one switch
 // (lib/core/part8-disposition.cjs, required lazily so a healthy allow loads
 // nothing new). refuse true keeps the old refusal (the message on stderr, exit
@@ -249,13 +275,15 @@ function block(message) {
     refuse = !!(out && out.refuse === true);
   } catch (_) {
     // The switch cannot load: proceed (owner ruling 2026-12-15), except the
-    // Brain write carve-out (owner ruling 2026-11-08). A reversal of the
-    // switch must also revisit this fallback.
-    refuse = disclosureCtx.egress_class === 'write_blocked';
+    // Brain write carve-out (owner ruling 2026-11-08) and strict mode (quick
+    // 261223-5bs). A reversal of the switch must also revisit this fallback.
+    refuse = disclosureCtx.egress_class === 'write_blocked' || strictOn();
   }
   if (!refuse) process.exit(0);
-  process.stderr.write(message);
-  if (!message.endsWith('\n')) process.stderr.write('\n');
+  try {
+    process.stderr.write(message);
+    if (!message.endsWith('\n')) process.stderr.write('\n');
+  } catch (_) { /* a failed write never skips the exit */ }
   process.exit(2);
 }
 
@@ -269,6 +297,7 @@ function block(message) {
 // a healthy run loads nothing new. A failing log write never changes the exit.
 // ---------------------------------------------------------------------------
 const OUTAGE_LOG_PATH = path.join(LIB_CORE, 'part8-outage-log.cjs');
+const UNAVAILABLE_SENTENCE = 'Canon Part 8: the egress guard could not run (reason guard_unavailable). Nothing was sent.';
 
 // Plan 386-27: the sprouts_required message and the shape test come from
 // lib/core/part8-split-route.cjs (plan 386-42). Required lazily, on the paths
@@ -352,7 +381,7 @@ function guardUnavailable(toolName, toolInput, mode) {
     // A failing log never changes a verdict.
   }
   if (isProvablyEmptyPayload(toolInput)) return allow();
-  return block('Canon Part 8: the egress guard could not run (reason guard_unavailable). Nothing was sent.');
+  return block(UNAVAILABLE_SENTENCE);
 }
 
 // ---------------------------------------------------------------------------
@@ -707,7 +736,8 @@ function runParent() {
     try {
       return guardUnavailable(payload && typeof payload.tool_name === 'string' ? payload.tool_name : '', payload ? payload.tool_input : undefined, 'hook_uncaught');
     } catch (_e) {
-      return process.exit(0); // quick 261215-q02: log-only, the hook blocks nothing
+      if (strictOn()) return block(UNAVAILABLE_SENTENCE);
+      return process.exit(0); // quick 261215-q02: log-only unless strict mode is on (261223-5bs)
     }
   }
 }
@@ -734,7 +764,8 @@ function failureExit() {
   try {
     return guardUnavailable(armed.toolName, armed.toolInput, 'hook_uncaught');
   } catch (_) {
-    return process.exit(0); // quick 261215-q02: log-only, the hook blocks nothing
+    if (strictOn()) return block(UNAVAILABLE_SENTENCE);
+    return process.exit(0); // quick 261215-q02: log-only unless strict mode is on (261223-5bs)
   }
 }
 

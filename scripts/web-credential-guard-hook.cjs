@@ -260,7 +260,8 @@ function runParent() {
     try {
       return outage(toolName, 'hook_uncaught');
     } catch (_e) {
-      return process.exit(0); // quick 261215-q02: log-only, a crash never blocks
+      if (runtimeRefuses(toolName, 'web_credential_check_unavailable')) return block('Canon Part 8 (web lines): the credential check could not run (reason web_credential_check_unavailable). The request was blocked and nothing was sent.');
+      return process.exit(0); // quick 261215-q02: log-only, a crash never blocks unless strict mode is on (261223-5bs)
     }
   }
 }
