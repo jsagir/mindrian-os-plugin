@@ -38,7 +38,7 @@ not silently assumed.
 
 - Skills in each bundle: 127
 - Catalog name+description bytes: 13482 / 51200 (26% of Zed's 50KB budget)
-- Skills whose subdirectories could not ship to Zed: 1 (2 subdirectories in total, recorded in `zed/OMITTED-ASSETS.md`)
+- Skills whose subdirectories could not ship to Zed: 2 (3 subdirectories in total, recorded in `zed/OMITTED-ASSETS.md`)
 
 ## `generic-claude-dir/.mcp.json` is machine-specific
 

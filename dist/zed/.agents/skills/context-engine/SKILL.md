@@ -85,9 +85,10 @@ When a room EXISTS, the conversation-mode skill is inactive. Standard room-aware
 ## Session Continuity
 
 Track conversation threads across sessions. When user returns:
-1. Read USER.md for who they are
-2. Read STATE.md for where they left off
-3. Reference specific prior work naturally, not mechanically
+1. Read AGENTS.md for where to look in this room
+2. Read USER.md for who they are
+3. Read STATE.md for where they left off
+4. Reference specific prior work naturally, not mechanically
 
 ## Multi-Room Context at Session Start
 

@@ -8,10 +8,11 @@ This file exists so the omission is RECORDED rather than silent. A skill listed 
 
 - Skills in this bundle: 127
 - Catalog name+description bytes: 13482 / 51200 (26% of the Zed budget)
-- Skills with omitted subdirectories: 1
-- Subdirectories omitted in total: 2
+- Skills with omitted subdirectories: 2
+- Subdirectories omitted in total: 3
 
 | Skill | Omitted subdirectory | Files |
 |-------|----------------------|-------|
+| `larry-personality` | `references/` | `references/next-moves.md`<br>`references/next-useful-move.md` |
 | `ui-system` | `design-system/` | `design-system/M-OS-DESIGN-SYSTEM.md`<br>`design-system/SPEC.md`<br>`design-system/image-prompt-style.md`<br>`design-system/mos-design-system.css` |
 | `ui-system` | `rules/` | `rules/design-system.md`<br>`rules/dual-palette.md`<br>`rules/glyph-disambiguation.md`<br>`rules/shape-f-zero-and-six.md` |

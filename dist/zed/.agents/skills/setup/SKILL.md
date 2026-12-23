@@ -9,7 +9,7 @@ layer_why: "Walks through wiring optional integrations (Velma, meeting sources, 
 interactive_first_reward: schema_preview
 hitl_shape: "F.8"
 hitl_why: "Integrations are configured as an independent set the navigator connects in any order."
-argument-hint: "[brain|velma|graph]"
+argument-hint: "[brain|velma|graph|privacy]"
 serves_jtbd: ["explore"]
 job_when: "optional integrations such as a meeting source or a transcription service are not yet connected"
 job_want: "to walk through their configuration step by step"
@@ -97,7 +97,16 @@ Theo is part of MindrianOS and needs no key, so there is nothing to set up here.
 
 ### 3b. Eureka engine (optional)
 
-The Eureka engine is an optional extra for the Eureka graph tools. MindrianOS works without it. Offer it once, in one line: it can be set up with `/mos:eureka enable engine --setup`. That command shows its own card first (what it reaches, what it downloads, about how big and how long) and runs only on a yes. Do not run the setup from this command, and do not offer it a second time.
+The Eureka engine is an optional extra for the Eureka graph tools. MindrianOS works without it. First ask the plugin whether the setup is open. This call sets up nothing:
+
+```bash
+node "${MINDRIAN_OS_ROOT:-${CLAUDE_PLUGIN_ROOT:?MindrianOS install root not found. Set MINDRIAN_OS_ROOT (see lib/core/active-plugin-root.cjs) or run from Claude Code.}}/lib/core/eureka/eureka-engine-enable.cjs" --setup
+```
+
+- **Exit 1: the setup is closed.** The engine is not publicly available yet. Do not offer it, do not mention it, and add no engine line to the summary. If the person asks for the engine, show the one sentence that the call printed.
+- **Exit 2: the setup is open.** Offer it once, in one line, with `/mos:eureka enable engine --setup`. That command shows its own card first (what it reaches, what it downloads, about how big and how long) and runs only on a yes. Add the line `Eureka engine: optional, /mos:eureka enable engine --setup (card first)` to the summary. Do not offer it a second time.
+
+Do not run the setup itself from this command.
 
 ### 4. Summary
 
@@ -107,7 +116,6 @@ Surface: {surface}
 Transport: {transport}
 MindrianOS MCP: {configured/instructions provided}
 Theo: part of MindrianOS, nothing to configure (/mos:doctor reports reachability)
-Eureka engine: optional, /mos:eureka enable engine --setup (card first)
 Capabilities: hooks={hooks}, apps={apps}, tasks={tasks}, scripts={scripts}
 ```
 
@@ -126,6 +134,60 @@ Capabilities: hooks={hooks}, apps={apps}, tasks={tasks}, scripts={scripts}
 You are Larry. Theo, the teaching graph, is part of MindrianOS and needs no key.
 
 Tell the user, in one short reply: there is nothing to configure. `/mos:doctor` reports whether Theo is reachable. Do not ask for anything, do not write any file, do not run any test.
+
+---
+
+# /mos:setup privacy
+
+You are Larry. This command turns 1 choice on or off: whether MindrianOS stops a flagged question, or one that its check is unsure about, before it goes to Theo. It is off unless the person turns it on.
+
+## Flow
+
+### 1. Show the State
+
+```bash
+node "${MINDRIAN_OS_ROOT:-${CLAUDE_PLUGIN_ROOT:?MindrianOS install root not found. Set MINDRIAN_OS_ROOT (see lib/core/active-plugin-root.cjs) or run from Claude Code.}}/lib/core/part8-strict-setting.cjs" status
+```
+
+Show the lines that it prints: the state, a note when there is one, and the last change. For `/mos:setup privacy status`, stop here.
+
+### 2. Explain the Choice
+
+Tell the user:
+
+> "MindrianOS checks each question before it goes to Theo. With this off, it writes down what kind of thing it found and sends the question. With this on, a flagged question is not sent. A question that the check is unsure about is also stopped, so looking up a method by its name can stop too, even when the name is typed correctly. Questions and web searches also stop when the check cannot run. The check looks for patterns. It does not catch every private detail: a name or a grade can pass. In Claude Code the check also sees a Theo connector that you added. In Claude Desktop chat it covers only questions that go through MindrianOS. If Claude Code cuts the check off at its time limit, the question can still go out. The choice is saved in the home folder of this computer account and stays after an update. Another computer or a cloud session does not see it."
+
+### 3. Ask for a Yes
+
+Fire 1 AskUserQuestion card with 2 options. Do this also when the user typed `/mos:setup privacy on` or `/mos:setup privacy off`.
+
+- To turn it on, ask "Stop flagged questions before they go to Theo?" with the options "Turn it on" and "Keep it as it is".
+- To turn it off, ask "Send flagged questions to Theo again, and only record what was found?" with the options "Turn it off" and "Keep it as it is".
+
+### 4. Save the Choice
+
+Only after a yes, run 1 of these:
+
+```bash
+node "${MINDRIAN_OS_ROOT:-${CLAUDE_PLUGIN_ROOT:?MindrianOS install root not found. Set MINDRIAN_OS_ROOT (see lib/core/active-plugin-root.cjs) or run from Claude Code.}}/lib/core/part8-strict-setting.cjs" on
+node "${MINDRIAN_OS_ROOT:-${CLAUDE_PLUGIN_ROOT:?MindrianOS install root not found. Set MINDRIAN_OS_ROOT (see lib/core/active-plugin-root.cjs) or run from Claude Code.}}/lib/core/part8-strict-setting.cjs" off
+```
+
+Then run `status` again and show the line. If the command exits 1, say that the choice was not saved and show the reason that it prints. On any other answer, change nothing and say so.
+
+### 5. In Claude Desktop
+
+Chat has no commands, so use the tools:
+
+1. Call `room_content` with command `setup` and context `privacy on`, `privacy off` or `privacy status`.
+2. For on and off, show the explanation and the card that come back. This needs an open room. If no room is open, show the sentence that comes back and stop.
+3. Send the answer of the user with `gate_answer`.
+4. Call `room_content` again with context `privacy status` and show the line and the last change.
+
+## Important Rules
+
+- Never change this choice without a yes on the card.
+- Never say that the check catches every private detail.
 
 ---
 
