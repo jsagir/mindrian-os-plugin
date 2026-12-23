@@ -84,7 +84,21 @@ function allow() { process.exit(0); }
 // (lib/core/part8-disposition.cjs, required lazily). It answers proceed and
 // writes 1 disclosure line; set RUNTIME_BLOCKS to true to restore the old
 // refusals. A real credential hit (credential_shaped) is not routed here and
-// still blocks. If the switch cannot load, the call proceeds.
+// still blocks. If the switch cannot load, the call proceeds unless strict mode
+// is on (quick 261223-5bs; the setting module has Node built-ins only and loads
+// with this file).
+let strictSetting = null;
+try { strictSetting = require(path.join(LIB_CORE, 'part8-strict-setting.cjs')); } catch (_) { /* the choice cannot be read: the default holds */ }
+
+function strictOn() {
+  return strictSetting !== null && strictSetting.strictMode() === true;
+}
+
+// The way to turn strict mode off, for a refusal that only strict mode causes.
+function strictNote() {
+  return strictOn() ? ' ' + strictSetting.REFUSED_NOTE : '';
+}
+
 function runtimeRefuses(toolName, egressClass) {
   try {
     const out = require(path.join(LIB_CORE, 'part8-disposition.cjs')).decide(
@@ -93,7 +107,7 @@ function runtimeRefuses(toolName, egressClass) {
     );
     return !!(out && out.refuse === true);
   } catch (_) {
-    return false;
+    return strictOn();
   }
 }
 
@@ -129,7 +143,7 @@ function outage(toolName, mode) {
   }
   if (FAIL_CLOSED) {
     if (!runtimeRefuses(toolName, 'web_credential_check_unavailable')) return allow(); // quick 261215-q02: log-only
-    return block('Canon Part 8 (web lines): the credential check could not run (reason web_credential_check_unavailable). The request was blocked and nothing was sent.');
+    return block('Canon Part 8 (web lines): the credential check could not run (reason web_credential_check_unavailable). The request was blocked and nothing was sent.' + strictNote());
   }
   process.stderr.write('Canon Part 8 (web lines): the credential check could not run; the request was allowed.\n');
   return allow();
@@ -253,14 +267,14 @@ function runParent() {
         if (fs.existsSync(OUTAGE_LOG_PATH)) require(OUTAGE_LOG_PATH).recordGuardOutage(toolName, 'deadline_exceeded');
       } catch (_) { /* a failing log never changes a verdict */ }
       if (!runtimeRefuses(toolName, 'web_credential_check_deadline')) return allow(); // quick 261215-q02: log-only
-      return block(DEADLINE_SENTENCE);
+      return block(DEADLINE_SENTENCE + strictNote());
     }
     return outage(toolName, 'hook_uncaught');
   } catch (_) {
     try {
       return outage(toolName, 'hook_uncaught');
     } catch (_e) {
-      if (runtimeRefuses(toolName, 'web_credential_check_unavailable')) return block('Canon Part 8 (web lines): the credential check could not run (reason web_credential_check_unavailable). The request was blocked and nothing was sent.');
+      if (runtimeRefuses(toolName, 'web_credential_check_unavailable')) return block('Canon Part 8 (web lines): the credential check could not run (reason web_credential_check_unavailable). The request was blocked and nothing was sent.' + strictNote());
       return process.exit(0); // quick 261215-q02: log-only, a crash never blocks unless strict mode is on (261223-5bs)
     }
   }

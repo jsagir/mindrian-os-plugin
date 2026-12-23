@@ -41,8 +41,9 @@
  * The message names the reason, the run id and the off switch. It never prints
  * the text or a screen token.
  *
- * Require graph: node built-ins and lib/core/persona-reader-screen.cjs only
- * (which loads rs-egress-prompts.cjs for the content fence). The hook does not
+ * Require graph: node built-ins, lib/core/part8-strict-setting.cjs (built-ins
+ * only) and lib/core/persona-reader-screen.cjs (which loads
+ * rs-egress-prompts.cjs for the content fence). The hook does not
  * load the door.
  *
  * The hook opens no network connection. It reads local files only and removes
@@ -61,9 +62,9 @@ function homeDir() {
 
 function allow() { process.exit(0); }
 
-function block(reason, runId) {
+function block(reason, runId, note) {
   const run = typeof runId === 'string' && /^\d{8}-\d{6}-[0-9a-f]{4}$/.test(runId) ? runId : '<run_id>';
-  process.stderr.write('Canon Part 8 (hat reader search, run ' + run + '): the search text holds a room detail or could not be screened (reason ' + reason + '). The request was blocked and nothing was sent. Search with general words of the field, with no venture name, person name, figure or other room detail. To stop this screen, run: node "' + path.join(__dirname, 'persona-hats.cjs') + '" disarm-reader-screen --run ' + run + '\n');
+  process.stderr.write('Canon Part 8 (hat reader search, run ' + run + '): the search text holds a room detail or could not be screened (reason ' + reason + '). The request was blocked and nothing was sent. Search with general words of the field, with no venture name, person name, figure or other room detail. To stop this screen, run: node "' + path.join(__dirname, 'persona-hats.cjs') + '" disarm-reader-screen --run ' + run + '\n' + (note ? note + '\n' : ''));
   process.exit(2);
 }
 
@@ -71,7 +72,16 @@ function block(reason, runId) {
 // the screen cannot run, ask the one switch (lib/core/part8-disposition.cjs,
 // required lazily). It answers proceed and writes 1 disclosure line; set
 // RUNTIME_BLOCKS to true to restore the refusal. A real room-detail hit still
-// blocks. If the switch cannot load, the call proceeds.
+// blocks. If the switch cannot load, the call proceeds unless strict mode is on
+// (quick 261223-5bs; the setting module has Node built-ins only and loads with
+// this file).
+let strictSetting = null;
+try { strictSetting = require(path.join(__dirname, '..', 'lib', 'core', 'part8-strict-setting.cjs')); } catch (_) { /* the choice cannot be read: the default holds */ }
+
+function strictOn() {
+  return strictSetting !== null && strictSetting.strictMode() === true;
+}
+
 function unavailable(tool) {
   let refuse = false;
   try {
@@ -81,10 +91,10 @@ function unavailable(tool) {
     );
     refuse = !!(out && out.refuse === true);
   } catch (_) {
-    refuse = false;
+    refuse = strictOn();
   }
   if (!refuse) return allow();
-  return block('reader_search_screen_unavailable', null);
+  return block('reader_search_screen_unavailable', null, strictOn() ? strictSetting.REFUSED_NOTE : '');
 }
 
 let currentTool = '';

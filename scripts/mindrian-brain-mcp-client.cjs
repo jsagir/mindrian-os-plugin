@@ -228,6 +228,7 @@ function honestRefusal(result, toolName) {
       matched_kind: result.matched_kind,
       matched_token_count: result.matched_token_count,
       matched_count: result.matched_count,
+      strict_mode: typeof result.strict_note === 'string',
     });
   }
   return result;

@@ -233,28 +233,15 @@ function setDisclosureFromVerdict(verdictObj) {
   disclosureCtx.token_class = (verdictObj && verdictObj.token_class) || null;
 }
 
-// Quick 261223-5bs: true when the user turned strict mode on. The rule lives in
-// strictMode() of lib/core/part8-disposition.cjs. When that module cannot load,
-// the catch reads the same setting with the same rule: a file that is there but
-// broken counts as on.
+// Quick 261223-5bs: true when the user turned strict mode on. The setting
+// module (Node built-ins only) loads with this file, so the answer does not
+// depend on part8-disposition.cjs. If the module is not there, the choice
+// cannot be read and the default (proceed) holds.
+let strictSetting = null;
+try { strictSetting = require(path.join(LIB_CORE, 'part8-strict-setting.cjs')); } catch (_) { /* see above */ }
+
 function strictOn() {
-  try {
-    return require(path.join(LIB_CORE, 'part8-disposition.cjs')).strictMode() === true;
-  } catch (_) { /* read the setting here */ }
-  try {
-    const env = String(process.env.MINDRIAN_PART8_STRICT || '').trim().toLowerCase();
-    if (env === '1' || env === 'true') return true;
-    if (env === '0' || env === 'false') return false;
-    let file;
-    try { file = path.join(require('node:os').homedir(), '.mindrian', 'privacy.json'); } catch (_) { return false; }
-    let raw;
-    try { raw = fs.readFileSync(file, 'utf8'); } catch (e) { return !(e && (e.code === 'ENOENT' || e.code === 'ENOTDIR')); }
-    const saved = JSON.parse(raw.replace(/^\uFEFF/, ''));
-    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return true;
-    return Object.prototype.hasOwnProperty.call(saved, 'part8_strict') && saved.part8_strict !== false;
-  } catch (_) {
-    return true;
-  }
+  return strictSetting !== null && strictSetting.strictMode() === true;
 }
 
 // Quick 261215-q02: the one deny function. It asks the one switch
@@ -283,6 +270,8 @@ function block(message) {
   try {
     process.stderr.write(message);
     if (!message.endsWith('\n')) process.stderr.write('\n');
+    // A write is refused in both modes, so the way to turn strict mode off would not help there.
+    if (disclosureCtx.egress_class !== 'write_blocked' && strictOn()) process.stderr.write(strictSetting.REFUSED_NOTE + '\n');
   } catch (_) { /* a failed write never skips the exit */ }
   process.exit(2);
 }
@@ -297,6 +286,7 @@ function block(message) {
 // a healthy run loads nothing new. A failing log write never changes the exit.
 // ---------------------------------------------------------------------------
 const OUTAGE_LOG_PATH = path.join(LIB_CORE, 'part8-outage-log.cjs');
+const UNSURE_SENTENCE = 'The privacy check was not sure about this question, so it was not sent to Theo. Ask it in general method terms.';
 const UNAVAILABLE_SENTENCE = 'Canon Part 8: the egress guard could not run (reason guard_unavailable). Nothing was sent.';
 
 // Plan 386-27: the sprouts_required message and the shape test come from
@@ -648,6 +638,11 @@ function main() {
       disclosureCtx.egress_class = 'sprouts_required'; // quick 261215-q02: the line names the outcome, as callTool does
       return block(splitRouteMessage());
     }
+    // Quick 261223-5bs (owner ruling 2026-12-23, "Block them too"): with strict
+    // mode on, a question that the check is only unsure about stops on every
+    // route, whether or not brain-client.cjs can load. A direct connector has
+    // its own wire, so the Brain-less allow below would not be safe for it.
+    if (strictOn()) return block(UNSURE_SENTENCE);
     if (shimBacked && SHIM_BACKED_AMBIGUOUS_ALLOW_CLASSES.has(klass)) {
       return allow();
     }
