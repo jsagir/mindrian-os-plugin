@@ -1,4 +1,4 @@
-## [Unreleased] -- v2.0.0-beta.122 (in progress)
+## [2.0.0-beta.123] - 2026-12-23
 
 ### Added
 - **You can now stop flagged questions before they go to Theo.** MindrianOS checks each question to Theo, writes down what kind of thing it found and sends the question. That default did not change. If you prefer, a flagged question is now stopped instead. A question that the check is unsure about is also stopped, so looking up a method by its name can stop too, even when the name is typed correctly. Turn this on or off with `/mos:setup privacy`, or ask for it in Claude Desktop chat with a room open. MindrianOS asks for your yes, and `/mos:doctor` shows which one is active and when it was last changed. In Claude Code the check also sees a Theo connector that you added; in Claude Desktop chat it covers only questions that go through MindrianOS. If Claude Code cuts the check off at its time limit, the question can still go out. The choice is saved in the home folder of this computer account and stays after an update; another computer or a cloud session does not see it. The check looks for patterns. It does not catch every private detail: a name or a grade can pass.
