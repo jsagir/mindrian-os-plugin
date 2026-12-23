@@ -107,6 +107,11 @@ const MODULE = path.join(REPO, 'lib', 'core', 'eureka', 'eureka-engine-enable.cj
 const CLI = path.join(REPO, 'bin', 'cli.js');
 const { mkIsolatedHome } = require('./helpers/isolated-home-36925.cjs');
 const mod = require(MODULE);
+// quick 261223-c3x (owner ruling 2026-12-23): the engine is private, so the shipped module offers no setup
+// (tests/test-261223-c3x-engine-offer.cjs checks that). The legs that check the offer itself (S1, S2, S5, S12, S15,
+// S17, S18, S22) use "open": the same source with the one constant ENGINE_DOWNLOAD_AVAILABLE true, in memory only.
+const offerSwitch = require('./helpers/engine-offer-switch-c3x.cjs');
+const open = offerSwitch.loadOpen();
 
 // owner ruling 34: the scripts are pinned to one engine commit per release; S17 checks the pin itself
 const PIN = String(mod.EUREKA_SETUP_COMMIT);
@@ -195,7 +200,7 @@ function envOf(iso, extra) {
 function pointerFile(iso) { return path.join(iso.home, '.mindrian', 'eureka-engine.json'); }
 function out(r) { return String(r.stdout || '') + '\n' + String(r.stderr || ''); }
 
-async function approved(iso, stubArgs, extraDeps) {
+async function approved(iso, stubArgs, extraDeps, useModule) {
   const fake = fakeSpawnSync();
   const rec = recordingSpawn();
   const screen = sink();
@@ -203,7 +208,7 @@ async function approved(iso, stubArgs, extraDeps) {
     env: envOf(iso), spawnSync: fake.spawnSync, spawn: rec.spawn, stream: screen,
     setupCommand: { command: 'bash', args: [stubPath(iso)].concat(stubArgs) },
   }, extraDeps || {});
-  const result = await mod.run(['--setup', '--approved-via', 'cli'], deps);
+  const result = await (useModule || mod).run(['--setup', '--approved-via', 'cli'], deps);
   return { result, fake, rec, screen };
 }
 
@@ -228,7 +233,7 @@ function bodyOf(code, name) {
     const iso = mkIsolatedHome('395-s1');
     const fake = fakeSpawnSync();
     const rec = recordingSpawn();
-    const result = mod.run(['--setup'], { env: envOf(iso), spawnSync: fake.spawnSync, spawn: rec.spawn, platform: 'linux' });
+    const result = open.run(['--setup'], { env: envOf(iso), spawnSync: fake.spawnSync, spawn: rec.spawn, platform: 'linux' });
     assert.ok(!(result && typeof result.then === 'function'), 'the card must not start anything that runs later');
     assert.equal(result.exitCode, 2);
     const text = result.stdout;
@@ -246,14 +251,14 @@ function bodyOf(code, name) {
 
   await arm('S2 --setup --json: card facts; win32 uses the .ps1 and a user setting', async () => {
     const iso = mkIsolatedHome('395-s2');
-    const posix = JSON.parse(mod.run(['--setup', '--json'], { env: envOf(iso), platform: 'linux' }).stdout);
+    const posix = JSON.parse(open.run(['--setup', '--json'], { env: envOf(iso), platform: 'linux' }).stdout);
     assert.equal(posix.kind, 'engine_setup_grant');
     assert.equal(posix.script, URL_SH);
     assert.equal(posix.room_data, 'none');
     assert.equal(posix.commit, PIN);
     assert.ok(posix.writes.some((w) => w.includes(path.join(iso.home, '.mindrian', 'eureka-engine'))), 'engine folder not listed');
     assert.ok(posix.writes.some((w) => w.includes('.bashrc')), 'shell file line not listed');
-    const win = JSON.parse(mod.run(['--setup', '--json'], { env: envOf(iso), platform: 'win32' }).stdout);
+    const win = JSON.parse(open.run(['--setup', '--json'], { env: envOf(iso), platform: 'win32' }).stdout);
     assert.equal(win.script, URL_PS1);
     assert.ok(win.writes.some((w) => w.includes('user setting')), 'Windows user setting not listed');
   });
@@ -301,7 +306,7 @@ function bodyOf(code, name) {
   await arm('S5 approved, OK <folder>: exit 0, folder saved, graph and pairs-and-scout ready', async () => {
     const iso = mkIsolatedHome('395-s5');
     const engine = path.join(iso.home, '.mindrian', 'eureka-engine');
-    const { result, rec, screen } = await approved(iso, ['ok', engine]);
+    const { result, rec, screen } = await approved(iso, ['ok', engine], {}, open);
     assert.equal(result.exitCode, 0, out(result));
     assert.equal(rec.calls.length, 1, 'the setup must spawn once');
     assert.ok(screen.text().includes('EUREKA_SETUP: OK ' + engine), 'the setup output was not streamed');
@@ -430,7 +435,7 @@ function bodyOf(code, name) {
     const iso = mkIsolatedHome('395-s12');
     const fake = fakeSpawnSync();
     const rec = recordingSpawn();
-    const result = mod.run(['--check'], { env: envOf(iso), spawnSync: fake.spawnSync, spawn: rec.spawn });
+    const result = open.run(['--check'], { env: envOf(iso), spawnSync: fake.spawnSync, spawn: rec.spawn });
     assert.equal(result.exitCode, 0);
     const fix = result.stdout.split('\n').find((l) => /^ {2}Fix: /.test(l)) || '';
     assert.ok(fix.includes('/mos:eureka enable engine --setup'), 'Fix line lacks --setup: ' + fix);
@@ -494,7 +499,7 @@ function bodyOf(code, name) {
     const env = Object.assign(envOf(iso), { PATH: bin + path.delimiter + process.env.PATH, FAKE_CLAUDE_LOG: log });
     // IN-02: --no-eureka wins over --eureka (and over --eureka --yes)
     for (const args of [['--no-eureka'], [], ['--eureka', '--no-eureka'], ['--no-eureka', '--eureka', '--yes']]) {
-      const r = childProcess.spawnSync(process.execPath, [CLI].concat(args), { env, encoding: 'utf8', input: '', timeout: 60000 });
+      const r = childProcess.spawnSync(process.execPath, ['-r', offerSwitch.writeOpenPreload(iso.home), CLI].concat(args), { env, encoding: 'utf8', input: '', timeout: 60000 });
       assert.equal(r.status, 0, 'installer exit ' + r.status + ' ' + String(r.stderr).slice(0, 300));
       assert.ok(r.stdout.includes('Eureka engine (optional): run  /mos:eureka enable engine --setup'), 'no later line: ' + r.stdout.slice(-400));
       assert.ok(!r.stdout.includes('It reaches these websites'), 'a card was shown with ' + JSON.stringify(args));
@@ -519,7 +524,7 @@ function bodyOf(code, name) {
     fs.writeFileSync(path.join(bin, 'claude'), '#!/bin/sh\necho "$*" >> "' + claudeLog + '"\nexit 0\n', { mode: 0o755 });
     fs.writeFileSync(path.join(bin, 'curl'), '#!/bin/sh\necho "$*" >> "' + curlLog + '"\necho FAKE-CURL-RAN >&2\nexit 22\n', { mode: 0o755 });
     assert.ok(fs.existsSync(path.join(bin, 'curl')), 'the fake curl is missing; the arm must not run');
-    const pre = [];
+    const pre = ['-r', offerSwitch.writeOpenPreload(iso.home)];
     if (opts.tty) {
       const preload = path.join(iso.home, 'tty-preload.cjs');
       fs.writeFileSync(preload, 'process.stdin.isTTY = true;\nprocess.stdout.isTTY = true;\n');
@@ -592,13 +597,13 @@ function bodyOf(code, name) {
 
   await arm('S18 CR-01: the card names every change of the script; an existing .bak file is kept before the run', async () => {
     const iso = mkIsolatedHome('395-s18');
-    const posix = mod.run(['--setup'], { env: envOf(iso), platform: 'linux' }).stdout;
+    const posix = open.run(['--setup'], { env: envOf(iso), platform: 'linux' }).stdout;
     for (const needle of ['every line that holds MINDRIAN_EUREKA_RS_MODEL_PATH is deleted', '~/.bashrc.bak and ~/.zshrc.bak',
       'replaces a file you already have with that name', '<name>.bak.mindrian-', 'the uv package cache', 'Python 3.12 managed by uv',
       'the uv installer from astral.sh puts uv in ~/.local/bin', 'shell start files', 'can become a plain file']) {
       assert.ok(posix.includes(needle), 'POSIX card lacks: ' + needle);
     }
-    const win = mod.run(['--setup'], { env: envOf(iso), platform: 'win32' }).stdout;
+    const win = open.run(['--setup'], { env: envOf(iso), platform: 'win32' }).stdout;
     for (const needle of ['MINDRIAN_EUREKA_RS_MODEL_PATH', 'the uv package cache', 'Python 3.12 managed by uv', 'adds that folder to your user PATH']) {
       assert.ok(win.includes(needle), 'Windows card lacks: ' + needle);
     }
@@ -781,8 +786,8 @@ function bodyOf(code, name) {
     const urls = [
       mod.setupCommand('linux').args[2],
       ...winUrls,
-      JSON.parse(mod.run(['--setup', '--json'], { env: { HOME: '/h' }, platform: 'linux' }).stdout).script,
-      JSON.parse(mod.run(['--setup', '--json'], { env: { HOME: '/h' }, platform: 'win32' }).stdout).script,
+      JSON.parse(open.run(['--setup', '--json'], { env: { HOME: '/h' }, platform: 'linux' }).stdout).script,
+      JSON.parse(open.run(['--setup', '--json'], { env: { HOME: '/h' }, platform: 'win32' }).stdout).script,
     ];
     for (const u of urls) {
       const m = pin.exec(u);

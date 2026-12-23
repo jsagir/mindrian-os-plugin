@@ -115,7 +115,9 @@ function baseEnv(iso, extra) {
 
 function pointerFile(iso) { return path.join(iso.home, '.mindrian', 'eureka-engine.json'); }
 
-const THREE_PARTS = ['1 Python packages: ', '2 Model folder (the approved --setup downloads it, or you place it; the engine never downloads one by itself): ', '3 Node.js 22 or newer for some workers: '];
+// quick 261223-c3x: while the engine is private, part 2 does not name the setup download (the open text stays pinned
+// in tests/test-395-eureka-setup.cjs, leg S5)
+const THREE_PARTS = ['1 Python packages: ', '2 Model folder (you place it; the engine never downloads one by itself): ', '3 Node.js 22 or newer for some workers: '];
 
 function onlyAllowedShapes(calls) {
   for (const c of calls) {
