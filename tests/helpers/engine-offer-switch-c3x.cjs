@@ -35,8 +35,10 @@ function installSwitch(repo) {
   Module.prototype._compile = function switchedCompile(content, filename, ...rest) {
     let text = content;
     if (filename === target) {
-      if (String(content).split(CLOSED).length !== 2) throw new Error('the line "' + CLOSED + '" must stand exactly once in ' + REL);
-      text = String(content).replace(CLOSED, OPEN);
+      // when the engine is public the source already holds the open line, and nothing is changed
+      const source = String(content);
+      if (source.split(CLOSED).length + source.split(OPEN).length !== 3) throw new Error('the line "' + CLOSED + '" must stand exactly once in ' + REL);
+      text = source.replace(CLOSED, OPEN);
     }
     return original.call(this, text, filename, ...rest);
   };

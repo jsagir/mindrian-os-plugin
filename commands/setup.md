@@ -101,7 +101,16 @@ Theo is part of MindrianOS and needs no key, so there is nothing to set up here.
 
 ### 3b. Eureka engine (optional)
 
-The Eureka engine is an optional extra for the Eureka graph tools. MindrianOS works without it. Offer it once, in one line: it can be set up with `/mos:eureka enable engine --setup`. That command shows its own card first (what it reaches, what it downloads, about how big and how long) and runs only on a yes. Do not run the setup from this command, and do not offer it a second time.
+The Eureka engine is an optional extra for the Eureka graph tools. MindrianOS works without it. First ask the plugin whether the setup is open. This call sets up nothing:
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/lib/core/eureka/eureka-engine-enable.cjs" --setup
+```
+
+- **Exit 1: the setup is closed.** The engine is not publicly available yet. Do not offer it, do not mention it, and add no engine line to the summary. If the person asks for the engine, show the one sentence that the call printed.
+- **Exit 2: the setup is open.** Offer it once, in one line, with `/mos:eureka enable engine --setup`. That command shows its own card first (what it reaches, what it downloads, about how big and how long) and runs only on a yes. Add the line `Eureka engine: optional, /mos:eureka enable engine --setup (card first)` to the summary. Do not offer it a second time.
+
+Do not run the setup itself from this command.
 
 ### 4. Summary
 
@@ -111,7 +120,6 @@ Surface: {surface}
 Transport: {transport}
 MindrianOS MCP: {configured/instructions provided}
 Theo: part of MindrianOS, nothing to configure (/mos:doctor reports reachability)
-Eureka engine: optional, /mos:eureka enable engine --setup (card first)
 Capabilities: hooks={hooks}, apps={apps}, tasks={tasks}, scripts={scripts}
 ```
 

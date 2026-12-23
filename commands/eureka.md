@@ -229,9 +229,9 @@ Render ONE Shape E block per outcome: already installed, installed now, or the 3
 
 ## Subcommand: enable engine
 
-The Eureka engine is a separate project (`mindrian-eureka`) behind the 22 `eureka_` engine tools. The quick run above and `research_run` with op `perspective_recall` need no engine. The plugin does not download or include the engine. On its own, this step only saves where it is, checks it, and can run its package setup after a grant. One optional step, `--setup`, gets the whole engine for you: after the person approves its card, it runs the engine's own public setup script (Apache-2.0). It is room-independent, so it skips the room check.
+The Eureka engine is a separate project (`mindrian-eureka`) behind the 22 `eureka_` engine tools. The quick run above and `research_run` with op `perspective_recall` need no engine. The plugin does not download or include the engine. On its own, this step only saves where it is, checks it, and can run its package setup after a grant. The engine is private for now and not publicly available yet, so do not offer to get it. When a person asks for the engine, run step 6 without an approval flag and show the sentence that it prints. An engine folder that the person already has works today (step 2). It is room-independent, so it skips the room check.
 
-Setup has three parts: (1) Python packages, which the optional sync gives; (2) a model folder, which the approved `--setup` downloads or which you place yourself (the engine never downloads one by itself, and a package sync gives no model weights); (3) Node.js 22 or newer, which some workers need. Outside `--setup`, the plugin never downloads a model, and it never installs uv, Python or Node.js; it checks for them and says what is missing. The approved `--setup` runs the engine's own script, which downloads the model and can install uv and Python 3.12; it never installs Node.js. After setup, every engine run is offline with no auto-sync: it passes `--no-sync`, `--offline` and `--locked`, so a partial setup becomes a typed answer and never a silent install.
+Setup has three parts: (1) Python packages, which the optional sync gives; (2) a model folder, which you place yourself (the engine never downloads one by itself, and a package sync gives no model weights); (3) Node.js 22 or newer, which some workers need. Outside `--setup`, the plugin never downloads a model, and it never installs uv, Python or Node.js; it checks for them and says what is missing. When `--setup` is open (step 6), the approved run uses the engine's own script, which downloads the model and can install uv and Python 3.12; it never installs Node.js. After setup, every engine run is offline with no auto-sync: it passes `--no-sync`, `--offline` and `--locked`, so a partial setup becomes a typed answer and never a silent install.
 
 Where the engine is looked for, in order: the environment variable `MINDRIAN_EUREKA_ROOT`, then the saved setting `~/.mindrian/eureka-engine.json`, then the folder `~/.mindrian/eureka-engine`.
 
@@ -287,19 +287,21 @@ Steps. Each one calls the same command and Larry renders the result:
 
    On a stop, run nothing and say so.
 
-6. One-step setup (optional). It runs the engine's setup steps as tested for this MindrianOS version (one pinned engine commit). It reaches raw.githubusercontent.com, github.com, astral.sh (only when uv is missing), the Python package sites and huggingface.co. It downloads the meaning model all-MiniLM-L6-v2 (about 90 MB) and takes about 1.3 GB on disk in all. First run it with no approval flag. It prints the card, exits 2 and runs nothing:
+6. One-step setup. Never offer it before you know that it is open. Run it with no approval flag; this call sets up nothing:
 
    ```bash
    node "${CLAUDE_PLUGIN_ROOT}/lib/core/eureka/eureka-engine-enable.cjs" --setup
    ```
 
-   Show the card as it is. Nothing from the room leaves the machine. Fire the F.0 card with AskUserQuestion (Set up now, Not now). Only on a yes, run the same command with the approval flag. It can take several minutes, so give the Bash call a timeout of 600000 ms:
+   Exit 1 means that the setup is closed, as it is now: show the one sentence that it prints, and stop. Show no card and ask nothing.
+
+   Exit 2 means that the setup is open, and the output is its card. It runs the engine's setup steps as tested for this MindrianOS version (one pinned engine commit). It reaches raw.githubusercontent.com, github.com, astral.sh (only when uv is missing), the Python package sites and huggingface.co. It downloads the meaning model all-MiniLM-L6-v2 (about 90 MB) and takes about 1.3 GB on disk in all. Show the card as it is. Nothing from the room leaves the machine. Fire the F.0 card with AskUserQuestion (Set up now, Not now). Only on a yes, run the same command with the approval flag. It can take several minutes, so give the Bash call a timeout of 600000 ms:
 
    ```bash
    node "${CLAUDE_PLUGIN_ROOT}/lib/core/eureka/eureka-engine-enable.cjs" --setup --approved-via cli
    ```
 
-   The last line of the setup output is `EUREKA_SETUP: OK <folder>`, `EUREKA_SETUP: OK engine-only <folder>` or `EUREKA_SETUP: FAIL <step> <reason>`. On OK the command saves the folder and prints the check. On FAIL it prints the 3-line error with the step and its Fix. On Not now, run nothing and say that it can run later with `/mos:eureka enable engine --setup`.
+   The last line of the setup output is `EUREKA_SETUP: OK <folder>`, `EUREKA_SETUP: OK engine-only <folder>` or `EUREKA_SETUP: FAIL <step> <reason>`. On OK the command saves the folder and prints the check. On FAIL it prints the 3-line error. The error names the step and its Fix, with one exception: when the setup steps are not open to download, it names no step and says that the engine is not publicly available yet. On Not now, run nothing and say that it can run later with `/mos:eureka enable engine --setup`.
 
 Render ONE Shape E block per outcome: absent, present, or broken. For broken, name the cause from the command output and give its Fix line. A failed save uses the 3-line error pattern:
 
@@ -385,7 +387,7 @@ Common errors:
 
 Engine states: the engine is separate from `/mos:eureka` and is absent, present or broken on every surface. CLI: run `/mos:eureka enable engine --check`, then `--path` or `--sync`. Desktop: the saved setting file is read from the same machine, so a setting saved from the CLI applies; an environment variable set in a shell is not seen by an app started from a menu. Cowork: it keeps its own home folder; where the saved setting is not found, the engine tools answer engine absent. A present engine can still answer `engine_extra_missing`, `engine_model_missing` or `engine_node_missing` for a route that needs more. `/mos:eureka` (CLI) and `research_run` with op `perspective_recall` (Desktop and Cowork) need no engine.
 
-One-step setup on each surface. CLI: `/mos:eureka enable engine --setup` shows the card, and the setup runs only on a yes. The terminal installer `npx @mindrian_os/cli` offers the same card after the install (`--eureka` shows the card and asks y/N in a terminal, and with no terminal runs nothing; `--eureka --yes` runs after the card without the question; `--no-eureka` skips it). Desktop: there is no shell step for Larry; show the card text and tell the person to run `npx @mindrian_os/cli --eureka` in a terminal on the same computer (it runs the setup steps tested for that MindrianOS version); Desktop then reads the saved setting. Cowork: it keeps its own home folder, so an engine set up on the computer is not seen there and the engine tools answer engine absent.
+One-step setup on each surface. It is closed for now (step 6 of `enable engine`, exit 1): offer it on no surface. On Desktop and Cowork, when a person asks for the engine, say that the Eureka engine is not publicly available yet, that MindrianOS works without it, and that a person who already has an engine folder can connect it with `/mos:eureka enable engine --path <folder>` in Claude Code on the same computer. When it is open: CLI: `/mos:eureka enable engine --setup` shows the card, and the setup runs only on a yes. The terminal installer `npx @mindrian_os/cli` offers the same card after the install (`--eureka` shows the card and asks y/N in a terminal, and with no terminal runs nothing; `--eureka --yes` runs after the card without the question; `--no-eureka` skips it). Desktop: there is no shell step for Larry; show the card text and tell the person to run `npx @mindrian_os/cli --eureka` in a terminal on the same computer (it runs the setup steps tested for that MindrianOS version); Desktop then reads the saved setting. Cowork: it keeps its own home folder, so an engine set up on the computer is not seen there and the engine tools answer engine absent.
 
 - **Pair screen:** CLI, Desktop and Cowork use the same tools (`eureka_capability_start`, `eureka_capability_job_status`, `eureka_capability_job_result`); the card is answered with `gate_answer` on every surface.
 - **CLI:** Full power. The perspective quick run drives the research planner via Bash.

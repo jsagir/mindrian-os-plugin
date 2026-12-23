@@ -26,6 +26,9 @@
  *             after the card without the question (owner ruling 2026-11-16,
  *             WR-05). --no-eureka skips it. None of these flags is passed to
  *             `claude plugin install`.
+ *             Quick 261223-c3x: while the engine is private (ENGINE_DOWNLOAD_AVAILABLE
+ *             in lib/core/eureka/eureka-engine-enable.cjs is false) there is no offer:
+ *             no card, no question, no run. --eureka prints one sentence.
  *   doctor    Run /mos:doctor's diagnostic from OUTSIDE Claude Code so you catch
  *             install/drift problems before a session. Resolves the installed
  *             plugin (marketplace cache, dev clone, or MINDRIAN_OS_ROOT), then
@@ -106,14 +109,26 @@ function hasDoctor(dir) {
 //   'card' (--eureka)          card, then y/N in a terminal; with no terminal: card and the --eureka --yes line, no run
 //   'yes'  (--eureka --yes)    card, then the setup runs without the question
 //   'no'   (--no-eureka)       no card, no run
+// Quick 261223-c3x (owner ruling 2026-12-23): all of this only when the engine is public. Until then nothing is offered,
+// and a person who asks with --eureka gets one sentence. One constant in the enable module decides.
+function loadEurekaEnable() {
+  try { return require('../lib/core/eureka/eureka-engine-enable.cjs'); } catch (_e) { return null; }
+}
+
 function offerEurekaSetup(choice) {
+  const enable = loadEurekaEnable();
+  if (!enable || enable.ENGINE_DOWNLOAD_AVAILABLE !== true) {
+    if (choice === 'card' || choice === 'yes') {
+      console.log('');
+      console.log(enable ? enable.ENGINE_NOT_PUBLIC : 'The Eureka engine step could not start, so nothing was run.');
+    }
+    return Promise.resolve(0);
+  }
   const later = 'Eureka engine (optional): run  /mos:eureka enable engine --setup  inside Claude Code at any time.';
   const skip = () => { console.log(''); console.log(later); return Promise.resolve(0); };
   if (choice === 'no') return skip();
   const interactive = !!(process.stdin.isTTY && process.stdout.isTTY);
   if (choice === 'ask' && !interactive) return skip();
-  let enable;
-  try { enable = require('../lib/core/eureka/eureka-engine-enable.cjs'); } catch (_e) { return skip(); }
   const card = enable.run(['--setup'], {});
   // WR-04 (395-11 review): no card on screen means no question and no run
   if (!card || card.exitCode !== 2 || !card.stdout) return skip();
@@ -153,8 +168,11 @@ function offerEurekaSetup(choice) {
 function printUsage() {
   console.log('mindrian-os <install|doctor|update>   (no subcommand = install)');
   console.log('  install   install / bring current via Claude Code (marketplace add + plugin install/update)');
-  console.log('            --eureka shows the optional Eureka engine card, then asks (y/N) in a terminal;');
-  console.log('            --eureka --yes runs it after the card without the question; --no-eureka skips the offer');
+  const enable = loadEurekaEnable();
+  if (enable && enable.ENGINE_DOWNLOAD_AVAILABLE === true) {
+    console.log('            --eureka shows the optional Eureka engine card, then asks (y/N) in a terminal;');
+    console.log('            --eureka --yes runs it after the card without the question; --no-eureka skips the offer');
+  }
   console.log('  doctor    run the MindrianOS install/drift diagnostic (passes flags through to /mos:doctor)');
   console.log('  update    bring MindrianOS current (marketplace update + plugin update; or git pull for a dev clone)');
 }

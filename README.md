@@ -147,12 +147,12 @@ To update, run `/plugin marketplace update` inside Claude Code. Then run `claude
 - `/mos:eureka` looks for links between ideas from different fields in your room. It needs no engine, and it files proposed opportunities only after your review.
 - `/mos:eureka-portfolio` ranks linked ideas. Install its local measuring tool with `/mos:eureka enable`.
 - The plugin does not download or include the Eureka engine by default. It lists 25 Eureka tools: 19 of them run the engine, 4 more manage the jobs that the engine starts, and 2 work without it.
-- `/mos:eureka enable engine --setup` shows what the setup contacts and downloads before you approve it. `/mos:eureka enable engine --path` points to an engine you already have.
-- Setup needs uv, Python 3.11 or newer and a model. Some tools also need Node.js 22 or newer.
+- The Eureka engine is not publicly available yet, and MindrianOS works without it. If you already have an engine folder, `/mos:eureka enable engine --path <folder>` connects it.
+- Connecting an engine needs uv, Python 3.11 or newer and a model. Some tools also need Node.js 22 or newer.
 - After setup the engine runs offline. It never installs anything by itself. It sees only the items you select, and your room text stays on your machine.
 - `/mos:doctor` checks the setup. A live check of the engine itself is still open.
 
-The installer can offer engine setup as an extra step. Its default answer is No. [Eureka engine guide](docs/integrations/mindrian-eureka-engine.md#set-up-the-engine)
+[Eureka engine guide](docs/integrations/mindrian-eureka-engine.md#set-up-the-engine)
 
 </details>
 
