@@ -9,6 +9,9 @@
 - **MindrianOS no longer offers an engine setup that cannot finish.** The Eureka engine is not publicly available yet, so the installer, `/mos:setup` and the engine check do not offer to download it. If you ask for the engine, you get one plain answer. If you already have an engine folder, `/mos:eureka enable engine --path <folder>` still connects it.
 - **One slow check of Theo no longer makes suggestions ignore your job for a minute.** When the check gets no answer, MindrianOS checks again after a few seconds in the background, so you do not wait. If the second check gets no answer either, suggestions follow the type of problem for the rest of that minute, as before.
 
+### Changed
+- **The /m:os face panel stays in the plugin, for the Claude Code terminal.** It sends the framework name, the problem type and an optional short excerpt of your own words to Theo, and `/mos-words` turns the excerpt off. Desktop and Cowork do not draw it in this beta (Phase 380).
+
 ## [2.0.0-beta.121] - 2026-12-20
 
 ### Added
