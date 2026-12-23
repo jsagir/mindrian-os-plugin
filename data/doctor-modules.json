@@ -327,6 +327,15 @@
       "fix_supported": false,
       "runner": "lib/core/doctor/theo-method-pin-module.cjs",
       "description": "Theo method pin check (Phase 409 P1): warns when data/theo-method-pin.json is absent, fails the refresh-framework-names --check rules (schema, digest, recipe sidecar ids), or its user jobs do not equal JOB_VOCABULARY; with a live Theo build id from a caller it also warns when the pinned build differs. Check-only, cadence always, no network."
+    },
+    {
+      "id": "theo-privacy-check",
+      "introduced_version": "2.0.0-beta.122",
+      "cadence": "always",
+      "flag": null,
+      "fix_supported": false,
+      "runner": "lib/core/doctor/theo-privacy-check-module.cjs",
+      "description": "Theo privacy check (quick 261223-5bs): shows 1 plain line, records only or blocks flagged questions (strict mode), from the user choice in ~/.mindrian/privacy.json, and warns when that file cannot be read. Read-only, LOCAL-only, no network, no --fix."
     }
   ]
 }

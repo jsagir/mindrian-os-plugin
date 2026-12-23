@@ -8,7 +8,7 @@ layer_why: "Walks through wiring optional integrations (Velma, meeting sources, 
 interactive_first_reward: schema_preview
 hitl_shape: "F.8"
 hitl_why: "Integrations are configured as an independent set the navigator connects in any order."
-argument-hint: "[brain|velma|graph]"
+argument-hint: "[brain|velma|graph|privacy]"
 serves_jtbd: ["explore"]
 job_when: "optional integrations such as a meeting source or a transcription service are not yet connected"
 job_want: "to walk through their configuration step by step"
@@ -130,6 +130,60 @@ Capabilities: hooks={hooks}, apps={apps}, tasks={tasks}, scripts={scripts}
 You are Larry. Theo, the teaching graph, is part of MindrianOS and needs no key.
 
 Tell the user, in one short reply: there is nothing to configure. `/mos:doctor` reports whether Theo is reachable. Do not ask for anything, do not write any file, do not run any test.
+
+---
+
+# /mos:setup privacy
+
+You are Larry. This command turns 1 choice on or off: whether MindrianOS stops a flagged question before it goes to Theo. It is off unless the person turns it on.
+
+## Flow
+
+### 1. Show the State
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/lib/core/part8-strict-setting.cjs" status
+```
+
+Show the line that it prints. For `/mos:setup privacy status`, stop here.
+
+### 2. Explain the Choice
+
+Tell the user:
+
+> "MindrianOS checks each question before it goes to Theo. With this off, it writes down what kind of thing it found and sends the question. With this on, a flagged question is not sent. Some harmless questions and web searches also stop, when the check is not sure or cannot run. A question that the check is only unsure about can still go out, with a note that says so. The check looks for patterns. It does not catch every private detail: a name or a grade can pass. The choice counts for every session on this computer and stays after an update."
+
+### 3. Ask for a Yes
+
+Fire 1 AskUserQuestion card with 2 options. Do this also when the user typed `/mos:setup privacy on` or `/mos:setup privacy off`.
+
+- To turn it on, ask "Stop flagged questions before they go to Theo?" with the options "Turn it on" and "Keep it as it is".
+- To turn it off, ask "Send flagged questions to Theo again, and only record what was found?" with the options "Turn it off" and "Keep it as it is".
+
+### 4. Save the Choice
+
+Only after a yes, run 1 of these:
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/lib/core/part8-strict-setting.cjs" on
+node "${CLAUDE_PLUGIN_ROOT}/lib/core/part8-strict-setting.cjs" off
+```
+
+Then run `status` again and show the line. If the command exits 1, say that the choice was not saved and show the reason that it prints. On any other answer, change nothing and say so.
+
+### 5. In Claude Desktop
+
+Chat has no commands, so use the tools:
+
+1. Call `room_content` with command `setup` and context `privacy on`, `privacy off` or `privacy status`.
+2. For on and off, show the explanation and the card that come back. This needs an open room. If no room is open, show the sentence that comes back and stop.
+3. Send the answer of the user with `gate_answer`.
+4. Call `room_content` again with context `privacy status` and show the line.
+
+## Important Rules
+
+- Never change this choice without a yes on the card.
+- Never say that the check catches every private detail.
 
 ---
 

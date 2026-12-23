@@ -223,7 +223,8 @@ check('registry row carries exactly 7 keys, no auto_heal', !!row && Object.keys(
 // (later phases added modules without moving it); 367-10 added graph-catchup-health.
 // 2026-12-12: 34 to 35, +1 theo-method-pin (Theo readers P1, Phase 409).
 // 2026-12-16: 35 to 36, +1 room-hub (Phase 415 plan 09).
-check('registry has 36 modules total (measured after 415-09 added room-hub)', doctorModules.modules.length === 36);
+// 2026-12-23: 36 to 37, +1 theo-privacy-check (quick 261223-5bs).
+check('registry has 37 modules total (measured after 261223-5bs added theo-privacy-check)', doctorModules.modules.length === 37);
 check('D6: registry description names section-jobs.json', !!row && typeof row.description === 'string' && row.description.indexOf('section-jobs.json') !== -1);
 check('runner path exists on disk', !!row && fs.existsSync(path.join(REPO, row.runner)));
 
