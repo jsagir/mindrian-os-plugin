@@ -1,12 +1,12 @@
 {
   "schema": "mos.theo-method-pin/2",
   "theo_stamp": {
-    "mapped_by": "command-registry@2.0.0-beta.120",
+    "mapped_by": "command-registry@2.0.0-beta.122",
     "plugin_version": "2.0.0-beta.122",
-    "refreshed_at": "2026-12-21T05:27:14.880Z",
-    "build_sha": "0fcec11b82c631680a89f7e092f687ffd0f4ed22"
+    "refreshed_at": "2026-12-23T20:54:26.981Z",
+    "build_sha": "36044be03c36c5be80ce27bfd909a35d57abcea9"
   },
-  "vocabulary_sha256": "cf4f0eb8da28f75d202ae0fb2b5cfdb73f9347df69d76fe4eac809bc5bfc9f15",
+  "vocabulary_sha256": "702f7464a7523b3d3d803d078cf171dcb65b373c5c12d6dc392d4ca79d5a9f21",
   "recipes": [
     {
       "recipe_id": "decision-audit",

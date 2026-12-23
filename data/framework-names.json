@@ -1,6 +1,6 @@
 {
   "snapshot_note": "Every live :Framework name read from Theo via lib/core/brain-client.cjs askOp ('list_frameworks'), not only the FEEDS_INTO-linked subset. Refresh with: node scripts/refresh-framework-names.cjs --live",
-  "snapshot_date": "2026-12-21",
+  "snapshot_date": "2026-12-23",
   "source": "theo list_frameworks via lib/core/brain-client.cjs askOp",
   "source_sha256": "28f2a7858c2535905f2334e7d0f4b80fbf3d4529819d0f8f6bc426d9b6e7902e",
   "framework_names": [
@@ -446,8 +446,8 @@
   ],
   "stale_review": [],
   "theo_stamp": {
-    "mapped_by": "command-registry@2.0.0-beta.120",
+    "mapped_by": "command-registry@2.0.0-beta.122",
     "plugin_version": "2.0.0-beta.122",
-    "refreshed_at": "2026-12-21T05:27:14.880Z"
+    "refreshed_at": "2026-12-23T20:54:26.981Z"
   }
 }

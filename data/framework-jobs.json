@@ -1,8 +1,8 @@
 {
   "snapshot_note": "The job statements of each :Framework, read from Theo through lib/core/brain-client.cjs query (a fixed bucketed read). Owner ruling 22: only the job statements and their status marks are carried, no other Theo text. Ruling 21: a draft is shown as a draft and does not steer selection. Rulings 27 and 28: each statement carries one pws_backed mark; in this version the mark is shown and does not steer. Refresh with: node scripts/refresh-framework-names.cjs --live",
-  "snapshot_date": "2026-12-21",
+  "snapshot_date": "2026-12-23",
   "source": "theo brain_query (bucketed, fixed Cypher) via lib/core/brain-client.cjs query",
-  "source_sha256": "bc96c44f2bfb7d1aaf5c2412a82a76a38700167d3f2eb4648069d4fe0e1a465c",
+  "source_sha256": "b9788a4518a833490d7246b393934d90ac512101492cc23e666c9410baf98f5e",
   "counts": {
     "frameworks": 362,
     "ruled_main": 339,
@@ -11,7 +11,7 @@
     "with_drafts": 226,
     "drafts": 381,
     "with_basis": 119,
-    "aliases": 35,
+    "aliases": 76,
     "ruled_main_pws_backed": 186,
     "ruled_extra_pws_backed": 7,
     "drafts_pws_backed": 381
@@ -140,6 +140,11 @@
           "pws_backed": false
         }
       ]
+    },
+    {
+      "name": "Absurd Thinking",
+      "alias_of": "Trending to the Absurd",
+      "jobs": []
     },
     {
       "name": "Ackoff Pyramid",
@@ -421,6 +426,11 @@
       ]
     },
     {
+      "name": "B=MAP",
+      "alias_of": "Fogg Behavior Model",
+      "jobs": []
+    },
+    {
       "name": "Babson Model (Magical Thinking)",
       "jobs": [
         {
@@ -430,6 +440,11 @@
           "pws_backed": false
         }
       ]
+    },
+    {
+      "name": "Bank of Opportunities",
+      "alias_of": "Opportunity Bank Framework/Creation Process",
+      "jobs": []
     },
     {
       "name": "Base-Rate-Check",
@@ -634,6 +649,16 @@
           "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
         }
       ]
+    },
+    {
+      "name": "Blue Ocean",
+      "alias_of": "Four Actions Framework / Blue Ocean Strategy",
+      "jobs": []
+    },
+    {
+      "name": "Blue Ocean Strategy",
+      "alias_of": "Four Actions Framework / Blue Ocean Strategy",
+      "jobs": []
     },
     {
       "name": "bono",
@@ -1512,6 +1537,11 @@
       ]
     },
     {
+      "name": "Crossing the Chasm",
+      "alias_of": "The Chasm Framework / Crossing the Chasm",
+      "jobs": []
+    },
+    {
       "name": "Customer Development",
       "jobs": [
         {
@@ -1619,6 +1649,11 @@
           "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
         }
       ]
+    },
+    {
+      "name": "Data Information Knowledge Wisdom",
+      "alias_of": "Ackoff Pyramid",
+      "jobs": []
     },
     {
       "name": "DCF Discounted Cash Flow",
@@ -1806,6 +1841,16 @@
           "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
         }
       ]
+    },
+    {
+      "name": "DIKW",
+      "alias_of": "Ackoff Pyramid",
+      "jobs": []
+    },
+    {
+      "name": "DIKW Pyramid",
+      "alias_of": "Ackoff Pyramid",
+      "jobs": []
     },
     {
       "name": "Dilemmas in a General Theory of Planning",
@@ -2250,6 +2295,11 @@
       ]
     },
     {
+      "name": "ERRC",
+      "alias_of": "Four Actions Framework / Blue Ocean Strategy",
+      "jobs": []
+    },
+    {
       "name": "ESG Due Diligence Framework",
       "jobs": [
         {
@@ -2481,6 +2531,11 @@
       ]
     },
     {
+      "name": "Four Actions Framework",
+      "alias_of": "Four Actions Framework / Blue Ocean Strategy",
+      "jobs": []
+    },
+    {
       "name": "Four Actions Framework / Blue Ocean Strategy",
       "jobs": [
         {
@@ -2582,6 +2637,11 @@
     {
       "name": "genesis",
       "alias_of": "Governed Panel Debate",
+      "jobs": []
+    },
+    {
+      "name": "Genrich Altshuller Innovation Algorithm",
+      "alias_of": "TRIZ / Genrich Altshuller Innovation Algorithm",
       "jobs": []
     },
     {
@@ -2890,6 +2950,11 @@
       ]
     },
     {
+      "name": "Inflection Point",
+      "alias_of": "Strategic Inflection Point",
+      "jobs": []
+    },
+    {
       "name": "Innovation Accounting",
       "jobs": [
         {
@@ -3005,6 +3070,11 @@
       ]
     },
     {
+      "name": "Innovation Through Meaning",
+      "alias_of": "Innovation of Meaning",
+      "jobs": []
+    },
+    {
       "name": "Intensive Searching",
       "jobs": [
         {
@@ -3033,6 +3103,11 @@
           "pws_backed": false
         }
       ]
+    },
+    {
+      "name": "Intersectional Innovations",
+      "alias_of": "Intersectional Innovations (The Medici Effect)",
+      "jobs": []
     },
     {
       "name": "Invention Disclosure Strategic Framework",
@@ -3119,6 +3194,11 @@
           "basis": "model-drafted, owner-approved by confidence rule 2026-11-16"
         }
       ]
+    },
+    {
+      "name": "Ishikawa",
+      "alias_of": "Fishbone Diagrams",
+      "jobs": []
     },
     {
       "name": "Issue tree",
@@ -3332,6 +3412,11 @@
       "jobs": []
     },
     {
+      "name": "Journey Map",
+      "alias_of": "User Journey Mapping",
+      "jobs": []
+    },
+    {
       "name": "JTBD",
       "alias_of": "Jobs to Be Done (JTBD)",
       "jobs": []
@@ -3366,6 +3451,11 @@
           "basis": "model-drafted, owner-approved by confidence rule 2026-11-16"
         }
       ]
+    },
+    {
+      "name": "Known/Unknown Matrix",
+      "alias_of": "Knowns and Unknowns Matrix Framework",
+      "jobs": []
     },
     {
       "name": "Knowns and Unknowns Matrix Framework",
@@ -3542,6 +3632,11 @@
           "basis": "model-drafted, owner-approved by confidence rule 2026-11-16"
         }
       ]
+    },
+    {
+      "name": "Leverage Points",
+      "alias_of": "12 Leverage Points",
+      "jobs": []
     },
     {
       "name": "Leveraging Resources Method",
@@ -4040,6 +4135,11 @@
       ]
     },
     {
+      "name": "Mullins",
+      "alias_of": "Mullins Model",
+      "jobs": []
+    },
+    {
       "name": "Mullins Model",
       "jobs": [
         {
@@ -4103,6 +4203,11 @@
       ]
     },
     {
+      "name": "Mullins' Seven Domains",
+      "alias_of": "Mullins Model",
+      "jobs": []
+    },
+    {
       "name": "Multi-Framework Integration",
       "jobs": [
         {
@@ -4114,6 +4219,11 @@
           "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
         }
       ]
+    },
+    {
+      "name": "Mutually Exclusive, Collectively Exhaustive",
+      "alias_of": "MECE (Mutually Exclusive, Collectively Exhaustive)",
+      "jobs": []
     },
     {
       "name": "Near-Term Trend Analysis",
@@ -4180,6 +4290,11 @@
           "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
         }
       ]
+    },
+    {
+      "name": "Nested Systems",
+      "alias_of": "Nested Hierarchies",
+      "jobs": []
     },
     {
       "name": "Notes Day",
@@ -4266,6 +4381,16 @@
           "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
         }
       ]
+    },
+    {
+      "name": "Opportunity Bank",
+      "alias_of": "Opportunity Bank Framework/Creation Process",
+      "jobs": []
+    },
+    {
+      "name": "Opportunity Bank Framework",
+      "alias_of": "Opportunity Bank Framework/Creation Process",
+      "jobs": []
     },
     {
       "name": "Opportunity Bank Framework/Creation Process",
@@ -4454,6 +4579,11 @@
       ]
     },
     {
+      "name": "Pareto Principle",
+      "alias_of": "80/20 Rule",
+      "jobs": []
+    },
+    {
       "name": "Pattern Recognition",
       "jobs": [
         {
@@ -4615,6 +4745,11 @@
       ]
     },
     {
+      "name": "Premortem",
+      "alias_of": "Pre-mortem Analysis",
+      "jobs": []
+    },
+    {
       "name": "Problem Definition Transformation Framework",
       "jobs": [
         {
@@ -4745,6 +4880,11 @@
           "basis": "model-drafted, owner-approved by confidence rule 2026-11-16"
         }
       ]
+    },
+    {
+      "name": "Process Map",
+      "alias_of": "Process Mapping",
+      "jobs": []
     },
     {
       "name": "Process Mapping",
@@ -4984,6 +5124,11 @@
       ]
     },
     {
+      "name": "Pyramid of Understanding",
+      "alias_of": "Ackoff Pyramid",
+      "jobs": []
+    },
+    {
       "name": "Rapid Prototyping",
       "jobs": [
         {
@@ -5020,6 +5165,16 @@
           "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
         }
       ]
+    },
+    {
+      "name": "Real Win Worth",
+      "alias_of": "PWS Triple Validation Compass",
+      "jobs": []
+    },
+    {
+      "name": "Real/Win/Worth",
+      "alias_of": "PWS Triple Validation Compass",
+      "jobs": []
     },
     {
       "name": "Red Hat Analysis",
@@ -5081,6 +5236,11 @@
           "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
         }
       ]
+    },
+    {
+      "name": "Resources Processes and Values",
+      "alias_of": "Resources Processes and Values / RPV Framework",
+      "jobs": []
     },
     {
       "name": "Resources Processes and Values / RPV Framework",
@@ -5213,6 +5373,16 @@
           "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
         }
       ]
+    },
+    {
+      "name": "RPV",
+      "alias_of": "Resources Processes and Values / RPV Framework",
+      "jobs": []
+    },
+    {
+      "name": "RPV Framework",
+      "alias_of": "Resources Processes and Values / RPV Framework",
+      "jobs": []
     },
     {
       "name": "S-Curve Analysis",
@@ -5455,6 +5625,11 @@
           "basis": "model-drafted, owner-approved by confidence rule 2026-11-16"
         }
       ]
+    },
+    {
+      "name": "SCQA",
+      "alias_of": "Situation-Complication-Question-Answer",
+      "jobs": []
     },
     {
       "name": "Second-System Effect Prevention",
@@ -6039,6 +6214,11 @@
       ]
     },
     {
+      "name": "The Chasm Framework",
+      "alias_of": "The Chasm Framework / Crossing the Chasm",
+      "jobs": []
+    },
+    {
       "name": "The Chasm Framework / Crossing the Chasm",
       "jobs": [
         {
@@ -6193,6 +6373,11 @@
           "drafted_by": "model-drafted (Larry voice, Claude), PwS-Book exam 2"
         }
       ]
+    },
+    {
+      "name": "The Medici Effect",
+      "alias_of": "Intersectional Innovations (The Medici Effect)",
+      "jobs": []
     },
     {
       "name": "The Mom Test",
@@ -6633,6 +6818,21 @@
       ]
     },
     {
+      "name": "Triple Validation",
+      "alias_of": "PWS Triple Validation Compass",
+      "jobs": []
+    },
+    {
+      "name": "Triple Validation Compass",
+      "alias_of": "PWS Triple Validation Compass",
+      "jobs": []
+    },
+    {
+      "name": "TRIZ",
+      "alias_of": "TRIZ / Genrich Altshuller Innovation Algorithm",
+      "jobs": []
+    },
+    {
       "name": "TRIZ / Genrich Altshuller Innovation Algorithm",
       "jobs": [
         {
@@ -6781,6 +6981,11 @@
           "pws_backed": false
         }
       ]
+    },
+    {
+      "name": "Usher",
+      "alias_of": "Usher's Model of Cumulative Synthesis",
+      "jobs": []
     },
     {
       "name": "Usher's Model of Cumulative Synthesis",
