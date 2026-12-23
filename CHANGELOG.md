@@ -6,6 +6,7 @@
 ### Fixed
 - **Larry now says when Theo's search ran out of time.** Until now, a search that did not finish was reported as "Theo found no method". That was not true. Larry now says that the search did not finish in time, that the answer comes from a plain word match, and that asking again may give a better match. When the search could not run at all, Larry says that too.
 - **The Eureka engine setup no longer blames your network.** The engine is not publicly available yet, so its setup steps cannot be downloaded. The setup now says that, and says that nothing is wrong with your network or your computer. MindrianOS works without the engine. A real network problem still gets the network message.
+- **MindrianOS no longer offers an engine setup that cannot finish.** The Eureka engine is not publicly available yet, so the installer, `/mos:setup` and the engine check do not offer to download it. If you ask for the engine, you get one plain answer. If you already have an engine folder, `/mos:eureka enable engine --path <folder>` still connects it.
 - **One slow check of Theo no longer makes suggestions ignore your job for a minute.** When the check gets no answer, MindrianOS checks again after a few seconds in the background, so you do not wait. If the second check gets no answer either, suggestions follow the type of problem for the rest of that minute, as before.
 
 ## [2.0.0-beta.121] - 2026-12-20
