@@ -131,7 +131,7 @@ Tell the user, in one short reply: there is nothing to configure. `/mos:doctor` 
 
 # /mos:setup privacy
 
-You are Larry. This command turns 1 choice on or off: whether MindrianOS stops a flagged question before it goes to Theo. It is off unless the person turns it on.
+You are Larry. This command turns 1 choice on or off: whether MindrianOS stops a flagged question, or one that its check is unsure about, before it goes to Theo. It is off unless the person turns it on.
 
 ## Flow
 
@@ -141,13 +141,13 @@ You are Larry. This command turns 1 choice on or off: whether MindrianOS stops a
 node "${MINDRIAN_OS_ROOT:-${CLAUDE_PLUGIN_ROOT:?MindrianOS install root not found. Set MINDRIAN_OS_ROOT (see lib/core/active-plugin-root.cjs) or run from Claude Code.}}/lib/core/part8-strict-setting.cjs" status
 ```
 
-Show the line that it prints. For `/mos:setup privacy status`, stop here.
+Show the lines that it prints: the state, a note when there is one, and the last change. For `/mos:setup privacy status`, stop here.
 
 ### 2. Explain the Choice
 
 Tell the user:
 
-> "MindrianOS checks each question before it goes to Theo. With this off, it writes down what kind of thing it found and sends the question. With this on, a flagged question is not sent. Some harmless questions and web searches also stop, when the check is not sure or cannot run. A question that the check is only unsure about can still go out, with a note that says so. The check looks for patterns. It does not catch every private detail: a name or a grade can pass. The choice counts for every session on this computer and stays after an update."
+> "MindrianOS checks each question before it goes to Theo. With this off, it writes down what kind of thing it found and sends the question. With this on, a flagged question is not sent. A question that the check is unsure about is also stopped, so looking up a method by its name can stop too, even when the name is typed correctly. Questions and web searches also stop when the check cannot run. The check looks for patterns. It does not catch every private detail: a name or a grade can pass. In Claude Code the check also sees a Theo connector that you added. In Claude Desktop chat it covers only questions that go through MindrianOS. If Claude Code cuts the check off at its time limit, the question can still go out. The choice is saved in the home folder of this computer account and stays after an update. Another computer or a cloud session does not see it."
 
 ### 3. Ask for a Yes
 
@@ -174,7 +174,7 @@ Chat has no commands, so use the tools:
 1. Call `room_content` with command `setup` and context `privacy on`, `privacy off` or `privacy status`.
 2. For on and off, show the explanation and the card that come back. This needs an open room. If no room is open, show the sentence that comes back and stop.
 3. Send the answer of the user with `gate_answer`.
-4. Call `room_content` again with context `privacy status` and show the line.
+4. Call `room_content` again with context `privacy status` and show the line and the last change.
 
 ## Important Rules
 

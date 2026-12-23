@@ -1050,7 +1050,7 @@ export MINDRIAN_ANALOGY_RESTATEMENT_FLOOR=0.8
 
 ## MINDRIAN_PART8_STRICT
 
-**What:** Turns strict mode on or off for one session or one shell. With strict mode on, MindrianOS does not send a flagged question to Theo. With it off, MindrianOS records what the check found and sends the question. `1` or `true` is on; `0` or `false` is off; any other value is ignored.
+**What:** Turns strict mode on or off for one session or one shell. With strict mode on, MindrianOS does not send a flagged question to Theo, and it also stops a question that its check is unsure about. With it off, MindrianOS records what the check found and sends the question. `1`, `true`, `on` or `yes` is on; `0`, `false`, `off` or `no` is off. Any other value counts as on, and the status says so.
 **Default:** Not set. The saved choice in `~/.mindrian/privacy.json` (key `part8_strict`) decides, and with no saved choice strict mode is off. A saved file that cannot be read counts as on.
 **Read:** call time. The value wins over the saved choice in both directions.
 **Why:** For an administrator or a test that must fix the state without the saved choice. A person changes the choice with `/mos:setup privacy`, and `/mos:doctor` shows the active state.

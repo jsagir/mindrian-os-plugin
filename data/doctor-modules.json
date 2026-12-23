@@ -335,7 +335,7 @@
       "flag": null,
       "fix_supported": false,
       "runner": "lib/core/doctor/theo-privacy-check-module.cjs",
-      "description": "Theo privacy check (quick 261223-5bs): shows 1 plain line, records only or blocks flagged questions (strict mode), from the user choice in ~/.mindrian/privacy.json, and warns when that file cannot be read. Read-only, LOCAL-only, no network, no --fix."
+      "description": "Theo privacy check (quick 261223-5bs): shows 1 plain line, records only or blocks flagged questions (strict mode), from the user choice in ~/.mindrian/privacy.json, with the last change of that choice, and warns when that file cannot be read or the environment value is not known. Read-only, LOCAL-only, no network, no --fix."
     }
   ]
 }
