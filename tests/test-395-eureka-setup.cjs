@@ -11,7 +11,8 @@
  *        spawns nothing and writes nothing under HOME
  *   S2   --setup --json gives the card facts; on win32 the script is the .ps1 and the write is a user setting
  *   S3   --setup with a wrong --approved-via value exits 1 and spawns nothing
- *   S4   setupCommand: bash + curl of the .sh on POSIX, powershell irm | iex of the .ps1 on win32
+ *   S4   setupCommand: bash + curl of the .sh on POSIX (temp file, checked, then run); on win32 a powershell
+ *        command that fetches the .ps1, reads the status code, and calls iex only after the check (text only)
  *   S5   approved, stub last line "EUREKA_SETUP: OK <folder>": exit 0, folder saved, graph and pairs-and-scout ready
  *   S6   approved, stub last line "EUREKA_SETUP: OK engine-only <folder>": exit 0, folder saved by MindrianOS
  *   S7   approved, stub last line "EUREKA_SETUP: FAIL <step> <reason>" for each of the 7 steps: exit 1, the step,
@@ -42,6 +43,9 @@
  *        do not change the result; only stdout feeds the result line
  *   S21  WR-08: the POSIX runner (loopback URL, fake curl) names a missing curl (tools) and a failed or empty
  *        download (download), and runs the downloaded file only when it is complete
+ *   S23a-d quick 261223-65n: a 401, 403 or 404 on the setup script gives the step unavailable and the text "not
+ *        publicly available yet" with no network blame; a network failure, a server error and an empty download
+ *        keep the step download and the network text
  *   S16  this process made 0 non-loopback connection attempts, and no spawn tried curl, powershell or
  *        raw.githubusercontent.com (such a spawn is blocked by this file and never runs)
  *
@@ -263,7 +267,7 @@ function bodyOf(code, name) {
     assert.equal(rec.calls.length, 0);
   });
 
-  await arm('S4 setupCommand: bash and curl of the .sh on POSIX; powershell irm | iex of the .ps1 on win32', async () => {
+  await arm('S4 setupCommand: bash and curl of the .sh on POSIX; a checked powershell download of the .ps1 on win32', async () => {
     for (const os of ['linux', 'darwin']) {
       const c = mod.setupCommand(os);
       assert.equal(c.command, 'bash');
@@ -271,10 +275,27 @@ function bodyOf(code, name) {
       assert.equal(c.args[0], '-c');
       assert.equal(c.args[2], URL_SH);
       // WR-08: download to a temp file, check it, then run it; no "curl | bash" pipe
-      assert.ok(c.args[1].includes('curl -fsSL "$0" -o "$f" && [ -s "$f" ]') && /\nbash "\$f"$/.test(c.args[1]), os + ' runner: ' + c.args[1]);
+      const at = (needle) => c.args[1].indexOf(needle);
+      assert.ok(at('curl -fsSL "$0" -o "$f" -w \'%{http_code}\'') !== -1, os + ' runner has no checked download: ' + c.args[1]);
+      assert.ok(at('[ ! -s "$f" ]') > at('curl -fsSL'), os + ' runner does not check for an empty file: ' + c.args[1]);
+      assert.ok(/\nbash "\$f"$/.test(c.args[1]) && at('\nbash "$f"') > at('[ ! -s "$f" ]'), os + ' runs the file before the check: ' + c.args[1]);
       assert.ok(!/\|\s*bash/.test(c.args[1]), os + ' still pipes curl into bash');
     }
-    assert.deepEqual(mod.setupCommand('win32'), { command: 'powershell.exe', args: ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', 'irm ' + URL_PS1 + ' | iex'] });
+    // The Windows command is checked as text: this suite does not run PowerShell.
+    const w = mod.setupCommand('win32');
+    assert.equal(w.command, 'powershell.exe');
+    assert.equal(w.args.length, 5);
+    assert.deepEqual(w.args.slice(0, 4), ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command']);
+    const ps = w.args[4];
+    assert.equal(ps.split(URL_PS1).length - 1, 1, 'the pinned .ps1 address must stand exactly once: ' + ps);
+    assert.ok(/StatusCode/.test(ps), 'the command does not read the status code: ' + ps);
+    for (const code of ['401', '403', '404']) assert.ok(new RegExp('\\b' + code + '\\b').test(ps.replace(URL_PS1, '')), 'the command does not name ' + code);
+    assert.ok(ps.includes('EUREKA_SETUP: FAIL unavailable HTTP '), 'no unavailable line: ' + ps);
+    assert.ok(ps.includes('EUREKA_SETUP: FAIL download '), 'no download line: ' + ps);
+    assert.ok(!ps.includes('"'), 'a double quote character breaks the argument on Windows: ' + ps);
+    assert.equal((ps.match(/\biex\b/g) || []).length, 1, 'iex must stand exactly once: ' + ps);
+    assert.ok(ps.search(/\biex\b/) > ps.lastIndexOf('exit 1'), 'iex must come after the check: ' + ps);
+    assert.ok(!/\|\s*iex/.test(ps), 'the download is still piped into iex: ' + ps);
   });
 
   await arm('S5 approved, OK <folder>: exit 0, folder saved, graph and pairs-and-scout ready', async () => {
@@ -683,13 +704,83 @@ function bodyOf(code, name) {
     assert.ok(!fs.readdirSync(iso.home).some((n) => n.startsWith('mindrian-eureka-setup.')), 'the temp file was not removed');
   });
 
+  // quick 261223-65n: a real run of the POSIX runner with a fake curl. The fake writes what -w '%{http_code}' prints.
+  function runWithCurl(iso, name, body) {
+    const dir = path.join(iso.home, name);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'curl'), '#!/bin/sh\n' + body + '\n', { mode: 0o755 });
+    assert.ok(fs.existsSync(path.join(dir, 'curl')), 'fake curl missing');
+    const r = childProcess.spawnSync('/bin/bash', ['-c', mod.setupCommand('linux').args[1], 'http://127.0.0.1:9/never'], {
+      env: { HOME: iso.home, PATH: dir + path.delimiter + '/usr/bin' + path.delimiter + '/bin', TMPDIR: iso.home }, encoding: 'utf8', input: '', timeout: 20000,
+    });
+    assert.ok(!fs.readdirSync(iso.home).some((n) => n.startsWith('mindrian-eureka-setup.')), name + ': the temp file was not removed');
+    return r;
+  }
+  const NEVER = 'printf \'echo THE-FILE-RAN\\n\' > "$4"; ';
+
+  await arm('S23a 65n: a 401, 403 or 404 on the setup script gives the step unavailable; the file never runs', async () => {
+    const iso = mkIsolatedHome('395-s23a');
+    for (const code of ['401', '403', '404']) {
+      const r = runWithCurl(iso, 'bin' + code, NEVER + 'printf ' + code + '; exit 22');
+      assert.equal(mod.parseSetupLine(r.stdout).step, 'unavailable', code + ': ' + r.stdout + r.stderr);
+      assert.equal(mod.parseSetupLine(r.stdout).reason, 'HTTP ' + code);
+      assert.equal(r.status, 1, code + ': exit ' + r.status);
+      assert.ok(!r.stdout.includes('THE-FILE-RAN'), code + ': the downloaded file ran');
+    }
+  });
+
+  await arm('S23b 65n: a server error, a refused connection, a silent failure and an empty file stay the step download', async () => {
+    const iso = mkIsolatedHome('395-s23b');
+    const cases = {
+      server500: NEVER + 'printf 500; exit 22',
+      refused: NEVER + 'printf 000; exit 7',
+      // a proxy that refuses the tunnel is a connection error, whatever code is printed
+      proxy403: NEVER + 'printf 403; exit 56',
+      silent: 'exit 22',
+      empty: ': > "$4"; printf 200; exit 0',
+    };
+    for (const [name, body] of Object.entries(cases)) {
+      const r = runWithCurl(iso, name, body);
+      assert.equal(mod.parseSetupLine(r.stdout).step, 'download', name + ': ' + r.stdout + r.stderr);
+      assert.equal(r.status, 1, name + ': exit ' + r.status);
+      assert.ok(!r.stdout.includes('THE-FILE-RAN'), name + ': the downloaded file ran');
+    }
+  });
+
+  async function outcomeOf(label, line) {
+    const iso = mkIsolatedHome(label);
+    const script = path.join(iso.home, 'stub-setup.sh');
+    fs.writeFileSync(script, '#!/usr/bin/env bash\necho "' + line + '"\nexit 1\n', { mode: 0o755 });
+    const { result } = await approved(iso, []);
+    assert.equal(result.exitCode, 1, out(result));
+    assert.ok(!fs.existsSync(pointerFile(iso)), 'a folder was saved');
+    assert.ok(/\n {2}Fix: \S/.test(result.stderr), 'no Fix line: ' + result.stderr);
+    return result.stderr;
+  }
+
+  await arm('S23c 65n: the unavailable step says that the engine is not public yet and blames nothing on the person', async () => {
+    const text = await outcomeOf('395-s23c', 'EUREKA_SETUP: FAIL unavailable HTTP 404');
+    assert.ok(text.includes('The Eureka engine is not publicly available yet.'), text);
+    assert.ok(text.includes('Nothing is wrong with your network or your computer.'), text);
+    for (const bad of ['Check the network', 'HTTP 404', 'step:', 'The setup said']) assert.ok(!text.includes(bad), 'the text holds "' + bad + '": ' + text);
+  });
+
+  await arm('S23d 65n: the download step keeps the network text', async () => {
+    const text = await outcomeOf('395-s23d', 'EUREKA_SETUP: FAIL download the setup steps could not be downloaded (network or proxy?)');
+    assert.ok(text.includes('The setup steps could not be downloaded from raw.githubusercontent.com.'), text);
+    assert.ok(text.includes('Check the network or the proxy'), text);
+    assert.ok(!text.includes('not publicly available'), text);
+  });
+
   await arm('S17 the setup scripts are pinned to a 40-character engine commit, never a branch', async () => {
     assert.ok(/^[0-9a-f]{40}$/.test(PIN), 'EUREKA_SETUP_COMMIT is not a full 40-character commit: ' + PIN);
     const pin = /^https:\/\/raw\.githubusercontent\.com\/jsagir\/mindrian-eureka\/([^/]+)\/scripts\/setup-mindrianos\.(sh|ps1)$/;
-    const win = mod.setupCommand('win32').args[4];
+    // every address in the Windows command, up to the closing quote or a space
+    const winUrls = mod.setupCommand('win32').args[4].match(/https?:\/\/[^\s'"|;)]+/g) || [];
+    assert.equal(winUrls.length, 1, 'the Windows command must hold exactly one address: ' + winUrls.join(' '));
     const urls = [
       mod.setupCommand('linux').args[2],
-      win.replace(/^irm /, '').replace(/ \| iex$/, ''),
+      ...winUrls,
       JSON.parse(mod.run(['--setup', '--json'], { env: { HOME: '/h' }, platform: 'linux' }).stdout).script,
       JSON.parse(mod.run(['--setup', '--json'], { env: { HOME: '/h' }, platform: 'win32' }).stdout).script,
     ];
