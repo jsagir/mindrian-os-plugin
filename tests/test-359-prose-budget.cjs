@@ -93,7 +93,8 @@ const FROZEN_SHA = Object.freeze({
   // re-based by 411 (MEAN-15), 2026-12-15: was fda9210e4ee9...c988 (one line in Honest about thin grounding: a did-you-mean lead and a lexical fallback are the same signal)
   // re-based by 412-09 (design 5.9, JOBK-16 SKILL half), 2026-12-15: was fe1a0a820a95...2569 (eight one-line 412 rules after the Sourced Claims from Theo paragraph; the paragraph and the item-5 line are unchanged)
   // Phase 6, 2026-12-18. keep room safeguards inline and move the exercises to a packaged reference. Previous digest fc01f4c55329.
-  SKILL_OUTSIDE_ITEM5: '69c49fff514d837bd3669ee312105e349de2b97cdc8344bcf11e582e2170cfc3',
+  // re-based by quick 261223-65n, 2026-12-23: was 69c49fff514d...cfc3 (the Tag miss rule names a timeout and a failed search apart from a real miss)
+  SKILL_OUTSIDE_ITEM5: 'bb668f5ca638569871374a4df77255b4b8cb5fc700280bb2be13477cdeef6a43',
   // session-start with the NAV_CARD_FIRE_DOCTRINE line removed (re-pinned by quick 261029-lx3 for the 4 helper call lines, then after the 261029-sof TMPDIR change merged with lx3 on this branch; any later edit of session-start moves this pin again)
   // re-based by 369.6-07 (D-05, D-07, D-11), 2026-10-30: was 5be7b46dc897...2670 (the identity rule line spells PwS)
   // re-based at the origin/main merge (beta.77: c94 preflight floor lines, phase 381) on 2026-10-30
