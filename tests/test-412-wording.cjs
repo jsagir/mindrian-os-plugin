@@ -11,6 +11,9 @@
  *   W3  tierWords ignores counts (JOBK-31, OR-412-7); TIER_WORDS is unchanged.
  *   W4  each widened or new pick-list has the design 5.4 members exactly (JOBK-25).
  *
+ *   W1d, W11 (quick 261223-65n) a search that ran out of time or failed has its own sentence; only a real miss says
+ *       that Theo found no method.
+ *
  * Later plans of phase 412 append legs W5 and up to this file. node:test, CJS. No em or en dashes.
  */
 
@@ -88,6 +91,12 @@ const DESIGN = {
   },
 };
 
+// quick 261223-65n, CONTEXT item 1
+const TEXT_65N = Object.freeze({
+  TAG_TIMEOUT_LINE: "Theo's method search did not finish in time, so this answer comes from a plain word match; asking again may give a better match.",
+  TAG_UNREAD_LINE: 'Theo could not run its method search, so this answer comes from a plain word match.',
+});
+
 function stringsOf(v, out) {
   const acc = out || [];
   if (typeof v === 'string') acc.push(v);
@@ -122,6 +131,14 @@ test('W1b: BIAS_LINE keeps the existing watch template of theo-method-context as
 test('W1c: no wording constant holds an em dash or an en dash', () => {
   for (const name of Object.keys(DESIGN)) {
     for (const s of stringsOf(K[name])) assert.ok(!/[\u2013\u2014]/.test(s), name + ' holds a dash: ' + s);
+  }
+});
+
+test('W1d (quick 261223-65n): the timeout line and the failed-search line have the exact text, no digit and no dash', () => {
+  for (const [name, text] of Object.entries(TEXT_65N)) {
+    assert.equal(K[name], text, name);
+    assert.ok(!/\d/.test(K[name]), name + ' holds a digit');
+    assert.ok(!/[\u2013\u2014]/.test(K[name]), name + ' holds a dash');
   }
 });
 
@@ -339,6 +356,8 @@ const SKILL_412_LINES = Object.freeze({
   'TAG_LEAD_WORDS.description': K.TAG_LEAD_WORDS.description,
   'TAG_LEAD_WORDS.name': K.TAG_LEAD_WORDS.name,
   TAG_MISS_LINE: K.TAG_MISS_LINE,
+  TAG_TIMEOUT_LINE: K.TAG_TIMEOUT_LINE,
+  TAG_UNREAD_LINE: K.TAG_UNREAD_LINE,
   'STATEMENT_TAGS.ruled_backed': K.STATEMENT_TAGS.ruled_backed,
   'STATEMENT_TAGS.ruled_unbacked': K.STATEMENT_TAGS.ruled_unbacked,
   'STATEMENT_TAGS.draft': K.STATEMENT_TAGS.draft,
@@ -362,11 +381,12 @@ test('W8 (JOBK-16, T-412-37): every quoted Theo or 412-slot string in the sectio
   const slot = /\{(framework|claim|warning_sign|job_label)\}/;
   const quotesOf = (s) => [...s.matchAll(/"([^"\n]+)"/g)].map((m) => m[1]);
   const quoted = quotesOf(sec).filter((q) => q.includes('Theo') || slot.test(q));
-  // TAG_LEAD_WORDS (three), TAG_MISS_LINE, JOB_FIT_WORDS.serves_job, CLAIM_LINE and BIAS_LINE carry Theo or a slot.
-  assert.ok(quoted.length >= 7, 'expected at least seven quoted 412 lines, found ' + quoted.length);
+  // TAG_LEAD_WORDS (three), TAG_MISS_LINE, TAG_TIMEOUT_LINE, TAG_UNREAD_LINE, JOB_FIT_WORDS.serves_job, CLAIM_LINE and
+  // BIAS_LINE carry Theo or a slot.
+  assert.ok(quoted.length >= 9, 'expected at least nine quoted 412 lines, found ' + quoted.length);
   for (const q of quoted) assert.ok(allowed.has(q), 'a quoted line is not a 412 constant: ' + q);
   // Codex 412-09 r1 M1: every quoted string of the 412 rule list (the lines that start with '- ') is a constant, so a
-  // changed statement tag fails too. The ten constants fill the list exactly.
+  // changed statement tag fails too. The twelve constants fill the list exactly.
   const listQuotes = sec.split('\n').filter((l) => l.startsWith('- ')).flatMap(quotesOf);
   for (const q of listQuotes) assert.ok(allowed.has(q), 'a quoted string in the 412 rule list is not a constant: ' + q);
   assert.deepEqual([...listQuotes].sort(), [...allowed].sort(), 'the 412 rule list quotes each constant once and nothing else');
@@ -388,6 +408,43 @@ test('W9 (JOBK-18, JOBK-40, design 5.11): no words-leg rule, no draft-as-ruled r
     const named = /\b(score|rank|count)s?\b/i.test(clause) || (/draft/i.test(clause) && /\bruled\b/i.test(clause));
     if (named) assert.ok(PROHIBITIONS.includes(clause.trim()), 'a score, rank, count or draft-as-ruled clause that is not an exact prohibition: ' + clause.trim());
   }
+});
+
+// ---- quick 261223-65n: a search that ran out of time or failed is not "no method found" --------------------------
+// brain-client.cjs sends tag_miss with no reason for a real miss, and tag_miss with a reason for a search that failed.
+function tagMissRule() {
+  const rules = skillSection().split('\n').filter((l) => l.startsWith('- Tag miss: '));
+  assert.equal(rules.length, 1, 'one Tag miss rule');
+  return rules[0];
+}
+
+test('W11a (quick 261223-65n): only a real miss says that Theo found no method', () => {
+  for (const name of Object.keys(TEXT_65N)) {
+    assert.equal(typeof K[name], 'string', name);
+    assert.equal(/no method/i.test(K[name]), false, name + ' says no method');
+  }
+  const rule = tagMissRule();
+  assert.ok(rule.includes('tag_miss with no reason, say "' + K.TAG_MISS_LINE + '"'), 'the no method sentence is not tied to a miss with no reason: ' + rule);
+  assert.ok(rule.includes('never say that Theo found no method'), 'the rule does not forbid the no method sentence for a failed search');
+});
+
+test('W11b (quick 261223-65n): the rule ties each sentence to its case', () => {
+  const rule = tagMissRule();
+  assert.ok(rule.includes('for a timeout say "' + K.TAG_TIMEOUT_LINE + '"'), rule);
+  assert.ok(rule.includes('for any other reason say "' + K.TAG_UNREAD_LINE + '"'), rule);
+});
+
+test('W11c (quick 261223-65n): each reason that the client can report has a sentence', () => {
+  const src = fs.readFileSync(path.join(REPO, 'lib', 'core', 'brain-client.cjs'), 'utf8');
+  const m = /const TAG_MISS_REASONS = Object\.freeze\(\[([^\]]*)\]\)/.exec(src);
+  assert.ok(m, 'the TAG_MISS_REASONS list is not in brain-client.cjs');
+  const reasons = [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]).concat(['other']);
+  assert.ok(reasons.length >= 4, 'reasons: ' + reasons.join(', '));
+  // One timeout reason maps to the timeout sentence. A second one needs a person to look at the rule.
+  assert.deepEqual(reasons.filter((r) => /timeout/i.test(r)), ['anchor_read_timeout']);
+  const rule = tagMissRule();
+  assert.ok(rule.includes('for a timeout say '), 'no sentence for the timeout reason');
+  assert.ok(rule.includes('for any other reason say '), 'no sentence for: ' + reasons.filter((r) => !/timeout/i.test(r)).join(', '));
 });
 
 // ---- Plan 412-09 orchestrator decision 1 (Part 12 "words, no scores or counts", design rule 8, Codex 412-06 B1) --
