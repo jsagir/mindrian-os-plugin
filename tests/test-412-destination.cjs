@@ -40,6 +40,16 @@
  *        (k) a redirected reply -> health_unreachable; the redirect target gets 0 requests
  *        (l) an MCP isError result -> health_unreachable; plain callTool is unchanged
  *
+ * Quick 261223-65n: a check that got no answer starts 1 read in the background, so one slow read does not
+ * remove the job scope for 60 seconds, and no caller waits for the second read.
+ *        (m) a late first read, then a good background read: the next check passes with no move of the clock
+ *        (n) while the background read is in flight a check returns the failed entry at once, no request
+ *        (o) a second failure starts no third read; the fail holds to 59,999 ms and is re-read at 60,000 ms
+ *        (p) a completed read that says no, and a wrong origin, start no background read
+ *        (q) a seam reset cancels a waiting background read
+ *        (r) the delay is 5000 ms and the timer does not hold a one-shot process
+ *        (s) end to end: recommend_chain goes unscoped after the failed check, scoped after the re-read
+ *
  * Plan 11 (the scoped dispatch, channel bit on in the test seam only; owner rulings 2026-12-15):
  *   D10  a cached pass older than 60 s is re-read; a failing re-read sends unscoped
  *   D11  two scoped dispatches within 60 s make 1 theo_health read
@@ -112,11 +122,23 @@ function sse(obj) {
   return 'data: ' + JSON.stringify({ jsonrpc: '2.0', id: 1, result: { content: [{ type: 'text', text: JSON.stringify(obj) }] } }) + '\n';
 }
 
-function useLocal(health, extra) {
+function useLocal(health, extra, recheckMs) {
   S.resetToolScript();
   S.setToolReplies({ theo_health: Object.assign({ status: 200, body: health === undefined ? undefined : sse(health) }, extra || {}) });
   clock = 1_000_000;
-  b._resetDestinationForTest({ now: now, hostedOrigin: srv.url });
+  b._resetDestinationForTest({ now: now, hostedOrigin: srv.url, recheckMs });
+}
+
+const RECHECK = 30; // the test delay of the background read
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// A short poll with a limit, not a fixed sleep. fn may be async.
+async function waitFor(fn, what) {
+  const end = performance.now() + 5000;
+  while (performance.now() < end) {
+    if (await fn()) return;
+    await sleep(5);
+  }
+  assert.fail('timed out: ' + what);
 }
 
 // ---------- D1 to D8: the pure verdict ----------
@@ -376,6 +398,97 @@ test('D9l an MCP tool error result gives health_unreachable; plain callTool keep
   assert.equal(plain && plain.served_as, 'hosted', 'callTool without the option is unchanged');
 });
 
+// ---------- D9m to D9r: the background re-read (quick 261223-65n) ----------
+
+const FAILED = { ok: false, reason: 'health_unreachable' };
+const pick = (r) => ({ ok: r.ok, reason: r.reason });
+
+test('D9m a late first read, then a good background read: the next check passes with no move of the clock', async () => {
+  useLocal(HATT, { delayMs: 2600 }, RECHECK);
+  const r1 = await b._destinationCheckCached();
+  S.setToolReplies({ theo_health: { status: 200, body: sse(HATT) } });
+  assert.deepEqual(pick(r1), FAILED);
+  await waitFor(async () => (await b._destinationCheckCached()).ok, 'the background read replaces the failed entry');
+  assert.equal(S.getToolCallCount(), 2, 'the first read and 1 background read');
+  await sleep(RECHECK * 4);
+  assert.equal((await b._destinationCheckCached()).ok, true);
+  assert.equal(S.getToolCallCount(), 2, 'a pass starts no further read');
+});
+
+test('D9n while the background read is in flight a check returns the failed entry at once and makes no request', async () => {
+  useLocal(undefined, { status: 500, body: 'internal error' }, RECHECK);
+  const r1 = await b._destinationCheckCached();
+  S.setToolReplies({ theo_health: { status: 200, body: sse(HATT), delayMs: 300 } });
+  await waitFor(() => S.getToolCallCount() === 2, 'the background read starts');
+  const t0 = performance.now();
+  const r2 = await b._destinationCheckCached();
+  const ms = performance.now() - t0;
+  assert.equal(r2, r1, 'the failed entry itself');
+  assert.ok(ms < 100, 'the caller waited ' + ms + ' ms');
+  assert.equal(S.getToolCallCount(), 2, 'the caller made no request');
+  await waitFor(async () => (await b._destinationCheckCached()).ok, 'the background read ends');
+  assert.equal(S.getToolCallCount(), 2);
+});
+
+test('D9o when the background read fails too there is no third read; the fail holds 60 s from the first check', async () => {
+  useLocal(undefined, { status: 500, body: 'internal error' }, RECHECK);
+  const r1 = await b._destinationCheckCached();
+  assert.deepEqual(pick(r1), FAILED);
+  await waitFor(() => S.getToolCallCount() === 2, 'the background read starts');
+  await sleep(RECHECK * 6);
+  assert.equal(S.getToolCallCount(), 2, 'no chain of reads');
+  clock += 59_999;
+  assert.deepEqual(pick(await b._destinationCheckCached()), FAILED);
+  assert.equal(S.getToolCallCount(), 2, 'the fail is still cached at 59,999 ms');
+  S.setToolReplies({ theo_health: { status: 200, body: sse(HATT) } });
+  clock += 1;
+  assert.equal((await b._destinationCheckCached()).ok, true, 'a check reads again at 60,000 ms');
+  assert.equal(S.getToolCallCount(), 3);
+});
+
+test('D9p a completed read that says no, and a wrong origin, start no background read', async () => {
+  useLocal(H7E, undefined, RECHECK);
+  assert.equal((await b._destinationCheckCached()).reason, 'not_attested');
+  S.setToolReplies({ theo_health: { status: 200, body: sse(HATT) } });
+  await sleep(RECHECK * 6);
+  clock += 59_999;
+  assert.equal((await b._destinationCheckCached()).reason, 'not_attested', 'the no holds for 60 s');
+  assert.equal(S.getToolCallCount(), 1);
+  S.resetToolScript();
+  b._resetDestinationForTest({ now: now, recheckMs: RECHECK });
+  assert.equal((await b._destinationCheckCached()).reason, 'origin');
+  await sleep(RECHECK * 6);
+  assert.equal(S.getToolCallCount(), 0, 'a wrong origin is never read');
+});
+
+test('D9q a seam reset cancels a waiting background read', async () => {
+  useLocal(undefined, { status: 500, body: 'internal error' }, 60);
+  assert.deepEqual(pick(await b._destinationCheckCached()), FAILED);
+  b._resetDestinationForTest({ now: now, hostedOrigin: srv.url, recheckMs: 60 });
+  await sleep(240);
+  assert.equal(S.getToolCallCount(), 1, 'no read after the reset');
+});
+
+test('D9r the delay is 5000 ms and the timer does not hold a one-shot process', async () => {
+  assert.match(fs.readFileSync(CLIENT_PATH, 'utf8'), /DESTINATION_RECHECK_MS = 5000/);
+  // A local port that nothing listens on.
+  const probe = require('node:net').createServer();
+  await new Promise((r) => probe.listen(0, '127.0.0.1', r));
+  const closedUrl = 'http://127.0.0.1:' + probe.address().port;
+  await new Promise((r) => probe.close(r));
+  // The child measures from the end of its check to its own exit, so a slow start does not count.
+  const script = 'const b = require(process.argv[1]); b._resetDestinationForTest({ hostedOrigin: process.argv[2] });'
+    + 'b._destinationCheckCached().then((r) => { const t = performance.now();'
+    + 'process.on("exit", () => process.stdout.write(JSON.stringify({ reason: r.reason, ms: performance.now() - t }))); });';
+  const r = require('node:child_process').spawnSync(process.execPath, ['-e', script, CLIENT_PATH, closedUrl], {
+    env: Object.assign({}, process.env, { MINDRIAN_BRAIN_URL: closedUrl }), encoding: 'utf8', timeout: 30000,
+  });
+  assert.equal(r.status, 0, String(r.stderr).slice(0, 400));
+  const seen = JSON.parse(r.stdout);
+  assert.equal(seen.reason, 'health_unreachable');
+  assert.ok(seen.ms < 3000, 'the process stayed ' + seen.ms + ' ms after its check');
+});
+
 // ---------- D10 to D13s: the scoped dispatch (plan 11) ----------
 
 const Module = require('node:module');
@@ -391,7 +504,7 @@ let healthNow = HATT;
 
 // Bit on, the pin fixture, an eligible bound room, the local server as the hosted origin, the
 // clock seam, a theo_health reply that follows healthNow, and fast transport retries.
-function useScoped(health, replies) {
+function useScoped(health, replies, recheckMs) {
   const guard = require(GUARD_PATH);
   scope.channel(guard, TMP, true);
   process.env.CLAUDE_ACTIVE_ROOM = makeRoom(ROOMS, { state: stateWith(['domain: unknown']) });
@@ -401,7 +514,7 @@ function useScoped(health, replies) {
   S.resetCaptured();
   S.setToolReplies(Object.assign({ theo_health: () => ({ status: 200, body: sse(healthNow) }) }, replies || {}));
   clock = 1_000_000;
-  b._resetDestinationForTest({ now: now, hostedOrigin: srv.url });
+  b._resetDestinationForTest({ now: now, hostedOrigin: srv.url, recheckMs });
 }
 
 function endScoped() {
@@ -492,6 +605,25 @@ test('D10 a cached pass older than 60 s is re-read; a failing re-read sends unsc
     assert.equal(provs[1].reason, 'destination_unverified:not_attested');
     assert.equal(provs[1].scoped_any_attempt, false);
     assert.equal(provs[1].scoped_final, false);
+  } finally {
+    endScoped();
+  }
+});
+
+test('D9s after a failed check recommend_chain goes unscoped, and scoped again after the background read', async () => {
+  let n = 0;
+  const health = () => { n += 1; return n === 1 ? { status: 500, body: 'internal error' } : { status: 200, body: sse(HATT) }; };
+  useScoped(HATT, { theo_health: health }, RECHECK);
+  try {
+    const provs = [];
+    const onScope = (p) => provs.push(p);
+    await b.recommendChain('IllDefined', 6, { jobScope: JOB, onScope });
+    assert.deepEqual(callsOf('recommend_chain')[0].arguments, { problem_type: 'IllDefined', max_steps: 6 }, 'the original bytes, no nest');
+    assert.equal(provs[0].reason, 'destination_unverified:health_unreachable');
+    await waitFor(async () => (await b._destinationCheckCached()).ok, 'the background read passes');
+    await b.recommendChain('IllDefined', 6, { jobScope: JOB, onScope });
+    assert.ok(hasNest(callsOf('recommend_chain')[1].arguments), 'the job scope is back');
+    assert.equal(callsOf('theo_health').length, 2);
   } finally {
     endScoped();
   }
