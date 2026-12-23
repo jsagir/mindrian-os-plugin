@@ -17,6 +17,10 @@
  *   H  the PreToolUse hook, strict on    W  the 2 other guard hooks, strict on
  *   C  the in-process route, strict on   U  the user control
  *   D  the doctor line
+ *   MA1 to MA6, MI  the findings of the review of 2026-12-23
+ *
+ * Owner ruling 2026-12-23 ("Block them too"): with strict on, a question that
+ * the check is only unsure about is refused too, in process and at the hook.
  *
  * Every leg uses a temp HOME. The only server is the local capture server. No
  * leg reaches the real Theo or the real ~/.mindrian.
@@ -53,6 +57,7 @@ const LOG_REL = path.join('.mindrian', 'telemetry', 'part8-egress-disclosure.log
 const PRIVACY_REL = path.join('.mindrian', 'privacy.json');
 
 const EMAIL_Q = 'Ask jane.doe@example.com about the pilot';
+const UNSURE = 'Falcon Merger Acme'; // a made-up company name: the verdict is ambiguous
 const LONG_RAW = 'Jane Doe got a grade of 62 on the exam and her essay was weak because she did not cite any source';
 const ISO = '\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z';
 const ASK = 'mcp__theo__brain_ask';
@@ -279,11 +284,11 @@ test('S3: a file that is there but broken is on', () => {
   assert.equal(withHome(home, null, () => require(DISP).strictMode()), true, 'a folder at that path');
 });
 
-test('S4: the environment wins in both directions; an unknown value is ignored', () => {
-  for (const v of ['1', 'true', 'TRUE', ' 1 ']) assert.equal(strictWith(OFF, v), true, 'on: ' + v);
-  for (const v of ['0', 'false', 'False', ' 0 ']) assert.equal(strictWith(ON, v), false, 'off: ' + v);
+test('S4: the environment wins in both directions; an unknown value counts as on', () => {
+  for (const v of ['1', 'true', 'TRUE', ' 1 ', 'on', 'yes', 'YES', 'enabled', '2']) assert.equal(strictWith(OFF, v), true, 'on: ' + v);
+  for (const v of ['0', 'false', 'False', ' 0 ', 'off', 'no', 'Off']) assert.equal(strictWith(ON, v), false, 'off: ' + v);
   assert.equal(strictWith('{not json', '0'), false, 'the environment wins over a broken file too');
-  for (const v of ['yes', '', '2']) {
+  for (const v of ['', '  ']) {
     assert.equal(strictWith(ON, v), true, 'the file decides on: ' + JSON.stringify(v));
     assert.equal(strictWith(OFF, v), false, 'the file decides off: ' + JSON.stringify(v));
   }
@@ -527,12 +532,12 @@ test('U1: the CLI turns strict on and off, shows the state and keeps the other k
   assert.deepEqual(readSetting(home), { keep: { a: 1 }, part8_strict: true });
   r = cli(home, 'status');
   assert.equal(r.status, 0);
-  assert.equal(r.out.trim(), STRICT_LINE);
+  assert.equal(r.out.split('\n')[0], STRICT_LINE);
   r = cli(home, 'off');
   assert.equal(r.status, 0, r.out);
   assert.equal(r.out.trim(), RECORDS_LINE);
   assert.deepEqual(readSetting(home), { keep: { a: 1 }, part8_strict: false });
-  assert.deepEqual(fs.readdirSync(path.join(home, '.mindrian')), ['privacy.json'], 'no temp file stays');
+  assert.deepEqual(fs.readdirSync(path.join(home, '.mindrian')).sort(), ['privacy.json', 'telemetry'], 'no temp file stays');
   r = cli(tempHome(), 'status');
   assert.equal(r.out.trim(), RECORDS_LINE, 'no file');
   const fresh = tempHome();
@@ -686,7 +691,7 @@ test('U6: no open room: no card, no write, the plain sentence', () => {
   });
 });
 
-test('U7: "privacy status" gives the plain line with no room; another word gives the 3 choices', () => {
+test('U7: "privacy status" gives the plain line with no room', () => {
   const home = tempHome();
   return withHome(home, null, async () => {
     for (const word of ['privacy status', 'privacy']) {
@@ -697,10 +702,6 @@ test('U7: "privacy status" gives the plain line with no room; another word gives
     }
     writeSetting(home, ON);
     assert.equal(JSON.parse(await setup('S3', 'privacy status')).line, STRICT_LINE);
-    const bad = JSON.parse(await setup('S1', 'privacy maybe'));
-    assert.equal(bad.ok, false);
-    assert.equal(bad.reason, 'unknown_choice');
-    assert.match(JSON.stringify(bad), /privacy on[\s\S]*privacy off[\s\S]*privacy status/);
   });
 });
 
@@ -730,5 +731,403 @@ test('D3: a broken file gives warn, the strict line and 1 repair line', () => {
     status: 'warn',
     detail: STRICT_LINE,
     action_lines: ['The saved privacy choice cannot be read, so flagged questions are blocked. Run /mos:setup privacy to save it again.'],
+  });
+});
+
+// ---------------------------------------------------------------------------
+// MA1: strict on, the switch module cannot load.
+// ---------------------------------------------------------------------------
+
+const DISP_RE = /part8-disposition(\.cjs)?$/;
+
+// Run fn while a module name that matches re throws when it loads.
+async function withLoadDouble(re, fn) {
+  const orig = Module._load;
+  Module._load = function (request) {
+    if (re.test(String(request))) throw new Error('double: load');
+    return orig.apply(this, arguments);
+  };
+  try {
+    return await fn();
+  } finally {
+    Module._load = orig;
+  }
+}
+
+test('MA1a: strict on, the switch module cannot load: the in-process route sends 0 requests; off, it sends', () => {
+  const arm = (setting, call) => {
+    const home = tempHome(setting);
+    resetCaptured();
+    return withHome(home, null, async () => {
+      const brain = freshBrainClient();
+      return withLoadDouble(DISP_RE, () => call(brain));
+    });
+  };
+  const calls = [
+    (b) => b.callTool('brain_ask', { question: EMAIL_Q }),
+    (b) => b.ask(EMAIL_Q),
+    (b) => b.callTool('normalize_framework_name', { raw: UNSURE }),
+  ];
+  return (async () => {
+    for (const call of calls) {
+      const res = await arm(ON, call);
+      assert.equal(res && res.error, 'egress_blocked', JSON.stringify(res));
+      assert.equal(captured.length, 0, 'strict on: nothing is sent');
+      await arm(undefined, call);
+      assert.ok(captured.length >= 1, 'no setting: the call goes on');
+    }
+  })();
+});
+
+test('MA1b: strict on, the web check and the switch module cannot load: refused; off, it goes on', () => {
+  const arm = (setting) => spawnGuard(WEB_HOOK, WEB_CALL, { home: tempHome(setting), pre: preload('/(part8-disposition|web-path-gate)(\\.cjs)?$/') });
+  const on = arm(ON);
+  assert.equal(on.status, 2, on.stderr.slice(0, 200));
+  assert.match(on.stderr, /web_credential_check_unavailable/);
+  assert.equal(arm('{not json').status, 2, 'a broken file is on');
+  assert.equal(arm(undefined).status, 0);
+  assert.equal(arm(OFF).status, 0);
+});
+
+test('MA1c: strict on, the reader search check and the switch module cannot load: refused; off, it goes on', () => {
+  const arm = (setting) => {
+    const home = tempHome(setting);
+    const mhome = path.join(home, '.mindrian');
+    const dir = path.join(mhome, 'persona-hats', 'reader-search');
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, '20261223-120000-abcd.json'), '{}');
+    return spawnGuard(READER_HOOK, WEB_CALL, { home: home, pre: preload('/(part8-disposition|persona-reader-screen)(\\.cjs)?$/'), env: { MINDRIAN_HOME: mhome } });
+  };
+  const on = arm(ON);
+  assert.equal(on.status, 2, on.stderr.slice(0, 200));
+  assert.match(on.stderr, /reader_search_screen_unavailable/);
+  assert.equal(arm(undefined).status, 0);
+});
+
+test('MA1d: 1 file reads the setting, with Node built-ins only', () => {
+  const src = fs.readFileSync(SETTING, 'utf8');
+  const requires = (src.match(/require\((['"])[^'"]+\1\)/g) || []);
+  assert.ok(requires.length > 0 && requires.every((r) => /require\('node:/.test(r)), requires.join(' '));
+  for (const f of [DISP, BRAIN_CLIENT_PATH, HOOK, WEB_HOOK, READER_HOOK]) {
+    const code = fs.readFileSync(f, 'utf8').split('\n').filter((l) => !/^\s*(\/\/|\*)/.test(l)).join('\n');
+    assert.ok(!/env\.MINDRIAN_PART8_STRICT|'privacy\.json'/.test(code), path.basename(f) + ' holds its own copy of the rule');
+  }
+});
+
+// ---------------------------------------------------------------------------
+// MA2, MA3: a question that the check is only unsure about.
+// ---------------------------------------------------------------------------
+
+test('MA2: strict on, a direct Theo connector, an unsure call, brain-client cannot load: refused with 1 line', () => {
+  const arm = (setting) => runHook(tempHome(setting), NORMALIZE, { raw: UNSURE },
+    { pre: preload('/brain-client(\\.cjs)?$/'), env: { PART8_FORCE_BRAIN_AVAILABLE: '' } });
+  assertRefused(arm(ON), / hook normalize_framework_name ambiguous unknown none refused$/, /\S/, 'MA2');
+  const off = arm(undefined);
+  assert.equal(off.status, 0);
+  assert.equal(off.stderr, '');
+});
+
+test('MA3a: strict on, a plain unsure call sends 0 requests and writes 1 refused line', () => {
+  const home = tempHome(ON);
+  return withHome(home, null, async () => {
+    const res = await freshBrainClient().callTool('normalize_framework_name', { raw: UNSURE });
+    assert.equal(res && res.error, 'egress_blocked', JSON.stringify(res));
+    assert.equal(res.egress_class, 'unknown');
+    assert.ok(!/Falcon|Merger|Acme/.test(JSON.stringify(res)), 'no payload byte in the refusal');
+    assert.equal(captured.length, 0);
+    const lines = readLines(home);
+    assert.equal(lines.length, 1, JSON.stringify(lines));
+    assert.match(lines[0], / calltool normalize_framework_name ambiguous unknown none refused$/);
+  });
+});
+
+test('MA3b: no setting, a plain unsure call is sent with its disclosure and no line, as before', () => {
+  const home = tempHome();
+  return withHome(home, null, async () => {
+    const res = await freshBrainClient().callTool('normalize_framework_name', { raw: UNSURE });
+    assert.equal(captured.length, 1);
+    assert.deepEqual(res.egress_disclosure, {
+      verdict: 'ambiguous',
+      egress_class: 'unknown',
+      reason: 'neither proven move-set nor content hit',
+      tool: 'normalize_framework_name',
+      disposition: 'proceeded',
+      ...(res.egress_disclosure.lexicon_scope ? { lexicon_scope: res.egress_disclosure.lexicon_scope } : {}),
+    });
+    assert.deepEqual(readLines(home), []);
+  });
+});
+
+test('MA3c: the hook stops an unsure call on the plugin route too; with no setting it goes on with no line', () => {
+  const tool = 'mcp__plugin_mos_mindrian-brain__normalize_framework_name';
+  for (const avail of ['1', '0']) {
+    const on = runHook(tempHome(ON), tool, { raw: UNSURE }, { env: { PART8_FORCE_BRAIN_AVAILABLE: avail } });
+    assertRefused(on, / hook normalize_framework_name ambiguous unknown none refused$/, /was not sent/, 'MA3c');
+    assert.ok(!/Falcon|Merger|Acme|"zones"/.test(on.stderr), 'a plain sentence with no payload byte');
+  }
+  const off = runHook(tempHome(), tool, { raw: UNSURE });
+  assert.deepEqual([off.status, off.stdout, off.stderr, off.lines], [0, '', '', []]);
+});
+
+// ---------------------------------------------------------------------------
+// MA6: the other in-process sites.
+// ---------------------------------------------------------------------------
+
+// 0 requests, and at least 1 line, every line refused and of this site.
+function assertSiteRefused(home, site, label) {
+  assert.equal(captured.length, 0, label + ': 0 requests, got ' + JSON.stringify(captured.map((c) => c.name)));
+  const lines = readLines(home);
+  assert.equal(lines.length, 1, label + ': 1 line, got ' + JSON.stringify(lines));
+  assert.match(lines[0], new RegExp('Z ' + site + ' [a-z_]+ (block|ambiguous) [a-z0-9_]+ [a-z0-9_]+ refused$'), label);
+}
+
+test('MA6a: strict on, query() with an email sends 0 requests', () => {
+  const home = tempHome(ON);
+  return withHome(home, null, async () => {
+    const res = await freshBrainClient().query('MATCH (f:Framework) WHERE f.owner = "jane.doe@example.com" RETURN f.name');
+    assert.equal(res && res.error, 'egress_blocked', JSON.stringify(res));
+    assertSiteRefused(home, 'query', 'MA6a');
+  });
+});
+
+test('MA6b: strict on, hatAwareRecommend() with an email or with an empty problem type (unsure) sends 0 requests', async () => {
+  for (const problem of [EMAIL_Q, '']) {
+    const home = tempHome(ON);
+    resetCaptured();
+    await withHome(home, null, async () => {
+      const room = fs.mkdtempSync(path.join(TMP_ROOT, 'hat-room-'));
+      assert.equal(await freshBrainClient().hatAwareRecommend(room, problem), null);
+      assertSiteRefused(home, 'hat', 'MA6b ' + problem);
+    });
+  }
+});
+
+test('MA6c: strict on, suggestValidationSteps() with an email sends 0 requests', () => {
+  const home = tempHome(ON);
+  return withHome(home, null, async () => {
+    const res = await freshBrainClient().suggestValidationSteps({ domain: 'jane.doe@example.com', problem: EMAIL_Q });
+    assert.equal(res, null);
+    assertSiteRefused(home, 'validation', 'MA6c');
+  });
+});
+
+function packetWith(summary) {
+  return {
+    packet_version: '1.0', job: 'suggest_next_move', room_stage: 'unknown', origin: 'navigation_api', privacy_mode: 'local_summary_only',
+    active_context: { jtbd: null, operator: 'JUST_TALK', focus_node: { id: 'decision:focus', type: 'decision', summary: summary } },
+    local_graph_summary: { nearest_claims: [], nearest_assumptions: [], contradictions: [], unsupported_claims: [], recent_changes: [], banked_opportunities: { count: 0, items: [] } },
+    constraints: { privacy: 'no_raw_artifact_text', max_tokens: 1200 },
+  };
+}
+
+test('MA6d: strict on, sendPacket() with an email sends 0 requests', () => {
+  const home = tempHome(ON);
+  return withHome(home, null, async () => {
+    const res = await freshBrainClient().sendPacket(packetWith('jane.doe@example.com'));
+    assert.deepEqual(res, { advice: null, reason: 'egress_blocked' });
+    assertSiteRefused(home, 'packet', 'MA6d');
+  });
+});
+
+test('MA6e: strict on, sendPacket() with an unsure packet sends 0 requests; with no setting it is sent with no line', async () => {
+  const packet = Object.assign(packetWith('short'), { job: 'select_methodology' });
+  const v = require(GUARD).classify(packet, { toolName: 'brain_packet' });
+  assert.equal(v.verdict, 'ambiguous', 'MA6e precondition: ' + JSON.stringify(v));
+  let home = tempHome(ON);
+  await withHome(home, null, async () => {
+    const res = await freshBrainClient().sendPacket(packet);
+    assert.deepEqual(res, { advice: null, reason: 'egress_blocked' });
+    assertSiteRefused(home, 'packet', 'MA6e');
+  });
+  home = tempHome();
+  await withHome(home, null, async () => {
+    let sent = 0;
+    await freshBrainClient().sendPacket(packet, { __transport: async () => { sent += 1; return null; } });
+    assert.equal(sent, 1);
+    assert.deepEqual(readLines(home), []);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// MA4: 1 user text. MA5: each change leaves a trace.
+// ---------------------------------------------------------------------------
+
+test('MA4: the setup text, its mirror and the chat text are the same and state the limits', () => {
+  const text = require(path.join(ROOT, 'lib', 'mcp', 'privacy-switch.cjs')).EXPLAIN.join(' ');
+  for (const f of ['commands/setup.md', 'skills/setup/SKILL.md']) {
+    assert.ok(fs.readFileSync(path.join(ROOT, f), 'utf8').includes('"' + text + '"'), f + ' holds the same text');
+  }
+  assert.ok(text.includes('The check looks for patterns. It does not catch every private detail: a name or a grade can pass.'));
+  assert.match(text, /home folder of this computer account/);
+  assert.match(text, /In Claude Code the check also sees a Theo connector that you added/);
+  assert.match(text, /In Claude Desktop chat it covers only questions that go through MindrianOS/);
+  assert.match(text, /unsure about is also stopped/);
+  assert.match(text, /time limit[^.]*can still go out/);
+  assert.ok(!/every session on this computer|can still go out, with a note/.test(text));
+  assert.ok(!/[\u2013\u2014]|Part 8|egress|\bbelt\b|disposition|\bguard\b|\bhook\b/i.test(text), 'plain words');
+  const log = fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8');
+  const entry = log.slice(log.indexOf('You can now stop flagged questions'), log.indexOf('## [2.0.0-beta.121]'));
+  for (const re of [/unsure about is also stopped/, /connector that you added/, /go through MindrianOS/, /time limit/, /home folder of this computer account/, /a name or a grade can pass/]) {
+    assert.match(entry, re);
+  }
+});
+
+const CHANGES_REL = path.join('.mindrian', 'telemetry', 'privacy-changes.log');
+function changeLines(home) {
+  try { return fs.readFileSync(path.join(home, CHANGES_REL), 'utf8').split('\n').filter(Boolean); } catch (_e) { return []; }
+}
+const WHEN = '\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2} UTC';
+
+test('MA5a: each change writes 1 line, and the status and the doctor show the last change', () => {
+  const home = tempHome();
+  assert.ok(!/Last change/.test(cli(home, 'status').out), 'no change yet');
+  cli(home, 'on');
+  cli(home, 'on');
+  let lines = changeLines(home);
+  assert.equal(lines.length, 1, 'the same choice again is not a change: ' + JSON.stringify(lines));
+  assert.match(lines[0], new RegExp('^' + ISO + ' on setup_command$'));
+  cli(home, 'off');
+  lines = changeLines(home);
+  assert.equal(lines.length, 2);
+  assert.match(lines[1], / off setup_command$/);
+  const re = new RegExp('Last change: turned off, ' + WHEN + ', with the setup command\\.');
+  assert.match(cli(home, 'status').out, re);
+  const d = withHome(home, null, () => require(DOCTOR_MODULE).check({}));
+  assert.equal(d.status, 'ok');
+  assert.ok(d.detail.startsWith(RECORDS_LINE + '. '), d.detail);
+  assert.match(d.detail, re);
+});
+
+test('MA5b: a change in chat names the surface, and the chat status shows it', () => {
+  const home = tempHome();
+  return withHome(home, null, async () => {
+    const out = JSON.parse(await setup('S1', 'privacy on'));
+    assert.deepEqual(changeLines(home), [], 'a card is not a change');
+    await answerGate('S1', out.gate_id, ['turn_on'], 'approve');
+    const lines = changeLines(home);
+    assert.equal(lines.length, 1);
+    assert.match(lines[0], / on cli$/);
+    const st = JSON.parse(await setup('S1', 'privacy status'));
+    assert.match(st.last_change, new RegExp('^Last change: turned on, ' + WHEN + ', in chat in Claude Code\\.$'));
+  });
+});
+
+test('MA5c: a file that was changed another way is said so; a log that cannot be written does not stop the choice', () => {
+  const home = tempHome();
+  cli(home, 'on');
+  writeSetting(home, OFF);
+  assert.match(cli(home, 'status').out, /The saved choice was changed in another way after that\./);
+  const bad = tempHome();
+  fs.mkdirSync(path.join(bad, CHANGES_REL), { recursive: true });
+  const r = cli(bad, 'on');
+  assert.equal(r.status, 0, r.out);
+  assert.deepEqual(readSetting(bad), { part8_strict: true });
+  assert.match(r.out, /could not be added to the list of changes/);
+});
+
+// ---------------------------------------------------------------------------
+// MI: the minor findings that are fixed.
+// ---------------------------------------------------------------------------
+
+test('MI1: a broken link at the setting path, or at its folder, counts as on', () => {
+  let home = tempHome();
+  fs.mkdirSync(path.join(home, '.mindrian'), { recursive: true });
+  fs.symlinkSync(path.join(home, 'not-there.json'), path.join(home, PRIVACY_REL));
+  assert.equal(withHome(home, null, () => require(DISP).strictMode()), true);
+  assert.equal(withHome(home, null, () => require(SETTING).state().source), 'broken_file');
+  home = tempHome();
+  fs.symlinkSync(path.join(home, 'not-there'), path.join(home, '.mindrian'));
+  assert.equal(withHome(home, null, () => require(DISP).strictMode()), true, 'the folder');
+  home = tempHome();
+  fs.mkdirSync(path.join(home, '.mindrian'), { recursive: true });
+  assert.equal(withHome(home, null, () => require(DISP).strictMode()), false, 'a folder with no file is off');
+});
+
+test('MI2: an environment value that is not known counts as on, and the status and the doctor say so', () => {
+  const home = tempHome(OFF);
+  const r = cli(home, 'status', { MINDRIAN_PART8_STRICT: 'enabled' });
+  assert.equal(r.out.split('\n')[0], STRICT_LINE);
+  assert.match(r.out, /MINDRIAN_PART8_STRICT has a value that MindrianOS does not know/);
+  const d = withHome(home, 'enabled', () => require(DOCTOR_MODULE).check({}));
+  assert.equal(d.status, 'warn');
+  assert.match(d.action_lines[0], /does not know/);
+});
+
+test('MI3: strict on, a redirect answer writes 1 refused line and is not sent again', async () => {
+  const cap = require('./helpers/brain-capture-server.cjs');
+  const scope = require('./fixtures/412/scope-fixtures.cjs');
+  const { makeRoom, stateWith } = require('./fixtures/412/room-fixtures.cjs');
+  const HATT = require('./fixtures/412/health-attested.json');
+  const http = require('node:http');
+  const seen = [];
+  const target = http.createServer((req, res) => { seen.push(req.url); req.resume(); res.writeHead(200); res.end('{}'); });
+  await new Promise((r) => target.listen(0, '127.0.0.1', r));
+  const home = tempHome(ON);
+  const guard = require(GUARD);
+  try {
+    await withHome(home, null, async () => {
+      const brain = freshBrainClient();
+      scope.channel(guard, TMP_ROOT, true);
+      process.env.CLAUDE_ACTIVE_ROOM = makeRoom(ROOMS_HOME, { state: stateWith(['domain: unknown']) });
+      process.env.MINDRIAN_BRAIN_RETRY_BASE_MS = '1';
+      cap.setToolReplies({
+        theo_health: { status: 200, body: 'data: ' + JSON.stringify({ jsonrpc: '2.0', id: 1, result: { content: [{ type: 'text', text: JSON.stringify(HATT) }] } }) + '\n' },
+        recommend_chain: { status: 307, headers: { Location: 'http://127.0.0.1:' + target.address().port + '/mcp' }, body: '' },
+      });
+      brain._resetDestinationForTest({ hostedOrigin: captureUrl });
+      const res = await brain.recommendChain('IllDefined', 6, { jobScope: { job_id: 'design-solution', job_source: 'chat' } });
+      assert.equal(captured.filter((c) => c.name === 'recommend_chain').length, 1, 'the 1 call that got the redirect, and no other');
+      assert.equal(seen.length, 0, 'the redirect target gets 0 requests');
+      assert.equal(res && res.error, 'egress_blocked', JSON.stringify(res));
+      assert.equal(res.egress_class, 'scoped_redirect');
+      const lines = readLines(home).filter((l) => / scoped_redirect /.test(l));
+      assert.equal(lines.length, 1, JSON.stringify(lines));
+      assert.match(lines[0], / calltool recommend_chain block scoped_redirect none refused$/);
+    });
+  } finally {
+    scope.channelReset(guard);
+    delete process.env.CLAUDE_ACTIVE_ROOM;
+    delete process.env.MINDRIAN_BRAIN_RETRY_BASE_MS;
+    cap.setToolReplies(null);
+    await new Promise((r) => target.close(r));
+  }
+});
+
+test('MI4: an empty HOME counts as on and never reads or writes the working folder', () => {
+  const cwd = tempHome(OFF);
+  const run = (word) => spawnSync(process.execPath, [SETTING, word], { cwd: cwd, env: childEnv('', {}), encoding: 'utf8', timeout: 30000 });
+  assert.equal(run('status').stdout.split('\n')[0], STRICT_LINE);
+  assert.equal(run('on').status, 1, 'nothing can be saved');
+  assert.deepEqual(readSetting(cwd), { part8_strict: false });
+  assert.deepEqual(fs.readdirSync(path.join(cwd, '.mindrian')), ['privacy.json']);
+});
+
+test('MI6: a refusal caused by strict mode names how to turn it off', () => {
+  const note = /\/mos:setup privacy/;
+  assert.match(runHook(tempHome(ON), ASK, { question: EMAIL_Q }).stderr, note, 'the hook, flagged');
+  assert.match(runHook(tempHome(ON), NORMALIZE, { raw: UNSURE }).stderr, note, 'the hook, unsure');
+  assert.match(spawnGuard(WEB_HOOK, WEB_CALL, { home: tempHome(ON), pre: preload('/web-path-gate(\\.cjs)?$/') }).stderr, note, 'the web check');
+  const write = runHook(tempHome(ON), 'mcp__plugin_mos_mindrian-brain__brain_write', { cypher: 'CREATE (n:X)' });
+  assert.ok(!note.test(write.stderr), 'a write is refused in both modes, so the note would be false');
+  return withHome(tempHome(ON), null, async () => {
+    const brain = freshBrainClient();
+    const refusals = require(path.join(ROOT, 'lib', 'core', 'refusal-messaging.cjs'));
+    for (const res of [await brain.ask(EMAIL_Q), await brain.callTool('brain_ask', { question: EMAIL_Q }), await brain.callTool('normalize_framework_name', { raw: UNSURE })]) {
+      assert.match(String(res.strict_note), note, JSON.stringify(res));
+    }
+    assert.match(refusals.refusalResponse('egress_blocked', { tool: 'brain_ask', egress_class: 'unknown', strict_mode: true }).reason, note);
+    assert.ok(!note.test(refusals.refusalResponse('egress_blocked', { tool: 'brain_ask', egress_class: 'unknown' }).reason));
+  });
+});
+
+test('MI7: the chat status reports a broken file, and only the 4 exact words reach the switch', () => {
+  const home = tempHome('{not json');
+  return withHome(home, null, async () => {
+    const out = JSON.parse(await setup('S3', 'privacy status'));
+    assert.equal(out.line, STRICT_LINE);
+    assert.match(out.note, /cannot be read/);
+    for (const other of ['privacy-policy generator for my venture', 'privacy maybe', 'privacy on my site']) {
+      assert.match(await setup('S1', other), /NOT EXECUTED/, other);
+    }
   });
 });
