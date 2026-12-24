@@ -28,7 +28,7 @@ const nav = require('../lib/core/navigation.cjs');
 const ledger = require('../lib/mcp/gate-ledger.cjs');
 const jobs = require('../lib/mcp/tools/eureka-capability-jobs.cjs');
 const gate = require('../lib/mcp/tools/gate.cjs');
-const { Client } = require('@modelcontextprotocol/client');
+const { Client, ProtocolError } = require('@modelcontextprotocol/client');
 const sessionId = 'private-session-374';
 const id = 'opportunity.run_pair_screen';
 const marker = 'private-artifact-374';
@@ -323,6 +323,36 @@ async function main() {
     assert.equal(out.inline_result.executed, null);
     assert.doesNotMatch(JSON.stringify(out), /nothing (has |was )?started|plan again/i);
     assert.equal(starts.length, 2);
+  });
+  // Quick 261224-bkw. The client rejects a call with a reply's code only when the reply has the id of that call.
+  await check('U9 a start that the engine could not read says so, and is not sent again', async () => {
+    for (const code of [-32700, -32600]) {
+      starts.length = 0;
+      onStart = () => { throw new ProtocolError(code, marker); };
+      const { gate_id } = await plan();
+      const start = (await answer(gate_id)).chain_result;
+      assert.equal(start.reason, 'engine_request_unreadable');
+      assert.equal(start.status, 'refused');
+      assert.equal(start.executed, false);
+      assert.equal(start.message, 'The request could not be read. Nothing was started.');
+      for (const key of ['fix', 'cause', 'engine_state']) assert.equal(key in start, false, key);
+      assert.equal(starts.length, 1);
+      assert.equal((await answer(gate_id)).replayed, true);
+      assert.equal(starts.length, 1);
+    }
+  });
+  await check('U10 every other failed start stays unknown', async () => {
+    const errors = [new ProtocolError(-32603, marker), new ProtocolError(-32001, marker),
+      Object.assign(new Error(marker), { code: 'CONNECTION_CLOSED' }), new Error(marker)];
+    for (const error of errors) {
+      onStart = () => { throw error; };
+      const { gate_id } = await plan();
+      const start = (await answer(gate_id)).chain_result;
+      assert.equal(start.status, 'start_unknown', String(error.code));
+      assert.equal(start.reason, 'start_unknown', String(error.code));
+      assert.equal(start.executed, null, String(error.code));
+    }
+    assert.equal(starts.length, errors.length);
   });
   await check('an established stdio session is usable', async () => {
     bind(A, binding.registerStdioProcessSession());
