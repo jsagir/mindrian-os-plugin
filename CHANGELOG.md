@@ -3,6 +3,12 @@
 ### Added
 - 
 
+### Fixed
+- **A long note with an emoji no longer breaks a Eureka request.** MindrianOS shortens a long note before it goes to the engine. If the cut fell inside an emoji, the engine could not read the request. The cut now always falls between whole characters.
+- **MindrianOS now says when Eureka could not read a request.** Until now it said that the engine did not start and named a repair, but the engine was running. It now says "The request could not be read. Nothing was started."
+- **One unreadable reply no longer ends a running Eureka job.** MindrianOS closed its connection to the job when it got a reply that it could not read. The job now keeps running and you can still read its status and its result.
+- **A refusal from Eureka now shows its sentence.** Some refusals were shown as a block of raw data. You now see the message itself.
+
 ## [2.0.0-beta.123] - 2026-12-23
 
 ### Added
