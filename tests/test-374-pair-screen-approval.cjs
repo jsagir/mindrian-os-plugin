@@ -334,7 +334,7 @@ async function main() {
       assert.equal(start.reason, 'engine_request_unreadable');
       assert.equal(start.status, 'refused');
       assert.equal(start.executed, false);
-      assert.equal(start.message, 'The request could not be read. Nothing was started.');
+      assert.equal(start.message, code === -32600 ? 'The request could not be read.' : 'The request could not be read. Nothing was started.');
       for (const key of ['fix', 'cause', 'engine_state']) assert.equal(key in start, false, key);
       assert.equal(starts.length, 1);
       assert.equal((await answer(gate_id)).replayed, true);

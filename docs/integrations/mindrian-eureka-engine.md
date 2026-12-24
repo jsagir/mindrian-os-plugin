@@ -108,7 +108,7 @@ Answers. Every refusal carries `engine_state`, `cause`, `fix` and a `message`. T
 | Engine present, one route needs a model | `engine_model_missing` | present | `model_missing` (route_state `needs_model`) |
 | Engine present, one route needs Node.js | `engine_node_missing` | present | `node_missing` or `node_too_old` (route_state `needs_node`) |
 
-One refusal has no engine state. When the engine reports that it could not read a request, the answer has reason `engine_request_unreadable` and the message "The request could not be read. Nothing was started." It has no `engine_state`, no `cause` and no `fix`, because the engine runs and there is nothing to repair. MindrianOS does not send the request again. An approved pair-screen start that fails in any other way stays `start_unknown`.
+One refusal has no engine state. When the engine reports that it could not read a request, the answer has reason `engine_request_unreadable` and the message "The request could not be read. Nothing was started." For the invalid-request code the message is only "The request could not be read.", because no run has shown yet that nothing is started for it. It has no `engine_state`, no `cause` and no `fix`, because the engine runs and there is nothing to repair. MindrianOS does not send the request again. An approved pair-screen start that fails in any other way stays `start_unknown`.
 
 `engine_start_failed` can add `engine_start_line`, the cleaned first line of the engine start-up error. The engine gate skips `eureka_graph_project` and the four job lifecycle tools (status, result, cancel and forget). The job tools act only on jobs that the engine started. `eureka_graph_project` needs no engine. `eureka_critic` needs none either and is registered by the router.
 

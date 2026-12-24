@@ -48,7 +48,13 @@ const signals = require(path.join(REPO, 'lib', 'mcp', 'tools', 'eureka-graph-dis
 const pairScreen = require(path.join(REPO, 'lib', 'mcp', 'eureka-pair-screen.cjs'));
 
 const SENTENCE = 'The request could not be read. Nothing was started.';
+// The invalid-request code gets the short sentence: no run shows yet that nothing is started for it.
+const SHORT = 'The request could not be read.';
+const sentenceOf = (code) => (code === -32600 ? SHORT : SENTENCE);
 const EXPECTED = { ok: false, reason: 'engine_request_unreadable', message: SENTENCE };
+// A run name ends with its code.
+const codeOf = (name) => Number(String(name).split(' ').pop());
+const expectedOf = (name) => ({ ...EXPECTED, message: sentenceOf(codeOf(name)) });
 const CODES = [-32700, -32600];
 const GENERIC = 'opportunity.find_cross_domain_pairs';
 const PAIR = pairScreen.PAIR_SCREEN_CAPABILITY_ID;
@@ -143,7 +149,7 @@ const CHILD = [
 
 async function main() {
   await chk('U1', 'every one-shot route and a generic start give the exact answer', () =>
-    eachRoute((r) => r.on, (out, _log, _route, name) => assert.deepEqual(out, EXPECTED, name + ' answered ' + JSON.stringify(out).slice(0, 160))));
+    eachRoute((r) => r.on, (out, _log, _route, name) => assert.deepEqual(out, expectedOf(name), name + ' answered ' + JSON.stringify(out).slice(0, 160))));
 
   await chk('U2', 'the rejected call is sent 1 time, nothing follows it and the client is closed', () =>
     eachRoute((r) => r.on, (out, log, route, name) => {
@@ -156,7 +162,7 @@ async function main() {
 
   await chk('U3', 'a rejected connect gives the same answer', () =>
     eachRoute(() => 'connect', (out, log, _route, name) => {
-      assert.deepEqual(out, EXPECTED, name + ' answered ' + JSON.stringify(out).slice(0, 160));
+      assert.deepEqual(out, expectedOf(name), name + ' answered ' + JSON.stringify(out).slice(0, 160));
       assert.deepEqual(log.calls, [], name);
     }));
 
@@ -165,7 +171,8 @@ async function main() {
       const answer = contract.response(out, true);
       const text = answer.content[0].text;
       assert.equal(answer.isError, true);
-      assert.ok(text.includes(SENTENCE), name + ' has no sentence');
+      assert.ok(text.includes(sentenceOf(codeOf(name))), name + ' has no sentence');
+      if (codeOf(name) === -32600) assert.equal(text.includes('Nothing was started'), false, name + ' claims that nothing was started');
       for (const part of ['The engine did not start.', '/mos:eureka', MARK, ENGINE]) {
         assert.equal(JSON.stringify(answer).includes(part), false, name + ' holds: ' + part);
       }
@@ -183,7 +190,7 @@ async function main() {
         callEurekaWorkflow: (id, request, _env, signal) => analyze.callEurekaWorkflow(id, request, w.deps.env, signal, w.deps) });
       assert.equal(out.ok, false);
       assert.equal(out.reason, EXPECTED.reason);
-      assert.equal(out.message, SENTENCE);
+      assert.equal(out.message, sentenceOf(code));
       for (const key of ['fix', 'cause', 'engine_state']) assert.equal(key in out, false, 'the key ' + key);
       assert.equal(w.log.calls.length, 1);
     }
