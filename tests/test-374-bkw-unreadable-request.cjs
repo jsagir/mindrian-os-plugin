@@ -49,7 +49,7 @@ const pairScreen = require(path.join(REPO, 'lib', 'mcp', 'eureka-pair-screen.cjs
 
 const SENTENCE = 'The request could not be read. Nothing was started.';
 // The invalid-request code gets the short sentence: no run shows yet that nothing is started for it.
-const SHORT = 'The request could not be read.';
+const SHORT = 'The request was not accepted.';
 const sentenceOf = (code) => (code === -32600 ? SHORT : SENTENCE);
 const EXPECTED = { ok: false, reason: 'engine_request_unreadable', message: SENTENCE };
 // A run name ends with its code.
